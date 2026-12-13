@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -688,7 +689,7 @@ class ReadMenu @JvmOverloads constructor(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            InkIconButton(onClick = onClickBrightnessAuto) {
+            InkIconButton(onClick = { onClickBrightnessAuto() }) {
                 Image(
                     painter = painterResource(R.drawable.ic_brightness_auto),
                     contentDescription = context.getString(R.string.brightness_auto),
@@ -702,10 +703,10 @@ class ReadMenu @JvmOverloads constructor(
             BrightnessSlider(
                 progress = brightnessProgress,
                 enabled = sliderEnabled,
-                onProgress = onBrightnessProgressChanged,
-                onStop = onBrightnessStopTracking,
+                onProgress = { onBrightnessProgressChanged(it) },
+                onStop = { onBrightnessStopTracking(it) },
             )
-            InkIconButton(onClick = onToggleBrightnessPos) {
+            InkIconButton(onClick = { onToggleBrightnessPos() }) {
                 Image(
                     painter = painterResource(R.drawable.ic_swap_horiz),
                     contentDescription = context.getString(R.string.adjust_pos),
@@ -735,7 +736,7 @@ class ReadMenu @JvmOverloads constructor(
             modifier = Modifier
                 .width(24.dp)
                 .height(120.dp)
-                .onSizeChanged { trackHeightPx = it.height.coerceAtLeast(1) }
+                .onSizeChanged { trackHeightPx = it.height.coerceAtLeast(1).toFloat() }
                 // 点按轨道直跳：单独 pointerInput，避免与拖拽识别在同一作用域互相抢占。
                 .pointerInput(enabled) {
                     if (!enabled) return@pointerInput
