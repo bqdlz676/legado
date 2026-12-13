@@ -13,16 +13,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import io.legado.app.R
 import io.legado.app.help.DirectLinkUpload
 import io.legado.app.help.SourceSharePassphrase
 import io.legado.app.ui.card.SettingRowCard
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.config.settings.InkBottomSheetHost
+import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.utils.GSON
 import io.legado.app.utils.fromJsonObject
 import io.legado.app.utils.getClipText
@@ -38,8 +39,8 @@ import kotlinx.coroutines.withContext
  * 口径：
  * - 规则读写复用既有 [DirectLinkUpload] 帮助类与既有缓存文件，不新建偏好键或第二份规则存储；
  *   表单字段与旧版一致：上传 Url / 下载规则 / 注释 / 压缩 / 有效期。
- * - 行视觉收口 [SettingRowCard]，色值取 [EasternTokens]；两段式离场由分区 [SheetExitHost] 收束，
- *   本面只出内容槽。
+ * - 行视觉收口 [SettingRowCard]，色值取当前皮肤色板 [LocalSkin]；两段式离场由分区
+ *   [SheetExitHost] 收束，本面只出内容槽。
  * - 边界兜底：已存规则缺失 / 解码坏值回落首个默认规则再回落空表单；默认规则清单为空时导入按钮
  *   禁用并给空态提示；保存 / 拷贝 / 粘贴 / 测试上传异常全部 runCatching 收口，提示后不崩页面、
  *   不留白页。旧壳类保留供旧调用链，设置页入口改落本面。
@@ -51,6 +52,8 @@ fun DirectLinkUploadSheet(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    // 组合期取当前皮肤色板：空态提示与字段文字随皮肤明暗自适应，不再引用旧东方 token
+    val palette = LocalSkin.current.palette
 
     // 配置项缺失：已存规则读坏 / 缓存空 → getRule() 回落首个默认规则；再坏回落空表单默认值。
     val initial = remember { runCatching { DirectLinkUpload.getRule() }.getOrNull() }
@@ -131,7 +134,8 @@ fun DirectLinkUploadSheet(
                 androidx.compose.foundation.text.BasicText(
                     text = "暂无内置默认规则，可从剪贴板粘贴导入",
                     style = androidx.compose.ui.text.TextStyle(
-                        color = EasternTokens.mutedSoft,
+                        // 空态提示次阶墨色：取皮肤 textSecondary，替代旧 EasternTokens.mutedSoft
+                        color = Color(palette.textSecondary),
                         fontSize = 13.sp13(),
                     ),
                 )
@@ -237,11 +241,14 @@ private fun RuleField(
     value: String,
     onChange: (String) -> Unit,
 ) {
+    // 组合期取当前皮肤色板：文字色随皮肤明暗自适应，不再引用旧东方 token
+    val palette = LocalSkin.current.palette
     Column {
         androidx.compose.foundation.text.BasicText(
             text = label,
             style = androidx.compose.ui.text.TextStyle(
-                color = EasternTokens.mutedSoft,
+                // 标签次阶墨色：取皮肤 textSecondary，替代旧 EasternTokens.mutedSoft
+                color = Color(palette.textSecondary),
                 fontSize = 13.sp13(),
             ),
         )
@@ -251,7 +258,8 @@ private fun RuleField(
             singleLine = true,
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
             textStyle = androidx.compose.ui.text.TextStyle(
-                color = EasternTokens.ink,
+                // 输入正文墨色：取皮肤 textPrimary，替代旧 EasternTokens.ink
+                color = Color(palette.textPrimary),
                 fontSize = 15.sp15(),
             ),
         )

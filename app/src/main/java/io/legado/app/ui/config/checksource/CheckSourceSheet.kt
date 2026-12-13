@@ -12,16 +12,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import io.legado.app.R
 import io.legado.app.constant.PreferKey
 import io.legado.app.model.CheckSource
 import io.legado.app.ui.card.SettingRowCard
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.config.settings.InkBottomSheetHost
+import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.utils.putPrefString
 import io.legado.app.utils.toastOnUi
 
@@ -31,8 +32,8 @@ import io.legado.app.utils.toastOnUi
  * 口径：
  * - 校验项 / 超时仍落在既有 [CheckSource] 单例与既有缓存键，保存后回写既有偏好摘要
  *   [PreferKey.checkSource]；不新建偏好键、不造第二份校验配置存储。
- * - 行视觉收口 [SettingRowCard]（与 B3 行组件同一实例卡），文字 / 轨道色取 [EasternTokens]，
- *   本面不内联裸色值、不自造动效档位。
+ * - 行视觉收口 [SettingRowCard]（与 B3 行组件同一实例卡），文字 / 轨道色取当前皮肤色板
+ *   [LocalSkin]，本面不内联裸色值、不自造动效档位。
  * - 边界兜底：缓存读坏 / 字段缺失回落模型既有默认；保存写盘异常 runCatching 收口，提示后
  *   留在本面；校验项全关时摘要由 [CheckSource.upSummary] 出空串，不崩页面、不留白页。
  *   旧壳类保留供书源域 `showDialog` 旧调用链，设置页入口改落本面。
@@ -168,11 +169,14 @@ private fun TimeoutField(
     value: String,
     onChange: (String) -> Unit,
 ) {
+    // 组合期取当前皮肤色板：文字色随皮肤明暗自适应，不再引用旧东方 token
+    val palette = LocalSkin.current.palette
     Column {
         androidx.compose.foundation.text.BasicText(
             text = label,
             style = androidx.compose.ui.text.TextStyle(
-                color = EasternTokens.mutedSoft,
+                // 标签次阶墨色：取皮肤 textSecondary，替代旧 EasternTokens.mutedSoft
+                color = Color(palette.textSecondary),
                 fontSize = 13.sp13(),
             ),
         )
@@ -182,7 +186,8 @@ private fun TimeoutField(
             singleLine = true,
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
             textStyle = androidx.compose.ui.text.TextStyle(
-                color = EasternTokens.ink,
+                // 输入正文墨色：取皮肤 textPrimary，替代旧 EasternTokens.ink
+                color = Color(palette.textPrimary),
                 fontSize = 15.sp15(),
             ),
         )

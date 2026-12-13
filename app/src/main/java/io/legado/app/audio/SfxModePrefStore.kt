@@ -20,10 +20,15 @@ object SfxModePrefStore : InkSoundPool.SfxModeStore {
     /** 持久化键位；与 D26 `bgmSwitch` 各自独立键位，不共用一个偏好（路线-D27 §2.3）。 */
     const val PREF_KEY = "sfxMode"
 
-    override fun readModeCode(): Int =
+    // 为什么兜 runCatching：截图帧与纯 JVM 单测没有 Application 进程（splitties appCtx 取进程名即 NPE），
+    // 读偏好失败回退默认"全响"，写偏好失败静默跳过——生产真机上 appCtx 恒可用，兜底只在无壳环境生效。
+    override fun readModeCode(): Int = runCatching {
         appCtx.getPrefInt(PREF_KEY, SfxMode.DEFAULT.code)
+    }.getOrDefault(SfxMode.DEFAULT.code)
 
     override fun writeModeCode(code: Int) {
-        appCtx.putPrefInt(PREF_KEY, code.coerceIn(SfxMode.ALL.code, SfxMode.MUTED.code))
+        runCatching {
+            appCtx.putPrefInt(PREF_KEY, code.coerceIn(SfxMode.ALL.code, SfxMode.MUTED.code))
+        }
     }
 }
