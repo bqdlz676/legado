@@ -1,10 +1,17 @@
 package io.legado.app.ui.book.changecover
 
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.widget.Toolbar
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle.State.STARTED
 import androidx.lifecycle.lifecycleScope
@@ -13,16 +20,22 @@ import io.legado.app.R
 import io.legado.app.base.BaseDialogFragment
 import io.legado.app.databinding.DialogChangeCoverBinding
 import io.legado.app.lib.theme.primaryColor
+import io.legado.app.ui.components.InkBottomSheet
+import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.utils.applyTint
 import io.legado.app.utils.setLayout
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * 换封面
+ * 换封面（旧 `dialog_change_cover.xml` / `DialogChangeCoverBinding` 链外壳已替换为 Compose
+ * [InkBottomSheet] 磨砂毛玻璃 + 暖金描边 + spring 进出；顶栏 / 进度条 / 封面网格适配器属保留件，
+ * 经 AndroidView 槽位嵌入壳内，CoverAdapter 行族本单不动）。
+ *
+ * 对外口径逐字保留：开始 / 停止 / 续搜菜单项三态；点选封面回调宿主更换并关闭；搜索态进度条同步。
+ * 组合层不持 ViewModel / DAO / 位图。
  */
 class ChangeCoverDialog() : BaseDialogFragment(R.layout.dialog_change_cover),
     Toolbar.OnMenuItemClickListener,
@@ -35,10 +48,14 @@ class ChangeCoverDialog() : BaseDialogFragment(R.layout.dialog_change_cover),
         }
     }
 
-    private val binding by viewBinding(DialogChangeCoverBinding::bind)
+    private lateinit var binding: DialogChangeCoverBinding
     private val callBack: CallBack? get() = activity as? CallBack
     private val viewModel: ChangeCoverViewModel by viewModels()
     private val adapter by lazy { CoverAdapter(requireContext(), this) }
+
+    /** 壳内三态：检索中 LOADING；候选为空 EMPTY；有候选 DEFAULT。旧链无离线视图分支。 */
+    private var sheetState by mutableStateOf(ComponentVisualState.DEFAULT)
+    private var resultEmpty by mutableStateOf(false)
 
     private val startStopMenuItem: MenuItem?
         get() = binding.toolBar.menu.findItem(R.id.menu_start_stop)
@@ -46,6 +63,28 @@ class ChangeCoverDialog() : BaseDialogFragment(R.layout.dialog_change_cover),
     override fun onStart() {
         super.onStart()
         setLayout(1f, ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        val oldRoot = inflater.inflate(R.layout.dialog_change_cover, null)
+        binding = DialogChangeCoverBinding.bind(oldRoot)
+        return ComposeView(requireContext()).apply {
+            setContent {
+                InkBottomSheet(
+                    visible = true,
+                    onDismiss = { dismissAllowingStateLoss() },
+                    state = sheetState,
+                    title = "",
+                    onRetry = { viewModel.startOrStopSearch() },
+                ) {
+                    AndroidView(factory = { oldRoot }, modifier = Modifier.fillMaxWidth())
+                }
+            }
+        }
     }
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
@@ -73,6 +112,7 @@ class ChangeCoverDialog() : BaseDialogFragment(R.layout.dialog_change_cover),
             lifecycle.currentStateFlow.first { it.isAtLeast(STARTED) }
             viewModel.dataFlow.conflate().collect {
                 adapter.setItems(it)
+                resultEmpty = it.isEmpty()
                 delay(1000)
             }
         }
@@ -82,6 +122,11 @@ class ChangeCoverDialog() : BaseDialogFragment(R.layout.dialog_change_cover),
         super.observeLiveBus()
         viewModel.searchStateData.observe(viewLifecycleOwner) {
             binding.refreshProgressBar.isAutoLoading = it == 1
+            sheetState = when {
+                it == 1 -> ComponentVisualState.LOADING
+                resultEmpty -> ComponentVisualState.EMPTY
+                else -> ComponentVisualState.DEFAULT
+            }
             when (it) {
                 1 -> {
                     startStopMenuItem?.let { item ->

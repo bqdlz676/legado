@@ -4,11 +4,18 @@ import android.annotation.SuppressLint
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.Gravity
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.SeekBar
 import androidx.appcompat.widget.TooltipCompat
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.viewinterop.AndroidView
 import io.legado.app.R
 import io.legado.app.base.BaseDialogFragment
 import io.legado.app.constant.EventBus
@@ -20,17 +27,21 @@ import io.legado.app.model.ReadAloud
 import io.legado.app.model.ReadBook
 import io.legado.app.service.BaseReadAloudService
 import io.legado.app.ui.book.read.ReadBookActivity
+import io.legado.app.ui.components.InkBottomSheet
+import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui.widget.dialog.SleepTimerDialog
 import io.legado.app.ui.widget.seekbar.SeekBarChangeListener
 import io.legado.app.utils.*
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 
 
 class ReadAloudDialog : BaseDialogFragment(R.layout.dialog_read_aloud),
     SpeakEngineDialog.CallBack,
     SleepTimerDialog.CallBack {
     private val callBack: CallBack? get() = activity as? CallBack
-    private val binding by viewBinding(DialogReadAloudBinding::bind)
+    private lateinit var binding: DialogReadAloudBinding
+
+    /** 控制条型无异步列表，常态 DEFAULT；播放 / 定时 / 语速回显由宿主既有观察者驱动。 */
+    private var sheetState by mutableStateOf(ComponentVisualState.DEFAULT)
 
     override fun onStart() {
         super.onStart()
@@ -43,6 +54,27 @@ class ReadAloudDialog : BaseDialogFragment(R.layout.dialog_read_aloud),
             attr.gravity = Gravity.BOTTOM
             attributes = attr
             setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        val oldRoot = inflater.inflate(R.layout.dialog_read_aloud, null)
+        binding = DialogReadAloudBinding.bind(oldRoot)
+        return ComposeView(requireContext()).apply {
+            setContent {
+                InkBottomSheet(
+                    visible = true,
+                    onDismiss = { dismissAllowingStateLoss() },
+                    state = sheetState,
+                    title = "",
+                ) {
+                    AndroidView(factory = { oldRoot }, modifier = Modifier.fillMaxWidth())
+                }
+            }
         }
     }
 

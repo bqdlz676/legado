@@ -1,6 +1,7 @@
 package io.legado.app.ui.book.changesource
 
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -9,6 +10,12 @@ import androidx.activity.addCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.LifecycleOwner
@@ -36,6 +43,8 @@ import io.legado.app.lib.theme.elevation
 import io.legado.app.lib.theme.primaryColor
 import io.legado.app.ui.book.source.edit.BookSourceEditActivity
 import io.legado.app.ui.book.source.manage.BookSourceActivity
+import io.legado.app.ui.components.InkBottomSheet
+import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui.widget.recycler.VerticalDivider
 import io.legado.app.utils.StartActivityContract
 import io.legado.app.utils.applyTint
@@ -46,7 +55,6 @@ import io.legado.app.utils.setLayout
 import io.legado.app.utils.startActivity
 import io.legado.app.utils.toastOnUi
 import io.legado.app.utils.transaction
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 import io.legado.app.utils.visible
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.delay
@@ -81,7 +89,10 @@ class ChangeChapterSourceDialog() : BaseDialogFragment(R.layout.dialog_chapter_c
         internal const val ARG_FROM_READER = "fromReader"
     }
 
-    private val binding by viewBinding(DialogChapterChangeSourceBinding::bind)
+    private lateinit var binding: DialogChapterChangeSourceBinding
+    /** 壳内三态：检索中 LOADING；源列表为空 EMPTY；取源 / 目录出错 OFFLINE（重试重新检索）。 */
+    private var sheetState by mutableStateOf(ComponentVisualState.DEFAULT)
+    private var resultEmpty by mutableStateOf(false)
     private val batchMode: Boolean get() = arguments?.getBoolean("batchMode") == true
     private val groups = linkedSetOf<String>()
     private val callBack: CallBack? get() = activity as? CallBack
@@ -105,6 +116,28 @@ class ChangeChapterSourceDialog() : BaseDialogFragment(R.layout.dialog_chapter_c
     override fun onStart() {
         super.onStart()
         setLayout(1f, ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        val oldRoot = inflater.inflate(R.layout.dialog_chapter_change_source, null)
+        binding = DialogChapterChangeSourceBinding.bind(oldRoot)
+        return ComposeView(requireContext()).apply {
+            setContent {
+                InkBottomSheet(
+                    visible = true,
+                    onDismiss = { dismissAllowingStateLoss() },
+                    state = sheetState,
+                    title = "",
+                    onRetry = { viewModel.startSearch() },
+                ) {
+                    AndroidView(factory = { oldRoot }, modifier = Modifier.fillMaxWidth())
+                }
+            }
+        }
     }
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
@@ -307,6 +340,11 @@ class ChangeChapterSourceDialog() : BaseDialogFragment(R.layout.dialog_chapter_c
         val owner = viewLifecycleOwner
         viewModel.searchStateData.observe(viewLifecycleOwner) {
             binding.refreshProgressBar.isAutoLoading = it
+            sheetState = when {
+                it -> ComponentVisualState.LOADING
+                resultEmpty -> ComponentVisualState.EMPTY
+                else -> ComponentVisualState.DEFAULT
+            }
             if (it) {
                 startStopMenuItem?.let { item ->
                     item.setIcon(R.drawable.ic_stop_black_24dp)
@@ -346,6 +384,7 @@ class ChangeChapterSourceDialog() : BaseDialogFragment(R.layout.dialog_chapter_c
                         is ChapterContentResult.Error -> {
                             binding.clToc.gone()
                             viewModel.clearToc()
+                            sheetState = ComponentVisualState.OFFLINE
                             toastOnUi(result.message)
                         }
 
@@ -380,6 +419,7 @@ class ChangeChapterSourceDialog() : BaseDialogFragment(R.layout.dialog_chapter_c
                                 result.throwable,
                                 true,
                             )
+                            sheetState = ComponentVisualState.OFFLINE
                         }
 
                         null -> Unit
@@ -415,6 +455,7 @@ class ChangeChapterSourceDialog() : BaseDialogFragment(R.layout.dialog_chapter_c
             owner.lifecycle.currentStateFlow.first { it.isAtLeast(STARTED) }
             viewModel.searchDataFlow.conflate().collect {
                 searchBookAdapter.setItems(it)
+                resultEmpty = it.isEmpty()
                 delay(1000)
             }
         }
