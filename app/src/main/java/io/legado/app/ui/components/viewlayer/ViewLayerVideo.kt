@@ -1,167 +1,551 @@
 package io.legado.app.ui.components.viewlayer
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui.components.frostGlass
+import io.legado.app.ui.components.InkBottomSheet
+import io.legado.app.ui.components.InkEmptyState
+import io.legado.app.ui.components.InkLoadingDots
 import io.legado.app.ui.components.rememberInkGesture
+import io.legado.app.ui.components.rememberSpringEnter
+import io.legado.app.ui.components.springEnter
 
 /**
- * 视频控制器外层 UI · 归并自旧 gsyVideo 布局：
- *  - [InkVideoControllerBar]：`video_layout_controller`（普通态）/
- *    `video_layout_controller_full`（全屏态），两档由 [fullscreen] 区分；
- *  - [InkFloatingController]：`video_layout_floating`（悬浮窗）。
+ * 视频播放外层 · 落文画面层（R54）。
  *
- * 〔引擎边界〕播放器表面（surface_container / DanmakuView / 解码视图）仍由 gsyVideo
- * AndroidView 包裹，不在本组件内重建；本层只重写控制器按钮、进度条与文案编排。
+ * 分层口径（同 [ViewLayerScreens] 章节屏）：宿主 GSY 表面 / 解码视图仍是 AndroidView，
+ * 本层只重写控制器编排、三态空态、选集浮层与分辨率烙印；不持有播放器实例，不创建解码器，
+ * 不读缓冲参数。宿主尚未整体切 Compose 时，本层作为 token 原生目标画面层交付，
+ * 既有 XML 控制器在宿主切换前继续承接触控与时序。
+ *
+ * 色值只取 [ComponentTokens] / [EasternTokens] / [ComponentPalette] 既有派生；
+ * 动效走 spring 物理（[EasternTokens.panelSpring] / [rememberSpringEnter]），不新增固定时长补间；
+ * 触控热区统一 ≥48dp；图标只用既有矢量资源，不内联 emoji。
  */
 
-/** 控制器动作回调集合：状态上行、事件下行，组件不持有播放器实例。 */
-@Composable
-fun InkVideoControllerBar(
-    current: String,
-    total: String,
-    progress: Float,
-    playing: Boolean,
-    fullscreen: Boolean,
-    modifier: Modifier = Modifier,
-    danmakuOn: Boolean = true,
-    onPlayPause: () -> Unit = {},
-    onFullscreen: () -> Unit = {},
-    onToggleDanmaku: () -> Unit = {},
-    onEpisode: () -> Unit = {},
-    onSpeed: () -> Unit = {},
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(EasternTokens.ink.copy(alpha = 0.6f))
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        ControllerGlyph(if (playing) "❚❚" else "▶", onPlayPause)
-        BasicText(
-            text = current,
-            style = TextStyle(color = EasternTokens.paper, fontSize = 12.sp, fontFamily = FontFamily.SansSerif),
-        )
-        ControllerProgress(
-            progress = progress,
-            modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = 8.dp),
-        )
-        BasicText(
-            text = total,
-            style = TextStyle(color = EasternTokens.paper, fontSize = 12.sp, fontFamily = FontFamily.SansSerif),
-        )
-        if (fullscreen) {
-            ControllerText("选集", onEpisode)
-            ControllerText("倍速", onSpeed)
-            ControllerText(if (danmakuOn) "关弹幕" else "开弹幕", onToggleDanmaku)
-        }
-        ControllerGlyph("⛶", onFullscreen)
-    }
-}
+/** 外层纯状态：由宿主把 GSY / 解码表面状态映射成不可变快照下行，本层不回查播放器。 */
+data class VideoPlayerShellState(
+    val titleLabel: String = "",
+    val playing: Boolean = false,
+    val currentLabel: String = "00:00",
+    val totalLabel: String = "00:00",
+    /** 已播比例，0..1，越界由轨道夹取。 */
+    val progress: Float = 0f,
+    val speedLabel: String = "倍速",
+    val danmakuOn: Boolean = false,
+    val episodes: List<String> = emptyList(),
+    val selectedEpisode: Int = -1,
+    /** 真实解码输出宽×高；空串表示尺寸未知，烙印隐藏。 */
+    val resolutionLabel: String = "",
+    val loading: Boolean = false,
+    val error: Boolean = false,
+    val errorMessage: String = "",
+    val emptyEpisodes: Boolean = false,
+    val sheetVisible: Boolean = false,
+)
 
-/** 悬浮窗控制器：关闭 / 全屏 / 播放暂停 + 底部细线进度。 */
+/**
+ * 播放器外壳：顶栏（标题 + 分辨率烙印）→ 底栏（控制条）→ 三态浮层 → 选集半屏。
+ *
+ * @param onSeek 跳转回调，参数为已夹取的 0..1 比例；拖动 / 点按语义与既有控制器一致。
+ * @param onRetry 失败重试；宿主回灌既有起播链路，本层不重建播放器。
+ */
 @Composable
-fun InkFloatingController(
-    onClose: () -> Unit,
-    onFullscreen: () -> Unit,
-    onPlayPause: () -> Unit,
+fun VideoPlayerShell(
+    state: VideoPlayerShellState,
     modifier: Modifier = Modifier,
-    progress: Float = 0f,
-    playing: Boolean = false,
+    onPlayPause: () -> Unit = {},
+    onSeek: (Float) -> Unit = {},
+    onSpeed: () -> Unit = {},
+    onOpenSheet: () -> Unit = {},
+    onEpisodeSelect: (Int) -> Unit = {},
+    onNext: () -> Unit = {},
+    onToggleDanmaku: () -> Unit = {},
+    onFullscreen: () -> Unit = {},
+    onRetry: () -> Unit = {},
+    onSheetDismiss: () -> Unit = {},
 ) {
-    Box(modifier = modifier.fillMaxWidth()) {
+    val enter = rememberSpringEnter(visible = true, spec = EasternTokens.panelSpring())
+    Box(modifier = modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 6.dp),
+                .height(48.dp)
+                .background(EasternTokens.scrim)
+                .springEnter(enter)
+                .padding(horizontal = ComponentTokens.spaceSm),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            ControllerGlyph("✕", onClose)
-            ControllerGlyph(if (playing) "❚❚" else "▶", onPlayPause)
-            ControllerGlyph("⛶", onFullscreen)
+            BasicText(
+                text = state.titleLabel,
+                style = TextStyle(
+                    color = EasternTokens.paper,
+                    fontSize = 16.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+            )
+            Spacer(Modifier.weight(1f))
+            if (state.resolutionLabel.isNotBlank()) {
+                ResolutionBadge(state.resolutionLabel)
+            }
         }
-        ControllerProgress(
-            progress = progress,
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomStart),
+
+        if (!state.error && !state.emptyEpisodes) {
+            VideoControllerBar(
+                state = state,
+                onPlayPause = onPlayPause,
+                onSeek = onSeek,
+                onSpeed = onSpeed,
+                onOpenSheet = onOpenSheet,
+                onNext = onNext,
+                onToggleDanmaku = onToggleDanmaku,
+                onFullscreen = onFullscreen,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
+
+        if (state.loading && !state.error) {
+            VideoLoadingOverlay(modifier = Modifier.align(Alignment.Center))
+        }
+
+        if (state.error) {
+            VideoErrorOverlay(
+                message = state.errorMessage,
+                onRetry = onRetry,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
+        if (state.emptyEpisodes) {
+            VideoEmptyOverlay(modifier = Modifier.fillMaxSize())
+        }
+
+        VideoChapterSheet(
+            visible = state.sheetVisible,
+            episodes = state.episodes,
+            selectedIndex = state.selectedEpisode,
+            onSelect = onEpisodeSelect,
+            onDismiss = onSheetDismiss,
         )
     }
 }
 
+/** 底栏控制条：时间 + 进度轨道 + 播放 / 下一集 / 弹幕 / 选集 / 倍速 / 全屏。 */
 @Composable
-private fun ControllerGlyph(label: String, onClick: () -> Unit) {
+private fun VideoControllerBar(
+    state: VideoPlayerShellState,
+    onPlayPause: () -> Unit,
+    onSeek: (Float) -> Unit,
+    onSpeed: () -> Unit,
+    onOpenSheet: () -> Unit,
+    onNext: () -> Unit,
+    onToggleDanmaku: () -> Unit,
+    onFullscreen: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(EasternTokens.scrim)
+            .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = state.currentLabel,
+                style = TextStyle(
+                    color = EasternTokens.paper,
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily.SansSerif,
+                ),
+            )
+            Spacer(Modifier.width(ComponentTokens.spaceSm))
+            VideoSeekTrack(
+                progress = state.progress,
+                onSeek = onSeek,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(ComponentTokens.spaceSm))
+            BasicText(
+                text = state.totalLabel,
+                style = TextStyle(
+                    color = EasternTokens.paper,
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily.SansSerif,
+                ),
+            )
+        }
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs),
+        ) {
+            BarIconButton(
+                icon = if (state.playing) R.drawable.ic_pause_24dp else R.drawable.ic_play_24dp,
+                contentDescription = "play_pause",
+                onClick = onPlayPause,
+            )
+            BarIconButton(
+                icon = R.drawable.ic_skip_next,
+                contentDescription = "next_episode",
+                onClick = onNext,
+            )
+            Spacer(Modifier.weight(1f))
+            BarTextEntry(
+                label = if (state.danmakuOn) "开弹幕" else "关弹幕",
+                onClick = onToggleDanmaku,
+            )
+            BarTextEntry(label = "选集", onClick = onOpenSheet)
+            BarTextEntry(label = state.speedLabel, onClick = onSpeed)
+            BarIconButton(
+                icon = R.drawable.ic_fullscreen,
+                contentDescription = "fullscreen",
+                onClick = onFullscreen,
+            )
+        }
+    }
+}
+
+/** 进度轨道：暖金已播段 + 次阶轨道；拖动与点按都按落点比例回调，比例夹取在 0..1。 */
+@Composable
+private fun VideoSeekTrack(
+    progress: Float,
+    onSeek: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val fraction = progress.coerceIn(0f, 1f)
+    var trackWidth by remember { mutableStateOf(0) }
+    Box(
+        modifier = modifier
+            .heightIn(min = 25.dp)
+            .onSizeChanged { trackWidth = it.width }
+            .pointerInput(trackWidth) {
+                // 点按落点与拖动轨迹都按落点比例回调；比例在轨道内夹取 0..1。
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        event.changes.firstOrNull()?.let { change ->
+                            if (change.pressed && trackWidth > 0) {
+                                onSeek((change.position.x / trackWidth.toFloat()).coerceIn(0f, 1f))
+                            }
+                        }
+                    }
+                }
+            },
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(4.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(ComponentTokens.colorDivider),
+        )
+        Box(
+            Modifier
+                .fillMaxWidth(fraction)
+                .height(4.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(ComponentTokens.brandGold),
+        )
+        val thumbStart = with(LocalDensity.current) {
+            (fraction * trackWidth).coerceAtLeast(0f).toDp()
+        }
+        Box(
+            Modifier
+                .padding(start = thumbStart)
+                .size(ComponentTokens.thumbRadius)
+                .clip(RoundedCornerShape(50))
+                .background(EasternTokens.paper)
+                .border(ComponentTokens.borderWidth, EasternTokens.goldStroke, RoundedCornerShape(50)),
+        )
+    }
+}
+
+/** 48dp 图标入口：既有矢量资源，绢帛染色；不挂 Material ripple。 */
+@Composable
+private fun BarIconButton(
+    icon: Int,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val gesture = rememberInkGesture(enabled = true, onClick = onClick)
     Box(
-        modifier = Modifier
-            .size(36.dp)
+        modifier = modifier
+            .size(48.dp)
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
             .then(gesture.gestureModifier),
         contentAlignment = Alignment.Center,
     ) {
-        BasicText(
-            text = label,
-            style = TextStyle(color = EasternTokens.paper, fontSize = 14.sp, fontFamily = FontFamily.SansSerif),
+        androidx.compose.foundation.Image(
+            painter = painterResource(icon),
+            contentDescription = contentDescription,
+            colorFilter = ColorFilter.tint(EasternTokens.paper),
+            modifier = Modifier.size(24.dp),
         )
     }
 }
 
+/** 48dp 文案入口：弹幕 / 选集 / 倍速；绢帛字，暖金描边胶囊口径。 */
 @Composable
-private fun ControllerText(label: String, onClick: () -> Unit) {
+private fun BarTextEntry(
+    label: String,
+    onClick: () -> Unit,
+) {
     val gesture = rememberInkGesture(enabled = true, onClick = onClick)
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
+            .height(48.dp)
+            .clip(RoundedCornerShape(ComponentTokens.tagRadius))
             .then(gesture.gestureModifier)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = ComponentTokens.spaceMd),
         contentAlignment = Alignment.Center,
     ) {
         BasicText(
             text = label,
-            style = TextStyle(color = EasternTokens.paper, fontSize = 13.sp, fontFamily = FontFamily.SansSerif),
+            style = TextStyle(
+                color = EasternTokens.paper,
+                fontSize = 14.sp,
+                fontFamily = FontFamily.SansSerif,
+            ),
         )
     }
 }
 
+/** 分辨率烙印：真实宽×高胶囊，茶玻墨底 + 暖金 1dp 描边；未知尺寸由宿主隐藏。 */
 @Composable
-private fun ControllerProgress(progress: Float, modifier: Modifier = Modifier) {
-    val fraction = progress.coerceIn(0f, 1f)
+private fun ResolutionBadge(
+    label: String,
+    modifier: Modifier = Modifier,
+) {
     Box(
         modifier = modifier
-            .height(1.5.dp)
-            .clip(RoundedCornerShape(2.dp))
-            .background(EasternTokens.paper.copy(alpha = 0.25f)),
+            .clip(RoundedCornerShape(ComponentTokens.pillRadius))
+            .background(ComponentTokens.bgOverlay)
+            .border(ComponentTokens.borderWidth, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.pillRadius))
+            .padding(horizontal = ComponentTokens.spaceSm, vertical = 6.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(
-            Modifier
-                .fillMaxWidth(fraction)
-                .height(1.5.dp)
-                .background(ComponentTokens.brandGold),
+        BasicText(
+            text = label,
+            style = TextStyle(
+                color = EasternTokens.paper,
+                fontSize = 12.sp,
+                fontFamily = FontFamily.SansSerif,
+            ),
         )
     }
-    Spacer(Modifier.width(0.dp))
+}
+
+/** 缓冲 / 加载态：暖金三点 + 次阶衬线提示；不压触控入口。 */
+@Composable
+private fun VideoLoadingOverlay(
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(ComponentTokens.sheetRadius))
+            .frostGlass(RoundedCornerShape(ComponentTokens.sheetRadius))
+            .padding(ComponentTokens.spaceBlock24),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        InkLoadingDots(dotColor = ComponentTokens.brandGold)
+        Spacer(Modifier.height(ComponentTokens.spaceMd))
+        BasicText(
+            text = "缓冲中",
+            style = TextStyle(
+                color = EasternTokens.mutedSoft,
+                fontSize = 13.sp,
+                fontFamily = FontFamily.Serif,
+            ),
+        )
+    }
+}
+
+/** 播放失败态：空态插图 + 文案 + 重试入口；重试回灌宿主既有起播链路。 */
+@Composable
+private fun VideoErrorOverlay(
+    message: String,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .background(EasternTokens.scrim)
+            .padding(ComponentTokens.spaceBlock24),
+        contentAlignment = Alignment.Center,
+    ) {
+        InkEmptyState(
+            message = message.ifBlank { "播放失败" },
+            actionLabel = "重试",
+            onAction = onRetry,
+            compact = true,
+        )
+    }
+}
+
+/** 无剧集 / 无章节兜底态：空态文案，不留白屏；数据回灌后由宿主摘层。 */
+@Composable
+private fun VideoEmptyOverlay(
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .background(EasternTokens.bgPage)
+            .padding(ComponentTokens.spaceBlock24),
+        contentAlignment = Alignment.Center,
+    ) {
+        InkEmptyState(
+            message = "暂无剧集",
+            compact = true,
+        )
+    }
+}
+
+/** 选集半屏：暖金描边胶囊纵向列表；选中暖金字，常态正文墨；浮层升起走面板弹簧。 */
+@Composable
+private fun VideoChapterSheet(
+    visible: Boolean,
+    episodes: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    InkBottomSheet(
+        visible = visible,
+        onDismiss = onDismiss,
+        title = "选集",
+    ) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.6f)
+                .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm),
+            verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
+        ) {
+            itemsIndexed(episodes) { index, title ->
+                val selected = index == selectedIndex
+                val gesture = rememberInkGesture(enabled = true, onClick = { onSelect(index) })
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(ComponentTokens.tagRadius))
+                        .frostGlass(RoundedCornerShape(ComponentTokens.tagRadius))
+                        .border(
+                            ComponentTokens.borderWidth,
+                            if (selected) EasternTokens.gold else EasternTokens.goldStroke,
+                            RoundedCornerShape(ComponentTokens.tagRadius),
+                        )
+                        .then(gesture.gestureModifier)
+                        .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm),
+                ) {
+                    BasicText(
+                        text = title,
+                        style = TextStyle(
+                            color = if (selected) ComponentTokens.brandGold else ComponentTokens.textPrimary,
+                            fontSize = 14.sp,
+                            fontFamily = FontFamily.Serif,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * 悬浮窗控制器：关闭 / 播放暂停 / 全屏 + 底部暖金细线进度。
+ * 悬浮窗表面与拖动逻辑仍由宿主既有链路承接，本层只出视觉。
+ */
+@Composable
+fun VideoFloatingController(
+    playing: Boolean,
+    progress: Float,
+    onClose: () -> Unit,
+    onPlayPause: () -> Unit,
+    onFullscreen: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .background(EasternTokens.scrim)
+                .padding(horizontal = ComponentTokens.spaceSm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            BarIconButton(
+                icon = R.drawable.ic_baseline_close,
+                contentDescription = "close_floating",
+                onClick = onClose,
+            )
+            Spacer(Modifier.weight(1f))
+            BarIconButton(
+                icon = R.drawable.ic_fullscreen,
+                contentDescription = "fullscreen_floating",
+                onClick = onFullscreen,
+            )
+        }
+
+        BarIconButton(
+            icon = if (playing) R.drawable.ic_pause_24dp else R.drawable.ic_play_24dp,
+            contentDescription = "play_pause_floating",
+            onClick = onPlayPause,
+            modifier = Modifier.align(Alignment.Center),
+        )
+
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(1.5.dp)
+                .align(Alignment.BottomStart)
+                .background(ComponentTokens.colorDivider),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth(progress.coerceIn(0f, 1f))
+                    .height(1.5.dp)
+                    .background(ComponentTokens.brandGold),
+            )
+        }
+    }
 }

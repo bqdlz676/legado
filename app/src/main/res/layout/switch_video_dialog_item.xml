@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 选集 / 倍速条目：绢帛磨砂胶囊（video_chip_bg），正文墨字；行高 48dp 保触控热区。 -->
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/text1"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/card_video_background"
+    android:background="@drawable/video_chip_bg"
     android:gravity="center_vertical"
+    android:minHeight="48dp"
     android:paddingLeft="15dp"
     android:paddingTop="10dp"
     android:paddingRight="15dp"
     android:paddingBottom="10dp"
-    android:textColor="@color/ink_bg_page"
-    android:textSize="15sp">
-
-</TextView>
+    android:textColor="@color/ink_text_primary"
+    android:textSize="15sp" />

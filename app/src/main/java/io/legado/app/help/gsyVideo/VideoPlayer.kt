@@ -83,6 +83,12 @@ class VideoPlayer: StandardGSYVideoPlayer {
 
     fun getLockCurScreen() = mLockCurScreen
 
+    /** 当前播放器状态（GSY 状态机只读外露，供外层视觉层判定失败 / 缓冲态；不改动播放逻辑）。 */
+    val currentState: Int get() = mCurrentState
+
+    /** 失败态视觉回调：外层空态挂接点；回调只驱动显隐，不重启播放器、不改解码链路。 */
+    var onErrorOverlay: (() -> Unit)? = null
+
     public override fun lockTouchLogic() = super.lockTouchLogic()
 
     override fun init(context: Context) {
@@ -446,6 +452,8 @@ class VideoPlayer: StandardGSYVideoPlayer {
         super.onError(what, extra)
         VideoPlay.saveRead()
         mSeekOnStart = VideoPlay.durChapterPos.toLong()
+        // 仅通知外层视觉层渲染失败空态；重试由宿主回灌既有 startPlay 链路，解码策略不在此触碰。
+        onErrorOverlay?.invoke()
     }
 
 

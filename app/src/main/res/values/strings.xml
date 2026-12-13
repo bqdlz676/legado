@@ -1433,6 +1433,7 @@
     <string name="read_record_book_count">已读 %1$d 本书</string>
     <string name="read_record_total_duration">共阅读 %1$s</string>
     <string name="read_record_no_chapter">暂无章节数据</string>
+    <string name="video_no_episode">暂无剧集</string>
     <string name="read_record_no_author">暂无作者数据</string>
     <string name="read_record_legacy_authors">旧版合并记录：%1$s</string>
     <string name="backup_content_read_record_covers">阅读记录封面快照</string>

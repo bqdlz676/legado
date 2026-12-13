@@ -12,6 +12,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.WindowManager
+import android.widget.TextView
 import android.view.textclassifier.TextClassifier
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -43,6 +44,7 @@ import io.legado.app.help.TextViewTagHandler
 import io.legado.app.help.WebCacheManager
 import io.legado.app.help.book.removeType
 import io.legado.app.help.config.AppConfig
+import io.legado.app.help.exoplayer.CodecMonitor
 import io.legado.app.help.gsyVideo.VideoPlayer
 import io.legado.app.help.http.ForegroundWebViewGate
 import io.legado.app.help.webView.PooledWebView
@@ -168,7 +170,9 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
                 VideoPlay.saveRead(durChapterPos)
                 if (VideoPlay.episodes.isNullOrEmpty()) {
                     binding.chapters.visibility = View.GONE
+                    binding.emptyEpisode.visibility = View.VISIBLE
                 } else {
+                    binding.emptyEpisode.visibility = View.GONE
                     binding.chapters.visibility = View.VISIBLE
                     val adapter = binding.chapters.adapter as? ChapterAdapter
                     adapter?.updateData(VideoPlay.episodes)
@@ -247,8 +251,11 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
         }
         showBook(book)
         if (VideoPlay.episodes.isNullOrEmpty()) {
+            // 无剧集 / 无章节兜底态：目录为空时显空态文案，不留白屏；数据回灌后由 upView 分支复位。
             binding.chapters.gone()
+            binding.emptyEpisode.visible()
         } else {
+            binding.emptyEpisode.gone()
             binding.chapters.visible()
             showToc(VideoPlay.episodes!!)
         }
@@ -482,7 +489,9 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
                 VideoPlay.upEpisodes()
                 if (VideoPlay.episodes.isNullOrEmpty()) {
                     binding.chapters.visibility = View.GONE
+                    binding.emptyEpisode.visibility = View.VISIBLE
                 } else {
+                    binding.emptyEpisode.visibility = View.GONE
                     binding.chapters.visibility = View.VISIBLE
                     val adapter = binding.chapters.adapter as? ChapterAdapter
                     adapter?.updateData(VideoPlay.episodes)
@@ -584,6 +593,22 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
         }
     }
 
+    /**
+     * 分辨率烙印：只读展示解码输出真实宽×高；尺寸未知时隐藏。
+     * 仅取 playerView 已暴露的表面尺寸，不查询 / 不改动解码器与缓冲策略。
+     */
+    private fun refreshResolutionBadge() {
+        val badge = playerView.findViewById<TextView>(R.id.resolution_badge) ?: return
+        val width = playerView.currentVideoWidth
+        val height = playerView.currentVideoHeight
+        if (width > 0 && height > 0) {
+            badge.text = "$width×$height"
+            badge.visible()
+        } else {
+            badge.gone()
+        }
+    }
+
     private fun setupPlayerView() {
         val displayMetrics = resources.displayMetrics
         val screenWidth = displayMetrics.widthPixels
@@ -599,11 +624,25 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
         playerView.isNeedOrientationUtils = false //关闭自带的屏幕方向控制
         playerView.fullscreenButton.setOnClickListener { toggleFullScreen() }
         playerView.setBackFromFullScreenListener { toggleFullScreen() }
+        // 失败态视觉挂接：回调只驱动空态显隐；重试回灌既有 startPlay 解码链路，不改解码策略 / 缓冲参数。
+        playerView.onErrorOverlay = {
+            val lastError = CodecMonitor.snapshot().lastError
+            binding.errorMessage.text = lastError?.takeIf { it.isNotBlank() }
+                ?: getString(R.string.read_record_no_chapter)
+            binding.stateError.visible()
+        }
+        binding.btnRetry.setOnClickListener {
+            binding.stateError.gone()
+            VideoPlay.startPlay(playerView)
+        }
         playerView.setVideoAllCallBack(object : GSYSampleCallBack() {
             @SuppressLint("SourceLockedOrientationActivity")
             override fun onPrepared(url: String?, vararg objects: Any?) {
                 super.onPrepared(url, *objects)
                 playerView.post {
+                    // 起播成功即收回失败空态；分辨率烙印按真实解码尺寸刷新，未知尺寸隐藏。
+                    binding.stateError.gone()
+                    refreshResolutionBadge()
                     val player = playerView.getCurrentPlayer()
                     if (VideoPlay.lockCurScreen &&  !player.getLockCurScreen()) {
                         player.lockTouchLogic()
