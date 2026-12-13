@@ -159,8 +159,15 @@ data class InkExplosionModel(
 /** 扩散段终点（0.58）：此前碎点飞散、墨团铺开；此后进入消散渐隐。 */
 private const val DISSIPATE_START: Float = 0.58f
 
-/** 墨爆绘制：进度 t ∈ [0,1] 跨「起爆 / 扩散 / 消散」三段；纯函数，无状态、无每帧对象分配。 */
-private fun DrawScope.drawInkExplosion(
+/**
+ * 墨爆唯一绘制实现（公开固定进度入口）：进度 t ∈ [0,1] 跨「起爆 / 扩散 / 消散」三段；
+ * 纯函数，无状态、无每帧对象分配。
+ *
+ * 同源口径：动画组件 [InkExplosion] 与快照固定进度帧 [InkExplosionFrame] 都调本函数，
+ * 同一进度下画面逐像素一致；不存在第二份平行绘制实现。进度入参在本函数内钳到 [0,1]，
+ * 越界不崩（>1 按 1 收尾，<0 按空帧返回）。
+ */
+fun DrawScope.drawInkExplosionFrame(
     progress: Float,
     config: InkExplosionConfig,
     model: InkExplosionModel,
@@ -273,6 +280,33 @@ fun InkExplosion(
         onFinished()
     }
     Canvas(modifier = modifier) {
-        drawInkExplosion(progress.value, config, model)
+        drawInkExplosionFrame(progress.value, config, model)
+    }
+}
+
+/**
+ * 墨爆固定进度帧组件：不挂 [Animatable] / [LaunchedEffect]，不在本件内做时序、缓动或回调；
+ * 只把给定 [progress] 直接交给唯一绘制实现 [drawInkExplosionFrame] 画一次。
+ *
+ * 与动画同源：粒子几何同样由 [InkExplosionModel.build] 按配置 / 种子一次性构建，绘制分支、
+ * 色值、半径、渐隐系数全部复用动画那份代码；固定进度帧与动画在该进度下逐像素一致。
+ * 供快照策展帧（0.10 / 0.42 / 0.88）与其它需要钉住进度的预览场景使用。
+ *
+ * @param progress 固定进度，取值 [0,1]；越界由 [drawInkExplosionFrame] 钳位，不崩。
+ * @param config 粒子数量 / 半径 / 种子配置；时长字段在本件不参与动画。
+ * @param modifier 布局修饰；组件自身不消费触摸事件。
+ */
+@Composable
+fun InkExplosionFrame(
+    progress: Float,
+    config: InkExplosionConfig = InkExplosionConfig(),
+    modifier: Modifier = Modifier,
+) {
+    // 粒子几何只随配置 / 种子重建；与动画组件同一构建口径，帧间不新建列表、不新建 Paint
+    val model = remember(config.inkCount, config.goldCount, config.seed) {
+        InkExplosionModel.build(config)
+    }
+    Canvas(modifier = modifier) {
+        drawInkExplosionFrame(progress, config, model)
     }
 }
