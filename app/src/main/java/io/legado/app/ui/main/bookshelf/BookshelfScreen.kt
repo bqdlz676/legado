@@ -274,6 +274,17 @@ fun BookshelfScreen(
     // U4 网络真源：由宿主观察者下发（断 / 恢复即时生效）。空架在断网时走 Offline 变体文案，
     // 但状态仍报 EMPTY（见 ShelfStateDeriver 优先级），本参数只影响空态卡用哪个变体与文案。
     networkAvailable: Boolean = true,
+    // R41 本地筛选：筛选态 + 三类 facet 由宿主现算注入；回调翻转选中位 / 一键复位。屏内不订阅数据库。
+    filterState: ShelfFilterState = ShelfFilterState(),
+    statusFacets: List<ShelfStatusFacet> = emptyList(),
+    groupFacets: List<ShelfGroupFacet> = emptyList(),
+    sourceFacets: List<ShelfSourceFacet> = emptyList(),
+    rawBookCount: Int = 0,
+    onShelfQueryChange: (String) -> Unit = {},
+    onToggleShelfStatus: (ShelfReadStatus) -> Unit = {},
+    onToggleShelfGroup: (Long) -> Unit = {},
+    onToggleShelfSource: (String) -> Unit = {},
+    onClearShelfFilter: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyGridState()
@@ -342,6 +353,8 @@ fun BookshelfScreen(
     var searchState by rememberSaveable(stateSaver = ShelfSearchStateSaver) {
         mutableStateOf(ShelfSearch.closed)
     }
+    // R41：本地筛选面板开合态（仅画面层；查询词与三类选中位归宿主 filterState，会话内保留，不落盘）。
+    var filterPanelOpen by remember { mutableStateOf(false) }
     // 分区推导按状态记忆：每敲一字整屏重组一次，不记忆就让 bodyOf 在每次重组重跑一遍，
     // 面板里几十个派生分支也跟着重算（纯函数但非零成本）；key 用两个真源，语义不变。
     val overlayBody = remember(searchState, searchUiState) {
@@ -490,6 +503,19 @@ fun BookshelfScreen(
                 onOpenStats = onOpenStats,
                 onOpenGallery = onOpenGallery,
                 onOpenGroups = onOpenGroups,
+                // R41 本地筛选面板开合与条件回调，直透宿主持有态。
+                filterPanelOpen = filterPanelOpen,
+                onToggleFilterPanel = { filterPanelOpen = !filterPanelOpen },
+                filterState = filterState,
+                statusFacets = statusFacets,
+                groupFacets = groupFacets,
+                sourceFacets = sourceFacets,
+                rawBookCount = rawBookCount,
+                onShelfQueryChange = onShelfQueryChange,
+                onToggleShelfStatus = onToggleShelfStatus,
+                onToggleShelfGroup = onToggleShelfGroup,
+                onToggleShelfSource = onToggleShelfSource,
+                onClearShelfFilter = onClearShelfFilter,
             )
 
             else -> ShelfGrid(
@@ -519,6 +545,19 @@ fun BookshelfScreen(
                 onOpenStats = onOpenStats,
                 onOpenGallery = onOpenGallery,
                 onOpenGroups = onOpenGroups,
+                // R41 本地筛选面板开合与条件回调，直透宿主持有态。
+                filterPanelOpen = filterPanelOpen,
+                onToggleFilterPanel = { filterPanelOpen = !filterPanelOpen },
+                filterState = filterState,
+                statusFacets = statusFacets,
+                groupFacets = groupFacets,
+                sourceFacets = sourceFacets,
+                rawBookCount = rawBookCount,
+                onShelfQueryChange = onShelfQueryChange,
+                onToggleShelfStatus = onToggleShelfStatus,
+                onToggleShelfGroup = onToggleShelfGroup,
+                onToggleShelfSource = onToggleShelfSource,
+                onClearShelfFilter = onClearShelfFilter,
             )
         }
 
@@ -651,6 +690,19 @@ private fun ShelfGrid(
     onOpenGroups: () -> Unit = {},
     modifier: Modifier = Modifier,
     networkAvailable: Boolean = true,
+    // R41 本地筛选：开合态 + 筛选态 + 三类 facet + 条件回调，由主屏透传。
+    filterPanelOpen: Boolean = false,
+    onToggleFilterPanel: () -> Unit = {},
+    filterState: ShelfFilterState = ShelfFilterState(),
+    statusFacets: List<ShelfStatusFacet> = emptyList(),
+    groupFacets: List<ShelfGroupFacet> = emptyList(),
+    sourceFacets: List<ShelfSourceFacet> = emptyList(),
+    rawBookCount: Int = 0,
+    onShelfQueryChange: (String) -> Unit = {},
+    onToggleShelfStatus: (ShelfReadStatus) -> Unit = {},
+    onToggleShelfGroup: (Long) -> Unit = {},
+    onToggleShelfSource: (String) -> Unit = {},
+    onClearShelfFilter: () -> Unit = {},
 ) {
     // 列数双因子：R-V-1386 屏宽档（≥360dp 三列 / 否则两列）；R-V-239/240/243 字号缩放档
     // （1.3x 两列、2.0x 单列并折叠作者名）。纯函数档位在 ShelfParams，NaN 兜底回落屏宽档。
@@ -682,8 +734,29 @@ private fun ShelfGrid(
                 onOpenStats = onOpenStats,
                 onOpenGallery = onOpenGallery,
                 onOpenGroups = onOpenGroups,
+                filterActive = filterState.active,
+                onToggleFilter = onToggleFilterPanel,
                 modifier = Modifier.padding(bottom = 4.dp),
             )
+        }
+
+        // R41：本地搜索 / 筛选面板（页眉展开条）；开合态在主屏持有，查询词与选中位归宿主 filterState。
+        if (filterPanelOpen) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                ShelfFilterPanel(
+                    query = filterState.query,
+                    statusFacets = statusFacets,
+                    groupFacets = groupFacets,
+                    sourceFacets = sourceFacets,
+                    rawCount = rawBookCount,
+                    resultCount = books.size,
+                    onQueryChange = onShelfQueryChange,
+                    onToggleStatus = onToggleShelfStatus,
+                    onToggleGroup = onToggleShelfGroup,
+                    onToggleSource = onToggleShelfSource,
+                    onClearFilter = onClearShelfFilter,
+                )
+            }
         }
 
         // Y-04 每日一诗：挂书架页眉之下；语料缺件 / 解析失败由卡片内兜底诗占位，不留空白卡。
@@ -711,14 +784,30 @@ private fun ShelfGrid(
         if (books.isEmpty()) {
             if (!refreshing) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    // 空架变体跟网络态走：断网时给 Offline 断环 + 本地册数（0 本也如实说），
-                    // 但状态机仍为 EMPTY，导入出口可用。
-                    EmptyShelf(
-                        onImport = onImport,
-                        onRetry = onRetry,
-                        offline = !networkAvailable,
-                        bookCount = books.size,
-                    )
+                    // R41 空态分支：全架为空 → 既有空架导入出口；架上有书但筛选零命中 → 说明 + 清除筛选。
+                    // 两类空态分开呈现，不把「搜不到」混成「没书」；空架时即便有查询词也不落筛选空态。
+                    if (rawBookCount == 0) {
+                        // 空架变体跟网络态走：断网时给 Offline 断环 + 本地册数（0 本也如实说），
+                        // 但状态机仍为 EMPTY，导入出口可用。
+                        EmptyShelf(
+                            onImport = onImport,
+                            onRetry = onRetry,
+                            offline = !networkAvailable,
+                            bookCount = books.size,
+                        )
+                    } else if (filterState.active) {
+                        ShelfFilterEmpty(
+                            rawCount = rawBookCount,
+                            onClear = onClearShelfFilter,
+                        )
+                    } else {
+                        EmptyShelf(
+                            onImport = onImport,
+                            onRetry = onRetry,
+                            offline = !networkAvailable,
+                            bookCount = books.size,
+                        )
+                    }
                 }
             } else {
                 // 刷新中且暂无缓存：先铺骨架，不留白
@@ -757,6 +846,8 @@ private fun ShelfHeader(
     onOpenStats: () -> Unit,
     onOpenGallery: () -> Unit,
     onOpenGroups: () -> Unit,
+    filterActive: Boolean = false,
+    onToggleFilter: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -806,6 +897,8 @@ private fun ShelfHeader(
             )
             // D25：搜索入口只开这一处（书架页下拉浮层），不再跳独立搜索页。
             SearchGlyphButton(onSearch)
+            // R41：本地筛选面板开合；条件生效时「筛」印暖金高亮（filterActive）。
+            FilterGlyphButton(filterActive, onToggleFilter)
             // R35 阅读留痕统计：页眉「痕」印拉起统计屏；无留痕由统计页自身空态承接。
             StatsGlyphButton(onOpenStats)
             // R35 军图聚合：页眉「图」印拉起舆图 / 战役 / 星象 / 纪年中枢半屏。
@@ -823,6 +916,73 @@ private fun ShelfHeader(
                 ),
             )
         }
+    }
+}
+
+/**
+ * R41 页眉「筛」印：展开 / 收起本地筛选面板；条件生效（active）时暖金底高亮，
+ * 未选回落绢帛面云金字。48dp 触控热区，读屏带开合语义与选中态描述。
+ */
+@Composable
+private fun FilterGlyphButton(active: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = { onToggle() })
+            }
+            .semantics {
+                contentDescription = "书架筛选"
+                role = Role.Button
+                stateDescription = if (active) "筛选生效中" else "未筛选"
+                onClick(label = if (active) "收起筛选" else "展开筛选") {
+                    onToggle()
+                    true
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(20.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(if (active) ShelfTokens.brandGold.copy(alpha = 0.14f) else ShelfTokens.bgSurface),
+            contentAlignment = Alignment.Center,
+        ) {
+            BasicText(
+                text = "筛",
+                style = TextStyle(
+                    fontFamily = ShelfTokens.serifTitle,
+                    fontSize = 12.sp,
+                    color = if (active) ShelfTokens.textAccent else ShelfTokens.brandGold,
+                ),
+            )
+        }
+    }
+}
+
+/**
+ * R41 筛选零命中空态：架上有书但当前查询 / 条件无命中。复用既有 EmptyStateCard（NotFound 变体）
+ * 承担「无结果」主视觉，下方挂既有 ShelfInkButton「清除筛选」一键复位；不新造空态视觉件。
+ */
+@Composable
+private fun ShelfFilterEmpty(
+    rawCount: Int,
+    onClear: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = ComponentTokens.spaceBlock24),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceLg),
+    ) {
+        EmptyStateCard(
+            kind = EmptyKind.NotFound,
+            detailText = "全架 $rawCount 卷中，没有符合当前搜索 / 筛选条件的书卷",
+        )
+        ShelfInkButton(text = "清除筛选", accent = true, onClick = onClear)
     }
 }
 
@@ -1184,6 +1344,19 @@ private fun OfflineShelf(
     onOpenStats: () -> Unit = {},
     onOpenGallery: () -> Unit = {},
     onOpenGroups: () -> Unit = {},
+    // R41 本地筛选：与主屏 / ShelfGrid 同一套透传参数；离线缓存书卷同样可按条件收窄。
+    filterPanelOpen: Boolean = false,
+    onToggleFilterPanel: () -> Unit = {},
+    filterState: ShelfFilterState = ShelfFilterState(),
+    statusFacets: List<ShelfStatusFacet> = emptyList(),
+    groupFacets: List<ShelfGroupFacet> = emptyList(),
+    sourceFacets: List<ShelfSourceFacet> = emptyList(),
+    rawBookCount: Int = 0,
+    onShelfQueryChange: (String) -> Unit = {},
+    onToggleShelfStatus: (ShelfReadStatus) -> Unit = {},
+    onToggleShelfGroup: (Long) -> Unit = {},
+    onToggleShelfSource: (String) -> Unit = {},
+    onClearShelfFilter: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -1244,6 +1417,18 @@ private fun OfflineShelf(
                 onOpenStats = onOpenStats,
                 onOpenGallery = onOpenGallery,
                 onOpenGroups = onOpenGroups,
+                filterPanelOpen = filterPanelOpen,
+                onToggleFilterPanel = onToggleFilterPanel,
+                filterState = filterState,
+                statusFacets = statusFacets,
+                groupFacets = groupFacets,
+                sourceFacets = sourceFacets,
+                rawBookCount = rawBookCount,
+                onShelfQueryChange = onShelfQueryChange,
+                onToggleShelfStatus = onToggleShelfStatus,
+                onToggleShelfGroup = onToggleShelfGroup,
+                onToggleShelfSource = onToggleShelfSource,
+                onClearShelfFilter = onClearShelfFilter,
                 modifier = Modifier.weight(1f),
             )
         }
