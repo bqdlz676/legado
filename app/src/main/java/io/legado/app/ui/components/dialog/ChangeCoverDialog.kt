@@ -17,13 +17,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkEmptyState
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 换封面弹窗（对应旧 `dialog_change_cover.xml`）。
@@ -84,13 +85,16 @@ fun ChangeCoverDialog(
 
 @Composable
 private fun CoverThumb(cover: CoverRowUi, onClick: () -> Unit) {
+    // 为什么在这里读 LocalSkin：封面发丝描边要随当前皮肤色板切换；LocalSkin.current 只允许在 @Composable 组合期求值，本函数即组合期作用域，不进普通 getter / 方法。
+    val spec = LocalSkin.current
     Box(
         Modifier
             .fillMaxWidth()
             .aspectRatio(3f / 4f)
             .clip(RoundedCornerShape(ComponentTokens.cardRadius))
             .background(ComponentTokens.bgSurface)
-            .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.cardRadius))
+            // 为什么换 strokeHairline：旧 EasternTokens.goldStroke 是旧体系金 45% 描边，落文契约封面发丝线走当前皮肤 strokeHairline 槽；1dp 线宽与卡片圆角原样保留，点击仍走无涟漪 clickableNoRipple。
+            .border(1.dp, Color(spec.palette.strokeHairline), RoundedCornerShape(ComponentTokens.cardRadius))
             .clickableNoRipple(onClick)
             .padding(6.dp),
         contentAlignment = Alignment.Center,

@@ -21,7 +21,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkEmptyState
 
 /**
@@ -187,9 +186,10 @@ private fun SourceRow(row: SourceRowUi, onClick: () -> Unit) {
             ),
         )
         if (row.current) {
+            // 为什么换 brandGold：旧 EasternTokens.gold 是已废弃旧体系暖金，落文契约里当前源对勾统一走组件库品牌金；14sp 衬线与对勾分支原样保留。
             BasicText(
                 "✓",
-                style = TextStyle(color = EasternTokens.gold, fontSize = 14.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = ComponentTokens.brandGold, fontSize = 14.sp, fontFamily = FontFamily.Serif),
             )
         }
     }

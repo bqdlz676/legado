@@ -82,13 +82,14 @@ fun InkBottomBar(
     // 设置页镜像 → 底栏：监听同一偏好键，回调只重读状态位（不写、不缓存第二份）；
     // 为什么用偏好监听而不是事件总线：两处本就是同一键的两个视图，监听键变更不会漏改。
     DisposableEffect(context) {
-        val prefs = context.defaultSharedPreferences
+        // 截图 / headless 宿主未装配：偏好取不到时不挂监听，避免空宿主解引用把底栏帧带崩；真实宿主路径行为不变。
+        val prefs = runCatching { context.defaultSharedPreferences }.getOrNull()
         val listener =
             android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, changed ->
                 if (changed == SfxModePrefStore.PREF_KEY) mode = InkSoundPool.currentMode
             }
-        prefs.registerOnSharedPreferenceChangeListener(listener)
-        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+        prefs?.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs?.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
     // 进出场进度：0 = 收起金线态，1 = 底栏落定；大行程起落取 sheet 弹簧档（InkMotion.sheetSpring）。

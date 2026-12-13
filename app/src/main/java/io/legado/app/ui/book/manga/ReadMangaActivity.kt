@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -100,10 +101,13 @@ import io.legado.app.ui.book.search.SourceCompareSheetDialog
 import io.legado.app.ui.book.toc.TocActivityResult
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.InkLoadingDots
+import io.legado.app.ui.components.effect.InkExplosion
+import io.legado.app.ui.components.effect.InkExplosionConfig
+import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
+import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.ui.widget.ReaderInfoBarView
 import io.legado.app.ui.widget.number.NumberPickerDialog
 import io.legado.app.ui.widget.recycler.LoadMoreView
@@ -1173,9 +1177,12 @@ private fun MangaReaderShell(
     onRetryFollow: () -> Unit,
 ) {
     val context = LocalContext.current
+    // 当前皮肤色板：只在组合期读 LocalSkin.current；缺省回落绢帛墨金，壳层不硬编码色值。
+    val palette = LocalSkin.current.palette
 
-    // 菜单进退：顶 / 底栏共用同一档 spring，不一滑一淡；离场段保留子树直到进度回 0。
-    val menuEnter = rememberSpringEnter(menu.visible, EasternTokens.panelSpring<Float>())
+    // 菜单进退：顶 / 底栏共用同一档 spring（InkMotion.sheetSpring 面板档 0.72 阻尼 / 320 刚度），
+    // 不一滑一淡；离场段保留子树直到进度回 0。弹簧规格收口 InkMotion，壳内不手填阻尼刚度。
+    val menuEnter = rememberSpringEnter(menu.visible, InkMotion.sheetSpring<Float>())
 
     // 帧率自适应粒子档位：50fps 以上满档，30–50 中档，30 以下轻档；墨晕 / 墨斑 / 冲击环层次不砍，
     // 只收飞溅碎点同屏数量，帧率掉档不减观感层次。
@@ -1205,12 +1212,13 @@ private fun MangaReaderShell(
         }
     }
     val explosionConfig = when (qualityTier) {
-        0 -> io.legado.app.ui.components.effect.InkExplosionConfig(inkCount = 12, goldCount = 4)
-        1 -> io.legado.app.ui.components.effect.InkExplosionConfig(inkCount = 22, goldCount = 6)
-        else -> io.legado.app.ui.components.effect.InkExplosionConfig(inkCount = 34, goldCount = 8)
+        0 -> InkExplosionConfig(inkCount = 12, goldCount = 4)
+        1 -> InkExplosionConfig(inkCount = 22, goldCount = 6)
+        else -> InkExplosionConfig(inkCount = 34, goldCount = 8)
     }
 
-    Box(Modifier.fillMaxSize().background(io.legado.app.ui.components.ComponentTokens.bgPage)) {
+    // 整屏底取 ComponentTokens.bgPage 冻结纸面色；不内联 hex，换肤走 token 槽位派生。
+    Box(Modifier.fillMaxSize().background(ComponentTokens.bgPage)) {
         // 旧渲染链：帧内列表 / 缩放 / 双击 / 预加载全部保留在旧 View 内部。
         AndroidView(factory = { frame }, modifier = Modifier.fillMaxSize())
 
@@ -1250,7 +1258,8 @@ private fun MangaReaderShell(
                     androidx.compose.foundation.text.BasicText(
                         text = context.getString(R.string.loading),
                         style = TextStyle(
-                            color = EasternTokens.mutedSoft,
+                            // 加载文案属三级辅助字：取皮肤 textTertiary 槽，不在壳内派生柔墨透明度。
+                            color = Color(palette.textTertiary),
                             fontSize = 14.sp,
                             fontFamily = FontFamily.Serif,
                         ),
@@ -1295,7 +1304,7 @@ private fun MangaReaderShell(
 
         // 切章墨爆转场：一轮粒子爆发，覆盖整屏但不消费翻页手势。
         if (burstTick > 0) {
-            io.legado.app.ui.components.effect.InkExplosion(
+            InkExplosion(
                 trigger = burstTick,
                 config = explosionConfig,
                 modifier = Modifier.matchParentSize(),

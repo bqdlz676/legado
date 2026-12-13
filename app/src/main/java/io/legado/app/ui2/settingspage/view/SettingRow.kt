@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
@@ -38,6 +39,7 @@ import io.legado.app.ui.components.InkSwitch
 import io.legado.app.ui.components.list.RowGlyph
 import io.legado.app.ui2.settingspage.state.SettingItem
 import io.legado.app.ui2.settingspage.state.SettingKind
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 单条设置行（落文语言）：左侧既有 glyph 槽位，中间标题 / 副标题两级文案，右侧按
@@ -46,7 +48,8 @@ import io.legado.app.ui2.settingspage.state.SettingKind
  * 状态与点击后果：
  *  - 控件当前值取自 [item]，行内不改草稿；任何交互都经 [onChange] 回传条目 id，
  *    取值、夹取、脏标记由上层草稿层处理。
- *  - 颜色全部取 [ComponentTokens] / [io.legado.app.ui.components.EasternTokens]，不硬编码色值。
+ *  - 颜色全部取当前皮肤 `LocalSkin.current.palette` 色槽；间距 / 圆角走组件静态档位
+ *    [ComponentTokens]，皮肤色槽与版式档位分离，屏内不硬编码色值。
  *  - 按压回弹走 [InkMotion.pressSpring]：近临界阻尼，松手回正，不留可见过冲；不挂 Material ripple。
  */
 @Composable
@@ -55,6 +58,8 @@ fun SettingRow(
     onChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 皮肤色槽只在组合期读一次：LocalSkin.current 不进普通 getter / Modifier 工厂 / 类方法。
+    val spec = LocalSkin.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     // 按压微缩：0.985 ↔ 1，近临界阻尼弹簧，松手即回正（InkMotion.pressSpring 口径）。
@@ -68,6 +73,7 @@ fun SettingRow(
         modifier = modifier
             .fillMaxWidth()
             .graphicsLayer(scaleX = scale, scaleY = scale)
+            // indication = null：行不挂 ripple，按压反馈只走弹簧缩放，符合落文无涟漪口径。
             .clickable(interactionSource = interaction, indication = null, onClick = {})
             .padding(horizontal = ComponentTokens.spaceSm, vertical = ComponentTokens.spaceSm),
         verticalAlignment = Alignment.CenterVertically,
@@ -75,7 +81,7 @@ fun SettingRow(
     ) {
         RowGlyph(
             glyph = leadingGlyph(item.kind),
-            tint = ComponentTokens.textSecondary,
+            tint = Color(spec.palette.textSecondary),
             modifier = Modifier.size(22.dp),
         )
 
@@ -86,7 +92,7 @@ fun SettingRow(
             BasicText(
                 text = item.title,
                 style = TextStyle(
-                    color = ComponentTokens.textPrimary,
+                    color = Color(spec.palette.textPrimary),
                     fontSize = 15.sp,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.Medium,
@@ -98,7 +104,7 @@ fun SettingRow(
                 BasicText(
                     text = item.subtitle,
                     style = TextStyle(
-                        color = ComponentTokens.textSecondary,
+                        color = Color(spec.palette.textSecondary),
                         fontSize = 12.sp,
                         fontFamily = FontFamily.SansSerif,
                     ),
@@ -120,6 +126,8 @@ fun SettingRow(
 /** 只读 / 二级页入口行：值以次级云灰展示，右侧 textTertiary 箭头标示可进下级；行内不自行跳页。 */
 @Composable
 private fun PlainActionRow(value: String) {
+    // 组合期取皮肤色槽：本件是 @Composable，读 LocalSkin.current 合规，不进普通函数。
+    val spec = LocalSkin.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs),
@@ -127,7 +135,7 @@ private fun PlainActionRow(value: String) {
         PlainValue(value)
         RowGlyph(
             glyph = RowGlyph.ARROW,
-            tint = ComponentTokens.textTertiary,
+            tint = Color(spec.palette.textTertiary),
             modifier = Modifier.size(20.dp),
         )
     }
@@ -144,6 +152,8 @@ private fun leadingGlyph(kind: SettingKind): RowGlyph = when (kind) {
 /** 自绘滑轨：底轨 + 已走段 + 端点圆点；点按 / 拖动均只回传 id，取值由上层解。 */
 @Composable
 private fun SliderControl(kind: SettingKind.Slider, onChange: () -> Unit) {
+    // 色槽在组合期读取：Canvas 绘制用色由当前皮肤传入，普通函数不持有 LocalSkin。
+    val spec = LocalSkin.current
     val span = kind.max - kind.min
     val fraction = if (span > 0f) {
         ((kind.value - kind.min) / span).coerceIn(0f, 1f)
@@ -160,8 +170,9 @@ private fun SliderControl(kind: SettingKind.Slider, onChange: () -> Unit) {
     ) {
         Canvas(Modifier.fillMaxWidth().height(24.dp)) {
             val centerY = size.height / 2f
-            val railColor = ComponentTokens.colorDivider
-            val accentColor = ComponentTokens.brandGold
+            // 底轨取凹陷纸面色，已走段 / 端点取描金 gold1；不写裸 hex，随皮肤明暗切换。
+            val railColor = Color(spec.palette.paperSunken)
+            val accentColor = Color(spec.palette.gold1)
             drawLine(
                 color = railColor,
                 start = Offset(0f, centerY),
@@ -177,7 +188,7 @@ private fun SliderControl(kind: SettingKind.Slider, onChange: () -> Unit) {
                 )
             }
             drawCircle(
-                color = ComponentTokens.brandGold,
+                color = accentColor,
                 radius = KNOB_R,
                 center = Offset(size.width * fraction, centerY),
             )
@@ -188,19 +199,21 @@ private fun SliderControl(kind: SettingKind.Slider, onChange: () -> Unit) {
 /** 选项弹层：点按展开候选列，选中项描金；选中后收起并回传条目 id。 */
 @Composable
 private fun ChoiceControl(kind: SettingKind.Choice, onChange: () -> Unit) {
+    // 组合期取皮肤色槽：底色 / 描金 / 三级字均来自当前皮肤 palette，不引用旧 EasternTokens。
+    val spec = LocalSkin.current
     var expanded by remember { mutableStateOf(false) }
     val current = kind.options.getOrElse(kind.selected) { "" }
     Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs)) {
         Box(
             Modifier
-                .background(ComponentTokens.bgSurface, RoundedCornerShape(ComponentTokens.chipRadius))
+                .background(Color(spec.palette.paperRaised), RoundedCornerShape(ComponentTokens.chipRadius))
                 .padding(horizontal = 10.dp, vertical = 6.dp)
                 .clickable { expanded = !expanded },
         ) {
             BasicText(
                 text = current,
                 style = TextStyle(
-                    color = ComponentTokens.textSecondary,
+                    color = Color(spec.palette.textSecondary),
                     fontSize = 13.sp,
                 ),
             )
@@ -211,7 +224,7 @@ private fun ChoiceControl(kind: SettingKind.Choice, onChange: () -> Unit) {
                 Box(
                     Modifier
                         .background(
-                            ComponentTokens.bgOverlay,
+                            Color(spec.palette.surfaceOverlay),
                             RoundedCornerShape(ComponentTokens.chipRadius),
                         )
                         .padding(horizontal = 10.dp, vertical = 6.dp)
@@ -223,8 +236,8 @@ private fun ChoiceControl(kind: SettingKind.Choice, onChange: () -> Unit) {
                     BasicText(
                         text = option,
                         style = TextStyle(
-                            color = if (selected) ComponentTokens.brandGold
-                            else ComponentTokens.textSecondary,
+                            color = if (selected) Color(spec.palette.gold1)
+                            else Color(spec.palette.textSecondary),
                             fontSize = 13.sp,
                         ),
                     )
@@ -237,10 +250,12 @@ private fun ChoiceControl(kind: SettingKind.Choice, onChange: () -> Unit) {
 /** 只读文本：不响应点击，值以次级云灰展示。 */
 @Composable
 private fun PlainValue(value: String) {
+    // 组合期取皮肤次阶字色；本件为 @Composable，读 LocalSkin.current 合规。
+    val spec = LocalSkin.current
     BasicText(
         text = value,
         style = TextStyle(
-            color = ComponentTokens.textSecondary,
+            color = Color(spec.palette.textSecondary),
             fontSize = 13.sp,
         ),
     )

@@ -20,8 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.ui2.skin.spec.BuiltinSkins
 
 /**
@@ -31,7 +30,8 @@ import io.legado.app.ui2.skin.spec.BuiltinSkins
  *  - [currentSkinId] 与内置皮肤 `SkinId.value` 比对，命中者描金边；
  *  - 点按方块经 [onPick] 回传皮肤 id；运行时真正落皮肤由
  *    [io.legado.app.ui2.skin.compose.SkinSwitcher] 接皮肤层完成，本件不直接改全局配色。
- *  - 缩略块取各皮肤自身色板（paperRaised 底 + gold1 / ink3 色块），便于一眼分辨取向。
+ *  - 缩略块取各皮肤自身色板（paperRaised 底 + gold1 / ink3 色块），便于一眼分辨取向；
+ *    未选中描边与名称字色取当前皮肤 `LocalSkin.current.palette`，不引用旧 EasternTokens。
  */
 @Composable
 fun SkinPickerRow(
@@ -39,6 +39,8 @@ fun SkinPickerRow(
     onPick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 皮肤色槽组合期读一次：LocalSkin.current 只在 @Composable 体内求值，不进普通函数 / 工厂。
+    val spec = LocalSkin.current
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -56,14 +58,16 @@ fun SkinPickerRow(
                 Box(
                     Modifier
                         .size(56.dp)
+                        // 缩略底取该内置皮肤自身 paperRaised，预览色随套系走，不混当前皮肤底色。
                         .background(
                             Color(builtin.palette.paperRaised),
                             RoundedCornerShape(10.dp),
                         )
                         .border(
                             width = if (selected) 2.dp else 1.dp,
-                            color = if (selected) ComponentTokens.brandGold
-                            else EasternTokens.goldStroke,
+                            // 选中描金 gold1；未选中细线 strokeHairline，均来自皮肤色槽，无裸 hex。
+                            color = if (selected) Color(spec.palette.gold1)
+                            else Color(spec.palette.strokeHairline),
                             shape = RoundedCornerShape(10.dp),
                         ),
                 ) {
@@ -94,7 +98,7 @@ fun SkinPickerRow(
                 BasicText(
                     text = builtin.name,
                     style = TextStyle(
-                        color = ComponentTokens.textSecondary,
+                        color = Color(spec.palette.textSecondary),
                         fontSize = 11.sp,
                     ),
                 )

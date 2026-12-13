@@ -29,7 +29,10 @@ object ShareCardSettings {
      * @return 非空题字文案。
      */
     fun inscription(): String =
-        appCtx.getPrefString(KEY_INSCRIPTION)?.trim().orEmpty().ifEmpty { DEFAULT_INSCRIPTION }
+        // 截图 / headless 环境无宿主偏好：读取失败回落默认题字，避免空宿主解引用进入书摘卡组合期。
+        runCatching { appCtx.getPrefString(KEY_INSCRIPTION)?.trim().orEmpty() }
+            .getOrDefault("")
+            .ifEmpty { DEFAULT_INSCRIPTION }
 
     /** 用户是否自填过题字（非默认）；供输入框占位与「恢复默认」判断。 */
     fun hasCustomInscription(): Boolean =

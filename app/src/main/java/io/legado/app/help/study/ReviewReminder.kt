@@ -25,7 +25,8 @@ object ReviewReminder {
     private const val REVIEW_GAP_MS: Long = 3L * 24 * 60 * 60 * 1000
 
     /** 开关默认开：首启即按记录提示；用户可在设置页关闭。 */
-    fun isEnabled(): Boolean = appCtx.getPrefBoolean(PREF_ENABLED, true)
+    // 截图 / headless 环境无 Application 宿主，appCtx 未初始化；读取包兜底回落默认开，不让偏好缺件把整帧带崩。
+    fun isEnabled(): Boolean = runCatching { appCtx.getPrefBoolean(PREF_ENABLED, true) }.getOrDefault(true)
 
     /** 开关回写；设置页落盘由渲染层调用，这里只提供同一口径的写入口。 */
     fun setEnabled(enabled: Boolean) {
