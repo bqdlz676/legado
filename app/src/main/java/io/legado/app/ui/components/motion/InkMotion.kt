@@ -196,7 +196,7 @@ object InkMotion {
             else -> null
         }
 
-        is TweenSpec<*> -> when (spec.delayMillis) {
+        is TweenSpec<*> -> when (spec.delay) {
             0 -> if (spec.durationMillis == GLOW_BREATH_MS) "glow" else "pressFade/reveal"
             else -> "reveal"
         }

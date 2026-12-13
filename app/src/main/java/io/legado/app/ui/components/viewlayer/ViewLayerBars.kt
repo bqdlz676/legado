@@ -154,7 +154,7 @@ fun InkSelectActionBar(
                 contentAlignment = Alignment.Center,
             ) {
                 if (allChecked) {
-                    BasicText("✓", TextStyle(color = EasternTokens.paper, fontSize = 12.sp))
+                    BasicText("✓", style = TextStyle(color = EasternTokens.paper, fontSize = 12.sp))
                 }
             }
             Spacer(Modifier.width(6.dp))
