@@ -17,8 +17,11 @@ class RssSourceDaoGroupFilterContractTest {
         )
     }
 
-    private val fragmentSource by lazy {
-        normalizedSource("src/main/java/io/legado/app/ui/main/rss/RssFragment.kt")
+    private val legacySubscriptionFragment: File? by lazy {
+        listOf(
+            File("src/main/java/io/legado/app/ui/main/rss/RssFragment.kt"),
+            File("app/src/main/java/io/legado/app/ui/main/rss/RssFragment.kt"),
+        ).firstOrNull { it.isFile }
     }
 
     private val groupQuery by lazy {
@@ -75,10 +78,10 @@ class RssSourceDaoGroupFilterContractTest {
         // 缺口（见报告）：新 Compose 壳未提供可点的分组条目，旧「点分组把 group:标题 回写搜索框」
         // 的交互（searchView.setQuery）暂无承接件。
 
-        // 订阅宿主：group: 前缀落到局部 key，再查启用分组源流。
-        assertTrue(fragmentSource.contains("val key = searchKey.substringAfter(\"group:\")"))
-        assertTrue(fragmentSource.contains("flowEnabledByGroup(key)"))
-        assertFalse(fragmentSource.contains("flowEnabledByGroup(\"%"))
+        // 订阅宿主旧 RssFragment 已随 D2 死壳批次删除：启用分组源流 flowEnabledByGroup 的
+        // 调用侧接线待 Compose 订阅宿主回填；DAO 侧 SQL 契约由 enabledGroupQuery 继续钉住，
+        // 此处只守「旧壳不得残留回潮」。
+        assertTrue(legacySubscriptionFragment == null)
     }
 
     private fun queryBefore(functionMarker: String): String {

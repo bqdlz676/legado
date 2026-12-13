@@ -1,7 +1,6 @@
 package io.legado.app.ui.rss.read
 
 import androidx.appcompat.app.AppCompatActivity
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import io.legado.app.constant.AppLog
 import io.legado.app.constant.SourceType
@@ -19,10 +18,16 @@ import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.startActivity
 import kotlinx.coroutines.Dispatchers.IO
 
+/**
+ * RSS 阅读跳转链路（落文 Compose 壳重写后保留）。
+ *
+ * 旧实现曾挂 `Fragment` 重载（`RssArticlesFragment` 点击链路）；该碎片随 D2 死壳批次下线，
+ * 本类只保留 Activity 宿主口径：历史记录点击与文章条目点击两条入口，类型分发（网页 / 图片 /
+ * 视频 / 规则正文）与旧实现一致。
+ */
 object ReadRss {
-    /**
-     * 通过RSS历史记录点击阅读
-     */
+
+    /** 通过 RSS 历史记录点击阅读。 */
     fun readRss(activity: AppCompatActivity, record: RssReadRecord) {
         val type = record.type
         if (type == 0) {
@@ -46,16 +51,17 @@ object ReadRss {
         readNoHtml(activity, record, type)
     }
 
-    fun readRss(fragment: Fragment, rssArticle: RssArticle,rssSource: RssSource? = null) {
+    /** RSS 文章条目点击阅读；记录写入沿用旧 `AppConfig.enableRssReadRecord` 开关口径。 */
+    fun readRss(activity: AppCompatActivity, rssArticle: RssArticle, rssSource: RssSource? = null) {
         val rssReadRecord = rssArticle.toRecord()
         if (AppConfig.enableRssReadRecord) {
             appDb.rssReadRecordDao.insertRecord(rssReadRecord)
         }
         val type = rssArticle.type
         if (type == 0) {
-            //web网页
+            // web 网页
             ReadRssActivity.start(
-                fragment.requireContext(),
+                activity,
                 rssArticle.origin,
                 rssArticle.title,
                 link = rssArticle.link,
@@ -64,34 +70,39 @@ object ReadRss {
             return
         }
         if (type == 2) {
-            //视频播放
-            fragment.startActivity<VideoPlayerActivity> {
+            // 视频播放
+            activity.startActivity<VideoPlayerActivity> {
                 putExtra("sourceKey", rssArticle.origin)
                 putExtra("sourceType", SourceType.rss)
                 putExtra("record", rssArticle.link)
             }
             return
         }
-        readNoHtml(fragment, rssArticle, rssSource, type)
+        readNoHtml(activity, rssArticle, rssSource, type)
     }
 
-    private fun readNoHtml(fragment: Fragment, rssArticle: RssArticle, rssSource: RssSource? = null, type: Int) {
-        val rssSource = rssSource ?: appDb.rssSourceDao.getByKey(rssArticle.origin)
-        rssSource?.let { s ->
+    private fun readNoHtml(
+        activity: AppCompatActivity,
+        rssArticle: RssArticle,
+        rssSource: RssSource? = null,
+        type: Int
+    ) {
+        val source = rssSource ?: appDb.rssSourceDao.getByKey(rssArticle.origin)
+        source?.let { s ->
             val ruleContent = s.ruleContent
             if (ruleContent.isNullOrBlank()) {
                 when (type) {
-                    1 -> fragment.showDialogFragment(PhotoDialog(rssArticle.link))
+                    1 -> activity.showDialogFragment(PhotoDialog(rssArticle.link))
                 }
             } else {
-                Rss.getContent(fragment.viewLifecycleOwner.lifecycleScope, rssArticle, ruleContent, s)
+                Rss.getContent(activity.lifecycleScope, rssArticle, ruleContent, s)
                     .onSuccess(IO) { body ->
                         if (body.isBlank()) {
                             throw ContentEmptyException("正文为空")
                         }
                         val url = NetworkUtils.getAbsoluteURL(rssArticle.link, body)
                         when (type) {
-                            1 -> fragment.showDialogFragment(PhotoDialog(url))
+                            1 -> activity.showDialogFragment(PhotoDialog(url))
                         }
                     }.onError {
                         AppLog.put("加载为链接的正文失败", it, true)
@@ -101,8 +112,8 @@ object ReadRss {
     }
 
     private fun readNoHtml(activity: AppCompatActivity, record: RssReadRecord, type: Int) {
-        val rssSource = appDb.rssSourceDao.getByKey(record.origin)
-        rssSource?.let { s ->
+        val source = appDb.rssSourceDao.getByKey(record.origin)
+        source?.let { s ->
             val ruleContent = s.ruleContent
             if (ruleContent.isNullOrBlank()) {
                 when (type) {

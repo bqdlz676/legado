@@ -237,7 +237,7 @@ class DesignTokenGuardTest {
             "io/legado/app/ui/widget/InkPaperDrawable.kt",
             "io/legado/app/ui/widget/InkPress.kt",
             "io/legado/app/ui/widget/InkProgressLineView.kt",
-            "io/legado/app/ui/widget/InkReadBar.kt",
+            // D2 死壳批次：InkReadBar.kt 已随无注册无入口旧壳删除，基线条目同步摘除（双向对账）。
             "io/legado/app/ui/widget/InkShelfBar.kt",
             "io/legado/app/ui/widget/InkSwitchView.kt",
             "io/legado/app/ui/widget/InkThinProgress.kt",
