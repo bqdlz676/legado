@@ -19,11 +19,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberScrollState
@@ -31,10 +37,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import kotlin.math.abs
 import io.legado.app.R
 import io.legado.app.data.entities.RssSource
 import io.legado.app.ui.components.SelectionAction
@@ -96,6 +113,49 @@ fun RssSourceManageShell(
     onQueryChange: (String) -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
+
+    // 横滑连选会话状态：方向由落笔行原始选中态决定（等价旧 ToggleAndReverse），
+    // null 表示当前无连选会话；各行根坐标包围盒供落点命中，只存布局位置不存业务数据。
+    val listState = rememberLazyListState()
+    val rowBounds = remember { mutableStateMapOf<String, Rect>() }
+    var slideDirection by remember { mutableStateOf<Boolean?>(null) }
+    var slidePointerY by remember { mutableStateOf(0f) }
+
+    // 滑到列表顶 / 底边缘时按 16ms 步进自动滚动；会话结束随协程取消收口，无常驻轮询。
+    // 密度换算必须在 Composable 作用域读；协程体里不能再取 LocalDensity.current。
+    val edgePx = with(LocalDensity.current) { 48.dp.toPx() }
+    LaunchedEffect(slideDirection != null) {
+        if (slideDirection == null) return@LaunchedEffect
+        val viewportHeight = listState.layoutInfo.viewportSize.height.toFloat()
+        while (true) {
+            when {
+                slidePointerY < edgePx -> listState.scrollBy(-edgePx)
+                slidePointerY > viewportHeight - edgePx -> listState.scrollBy(edgePx)
+            }
+            delay(16)
+        }
+    }
+
+    fun beginSlide(source: RssSource) {
+        // 落笔行当前已选 → 滑动方向为取消选择；未选 → 滑动方向为纳入选择（等价旧 ToggleAndReverse）。
+        slideDirection = !selection.isSelected(source)
+    }
+
+    fun moveSlideTo(rootPos: Offset) {
+        val direction = slideDirection ?: return
+        val targetKey = keyAtPoint(rowBounds, rootPos) ?: return
+        val target = sources.firstOrNull { it.sourceUrl == targetKey } ?: return
+        if (direction) selection.select(target) else selection.deselect(target)
+    }
+
+    fun endSlide() {
+        // 连选会话收口：方向态由下次 beginSlide 重置，此处无需额外清理。
+        slideDirection = null
+    }
+
+    // 滑动连选仅在多选态（已选非空）生效；非多选态横滑不注册手势，纵向滚动完全留给 LazyColumn。
+    val canSlide = selection.count > 0
+
     Column(
         modifier = Modifier.fillMaxSize().background(rssPaper),
     ) {
@@ -116,6 +176,7 @@ fun RssSourceManageShell(
             if (offline) RssOfflineBanner(onRetry = onRetry)
             errorMessage?.let { RssErrorBanner(message = it, onRetry = onRetry) }
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = rssGap, vertical = rssGap),
                 verticalArrangement = Arrangement.spacedBy(rssGap),
@@ -124,7 +185,15 @@ fun RssSourceManageShell(
                     ManageRow(
                         source = source,
                         selected = selection.isSelected(source),
+                        canSlide = canSlide,
                         onToggleSelect = { onToggleSelect(source) },
+                        onSlideStart = { beginSlide(source) },
+                        onSlideMove = { rootPos ->
+                            slidePointerY = rootPos.y
+                            moveSlideTo(rootPos)
+                        },
+                        onSlideEnd = ::endSlide,
+                        rowBounds = rowBounds,
                         onEdit = { onEdit(source) },
                         onToggleEnable = { onToggleEnable(source) },
                         onTop = { onTop(source) },
@@ -321,7 +390,12 @@ private fun ManageAction(
 private fun ManageRow(
     source: RssSource,
     selected: Boolean,
+    canSlide: Boolean,
     onToggleSelect: () -> Unit,
+    onSlideStart: () -> Unit,
+    onSlideMove: (Offset) -> Unit,
+    onSlideEnd: () -> Unit,
+    rowBounds: MutableMap<String, Rect>,
     onEdit: () -> Unit,
     onToggleEnable: () -> Unit,
     onTop: () -> Unit,
@@ -329,8 +403,63 @@ private fun ManageRow(
     onMove: (Boolean) -> Unit,
     onDelete: () -> Unit,
 ) {
+    // 行节点布局坐标：手势回调里把触点本地坐标折算到根坐标，再与根坐标包围盒做命中比对。
+    var rowCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+
+    // 触点本地坐标 → 根坐标；布局坐标暂缺（首帧未布局）时回落本地坐标，不阻断手势。
+    fun rootPositionOf(change: PointerInputChange): Offset =
+        rowCoordinates?.localToRoot(change.position) ?: change.position
+
+    val slideModifier = if (canSlide) {
+        Modifier.pointerInput(source.sourceUrl, canSlide) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                var claimed = false
+                val slop = viewConfiguration.touchSlop
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Main)
+                    val change = event.changes.firstOrNull() ?: continue
+                    // 多指介入：收口本次连选会话，不把第二指并入连选（旧助手单指口径）。
+                    if (event.changes.count { it.pressed } > 1) {
+                        if (claimed) onSlideEnd()
+                        return@awaitEachGesture
+                    }
+                    if (!change.pressed) {
+                        if (claimed) onSlideEnd()
+                        return@awaitEachGesture
+                    }
+                    if (!claimed) {
+                        val dx = change.position.x - down.position.x
+                        val dy = change.position.y - down.position.y
+                        when {
+                            // 纵向先越 slop：不消费、直接退出，让位 LazyColumn 纵向滚动。
+                            abs(dy) > slop && abs(dy) >= abs(dx) -> return@awaitEachGesture
+                            // 横向先越 slop：认领手势，会话内不再改判方向。
+                            abs(dx) > slop && abs(dx) > abs(dy) -> {
+                                claimed = true
+                                onSlideStart()
+                                change.consume()
+                            }
+                            else -> continue
+                        }
+                    } else {
+                        onSlideMove(rootPositionOf(change))
+                        change.consume()
+                    }
+                }
+            }
+        }
+    } else {
+        Modifier
+    }
+
     Column(
         modifier = Modifier
+            .then(slideModifier)
+            .onGloballyPositioned {
+                rowBounds[source.sourceUrl] = it.boundsInRoot()
+                rowCoordinates = it
+            }
             .fillMaxWidth()
             .clip(RoundedCornerShape(rssCardRadius))
             .background(rssSurface)
@@ -424,4 +553,18 @@ private fun ManageRowSkeleton() {
 @Composable
 private fun RssGoldDotCompat() {
     Box(Modifier.width(7.dp).height(7.dp).clip(RoundedCornerShape(50)).background(rssGold))
+}
+
+/** 落点命中：先按根坐标包围盒找包含点的行；落空（顶 / 底外侧）按 Y 就近钳到首 / 尾行。 */
+private fun keyAtPoint(bounds: Map<String, Rect>, point: Offset): String? {
+    bounds.entries.firstOrNull { (_, rect) ->
+        point.x >= rect.left && point.x < rect.right &&
+            point.y >= rect.top && point.y < rect.bottom
+    }?.key?.let { return it }
+    if (bounds.isEmpty()) return null
+    return if (point.y < bounds.minOf { it.value.top }) {
+        bounds.minByOrNull { it.value.top }!!.key
+    } else {
+        bounds.maxByOrNull { it.value.bottom }!!.key
+    }
 }
