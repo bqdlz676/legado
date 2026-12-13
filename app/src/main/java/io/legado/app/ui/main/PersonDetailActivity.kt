@@ -1269,7 +1269,7 @@ private fun NeighborLine(name: String, hops: Int, onNeighborClick: (String) -> U
         label = "person-neighbor-press",
     )
     BasicText(
-        text = "· $name（$hops跳）",
+        text = "· $name（${hops}跳）",
         style = TextStyle(
             fontFamily = FontFamily.Serif,
             color = ComponentTokens.textPrimary,
