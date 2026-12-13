@@ -5,11 +5,13 @@
 // 通过 [introHost] 插槽挂进 Compose。
 package io.legado.app.ui.book.info
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,20 +33,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import io.legado.app.data.entities.Book
+import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.FrostPanel
+import io.legado.app.ui.components.InkButton
+import io.legado.app.ui.components.InkButtonVariant
+import io.legado.app.ui.components.InkDivider
+import io.legado.app.ui.components.InkDividerVariant
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.ToolAction
 import io.legado.app.ui.components.ToolTopBar
 import io.legado.app.ui.components.contract.ComponentVisualState
+import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
 import io.legado.app.ui.image.CoverImage
@@ -123,9 +134,9 @@ data class BookInfoInkLabels(
  * 详情页 Compose 壳。
  *
  * 〔口径〕
- * - 绢帛底 [EasternTokens.paper]；卡片 [EasternTokens.paperFrost] 半透 +
- *   [EasternTokens.inkDivider] 描边 + [ComponentTokens.cardRadius] 圆角；主操作暖金 [EasternTokens.gold]。
- * - 不引 Material ripple / elevation / colorScheme；墨触反馈走无 indication 的可点区域。
+ * - 页面底 [ComponentTokens.bgPage] 宣纸；分区之间只走 [InkDivider] 云灰发丝线，不每块套磨砂卡片；
+ *   主操作暖金 [EasternTokens.gold] 底 + 深墨前景（R78 用色修正保持不变），次操作走 [InkButton] OUTLINE（SECONDARY）变体。
+ * - 不引 Material ripple / colorScheme；墨触反馈走无 indication 的可点区域，按压微缩走 [InkMotion.pressSpring]。
  * - 状态（书缺失 / 简介空 / 目录空 / 离线）均有可读兜底文案，不留空白态。
  */
 @Composable
@@ -167,12 +178,15 @@ fun BookInfoInkScreen(
     onMenuLog: () -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(ComponentTokens.cardRadius)
+    // 页面入场 spring：进入详情取 panelSpring 档（EasternTokens 面板 / 进入详情档位）；
+    // alpha 0→1、scale 0.96→1.0、上浮 14dp 由 [SpringEnterState] 派生，不另写补间曲线。
+    val enter = rememberSpringEnter(visible = true, spec = EasternTokens.panelSpring())
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(EasternTokens.paper),
+            .background(ComponentTokens.bgPage)
+            .springEnter(enter),
     ) {
         Column(Modifier.fillMaxSize()) {
             ToolTopBar(
@@ -182,6 +196,8 @@ fun BookInfoInkScreen(
                     ToolAction("⋮", onClick = { menuOpen = true }),
                 ),
             )
+            // 顶栏下发丝线：云灰细线静态承载，与分区分隔同一语法。
+            InkDivider(variant = InkDividerVariant.CLOUD_LINE)
 
             when {
                 // 书不存在：兜底空态，引导返回 / 刷新。
@@ -197,7 +213,6 @@ fun BookInfoInkScreen(
                 else -> ScrollableColumn(
                     ui = ui,
                     labels = labels,
-                    shape = shape,
                     introHost = introHost,
                     onCoverClick = onCoverClick,
                     onCoverLongClick = onCoverLongClick,
@@ -231,10 +246,12 @@ fun BookInfoInkScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    BarButton(
+                    // 次按钮：InkButton OUTLINE（SECONDARY）变体——纸面浅底 + 云灰描边 + 深墨字。
+                    InkButton(
                         text = if (ui.inShelf) labels.shelfRemove else labels.shelfAdd,
                         onClick = onToggleShelf,
                         modifier = Modifier.weight(1f),
+                        variant = InkButtonVariant.SECONDARY,
                     )
                     GoldButton(
                         text = labels.reading,
@@ -272,12 +289,11 @@ fun BookInfoInkScreen(
     }
 }
 
-/** 可滚动主信息列：封面 + 信息卡片 + 标签 + 简介。 */
+/** 可滚动主信息列：封面 → 元信息 → 题材标签 → 简介；分区之间云灰发丝线，不套磨砂卡片。 */
 @Composable
 private fun ScrollableColumn(
     ui: BookInfoInkUi,
     labels: BookInfoInkLabels,
-    shape: RoundedCornerShape,
     introHost: @Composable () -> Unit,
     onCoverClick: () -> Unit,
     onCoverLongClick: () -> Unit,
@@ -296,7 +312,7 @@ private fun ScrollableColumn(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
             top = 12.dp,
             bottom = 84.dp,
@@ -309,11 +325,11 @@ private fun ScrollableColumn(
                 onCoverLongClick = onCoverLongClick,
             )
         }
+        item { InkDivider(variant = InkDividerVariant.CLOUD_LINE) }
         item {
-            InfoCard(
+            MetaBlock(
                 ui = ui,
                 labels = labels,
-                shape = shape,
                 onNameClick = onNameClick,
                 onNameLongClick = onNameLongClick,
                 onAuthorClick = onAuthorClick,
@@ -329,11 +345,11 @@ private fun ScrollableColumn(
                 KindRow(kinds = ui.kinds, onClick = onKindClick)
             }
         }
+        item { InkDivider(variant = InkDividerVariant.CLOUD_LINE) }
         item {
-            IntroCard(
+            IntroBlock(
                 ui = ui,
                 labels = labels,
-                shape = shape,
                 introHost = introHost,
                 onToggleIntro = onToggleIntro,
             )
@@ -348,6 +364,7 @@ private fun CoverBlock(
     onCoverClick: () -> Unit,
     onCoverLongClick: () -> Unit,
 ) {
+    val coverShape = RoundedCornerShape(CardTokens.cardRadius)
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center,
@@ -359,19 +376,27 @@ private fun CoverBlock(
             sourceOrigin = ui.coverBook?.getCoverSourceOrigin(),
             modifier = Modifier
                 .size(width = 110.dp, height = 160.dp)
-                .border(1.dp, EasternTokens.inkDivider),
+                // 封面投影：复用卡片默认档暖金微光（CardTokens.shadowDefault / shadowDefaultElevation），
+                // 不新造阴影色与抬升档；圆角与封面裁剪同形。
+                .shadow(
+                    elevation = CardTokens.shadowDefaultElevation,
+                    shape = coverShape,
+                    ambientColor = CardTokens.shadowDefault,
+                    spotColor = CardTokens.shadowDefault,
+                )
+                .clip(coverShape)
+                .border(1.dp, EasternTokens.inkDivider, coverShape),
             onClick = onCoverClick,
             onLongClick = onCoverLongClick,
         )
     }
 }
 
-/** 信息卡片：书名 / 作者 / 来源 / 最新章节 / 分组 / 目录入口。 */
+/** 元信息块：书名 / 作者 / 来源石青窄签 / 最新章节 / 分组 / 目录入口；纸面直排，发丝线与上下分区隔开。 */
 @Composable
-private fun InfoCard(
+private fun MetaBlock(
     ui: BookInfoInkUi,
     labels: BookInfoInkLabels,
-    shape: RoundedCornerShape,
     onNameClick: () -> Unit,
     onNameLongClick: () -> Unit,
     onAuthorClick: () -> Unit,
@@ -382,34 +407,40 @@ private fun InfoCard(
     onChangeGroup: () -> Unit,
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(EasternTokens.paperFrost)
-            .border(1.dp, EasternTokens.inkDivider, shape)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         InkClickableText(
             text = ui.name.ifBlank { labels.bookNameFallback },
             style = TextStyle(
                 color = EasternTokens.ink,
-                fontSize = 18.sp,
+                // 书名正文族较作者 / 来源加大一档（20sp 衬线半粗），层级先于装饰色。
+                fontSize = 20.sp,
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.SemiBold,
             ),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
             onClick = onNameClick,
             onLongClick = onNameLongClick,
         )
 
-        InfoRow(label = labels.author, value = ui.author, onClick = onAuthorClick, onLongClick = onAuthorLongClick)
         InfoRow(
-            label = labels.origin,
-            value = ui.origin,
-            onClick = onOriginClick,
-            trailing = if (!ui.isLocal) labels.changeSource else null,
-            onTrailingClick = onChangeSource,
+            label = labels.author,
+            value = ui.author,
+            onClick = onAuthorClick,
+            onLongClick = onAuthorLongClick,
         )
+        // 来源：石青窄签承载， trailed 换源芯片保留；本地书不挂换源入口。
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OriginTag(text = ui.origin.ifBlank { labels.origin }, onClick = onOriginClick)
+            if (!ui.isLocal) {
+                TrailChip(text = labels.changeSource, onClick = onChangeSource)
+            }
+        }
         InfoRow(label = labels.latest, value = ui.lasted)
         InfoRow(
             label = labels.group,
@@ -456,6 +487,32 @@ private fun InfoRow(
     }
 }
 
+/** 石青窄签：来源 / 题材类次阶信息的窄幅标签，石青字 + 纸面浅底，窄圆角。 */
+@Composable
+private fun OriginTag(text: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(ComponentTokens.chipRadius))
+            .background(ComponentTokens.bgSurface)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick,
+            )
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(
+            text = text,
+            style = TextStyle(
+                color = ComponentTokens.stoneBlue,
+                fontSize = 12.sp,
+                fontFamily = FontFamily.Serif,
+            ),
+        )
+    }
+}
+
 /** 标签行：题材 / 文件大小等，点击回书源搜索回调。 */
 @Composable
 private fun KindRow(kinds: List<String>, onClick: (String) -> Unit) {
@@ -470,34 +527,28 @@ private fun KindRow(kinds: List<String>, onClick: (String) -> Unit) {
     }
 }
 
-/** 简介卡片：富文本容器走 [introHost] 插槽；空简介给兜底文案；溢出才显示展开/收起。 */
+/** 简介块：富文本容器走 [introHost] 插槽；空简介给小号空态兜底；溢出才显示展开/收起。 */
 @Composable
-private fun IntroCard(
+private fun IntroBlock(
     ui: BookInfoInkUi,
     labels: BookInfoInkLabels,
-    shape: RoundedCornerShape,
     introHost: @Composable () -> Unit,
     onToggleIntro: () -> Unit,
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(EasternTokens.paperFrost)
-            .border(1.dp, EasternTokens.inkDivider, shape)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (ui.introPresent) {
             introHost()
         } else {
-            BasicText(
-                text = labels.introEmpty,
-                style = TextStyle(
-                    color = EasternTokens.mutedSoft,
-                    fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
-                ),
+            // 简介空：小号 InkEmptyState，文案空时由组件内置「暂无内容」兜底，不留空白块。
+            InkEmptyState(
+                message = labels.introEmpty,
+                compact = true,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
         if (ui.introCanCollapse) {
@@ -583,18 +634,26 @@ private fun OverflowDialog(
     }
 }
 
-/** 溢出单行：右置选中勾（石青）。 */
+/** 溢出单行：右置选中勾（石青）；按下微缩走 InkMotion.pressSpring 近临界阻尼。 */
 @Composable
 private fun OverflowRow(
     text: String,
     checked: Boolean = false,
     onClick: () -> Unit,
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.99f else 1f,
+        animationSpec = InkMotion.pressSpring(),
+        label = "infoMenuPress",
+    )
     Row(
         modifier = Modifier
+            .graphicsLayer(scaleX = scale, scaleY = scale)
             .fillMaxWidth()
             .clickable(
-                interactionSource = remember { MutableInteractionSource() },
+                interactionSource = interaction,
                 indication = null,
                 onClick = onClick,
             )
@@ -623,15 +682,24 @@ private fun OverflowRow(
     }
 }
 
+/** 尾随芯片：换源 / 分组 / 目录入口 / 题材；暖金微光底 + 石青字，按下微缩。 */
 @Composable
 private fun TrailChip(text: String, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.96f else 1f,
+        animationSpec = InkMotion.pressSpring(),
+        label = "infoChipPress",
+    )
     Box(
         modifier = Modifier
+            .graphicsLayer(scaleX = scale, scaleY = scale)
             .heightIn(min = 32.dp)
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
             .background(EasternTokens.goldGlow)
             .clickable(
-                interactionSource = remember { MutableInteractionSource() },
+                interactionSource = interaction,
                 indication = null,
                 onClick = onClick,
             )
@@ -656,6 +724,8 @@ private fun InkClickableText(
     style: TextStyle,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip,
     onLongClick: (() -> Unit)? = null,
 ) {
     val combined = if (onLongClick != null) {
@@ -675,47 +745,30 @@ private fun InkClickableText(
     BasicText(
         text = text,
         style = style,
+        maxLines = maxLines,
+        overflow = overflow,
         modifier = modifier.then(combined),
     )
 }
 
-/** 底部次按钮：文字形，绢帛描边。 */
-@Composable
-private fun BarButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .heightIn(min = 44.dp)
-            .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
-            .border(1.dp, EasternTokens.inkDivider, RoundedCornerShape(ComponentTokens.buttonRadius))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onClick,
-            )
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        BasicText(
-            text = text,
-            style = TextStyle(
-                color = EasternTokens.muted,
-                fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
-            ),
-        )
-    }
-}
-
-/** 暖金主按钮：brandGold 底 + 绢帛墨字。 */
+/** 暖金主按钮：brandGold 底 + 深墨字；按下微缩走 InkMotion.pressSpring。 */
 @Composable
 private fun GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.97f else 1f,
+        animationSpec = InkMotion.pressSpring(),
+        label = "infoPrimaryPress",
+    )
     Box(
         modifier = modifier
+            .graphicsLayer(scaleX = scale, scaleY = scale)
             .heightIn(min = 44.dp)
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
             .background(EasternTokens.gold)
             .clickable(
-                interactionSource = remember { MutableInteractionSource() },
+                interactionSource = interaction,
                 indication = null,
                 onClick = onClick,
             )
@@ -725,7 +778,7 @@ private fun GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = M
         BasicText(
             text = text,
             style = TextStyle(
-                // R78：金底前景改深墨（契约金底 5.80），纸白压金底仅 2.79 不达正文 4.5。
+                // R78：金底前景改深墨（契约金底 5.80），纸白压金底仅 2.79 不达正文 4.5。本处保持 R78 修回，不回退。
                 color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
                 fontFamily = FontFamily.Serif,
