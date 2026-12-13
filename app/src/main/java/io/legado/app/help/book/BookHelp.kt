@@ -580,7 +580,7 @@ object BookHelp {
                         ruleId = "IM_BAD_IMAGE_BYTES",
                         ruleName = "坏图/空图字节校验",
                     )
-                    ContentGate.recordInterception(ContentGate.Verdict.Review(badReason, evidence))
+                    ContentGate.recordInterception(evidence)
                     AppLog.put("${book.name} ${chapter?.title} 图片 $src 字节校验未通过：$badReason")
                     return@let
                 }

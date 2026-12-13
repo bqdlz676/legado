@@ -40,7 +40,7 @@ class ExoPlayerManager : BasePlayerManager() {
         @Synchronized
         private fun installMediaProbeResolver() {
             if (resolverInstalled) return
-            ContentGate.mediaProbeResolver = { url -> probeByUrl[url] }
+            ContentGate.mediaProbeResolver = { url -> probeByUrl[url] ?: ContentGate.MediaProbe.UNKNOWN }
             resolverInstalled = true
         }
     }

@@ -429,7 +429,7 @@ private fun VideoEmptyOverlay(
 ) {
     Box(
         modifier = modifier
-            .background(EasternTokens.bgPage)
+            .background(ComponentTokens.bgPage)
             .padding(ComponentTokens.spaceBlock24),
         contentAlignment = Alignment.Center,
     ) {

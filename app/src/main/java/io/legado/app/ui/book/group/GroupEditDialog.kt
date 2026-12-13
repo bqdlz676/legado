@@ -91,6 +91,10 @@ class GroupEditDialog() : BaseDialogFragment(R.layout.dialog_book_group_edit) {
         }
     }
 
+    /** 基类抽象回调：本件装配全在 [onCreateView] 内一次完成，故留空实现。 */
+    override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
+    }
+
     override fun onStart() {
         super.onStart()
         setLayout(0.9f, ViewGroup.LayoutParams.WRAP_CONTENT)
