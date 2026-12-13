@@ -37,7 +37,10 @@ internal fun EarthGlobePass(
     val proj = projOf(host, w, h)
 
     // 绢帛暗底（墨色 token 压底 + 程序化经纬噪点），星空浮在其上。
-    MapSilkWeave.drawDarkSilkBase()
+    // 成员扩展：分发接收者 MapSilkWeave 隐式化（with），扩展接收者为外层 DrawScope。
+    with(MapSilkWeave) {
+        drawDarkSilkBase()
+    }
 
     // 程序化星空：固定不动，地球在里面自转（切片 19）。
     val stars = host.controller.scene.starField.stars

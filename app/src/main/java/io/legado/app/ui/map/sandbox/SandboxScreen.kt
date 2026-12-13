@@ -92,7 +92,10 @@ fun SandboxScreenHost(
         // 手势 / 模型变更后驱动本层重读状态。
         Canvas(modifier = Modifier.fillMaxSize()) {
             // 暗绢底：墨底 + 纸白经纬与暖金细点（MapSilkWeave 程序化生成，不叠大图）。
-            MapSilkWeave.drawDarkSilkBase()
+            // 成员扩展：分发接收者 MapSilkWeave 隐式化（with），扩展接收者为外层 DrawScope。
+            with(MapSilkWeave) {
+                drawDarkSilkBase()
+            }
             // 河流贴地 pass：样条逐点取 DEM 高度，流向箭头沿河道落地表（JVM 软渲染自绘）。
             drawSandboxRivers(scene, rig.focus)
             // 地形隆起：纯 JVM 网格经相机姿态正交投影，画家算法排序后逐三角 Lambert 填色。

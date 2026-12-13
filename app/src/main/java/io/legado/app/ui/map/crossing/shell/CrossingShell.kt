@@ -620,7 +620,11 @@ private fun MapCanvas(
         val step = size.minDimension / n
 
         // 绢帛底：程序化经纬 + 定点噪点 + 轻微色差（MapSilkWeave，不叠大图）。
-        MapSilkWeave.drawLightSilkBase()
+        // MapSilkWeave 内函数是 DrawScope 成员扩展：分发接收者 MapSilkWeave 须为隐式接收者，
+        // 用 with 提供；扩展接收者即外层 Canvas 的 DrawScope（this@DrawScope）。
+        with(MapSilkWeave) {
+            drawLightSilkBase()
+        }
 
         // 地形高程栅格：按地形类别落 token 浅色层，不引入地貌数据色。
         for (row in 0 until raster.height) {
@@ -634,11 +638,13 @@ private fun MapCanvas(
                 )
                 // 墨线山脊：山地 / 丘陵格叠 V 形墨笔描边，与纯色块铺底区分开。
                 if (kind == TerrainKind.MOUNTAIN || kind == TerrainKind.HILL) {
-                    MapSilkWeave.drawInkRidge(
-                        topLeft = Offset(col * step, row * step),
-                        step = step,
-                        heavy = kind == TerrainKind.MOUNTAIN,
-                    )
+                    with(MapSilkWeave) {
+                        drawInkRidge(
+                            topLeft = Offset(col * step, row * step),
+                            step = step,
+                            heavy = kind == TerrainKind.MOUNTAIN,
+                        )
+                    }
                 }
             }
         }
