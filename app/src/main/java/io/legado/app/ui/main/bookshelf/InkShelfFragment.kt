@@ -25,6 +25,7 @@ import io.legado.app.ui.book.read.sharecard.ShareCardExporter
 import io.legado.app.ui.book.read.sharecard.ShareCardFlow
 import io.legado.app.ui.book.read.sharecard.ShareCardInput
 import io.legado.app.ui.book.read.sharecard.ShareWatermarkConfig
+import io.legado.app.ui.book.read.stats.ReadStatsActivity
 import io.legado.app.model.bookshelf.BundledBooksImporter
 import io.legado.app.ui.main.MainFragmentInterface
 import io.legado.app.ui.main.gallery.WarGallerySheet
@@ -151,6 +152,12 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
                 onExportAnnotations = ::exportAnnotations,
                 // 输入停顿后自动检索（不写历史）；显式回车仍走 submit（写历史）。
                 onAutoSearch = { searchViewModel.submitTyping() },
+                // R35 阅读留痕统计：页眉「痕」印拉起既有统计页；事件流落库 / 聚合在 stats 包内，宿主只跳转。
+                onOpenStats = { startActivity<ReadStatsActivity>() },
+                // R35 军图聚合：页眉「图」印翻开聚合半屏；条目跳转归聚合件内直拉既有 Activity。
+                onOpenGallery = { galleryVisible = true },
+                // R35 分组管理：页眉「组」印翻开分组半屏；分组读写归半屏件既有 DAO 链。
+                onOpenGroups = { groupManageVisible = true },
                 scrollTopSignal = scrollTopSignal,
                 // Q441：视差开关偏好归宿主（Fragment 侧 appCtx 已初始化；Compose 屏自身不碰 AppConfig）。
                 parallaxEnabled = AppConfig.shelfParallaxEnabled,
@@ -159,14 +166,14 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
             )
 
             // X59 军图聚合半屏：舆图 / 战役 / 星象 / 纪年中枢；条目直拉既有 Activity，无二级壳。
-            // 预留挂接位：屏侧页眉聚合入口尚未在当前形参表内，可见性待屏侧补回调后回接。
+            // R35：开合槽位已由页眉「图」印回调（onOpenGallery）回接，不再是预留挂接位。
             WarGallerySheet(
                 visible = galleryVisible,
                 onDismiss = { galleryVisible = false },
             )
 
             // X69 分组管理半屏：分组新增 / 改名 / 排序 / 删除 / 移书入组；数据走既有 bookGroupDao / bookDao。
-            // 预留挂接位：屏侧页眉分组入口尚未在当前形参表内，可见性待屏侧补回调后回接。
+            // R35：开合槽位已由页眉「组」印回调（onOpenGroups）回接，不再是预留挂接位。
             BookGroupManageSheet(
                 visible = groupManageVisible,
                 onDismiss = { groupManageVisible = false },

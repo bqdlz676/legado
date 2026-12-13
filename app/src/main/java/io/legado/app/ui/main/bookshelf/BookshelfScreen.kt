@@ -259,6 +259,12 @@ fun BookshelfScreen(
     // 输入停顿后的自动检索（切片-13「输入时下方渐显结果列表」）：与回车提交分开，
     // 自动检索不写搜索历史，避免打字中间态把历史冲掉。
     onAutoSearch: () -> Unit = {},
+    // R35 阅读留痕统计页入口：页眉印信拉起统计屏；纯跳转回调，屏内不碰统计数据。
+    onOpenStats: () -> Unit = {},
+    // R35 军图聚合半屏入口：页眉印信拉起舆图 / 战役 / 星象 / 纪年中枢；纯跳转回调，屏内不碰各页数据。
+    onOpenGallery: () -> Unit = {},
+    // R35 分组管理半屏入口：页眉「组」印拉起分组 CRUD / 移书面板；纯跳转回调，屏内不碰分组数据。
+    onOpenGroups: () -> Unit = {},
     scrollTopSignal: Int = 0,
     // Q441 陀螺仪视差开关由宿主供给（偏好读写在 InkShelfFragment，本屏零 AppConfig 依赖：
     // 快照测试无 Application 初始化，本屏直接读偏好会连带整类静态初始化失败）。
@@ -480,6 +486,9 @@ fun BookshelfScreen(
                     searchState = ShelfSearch.open(searchState)
                 },
                 onRetry = onRetry,
+                onOpenStats = onOpenStats,
+                onOpenGallery = onOpenGallery,
+                onOpenGroups = onOpenGroups,
             )
 
             else -> ShelfGrid(
@@ -506,6 +515,9 @@ fun BookshelfScreen(
                 },
                 onRetry = onRetry,
                 networkAvailable = networkAvailable,
+                onOpenStats = onOpenStats,
+                onOpenGallery = onOpenGallery,
+                onOpenGroups = onOpenGroups,
             )
         }
 
@@ -633,6 +645,9 @@ private fun ShelfGrid(
     onActionMenu: (ShelfBookUi) -> Unit,
     onSearch: () -> Unit,
     onRetry: () -> Unit = {},
+    onOpenStats: () -> Unit = {},
+    onOpenGallery: () -> Unit = {},
+    onOpenGroups: () -> Unit = {},
     modifier: Modifier = Modifier,
     networkAvailable: Boolean = true,
 ) {
@@ -663,6 +678,9 @@ private fun ShelfGrid(
                 parallaxOn = parallaxOn,
                 parallaxAvailable = parallaxState.available,
                 onToggleParallax = onToggleParallax,
+                onOpenStats = onOpenStats,
+                onOpenGallery = onOpenGallery,
+                onOpenGroups = onOpenGroups,
                 modifier = Modifier.padding(bottom = 4.dp),
             )
         }
@@ -734,6 +752,9 @@ private fun ShelfHeader(
     parallaxOn: Boolean,
     parallaxAvailable: Boolean,
     onToggleParallax: () -> Unit,
+    onOpenStats: () -> Unit,
+    onOpenGallery: () -> Unit,
+    onOpenGroups: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -783,6 +804,12 @@ private fun ShelfHeader(
             )
             // D25：搜索入口只开这一处（书架页下拉浮层），不再跳独立搜索页。
             SearchGlyphButton(onSearch)
+            // R35 阅读留痕统计：页眉「痕」印拉起统计屏；无留痕由统计页自身空态承接。
+            StatsGlyphButton(onOpenStats)
+            // R35 军图聚合：页眉「图」印拉起舆图 / 战役 / 星象 / 纪年中枢半屏。
+            GalleryGlyphButton(onOpenGallery)
+            // R35 分组管理：页眉「组」印拉起分组 CRUD / 移书面板；无分组由面板自身空态承接。
+            GroupManageGlyphButton(onOpenGroups)
             // Y-04 复习微标：开关关闭时组件自隐；无记录显示待复习 0，不崩。
             ReviewBadge()
             BasicText(
@@ -845,6 +872,100 @@ private fun SearchGlyphButton(onSearch: () -> Unit, modifier: Modifier = Modifie
             )
         }
     }
+}
+
+/**
+ * R35 页眉印信按钮通用槽：48dp 触控热区 + 20dp 圆角印面，与搜索 / 视差按钮同一套触控与语义口径。
+ * 〔为什么收一个私有件〕三入口仅印文 / 配色 / 读屏名不同，手势与语义样板重复三遍必然漂移；
+ * 共用槽内仍逐件给 contentDescription / 角色 / 点击动作，不吞读屏语义。
+ *
+ * @param seal 印面单字（宋体衬线）
+ * @param tint 印字色，只取书架 token
+ * @param description 读屏名称
+ * @param actionLabel 读屏点击动作
+ */
+@Composable
+private fun ShelfHeaderSealButton(
+    seal: String,
+    tint: androidx.compose.ui.graphics.Color,
+    description: String,
+    actionLabel: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            // 48dp 触控目标：可视印面 20dp 不变，热区按无障碍下限放大，口径与搜索按钮一致。
+            .size(48.dp)
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = { onClick() })
+            }
+            .semantics {
+                contentDescription = description
+                role = Role.Button
+                onClick(label = actionLabel) {
+                    onClick()
+                    true
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(20.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(ShelfTokens.bgSurface),
+            contentAlignment = Alignment.Center,
+        ) {
+            BasicText(
+                text = seal,
+                style = TextStyle(
+                    fontFamily = ShelfTokens.serifTitle,
+                    fontSize = 12.sp,
+                    color = tint,
+                ),
+            )
+        }
+    }
+}
+
+/** R35 阅读留痕统计入口：「痕」印，古铜描色；点击拉起统计页（无留痕空态在统计页内承接）。 */
+@Composable
+private fun StatsGlyphButton(onOpenStats: () -> Unit, modifier: Modifier = Modifier) {
+    ShelfHeaderSealButton(
+        seal = "痕",
+        tint = ShelfTokens.brandCopper,
+        description = "阅读留痕统计",
+        actionLabel = "打开统计页",
+        onClick = onOpenStats,
+        modifier = modifier,
+    )
+}
+
+/** R35 军图聚合入口：「图」印，暖金色；点击拉起舆图 / 战役 / 星象 / 纪年中枢半屏。 */
+@Composable
+private fun GalleryGlyphButton(onOpenGallery: () -> Unit, modifier: Modifier = Modifier) {
+    ShelfHeaderSealButton(
+        seal = "图",
+        tint = ShelfTokens.brandGold,
+        description = "军图舆图入口",
+        actionLabel = "打开军图舆图",
+        onClick = onOpenGallery,
+        modifier = modifier,
+    )
+}
+
+/** R35 分组管理入口：「组」印，暖金色；点击拉起分组 CRUD / 移书面板（无分组空态在面板内承接）。 */
+@Composable
+private fun GroupManageGlyphButton(onOpenGroups: () -> Unit, modifier: Modifier = Modifier) {
+    ShelfHeaderSealButton(
+        seal = "组",
+        tint = ShelfTokens.brandGold,
+        description = "书架分组管理",
+        actionLabel = "打开分组管理",
+        onClick = onOpenGroups,
+        modifier = modifier,
+    )
 }
 
 /**
@@ -1058,6 +1179,9 @@ private fun OfflineShelf(
     onActionMenu: (ShelfBookUi) -> Unit,
     onSearch: () -> Unit,
     onRetry: () -> Unit = {},
+    onOpenStats: () -> Unit = {},
+    onOpenGallery: () -> Unit = {},
+    onOpenGroups: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -1115,6 +1239,9 @@ private fun OfflineShelf(
                 onActionMenu = onActionMenu,
                 onSearch = onSearch,
                 onRetry = onRetry,
+                onOpenStats = onOpenStats,
+                onOpenGallery = onOpenGallery,
+                onOpenGroups = onOpenGroups,
                 modifier = Modifier.weight(1f),
             )
         }
