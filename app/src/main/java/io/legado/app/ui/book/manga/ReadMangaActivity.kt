@@ -8,16 +8,46 @@ import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.animation.LinearInterpolator
 import androidx.activity.addCallback
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.net.toUri
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
+import androidx.viewbinding.ViewBinding
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
@@ -31,11 +61,11 @@ import io.legado.app.base.VMBaseActivity
 import io.legado.app.constant.AppConst
 import io.legado.app.constant.BookType
 import io.legado.app.constant.EventBus
+import io.legado.app.constant.ReadResultCodes
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.data.entities.BookProgress
 import io.legado.app.data.entities.BookSource
-import io.legado.app.databinding.ActivityMangaBinding
 import io.legado.app.databinding.ViewLoadMoreBinding
 import io.legado.app.help.book.isImage
 import io.legado.app.help.book.isPdf
@@ -43,11 +73,12 @@ import io.legado.app.help.book.removeType
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.storage.Backup
 import io.legado.app.lib.dialogs.alert
+import io.legado.app.model.AutoTask
+import io.legado.app.model.CacheBook
 import io.legado.app.model.ReadManga
 import io.legado.app.model.localBook.PdfFile
 import io.legado.app.receiver.NetworkChangedListener
 import io.legado.app.ui.book.changesource.ChangeBookSourceDialog
-import io.legado.app.ui.book.search.SourceCompareSheetDialog
 import io.legado.app.ui.book.info.BookInfoActivity
 import io.legado.app.ui.book.manga.config.MangaColorFilterConfig
 import io.legado.app.ui.book.manga.config.MangaColorFilterDialog
@@ -59,11 +90,18 @@ import io.legado.app.ui.book.manga.entities.MangaPage
 import io.legado.app.ui.book.manga.recyclerview.MangaAdapter
 import io.legado.app.ui.book.manga.recyclerview.MangaLayoutManager
 import io.legado.app.ui.book.manga.recyclerview.ScrollTimer
+import io.legado.app.ui.book.manga.recyclerview.WebtoonFrame
+import io.legado.app.ui.book.manga.recyclerview.WebtoonRecyclerView
+import io.legado.app.ui.book.read.FollowUpState
 import io.legado.app.ui.book.read.MangaMenu
-import io.legado.app.constant.ReadResultCodes
+import io.legado.app.ui.book.read.MangaMenuOverlay
 import io.legado.app.ui.book.read.showBookDownloadDialog
+import io.legado.app.ui.book.search.SourceCompareSheetDialog
 import io.legado.app.ui.book.toc.TocActivityResult
 import io.legado.app.ui.file.HandleFileContract
+import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui.components.rememberSpringEnter
+import io.legado.app.ui.widget.ReaderInfoBarView
 import io.legado.app.ui.widget.number.NumberPickerDialog
 import io.legado.app.ui.widget.recycler.LoadMoreView
 import io.legado.app.utils.ACache
@@ -79,7 +117,6 @@ import io.legado.app.utils.observeEvent
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.toastOnUi
 import io.legado.app.utils.toggleSystemBar
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 import io.legado.app.utils.visible
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.launch
@@ -87,7 +124,17 @@ import kotlinx.coroutines.withContext
 import java.text.DecimalFormat
 import kotlin.math.ceil
 
-class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewModel>(),
+/**
+ * 落文 · 漫画阅读壳宿主（Compose 承接件）。
+ *
+ * 旧 `activity_manga.xml` / `ActivityMangaBinding` 链已删除：本类把旧 View 渲染链
+ * （[WebtoonFrame] > [WebtoonRecyclerView] + [MangaAdapter]）经 [AndroidView] 包裹保留，
+ * 内部实现不改写；壳层（顶栏 / 底栏 / 加载 / 错误 / 追更胶囊）由 Compose 按落文视觉体系重做。
+ *
+ * 数据流仍走 [ReadManga] + [ReadMangaViewModel]：章节加载、进度保存 / 恢复、预下载、换源回调
+ * 逐条对照旧壳，不复制排版 / 解析逻辑。
+ */
+class ReadMangaActivity : VMBaseActivity<ViewBinding, ReadMangaViewModel>(),
     ReadManga.Callback, ChangeBookSourceDialog.CallBack, MangaMenu.CallBack,
     MangaColorFilterDialog.Callback, ScrollTimer.ScrollCallback, MangaEpaperDialog.Callback {
 
@@ -120,8 +167,9 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
     private var justInitData: Boolean = false
     private var contentUpdateId = 0
     private var syncDialog: AlertDialog? = null
+
     private val mScrollTimer by lazy {
-        ScrollTimer(this, binding.recyclerView, lifecycleScope).apply {
+        ScrollTimer(this, recyclerView, lifecycleScope).apply {
             setSpeed(AppConfig.mangaAutoPageSpeed)
         }
     }
@@ -138,6 +186,26 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
             setLoadingTextColor(R.color.white)
         }
     }
+
+    // ── Compose 壳内包裹的旧 View 渲染链（内部实现保留，不改写） ──
+    private lateinit var webtoonFrame: WebtoonFrame
+    private lateinit var recyclerView: WebtoonRecyclerView
+    private lateinit var infoBar: ReaderInfoBarView
+
+    // ── 壳层 Compose 状态 ──
+    private var loadingVisible by mutableStateOf(false)
+    private var progressVisible by mutableStateOf(!AppConfig.isEInkMode)
+    private var retryVisible by mutableStateOf(false)
+    private var retryMessage by mutableStateOf("")
+    private var retryButtonVisible by mutableStateOf(true)
+
+    private val menuState by lazy { MangaMenu(this) }
+    private val followState by lazy { FollowUpState() }
+
+    /** 切章墨爆触发序号：每次章节切换自增，驱动一轮粒子转场。 */
+    private var burstTick by mutableIntStateOf(0)
+
+    private val loadingViewVisible get() = loadingVisible
 
     //打开目录返回选择章节返回结果
     private val tocActivity = registerForActivityResult(TocActivityResult()) {
@@ -164,9 +232,11 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
             viewModel.saveImage(it.value, uri)
         }
     }
-    override val binding by viewBinding(ActivityMangaBinding::inflate)
+
     override val viewModel by viewModels<ReadMangaViewModel>()
-    private val loadingViewVisible get() = binding.flLoading.isVisible
+
+    override val isComposeContentView = true
+
     private val df by lazy {
         DecimalFormat("0.0%")
     }
@@ -180,37 +250,65 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
         onBackPressedDispatcher.addCallback(this) { finish() }
         ReadManga.register(this)
         upSystemUiVisibility(false)
-        initRecyclerView()
-        binding.tvRetry.setOnClickListener {
-            binding.llLoading.isVisible = true
-            binding.llRetry.isGone = true
-            ReadManga.loadOrUpContent()
-        }
-        binding.pbLoading.isVisible = !AppConfig.isEInkMode
-        mAdapter.addFooterView {
-            ViewLoadMoreBinding.bind(loadMoreView)
-        }
-        loadMoreView.setOnClickListener {
-            if (!loadMoreView.isLoading && ReadManga.hasNextChapter) {
-                loadMoreView.startLoad()
-                ReadManga.loadOrUpContent()
-            }
-        }
-        loadMoreView.gone()
+        initReaderViews()
         mMangaFooterConfig =
             GSON.fromJsonObject<MangaFooterConfig>(AppConfig.mangaFooterConfig).getOrNull()
                 ?: MangaFooterConfig()
+        refreshFollowUpState()
     }
 
     override fun observeLiveBus() {
         observeEvent<MangaFooterConfig>(EventBus.UP_MANGA_CONFIG) {
             mMangaFooterConfig = it
-            val item = mAdapter.getItem(binding.recyclerView.findCenterViewPosition())
+            val item = mAdapter.getItem(recyclerView.findCenterViewPosition())
             upInfoBar(item)
+        }
+        observeEvent<String>(EventBus.UP_DOWNLOAD) {
+            refreshFollowUpState()
         }
     }
 
-    private fun initRecyclerView() {
+    override fun renderCompose() {
+        setContent {
+            MangaReaderShell(
+                frame = webtoonFrame,
+                infoBar = infoBar,
+                menu = menuState,
+                follow = followState,
+                loadingVisible = loadingVisible,
+                progressVisible = progressVisible,
+                retryVisible = retryVisible,
+                retryMessage = retryMessage,
+                retryButtonVisible = retryButtonVisible,
+                burstTick = burstTick,
+                onRetry = {
+                    retryVisible = false
+                    loadingVisible = true
+                    ReadManga.loadOrUpContent()
+                },
+                onToggleFollow = ::onToggleFollow,
+                onRetryFollow = ::onRetryFollow,
+            )
+        }
+    }
+
+    /** 装配旧渲染链：帧 / 列表 / 适配器 / 预加载 / 手势区，接线口径对照旧 initRecyclerView。 */
+    private fun initReaderViews() {
+        recyclerView = WebtoonRecyclerView(this).apply {
+            descendantFocusability = View.FOCUS_BEFORE_DESCENDANTS
+            focusableInTouchMode = true
+        }
+        webtoonFrame = WebtoonFrame(this).apply {
+            addView(
+                recyclerView,
+                android.widget.FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                ),
+            )
+        }
+        infoBar = ReaderInfoBarView(this)
+
         val mangaColorFilter =
             GSON.fromJsonObject<MangaColorFilterConfig>(AppConfig.mangaColorFilter).getOrNull()
                 ?: MangaColorFilterConfig()
@@ -220,7 +318,7 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
             enableGray(AppConfig.enableMangaGray)
         }
         setHorizontalScroll(AppConfig.enableMangaHorizontalScroll)
-        binding.recyclerView.run {
+        recyclerView.run {
             adapter = mAdapter
             itemAnimator = null
             layoutManager = mLayoutManager
@@ -247,7 +345,7 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
                             ReadManga.curPageChanged()
                         }
                         if (item is MangaPage) {
-                            binding.mangaMenu.upSeekBar(item.index, item.imageCount)
+                            menuState.upSeekBar(item.index, item.imageCount)
                             upInfoBar(item)
                         }
                     }
@@ -267,10 +365,10 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
                 }
             }
         }
-        binding.webtoonFrame.run {
+        webtoonFrame.run {
             onTouchMiddle {
-                if (!binding.mangaMenu.isVisible && !loadingViewVisible) {
-                    binding.mangaMenu.runMenuIn()
+                if (!menuState.visible && !loadingViewVisible) {
+                    openMenu()
                 }
             }
             onNextPage {
@@ -280,6 +378,16 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
                 scrollToPrev()
             }
         }
+        mAdapter.addFooterView {
+            ViewLoadMoreBinding.bind(loadMoreView)
+        }
+        loadMoreView.setOnClickListener {
+            if (!loadMoreView.isLoading && ReadManga.hasNextChapter) {
+                loadMoreView.startLoad()
+                ReadManga.loadOrUpContent()
+            }
+        }
+        loadMoreView.gone()
     }
 
     private fun saveImage(src: String) {
@@ -315,15 +423,16 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
             val nextFinish = data.nextFinish
             mAdapter.submitList(list) {
                 if (loadingViewVisible && curFinish) {
-                    binding.infobar.isVisible = true
+                    infoBar.isVisible = true
                     upInfoBar(list[pos])
                     mLayoutManager.scrollToPositionWithOffset(pos, 0)
-                    binding.recyclerView.doOnNextLayout {
+                    recyclerView.doOnNextLayout {
                         if (updateId == contentUpdateId) {
-                            binding.flLoading.isGone = true
+                            // 旧壳在此隐藏 flLoading 加载块；帧级防串：旧 IO 任务不得回清新一批的加载态。
+                            loadingVisible = false
                             loadMoreView.visible()
                             ReadManga.curMangaChapter?.let { chapter ->
-                                binding.mangaMenu.upSeekBar(ReadManga.durChapterPos, chapter.imageCount)
+                                menuState.upSeekBar(ReadManga.durChapterPos, chapter.imageCount)
                             }
                         }
                     }
@@ -339,6 +448,7 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
                     }
                 }
             }
+            refreshFollowUpState()
         }
     }
 
@@ -351,10 +461,12 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
         val chapterPos = page.index
         val imageCount = page.imageCount
         val chapterName = page.mChapterName
+        menuState.chapterName = chapterName
+        menuState.chapterUrl = ReadManga.curMangaChapter?.chapter?.url ?: ""
         mMangaFooterConfig.run {
             mLabelBuilder.clear()
-            binding.infobar.isGone = hideFooter
-            binding.infobar.textInfoAlignment = footerOrientation
+            infoBar.isGone = hideFooter
+            infoBar.textInfoAlignment = footerOrientation
 
             if (!hideChapterName) {
                 mLabelBuilder.append(chapterName).append(" ")
@@ -396,7 +508,7 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
                 mLabelBuilder.append(percent)
             }
         }
-        binding.infobar.update(
+        infoBar.update(
             if (mLabelBuilder.isEmpty()) "" else mLabelBuilder.toString()
         )
     }
@@ -444,10 +556,10 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
     override fun loadFail(msg: String, retry: Boolean) {
         lifecycleScope.launch {
             if (loadingViewVisible) {
-                binding.llLoading.isGone = true
-                binding.llRetry.isVisible = true
-                binding.tvRetry.isVisible = retry
-                binding.tvMsg.text = msg
+                retryVisible = true
+                loadingVisible = false
+                retryButtonVisible = retry
+                retryMessage = msg
             } else {
                 loadMoreView.error(null, "加载失败，点击重试")
             }
@@ -478,7 +590,8 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
     override fun showLoading() {
         lifecycleScope.launch {
             contentUpdateId++
-            binding.flLoading.isVisible = true
+            loadingVisible = true
+            retryVisible = false
         }
     }
 
@@ -491,12 +604,12 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
     override fun scrollBy(distance: Int) {
         val horizontal = mLayoutManager.orientation == LinearLayoutManager.HORIZONTAL
         val direction = if (mLayoutManager.reverseLayout) -1 else 1
-        if (if (horizontal) !binding.recyclerView.canScrollHorizontally(direction)
-            else !binding.recyclerView.canScrollVertically(1)) {
+        if (if (horizontal) !recyclerView.canScrollHorizontally(direction)
+            else !recyclerView.canScrollVertically(1)) {
             return
         }
         val time = ceil(16f / distance * 10000).toInt()
-        binding.recyclerView.smoothScrollBy(
+        recyclerView.smoothScrollBy(
             if (horizontal) 10000 * direction else 0,
             if (horizontal) 0 else 10000, mLinearInterpolator, time,
         )
@@ -516,7 +629,7 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
         onSuccess: () -> Unit,
     ) {
         if (book.isImage) {
-            binding.flLoading.isVisible = true
+            loadingVisible = true
             viewModel.changeTo(book, toc, onSuccess)
         } else {
             toastOnUi("所选择的源不是漫画源")
@@ -542,7 +655,7 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
     override fun onCompatOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.menu_change_source -> {
-                binding.mangaMenu.runMenuOut()
+                menuState.runMenuOut()
                 ReadManga.book?.let {
                     // X25：换源入口收口到与书架长按同一块半屏（SourceCompareSheet）；
                     // 目录校验 / 源替换落库仍走既有 ChangeBookSourceViewModel → WebBook.changeSource 链路。
@@ -643,7 +756,7 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
             }
 
             R.id.menu_manga_color_filter -> {
-                binding.mangaMenu.runMenuOut()
+                menuState.runMenuOut()
                 showDialogFragment(MangaColorFilterDialog())
             }
 
@@ -716,7 +829,7 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
         toggleSystemBar(menuIsVisible)
         if (!menuIsVisible) {
             // Keep focus in touch mode so Android delivers the first page key after a gesture.
-            binding.recyclerView.requestFocus()
+            recyclerView.requestFocus()
         }
         if (enableAutoScroll) {
             mScrollTimer.isEnabled = !menuIsVisible
@@ -732,16 +845,16 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
         val isDown = action == 0
 
         if (keyCode == KeyEvent.KEYCODE_MENU) {
-            if (isDown && !binding.mangaMenu.canShowMenu) {
-                binding.mangaMenu.runMenuIn()
+            if (isDown && !menuState.canShowMenu) {
+                openMenu()
                 return true
             }
-            if (!isDown && !binding.mangaMenu.canShowMenu) {
-                binding.mangaMenu.canShowMenu = true
+            if (!isDown && !menuState.canShowMenu) {
+                menuState.canShowMenu = true
                 return true
             }
         }
-        if (!binding.mangaMenu.isVisible && !loadingViewVisible) {
+        if (!menuState.visible && !loadingViewVisible) {
             val direction = when (keyCode) {
                 KeyEvent.KEYCODE_DPAD_LEFT -> if (mLayoutManager.reverseLayout) 1 else -1
                 KeyEvent.KEYCODE_DPAD_RIGHT -> if (mLayoutManager.reverseLayout) -1 else 1
@@ -760,18 +873,18 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
 
     private fun setRecyclerViewPreloader(maxPreload: Int) {
         if (mRecyclerViewPreloader != null) {
-            binding.recyclerView.removeOnScrollListener(mRecyclerViewPreloader!!)
+            recyclerView.removeOnScrollListener(mRecyclerViewPreloader!!)
         }
         mRecyclerViewPreloader = RecyclerViewPreloader(
             Glide.with(this), mAdapter, mSizeProvider, maxPreload
         )
-        binding.recyclerView.addOnScrollListener(mRecyclerViewPreloader!!)
+        recyclerView.addOnScrollListener(mRecyclerViewPreloader!!)
     }
 
     private fun setHorizontalScroll(enable: Boolean) {
-        val recycler = binding.recyclerView
+        val recycler = recyclerView
         val anchor = recycler.currentPagePosition()
-        val resumeAutoScroll = enableAutoScroll && !binding.mangaMenu.isVisible
+        val resumeAutoScroll = enableAutoScroll && !menuState.visible
         if (resumeAutoScroll) mScrollTimer.isEnabled = false
         recycler.stopScroll()
         mPagerSnapHelper.attachToRecyclerView(null)
@@ -780,8 +893,8 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
         recycler.layoutDirection = View.LAYOUT_DIRECTION_LTR
         mLayoutManager.orientation = if (enable) LinearLayoutManager.HORIZONTAL else LinearLayoutManager.VERTICAL
         mLayoutManager.reverseLayout = enable && AppConfig.mangaRightToLeft
-        binding.webtoonFrame.rightToLeft = mLayoutManager.reverseLayout
-        binding.mangaMenu.setRightToLeft(mLayoutManager.reverseLayout)
+        webtoonFrame.rightToLeft = mLayoutManager.reverseLayout
+        menuState.setRightToLeft(mLayoutManager.reverseLayout)
         if (anchor != RecyclerView.NO_POSITION) {
             mLayoutManager.scrollToPositionWithOffset(anchor, 0)
             recycler.doOnNextLayout {
@@ -797,7 +910,7 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
     private fun updatePageSnap() {
         val snap = AppConfig.enableMangaHorizontalScroll && !enableAutoScroll &&
             !AppConfig.disableHorizontalPageSnap && !AppConfig.disableMangaPageAnim
-        mPagerSnapHelper.attachToRecyclerView(if (snap) binding.recyclerView else null)
+        mPagerSnapHelper.attachToRecyclerView(if (snap) recyclerView else null)
     }
 
     @SuppressLint("StringFormatMatches")
@@ -828,15 +941,21 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
     }
 
     private fun setDisableMangaScale(disable: Boolean) {
-        binding.webtoonFrame.disableMangaScale = disable
-        binding.recyclerView.disableMangaScale = disable
+        webtoonFrame.disableMangaScale = disable
+        recyclerView.disableMangaScale = disable
         if (disable) {
-            binding.recyclerView.resetZoom()
+            recyclerView.resetZoom()
         }
     }
 
     private fun setDisableClickScroll(disable: Boolean) {
-        binding.webtoonFrame.disabledClickScroll = disable
+        webtoonFrame.disabledClickScroll = disable
+    }
+
+    /** 打开菜单并回填书源名（旧菜单 titleBar 书源动作落点）。 */
+    private fun openMenu() {
+        menuState.runMenuIn()
+        menuState.sourceName = ReadManga.bookSource?.bookSourceName ?: getString(R.string.book_source)
     }
 
     private fun upLayoutInDisplayCutoutMode() {
@@ -862,20 +981,20 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
         var dy = 0
         if (AppConfig.enableMangaHorizontalScroll) {
             val physicalDirection = if (mLayoutManager.reverseLayout) -direction else direction
-            if (!binding.recyclerView.canScrollHorizontally(physicalDirection)) return
-            dx = binding.recyclerView.run {
+            if (!recyclerView.canScrollHorizontally(physicalDirection)) return
+            dx = recyclerView.run {
                 width - paddingStart - paddingEnd
             } * physicalDirection
         } else {
-            if (!binding.recyclerView.canScrollVertically(direction)) return
-            dy = binding.recyclerView.run {
+            if (!recyclerView.canScrollVertically(direction)) return
+            dy = recyclerView.run {
                 height - paddingTop - paddingBottom
             } * direction
         }
         if (AppConfig.disableMangaPageAnim) {
-            binding.recyclerView.scrollBy(dx, dy)
+            recyclerView.scrollBy(dx, dy)
         } else {
-            binding.recyclerView.smoothScrollBy(dx, dy)
+            recyclerView.smoothScrollBy(dx, dy)
         }
     }
 
@@ -949,6 +1068,7 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
             mLayoutManager.scrollToPositionWithOffset(itemPos, 0)
             upInfoBar(mAdapter.getItem(itemPos))
             ReadManga.durChapterPos = index
+            burstTick++
         }
     }
 
@@ -969,5 +1089,215 @@ class ReadMangaActivity : VMBaseActivity<ActivityMangaBinding, ReadMangaViewMode
 
     override fun updateEepaper(value: Int) {
         mAdapter.updateThreshold(value)
+    }
+
+    // ── 追更 / 预取屏侧接线 ──
+
+    /** 从既有来源聚合追更状态（AutoTask 规则 + CacheBook 缓存进度 + 网络可达性）。 */
+    private fun refreshFollowUpState() {
+        val book = ReadManga.book ?: return
+        lifecycleScope.launch {
+            val rule = withContext(IO) { AutoTask.findBookUpdateTask(AutoTask.all(), book) }
+            followState.enabled = rule?.enable ?: false
+            followState.lastRunAt = rule?.lastRunAt ?: 0L
+            followState.errorMessage = rule?.lastError ?: ""
+            followState.newCount = (ReadManga.chapterSize - 1 - ReadManga.durChapterIndex).coerceAtLeast(0)
+            val model = CacheBook.cacheBookMap[book.bookUrl]
+            followState.running = model?.isRun() == true
+            followState.waiting = model?.waitCount ?: 0
+            followState.runningCount = model?.onDownloadCount ?: 0
+            // 成功 / 失败集合挂在 CacheBook 全局对象上（键为 bookUrl+url），按本书 bookUrl 前缀过滤取本批计数；
+            // CacheBookModel 自身不暴露成功 / 失败计数，这是既有来源里唯一可复用的口径。
+            followState.successCount = CacheBook.successDownloadSet.count { it.startsWith(book.bookUrl) }
+            followState.errorCount = CacheBook.errorDownloadMap.count { it.key.startsWith(book.bookUrl) }
+            followState.offline = !NetworkUtils.isAvailable()
+        }
+    }
+
+    /** 追更开关落库：无规则则按既有生成口径建书源追更任务，有规则则切 enable。 */
+    private fun onToggleFollow(checked: Boolean) {
+        val book = ReadManga.book ?: return
+        lifecycleScope.launch {
+            val rule = withContext(IO) { AutoTask.findBookUpdateTask(AutoTask.all(), book) }
+            if (checked) {
+                val target = rule ?: AutoTask.buildBookUpdateTask(book, book.name)
+                AutoTask.upsert(target.copy(enable = true), this@ReadMangaActivity)
+            } else if (rule != null) {
+                AutoTask.updateEnabled(listOf(rule.id), false, this@ReadMangaActivity)
+            }
+            refreshFollowUpState()
+        }
+    }
+
+    /** 预取失败重试：重新入队当前章至末章缓存，并刷新当前 / 邻章。 */
+    private fun onRetryFollow() {
+        val book = ReadManga.book ?: return
+        CacheBook.start(this, book, ReadManga.durChapterIndex, ReadManga.chapterSize - 1)
+        ReadManga.loadOrUpContent()
+        refreshFollowUpState()
+    }
+}
+
+/**
+ * 漫画阅读壳 Compose 布局。
+ *
+ * 图层自底向上：旧渲染链（AndroidView 包裹）→ 页脚烙印信息栏 → 加载 / 错误态 → 墨爆转场 → 菜单浮层。
+ */
+@Composable
+private fun MangaReaderShell(
+    frame: WebtoonFrame,
+    infoBar: ReaderInfoBarView,
+    menu: MangaMenu,
+    follow: FollowUpState,
+    loadingVisible: Boolean,
+    progressVisible: Boolean,
+    retryVisible: Boolean,
+    retryMessage: String,
+    retryButtonVisible: Boolean,
+    burstTick: Int,
+    onRetry: () -> Unit,
+    onToggleFollow: (Boolean) -> Unit,
+    onRetryFollow: () -> Unit,
+) {
+    val context = LocalContext.current
+
+    // 菜单进退：顶 / 底栏共用同一档 spring，不一滑一淡；离场段保留子树直到进度回 0。
+    val menuEnter = rememberSpringEnter(menu.visible, EasternTokens.panelSpring<Float>())
+
+    // 帧率自适应粒子档位：50fps 以上满档，30–50 中档，30 以下轻档；墨晕 / 墨斑 / 冲击环层次不砍，
+    // 只收飞溅碎点同屏数量，帧率掉档不减观感层次。
+    var qualityTier by remember { mutableIntStateOf(2) }
+    LaunchedEffect(Unit) {
+        var lastNanos = 0L
+        var sampleStart = 0L
+        var frames = 0
+        while (true) {
+            withFrameNanos { now ->
+                if (lastNanos != 0L) {
+                    frames++
+                    if (sampleStart == 0L) sampleStart = lastNanos
+                    if (now - sampleStart >= 500_000_000L) {
+                        val fps = frames * 1_000_000_000f / (now - sampleStart)
+                        qualityTier = when {
+                            fps >= 50 -> 2
+                            fps >= 30 -> 1
+                            else -> 0
+                        }
+                        frames = 0
+                        sampleStart = now
+                    }
+                }
+                lastNanos = now
+            }
+        }
+    }
+    val explosionConfig = when (qualityTier) {
+        0 -> io.legado.app.ui.components.effect.InkExplosionConfig(inkCount = 12, goldCount = 4)
+        1 -> io.legado.app.ui.components.effect.InkExplosionConfig(inkCount = 22, goldCount = 6)
+        else -> io.legado.app.ui.components.effect.InkExplosionConfig(inkCount = 34, goldCount = 8)
+    }
+
+    Box(Modifier.fillMaxSize().background(io.legado.app.ui.components.ComponentTokens.bgPage)) {
+        // 旧渲染链：帧内列表 / 缩放 / 双击 / 预加载全部保留在旧 View 内部。
+        AndroidView(factory = { frame }, modifier = Modifier.fillMaxSize())
+
+        // 页脚烙印：极轻的章节 / 页码 / 进度信息栏，不压图。
+        AndroidView(
+            factory = { infoBar },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(20.dp)
+                .padding(bottom = 10.dp),
+        )
+
+        // 加载中骨架：绢帛底 + 轻指示 + 加载文案（旧 flLoading 落点）。
+        if (loadingVisible) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .background(io.legado.app.ui.components.ComponentTokens.bgPage),
+            ) {
+                Column(
+                    Modifier.align(Alignment.Center),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    if (progressVisible) {
+                        AndroidView(
+                            factory = { android.widget.ProgressBar(it) },
+                            modifier = Modifier.size(36.dp),
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    androidx.compose.foundation.text.BasicText(
+                        text = context.getString(R.string.loading),
+                        style = TextStyle(
+                            color = io.legado.app.ui.components.EasternTokens.mutedSoft,
+                            fontSize = 14.sp,
+                            fontFamily = FontFamily.Serif,
+                        ),
+                    )
+                }
+            }
+        }
+
+        // 加载失败 / 重试态（旧 llRetry 落点）。
+        if (retryVisible) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .background(io.legado.app.ui.components.ComponentTokens.bgPage)
+                    .clickable(onClick = onRetry),
+            ) {
+                Column(
+                    Modifier.align(Alignment.Center),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    androidx.compose.foundation.text.BasicText(
+                        text = retryMessage,
+                        style = TextStyle(
+                            color = io.legado.app.ui.components.EasternTokens.inkSoft,
+                            fontSize = 14.sp,
+                            fontFamily = FontFamily.Serif,
+                        ),
+                    )
+                    if (retryButtonVisible) {
+                        Spacer(Modifier.height(12.dp))
+                        androidx.compose.foundation.text.BasicText(
+                            text = context.getString(R.string.retry),
+                            modifier = Modifier.clickable(onClick = onRetry),
+                            style = TextStyle(
+                                color = io.legado.app.ui.components.EasternTokens.accent,
+                                fontSize = 15.sp,
+                                fontFamily = FontFamily.Serif,
+                            ),
+                        )
+                    }
+                }
+            }
+        }
+
+        // 切章墨爆转场：一轮粒子爆发，覆盖整屏但不消费翻页手势。
+        if (burstTick > 0) {
+            io.legado.app.ui.components.effect.InkExplosion(
+                trigger = burstTick,
+                config = explosionConfig,
+                modifier = Modifier.matchParentSize(),
+            )
+        }
+
+        // 菜单浮层：顶栏 / 底栏毛玻璃 + 追更胶囊。
+        if (menu.visible || menuEnter.progress > 0f) {
+            MangaMenuOverlay(
+                menu = menu,
+                follow = follow,
+                enter = menuEnter,
+                onToggleFollow = onToggleFollow,
+                onRetry = onRetryFollow,
+                modifier = Modifier.matchParentSize(),
+            )
+        }
     }
 }
