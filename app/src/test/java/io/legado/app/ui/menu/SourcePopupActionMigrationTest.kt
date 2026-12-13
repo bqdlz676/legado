@@ -148,7 +148,7 @@ class SourcePopupActionMigrationTest {
         assertActions(
             SOURCE_SHEETS,
             "callbacks.onTopSource(listOf(source))",
-            "vm.bottomSource(listOf(source))",
+            "callbacks.onBottomSource(listOf(source))",
             "actions.onLogin(source)",
             "actions.onSearch(source)",
             "actions.onDebug(source)",

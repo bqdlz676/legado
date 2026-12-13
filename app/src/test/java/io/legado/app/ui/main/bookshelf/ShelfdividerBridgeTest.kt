@@ -109,6 +109,7 @@ class ShelfdividerBridgeTest {
         assertTrue(bridge.snapshot().specs.isEmpty())
         assertFalse(bridge.snapshot().collapsed)
         assertEquals(ShelfdividerStage.Empty, bridge.stage())
-        assertEquals(2, bridge.stats().eventTotal)
+        // reset 也计一次 dispatch：载入 + 折叠 + reset = 3。
+        assertEquals(3, bridge.stats().eventTotal)
     }
 }

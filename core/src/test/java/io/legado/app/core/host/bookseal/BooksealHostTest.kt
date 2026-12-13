@@ -209,6 +209,7 @@ class BooksealHostTest {
         h.dispatch(BooksealEvent.Reset)
         assertNull(h.state.impression)
         assertEquals(BooksealStage.Empty, h.stage)
-        assertEquals(3, h.stats.eventTotal)
+        // Reset 自身也走 dispatch 计一次：三次落印事件 + reset = 4（旧期望 3 漏计 reset）。
+        assertEquals(4, h.stats.eventTotal)
     }
 }

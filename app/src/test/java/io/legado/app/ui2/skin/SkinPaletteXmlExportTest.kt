@@ -97,7 +97,8 @@ class SkinPaletteXmlExportTest {
     }
 
     private fun formatArgb(argb: Long): String =
-        String.format("%08X", argb and 0xFFFFFFFFL)
+        // XML @color 值是 "#AARRGGBB"，期望串必须同形带 #，否则与实现无关地恒红。
+        String.format("#%08X", argb and 0xFFFFFFFFL)
 
     private fun slotValue(palette: SkinPalette, name: String): Long = when (name) {
         "ink1" -> palette.ink1

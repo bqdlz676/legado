@@ -75,7 +75,8 @@ class InkUndoStackTest {
 
         val state = stack.record(stroke("B"))
         val undoable = requireUndoable(state)
-        assertEquals(2, undoable.undoDepth)
+        // 撤销已把 A 移入重做栈、撤销栈清零；再记录 B 只压一条 → 深度 1（旧期望 2 算错栈位）。
+        assertEquals(1, undoable.undoDepth)
         assertEquals(0, undoable.redoDepth)
         assertTrue(stack.redoRecords().isEmpty())
     }

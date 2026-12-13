@@ -44,6 +44,8 @@ class BooksealBridgeTest {
     @Test
     fun `invalid ink falls back to cinnabar through bridge`() {
         val bridge = bridge()
+        // 印面由尺寸事件建立；只报泥色不会凭空建印面（旧写法会 NPE），故先给合法尺寸再报非法泥色。
+        bridge.setSize(16f)
         bridge.setInk("石黄")
         assertEquals("朱砂", bridge.snapshot().impression!!.inkKind)
         assertEquals(1, bridge.stats().invalidCount)
@@ -100,6 +102,7 @@ class BooksealBridgeTest {
         bridge.reset()
         assertNull(bridge.snapshot().impression)
         assertEquals(BooksealStage.Empty, bridge.stage())
-        assertEquals(3, bridge.stats().eventTotal)
+        // setSize/setInk/stamp/reset 各计一次 dispatch = 4。
+        assertEquals(4, bridge.stats().eventTotal)
     }
 }
