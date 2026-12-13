@@ -11,7 +11,9 @@ import androidx.viewbinding.ViewBinding
 import io.legado.app.base.BaseActivity
 import io.legado.app.data.entities.RssSource
 import io.legado.app.ui.qrcode.QrCodeResult
+import io.legado.app.ui.rss.source.debug.RssSourceDebugActivity
 import io.legado.app.ui.rss.source.edit.ink.RssSourceEditShell
+import io.legado.app.utils.startActivity
 
 /**
  * 订阅源编辑（落文 Compose 表单壳宿主）。
@@ -51,6 +53,14 @@ class RssSourceEditActivity : BaseActivity<ViewBinding>() {
                 source = sourceState,
                 onSave = { edited ->
                     viewModel.save(edited) { finish() }
+                },
+                onDebug = { edited ->
+                    // 承接旧编辑器菜单「调试源」：先落库再拉起调试页，extra 键为源地址（与旧版 "key" 口径一致）。
+                    viewModel.save(edited) { saved ->
+                        startActivity<RssSourceDebugActivity> {
+                            putExtra("key", saved.sourceUrl)
+                        }
+                    }
                 },
                 onPaste = {
                     viewModel.pasteSource { source -> sourceState = source }

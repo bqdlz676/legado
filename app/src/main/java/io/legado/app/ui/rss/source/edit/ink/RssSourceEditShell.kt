@@ -26,9 +26,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.data.entities.RssSource
 import io.legado.app.ui.rss.ink.RssTopAction
 import io.legado.app.ui.rss.ink.RssTopBar
@@ -63,6 +65,7 @@ fun RssSourceEditShell(
     onPaste: () -> Unit,
     onImport: () -> Unit,
     onBack: () -> Unit,
+    onDebug: (RssSource) -> Unit = {},
 ) {
     // 以入参源为底稿拷一份可编辑状态；新建时给空源。字段变更只改本地副本，保存才上库。
     var name by remember { mutableStateOf(source?.sourceName.orEmpty()) }
@@ -80,35 +83,43 @@ fun RssSourceEditShell(
     var sortUrl by remember { mutableStateOf(source?.sortUrl.orEmpty()) }
     var header by remember { mutableStateOf(source?.header.orEmpty()) }
 
+    // 以当前表单副本组装待落库源；调试与保存共用同一装配口径，避免两处字段裁剪分叉。
+    fun assembleEdited(): RssSource = (source ?: RssSource()).copy(
+        sourceName = name.trim(),
+        sourceUrl = url.trim(),
+        sourceGroup = group.trim().ifBlank { null },
+        sourceComment = comment.trim().ifBlank { null },
+        enabled = enabled,
+        ruleArticles = ruleArticles.trim().ifBlank { null },
+        ruleNextPage = ruleNextPage.trim().ifBlank { null },
+        ruleTitle = ruleTitle.trim().ifBlank { null },
+        ruleDescription = ruleDescription.trim().ifBlank { null },
+        ruleImage = ruleImage.trim().ifBlank { null },
+        ruleLink = ruleLink.trim().ifBlank { null },
+        ruleContent = ruleContent.trim().ifBlank { null },
+        sortUrl = sortUrl.trim().ifBlank { null },
+        header = header.trim().ifBlank { null },
+    )
+
     Column(
         modifier = Modifier.fillMaxSize().background(rssPaper),
     ) {
         RssTopBar(
             title = if (source == null) "新增订阅源" else "编辑订阅源",
             onBack = onBack,
-            actions = listOf(
-                RssTopAction(label = "粘贴", onClick = onPaste),
-                RssTopAction(label = "导入", onClick = onImport),
-                RssTopAction(label = "保存", onClick = {
-                    val edited = (source ?: RssSource()).copy(
-                        sourceName = name.trim(),
-                        sourceUrl = url.trim(),
-                        sourceGroup = group.trim().ifBlank { null },
-                        sourceComment = comment.trim().ifBlank { null },
-                        enabled = enabled,
-                        ruleArticles = ruleArticles.trim().ifBlank { null },
-                        ruleNextPage = ruleNextPage.trim().ifBlank { null },
-                        ruleTitle = ruleTitle.trim().ifBlank { null },
-                        ruleDescription = ruleDescription.trim().ifBlank { null },
-                        ruleImage = ruleImage.trim().ifBlank { null },
-                        ruleLink = ruleLink.trim().ifBlank { null },
-                        ruleContent = ruleContent.trim().ifBlank { null },
-                        sortUrl = sortUrl.trim().ifBlank { null },
-                        header = header.trim().ifBlank { null },
-                    )
-                    onSave(edited)
-                }),
-            ),
+            actions = buildList {
+                add(RssTopAction(label = "粘贴", onClick = onPaste))
+                add(RssTopAction(label = "导入", onClick = onImport))
+                // 调试入口承接旧编辑器菜单「调试源」项：仅在已落库源（source 非空且地址非空）时出现；
+                // 新建草稿无源可调试，不渲染该项，避免空键拉起调试页空崩。
+                if (source != null && url.isNotBlank()) {
+                    add(RssTopAction(
+                        label = stringResource(R.string.debug_source),
+                        onClick = { onDebug(assembleEdited()) },
+                    ))
+                }
+                add(RssTopAction(label = "保存", onClick = { onSave(assembleEdited()) }))
+            },
         )
         Column(
             modifier = Modifier
