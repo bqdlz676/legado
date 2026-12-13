@@ -11,6 +11,8 @@ import android.view.View
 import android.widget.SeekBar
 import androidx.activity.addCallback
 import androidx.activity.viewModels
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.doOnLayout
 import androidx.core.view.doOnNextLayout
 import androidx.lifecycle.lifecycleScope
@@ -48,6 +50,7 @@ import io.legado.app.ui.book.toc.TocActivityResult
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.ui.login.SourceLoginActivity
 import io.legado.app.ui.widget.seekbar.SeekBarChangeListener
+import io.legado.app.ui2.skin.spec.SkinRegistry
 import io.legado.app.utils.StartActivityContract
 import io.legado.app.utils.applyNavigationBarPadding
 import io.legado.app.utils.dpToPx
@@ -73,7 +76,6 @@ import io.legado.app.ui.book.audio.config.AudioSkipCredits
 import io.legado.app.ui.widget.dialog.SleepTimerDialog
 import com.dirror.lyricviewx.OnPlayClickListener
 import com.dirror.lyricviewx.LyricUtil
-import io.legado.app.lib.theme.ThemeStore.Companion.accentColor
 import io.legado.app.ui.book.audio.SliderPopup.Companion.SPEED
 import io.legado.app.model.SourceCallBack
 import io.legado.app.utils.gone
@@ -446,7 +448,8 @@ class AudioPlayActivity :
                     setLabel("")
                     setNormalTextSize(50F)
                     setCurrentTextSize(60F)
-                    setTimelineTextColor(accentColor)
+                    // 旧 View 页运行期读不到 CompositionLocal：时间轴着色回落默认皮肤 accent 静态档。
+                    setTimelineTextColor(Color(SkinRegistry.default.palette.accent).toArgb())
                     setDraggable(true, object : OnPlayClickListener {
                         override fun onPlayClick(time: Long): Boolean {
                             AudioPlay.adjustProgress(time.toInt())

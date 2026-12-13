@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.sp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.material.FrostPanel
 import io.legado.app.ui.components.material.MaterialTokens
 import io.legado.app.ui.components.material.WarmGoldGlow
@@ -59,7 +58,8 @@ class MaterialSnapshotPartA {
                 ) {
                     BasicText(
                         text = "磨砂面板",
-                        style = TextStyle(color = EasternTokens.ink, fontSize = 16.sp),
+                        // 正文墨收口组件契约 ComponentTokens.textPrimary，弃用旧静态墨色 token
+                        style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp),
                     )
                 }
             }
@@ -72,14 +72,16 @@ class MaterialSnapshotPartA {
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(EasternTokens.paper)
+                    // 绢帛页面底收口组件契约 ComponentTokens.bgPage，弃用旧静态纸色 token
+                    .background(ComponentTokens.bgPage)
                     .padding(24.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 WarmGoldGlow(Modifier.size(220.dp)) {
                     BasicText(
                         text = "暖金辉光",
-                        style = TextStyle(color = EasternTokens.ink, fontSize = 16.sp),
+                        // 正文墨收口组件契约 ComponentTokens.textPrimary，弃用旧静态墨色 token
+                        style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp),
                     )
                 }
             }
@@ -92,14 +94,16 @@ class MaterialSnapshotPartA {
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(EasternTokens.paper)
+                    // 绢帛页面底收口组件契约 ComponentTokens.bgPage，弃用旧静态纸色 token
+                    .background(ComponentTokens.bgPage)
                     .paperGrain(alpha = MaterialTokens.PAPER_GRAIN_ALPHA),
                 contentAlignment = Alignment.TopStart,
             ) {
                 Column(Modifier.padding(20.dp)) {
                     BasicText(
                         text = "纸面颗粒特写",
-                        style = TextStyle(color = EasternTokens.ink, fontSize = 16.sp),
+                        // 正文墨收口组件契约 ComponentTokens.textPrimary，弃用旧静态墨色 token
+                        style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp),
                     )
                 }
             }

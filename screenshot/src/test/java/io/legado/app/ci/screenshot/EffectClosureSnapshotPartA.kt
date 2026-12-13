@@ -23,7 +23,6 @@ import androidx.compose.animation.core.SpringSpec
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.material.BackdropFrostPanel
 import io.legado.app.ui.components.material.FrostPanel
 import io.legado.app.ui.components.motion.InkMotion
@@ -75,7 +74,8 @@ class EffectClosureSnapshotPartA {
                 ) {
                     BasicText(
                         text = "卡片磨砂",
-                        style = TextStyle(color = EasternTokens.ink, fontSize = 15.sp),
+                        // 正文墨收口组件契约 ComponentTokens.textPrimary，弃用旧静态墨色 token
+                        style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 15.sp),
                     )
                 }
             }
@@ -95,7 +95,8 @@ class EffectClosureSnapshotPartA {
                 ) {
                     BasicText(
                         text = "背板磨砂",
-                        style = TextStyle(color = EasternTokens.ink, fontSize = 16.sp),
+                        // 正文墨收口组件契约 ComponentTokens.textPrimary，弃用旧静态墨色 token
+                        style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp),
                     )
                 }
             }
@@ -112,7 +113,8 @@ class EffectClosureSnapshotPartA {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     BasicText(
                         text = "满幅绢帛面",
-                        style = TextStyle(color = EasternTokens.ink, fontSize = 18.sp),
+                        // 正文墨收口组件契约 ComponentTokens.textPrimary，弃用旧静态墨色 token
+                        style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 18.sp),
                     )
                 }
             }

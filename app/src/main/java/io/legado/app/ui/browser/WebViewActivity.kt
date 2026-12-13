@@ -18,6 +18,8 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.addCallback
 import androidx.activity.viewModels
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.size
 import androidx.lifecycle.lifecycleScope
@@ -32,9 +34,9 @@ import io.legado.app.help.source.SourceVerificationHelp
 import io.legado.app.lib.dialogs.SelectItem
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.dialogs.selector
-import io.legado.app.lib.theme.accentColor
 import io.legado.app.ui.association.OnLineImportActivity
 import io.legado.app.ui.file.HandleFileContract
+import io.legado.app.ui2.skin.spec.SkinRegistry
 import io.legado.app.utils.ACache
 import io.legado.app.utils.gone
 import io.legado.app.utils.invisible
@@ -282,7 +284,8 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun initWebView(url: String, userAgent: String) {
-        binding.progressBar.fontColor = accentColor
+        // 旧 View 页运行期读不到 CompositionLocal：进度条着色回落默认皮肤 accent 静态档。
+        binding.progressBar.fontColor = Color(SkinRegistry.default.palette.accent).toArgb()
         currentWebView.webChromeClient = CustomWebChromeClient()
         // R15 安全基线：远程书源剖面收口 file/content 跨域、混合内容与第三方 Cookie。
         WebViewSecurityBaseline.apply(currentWebView.settings, WebProfile.RemoteSource, "WebViewActivity")

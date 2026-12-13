@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
-import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkToast
 import io.legado.app.ui.components.ToolAction
 import io.legado.app.ui.components.ToolActionButton
@@ -280,7 +280,8 @@ class ViewLayerSnapshotPartA {
                 androidx.compose.foundation.text.BasicText(
                     text = ShellBadgeText.of(100),
                     style = androidx.compose.ui.text.TextStyle(
-                        color = EasternTokens.paper,
+                        // 角标反白字对齐生产 BadgeDot 字色 ComponentTokens.bgPage，弃用旧静态纸色 token
+                        color = ComponentTokens.bgPage,
                         fontSize = 12.sp,
                     ),
                 )
