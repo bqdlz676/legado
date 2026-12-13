@@ -123,6 +123,12 @@ sealed interface ExploreTarget {
         val extras: Map<String, String> = emptyMap(),
         val intExtras: Map<String, Int> = emptyMap(),
     ) : ExploreTarget
+
+    /**
+     * RSS 订阅主界面：壳内二级覆盖层（非独立 Activity），由发现页入口在宿主组合层弹起
+     * [io.legado.app.ui.rss.subscribe.RssSubscribeScreen]；不走 [ActivityTarget] 拉起。
+     */
+    object RssSubscription : ExploreTarget
 }
 
 /**

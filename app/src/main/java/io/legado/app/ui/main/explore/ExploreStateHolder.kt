@@ -99,6 +99,13 @@ private fun Book.toBookRow(): BookRow = BookRow(
  */
 internal fun exploreLibraryEntries(): List<ContentLibraryEntry> = listOf(
     ContentLibraryEntry(
+        key = "rss_subscribe",
+        title = "订阅",
+        subtitle = "RSS 订阅源 · 分组检索",
+        status = LibraryEntryStatus.READY,
+        target = ExploreTarget.RssSubscription,
+    ),
+    ContentLibraryEntry(
         key = "dict",
         title = "字典",
         subtitle = "字义 · 注音 · 释义",

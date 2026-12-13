@@ -22,6 +22,8 @@ internal object ExploreNavigation {
             is ExploreTarget.ActivityTarget -> openActivity(context, target)
             is ExploreTarget.Book -> Unit
             is ExploreTarget.ShelfManage -> openGroup(context)
+            // RSS 订阅主界面是壳内覆盖层，弹起由 [ExploreScreenHost] 截获，本路由不拉起 Activity。
+            is ExploreTarget.RssSubscription -> Unit
         }
     }
 
