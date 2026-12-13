@@ -193,6 +193,16 @@ def main():
                  for p in all_paths if p.endswith(('.kt', '.java'))}
     tail_names = rel_paths
     pkg_dirs = {p.rsplit('/', 1)[0] for p in rel_paths if '/' in p}
+    # 类名 -> 该类的真实包路径集合。用于抓"类名对、包写错"这一类（InkMotion 曾写成
+    # ui.components.InkMotion 而真实是 ui.components.motion.InkMotion，Kotlin 报 unresolved reference）
+    decl_cache = {}
+    cls_pkgs = {}
+    for p in rel_paths:
+        if not p.endswith('.kt'):
+            continue
+        pkg, cls = p.rsplit('/', 1)[0], p.rsplit('/', 1)[1][:-3]
+        cls_pkgs.setdefault(cls, set()).add(pkg)
+
     problems = []
 
     # 第一遍：收集本仓库所有被 import 的类的定义位置（按简单名），供存在性校验
@@ -235,6 +245,11 @@ def main():
             # 全限定调用（androidx.compose.foundation.lazy.LazyColumn(...)）不需要 import，跳过
             if 'androidx.' in code[max(0, m.start() - 48):m.start()] or 'io.legado.' in code[max(0, m.start() - 48):m.start()]:
                 continue
+            # 同文件自己声明了同名函数/属性 → 这是本地件不是 Compose API（实测 SettingRowCard 有 fun clip(text, keep)）。
+            # 为什么按声明判而不是扔白名单：clip/border/background 在业务里真会自定义，但别处仍需它们抓缺 import。
+            if any(re.search(r'(fun|val|var)\\s+' + re.escape(sn) + r'\\b', ln2) for ln2 in code.splitlines()):
+                reported.add(sn)
+                continue
             is_type = sn[:1].isupper()
             if tail.startswith('(') or (is_type and tail[:1] in ('.', ')', '?')):
                 problems.append((f, line_no, 'MISSING_IMPORT', f'用了 {sn} 但缺 import {fq}'))
@@ -247,12 +262,49 @@ def main():
             if not fq.startswith('io.legado') or fq.endswith('*'):
                 continue
             pkg, cls = split_class(fq)
+            # import A.B.Nested 的倒数第二段是大写类名 → 这是嵌套类引用（HighlightStyle.Kind 实测 5 条全误报），
+            # 合法且无法用"类名→包"映射判，直接放过。
+            if len(fq.split('.')) >= 2 and fq.split('.')[-2][:1].isupper():
+                continue
             if cls is None or pkg.startswith('io.legado.app.databinding') or pkg == 'io.legado.app':
                 continue  # R / BuildConfig / DataBinding 生成类，仓里没有源文件
             pkg_path = pkg.replace('.', '/')
             if f'{pkg_path}/{cls}.kt' in tail_names or f'{pkg_path}/{cls}.java' in tail_names:
                 continue
             if pkg_path in pkg_dirs:
+                # 包存在但类不在这个包里：如果同名类在别处存在，就是"包写错"，必须报；
+                # 否则放行（Kotlin 顶层函数/扩展属性不占同名文件）。
+                # 一个包里的类可能声明在"以别的类命名的文件"里（实测 SettingItem 就声明在 SettingGroup.kt），
+                # 所以按文件名判不出来时要落到扫该包的少量文件，看有没有声明。只扫需要的包，不扫全仓。
+                decl_key = (pkg_path, cls)
+                if decl_key not in decl_cache:
+                    decl_cache[decl_key] = False
+                    same_pkg_files = [q for q in rel_paths if q.rsplit('/', 1)[0] == pkg_path]
+                    if len(same_pkg_files) <= 40:
+                        for q in same_pkg_files[:40]:
+                            txt = blob_of(f'{ref_path(q)}') if False else None
+                    # 用 git show 批量取该包文件太贵，改用 grep 精确子串
+                    # pkg_path 是剥掉 app/src/... 之后的相对包路径，git grep 需要全路径，故先找回带 src 前缀的目录
+                    full_pkg = next((q[: len(q) - len(q.split('/')[-1])] for q in all_paths
+                                     if q.endswith('/' + pkg_path.split('/')[-1] + '/') or ('/' + pkg_path + '/') in ('/' + q)), None)
+                    search_ptr = None
+                    for q in all_paths:
+                        if q.endswith('.kt') and f'/{pkg_path}/' in q:
+                            search_ptr = q[: q.rfind('/') + 1]
+                            break
+                    hit = ''
+                    if search_ptr:
+                        hit = subprocess.run(['git', 'grep', '-l', '-E',
+                                              r'(class|object|interface|typealias)[[:space:]]+' + re.escape(cls) + r'([^A-Za-z0-9_]|$)',
+                                              ref, '--', search_ptr],
+                                             cwd=ROOT, capture_output=True).stdout.decode().strip()
+                    decl_cache[decl_key] = bool(hit)
+                if decl_cache[decl_key]:
+                    continue
+                others = cls_pkgs.get(cls, set()) - {pkg_path}
+                if others:
+                    hint = sorted(others)[0].replace('/', '.')
+                    problems.append((f, ln, 'WRONG_PACKAGE', f'import {fq}：{cls} 不在 {pkg}，真实位置 {hint}.{cls}'))
                 continue
             problems.append((f, ln, 'NO_SUCH_PACKAGE', f'import {fq}：该包目录下没有任何 .kt（类与包都可能不存在）'))
 
