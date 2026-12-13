@@ -61,7 +61,13 @@ class ReadAloudBarSeamTest {
 
         rule.onNodeWithTag("iv_pause_aloud").performClick()
         assertTrue("暂停钮点击必须回调 onPauseToggle", toggled.get())
-        rule.onNodeWithTag("iv_pause_aloud").performTouchInput { longClick() }
+        // 长按暂停钮：用作用域成员 down/advanceEventTime/up 显式按下并跨过长按阈值；
+        // 为什么：当前 ui-test 源集里 longClick 便捷扩展解析不到，成员序列等价注入一次长按，回调断言不变。
+        rule.onNodeWithTag("iv_pause_aloud").performTouchInput {
+            down(center)
+            advanceEventTime(500)
+            up()
+        }
         assertTrue("暂停钮长按必须回调 onPauseLongClick", longStopped.get())
     }
 

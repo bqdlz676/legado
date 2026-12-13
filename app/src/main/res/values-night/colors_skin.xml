@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 契约色 XML 资源导出 · 夜档（暗）：取值逐字摘自 BuiltinSkins.silkInkGold（绢帛墨金，SkinRegistry 默认暗皮肤），
+         与昼档 values/colors_skin.xml 同名同义；槽位对应 SkinPalette 字段。 -->
+    <!-- 契约槽位 paperBase（纸面底色） -->
+    <color name="skin_paper_base">#FF2A2419</color>
+    <!-- 契约槽位 paperRaised（浮起面） -->
+    <color name="skin_paper_raised">#FF38301F</color>
+    <!-- 契约槽位 textPrimary（正文墨色） -->
+    <color name="skin_text_primary">#FFF2E8D0</color>
+    <!-- 契约槽位 textSecondary（副文茶褐） -->
+    <color name="skin_text_secondary">#FFC9BC9C</color>
+    <!-- 契约槽位 textTertiary（辅助/占位灰褐） -->
+    <color name="skin_text_tertiary">#FF8E8163</color>
+    <!-- 契约槽位 accent（强调金） -->
+    <color name="skin_accent">#FFD9B45C</color>
+    <!-- 契约槽位 strokeHairline（细线描边） -->
+    <color name="skin_stroke_hairline">#33D9B45C</color>
+    <!-- 契约槽位 scrim（遮罩层，自带 alpha） -->
+    <color name="skin_scrim">#CC14100A</color>
+    <!-- 契约槽位 glowWarm（暖辉光） -->
+    <color name="skin_glow_warm">#66D9B45C</color>
+</resources>

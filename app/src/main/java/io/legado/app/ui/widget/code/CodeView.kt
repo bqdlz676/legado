@@ -204,6 +204,11 @@ class CodeView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
     // Code is not prose: spell-check spans can emit whole-document accessibility events.
     override fun isSuggestionsEnabled(): Boolean = false
 
+    // 测试按公开 getter 直访 EmojiCompat 开关：显式覆写透传 appcompat 父类实现；
+    // 为什么：继承自 appcompat 接口的该 getter 在 Kotlin 测试侧未被合成可见，直覆写后成为 CodeView 直接成员；
+    // 构造期已 setEmojiCompatEnabled(false)，此处仅透传状态，不改业务行为。
+    override fun isEmojiCompatEnabled(): Boolean = super.isEmojiCompatEnabled()
+
     // AutoCompleteTextView checks this after every edit, even without an installed adapter.
     override fun enoughToFilter(): Boolean = adapter != null && super.enoughToFilter()
 

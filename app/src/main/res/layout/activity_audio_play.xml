@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="@color/skin_paper_base"
     android:orientation="vertical"
     tools:context=".ui.book.audio.AudioPlayActivity">
 
@@ -19,7 +19,7 @@
         android:id="@+id/vw_bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#90000000" />
+        android:background="@color/skin_scrim" />
 
     <io.legado.app.ui.widget.TitleBar
         android:id="@+id/title_bar"
@@ -62,7 +62,7 @@
         android:layout_height="260dp"
         android:contentDescription="@string/img_cover"
         android:scaleType="centerCrop"
-        app:civ_border_color="@color/accent"
+        app:civ_border_color="@color/skin_accent"
         app:civ_border_width="2dp"
         app:layout_constraintBottom_toTopOf="@+id/lyricViewX"
         app:layout_constraintLeft_toLeftOf="parent"
