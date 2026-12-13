@@ -295,8 +295,8 @@ class ReadMangaActivity : VMBaseActivity<ViewBinding, ReadMangaViewModel>(),
     /** 装配旧渲染链：帧 / 列表 / 适配器 / 预加载 / 手势区，接线口径对照旧 initRecyclerView。 */
     private fun initReaderViews() {
         recyclerView = WebtoonRecyclerView(this).apply {
-            descendantFocusability = View.FOCUS_BEFORE_DESCENDANTS
-            focusableInTouchMode = true
+            descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
+            isFocusableInTouchMode = true
         }
         webtoonFrame = WebtoonFrame(this).apply {
             addView(

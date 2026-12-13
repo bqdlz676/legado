@@ -374,8 +374,8 @@ class ReadBookActivity : BaseReadBookActivity(),
     private val readView: ReadView by lazy { ReadView(this, emptyAttrs) }
     private val inkMood: InkMoodView by lazy {
         InkMoodView(this).apply {
-            clickable = false
-            focusable = false
+            isClickable = false
+            isFocusable = false
         }
     }
     private val paragraphReadView: ParagraphReadView by lazy {
