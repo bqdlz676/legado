@@ -57,6 +57,7 @@ import io.legado.app.lib.theme.WallpaperTheme
 import io.legado.app.model.BookCover
 import io.legado.app.model.AutoTask
 import io.legado.app.model.bookshelf.BundledBooksBootstrap
+import io.legado.app.model.contentgate.GateRuleBootstrap
 import io.legado.app.service.AutoTaskScheduler
 import io.legado.app.utils.ChineseUtils
 import io.legado.app.utils.LogUtils
@@ -80,6 +81,8 @@ class App : Application() {
         CrashHandler(this)
         // D27 音效池 + D26 BGM 控制器生产装配：绑桩口、预加载短音效；失败各自降级不拖启动。
         AudioBootstrap.init()
+        // R20 内容净化闸门规则装配：绑定规则 provider，三类内容落库前过闸，不再直通。
+        GateRuleBootstrap.install()
         if (isDebuggable) {
             ThreadUtils.hasSubtleSideEffectsSetThreadAssertsDisabledForTesting(true)
         }
