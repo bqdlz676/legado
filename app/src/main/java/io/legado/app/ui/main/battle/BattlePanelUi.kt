@@ -30,6 +30,8 @@ import io.legado.app.ui.components.frostGlass
  */
 
 /** 面板磨砂修饰：圆角裁剪 + 层模糊 + 暖金 1dp 描边，半径档取组件库统一 12dp。 */
+// frostGlass 内部读 LocalSkin（CompositionLocal），修饰工厂因此必须是 @Composable；调用点都在战役面板的组合期内。
+@Composable
 fun Modifier.battlePanelGlass(shape: Shape): Modifier = this
     .frostGlass(shape = shape)
     .border(1.dp, EasternTokens.goldStroke, shape)

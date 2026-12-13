@@ -36,16 +36,18 @@ import io.legado.app.data.entities.BookSourceCheckState
 import io.legado.app.data.entities.BookSourcePart
 import io.legado.app.model.Debug
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkSwitch
 import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui2.skin.compose.LocalSkin
+import io.legado.app.ui2.skin.model.SkinPalette
 
 /**
  * 落文 · 书源管理列表行（绢帛卡 + 暖金描边；替代旧 BookSourceAdapter / item_book_source.xml）。
  *
  * 行内信息与旧适配器逐项对齐：名称(分组)、域名归组标题、启用开关、发现角标、JS 角标、
- * 校验状态 / 实时校验文案、书架引用数、更多操作入口。点击热区 ≥48dp；颜色只取既有 token，
- * 不内联 hex。禁用态不靠整行透明度表达，改由字色 / 轨道 / 描边分级区分。
+ * 校验状态 / 实时校验文案、书架引用数、更多操作入口。点击热区 ≥48dp；颜色只取当前皮肤
+ * [LocalSkin] 色板槽位，不内联 hex；禁用态不靠整行透明度表达，改由字色 / 轨道 / 描边分级区分。
+ * 圆角 / 间距 / 线宽等几何档位仍收口 [ComponentTokens]，本件不另起私有数值。
  */
 @Composable
 fun SourceManageRow(
@@ -63,16 +65,20 @@ fun SourceManageRow(
     onMore: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 皮肤色板组合期只读一次：底色 / 描边 / 文字随当前皮肤走；LocalSkin 是 CompositionLocal，只能在组合期求值里读，不进普通方法。
+    val palette = LocalSkin.current.palette
     Column(modifier.fillMaxWidth()) {
         if (showHostHeader) {
             BasicTextLine(
                 text = hostLabel,
                 style = TextStyle(
-                    color = ComponentTokens.textSecondary,
+                    // 分组标题取副文茶褐槽 textSecondary，与列表分组层级口径一致。
+                    color = Color(palette.textSecondary),
                     fontSize = 12.sp,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.Medium,
                 ),
+                // 归组标题上下间距走组件库间距档，几何值不内联。
                 modifier = Modifier.padding(start = ComponentTokens.spaceSm, top = ComponentTokens.spaceSm, bottom = ComponentTokens.spaceXs),
             )
         }
@@ -91,10 +97,12 @@ fun SourceManageRow(
                 .fillMaxWidth()
                 .graphicsLayer(scaleX = scale, scaleY = scale)
                 .clip(RoundedCornerShape(ComponentTokens.cardRadius))
-                .background(ComponentTokens.bgSurface)
+                // 行面取浮起纸槽 paperRaised（卡片 / 行浮起面口径），替换旧静态 bgSurface；换肤随当前皮肤走。
+                .background(Color(palette.paperRaised))
                 .border(
                     width = if (selected) ComponentTokens.borderWidth * 1.5f else ComponentTokens.borderWidth,
-                    color = if (selected) ComponentTokens.brandGold else EasternTokens.goldStroke,
+                    // 选中态走粗描边槽 strokeStrong；未选中走发丝描边槽 strokeHairline（承接旧 EasternTokens.goldStroke 金 45% 细线职责）。
+                    color = if (selected) Color(palette.strokeStrong) else Color(palette.strokeHairline),
                     shape = RoundedCornerShape(ComponentTokens.cardRadius),
                 )
                 .combinedClickable(
@@ -107,14 +115,14 @@ fun SourceManageRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
         ) {
-            // 选中态古铜左条：与加粗暖金描边一起区分选中，不依赖整行变色。
+            // 选中态古铜左条：取深金三阶 gold3（承接旧 brandCopper 深金职责），与加粗描边一起区分选中，不依赖整行变色。
             if (selected) {
                 Box(
                     Modifier
                         .width(4.dp)
                         .height(36.dp)
                         .clip(RoundedCornerShape(ComponentTokens.tagRadius))
-                        .background(ComponentTokens.brandCopper),
+                        .background(Color(palette.gold3)),
                 )
             }
 
@@ -125,7 +133,8 @@ fun SourceManageRow(
                 BasicTextLine(
                     text = source.getDisPlayNameGroup(),
                     style = TextStyle(
-                        color = if (source.enabled) ComponentTokens.textPrimary else ComponentTokens.textSecondary,
+                        // 启用取正文墨 textPrimary；禁用退副文 textSecondary，禁用分级只改字色，不压整行透明度。
+                        color = if (source.enabled) Color(palette.textPrimary) else Color(palette.textSecondary),
                         fontSize = 15.sp,
                         fontFamily = FontFamily.Serif,
                         fontWeight = FontWeight.Medium,
@@ -133,12 +142,13 @@ fun SourceManageRow(
                     maxLines = 1,
                 )
 
-                TagRow(source, showCheckStatus, showBookshelfCount, bookshelfCount)
+                TagRow(source, showCheckStatus, showBookshelfCount, bookshelfCount, palette)
 
                 BasicTextLine(
                     text = source.bookSourceUrl,
                     style = TextStyle(
-                        color = ComponentTokens.textTertiary,
+                        // 域名 / URL 取三级灰褐 textTertiary，层级低于标题与角标。
+                        color = Color(palette.textTertiary),
                         fontSize = 11.sp,
                         fontFamily = FontFamily.SansSerif,
                     ),
@@ -159,6 +169,7 @@ private fun TagRow(
     showCheckStatus: Boolean,
     showBookshelfCount: Boolean,
     bookshelfCount: Int,
+    palette: SkinPalette,
 ) {
     val badges = mutableListOf<String>()
     if (source.hasJs) badges += stringResource(R.string.js_source_badge)
@@ -182,13 +193,14 @@ private fun TagRow(
             TagLabel(
                 text = badge,
                 enabled = source.enabled,
+                palette = palette,
             )
         }
         if (statusLine != null) {
             BasicTextLine(
                 text = statusLine,
                 style = TextStyle(
-                    color = checkStatusColor(source.checkStatus),
+                    color = checkStatusColor(source.checkStatus, palette),
                     fontSize = 11.sp,
                     fontFamily = FontFamily.Serif,
                 ),
@@ -197,20 +209,22 @@ private fun TagRow(
     }
 }
 
-/** 石青小签：bgOverlay 底 + tagRadius；禁用态字色退到 tertiary，不压整行透明度。 */
+/** 石青小签：surfaceOverlay 底 + tagRadius；禁用态字色退到 tertiary，不压整行透明度。 */
 @Composable
-private fun TagLabel(text: String, enabled: Boolean) {
+private fun TagLabel(text: String, enabled: Boolean, palette: SkinPalette) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(ComponentTokens.tagRadius))
-            .background(ComponentTokens.bgOverlay)
+            // 小签底取浮层叠色槽 surfaceOverlay（承接旧 bgOverlay 茶玻底职责）。
+            .background(Color(palette.surfaceOverlay))
             .padding(horizontal = ComponentTokens.spaceXs, vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) {
         BasicTextLine(
             text = text,
             style = TextStyle(
-                color = if (enabled) ComponentTokens.stoneBlue else ComponentTokens.textTertiary,
+                // 启用取提示蓝 info（承接旧石青 stoneBlue 提示色职责）；禁用退三级 textTertiary，不压整行透明度。
+                color = if (enabled) Color(palette.info) else Color(palette.textTertiary),
                 fontSize = 11.sp,
                 fontFamily = FontFamily.Serif,
             ),
@@ -233,16 +247,26 @@ private fun checkStatusLine(source: BookSourcePart, showCheckStatus: Boolean): S
     return if (source.checkDetail.isBlank()) status else "$status：${source.checkDetail}"
 }
 
-private fun checkStatusColor(status: String): Color = when (status) {
-    BookSourceCheckState.PASSED -> ComponentTokens.brandGold
-    BookSourceCheckState.FAILED -> ComponentTokens.textAccent
-    BookSourceCheckState.UNCHECKABLE -> ComponentTokens.textTertiary
-    else -> ComponentTokens.textSecondary
+/**
+ * 校验状态落色：纯函数只吃传入的 [SkinPalette] 槽位，不读 CompositionLocal；
+ * 状态分支与旧件逐条一致，不在本函数里做换肤之外的语义改动。
+ */
+private fun checkStatusColor(status: String, palette: SkinPalette): Color = when (status) {
+    // 通过取品牌金 gold1（承接旧 brandGold 暖金职责）。
+    BookSourceCheckState.PASSED -> Color(palette.gold1)
+    // 失败取朱砂强调 accent（承接旧 textAccent 职责）。
+    BookSourceCheckState.FAILED -> Color(palette.accent)
+    // 不可校验取三级灰褐 textTertiary。
+    BookSourceCheckState.UNCHECKABLE -> Color(palette.textTertiary)
+    // 其余（待校验）取副文茶褐 textSecondary。
+    else -> Color(palette.textSecondary)
 }
 
 /** 更多操作入口：40dp 触达区，三点石青灰。 */
 @Composable
 private fun MoreButton(onClick: () -> Unit) {
+    // 三点 glyph 取副文茶褐 textSecondary；组合期读一次色板，不进绘制回调。
+    val palette = LocalSkin.current.palette
     val gesture = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
@@ -261,7 +285,7 @@ private fun MoreButton(onClick: () -> Unit) {
                     Modifier
                         .size(4.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(ComponentTokens.textSecondary),
+                        .background(Color(palette.textSecondary)),
                 )
             }
         }

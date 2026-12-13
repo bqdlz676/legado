@@ -64,7 +64,6 @@ import io.legado.app.data.entities.RssSource
 import io.legado.app.help.source.SourceHelp
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.InkCard
 import io.legado.app.ui.components.InkCardVariant
@@ -135,7 +134,7 @@ import kotlinx.coroutines.withContext
  *
  * 〔视觉口径（R81 对齐 RssSortShell / ReadRssShell 同体系）〕
  *  - 页面底绢帛纸底 [rssPaper]；条目卡绢帛磨砂面 [rssSurface] + 1dp 暖金描边
- *    [EasternTokens.goldStroke]，圆角 [rssCardRadius]，不挂 Material elevation；
+ *    （[ComponentTokens.brandGold] 派生 45% 透），圆角 [rssCardRadius]，不挂 Material elevation；
  *  - 条目信息：源名宋体单行省略；分组 / 注释（缺省回源 URL）云灰小字；最近更新时间
  *    [formatUpdateTime] 云灰小字；有更新的源在名前置 4dp 古铜小点 [ComponentTokens.brandCopper]，
  *    不整行变灰、不放大字号；
@@ -621,7 +620,8 @@ private fun SubscribeRow(
             }
             .clip(cardShape)
             .background(rssSurface)
-            .border(ComponentTokens.borderWidth, EasternTokens.goldStroke, cardShape)
+            // 旧 goldStroke=品牌金 45% 描边；组件库无独立描金槽，按已验收 InkBottomSheet 口径由 brandGold 派生 45% 透
+            .border(ComponentTokens.borderWidth, ComponentTokens.brandGold.copy(alpha = 0.45f), cardShape)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -633,7 +633,8 @@ private fun SubscribeRow(
         if (overlayAlpha > 0f) {
             Box(
                 Modifier.matchParentSize()
-                    .background(EasternTokens.goldGlow.copy(alpha = EasternTokens.goldGlow.alpha * overlayAlpha)),
+                    // 旧 goldGlow=暖金按压辉光；组件库对应槽 colorGlow，保留「槽位自带 alpha × 按压透明度」旧叠加结构，不改泛色语义
+                    .background(ComponentTokens.colorGlow.copy(alpha = ComponentTokens.colorGlow.alpha * overlayAlpha)),
             )
         }
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -59,8 +59,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.card.CardTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
 import io.legado.app.ui2.emptystate.EmptyStateVariants
@@ -128,8 +128,8 @@ fun InkExploreScreen(
         // 表现是滑到一半自己弹回或跳到别的列。按相位切，同相位永不进 crossfade，任一时刻只有一条手卷。
         Crossfade(
             targetState = state.phase(),
-            // 相位切换走 spring 物理（面板弹簧），不用固定时长补间。
-            animationSpec = EasternTokens.panelSpring(),
+            // 相位切换走 spring 物理：面板/进出档收口到 InkMotion.sheetSpring（0.72 阻尼 / 320 刚度，与原 panelSpring 同值），不用固定时长补间。
+            animationSpec = InkMotion.sheetSpring(),
             label = "exploreStateCrossfade"
         ) { phase ->
             when (phase) {
@@ -904,8 +904,9 @@ private fun TagColumn(onTagClick: (ExploreTag) -> Unit) {
 private fun pressDimAlpha(pressed: Boolean): Float {
     val dim by animateFloatAsState(
         targetValue = if (pressed) 0.88f else 1f,
-        // 按压 / 抬起均走 spring 物理；按压偏软快落，抬起面板弹簧回稳。
-        animationSpec = if (pressed) EasternTokens.dialogSpring() else EasternTokens.panelSpring(),
+        // 按压 / 抬起均走 spring 物理：按压偏软回弹档归 InkMotion.liftSpring（300 刚度欠阻尼浮起档，保留原有可见回弹，不压成近临界），
+        // 抬起回稳归 InkMotion.sheetSpring（0.72/320 同值）；弹簧常数一律取 InkMotion 具名档，不在屏内自造。
+        animationSpec = if (pressed) InkMotion.liftSpring() else InkMotion.sheetSpring(),
         label = "explorePressDim",
     )
     return dim
@@ -1132,7 +1133,8 @@ private fun Modifier.staggerIn(index: Int, enabled: Boolean): Modifier {
     }
     val alpha by animateFloatAsState(
         targetValue = if (shown) 1f else 0f,
-        animationSpec = EasternTokens.revealSpring(),
+        // 进场错峰浮入归 InkMotion.revealSpring（0.80 阻尼 / 360 刚度，减速入、稳落不晃），与全站列表进场档同口径。
+        animationSpec = InkMotion.revealSpring(),
         label = "exploreStagger",
     )
     return this.alpha(alpha)

@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
@@ -42,11 +43,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 馆藏分类浏览页（X71）。
@@ -56,8 +57,8 @@ import io.legado.app.ui.components.springEnter
  *
  * 视觉口径：绢帛底 [ComponentTokens.bgPage] / 墨字 [ComponentTokens.textPrimary] /
  * 暖金辉光 [ComponentTokens.colorGlow] / 茶玻遮罩 [ComponentTokens.bgOverlay]，
- * 金色描边走 [EasternTokens.goldStroke]；圆角 / 间距全部取 [ComponentTokens] 阶梯，
- * 不写裸 hex 与私有 dp/sp 常量。动效：进场 [rememberSpringEnter] / [springEnter] 面板档弹簧；
+ * 金色描边走皮肤描金槽 `palette.gold1`（经 `LocalSkin.current.palette` 读取）；圆角 / 间距全部取 [ComponentTokens] 阶梯，
+ * 不写裸 hex 与私有 dp/sp 常量。动效：进场 [rememberSpringEnter] / [springEnter] 面板档弹簧（[InkMotion.sheetSpring]）；
  * 可点件按压微缩走 [InkMotion.pressSpring] 近临界阻尼，不挂 Material ripple。
  * 空结果给说明文案，不留白、不崩溃。
  */
@@ -97,7 +98,8 @@ fun LibraryBrowseScreen(
     }
 
     // 页面进场 spring：alpha / 微缩放 / 上浮位移由 [SpringEnterState] 派生，不另写补间曲线。
-    val enter = rememberSpringEnter(visible = true, spec = EasternTokens.panelSpring())
+    // 旧 EasternTokens.panelSpring() 收口为 InkMotion.sheetSpring（同 0.72 阻尼 / 320 刚度，面板档原值保留）。
+    val enter = rememberSpringEnter(visible = true, spec = InkMotion.sheetSpring())
 
     Box(
         modifier = Modifier
@@ -312,6 +314,8 @@ private fun Chip(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    // 皮肤色板：选中描金槽从 LocalSkin 取，不读旧 EasternTokens，也不在屏内抄裸色值。
+    val palette = LocalSkin.current.palette
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -320,7 +324,8 @@ private fun Chip(
         label = "library-chip-press",
     )
     val background = if (selected) ComponentTokens.colorGlow else ComponentTokens.bgSurface
-    val stroke = if (selected) EasternTokens.goldStroke else ComponentTokens.colorDivider
+    // 选中描边：旧 goldStroke 换皮肤描金 palette.gold1，线宽走 ComponentTokens.borderWidth。
+    val stroke = if (selected) Color(palette.gold1) else ComponentTokens.colorDivider
     Box(
         modifier = Modifier
             .graphicsLayer(scaleX = scale, scaleY = scale)
@@ -448,7 +453,8 @@ private fun DetailSheet(
     onDismiss: () -> Unit,
 ) {
     // 半屏进场弹簧：面板档；遮罩点按即收，不挂按压反馈。
-    val sheetEnter = rememberSpringEnter(visible = true, spec = EasternTokens.panelSpring())
+    // 旧 EasternTokens.panelSpring() 收口为 InkMotion.sheetSpring（阻尼 / 刚度与面板档原值一致）。
+    val sheetEnter = rememberSpringEnter(visible = true, spec = InkMotion.sheetSpring())
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -624,6 +630,8 @@ private fun RelatedDictRow(
 /** 关联条目胶囊：金辉底 + 金边，按压微缩；两行（典故 / 字词）共用同一装配。 */
 @Composable
 private fun RelatedChip(title: String, onClick: () -> Unit) {
+    // 皮肤色板：金边从 LocalSkin 描金槽取，随皮肤切换，不直连旧 EasternTokens.goldStroke。
+    val palette = LocalSkin.current.palette
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -636,7 +644,7 @@ private fun RelatedChip(title: String, onClick: () -> Unit) {
             .graphicsLayer(scaleX = scale, scaleY = scale)
             .clip(RoundedCornerShape(ComponentTokens.cardRadius))
             .background(ComponentTokens.colorGlow)
-            .border(ComponentTokens.borderWidth, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.cardRadius))
+            .border(ComponentTokens.borderWidth, Color(palette.gold1), RoundedCornerShape(ComponentTokens.cardRadius))
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = ComponentTokens.spaceLg, vertical = ComponentTokens.spaceMd),
     ) {
@@ -653,6 +661,8 @@ private fun RelatedChip(title: String, onClick: () -> Unit) {
 
 @Composable
 private fun JumpButton(title: String, onClick: () -> Unit) {
+    // 皮肤色板：金边从 LocalSkin 描金槽取，与关联胶囊同一口径，不写裸色值。
+    val palette = LocalSkin.current.palette
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -665,7 +675,7 @@ private fun JumpButton(title: String, onClick: () -> Unit) {
             .graphicsLayer(scaleX = scale, scaleY = scale)
             .clip(RoundedCornerShape(ComponentTokens.toastRadius))
             .background(ComponentTokens.colorGlow)
-            .border(ComponentTokens.borderWidth, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.toastRadius))
+            .border(ComponentTokens.borderWidth, Color(palette.gold1), RoundedCornerShape(ComponentTokens.toastRadius))
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = ComponentTokens.spaceLg, vertical = ComponentTokens.spaceMd),
     ) {
