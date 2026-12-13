@@ -2,16 +2,21 @@ package io.legado.app.ui.main.storage
 
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,30 +36,38 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui2.skin.compose.LocalSkin
-import io.legado.app.ui2.skin.modifier.frostedGlass
-import io.legado.app.ui2.skin.modifier.inkStroke
+import io.legado.app.ui.components.ComponentPalette
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.InkDivider
+import io.legado.app.ui.components.InkDividerVariant
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.rememberSpringEnter
+import io.legado.app.ui.components.springEnter
 import kotlinx.coroutines.launch
 
 /**
- * 存储与缓存管理页（X77）。
+ * 存储与缓存管理页（X77 · R90 视觉重做）。
  *
- * 四件落点：
+ * 四件落点（口径与 main 基线一致，本次只换视觉层）：
  * 1. 真实统计：六类各走真实目录遍历求和字节，汇总总计与磁盘剩余；
  * 2. 单项清理：每类独立清理，二次确认后执行，回显真实释放字节；
  * 3. 清空全部：六类顺序清理，进度文案可见；
  * 4. 边界：目录不存在 / 遍历异常 / 清理失败各自成行呈现，不留白、不崩页。
  *
- * 颜色全部取自 `LocalSkin.current.palette`，不硬编码；统计与清理口径收口在
- * [StoragePaths] / [StorageStats] / [StorageCleaner]，本件只做编排与渲染。
+ * 视觉口径：颜色只取 [ComponentTokens]，不内联 hex、不引 MaterialTheme / ripple；
+ * 占用条暖金 + 墨色分层，不做彩虹色；按压微缩走 [InkMotion.pressSpring]，
+ * 可点区域 `indication = null`。统计与清理口径收口在 [StoragePaths] / [StorageStats] /
+ * [StorageCleaner]，本件只做编排与渲染。
  */
 @Composable
 fun StorageScreen(
@@ -148,8 +161,17 @@ fun StorageScreen(
         }
     }
 
-    Column(modifier.background(Color(LocalSkin.current.palette.paperBase)).fillMaxSize()) {
+    // 页面入场 spring：复用仓内既有 rememberSpringEnter 先例（R79 / R83 同口径），不另造补间体系。
+    val enter = rememberSpringEnter(visible = true)
+
+    Column(
+        modifier
+            .fillMaxSize()
+            .background(ComponentTokens.bgPage)
+            .springEnter(enter),
+    ) {
         StorageTopBar(title = "存储与缓存", onBack = onBack)
+        InkDivider(variant = InkDividerVariant.CLOUD_LINE)
 
         when (val current = state) {
             StorageUiState.Loading -> StorageSkeleton()
@@ -217,13 +239,14 @@ private fun ReadyContent(
         }
 
         LazyColumn(
-            Modifier.weight(1f).padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(vertical = 12.dp),
+            Modifier.weight(1f).padding(horizontal = ComponentTokens.spaceMd),
+            verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
+            contentPadding = PaddingValues(vertical = ComponentTokens.spaceSm),
         ) {
             items(snapshot.buckets, key = { it.bucket.name }) { stat ->
                 BucketRow(
                     stat = stat,
+                    totalBytes = snapshot.totalBytes,
                     job = jobs[stat.bucket] ?: BucketJob(),
                     busy = allCleaning,
                     onClean = { onRequestClean(stat.bucket) },
@@ -239,12 +262,14 @@ private fun ReadyContent(
     }
 }
 
-/** 汇总条：缓存总计 / 磁盘剩余 / 文件件数，三张磨砂小卡横排等宽。 */
+/** 汇总条：缓存总计 / 磁盘剩余 / 文件件数，三张绢帛小卡横排等宽。 */
 @Composable
 private fun SummaryRow(totalBytes: Long, freeBytes: Long, fileCount: Int) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm),
+        horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
     ) {
         SummaryCard("缓存总计", humanReadableBytes(totalBytes), Modifier.weight(1f))
         SummaryCard(
@@ -258,35 +283,42 @@ private fun SummaryRow(totalBytes: Long, freeBytes: Long, fileCount: Int) {
 
 @Composable
 private fun SummaryCard(label: String, value: String, modifier: Modifier) {
-    val spec = LocalSkin.current
     Column(
-        modifier.frostedGlass().padding(horizontal = 14.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(ComponentTokens.bgSurface)
+            .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceMd),
+        verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs),
     ) {
         BasicText(
             text = label,
-            style = TextStyle(color = Color(spec.palette.textSecondary), fontSize = 12.sp),
+            style = TextStyle(
+                color = ComponentTokens.textSecondary,
+                fontSize = 12.sp,
+                fontFamily = FontFamily.Serif,
+            ),
         )
         BasicText(
             text = value,
             style = TextStyle(
-                color = Color(spec.palette.textPrimary),
-                fontSize = 20.sp * spec.type.scale,
-                fontWeight = FontWeight(spec.type.displayWeight),
+                color = ComponentTokens.textPrimary,
+                fontSize = 20.sp,
+                fontFamily = FontFamily.Serif,
+                fontWeight = FontWeight.SemiBold,
             ),
         )
     }
 }
 
-/** 单类行：标题 + 口径副文案 + 实测体积 + 清理键；边界态各自成行呈现。 */
+/** 单类行：标题 + 口径副文案 + 占用条 + 实测体积 + 清理键；边界态各自成行呈现。 */
 @Composable
 private fun BucketRow(
     stat: BucketStat,
+    totalBytes: Long,
     job: BucketJob,
     busy: Boolean,
     onClean: () -> Unit,
 ) {
-    val spec = LocalSkin.current
     val sizeText = when {
         !stat.exists -> "—"
         else -> humanReadableBytes(stat.bytes)
@@ -299,47 +331,71 @@ private fun BucketRow(
         else -> "无落盘目录"
     }
     val boundaryColor = when {
-        job.failed -> Color(spec.palette.warn)
-        job.result != null -> Color(spec.palette.success)
-        !stat.exists || stat.error != null -> Color(spec.palette.textTertiary)
-        else -> Color(spec.palette.textSecondary)
+        job.failed -> ComponentTokens.textAccent
+        job.result != null -> ComponentTokens.brandGoldDeep
+        !stat.exists || stat.error != null -> ComponentTokens.textTertiary
+        else -> ComponentTokens.textSecondary
     }
     val cleanEnabled = !busy && !job.running && stat.exists && stat.bytes > 0L
+    // 占用占比：以本类字节 / 六类总字节为口径；总数为 0 或本类为空时不留空条、不画 NaN。
+    val ratio = if (stat.exists && stat.bytes > 0L && totalBytes > 0L) {
+        stat.bytes.toFloat() / totalBytes.toFloat()
+    } else {
+        0f
+    }
 
     Column(
-        Modifier.frostedGlass().inkStroke().padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        Modifier
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(ComponentTokens.bgSurface)
+            .padding(ComponentTokens.spaceMd),
+        verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(
+                Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs),
+            ) {
                 BasicText(
                     text = stat.bucket.title,
                     style = TextStyle(
-                        color = Color(spec.palette.textPrimary),
-                        fontSize = 15.sp * spec.type.scale,
-                        fontWeight = FontWeight(spec.type.displayWeight),
+                        color = ComponentTokens.textPrimary,
+                        fontSize = 15.sp,
+                        fontFamily = FontFamily.Serif,
+                        fontWeight = FontWeight.SemiBold,
                     ),
                 )
                 BasicText(
                     text = stat.bucket.blurb,
-                    style = TextStyle(color = Color(spec.palette.textSecondary), fontSize = 12.sp),
+                    style = TextStyle(
+                        color = ComponentTokens.textSecondary,
+                        fontSize = 12.sp,
+                        fontFamily = FontFamily.Serif,
+                    ),
                 )
             }
             BasicText(
                 text = sizeText,
                 style = TextStyle(
-                    color = Color(spec.palette.textPrimary),
-                    fontSize = 15.sp * spec.type.scale,
-                    fontWeight = FontWeight(spec.type.displayWeight),
+                    color = ComponentTokens.textPrimary,
+                    fontSize = 15.sp,
+                    fontFamily = FontFamily.Serif,
+                    fontWeight = FontWeight.SemiBold,
                 ),
             )
         }
+
+        OccupancyBar(ratio = ratio)
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             BasicText(
                 text = boundaryLine,
                 modifier = Modifier.weight(1f),
-                style = TextStyle(color = boundaryColor, fontSize = 12.sp),
+                style = TextStyle(
+                    color = boundaryColor,
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
             )
             CleanButton(
                 label = if (job.running) "清理中…" else "清理",
@@ -350,154 +406,251 @@ private fun BucketRow(
     }
 }
 
-/** 清理按钮：朱砂底告警动作；忙碌 / 无缓存 / 目录缺失时禁用防误触。 */
+/** 分类占用条：墨色发丝轨道 + 暖金填充；无数据时只留轨道，不铺空金。 */
 @Composable
-private fun CleanButton(label: String, enabled: Boolean, onClick: () -> Unit) {
-    val spec = LocalSkin.current
-    val background = if (enabled) Color(spec.palette.warn) else Color(spec.palette.paperSunken)
-    val foreground = if (enabled) Color(spec.palette.paperBase) else Color(spec.palette.textTertiary)
+private fun OccupancyBar(ratio: Float) {
     Box(
         Modifier
-            .background(background, RoundedCornerShape(8.dp))
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .fillMaxWidth()
+            .height(6.dp)
+            .clip(RoundedCornerShape(ComponentTokens.chipRadius))
+            .background(ComponentTokens.colorDivider),
+    ) {
+        if (ratio > 0f) {
+            Box(
+                Modifier
+                    .fillMaxWidth(ratio.coerceIn(0f, 1f))
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(ComponentTokens.chipRadius))
+                    .background(ComponentTokens.brandGold),
+            )
+        }
+    }
+}
+
+/** 清理按钮：暖金底深墨字；忙碌 / 无缓存 / 目录缺失时禁用防误触。 */
+@Composable
+private fun CleanButton(label: String, enabled: Boolean, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed && enabled) 0.96f else 1f,
+        animationSpec = InkMotion.pressSpring(),
+        label = "storageCleanPress",
+    )
+    val background = if (enabled) ComponentTokens.brandGold else ComponentTokens.bgSurface
+    val foreground = if (enabled) ComponentTokens.textPrimary else ComponentTokens.textTertiary
+    Box(
+        Modifier
+            .graphicsLayer(scaleX = scale, scaleY = scale)
+            .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
+            .background(background)
+            .border(1.dp, ComponentTokens.colorDivider, RoundedCornerShape(ComponentTokens.buttonRadius))
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                enabled = enabled,
+                onClick = onClick,
+            )
+            .padding(horizontal = ComponentTokens.spaceMd, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
-        BasicText(label, style = TextStyle(color = foreground, fontSize = 13.sp))
+        BasicText(
+            label,
+            style = TextStyle(color = foreground, fontSize = 13.sp, fontFamily = FontFamily.Serif),
+        )
     }
 }
 
 /** 结论横幅：清理结果 / 进度 / 边界提示；无结论不占位。 */
 @Composable
 private fun NoticeBanner(msg: String) {
-    val spec = LocalSkin.current
     Box(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-            .background(Color(spec.palette.surfaceOverlay), RoundedCornerShape(10.dp))
-            .padding(12.dp),
+            .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceXs)
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(ComponentTokens.bgSurface)
+            .padding(ComponentTokens.spaceMd),
     ) {
-        BasicText(msg, style = TextStyle(color = Color(spec.palette.textSecondary), fontSize = 13.sp))
+        BasicText(
+            msg,
+            style = TextStyle(
+                color = ComponentTokens.textSecondary,
+                fontSize = 13.sp,
+                fontFamily = FontFamily.Serif,
+            ),
+        )
     }
 }
 
-/** 底部操作条：重新载入快照；清空全部缓存为强调告警动作。 */
+/** 底部操作条：重新载入快照；清空全部缓存为强调动作。 */
 @Composable
 private fun BottomBar(busy: Boolean, onRefresh: () -> Unit, onCleanAll: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier
+            .fillMaxWidth()
+            .padding(ComponentTokens.spaceMd),
+        horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
     ) {
-        BottomButton("重新载入", plain = true, enabled = !busy, onClick = onRefresh)
-        BottomButton("清空全部缓存", plain = false, enabled = !busy, onClick = onCleanAll)
+        BottomButton("重新载入", plain = true, enabled = !busy, onClick = onRefresh, Modifier.weight(1f))
+        BottomButton(
+            "清空全部缓存",
+            plain = false,
+            enabled = !busy,
+            onClick = onCleanAll,
+            Modifier.weight(1f),
+        )
     }
 }
 
 @Composable
-private fun BottomButton(label: String, plain: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val spec = LocalSkin.current
-    val background = if (plain) Color(spec.palette.paperSunken) else Color(spec.palette.accent)
-    val foreground = if (plain) Color(spec.palette.textSecondary) else Color(spec.palette.textPrimary)
+private fun BottomButton(
+    label: String,
+    plain: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed && enabled) 0.97f else 1f,
+        animationSpec = InkMotion.pressSpring(),
+        label = "storageBottomPress",
+    )
+    val background = if (plain) ComponentTokens.bgSurface else ComponentTokens.textPrimary
+    val foreground = if (plain) ComponentTokens.textSecondary else ComponentTokens.bgPage
     Box(
-        Modifier
-            .background(background, RoundedCornerShape(10.dp))
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+        modifier
+            .graphicsLayer(scaleX = scale, scaleY = scale)
+            .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
+            .background(background)
+            .then(
+                if (plain) {
+                    Modifier.border(
+                        1.dp,
+                        ComponentTokens.colorDivider,
+                        RoundedCornerShape(ComponentTokens.buttonRadius),
+                    )
+                } else {
+                    Modifier
+                },
+            )
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                enabled = enabled,
+                onClick = onClick,
+            )
+            .padding(horizontal = ComponentTokens.spaceMd, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        BasicText(label, style = TextStyle(color = foreground, fontSize = 14.sp))
+        BasicText(
+            label,
+            style = TextStyle(color = foreground, fontSize = 14.sp, fontFamily = FontFamily.Serif),
+        )
     }
 }
 
-/** 顶栏：毛玻璃底衬 + 返回箭头 + 页标题；箭头线稿自绘，不引外部图标库。 */
+/** 顶栏：纸底 + 返回字形 + 页标题；字形沿用 kit 自绘先例，不引外部图标库。 */
 @Composable
 private fun StorageTopBar(title: String, onBack: () -> Unit) {
-    val spec = LocalSkin.current
     Row(
         Modifier
-            .frostedGlass(cornerRadius = 0.dp)
-            .background(Color(spec.palette.surfaceOverlay))
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .fillMaxWidth()
+            .height(56.dp)
+            .padding(horizontal = ComponentTokens.spaceSm),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
     ) {
         BackButton(onBack = onBack)
         BasicText(
             text = title,
             style = TextStyle(
-                color = Color(spec.palette.textPrimary),
-                fontWeight = FontWeight(spec.type.displayWeight),
-                fontSize = 18.sp * spec.type.scale,
+                color = ComponentTokens.textPrimary,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 17.sp,
+                fontFamily = FontFamily.Serif,
             ),
+            modifier = Modifier.weight(1f),
         )
     }
 }
 
 @Composable
 private fun BackButton(onBack: () -> Unit) {
-    val spec = LocalSkin.current
-    val stroke = Color(spec.palette.strokeStrong)
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.95f else 1f,
+        animationSpec = InkMotion.pressSpring(),
+        label = "storageBackPress",
+    )
     Box(
         Modifier
-            .size(28.dp)
+            .size(48.dp)
+            .graphicsLayer(scaleX = scale, scaleY = scale)
             .semantics { contentDescription = "返回" }
-            .clickable(onClick = onBack),
+            .clickable(interactionSource = interaction, indication = null, onClick = onBack),
         contentAlignment = Alignment.Center,
     ) {
-        androidx.compose.foundation.Canvas(Modifier.size(18.dp)) {
-            val center = Offset(size.width / 2f, size.height / 2f)
-            val arm = size.height * 0.32f
-            drawLine(
-                color = stroke,
-                start = Offset(center.x + arm, center.y - arm),
-                end = Offset(center.x - arm, center.y),
-                strokeWidth = 1.2.dp.toPx(),
-            )
-            drawLine(
-                color = stroke,
-                start = Offset(center.x - arm, center.y),
-                end = Offset(center.x + arm, center.y + arm),
-                strokeWidth = 1.2.dp.toPx(),
-            )
-        }
+        BasicText(
+            "←",
+            style = TextStyle(
+                color = ComponentTokens.textPrimary,
+                fontSize = 20.sp,
+                fontFamily = FontFamily.Serif,
+            ),
+        )
     }
 }
 
 /** 整表失败态：说明 + 独立重试触点，不吞错误、不留空白。 */
 @Composable
 private fun BoundaryState(title: String, message: String, onRetry: () -> Unit) {
-    val spec = LocalSkin.current
     Column(
-        Modifier.fillMaxSize().padding(24.dp),
+        Modifier
+            .fillMaxSize()
+            .padding(ComponentTokens.spaceLg),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         BasicText(
             text = title,
             style = TextStyle(
-                color = Color(spec.palette.textPrimary),
-                fontSize = 16.sp * spec.type.scale,
-                fontWeight = FontWeight(spec.type.displayWeight),
+                color = ComponentTokens.textPrimary,
+                fontSize = 16.sp,
+                fontFamily = FontFamily.Serif,
+                fontWeight = FontWeight.SemiBold,
             ),
         )
         BasicText(
             text = message,
-            style = TextStyle(color = Color(spec.palette.textSecondary), fontSize = 13.sp),
+            style = TextStyle(
+                color = ComponentTokens.textSecondary,
+                fontSize = 13.sp,
+                fontFamily = FontFamily.Serif,
+            ),
         )
+        val interaction = remember { MutableInteractionSource() }
         Box(
             Modifier
-                .padding(top = 16.dp)
-                .background(Color(spec.palette.accent), RoundedCornerShape(10.dp))
-                .clickable(onClick = onRetry)
-                .padding(horizontal = 18.dp, vertical = 10.dp),
+                .padding(top = ComponentTokens.spaceMd)
+                .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
+                .background(ComponentTokens.textPrimary)
+                .clickable(interactionSource = interaction, indication = null, onClick = onRetry)
+                .padding(horizontal = ComponentTokens.spaceLg, vertical = 10.dp),
         ) {
-            BasicText("重试", style = TextStyle(color = Color(spec.palette.textPrimary), fontSize = 14.sp))
+            BasicText(
+                "重试",
+                style = TextStyle(color = ComponentTokens.bgPage, fontSize = 14.sp, fontFamily = FontFamily.Serif),
+            )
         }
     }
 }
 
-/** 二次确认弹层：遮罩 + 磨砂卡片；第一步口径警示，第二步不可撤销再确认。 */
+/** 二次确认弹层：茶玻遮罩 + 绢帛卡片；第一步口径警示，第二步不可撤销再确认。 */
 @Composable
 private fun ConfirmDialog(
     step: Int,
@@ -506,47 +659,66 @@ private fun ConfirmDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
-    val spec = LocalSkin.current
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color(spec.palette.scrim))
-            .clickable(onClick = onDismiss),
+            .background(ComponentTokens.bgOverlay)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onDismiss,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Column(
             Modifier
-                .padding(24.dp)
-                .frostedGlass()
-                .clickable(enabled = false) {}
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+                .padding(ComponentTokens.spaceLg)
+                .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+                .background(ComponentTokens.bgSurface)
+                .border(1.dp, ComponentTokens.colorDivider, RoundedCornerShape(ComponentTokens.cardRadius))
+                .padding(ComponentTokens.spaceMd),
+            verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
         ) {
             BasicText(
                 text = title,
                 style = TextStyle(
-                    color = Color(spec.palette.textPrimary),
-                    fontSize = 16.sp * spec.type.scale,
-                    fontWeight = FontWeight(spec.type.displayWeight),
+                    color = ComponentTokens.textPrimary,
+                    fontSize = 16.sp,
+                    fontFamily = FontFamily.Serif,
+                    fontWeight = FontWeight.SemiBold,
                 ),
             )
             BasicText(
                 text = message,
-                style = TextStyle(color = Color(spec.palette.textSecondary), fontSize = 13.sp),
+                style = TextStyle(
+                    color = ComponentTokens.textSecondary,
+                    fontSize = 13.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
             )
             if (step == 2) {
                 BasicText(
                     text = "再次确认：删除后不可恢复。",
-                    style = TextStyle(color = Color(spec.palette.warn), fontSize = 13.sp),
+                    style = TextStyle(
+                        color = ComponentTokens.textAccent,
+                        fontSize = 13.sp,
+                        fontFamily = FontFamily.Serif,
+                    ),
                 )
             }
             Row(
                 Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                BottomButton("取消", plain = true, enabled = true, onClick = onDismiss)
-                BottomButton(if (step == 1) "继续" else "确认清理", plain = false, enabled = true, onClick = onConfirm)
+                BottomButton("取消", plain = true, enabled = true, onClick = onDismiss, Modifier.weight(1f))
+                BottomButton(
+                    if (step == 1) "继续" else "确认清理",
+                    plain = false,
+                    enabled = true,
+                    onClick = onConfirm,
+                    Modifier.weight(1f),
+                )
             }
         }
     }
@@ -555,14 +727,13 @@ private fun ConfirmDialog(
 /** 加载骨架：三张占位卡呼吸起伏；reduced 动效时静止不闪。 */
 @Composable
 private fun StorageSkeleton() {
-    val spec = LocalSkin.current
-    val reduced = spec.motion.reduced
+    val reduced = LocalSkin.current.motion.reduced
     val transition = rememberInfiniteTransition(label = "storage-skeleton")
     val animatedAlpha by transition.animateFloat(
         initialValue = SKELETON_ALPHA_LOW,
         targetValue = SKELETON_ALPHA_HIGH,
         animationSpec = infiniteRepeatable(
-            animation = tween(spec.motion.durationMedium.coerceAtLeast(1)),
+            animation = tween(ComponentPalette.DURATION_PAGE),
             repeatMode = RepeatMode.Reverse,
         ),
         label = "skeleton-alpha",
@@ -570,28 +741,39 @@ private fun StorageSkeleton() {
     val pulseAlpha = if (reduced) SKELETON_ALPHA_STATIC else animatedAlpha
 
     Column(
-        Modifier.fillMaxWidth().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier
+            .fillMaxWidth()
+            .padding(ComponentTokens.spaceMd),
+        verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
     ) {
         repeat(CARD_COUNT) {
-            Column(Modifier.frostedGlass().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                Modifier
+                    .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+                    .background(ComponentTokens.bgSurface)
+                    .padding(ComponentTokens.spaceMd),
+                verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
+            ) {
                 Box(
                     Modifier
                         .width(120.dp)
                         .height(16.dp)
-                        .background(Color(spec.palette.paperSunken).copy(alpha = pulseAlpha)),
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(ComponentTokens.skeletonShade.copy(alpha = pulseAlpha)),
                 )
                 Box(
                     Modifier
                         .fillMaxWidth()
                         .height(12.dp)
-                        .background(Color(spec.palette.paperSunken).copy(alpha = pulseAlpha)),
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(ComponentTokens.skeletonShade.copy(alpha = pulseAlpha)),
                 )
                 Box(
                     Modifier
                         .fillMaxWidth(0.6f)
                         .height(12.dp)
-                        .background(Color(spec.palette.paperSunken).copy(alpha = pulseAlpha)),
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(ComponentTokens.skeletonShade.copy(alpha = pulseAlpha)),
                 )
             }
         }
