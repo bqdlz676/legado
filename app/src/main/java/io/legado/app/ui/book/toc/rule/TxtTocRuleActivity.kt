@@ -2,19 +2,27 @@ package io.legado.app.ui.book.toc.rule
 
 import android.annotation.SuppressLint
 import android.os.Bundle
-import android.view.Menu
 import android.view.MenuItem
+import android.widget.LinearLayout
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.SearchView
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.ItemTouchHelper
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.viewbinding.ViewBinding
 import io.legado.app.R
 import io.legado.app.base.VMBaseActivity
 import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.TxtTocRule
-import io.legado.app.databinding.ActivityTxtTocRuleBinding
 import io.legado.app.databinding.DialogEditTextBinding
 import io.legado.app.help.DirectLinkUpload
 import io.legado.app.help.SourceSharePassphrase
@@ -23,15 +31,20 @@ import io.legado.app.lib.dialogs.sourceSharePassphraseButton
 import io.legado.app.lib.theme.primaryColor
 import io.legado.app.lib.theme.primaryTextColor
 import io.legado.app.ui.association.ImportTxtTocRuleDialog
+import io.legado.app.ui.components.ToolAction
+import io.legado.app.ui.components.ToolPageScaffold
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.ui.qrcode.QrCodeResult
 import io.legado.app.ui.widget.SelectActionBar
+import io.legado.app.ui.widget.SearchView as LegadoSearchView
 import io.legado.app.ui.widget.recycler.DragSelectTouchHelper
 import io.legado.app.ui.widget.recycler.ItemTouchCallback
 import io.legado.app.ui.widget.recycler.VerticalDivider
+import io.legado.app.ui.widget.recycler.scroller.FastScrollRecyclerView
 import io.legado.app.utils.ACache
 import io.legado.app.utils.GSON
 import io.legado.app.utils.applyTint
+import io.legado.app.utils.dpToPx
 import io.legado.app.utils.isAbsUrl
 import io.legado.app.utils.launch
 import io.legado.app.utils.sendToClip
@@ -42,7 +55,6 @@ import io.legado.app.utils.showHelp
 import io.legado.app.utils.splitNotBlank
 import io.legado.app.utils.stackTraceStr
 import io.legado.app.utils.toastOnUi
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.conflate
@@ -50,22 +62,39 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import java.io.File
 
-class TxtTocRuleActivity : VMBaseActivity<ActivityTxtTocRuleBinding, TxtTocRuleViewModel>(),
+/**
+ * TXT 目录规则页（落文 Compose 壳宿主）。
+ *
+ * 走 [VMBaseActivity] 双路分派：[isComposeContentView] = true，根视图由 [renderCompose] 的
+ * `setContent` 装配，不再挂旧 `ActivityTxtTocRuleBinding` 委托。
+ *
+ * 拖拽排序 / 多选通道在新侧 Compose 通道补齐前，旧拖拽脚手架（[DragSelectTouchHelper] /
+ * [ItemTouchCallback]）随原生 [FastScrollRecyclerView] 表面保留；搜索态 / 选择集仍由
+ * Activity 与旧适配器持有，不在 Compose 壳下沉第二份状态。规则编辑弹窗、导入（本地 /
+ * 在线 / 二维码 / 默认）、导出 / 分享 / 启停置顶置底等契约原样保留。
+ */
+class TxtTocRuleActivity : VMBaseActivity<ViewBinding, TxtTocRuleViewModel>(),
     TxtTocRuleAdapter.CallBack,
     SelectActionBar.CallBack,
     TxtTocRuleEditDialog.Callback,
     PopupMenu.OnMenuItemClickListener {
 
     override val viewModel by viewModels<TxtTocRuleViewModel>()
-    override val binding by viewBinding(ActivityTxtTocRuleBinding::inflate)
+
+    override val isComposeContentView = true
+
     private val adapter: TxtTocRuleAdapter by lazy {
         TxtTocRuleAdapter(this, this)
     }
     private val importTocRuleKey = "tocRuleUrl"
-    private val searchView: SearchView by lazy { binding.root.findViewById(R.id.search_view) }
     private lateinit var itemTouchCallback: ItemTouchCallback
     private var allRules: List<TxtTocRule> = emptyList()
     private var searchKey = ""
+
+    private lateinit var searchView: LegadoSearchView
+    private lateinit var recyclerView: FastScrollRecyclerView
+    private lateinit var selectActionBar: SelectActionBar
+
     private val qrCodeResult = registerForActivityResult(QrCodeResult()) {
         it ?: return@registerForActivityResult
         showDialogFragment(ImportTxtTocRuleDialog(it))
@@ -100,30 +129,129 @@ class TxtTocRuleActivity : VMBaseActivity<ActivityTxtTocRuleBinding, TxtTocRuleV
     }
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
-        initView()
-        initSearchView()
-        initBottomActionBar()
         initData()
     }
 
-    private fun initView() = binding.run {
+    override fun renderCompose() {
+        setContent {
+            ToolPageScaffold(
+                title = stringResource(R.string.txt_toc_rule),
+                onBack = { onBackPressedDispatcher.onBackPressed() },
+                actions = listOf(
+                    ToolAction(label = stringResource(R.string.add), onClick = ::onAddRule),
+                    ToolAction(
+                        label = stringResource(R.string.import_local),
+                        onClick = ::onImportLocal,
+                    ),
+                    ToolAction(
+                        label = stringResource(R.string.import_on_line),
+                        onClick = ::showImportDialog,
+                    ),
+                    ToolAction(
+                        label = stringResource(R.string.import_by_qr_code),
+                        onClick = { qrCodeResult.launch() },
+                    ),
+                    ToolAction(
+                        label = stringResource(R.string.import_default_rule),
+                        onClick = { viewModel.importDefault() },
+                    ),
+                    ToolAction(
+                        label = stringResource(R.string.help),
+                        onClick = { showHelp("txtTocRuleHelp") },
+                    ),
+                ),
+            ) {
+                RuleClusterSlot()
+            }
+        }
+    }
+
+    @Composable
+    private fun RuleClusterSlot() {
+        Box(Modifier.fillMaxSize()) {
+            AndroidView(
+                modifier = Modifier.fillMaxSize(),
+                factory = { ctx ->
+                    val root = LinearLayout(ctx)
+                    root.orientation = LinearLayout.VERTICAL
+
+                    // 搜索条（旧 search_bar + view_search）
+                    val pad = 16.dpToPx()
+                    val searchBar = LinearLayout(ctx).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        setPadding(pad, 0, pad, 0)
+                        setBackgroundColor(primaryColor)
+                    }
+                    searchView = LegadoSearchView(ctx).apply {
+                        applyTint(primaryTextColor)
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            30.dpToPx(),
+                        ).apply {
+                            topMargin = 10.dpToPx()
+                            bottomMargin = 10.dpToPx()
+                        }
+                    }
+                    searchBar.addView(searchView)
+                    root.addView(
+                        searchBar,
+                        LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                        ),
+                    )
+
+                    // 规则列表（旧 recycler_view；拖拽 / 多选脚手架随原生 RecyclerView 保留）
+                    recyclerView = FastScrollRecyclerView(ctx).apply {
+                        // 保留旧 `recycler_view` 视图 id：既有 androidTest 经 findViewById 取适配器
+                        id = R.id.recycler_view
+                        layoutManager = LinearLayoutManager(ctx)
+                    }
+                    root.addView(
+                        recyclerView,
+                        LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+                        ),
+                    )
+
+                    selectActionBar = SelectActionBar(ctx).apply {
+                        setMainActionText(R.string.delete)
+                        inflateMenu(R.menu.txt_toc_rule_sel)
+                        setOnMenuItemClickListener(this@TxtTocRuleActivity)
+                        setCallBack(this@TxtTocRuleActivity)
+                    }
+                    root.addView(
+                        selectActionBar,
+                        LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                        ),
+                    )
+
+                    initView()
+                    initSearchView()
+                    root
+                },
+            )
+        }
+    }
+
+    private fun initView() {
         recyclerView.setEdgeEffectColor(primaryColor)
         recyclerView.addItemDecoration(VerticalDivider(this@TxtTocRuleActivity))
         recyclerView.adapter = adapter
         // When this page is opened, it is in selection mode
         val dragSelectTouchHelper =
             DragSelectTouchHelper(adapter.dragSelectCallback).setSlideArea(16, 50)
-        dragSelectTouchHelper.attachToRecyclerView(binding.recyclerView)
+        dragSelectTouchHelper.attachToRecyclerView(recyclerView)
         dragSelectTouchHelper.activeSlideSelect()
         // Note: need judge selection first, so add ItemTouchHelper after it.
         itemTouchCallback = ItemTouchCallback(adapter)
         itemTouchCallback.isCanDrag = true
-        ItemTouchHelper(itemTouchCallback).attachToRecyclerView(binding.recyclerView)
+        ItemTouchHelper(itemTouchCallback).attachToRecyclerView(recyclerView)
     }
 
     private fun initSearchView() {
-        binding.searchBar.setBackgroundColor(primaryColor)
-        searchView.applyTint(primaryTextColor)
         searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean = false
 
@@ -137,13 +265,6 @@ class TxtTocRuleActivity : VMBaseActivity<ActivityTxtTocRuleBinding, TxtTocRuleV
                 return true
             }
         })
-    }
-
-    private fun initBottomActionBar() {
-        binding.selectActionBar.setMainActionText(R.string.delete)
-        binding.selectActionBar.inflateMenu(R.menu.txt_toc_rule_sel)
-        binding.selectActionBar.setOnMenuItemClickListener(this)
-        binding.selectActionBar.setCallBack(this)
     }
 
     private fun initData() {
@@ -172,26 +293,17 @@ class TxtTocRuleActivity : VMBaseActivity<ActivityTxtTocRuleBinding, TxtTocRuleV
         super.onPause()
     }
 
-    override fun onCompatCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.txt_toc_rule, menu)
-        return super.onCompatCreateOptionsMenu(menu)
+    // ── 顶部菜单动作（旧 txt_toc_rule.xml 六条） ──
+
+    private fun onAddRule() {
+        showDialogFragment(TxtTocRuleEditDialog())
     }
 
-    override fun onCompatOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.menu_add -> showDialogFragment(TxtTocRuleEditDialog())
-            R.id.menu_import_local -> importDoc.launch {
-                mode = HandleFileContract.FILE
-                allowExtensions = arrayOf("txt", "json")
-            }
-
-            R.id.menu_import_onLine -> showImportDialog()
-            R.id.menu_import_qr -> qrCodeResult.launch()
-            R.id.menu_import_default -> viewModel.importDefault()
-            R.id.menu_help -> showHelp("txtTocRuleHelp")
-
+    private fun onImportLocal() {
+        importDoc.launch {
+            mode = HandleFileContract.FILE
+            allowExtensions = arrayOf("txt", "json")
         }
-        return super.onCompatOptionsItemSelected(item)
     }
 
     override fun del(source: TxtTocRule) {
@@ -245,7 +357,7 @@ class TxtTocRuleActivity : VMBaseActivity<ActivityTxtTocRuleBinding, TxtTocRuleV
     }
 
     override fun upCountView() {
-        binding.selectActionBar
+        selectActionBar
             .upCountView(adapter.selection.size, adapter.itemCount)
     }
 
