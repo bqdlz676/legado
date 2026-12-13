@@ -1,11 +1,13 @@
 package io.legado.app.ui.book.read.stats
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +18,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,12 +29,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
-import io.legado.app.ui.book.read.ink.InkTokens
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui.components.InkButton
+import io.legado.app.ui.components.InkButtonVariant
+import io.legado.app.ui.components.InkLoadingDots
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.rememberSpringEnter
+import io.legado.app.ui.components.springEnter
+import android.app.Activity
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -38,16 +52,20 @@ import kotlinx.coroutines.withContext
 /**
  * 阅读统计页（Compose 屏）：关键数字 + 近 7 日柱图 + 近 30 日热力 + 单书榜 + 干支日 / 节气标注。
  *
- * 视觉口径（绢帛 / 暖金体系，沿用阅读页冻结 token，不另立色值）：
- * - 底：宣纸 [InkTokens.BG_PAGE]；格面：绢帛 [InkTokens.BG_SURFACE]；
- * - 柱 / 格强度按当日净时长落 [StatsTiers] 五档配色；今日压古铜 [InkTokens.BRAND_COPPER] 细边；
- * - 数字走等宽数字族；标题走宋体族；空态 / 失败态由兜底面板承接，不留空白槽。
+ * 视觉口径（绢帛 / 暖金体系，组件库既有 token，不另立色值）：
+ * - 底：宣纸 [ComponentTokens.bgPage]；格面：绢帛 [ComponentTokens.bgSurface]；
+ * - 柱 / 格强度按当日净时长落 [StatsTiers] 五档配色；选中件暖金 [ComponentTokens.brandGold]，
+ *   描边走 [EasternTokens.goldStroke]；今日格古铜细边 [ComponentTokens.brandCopper]；
+ * - 数字走等宽数字族，标题 / 正文走宋体族；单位与说明落云灰小字；空态 / 失败态由兜底面板承接，不留空白槽。
  *
  * 数据口径：[ReadStatsModel.build] 优先读 Room 逐日明细（X112），新表为空 / 不可读时回落事件流
  * 留痕聚合；本层不复制干支表 / 节气表，不造样例数；点柱 / 点格回显当日真实时长、字数与书目数，
  * 来源标注随报告上屏（`report.dataSource`）。
  * 顶部 [StatsCumulativeBlock] 走 Room 阅读记录快照（书卷去重本数 + readTime 全表求和），
  * 与下方逐日图表（事件留痕窗口聚合）口径不同，块内已注明，二者不可直接相减。
+ *
+ * 手感口径：进场 [rememberSpringEnter] / [springEnter] 面板档弹簧；可点件按压微缩走
+ * [InkMotion.pressSpring] 近临界阻尼；点击区域不挂 Material ripple（indication = null）。
  */
 @Composable
 fun ReadStatsScreen(modifier: Modifier = Modifier) {
@@ -57,105 +75,130 @@ fun ReadStatsScreen(modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) {
         cumulative = withContext(Dispatchers.IO) { ReadStatsCumulative.load() }
     }
+    // 进场 spring：面板档；alpha 0→1、scale 0.96→1.0、上浮 14dp 由 [SpringEnterState] 派生，不另写补间曲线。
+    val enter = rememberSpringEnter(visible = true, spec = EasternTokens.panelSpring())
+    val context = LocalContext.current
 
-    Column(
+    Box(
         modifier = modifier
             .fillMaxSize()
-            .background(InkTokens.BG_PAGE)
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
+            .background(ComponentTokens.bgPage)
+            .springEnter(enter),
     ) {
-        StatsHeader(report)
-        StatsCumulativeBlock(cumulative)
-        StatsKeyNumbers(report)
-        val status = report.status
-        when (status) {
-            is ReadStatsModel.LoadStatus.Ready -> {
-                StatsWeekChart(report.week)
-                StatsHeatGrid(report.heat)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceMd),
+            verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd),
+        ) {
+            StatsHeader(report)
+            StatsCumulativeBlock(cumulative)
+            StatsKeyNumbers(report)
+            when (val status = report.status) {
+                is ReadStatsModel.LoadStatus.Ready -> {
+                    StatsWeekChart(report.week)
+                    StatsHeatGrid(report.heat)
+                }
+                is ReadStatsModel.LoadStatus.Empty -> StatsEmptyState(onBack = { (context as? Activity)?.finish() })
+                is ReadStatsModel.LoadStatus.Failed -> StatsFailedState(status.reason)
             }
-            is ReadStatsModel.LoadStatus.Empty -> StatsEmptyState()
-            is ReadStatsModel.LoadStatus.Failed -> StatsFailedState(status.reason)
-        }
-        StatsBookRank(report)
-        report.missingReasons.firstOrNull()?.let { reason ->
-            BasicText(
-                text = reason,
-                style = TextStyle(
-                    fontFamily = InkFonts.composeFamily,
-                    fontSize = 11.sp,
-                    color = InkTokens.TEXT_TERTIARY,
-                ),
-            )
+            StatsBookRank(report)
+            report.missingReasons.firstOrNull()?.let { reason ->
+                BasicText(
+                    text = reason,
+                    style = TextStyle(
+                        fontFamily = InkFonts.composeFamily,
+                        fontSize = 11.sp,
+                        color = ComponentTokens.textTertiary,
+                    ),
+                )
+            }
         }
     }
+}
+
+/** 绢帛统计面板：统一圆角 [ComponentTokens.cardRadius]、绢帛底 [ComponentTokens.bgSurface]、内边距 [ComponentTokens.spaceMd]。 */
+@Composable
+private fun StatsPanel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(ComponentTokens.bgSurface)
+            .padding(ComponentTokens.spaceMd),
+        content = content,
+    )
 }
 
 /** 页头：标题 + 今日日期 / 干支日 / 节气 + 连续阅读天数。 */
 @Composable
 private fun StatsHeader(report: ReadStatsModel.ReadStatsReport) {
     val dateFormatter = remember { DateTimeFormatter.ofPattern("yyyy/M/d") }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        BasicText(
-            text = "阅读留痕",
-            style = TextStyle(
-                fontFamily = InkFonts.composeTitleFamily,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = InkTokens.TEXT_PRIMARY,
-            ),
-        )
-        Column(horizontalAlignment = Alignment.End) {
+    Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
             BasicText(
-                text = report.heat.lastOrNull()?.date?.format(dateFormatter).orEmpty(),
+                text = "阅读留痕",
                 style = TextStyle(
-                    fontFamily = InkFonts.composeNumberFamily,
-                    fontSize = 12.sp,
-                    color = InkTokens.TEXT_SECONDARY,
+                    fontFamily = InkFonts.composeTitleFamily,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = ComponentTokens.textPrimary,
                 ),
             )
-            val ganzhiTerm = listOfNotNull(report.todayGanzhi, report.todayTerm).joinToString(" · ")
-            if (ganzhiTerm.isNotBlank()) {
+            Column(horizontalAlignment = Alignment.End) {
                 BasicText(
-                    text = ganzhiTerm,
+                    text = report.heat.lastOrNull()?.date?.format(dateFormatter).orEmpty(),
                     style = TextStyle(
-                        fontFamily = InkFonts.composeFamily,
+                        fontFamily = InkFonts.composeNumberFamily,
                         fontSize = 12.sp,
-                        color = InkTokens.BRAND_COPPER,
+                        color = ComponentTokens.textSecondary,
                     ),
-                    modifier = Modifier.padding(top = 2.dp),
                 )
+                val ganzhiTerm = listOfNotNull(report.todayGanzhi, report.todayTerm).joinToString(" · ")
+                if (ganzhiTerm.isNotBlank()) {
+                    BasicText(
+                        text = ganzhiTerm,
+                        style = TextStyle(
+                            fontFamily = InkFonts.composeFamily,
+                            fontSize = 12.sp,
+                            color = ComponentTokens.brandGold,
+                        ),
+                        modifier = Modifier.padding(top = ComponentTokens.spaceXs),
+                    )
+                }
             }
         }
-    }
 
-    Row(
-        modifier = Modifier.padding(top = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        StatChip("连续阅读 ${report.streakDays} 天")
-        StatChip("在册 ${report.activeDays} 天")
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            StatChip("连续阅读 ${report.streakDays} 天")
+            StatChip("在册 ${report.activeDays} 天")
+        }
+        BasicText(
+            text = "数据来源：${report.dataSource}",
+            style = TextStyle(
+                fontFamily = InkFonts.composeFamily,
+                fontSize = 10.sp,
+                color = ComponentTokens.textTertiary,
+            ),
+            modifier = Modifier.padding(top = ComponentTokens.spaceXs),
+        )
     }
-    BasicText(
-        text = "数据来源：${report.dataSource}",
-        style = TextStyle(
-            fontFamily = InkFonts.composeFamily,
-            fontSize = 10.sp,
-            color = InkTokens.TEXT_TERTIARY,
-        ),
-        modifier = Modifier.padding(top = 4.dp),
-    )
 }
 
 /** 关键数字三卡：今日 / 本周 / 累计，各出时长与字数。 */
 @Composable
 private fun StatsKeyNumbers(report: ReadStatsModel.ReadStatsReport) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         StatCard(
             modifier = Modifier.weight(1f),
             label = "今日",
@@ -184,16 +227,9 @@ private fun StatsKeyNumbers(report: ReadStatsModel.ReadStatsReport) {
 private fun StatsCumulativeBlock(outcome: ReadStatsCumulative.Outcome?) {
     val ok = outcome as? ReadStatsCumulative.Outcome.Ok
     val failed = outcome as? ReadStatsCumulative.Outcome.Failed
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(InkTokens.BG_SURFACE)
-            .padding(horizontal = 18.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+    StatsPanel {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(28.dp),
+            horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CumulativeStat(
@@ -210,18 +246,32 @@ private fun StatsCumulativeBlock(outcome: ReadStatsCumulative.Outcome?) {
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
                 fontSize = 10.sp,
-                color = InkTokens.TEXT_TERTIARY,
+                color = ComponentTokens.textTertiary,
             ),
         )
-        if (failed != null) {
-            BasicText(
+        when {
+            failed != null -> BasicText(
                 text = failed.reason,
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
                     fontSize = 11.sp,
-                    color = InkTokens.TEXT_SECONDARY,
+                    color = ComponentTokens.textSecondary,
                 ),
             )
+            outcome == null -> Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs),
+            ) {
+                InkLoadingDots()
+                BasicText(
+                    text = "累计快照读取中",
+                    style = TextStyle(
+                        fontFamily = InkFonts.composeFamily,
+                        fontSize = 11.sp,
+                        color = ComponentTokens.textTertiary,
+                    ),
+                )
+            }
         }
     }
 }
@@ -229,13 +279,13 @@ private fun StatsCumulativeBlock(outcome: ReadStatsCumulative.Outcome?) {
 /** 累计块内单个数值：小标题 muted，数值墨色等宽数字族；失败态由调用方传「—」。 */
 @Composable
 private fun CumulativeStat(label: String, value: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs)) {
         BasicText(
             text = label,
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
                 fontSize = 11.sp,
-                color = InkTokens.TEXT_SECONDARY,
+                color = ComponentTokens.textSecondary,
             ),
         )
         BasicText(
@@ -244,7 +294,7 @@ private fun CumulativeStat(label: String, value: String) {
                 fontFamily = InkFonts.composeNumberFamily,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = InkTokens.TEXT_PRIMARY,
+                color = ComponentTokens.textPrimary,
             ),
         )
     }
@@ -254,17 +304,17 @@ private fun CumulativeStat(label: String, value: String) {
 private fun StatCard(modifier: Modifier, label: String, ms: Long, chars: Int) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(InkTokens.BG_SURFACE)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(ComponentTokens.bgSurface)
+            .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm),
+        verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs),
     ) {
         BasicText(
             text = label,
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
                 fontSize = 12.sp,
-                color = InkTokens.TEXT_SECONDARY,
+                color = ComponentTokens.textSecondary,
             ),
         )
         BasicText(
@@ -273,7 +323,7 @@ private fun StatCard(modifier: Modifier, label: String, ms: Long, chars: Int) {
                 fontFamily = InkFonts.composeNumberFamily,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = InkTokens.TEXT_PRIMARY,
+                color = ComponentTokens.textPrimary,
             ),
         )
         BasicText(
@@ -281,7 +331,7 @@ private fun StatCard(modifier: Modifier, label: String, ms: Long, chars: Int) {
             style = TextStyle(
                 fontFamily = InkFonts.composeNumberFamily,
                 fontSize = 12.sp,
-                color = InkTokens.TEXT_SECONDARY,
+                color = ComponentTokens.textSecondary,
             ),
         )
     }
@@ -293,49 +343,51 @@ private fun StatsWeekChart(week: List<ReadStatsModel.DayPoint>) {
     var selected by remember { mutableStateOf<ReadStatsModel.DayPoint?>(null) }
     val maxMs = week.maxOfOrNull { it.ms } ?: 0L
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BasicText(
-                text = "近 7 日 · 阅读时长",
-                style = TextStyle(
-                    fontFamily = InkFonts.composeFamily,
-                    fontSize = 13.sp,
-                    color = InkTokens.TEXT_PRIMARY,
-                ),
-            )
-            BasicText(
-                text = "点柱查看当日",
-                style = TextStyle(
-                    fontFamily = InkFonts.composeFamily,
-                    fontSize = 10.sp,
-                    color = InkTokens.TEXT_TERTIARY,
-                ),
-            )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            week.forEach { point ->
-                val frac = if (maxMs > 0L) point.ms.toFloat() / maxMs.toFloat() else 0f
-                WeekBar(
-                    point = point,
-                    frac = frac,
-                    selected = selected == point,
-                    onClick = { selected = if (selected == point) null else point },
+    StatsPanel {
+        Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BasicText(
+                    text = "近 7 日 · 阅读时长",
+                    style = TextStyle(
+                        fontFamily = InkFonts.composeFamily,
+                        fontSize = 13.sp,
+                        color = ComponentTokens.textPrimary,
+                    ),
+                )
+                BasicText(
+                    text = "点柱查看当日",
+                    style = TextStyle(
+                        fontFamily = InkFonts.composeFamily,
+                        fontSize = 10.sp,
+                        color = ComponentTokens.textTertiary,
+                    ),
                 )
             }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
+            ) {
+                week.forEach { point ->
+                    val frac = if (maxMs > 0L) point.ms.toFloat() / maxMs.toFloat() else 0f
+                    WeekBar(
+                        point = point,
+                        frac = frac,
+                        selected = selected == point,
+                        onClick = { selected = if (selected == point) null else point },
+                    )
+                }
+            }
+            selected?.let { DayTooltip(it) }
         }
-        selected?.let { DayTooltip(it) }
     }
 }
 
-/** 单根柱：净时长越高柱体越高、金档越深；零时长落 3dp 绢帛桩，不虚高。 */
+/** 单根柱：净时长越高柱体越高、金档越深；零时长落 3dp 绢帛桩，不虚高。按压微缩走 [InkMotion.pressSpring]。 */
 @Composable
 private fun RowScope.WeekBar(
     point: ReadStatsModel.DayPoint,
@@ -343,13 +395,20 @@ private fun RowScope.WeekBar(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.97f else 1f,
+        animationSpec = InkMotion.pressSpring(),
+        label = "statsWeekBarPress",
+    )
     val barHeight = when {
         point.ms > 0L -> (88.dp * frac).coerceAtLeast(10.dp)
         else -> 3.dp
     }
-    val barColor = if (selected) InkTokens.BRAND_GOLD else StatsTiers.colorFor(point.ms)
+    val barColor = if (selected) ComponentTokens.brandGold else StatsTiers.colorFor(point.ms)
     Column(
-        modifier = Modifier.weight(1f),
+        modifier = Modifier.weight(1f).graphicsLayer(scaleX = scale, scaleY = scale),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Bottom,
     ) {
@@ -361,19 +420,23 @@ private fun RowScope.WeekBar(
                 .background(barColor)
                 .then(
                     if (selected) {
-                        Modifier.border(1.dp, InkTokens.BRAND_COPPER, RoundedCornerShape(6.dp))
+                        Modifier.border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(6.dp))
                     } else {
                         Modifier
                     },
                 )
-                .clickable { onClick() },
+                .clickable(
+                    interactionSource = interaction,
+                    indication = null,
+                    onClick = onClick,
+                ),
         )
         BasicText(
             text = weekdayLabel(point.date.dayOfWeek.value),
             style = TextStyle(
                 fontFamily = InkFonts.composeNumberFamily,
                 fontSize = 10.sp,
-                color = InkTokens.TEXT_TERTIARY,
+                color = ComponentTokens.textTertiary,
             ),
             modifier = Modifier.padding(top = 6.dp),
         )
@@ -385,70 +448,84 @@ private fun RowScope.WeekBar(
 private fun StatsHeatGrid(heat: List<ReadStatsModel.DayPoint>) {
     var selected by remember { mutableStateOf<ReadStatsModel.DayPoint?>(null) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BasicText(
-                text = "近 30 日 · 留痕热力",
-                style = TextStyle(
-                    fontFamily = InkFonts.composeFamily,
-                    fontSize = 13.sp,
-                    color = InkTokens.TEXT_PRIMARY,
-                ),
-            )
-            HeatLegend()
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            heat.chunked(6).forEach { row ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                ) {
-                    row.forEach { point ->
-                        HeatCell(
-                            point = point,
-                            selected = selected == point,
-                            onClick = { selected = if (selected == point) null else point },
-                        )
+    StatsPanel {
+        Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BasicText(
+                    text = "近 30 日 · 留痕热力",
+                    style = TextStyle(
+                        fontFamily = InkFonts.composeFamily,
+                        fontSize = 13.sp,
+                        color = ComponentTokens.textPrimary,
+                    ),
+                )
+                HeatLegend()
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs)) {
+                heat.chunked(6).forEach { row ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs),
+                    ) {
+                        row.forEach { point ->
+                            HeatCell(
+                                point = point,
+                                selected = selected == point,
+                                onClick = { selected = if (selected == point) null else point },
+                            )
+                        }
                     }
                 }
             }
+            selected?.let { DayTooltip(it) }
+            BasicText(
+                text = "绢帛空格 = 当日无留痕",
+                style = TextStyle(
+                    fontFamily = InkFonts.composeFamily,
+                    fontSize = 10.sp,
+                    color = ComponentTokens.textTertiary,
+                ),
+            )
         }
-        selected?.let { DayTooltip(it) }
-        BasicText(
-            text = "绢帛空格 = 当日无留痕",
-            style = TextStyle(
-                fontFamily = InkFonts.composeFamily,
-                fontSize = 10.sp,
-                color = InkTokens.TEXT_TERTIARY,
-            ),
-        )
     }
 }
 
-/** 单格：0 档绢帛底，1..4 档金度递增；今日古铜细边。 */
+/** 单格：0 档绢帛底，1..4 档金度递增；今日古铜细边。按压微缩走 [InkMotion.pressSpring]。 */
 @Composable
 private fun HeatCell(
     point: ReadStatsModel.DayPoint,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.94f else 1f,
+        animationSpec = InkMotion.pressSpring(),
+        label = "statsHeatCellPress",
+    )
     Box(
         modifier = Modifier
             .size(16.dp)
+            .graphicsLayer(scaleX = scale, scaleY = scale)
             .clip(RoundedCornerShape(4.dp))
             .background(StatsTiers.colorFor(point.ms))
             .then(
                 when {
-                    selected -> Modifier.border(1.dp, InkTokens.BRAND_COPPER, RoundedCornerShape(4.dp))
-                    point.isToday -> Modifier.border(1.dp, InkTokens.BRAND_COPPER, RoundedCornerShape(4.dp))
+                    selected -> Modifier.border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(4.dp))
+                    point.isToday -> Modifier.border(1.dp, ComponentTokens.brandCopper, RoundedCornerShape(4.dp))
                     else -> Modifier
                 },
             )
-            .clickable { onClick() },
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                onClick = onClick,
+            ),
     )
 }
 
@@ -457,14 +534,14 @@ private fun HeatCell(
 private fun HeatLegend() {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs),
     ) {
         BasicText(
             text = "少",
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
                 fontSize = 10.sp,
-                color = InkTokens.TEXT_TERTIARY,
+                color = ComponentTokens.textTertiary,
             ),
         )
         listOf(
@@ -474,19 +551,19 @@ private fun HeatLegend() {
             StatsTiers.TIER_3_MS,
             StatsTiers.TIER_3_MS + 1L,
         ).forEach { ms ->
-                Box(
-                    modifier = Modifier
-                        .size(10.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(StatsTiers.colorFor(ms)),
-                )
-            }
+            Box(
+                modifier = Modifier
+                    .size(10.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(StatsTiers.colorFor(ms)),
+            )
+        }
         BasicText(
             text = "多",
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
                 fontSize = 10.sp,
-                color = InkTokens.TEXT_TERTIARY,
+                color = ComponentTokens.textTertiary,
             ),
         )
     }
@@ -498,11 +575,11 @@ private fun DayTooltip(point: ReadStatsModel.DayPoint) {
     val dateFormatter = remember { DateTimeFormatter.ofPattern("M/d") }
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(InkTokens.BG_SURFACE)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
+            .background(ComponentTokens.bgSurface)
+            .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs)) {
             BasicText(
                 text = "${point.date.format(dateFormatter)} ${weekdayLabel(point.date.dayOfWeek.value)}" +
                     " · ${StatsTiers.formatDuration(point.ms)} · ${point.bookCount} 卷",
@@ -510,7 +587,7 @@ private fun DayTooltip(point: ReadStatsModel.DayPoint) {
                     fontFamily = InkFonts.composeNumberFamily,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
-                    color = InkTokens.TEXT_PRIMARY,
+                    color = ComponentTokens.textPrimary,
                 ),
             )
             if (point.chars > 0) {
@@ -519,7 +596,7 @@ private fun DayTooltip(point: ReadStatsModel.DayPoint) {
                     style = TextStyle(
                         fontFamily = InkFonts.composeNumberFamily,
                         fontSize = 11.sp,
-                        color = InkTokens.TEXT_SECONDARY,
+                        color = ComponentTokens.textSecondary,
                     ),
                 )
             }
@@ -527,160 +604,160 @@ private fun DayTooltip(point: ReadStatsModel.DayPoint) {
     }
 }
 
-/** 空态：无任何记录；不画假柱 / 假格，只出引导面板。 */
+/** 空态：无任何记录；不画假柱 / 假格，只出引导面板，收口为返回书架。 */
 @Composable
-private fun StatsEmptyState() {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(InkTokens.BG_SURFACE)
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        BasicText(
-            text = "卷帙未启",
-            style = TextStyle(
-                fontFamily = InkFonts.composeTitleFamily,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = InkTokens.TEXT_PRIMARY,
-            ),
-        )
-        BasicText(
-            text = "翻开一卷，阅读留痕自此日始",
-            style = TextStyle(
-                fontFamily = InkFonts.composeFamily,
-                fontSize = 12.sp,
-                color = InkTokens.TEXT_TERTIARY,
-            ),
-        )
+private fun StatsEmptyState(onBack: () -> Unit) {
+    StatsPanel {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
+        ) {
+            BasicText(
+                text = "卷帙未启",
+                style = TextStyle(
+                    fontFamily = InkFonts.composeTitleFamily,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = ComponentTokens.textPrimary,
+                ),
+            )
+            BasicText(
+                text = "翻开一卷，阅读留痕自此日始",
+                style = TextStyle(
+                    fontFamily = InkFonts.composeFamily,
+                    fontSize = 12.sp,
+                    color = ComponentTokens.textTertiary,
+                ),
+            )
+            InkButton(
+                text = "返回书架",
+                onClick = onBack,
+                variant = InkButtonVariant.SECONDARY,
+            )
+        }
     }
 }
 
 /** 失败态：留痕读盘 / 解码异常；原因上屏，图表不以样例数据填充。 */
 @Composable
 private fun StatsFailedState(reason: String) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(InkTokens.BG_SURFACE)
-            .padding(horizontal = 20.dp, vertical = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        BasicText(
-            text = "留痕读取失败",
-            style = TextStyle(
-                fontFamily = InkFonts.composeTitleFamily,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = InkTokens.TEXT_ACCENT,
-            ),
-        )
-        BasicText(
-            text = reason,
-            style = TextStyle(
-                fontFamily = InkFonts.composeFamily,
-                fontSize = 12.sp,
-                color = InkTokens.TEXT_SECONDARY,
-            ),
-        )
-        BasicText(
-            text = "图表未以样例数据填充；请稍后回到本页重试",
-            style = TextStyle(
-                fontFamily = InkFonts.composeFamily,
-                fontSize = 11.sp,
-                color = InkTokens.TEXT_TERTIARY,
-            ),
-        )
+    StatsPanel {
+        Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm)) {
+            BasicText(
+                text = "留痕读取失败",
+                style = TextStyle(
+                    fontFamily = InkFonts.composeTitleFamily,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = ComponentTokens.textAccent,
+                ),
+            )
+            BasicText(
+                text = reason,
+                style = TextStyle(
+                    fontFamily = InkFonts.composeFamily,
+                    fontSize = 12.sp,
+                    color = ComponentTokens.textSecondary,
+                ),
+            )
+            BasicText(
+                text = "图表未以样例数据填充；请稍后回到本页重试",
+                style = TextStyle(
+                    fontFamily = InkFonts.composeFamily,
+                    fontSize = 11.sp,
+                    color = ComponentTokens.textTertiary,
+                ),
+            )
+        }
     }
 }
 
 /** 单书榜：按字数降序；条长 = 榜内字数归一（core `NumericAggregates.normalizeProgress`）。 */
 @Composable
 private fun StatsBookRank(report: ReadStatsModel.ReadStatsReport) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        BasicText(
-            text = "单书累计",
-            style = TextStyle(
-                fontFamily = InkFonts.composeFamily,
-                fontSize = 13.sp,
-                color = InkTokens.TEXT_PRIMARY,
-            ),
-        )
-        if (report.books.isEmpty()) {
+    StatsPanel {
+        Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm)) {
             BasicText(
-                text = "尚无阅读留痕，翻开一卷即开始记痕",
+                text = "单书累计",
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
-                    fontSize = 12.sp,
-                    color = InkTokens.TEXT_TERTIARY,
+                    fontSize = 13.sp,
+                    color = ComponentTokens.textPrimary,
                 ),
-                modifier = Modifier.padding(vertical = 8.dp),
             )
-            return
-        }
-        report.books.forEachIndexed { index, book ->
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        BasicText(
-                            text = "${index + 1}",
-                            style = TextStyle(
-                                fontFamily = InkFonts.composeNumberFamily,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = InkTokens.BRAND_COPPER,
-                            ),
-                        )
-                        Column {
+            if (report.books.isEmpty()) {
+                BasicText(
+                    text = "尚无阅读留痕，翻开一卷即开始记痕",
+                    style = TextStyle(
+                        fontFamily = InkFonts.composeFamily,
+                        fontSize = 12.sp,
+                        color = ComponentTokens.textTertiary,
+                    ),
+                    modifier = Modifier.padding(vertical = ComponentTokens.spaceXs),
+                )
+                return
+            }
+            report.books.forEachIndexed { index, book ->
+                Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm)) {
                             BasicText(
-                                text = book.bookName.ifBlank { "未题名书卷" },
+                                text = "${index + 1}",
                                 style = TextStyle(
-                                    fontFamily = InkFonts.composeFamily,
-                                    fontSize = 14.sp,
-                                    color = InkTokens.TEXT_PRIMARY,
+                                    fontFamily = InkFonts.composeNumberFamily,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = ComponentTokens.brandCopper,
                                 ),
                             )
-                            if (book.author.isNotBlank()) {
+                            Column {
                                 BasicText(
-                                    text = book.author,
+                                    text = book.bookName.ifBlank { "未题名书卷" },
                                     style = TextStyle(
                                         fontFamily = InkFonts.composeFamily,
-                                        fontSize = 11.sp,
-                                        color = InkTokens.TEXT_SECONDARY,
+                                        fontSize = 14.sp,
+                                        color = ComponentTokens.textPrimary,
                                     ),
                                 )
+                                if (book.author.isNotBlank()) {
+                                    BasicText(
+                                        text = book.author,
+                                        style = TextStyle(
+                                            fontFamily = InkFonts.composeFamily,
+                                            fontSize = 11.sp,
+                                            color = ComponentTokens.textSecondary,
+                                        ),
+                                    )
+                                }
                             }
                         }
+                        BasicText(
+                            text = "${StatsTiers.formatChars(book.chars)} · ${StatsTiers.formatDuration(book.ms)}",
+                            style = TextStyle(
+                                fontFamily = InkFonts.composeNumberFamily,
+                                fontSize = 12.sp,
+                                color = ComponentTokens.textSecondary,
+                            ),
+                        )
                     }
-                    BasicText(
-                        text = "${StatsTiers.formatChars(book.chars)} · ${StatsTiers.formatDuration(book.ms)}",
-                        style = TextStyle(
-                            fontFamily = InkFonts.composeNumberFamily,
-                            fontSize = 12.sp,
-                            color = InkTokens.TEXT_SECONDARY,
-                        ),
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(InkTokens.BG_SURFACE),
-                ) {
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth(book.bar01.coerceIn(0f, 1f))
+                            .fillMaxWidth()
                             .clip(RoundedCornerShape(2.dp))
-                            .background(InkTokens.BRAND_GOLD),
-                    )
+                            .background(ComponentTokens.bgOverlay),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(book.bar01.coerceIn(0f, 1f))
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(ComponentTokens.brandGold),
+                        )
+                    }
                 }
             }
         }
@@ -692,16 +769,16 @@ private fun StatsBookRank(report: ReadStatsModel.ReadStatsReport) {
 private fun StatChip(text: String) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(InkTokens.BG_SURFACE)
-            .padding(horizontal = 10.dp, vertical = 5.dp),
+            .clip(RoundedCornerShape(ComponentTokens.chipRadius))
+            .background(ComponentTokens.bgSurface)
+            .padding(horizontal = ComponentTokens.spaceSm, vertical = ComponentTokens.spaceXs),
     ) {
         BasicText(
             text = text,
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
                 fontSize = 12.sp,
-                color = InkTokens.TEXT_SECONDARY,
+                color = ComponentTokens.textSecondary,
             ),
         )
     }
