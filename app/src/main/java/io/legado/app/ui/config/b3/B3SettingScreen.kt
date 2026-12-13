@@ -1,10 +1,15 @@
 package io.legado.app.ui.config.b3
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
@@ -14,6 +19,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.ui.card.SettingRowCard
@@ -25,9 +34,12 @@ import io.legado.app.ui.config.diag.DiagnosticPanelHost
 import io.legado.app.ui.config.diag.DiagnosticPanelRoute
 import io.legado.app.ui.config.readercore.ReaderCorePanelHost
 import io.legado.app.ui.config.readercore.ReaderCorePanelRoute
-import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
+import io.legado.app.ui.components.rememberSpringEnter
+import io.legado.app.ui.components.springEnter
 import io.legado.app.ui.components.contract.ComponentVisualState
+import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.config.settings.ConfirmSheet
 import io.legado.app.ui.config.settings.GroupHeader
 import io.legado.app.ui.config.settings.InkSearchField
@@ -36,6 +48,7 @@ import io.legado.app.ui.config.settings.NumberPickerSheet
 import io.legado.app.ui.config.settings.SheetExitHost
 import io.legado.app.ui.config.settings.TextEditSheet
 import io.legado.app.ui.config.settings.rememberSheetExitController
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * B3 设置页纯屏幕：挂 B2 主壳第三槽（[io.legado.app.ui.main.shell.ShellTab.SETTINGS]）。
@@ -46,6 +59,9 @@ import io.legado.app.ui.config.settings.rememberSheetExitController
  * 〔口径〕
  *  - 分组 / 行模型见 [b3SettingGroups]；行视觉一律走 [SettingRowCard] 实例卡，无卡片框、
  *    只靠云灰细线分隔；颜色 / 字号 / 圆角取既有 token，不在本页内联 hex（R1/R4/R5）。
+ *  - 页面底取 LocalSkin 绢帛纸底；可点行按压暖金泛色走 [InkMotion.pressFadeTween]
+ *    微过渡，不压尺寸、不挂 Material ripple；进场走 [rememberSpringEnter] / [springEnter]
+ *    spring 落定，不另造补间体系。
  *  - 设置内搜索复用顶层匹配纯函数 [configPreferenceMatches]；空 query 零过滤，整组无命中
  *    隐藏，无命中落 [InkEmptyState] 兜底，不留白页（R19）。
  *  - 危险动作先经 [ConfirmSheet] 二次确认，确认后才发对应动作（R18）。
@@ -160,12 +176,18 @@ fun B3SettingScreen(
     val visibleGroups = filterB3Groups(groups, query)
     val searching = query.trim().isNotEmpty()
 
-    Box(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(EasternTokens.paper),
-        ) {
+    // 页面入场 spring：复用仓内既有 rememberSpringEnter 先例（R79 / R83 同口径），不另造补间体系。
+    val enter = rememberSpringEnter(visible = true)
+    // 绢帛纸底：取当前皮肤色板 paperBase；缺省回落绢帛墨金默认档，未提供 skin 时不抛异常。
+    val paperBase = LocalSkin.current.palette.paperBase
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color(paperBase))
+            .springEnter(enter),
+    ) {
+        Column(Modifier.fillMaxSize()) {
             InkSearchField(
                 query = query,
                 onQueryChange = { next ->
@@ -340,44 +362,90 @@ private fun B3RowCard(
             )
         }
 
-        is B3ValueRow -> SettingRowCard(
-            title = row.title,
-            value = row.summary,
-            showArrow = true,
-            onClick = row.onClick,
-            showDivider = showDivider,
-        )
+        is B3ValueRow -> PressRow(onClick = row.onClick) {
+            SettingRowCard(
+                title = row.title,
+                value = row.summary,
+                showArrow = true,
+                showDivider = showDivider,
+            )
+        }
 
         // 三族导航行：与取值行同卡貌，箭头 + 点击上交面板宿主；路由回调已在分组装配时闭合。
-        is B3PanelRow -> SettingRowCard(
-            title = row.title,
-            value = row.summary,
-            showArrow = true,
-            onClick = row.onClick,
-            showDivider = showDivider,
-        )
+        is B3PanelRow -> PressRow(onClick = row.onClick) {
+            SettingRowCard(
+                title = row.title,
+                value = row.summary,
+                showArrow = true,
+                showDivider = showDivider,
+            )
+        }
 
-        is B3BackupToolRow -> SettingRowCard(
-            title = row.title,
-            value = row.summary,
-            showArrow = true,
-            onClick = row.onClick,
-            showDivider = showDivider,
-        )
+        is B3BackupToolRow -> PressRow(onClick = row.onClick) {
+            SettingRowCard(
+                title = row.title,
+                value = row.summary,
+                showArrow = true,
+                showDivider = showDivider,
+            )
+        }
 
-        is B3DiagPanelRow -> SettingRowCard(
-            title = row.title,
-            value = row.summary,
-            showArrow = true,
-            onClick = row.onClick,
-            showDivider = showDivider,
-        )
+        is B3DiagPanelRow -> PressRow(onClick = row.onClick) {
+            SettingRowCard(
+                title = row.title,
+                value = row.summary,
+                showArrow = true,
+                showDivider = showDivider,
+            )
+        }
 
         is B3InfoRow -> SettingRowCard(
             title = row.title,
             value = row.summary,
             showDivider = showDivider,
         )
+    }
+}
+
+/**
+ * 可点行按压层：整行点击上交 [onClick]，按压暖金泛色走 [InkMotion.pressFadeTween] 微过渡，
+ * 不压尺寸、不挂 Material ripple；行本体视觉仍收口 [SettingRowCard]，不复制行内排版。
+ *
+ * 为什么点击挂在本层而不是 [SettingRowCard] 内部：实例卡未暴露 InteractionSource，按压态
+ * 需在持有点击的一侧采集；本层承接导航行点击，读屏角色仍报按钮（[Role.Button]），命中区与
+ * 原整行点击一致。开关行 / 说明行不经本层，开关回调仍由实例卡自绘开关触发。
+ */
+@Composable
+private fun PressRow(onClick: () -> Unit, content: @Composable () -> Unit) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val overlayAlpha by animateFloatAsState(
+        targetValue = if (pressed) 1f else 0f,
+        animationSpec = InkMotion.pressFadeTween(),
+        label = "b3-row-press",
+    )
+
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .semantics { role = Role.Button }
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick,
+            ),
+    ) {
+        content()
+        if (overlayAlpha > 0f) {
+            Box(
+                Modifier.matchParentSize()
+                    .background(
+                        ComponentTokens.brandGold.copy(
+                            alpha = ComponentTokens.accentOverlay(pressed = true, hovered = false) * overlayAlpha,
+                        ),
+                    ),
+            )
+        }
     }
 }
 
