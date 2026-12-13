@@ -39,6 +39,7 @@ import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkMotion
 import io.legado.app.ui.components.InkSwitch
+import io.legado.app.ui.components.motion.InkMotion
 
 /**
  * 落文 · 书源管理列表行（绢帛卡 + 暖金描边；替代旧 BookSourceAdapter / item_book_source.xml）。
