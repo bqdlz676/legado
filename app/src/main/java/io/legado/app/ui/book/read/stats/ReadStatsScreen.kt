@@ -696,7 +696,9 @@ private fun StatsBookRank(report: ReadStatsModel.ReadStatsReport) {
                     ),
                     modifier = Modifier.padding(vertical = ComponentTokens.spaceXs),
                 )
-                return
+                // 空榜收口：这里是 Column 的内容 lambda，Kotlin 禁止裸 return（Compose 生成本身也不允许），
+                // 用带标签返回只跳出本 lambda 的布局，不影响上层三态与回显。
+                return@Column
             }
             report.books.forEachIndexed { index, book ->
                 Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs)) {
