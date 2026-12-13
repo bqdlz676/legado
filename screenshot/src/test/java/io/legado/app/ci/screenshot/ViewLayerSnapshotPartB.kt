@@ -18,7 +18,7 @@ import io.legado.app.ui.components.viewlayer.ChapterListScreen
 import io.legado.app.ui.components.viewlayer.BookmarkListScreen
 import io.legado.app.ui.components.viewlayer.ChoiceOption
 import io.legado.app.ui.components.viewlayer.InkChoiceListSheet
-import io.legado.app.ui.components.viewlayer.InkFloatingController
+import io.legado.app.ui.components.viewlayer.VideoFloatingController
 import io.legado.app.ui.components.viewlayer.InkVideoControllerBar
 import io.legado.app.ui.login.LoginMenuAction
 import io.legado.app.ui.login.LoginRowKind
@@ -152,7 +152,7 @@ class ViewLayerSnapshotPartB {
     fun floatingController() {
         paparazzi.snapshot {
             Frame {
-                InkFloatingController(
+                VideoFloatingController(
                     onClose = {},
                     onFullscreen = {},
                     onPlayPause = {},

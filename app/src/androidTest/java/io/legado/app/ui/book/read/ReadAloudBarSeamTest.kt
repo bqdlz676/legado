@@ -1,13 +1,12 @@
 package io.legado.app.ui.book.read
 
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performLongClick
+import androidx.compose.ui.test.performTouchInput
 import io.legado.app.R
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -62,7 +61,7 @@ class ReadAloudBarSeamTest {
 
         rule.onNodeWithTag("iv_pause_aloud").performClick()
         assertTrue("暂停钮点击必须回调 onPauseToggle", toggled.get())
-        rule.onNodeWithTag("iv_pause_aloud").performLongClick()
+        rule.onNodeWithTag("iv_pause_aloud").performTouchInput { longClick() }
         assertTrue("暂停钮长按必须回调 onPauseLongClick", longStopped.get())
     }
 

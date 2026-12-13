@@ -21,6 +21,7 @@ import io.legado.app.ui.book.read.HighlightStyleState
 import io.legado.app.ui.book.read.config.BgImageUi
 import io.legado.app.ui.book.read.config.BgTextConfigPanel
 import io.legado.app.ui.book.read.config.BgTextConfigState
+import io.legado.app.ui.book.read.config.ReviewSvgTemplateUi
 import io.legado.app.ui.book.read.config.HttpTtsEditPanel
 import io.legado.app.ui.book.read.config.HttpTtsEditState
 import io.legado.app.ui.book.read.config.PageAnim
@@ -442,6 +443,7 @@ class DialogRewriteSnapshotPartB {
                         reviewSvgLabel = "Icon",
                         reviewSizeLabel = "Size",
                         reviewColorLabel = "Color",
+                        reviewSvgTemplates = listOf(ReviewSvgTemplateUi(name = "Default", svg = "", selected = true)),
                         bgImages = listOf(BgImageUi("Default", true), BgImageUi("Paper", false)),
                     ),
                     onEditName = {},
@@ -459,6 +461,9 @@ class DialogRewriteSnapshotPartB {
                     onPickReviewSvg = {},
                     onPickReviewSize = {},
                     onPickReviewColor = {},
+                    onApplyReviewSvgTemplate = {},
+                    onLongClickReviewSvgTemplate = {},
+                    onSaveReviewSvgTemplate = {},
                     onImport = {},
                     onExport = {},
                     onDelete = {},

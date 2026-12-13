@@ -81,7 +81,9 @@ private fun ReadBookActivity.decorView(): View = window.decorView
 private fun View.findViewByType(type: Class<*>): View? {
     if (type.isInstance(this)) return this
     if (this is ViewGroup) {
-        for (child in this) child.findViewByType(type)?.let { return it }
+        for (i in 0 until childCount) {
+            getChildAt(i).findViewByType(type)?.let { return it }
+        }
     }
     return null
 }

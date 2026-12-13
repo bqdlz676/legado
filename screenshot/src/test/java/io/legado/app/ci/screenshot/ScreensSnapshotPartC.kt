@@ -59,7 +59,7 @@ class ScreensSnapshotPartC {
             BookGroup(groupId = 1L, groupName = "经史"),
             BookGroup(groupId = 2L, groupName = "别集"),
         )
-        val selection = SelectionState(keyOf = { it.bookUrl })
+        val selection = SelectionState<Book>(keyOf = { it.bookUrl })
 
         paparazzi.snapshot {
             BookshelfManageScreen(
