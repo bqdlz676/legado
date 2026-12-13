@@ -227,10 +227,10 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
                     applyReviewIconTemplate(item)
                     state = buildState()
                 },
-                onLongClickReviewSvgTemplate = { item ->
+                onLongClickReviewSvgTemplate = lng@{ item ->
                     val template = ReadBookConfig.durConfig.reviewIconSvgTemplates
                         .firstOrNull { it.svg.trim() == item.svg.trim() }
-                        ?: return@onLongClickReviewSvgTemplate
+                        ?: return@lng
                     val refresh: () -> Unit = { state = buildState() }
                     context?.selector(
                         getString(R.string.review_icon_templates_title),
