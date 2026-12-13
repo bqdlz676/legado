@@ -58,6 +58,7 @@ fun InkBottomBar(
     onSeek: (Float) -> Unit,
     modifier: Modifier = Modifier,
     ttsLabel: String = "朗读",
+    onTtsLongClick: (() -> Unit)? = null,
 ) {
     val clamped = progress.coerceIn(0f, 1f)
     val context = LocalContext.current
@@ -139,7 +140,12 @@ fun InkBottomBar(
             )
 
             // 朗读三态文案（D1）：Idle「朗读」/ Reading「暂停」/ Paused「续播」，由壳按状态位传。
-            BarAction(ttsLabel, onClick = onTts, testTag = "ll_read_aloud")
+            BarAction(
+                ttsLabel,
+                onClick = onTts,
+                onLongClick = onTtsLongClick,
+                testTag = "ll_read_aloud",
+            )
             BarAction("更多", onClick = onMenu)
 
             // D27 阅读底栏最右端三态扬声器：点一下循环切 🔊/🔈/🔇，toast 浮出当前态文案。
@@ -165,13 +171,19 @@ fun InkBottomBar(
 }
 
 @Composable
-private fun BarAction(label: String, onClick: () -> Unit, testTag: String? = null) {
+private fun BarAction(
+    label: String,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
+    testTag: String? = null,
+) {
     val palette = LocalD20Palette.current
     InkIconButton(
         onClick = {
             SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_TAP_BUTTON)
             onClick()
         },
+        onLongClick = onLongClick,
         modifier = Modifier
             // 测试定位物：由调用方传入旧菜单条目 id，仅承载测试匹配，不改视觉/行为。
             .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)

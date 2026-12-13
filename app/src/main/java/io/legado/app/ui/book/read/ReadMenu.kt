@@ -8,24 +8,41 @@ import android.provider.Settings
 import android.util.AttributeSet
 import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
 import android.widget.FrameLayout
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import io.legado.app.R
 import io.legado.app.constant.BookType
 import io.legado.app.constant.PreferKey
@@ -76,6 +93,9 @@ class ReadMenu @JvmOverloads constructor(
     /** 菜单是否可再次呼出（旧壳同名公开位，宿主手势读写）。 */
     var canShowMenu: Boolean = false
 
+    /** 亮度滑杆取值上限：旧 seek_brightness max 255，取值范围照旧版不动。 */
+    private val BRIGHTNESS_MAX = 255
+
     private val callBack: CallBack get() = activity as CallBack
 
     // ── Compose 可观察镜像：真值仍在 ReadBook / ReadBookConfig / AppConfig，这里只做组合回灌 ──
@@ -95,6 +115,8 @@ class ReadMenu @JvmOverloads constructor(
     private var nightThemeActive by mutableStateOf(AppConfig.isNightTheme)
     private var brightnessProgress by mutableStateOf(AppConfig.readBrightness)
     private var brightnessAuto by mutableStateOf(brightnessAuto())
+    // 旧壳 ll_brightness 贴边方位（AppConfig.brightnessVwPos）的 Compose 镜像：true 贴右侧，false 贴左侧。
+    private var brightnessVwPos by mutableStateOf(AppConfig.brightnessVwPos)
     private var ttsLabel by mutableStateOf(context.getString(R.string.auto_next_page))
 
     private var confirmSkipToChapter: Boolean = false
@@ -128,6 +150,7 @@ class ReadMenu @JvmOverloads constructor(
         nightThemeActive = AppConfig.isNightTheme
         brightnessAuto = brightnessAuto()
         brightnessProgress = AppConfig.readBrightness
+        brightnessVwPos = AppConfig.brightnessVwPos
         upBookView()
         upSeekBar()
     }
@@ -429,6 +452,12 @@ class ReadMenu @JvmOverloads constructor(
         upBrightnessState()
     }
 
+    /** 旧壳 vwBrightnessPosAdjust：切换亮度条贴左 / 贴右并持久化（AppConfig.brightnessVwPos）。 */
+    private fun onToggleBrightnessPos() {
+        AppConfig.brightnessVwPos = !AppConfig.brightnessVwPos
+        brightnessVwPos = AppConfig.brightnessVwPos
+    }
+
     private fun onBrightnessProgressChanged(progress: Int) {
         brightnessProgress = progress
         setScreenBrightness(progress.toFloat())
@@ -448,6 +477,16 @@ class ReadMenu @JvmOverloads constructor(
                 TopBarRow()
             }
 
+            // 旧壳 ll_brightness 竖向亮度条：偏好 showBrightnessView 关闭时不进入组合树（等价旧 GONE）；
+            // 贴边方位随 AppConfig.brightnessVwPos（旧 vw_brightness_pos_adjust 切换左 / 右）。
+            if (showBrightnessView) {
+                BrightnessPanel(
+                    modifier = Modifier.align(
+                        if (brightnessVwPos) Alignment.CenterEnd else Alignment.CenterStart,
+                    ),
+                )
+            }
+
             // 旧底栏遗留动作簇（上一章 / 下一章 / 搜索 / 自动翻页 / 替换 / 夜间 / 备忘录 / 字体 / 设置），
             // 条目与默认值全量保留，回调仍走既有 CallBack；ink 令牌体系重绘。
             LegacyActionRow(Modifier.align(Alignment.BottomCenter).fillMaxWidth())
@@ -465,6 +504,12 @@ class ReadMenu @JvmOverloads constructor(
                             } else {
                                 callBack.onClickReadAloud()
                             }
+                        }
+                    },
+                    // 旧壳 llReadAloud.onLongClick：长按直达朗读面板（runMenuOut 后 showReadAloudDialog）。
+                    onTtsLongClick = {
+                        runMenuOut {
+                            callBack.showReadAloudDialog()
                         }
                     },
                     onMenu = { InkReaderMenuBridge.openMoreMenu() },
@@ -508,13 +553,19 @@ class ReadMenu @JvmOverloads constructor(
                 onClick = { ReadBook.moveToPrevChapter(upContent = true, toLast = false) },
                 enabled = prevEnabled,
             ) {
-                ActionLabel(context.getString(R.string.previous_chapter))
+                ActionLabel(
+                    context.getString(R.string.previous_chapter),
+                    chapterNavColor(prevEnabled),
+                )
             }
             InkIconButton(
                 onClick = { ReadBook.moveToNextChapter(true) },
                 enabled = nextEnabled,
             ) {
-                ActionLabel(context.getString(R.string.next_chapter))
+                ActionLabel(
+                    context.getString(R.string.next_chapter),
+                    chapterNavColor(nextEnabled),
+                )
             }
             InkIconButton(onClick = { runMenuOut { callBack.openSearchActivity(null) } }) {
                 ActionLabel(context.getString(R.string.search))
@@ -568,16 +619,151 @@ class ReadMenu @JvmOverloads constructor(
         }
     }
 
+    /**
+     * 章导航标签色：旧壳 Selector.colorBuild() 默认 textColor / 禁用 textColor@40% 透明度的 Compose 承接。
+     * 统一在此一处求值，上一章 / 下一章两个按钮共用同一降级口径，不在两处各写一份透明度。
+     */
     @Composable
-    private fun ActionLabel(text: String) {
+    private fun chapterNavColor(enabled: Boolean): Color =
+        if (enabled) InkTokens.textSecondary else InkTokens.textSecondary.copy(alpha = 0.4f)
+
+    @Composable
+    private fun ActionLabel(text: String, color: Color = InkTokens.textSecondary) {
         BasicText(
             text = text,
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
                 fontSize = 12.sp,
-                color = InkTokens.textSecondary,
+                color = color,
             ),
         )
+    }
+
+    /**
+     * 旧壳 ll_brightness 竖向亮度条承接件：顶部自动亮度开关、中部竖向滑杆、底部贴边方位切换。
+     * 取值口径照旧版：进度 0..255（旧 seek_brightness max 255）；拖动即改屏亮，松手写回偏好。
+     * 底色取旧 @color/transparent30（黑 30%）；滑杆金饰取仓内 brandGold 令牌，不点新配色。
+     */
+    @Composable
+    private fun BrightnessPanel(modifier: Modifier = Modifier) {
+        // 自动亮度开启时滑杆禁用（旧 upBrightnessState：seekBrightness.isEnabled = !brightnessAuto()）。
+        val sliderEnabled = !brightnessAuto
+        Column(
+            modifier = modifier
+                .padding(horizontal = 16.dp, vertical = 16.dp)
+                .background(Color.Black.copy(alpha = 0.30f), RoundedCornerShape(8.dp)),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            InkIconButton(onClick = onClickBrightnessAuto) {
+                Image(
+                    painter = painterResource(R.drawable.ic_brightness_auto),
+                    contentDescription = context.getString(R.string.brightness_auto),
+                    modifier = Modifier.size(24.dp),
+                    // 旧 upBrightnessState：自动态图标着 accentColor，手动态着 buttonDisabledColor。
+                    colorFilter = ColorFilter.tint(
+                        if (brightnessAuto) InkTokens.brandGold else InkTokens.textTertiary,
+                    ),
+                )
+            }
+            BrightnessSlider(
+                progress = brightnessProgress,
+                enabled = sliderEnabled,
+                onProgress = onBrightnessProgressChanged,
+                onStop = onBrightnessStopTracking,
+            )
+            InkIconButton(onClick = onToggleBrightnessPos) {
+                Image(
+                    painter = painterResource(R.drawable.ic_swap_horiz),
+                    contentDescription = context.getString(R.string.adjust_pos),
+                    modifier = Modifier.size(24.dp),
+                    colorFilter = ColorFilter.tint(InkTokens.textSecondary),
+                )
+            }
+        }
+    }
+
+    /**
+     * 竖向自绘亮度滑杆（旧 AppCompatSeekBar rotation -90 的 Compose 承接；仓内无 material Slider，
+     * 轨道 / 圆点按既有 ProgressTrack 笔法自绘）。顶部为满亮 255、底部为 0，映射同旧旋转方向。
+     */
+    @Composable
+    private fun BrightnessSlider(
+        progress: Int,
+        enabled: Boolean,
+        onProgress: (Int) -> Unit,
+        onStop: (Int) -> Unit,
+    ) {
+        var trackHeightPx by remember { mutableStateOf(1f) }
+        val fraction = progress.coerceIn(0, BRIGHTNESS_MAX) / BRIGHTNESS_MAX.toFloat()
+        val dotRadius = 5.dp
+
+        Box(
+            modifier = Modifier
+                .width(24.dp)
+                .height(120.dp)
+                .onSizeChanged { trackHeightPx = it.height.coerceAtLeast(1) }
+                // 点按轨道直跳：单独 pointerInput，避免与拖拽识别在同一作用域互相抢占。
+                .pointerInput(enabled) {
+                    if (!enabled) return@pointerInput
+                    detectTapGestures { offset ->
+                        val target = progressFromY(offset.y, trackHeightPx)
+                        onProgress(target)
+                        onStop(target)
+                    }
+                }
+                // 竖向拖拽：按 change.position 绝对坐标映射，不按增量累加，避免拖程漂移。
+                .pointerInput(enabled) {
+                    if (!enabled) return@pointerInput
+                    var pending = progress
+                    detectDragGestures(
+                        onDragStart = { start ->
+                            pending = progressFromY(start.y, trackHeightPx)
+                            onProgress(pending)
+                        },
+                        onDrag = { change, _ ->
+                            pending = progressFromY(change.position.y, trackHeightPx)
+                            onProgress(pending)
+                        },
+                        onDragEnd = { onStop(pending) },
+                        onDragCancel = { onStop(pending) },
+                    )
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Canvas(Modifier.fillMaxSize()) {
+                val cx = size.width / 2f
+                val lineW = 2.dp.toPx()
+                // 蚕丝金线轨道（金饰半透），与底栏进度轨道同笔法。
+                drawLine(
+                    color = InkTokens.brandGold.copy(alpha = 0.5f),
+                    start = Offset(cx, 0f),
+                    end = Offset(cx, size.height),
+                    strokeWidth = lineW,
+                )
+                // 已亮段自顶向下（旧旋转 -90：左端映射到顶端，左端为低值 → 顶端为高值）。
+                val filledH = size.height * fraction
+                drawLine(
+                    color = InkTokens.brandGold,
+                    start = Offset(cx, 0f),
+                    end = Offset(cx, filledH),
+                    strokeWidth = lineW,
+                )
+                val thumbY = (size.height * (1f - fraction))
+                    .coerceIn(dotRadius.toPx(), size.height - dotRadius.toPx())
+                drawCircle(
+                    color = InkTokens.textAccent,
+                    radius = dotRadius.toPx(),
+                    center = Offset(cx, thumbY),
+                )
+            }
+        }
+    }
+
+    /** 纵向坐标 → 0..255 亮度进度：顶端满亮、底端归零（旧 seekbar rotation -90 方向）。 */
+    private fun progressFromY(y: Float, heightPx: Float): Int {
+        val fraction = (1f - y / heightPx).coerceIn(0f, 1f)
+        return (fraction * BRIGHTNESS_MAX).roundToInt()
     }
 
     @Composable

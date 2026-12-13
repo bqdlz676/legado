@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,6 +32,7 @@ fun InkIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    onLongClick: (() -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -57,19 +59,33 @@ fun InkIconButton(
 
     val overlay = InkTokens.textAccent.copy(alpha = pressAlpha.value)
 
+    // 点按统一经 InkSoundPool 播木鱼单敲；开关闸门在池内收口。
+    val tap: () -> Unit = {
+        InkSoundPool.play(SfxAssetKeys.SFX_TAP_BUTTON)
+        onClick()
+    }
+    // 仅在传入长按回调时升级为 combinedClickable；无长按的既有调用点仍走 clickable，行为不变。
+    val gestureModifier = if (onLongClick != null) {
+        Modifier.combinedClickable(
+            interactionSource = interactionSource,
+            indication = null, // 自绘墨触，禁用 ripple
+            enabled = enabled,
+            onClick = tap,
+            onLongClick = onLongClick,
+        )
+    } else {
+        Modifier.clickable(
+            interactionSource = interactionSource,
+            indication = null, // 自绘墨触，禁用 ripple
+            enabled = enabled,
+            onClick = tap,
+        )
+    }
+
     Box(
         modifier = modifier
             .background(overlay, RoundedCornerShape(ComponentTokens.bubbleRadius))
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null, // 自绘墨触，禁用 ripple
-                enabled = enabled,
-                onClick = {
-                    // D27 点按钮/图标：统一经 InkSoundPool 播木鱼单敲；开关闸门在池内收口。
-                    InkSoundPool.play(SfxAssetKeys.SFX_TAP_BUTTON)
-                    onClick()
-                },
-            ),
+            .then(gestureModifier),
     ) {
         androidx.compose.foundation.layout.Row(content = content)
     }
