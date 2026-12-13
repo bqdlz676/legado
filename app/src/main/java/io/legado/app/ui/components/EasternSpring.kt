@@ -2,6 +2,7 @@ package io.legado.app.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.SpringSpec
+import io.legado.app.ui.components.motion.InkMotion
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -12,7 +13,7 @@ import androidx.compose.ui.unit.dp
 /**
  * 三屏 spring 物理转场公共件（X51）。
  *
- * 进入详情 / 开面板 / 切分组一律 spring 驱动：阻尼与刚度取 [EasternTokens] 档位（可调），
+ * 进入详情 / 开面板 / 切分组一律 spring 驱动：阻尼与刚度取 InkMotion 具名档（可调），
  * 不用固定时长补间（tween）。进度 0 = 未入场，1 = 落定；透明度 / 缩放 / 上浮位移由进度派生，
  * 不在屏内另写动画曲线。
  */
@@ -34,12 +35,14 @@ class SpringEnterState(val progress: Float) {
  * 记录入场弹簧进度。
  *
  * @param visible 是否在场；离场段进度回 0，由调用方决定摘子树时机。
- * @param spec 弹簧档位，默认对话框弹簧；面板 / 分组切换可传 [EasternTokens.panelSpring] / [EasternTokens.revealSpring]。
+ * @param spec 弹簧档位，默认对话框弹簧；面板可传 InkMotion.sheetSpring()、分组切换可传 InkMotion.revealSpring()。
  */
 @Composable
 fun rememberSpringEnter(
     visible: Boolean,
-    spec: SpringSpec<Float> = EasternTokens.dialogSpring(),
+    // 为什么默认档改指 InkMotion.dialogSpring()：旧 EasternTokens.dialogSpring 的 0.60/300 已同值搬进
+    // InkMotion，默认档跟随新出处，避免共享 helper 继续把旧 token 表绑在全部调用链上。
+    spec: SpringSpec<Float> = InkMotion.dialogSpring(),
 ): SpringEnterState {
     val progress = remember { Animatable(if (visible) 1f else 0f) }
     LaunchedEffect(visible) {

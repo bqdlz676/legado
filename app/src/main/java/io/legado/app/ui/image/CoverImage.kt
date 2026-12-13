@@ -5,6 +5,7 @@ import android.widget.ImageView
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -184,7 +185,13 @@ private fun SilkSurface(
             .fillMaxSize()
             // 纸底取 paperBase：对应旧绢帛底，占位/失败态保底纸面；不允许退化成裸纯色块
             .background(Color(palette.paperBase))
-            .clickable(enabled = onRetry != null, onClick = { onRetry?.invoke() })
+            // 为什么挂无涟漪：失败态重试只做墨触点按，按落文契约不挂 Material ripple；interactionSource 自存一份、indication 置空，使能/禁用口径与原 plain clickable 一致
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                enabled = onRetry != null,
+                onClick = { onRetry?.invoke() },
+            )
             .padding(8.dp),
         contentAlignment = Alignment.Center,
     ) {

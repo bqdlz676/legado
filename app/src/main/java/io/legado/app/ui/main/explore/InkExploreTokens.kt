@@ -2,9 +2,8 @@ package io.legado.app.ui.main.explore
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.ui.graphics.Color
-import io.legado.app.ui.components.ComponentPalette
-import io.legado.app.ui.components.EasternTokens
 import androidx.compose.ui.unit.dp
+import io.legado.app.ui.components.ComponentTokens
 
 /**
  * 落文 · 发现页 token 表（冻结契约 v1，值不可变）
@@ -12,48 +11,61 @@ import androidx.compose.ui.unit.dp
  * 12 色语义色 + 四条缓动 + 四档时长，全部与《落文-设计系统-契约.md》一一对应。
  * 本子域不引 MaterialTheme，不写 Material ripple；颜色只许从这里取。
  *
- * X51 收口：契约四色（纸 / 墨 / 金 / 次阶）转发到 [EasternTokens]，真值源为 core/compute 卡片契约；
- * 朱砂 / 古铜 / 链接为契约外辅助色，暂留 [ComponentPalette] 旧值。曲线 / 时长目录保留备查，页内转场已走 spring。
+ * D23 单源收口：12 色语义色转发 [ComponentTokens]（真值源为 components 层 ComponentPalette
+ * Long → Compose Color 的唯一转换点），本对象只做域内命名转发，不另持裸色值副本。
+ * 曲线 / 时长目录保留备查，页内转场已走 spring。
  */
 object InkExploreTokens {
 
-    // —— 语义 Token（契约四色收口 EasternTokens；朱砂 / 古铜为契约外辅助色，暂留旧值） ——
+    // —— 语义 Token（转发 ComponentTokens 静态 Compose token，色值单源不另造） ——
 
     /** 绢帛底（契约 COLOR_PAPER）。 */
-    val BgPage = EasternTokens.paper
+    // 旧 EasternTokens.paper 收口到 ComponentTokens.bgPage，取静态纸底色槽。
+    val BgPage: Color = ComponentTokens.bgPage
 
-    /** 卡片纸面（契约绢帛底同色，卡片不另造面色）。 */
-    val BgSurface = EasternTokens.paper
+    /** 卡片纸面（卡片不另造面色）。 */
+    // 旧 EasternTokens.paper 收口到 ComponentTokens.bgSurface，取静态卡面色槽。
+    val BgSurface: Color = ComponentTokens.bgSurface
 
     /** 茶玻遮罩（契约墨 45%）。 */
-    val BgOverlay = EasternTokens.scrim
+    // 旧 EasternTokens.scrim 收口到 ComponentTokens.bgOverlay，取静态遮罩色槽。
+    val BgOverlay: Color = ComponentTokens.bgOverlay
 
     /** 正文墨色（契约 COLOR_INK）。 */
-    val TextPrimary = EasternTokens.ink
+    // 旧 EasternTokens.ink 收口到 ComponentTokens.textPrimary，取静态主文字色槽。
+    val TextPrimary: Color = ComponentTokens.textPrimary
 
     /** 次阶墨（契约 COLOR_MUTED）。 */
-    val TextSecondary = EasternTokens.muted
+    // 旧 EasternTokens.muted 收口到 ComponentTokens.textSecondary，取静态次阶文字色槽。
+    val TextSecondary: Color = ComponentTokens.textSecondary
 
     /** 辅助 / 占位（契约次阶柔墨）。 */
-    val TextTertiary = EasternTokens.mutedSoft
+    // 旧 EasternTokens.mutedSoft 收口到 ComponentTokens.textTertiary，取静态三级文字色槽。
+    val TextTertiary: Color = ComponentTokens.textTertiary
 
-    /** --text-accent 朱砂：契约外辅助强调色，旧值暂留。 */
-    val TextAccent = Color(ComponentPalette.TEXT_ACCENT)
+    /** --text-accent 朱砂：辅助强调色。 */
+    // 旧 Color(ComponentPalette.TEXT_ACCENT) 收口到 ComponentTokens.textAccent，仍走静态单源。
+    val TextAccent: Color = ComponentTokens.textAccent
 
     /** 暖金（契约 COLOR_GOLD）。 */
-    val BrandGold = EasternTokens.gold
+    // 旧 EasternTokens.gold 收口到 ComponentTokens.brandGold，取静态品牌金色槽。
+    val BrandGold: Color = ComponentTokens.brandGold
 
-    /** --brand-copper 古铜：契约外辅助色，旧值暂留。 */
-    val BrandCopper = Color(ComponentPalette.BRAND_COPPER)
+    /** --brand-copper 古铜：辅助色。 */
+    // 旧 Color(ComponentPalette.BRAND_COPPER) 收口到 ComponentTokens.brandCopper，仍走静态单源。
+    val BrandCopper: Color = ComponentTokens.brandCopper
 
-    /** --color-link 链接（同朱砂）：契约外辅助色，旧值暂留。 */
-    val ColorLink = Color(ComponentPalette.COLOR_LINK)
+    /** --color-link 链接（同朱砂）：辅助色。 */
+    // 旧 Color(ComponentPalette.COLOR_LINK) 收口到 ComponentTokens.colorLink，仍走静态单源。
+    val ColorLink: Color = ComponentTokens.colorLink
 
     /** 细分隔线（契约墨 8%）。 */
-    val ColorDivider = EasternTokens.inkDivider
+    // 旧 EasternTokens.inkDivider 收口到 ComponentTokens.colorDivider，取静态分隔线色槽。
+    val ColorDivider: Color = ComponentTokens.colorDivider
 
     /** 暖金微光（契约金 16%）。 */
-    val ColorGlow = EasternTokens.goldGlow
+    // 旧 EasternTokens.goldGlow 收口到 ComponentTokens.colorGlow，取静态辉光色槽。
+    val ColorGlow: Color = ComponentTokens.colorGlow
 
     // —— 缓动曲线（值不可变，只许这四条） ——
 

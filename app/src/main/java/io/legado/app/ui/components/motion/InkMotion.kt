@@ -135,6 +135,27 @@ object InkMotion {
         )
 
     // ─────────────────────────────────────────────────────────────────────
+    // dialog · 对话框入退（旧 EasternTokens.dialogSpring 同值承接）
+    // ─────────────────────────────────────────────────────────────────────
+
+    /**
+     * 对话框弹簧：刚度 300 / 阻尼比 0.60。
+     *
+     * 为什么单独一档而不是复用 sheet：旧 `EasternTokens.dialogSpring()` 就是 0.60/300，
+     * `rememberSpringEnter` 的默认档一直指向它；收口到本对象时必须同值搬迁，否则全站
+     * 进场观感会整体变硬/变软。0.60 比 sheet 的 0.72 更欠阻尼，对话框比半屏多一点回弹。
+     */
+    fun <T> dialogSpring(reduceMotion: Boolean = false): SpringSpec<T> =
+        spring(
+            dampingRatio = if (reduceMotion) 1f else DIALOG_SPRING_DAMPING,
+            stiffness = if (reduceMotion) 1000f else DIALOG_SPRING_STIFFNESS,
+        )
+
+    /** 对话框弹簧档参数：与旧 EasternTokens.dialogSpring 逐值一致（0.60 / 300）。 */
+    const val DIALOG_SPRING_DAMPING: Float = 0.60f
+    const val DIALOG_SPRING_STIFFNESS: Float = 300f
+
+    // ─────────────────────────────────────────────────────────────────────
     // page · 页面转场（翻页 / 掀角 / 点进放大）
     // ─────────────────────────────────────────────────────────────────────
 
@@ -191,6 +212,11 @@ object InkMotion {
 
             spec.stiffness == InkTokens.PEEL_SPRING_STIFFNESS &&
                 spec.dampingRatio == InkTokens.PEEL_SPRING_DAMPING_RATIO -> "page"
+
+            // 为什么 dialog 排在 lift 之前：两档刚度同为 300，只有阻尼比区分（0.60 对话框 / 0.75 浮起），
+            // 先判 dialog 才能不被 lift 抢先命中。
+            spec.stiffness == DIALOG_SPRING_STIFFNESS &&
+                spec.dampingRatio == DIALOG_SPRING_DAMPING -> "dialog"
 
             spec.stiffness == 300f && spec.dampingRatio == 0.75f -> "lift"
             else -> null

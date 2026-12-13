@@ -17,13 +17,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.utils.SvgUtils
 
 /**
@@ -59,6 +60,8 @@ fun ReviewSvgTemplateGrid(
     onLongClick: (ReviewSvgTemplateUi) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 皮肤色板只在组合期读一次：缺省回落绢帛墨金、未提供皮肤不抛异常；颜色随当前皮肤走，不进普通属性 getter。
+    val palette = LocalSkin.current.palette
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -68,14 +71,16 @@ fun ReviewSvgTemplateGrid(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
-                    .background(ComponentTokens.bgSurface)
+                    // 空态浮起纸面：承接旧 ComponentTokens.bgSurface 绢帛面，随当前皮肤色板换面。
+                    .background(Color(palette.paperRaised))
                     .padding(horizontal = 12.dp, vertical = 14.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 androidx.compose.foundation.text.BasicText(
                     "No review templates",
                     style = TextStyle(
-                        color = ComponentTokens.textTertiary,
+                        // 空态三级辅助字：承接旧 ComponentTokens.textTertiary，弱提示不抢正文。
+                        color = Color(palette.textTertiary),
                         fontSize = 12.sp,
                         fontFamily = FontFamily.SansSerif,
                     ),
@@ -107,6 +112,8 @@ private fun ReviewSvgTemplateCell(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 皮肤色板组合期只读一次：不进普通方法 / getter，换肤重组经此传导。
+    val palette = LocalSkin.current.palette
     // 占位回填 88 后解码预览位图；解码失败（非法 SVG）回退空预览，不阻断网格。
     val preview = remember(item.svg) {
         val resolvedSvg = item.svg.replace("{{count}}", "88")
@@ -115,10 +122,12 @@ private fun ReviewSvgTemplateCell(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
-            .background(ComponentTokens.bgSurface)
+            // 单元格浮起纸面：承接旧 ComponentTokens.bgSurface，与空态同一纸面档。
+            .background(Color(palette.paperRaised))
             .border(
                 1.dp,
-                if (item.selected) ComponentTokens.brandGold else EasternTokens.goldStroke,
+                // 选中描金一阶亮金（承接旧 ComponentTokens.brandGold）；未选细线描边低透金（承接旧 EasternTokens.goldStroke 描金低透档）。
+                if (item.selected) Color(palette.gold1) else Color(palette.strokeHairline),
                 RoundedCornerShape(ComponentTokens.bubbleRadius),
             )
             .combinedClickable(onClick = onApply, onLongClick = onLongClick)
@@ -140,8 +149,9 @@ private fun ReviewSvgTemplateCell(
                 item.name,
                 maxLines = 1,
                 style = TextStyle(
-                    color = if (item.selected) ComponentTokens.textAccent
-                    else ComponentTokens.textPrimary,
+                    // 选中朱砂强调字（承接旧 ComponentTokens.textAccent）；常规正文墨字（承接旧 ComponentTokens.textPrimary）。
+                    color = if (item.selected) Color(palette.accent)
+                    else Color(palette.textPrimary),
                     fontSize = 12.sp,
                     fontFamily = FontFamily.SansSerif,
                 ),
