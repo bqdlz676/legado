@@ -1,54 +1,88 @@
 package io.legado.app.ui.rss.article.ink
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.legado.app.data.entities.RssArticle
-import io.legado.app.ui.components.list.RssArticleRow
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui.components.InkDivider
+import io.legado.app.ui.components.InkDividerVariant
+import io.legado.app.ui.components.InkEmptyState
+import io.legado.app.ui.components.InkLoadingDots
 import io.legado.app.ui.components.list.RssArticleVariant
-import io.legado.app.ui.rss.ink.RssEmptyState
+import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.rss.ink.RssErrorBanner
 import io.legado.app.ui.rss.ink.RssErrorState
 import io.legado.app.ui.rss.ink.RssGoldDot
 import io.legado.app.ui.rss.ink.RssTopAction
 import io.legado.app.ui.rss.ink.RssTopBar
+import io.legado.app.ui.rss.ink.rssBodyFamily
 import io.legado.app.ui.rss.ink.rssCaptionSize
 import io.legado.app.ui.rss.ink.rssGap
 import io.legado.app.ui.rss.ink.rssGold
 import io.legado.app.ui.rss.ink.rssInk
-import io.legado.app.ui.rss.ink.rssSecondary
-import io.legado.app.ui.rss.ink.rssBodyFamily
+import io.legado.app.ui.rss.ink.rssPaper
 import io.legado.app.ui.rss.ink.rssPaperBackground
+import io.legado.app.ui.rss.ink.rssSecondary
+import io.legado.app.ui.rss.ink.rssSerifFamily
 import io.legado.app.ui.rss.ink.rssSurface
+import io.legado.app.ui.rss.ink.stripHtmlToText
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
- * 落文 · RSS 源分组排序 + 文章列表 Compose 新壳（`RssSortActivity` 宿主）。
+ * 落文 · RSS 源分组排序 + 文章时间轴列表 Compose 新壳（`RssSortActivity` 宿主）。
  *
  * 旧实现：顶部多行标签组 + ViewPager 分页碎片；本壳保留“分组标签切换 + 文章列表”两层结构，
  * 标签条目来自源配置的排序项（`sortUrl` / `sortUrls()`），列表条目由宿主 DAO 流喂入。
- * 已读条目降透明度，收藏条目以暖金小点标注；图片暂走素绢占位块（与收藏列表同口径）。
+ *
+ * 视觉口径（与书架 / 漫画 / 视频列表统一的落文语言）：
+ *  - 条目卡：绢帛磨砂底 [ComponentTokens.bgSurface] + 1dp 暖金描边 [EasternTokens.goldStroke]，
+ *    圆角取既有卡片圆角 [ComponentTokens.cardRadius]，不另造 dp；
+ *  - 时间轴：按发布日期分组，分组头为石青窄标签 + 云灰发丝线，滚动时 stickyHeader 吸顶；
+ *  - 未读：标题前一点古铜 [ComponentTokens.brandCopper] 轻强调，不放大字号；已读：标题 / 摘要
+ *    降到云灰 [ComponentTokens.textTertiary]，不套整行透明度；
+ *  - 摘要：`description` 优先、`content` 兜底，HTML 经 `stripHtmlToText` 压纯文本，最多两行省略；
+ *  - 三态闭环：整页失败 [RssErrorState] 可点重试；空态 [InkEmptyState] 带重试入口；列表底部
+ *    加载 [InkLoadingDots]；非空列表出错叠 [RssErrorBanner] 轻提示，不整屏打断。
+ *
+ * 回调语义与旧壳逐条对齐：条目点击、触底翻页、刷新 / 重试、返回、标签切换、搜索输入与提交、
+ * 顶栏动作槽均原样保留；本件只换视觉与手感，不改数据链路。
  */
 @Composable
 fun RssSortShell(
@@ -96,17 +130,17 @@ fun RssSortShell(
                 onRetry = onRefresh,
             )
 
-            articles.isEmpty() -> RssEmptyState(
-                title = "暂无文章",
-                subtitle = loading.let { if (it) "正在拉取订阅…" else "本地暂无缓存内容，联网后重试即可" },
+            articles.isEmpty() -> InkEmptyState(
+                message = if (loading) "正在拉取订阅…" else "本地暂无缓存内容，联网后重试即可",
+                offline = !loading,
                 actionLabel = "重试",
                 onAction = onRefresh,
+                modifier = Modifier.fillMaxSize(),
             )
 
             else -> ArticleList(
                 articles = articles,
                 favorited = favorited,
-                variant = variant,
                 loading = loading,
                 errorMessage = errorMessage,
                 onArticleClick = onArticleClick,
@@ -140,7 +174,7 @@ private fun SearchRow(
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             decorationBox = { inner ->
                 if (query.isEmpty()) {
-                    androidx.compose.foundation.text.BasicText(
+                    BasicText(
                         text = "搜索订阅",
                         style = TextStyle(color = rssSecondary, fontSize = rssCaptionSize),
                     )
@@ -158,7 +192,7 @@ private fun SearchRow(
                 )
                 .padding(horizontal = 12.dp, vertical = 8.dp),
         ) {
-            androidx.compose.foundation.text.BasicText(
+            BasicText(
                 text = "搜索",
                 style = TextStyle(color = rssGold, fontFamily = rssBodyFamily),
             )
@@ -185,7 +219,7 @@ private fun TabChips(
                 modifier = Modifier
                     .background(
                         if (selected) rssGold.copy(alpha = 0.12f) else rssSurface,
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                        RoundedCornerShape(ComponentTokens.cardRadius),
                     )
                     .clickable(
                         indication = null,
@@ -194,7 +228,7 @@ private fun TabChips(
                     )
                     .padding(horizontal = 12.dp, vertical = 6.dp),
             ) {
-                androidx.compose.foundation.text.BasicText(
+                BasicText(
                     text = tab.first.ifBlank { "订阅" },
                     style = TextStyle(
                         color = if (selected) rssGold else rssSecondary,
@@ -207,11 +241,11 @@ private fun TabChips(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ArticleList(
     articles: List<RssArticle>,
     favorited: Set<String>,
-    variant: RssArticleVariant,
     loading: Boolean,
     errorMessage: String?,
     onArticleClick: (RssArticle) -> Unit,
@@ -219,37 +253,27 @@ private fun ArticleList(
     onRefresh: () -> Unit,
 ) {
     val listState = rememberLazyListState()
+    val groups = remember(articles) { groupByArticleDate(articles) }
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 8.dp),
+            contentPadding = PaddingValues(vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (errorMessage != null) {
                 item { RssErrorBanner(message = errorMessage, onRetry = onRefresh) }
             }
-            items(articles, key = { it.link.ifBlank { it.title } }) { article ->
-                val isFav = favorited.contains(articleOriginLink(article))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .alpha(if (article.read) 0.55f else 1f)
-                        .padding(horizontal = rssGap, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        RssArticleRow(
-                            title = article.title,
-                            pubDate = article.pubDate ?: "",
-                            imagePainter = null,
-                            variant = variant,
-                            onRow = { onArticleClick(article) },
-                        )
-                    }
-                    if (isFav) {
-                        Spacer(Modifier.width(6.dp))
-                        RssGoldDot()
-                    }
+            groups.forEach { group ->
+                stickyHeader(key = "head-${group.key}") {
+                    DateGroupHeader(label = group.label)
+                }
+                items(group.articles, key = { it.link.ifBlank { it.title } }) { article ->
+                    ArticleCard(
+                        article = article,
+                        favorited = favorited.contains(articleOriginLink(article)),
+                        onClick = { onArticleClick(article) },
+                    )
                 }
             }
             if (loading) {
@@ -259,24 +283,212 @@ private fun ArticleList(
                             .fillMaxWidth()
                             .padding(16.dp),
                         horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        androidx.compose.foundation.text.BasicText(
-                            "正在加载…",
-                            style = TextStyle(
-                                color = rssSecondary,
-                                fontFamily = rssBodyFamily,
-                                fontSize = rssCaptionSize,
-                            ),
-                        )
+                        InkLoadingDots(modifier = Modifier.padding(vertical = 4.dp))
                     }
                 }
             }
         }
-        // 触底加载更多：接近列表尾部即回调宿主翻页
+        // 触底加载更多：接近列表尾部即回调宿主翻页（口径与旧壳一致，Composition 内直读 listState）
         if (listState.canScrollForward.not() && articles.isNotEmpty()) {
             onReachBottom()
         }
     }
+}
+
+/** 日期分组头：石青窄标签 + 云灰发丝线；吸顶时铺绢帛底，遮住下方滚过的条目。 */
+@Composable
+private fun DateGroupHeader(label: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(rssPaper)
+            .padding(horizontal = rssGap, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .clip(RoundedCornerShape(ComponentTokens.tagRadius))
+                .background(ComponentTokens.bgOverlay)
+                .padding(horizontal = 10.dp, vertical = 3.dp),
+        ) {
+            BasicText(
+                text = label,
+                style = TextStyle(
+                    color = ComponentTokens.stoneBlue,
+                    fontSize = rssCaptionSize,
+                    fontFamily = rssSerifFamily,
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Spacer(Modifier.width(10.dp))
+        InkDivider(
+            variant = InkDividerVariant.CLOUD_LINE,
+            modifier = Modifier.weight(1f),
+            thickness = ComponentTokens.borderWidth,
+        )
+    }
+}
+
+/**
+ * 文章条目卡：绢帛底 + 暖金描边；未读古铜小点轻强调，已读整卡文字降云灰。
+ * 按压金辉泛色走既有微过渡回落，不压尺寸、不挂 Material ripple。
+ */
+@Composable
+private fun ArticleCard(
+    article: RssArticle,
+    favorited: Boolean,
+    onClick: () -> Unit,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    // 按压泛色：金辉 16% 覆盖，120ms 既有微过渡回落；不压尺寸（对齐书架卡片口径，避免多行文字抖动）。
+    val overlayAlpha by animateFloatAsState(
+        targetValue = if (pressed) 1f else 0f,
+        animationSpec = InkMotion.pressFadeTween(),
+        label = "rss-article-press",
+    )
+
+    val read = article.read
+    val titleColor = if (read) ComponentTokens.textTertiary else ComponentTokens.textPrimary
+    val summaryColor = if (read) ComponentTokens.textTertiary else ComponentTokens.textSecondary
+    val summary = stripHtmlToText(article.description).ifBlank { stripHtmlToText(article.content) }
+    val cardShape = RoundedCornerShape(ComponentTokens.cardRadius)
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(cardShape)
+            .background(ComponentTokens.bgSurface)
+            .border(ComponentTokens.borderWidth, EasternTokens.goldStroke, cardShape)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick,
+            )
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    ) {
+        if (overlayAlpha > 0f) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .background(EasternTokens.goldGlow.copy(alpha = EasternTokens.goldGlow.alpha * overlayAlpha)),
+            )
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (!read) {
+                    Box(
+                        Modifier
+                            .size(4.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(ComponentTokens.brandCopper),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                }
+                BasicText(
+                    text = article.title,
+                    style = TextStyle(
+                        color = titleColor,
+                        fontSize = 16.sp,
+                        fontFamily = rssSerifFamily,
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            if (summary.isNotBlank()) {
+                BasicText(
+                    text = summary,
+                    style = TextStyle(
+                        color = summaryColor,
+                        fontSize = 13.sp,
+                        fontFamily = rssBodyFamily,
+                    ),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (!article.pubDate.isNullOrBlank()) {
+                    BasicText(
+                        text = article.pubDate!!,
+                        style = TextStyle(
+                            color = ComponentTokens.textTertiary,
+                            fontSize = rssCaptionSize,
+                            fontFamily = rssBodyFamily,
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
+                if (favorited) {
+                    RssGoldDot()
+                }
+            }
+        }
+    }
+}
+
+// ── 日期分组工具 ──────────────────────────────────────────────────────────
+
+private data class ArticleDateGroup(
+    val key: String,
+    val label: String,
+    val articles: List<RssArticle>,
+)
+
+/** 按发布日期分组；保留列表原有先后顺序（DAO 流 `order` 降序），组内不二次排序。 */
+private fun groupByArticleDate(articles: List<RssArticle>): List<ArticleDateGroup> {
+    val keys = LinkedHashMap<String, MutableList<RssArticle>>()
+    val labels = linkedMapOf<String, String>()
+    articles.forEach { article ->
+        val (key, label) = articleDateKey(article.pubDate)
+        keys.getOrPut(key) { mutableListOf() }.add(article)
+        labels.putIfAbsent(key, label)
+    }
+    return keys.map { (key, list) -> ArticleDateGroup(key, labels[key] ?: key, list) }
+}
+
+private val isoDateFormatter by lazy {
+    SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+}
+
+private val rfc822Parsers by lazy {
+    listOf(
+        SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss z", Locale.ENGLISH),
+        SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss", Locale.ENGLISH),
+        SimpleDateFormat("EEE, dd MMM yyyy HH:mm z", Locale.ENGLISH),
+    )
+}
+
+/**
+ * 从原始 `pubDate` 派生分组键与标签。
+ * 口径：ISO `yyyy-MM-dd` 前缀直取；RFC822（带 / 不带时区）解析后归一为日期；
+ * 解析不了的原始串整串成组、标签截 12 字；空串归「日期不详」。不抛异常、不留空白组。
+ */
+private fun articleDateKey(pubDate: String?): Pair<String, String> {
+    val raw = pubDate?.trim().orEmpty()
+    if (raw.isEmpty()) return "unknown" to "日期不详"
+    Regex("""^(\d{4})[-/](\d{2})[-/](\d{2})""").find(raw)?.let { match ->
+        val iso = "${match.groupValues[1]}-${match.groupValues[2]}-${match.groupValues[3]}"
+        return iso to iso
+    }
+    rfc822Parsers.forEach { parser ->
+        runCatching { parser.parse(raw) }.getOrNull()?.let { date: Date ->
+            val iso = isoDateFormatter.format(date)
+            return iso to iso
+        }
+    }
+    return raw to raw.take(12)
 }
 
 private fun articleOriginLink(article: RssArticle): String =
