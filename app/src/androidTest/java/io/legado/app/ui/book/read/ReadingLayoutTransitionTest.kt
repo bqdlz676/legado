@@ -35,6 +35,7 @@ import io.legado.app.ui.book.read.page.ReadView
 import io.legado.app.ui.book.read.ReadMenu
 
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
+import org.hamcrest.Matchers
 import org.hamcrest.Matchers.sameInstance
 import org.junit.Assert.*
 import org.junit.Test

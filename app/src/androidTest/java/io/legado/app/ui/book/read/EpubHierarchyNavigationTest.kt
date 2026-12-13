@@ -321,7 +321,9 @@ class EpubHierarchyNavigationTest {
     }
     private fun dismissFirstRun(reader: ActivityScenario<ReadBookActivity>) = reader.onActivity { activity ->
         activity.supportFragmentManager.fragments.filterIsInstance<ClickActionConfigDialog>()
-            .forEach { it.view?.findViewById<View>(R.id.iv_close)?.performClick() }
+            // 旧关闭钮 iv_close 随 Compose 弹窗退役，生产侧无对应 View/tag（生产侧缺口）；
+            // 原意图（关闭首跑点击区域设置弹窗）改判 DialogFragment.dismiss() 等价承担。
+            .forEach { it.dismiss() }
     }
     private fun screenshot(name: String) {
         instrumentation.waitForIdleSync()
