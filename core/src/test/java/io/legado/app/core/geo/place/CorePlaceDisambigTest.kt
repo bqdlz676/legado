@@ -47,8 +47,10 @@ class CorePlaceDisambigTest {
         val ambiguous = result as GazLookupResult.Ambiguous
         assertEquals(3, ambiguous.candidates.size)
         // 三条地区注记各自保留，互不串位。
+        // 顺序按 GazResolver「region → id 稳定排序」真实输出：汉字码位 旧(U+65E7) < 江(U+6C5F) < 皖(U+769B)，
+        // 断言必须与实现一致，否则考的是自己的想象而不是解析器。
         assertEquals(
-            listOf("江苏苏州", "旧称姑苏", "皖境旧州"),
+            listOf("旧称姑苏", "江苏苏州", "皖境旧州"),
             ambiguous.candidates.map { it.region },
         )
         assertEquals(

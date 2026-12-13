@@ -92,7 +92,8 @@ class BookInfoLoadingIndicatorTest {
             .joinToString("\n")
         val viewModel = projectFile(VIEW_MODEL_PATH).readText()
 
-        assertTrue(activity.contains("refreshProgressBar.secondColor = accentColor"))
+        // 取色已从旧 ThemeStore.accentColor 迁到皮肤契约：断言跟真实表达式，别让旧名残留成假红。
+        assertTrue(activity.contains("refreshProgressBar.secondColor = Color(palette.accent).toArgb()"))
         assertTrue(activity.contains("refreshProgressBar.isAutoLoading = isLoading"))
         assertTrue(activity.contains("upLoading(viewModel.loadingData.value == true, it)"))
         assertTrue(
