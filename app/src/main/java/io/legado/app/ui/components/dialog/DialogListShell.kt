@@ -56,7 +56,8 @@ fun DialogListShell(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     footer: @Composable () -> Unit = {},
-    rows: @Composable LazyListScope.() -> Unit,
+    // LazyListScope 内容是非 @Composable 的 DSL 作用域；rows 只编排 item/items，组合 lambda 由条目槽自承。
+    rows: LazyListScope.() -> Unit,
 ) {
     DialogPanel(modifier = modifier) {
         DialogHeader(title = title, onClose = onDismiss)

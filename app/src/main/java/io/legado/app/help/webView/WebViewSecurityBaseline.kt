@@ -2,7 +2,7 @@ package io.legado.app.help.webView
 
 import android.net.Uri
 import android.webkit.CookieManager
-import android.webkit.SslError
+import android.net.http.SslError
 import android.webkit.WebSettings
 import android.webkit.WebView
 import io.legado.app.help.security.AuditLevel
@@ -200,15 +200,16 @@ object WebViewSecurityBaseline {
      * 这里在 proceed 之前落一条可回源证据，便于事后排查中间人风险。
      */
     fun recordSslError(tag: String, url: String?, error: SslError?) {
-        val certificate = error?.certificate
-        val issuer = certificate?.issuerDN?.name ?: "unknown"
+        // 直接调 Java getter 原名，避开合成属性命名歧义词（getDName 合成属性首二字符均大写）。
+        val certificate = error?.getCertificate()
+        val issuer = certificate?.getIssuedBy()?.getDName() ?: "unknown"
         SecurityAudit.record(
             level = AuditLevel.WARN,
             area = "webview",
             source = tag,
             field = "ssl",
             ruleId = RULE_SSL,
-            excerpt = "url=${url ?: "-"}; issuer=$issuer; type=${error?.primaryError ?: -1}",
+            excerpt = "url=${url ?: "-"}; issuer=$issuer; type=${error?.getPrimaryError() ?: -1}",
             message = "WebView 证书异常已暂行放行，建议复核站点证书",
         )
     }

@@ -12,6 +12,7 @@ import io.legado.app.model.ContentGate
 import io.legado.app.model.contentgate.DefaultGateRuleProvider
 import io.legado.app.utils.GSON
 import io.legado.app.utils.FileUtils
+import io.legado.app.utils.fromJsonObject
 import io.legado.app.utils.externalFiles
 import splitties.init.appCtx
 import java.io.File
@@ -319,7 +320,7 @@ object SecurityRepository {
     }
 
     /** 参与文本体检的书源字段：规则脚本 / 头部 / 注释等静态串。 */
-    private fun textFields(source: BookSource): List<Pair<String, String>> = listOf(
+    private fun textFields(source: BookSource): List<Pair<String, String>> = listOf<Pair<String, String>>(
         "header" to (source.header ?: ""),
         "jsLib" to (source.jsLib ?: ""),
         "mainJs" to (source.mainJs ?: ""),
@@ -328,16 +329,16 @@ object SecurityRepository {
         "loginUi" to (source.loginUi ?: ""),
         "bookSourceComment" to (source.bookSourceComment ?: ""),
         "variableComment" to (source.variableComment ?: ""),
-        "ruleExplore" to source.ruleExplore?.let { GSON.toJson(it) } ?: "",
-        "ruleSearch" to source.ruleSearch?.let { GSON.toJson(it) } ?: "",
-        "ruleBookInfo" to source.ruleBookInfo?.let { GSON.toJson(it) } ?: "",
-        "ruleToc" to source.ruleToc?.let { GSON.toJson(it) } ?: "",
-        "ruleContent" to source.ruleContent?.let { GSON.toJson(it) } ?: "",
-        "ruleReview" to source.ruleReview?.let { GSON.toJson(it) } ?: "",
+        "ruleExplore" to (source.ruleExplore?.let { GSON.toJson(it) } ?: ""),
+        "ruleSearch" to (source.ruleSearch?.let { GSON.toJson(it) } ?: ""),
+        "ruleBookInfo" to (source.ruleBookInfo?.let { GSON.toJson(it) } ?: ""),
+        "ruleToc" to (source.ruleToc?.let { GSON.toJson(it) } ?: ""),
+        "ruleContent" to (source.ruleContent?.let { GSON.toJson(it) } ?: ""),
+        "ruleReview" to (source.ruleReview?.let { GSON.toJson(it) } ?: ""),
     )
 
     /** 参与 URL 体检的书源字段：搜索 / 发现 / 登录 / 详情 URL 正则。 */
-    private fun urlFields(source: BookSource): List<Pair<String, String>> = listOf(
+    private fun urlFields(source: BookSource): List<Pair<String, String>> = listOf<Pair<String, String>>(
         "searchUrl" to (source.searchUrl ?: ""),
         "exploreUrl" to (source.exploreUrl ?: ""),
         "loginUrl" to (source.loginUrl ?: ""),

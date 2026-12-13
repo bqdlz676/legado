@@ -133,7 +133,8 @@ object SecurityAudit {
 
     private fun persist() {
         runCatching {
-            val snapshot = records.takeLast(MAX_PERSISTED)
+            // ConcurrentLinkedQueue 无 takeLast，先转 List 再取尾部最近 MAX_PERSISTED 条。
+            val snapshot = records.toList().takeLast(MAX_PERSISTED)
             CacheManager.put(STORE_KEY, GSON.toJson(snapshot), 0)
         }
     }

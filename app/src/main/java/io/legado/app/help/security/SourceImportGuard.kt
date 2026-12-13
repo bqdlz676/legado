@@ -1,7 +1,7 @@
 package io.legado.app.help.security
 
 import io.legado.app.exception.NoStackTraceException
-import io.legado.app.utils.compress.ArchivePathUtils
+import io.legado.app.utils.compress.resolveArchiveEntryFile
 import java.io.File
 
 /**
@@ -172,7 +172,8 @@ object SourceImportGuard {
      */
     fun <T> auditDuplicates(items: List<T>, label: String, keyExtractor: (T) -> String): List<ImportFinding> {
         val findings = mutableListOf<ImportFinding>()
-        items.groupingBy { keyExtractor(it) }.eachCount { (key, count) ->
+        // eachCount 只返回 Map<K, Int>，无 lambda 参数；条目遍历在 forEach 里按 (key, count) 解构。
+        items.groupingBy { keyExtractor(it) }.eachCount().forEach { (key, count) ->
             if (key.isNotBlank() && count > 1) {
                 val finding = ImportFinding(
                     ruleId = RULE_DUP_ID,
@@ -195,49 +196,49 @@ object SourceImportGuard {
         }
         return findings
     }
-}
-
-/**
- * 归档（zip）解压炸弹与路径穿越防线。
- *
- * 现状：路径穿越已有 [ArchivePathUtils.resolveArchiveEntryFile] 用 canonical 后代判定兜底；
- * 本守卫补齐缺失的「解压体积 / 条目数」预算，两层叠加使用。
- */
-object ZipBombGuard {
-
-    /** 归档内条目数上限。 */
-    const val MAX_ENTRIES = 2000
-
-    /** 单个条目解压后体积上限：50 MiB。 */
-    const val MAX_ENTRY_UNCOMPRESSED = 50L * 1024 * 1024
-
-    /** 整包解压后累计体积上限：200 MiB。 */
-    const val MAX_TOTAL_UNCOMPRESSED = 200L * 1024 * 1024
 
     /**
-     * 逐条校验条目预算。
+     * 归档（zip）解压炸弹与路径穿越防线。
      *
-     * @param entryName 归档条目名
-     * @param entrySize 该条目解压后字节数（未知时传 -1，按流式累计另算）
-     * @param runningTotal 截至当前累计已解压字节数
-     * @param entryCount 截至当前条目数
-     * @throws SecurityException 超预算或路径越界时抛出
+     * 现状：路径穿越已有 [resolveArchiveEntryFile] 用 canonical 后代判定兜底；
+     * 本守卫补齐缺失的「解压体积 / 条目数」预算，两层叠加使用。
      */
-    fun checkEntry(entryName: String, entrySize: Long, runningTotal: Long, entryCount: Int) {
-        if (entryCount > MAX_ENTRIES) {
-            throw SecurityException("归档条目数超过 $MAX_ENTRIES 上限，疑似解压炸弹")
-        }
-        if (entrySize >= MAX_ENTRY_UNCOMPRESSED) {
-            throw SecurityException("归档条目 ${entryName} 解压后 ${entrySize}B 超过单条目上限 ${MAX_ENTRY_UNCOMPRESSED}B")
-        }
-        if (runningTotal + entrySize.coerceAtLeast(0) > MAX_TOTAL_UNCOMPRESSED) {
-            throw SecurityException("归档累计解压体积超过 ${MAX_TOTAL_UNCOMPRESSED}B 上限，疑似解压炸弹")
-        }
-    }
+    object ZipBombGuard {
 
-    /**
-     * 解析条目落地路径，拒绝绝对路径 / 盘符 / `..` 越界。复用既有 canonical 后代判定，不另造口径。
-     */
-    fun resolveDestination(destDir: File, entryName: String): File =
-        ArchivePathUtils.resolveArchiveEntryFile(destDir, entryName)
+        /** 归档内条目数上限。 */
+        const val MAX_ENTRIES = 2000
+
+        /** 单个条目解压后体积上限：50 MiB。 */
+        const val MAX_ENTRY_UNCOMPRESSED = 50L * 1024 * 1024
+
+        /** 整包解压后累计体积上限：200 MiB。 */
+        const val MAX_TOTAL_UNCOMPRESSED = 200L * 1024 * 1024
+
+        /**
+         * 逐条校验条目预算。
+         *
+         * @param entryName 归档条目名
+         * @param entrySize 该条目解压后字节数（未知时传 -1，按流式累计另算）
+         * @param runningTotal 截至当前累计已解压字节数
+         * @param entryCount 截至当前条目数
+         * @throws SecurityException 超预算或路径越界时抛出
+         */
+        fun checkEntry(entryName: String, entrySize: Long, runningTotal: Long, entryCount: Int) {
+            if (entryCount > MAX_ENTRIES) {
+                throw SecurityException("归档条目数超过 $MAX_ENTRIES 上限，疑似解压炸弹")
+            }
+            if (entrySize >= MAX_ENTRY_UNCOMPRESSED) {
+                throw SecurityException("归档条目 ${entryName} 解压后 ${entrySize}B 超过单条目上限 ${MAX_ENTRY_UNCOMPRESSED}B")
+            }
+            if (runningTotal + entrySize.coerceAtLeast(0) > MAX_TOTAL_UNCOMPRESSED) {
+                throw SecurityException("归档累计解压体积超过 ${MAX_TOTAL_UNCOMPRESSED}B 上限，疑似解压炸弹")
+            }
+        }
+
+        /**
+         * 解析条目落地路径，拒绝绝对路径 / 盘符 / `..` 越界。复用既有 canonical 后代判定，不另造口径。
+         */
+        fun resolveDestination(destDir: File, entryName: String): File =
+            resolveArchiveEntryFile(destDir, entryName)
+    }
 }

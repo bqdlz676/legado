@@ -152,8 +152,10 @@ object CodecMonitor : AnalyticsListener {
     /** 按解码器名查系统 MediaCodecInfo，缓存硬 / 软解判定结果。 */
     private fun resolveHardware(name: String): Boolean? {
         hardwareCache[name]?.let { return it }
+        // MediaCodecList 无 getCodecInfoByName；取 codecInfos 后按名匹配。常量为 REGULAR_CODECS（非 REGULAR）。
         val info = runCatching {
-            MediaCodecList(MediaCodecList.REGULAR).getCodecInfoByName(name)
+            MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
+                .firstOrNull { it.name == name }
         }.getOrNull()
         val hw = info?.isHardwareAccelerated
         hardwareCache[name] = hw
