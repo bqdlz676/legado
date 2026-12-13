@@ -241,7 +241,8 @@ private fun Chip(label: String, checked: Boolean, onClick: () -> Unit) {
         BasicText(
             text = label,
             style = TextStyle(
-                color = if (checked) ComponentTokens.bgPage else ComponentTokens.textSecondary,
+                // R78：选中金底标签取深墨（金底 8.06），未选保持茶褐次级。
+                color = if (checked) ComponentTokens.textPrimary else ComponentTokens.textSecondary,
                 fontSize = 12.sp,
                 fontFamily = FontFamily.Serif,
             ),

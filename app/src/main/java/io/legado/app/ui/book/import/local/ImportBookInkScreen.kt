@@ -535,7 +535,8 @@ private fun GoldActionButton(text: String, onClick: () -> Unit) {
         BasicText(
             text = text,
             style = TextStyle(
-                color = ComponentTokens.bgPage,
+                // R78：金底前景改深墨（金底 8.06），去掉纸白压金底（2.01 不达标）。
+                color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.Medium,

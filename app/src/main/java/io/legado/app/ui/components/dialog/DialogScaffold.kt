@@ -170,7 +170,8 @@ fun DialogPrimaryButton(
             text,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             style = TextStyle(
-                color = ComponentTokens.bgPage,
+                // R78：金底 sanctioned 前景为深墨（R60 第 9 项 8.06 达标）；禁用态保留纸白豁免档。
+                color = if (enabled) ComponentTokens.textPrimary else ComponentTokens.bgPage,
                 fontSize = 14.sp,
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.Medium,
@@ -321,7 +322,8 @@ fun DialogCheckRow(
                 BasicDialogText(
                     "✓",
                     style = TextStyle(
-                        color = ComponentTokens.bgPage,
+                        // R78：金底对勾取深墨前景（金底 8.06），不再压纸白（金底 2.01 不达标）。
+                        color = ComponentTokens.textPrimary,
                         fontSize = 13.sp,
                         fontFamily = FontFamily.Serif,
                     ),

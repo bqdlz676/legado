@@ -1379,7 +1379,8 @@ private fun OfflineShelf(
             BasicText(
                 text = "离线中 · 仅显示本地缓存，暂不可联网更新",
                 style = TextStyle(
-                    color = ShelfTokens.bgPage,
+                    // R78：遮罩落在浅纸背板上，前景改深墨（遮罩浅纸 5.55），不再压纸白（2.92 不达标）。
+                    color = ShelfTokens.textPrimary,
                     fontSize = 12.sp,
                     fontFamily = ShelfTokens.serifBody,
                 ),

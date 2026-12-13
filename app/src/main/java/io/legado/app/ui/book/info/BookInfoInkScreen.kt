@@ -508,7 +508,8 @@ private fun IntroCard(
                 InkClickableText(
                     text = if (ui.introExpanded) labels.introCollapse else labels.introExpand,
                     style = TextStyle(
-                        color = EasternTokens.gold,
+                        // R78：浅绢帛底上的金色可点文字走加深金变体（纸面 5.42），主品牌金在纸面仅 2.01 不达 3.0。
+                        color = EasternTokens.goldDeep,
                         fontSize = 14.sp,
                         fontFamily = FontFamily.Serif,
                     ),
@@ -724,7 +725,8 @@ private fun GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = M
         BasicText(
             text = text,
             style = TextStyle(
-                color = EasternTokens.paper,
+                // R78：金底前景改深墨（契约金底 5.80），纸白压金底仅 2.79 不达正文 4.5。
+                color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.Medium,

@@ -56,7 +56,8 @@ fun WaitOverlay(
             BasicText(
                 message,
                 style = TextStyle(
-                    color = ComponentTokens.textSecondary,
+                    // R78：遮罩压在浅底活动页上，茶褐次级在遮罩浅纸仅 2.43 不达 3.0；前景改深墨（5.55）。
+                    color = ComponentTokens.textPrimary,
                     fontSize = 14.sp,
                     fontFamily = FontFamily.Serif,
                 ),

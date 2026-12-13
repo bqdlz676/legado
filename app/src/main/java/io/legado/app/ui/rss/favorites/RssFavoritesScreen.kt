@@ -120,7 +120,8 @@ private fun GroupChips(
                 androidx.compose.foundation.text.BasicText(
                     text = group,
                     style = TextStyle(
-                        color = if (selected) ComponentTokens.textAccent else ComponentTokens.textSecondary,
+                        // R78：选中遮罩落在浅纸背板上，朱砂 1.61 不达 3.0；选中标签改深墨（遮罩浅纸 5.55），未选保持茶褐次级。
+                        color = if (selected) ComponentTokens.textPrimary else ComponentTokens.textSecondary,
                         fontSize = 13.sp,
                         fontFamily = FontFamily.SansSerif,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,

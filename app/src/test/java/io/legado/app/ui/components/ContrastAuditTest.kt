@@ -71,6 +71,7 @@ class ContrastAuditTest {
         const val CONTRACT_PAPER: Long = 0xFFF7F1E3L
         const val CONTRACT_INK: Long = 0xFF2B2620L
         const val CONTRACT_MUTED: Long = 0xFF6E6355L
+        const val CONTRACT_GOLD: Long = 0xFFB8893BL
         const val CREAM: Long = 0xFFF7F1E6L
     }
 
@@ -142,6 +143,23 @@ class ContrastAuditTest {
     fun `契约正文与次阶在契约纸面上达各自门槛`() {
         assertAtLeast("契约墨/纸面", CONTRACT_INK, CONTRACT_PAPER, 4.5)
         assertAtLeast("契约次阶/纸面", CONTRACT_MUTED, CONTRACT_PAPER, 3.0)
+    }
+
+    // ── R78 界面层修回配对 ──
+    // 〔背景〕R60 把“金底浅字 / 遮罩浅背板浅字”两类界面层用色错记成交接；R78 在组件调用处把前景
+    // 改回 sanctioned 深色。下面钉桩修回后的新配对，防止后续调色又把浅前景压回金底 / 遮罩浅背板。
+
+    @Test
+    fun `深墨在遮罩合成浅纸与绢帛背板上达正文 AA 4.5`() {
+        val overlayOverPaper = compose(ComponentPalette.BG_OVERLAY, ComponentPalette.BG_PAGE)
+        val overlayOverSurface = compose(ComponentPalette.BG_OVERLAY, ComponentPalette.BG_SURFACE)
+        assertAtLeast("深墨/遮罩浅纸", ComponentPalette.TEXT_PRIMARY, overlayOverPaper, 4.5)
+        assertAtLeast("深墨/遮罩绢帛", ComponentPalette.TEXT_PRIMARY, overlayOverSurface, 4.5)
+    }
+
+    @Test
+    fun `深墨在契约金底上达正文 AA 4.5`() {
+        assertAtLeast("深墨/契约金", ComponentPalette.TEXT_PRIMARY, CONTRACT_GOLD, 4.5)
     }
 
     // ── 变体不变量：不得与主 token 撞值，两个变体互不相同 ──

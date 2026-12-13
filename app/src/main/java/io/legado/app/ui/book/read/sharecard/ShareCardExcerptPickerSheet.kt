@@ -211,7 +211,8 @@ private fun ExcerptRow(
             if (checked) {
                 BasicText(
                     text = "✓",
-                    style = TextStyle(color = ComponentTokens.bgPage, fontSize = 13.sp),
+                    // R78：金底对勾取深墨前景（金底 8.06），不再压纸白（2.01 不达标）。
+                    style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 13.sp),
                 )
             }
         }

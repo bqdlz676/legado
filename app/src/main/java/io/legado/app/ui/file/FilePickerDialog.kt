@@ -225,7 +225,8 @@ class FilePickerDialog : DialogFragment() {
                                         else -> "▤"
                                     },
                                     style = TextStyle(
-                                        color = ComponentTokens.brandGold,
+                                        // R78：浅底目录箭头图标走加深金变体（纸面 5.42），主品牌金纸面仅 2.01 不达图标 3.0。
+                                        color = ComponentTokens.brandGoldDeep,
                                         fontSize = 15.sp,
                                         fontFamily = FontFamily.Serif,
                                     ),

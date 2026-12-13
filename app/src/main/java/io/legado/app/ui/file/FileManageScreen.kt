@@ -242,7 +242,8 @@ private fun FileRow(
                     else -> "▤"
                 },
                 style = TextStyle(
-                    color = ComponentTokens.brandGold,
+                    // R78：浅绢帛底上的目录箭头图标走加深金变体（绢帛 4.99），主品牌金在绢帛仅 1.85 不达图标 3.0。
+                    color = ComponentTokens.brandGoldDeep,
                     fontSize = 15.sp,
                     fontFamily = FontFamily.Serif,
                 ),

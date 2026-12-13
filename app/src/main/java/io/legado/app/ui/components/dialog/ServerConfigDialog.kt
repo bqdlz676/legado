@@ -159,7 +159,8 @@ private fun TypeChip(label: String, selected: Boolean, onClick: () -> Unit) {
         BasicText(
             label,
             style = TextStyle(
-                color = if (selected) ComponentTokens.bgPage else ComponentTokens.textPrimary,
+                // R78：金底标签取深墨（金底 8.06），去掉纸白压金底（2.01 不达标）；未选同为正文墨。
+                color = ComponentTokens.textPrimary,
                 fontSize = 13.sp,
                 fontFamily = FontFamily.Serif,
             ),

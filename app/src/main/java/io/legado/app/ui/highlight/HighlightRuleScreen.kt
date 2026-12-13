@@ -214,7 +214,8 @@ private fun BarAction(label: String, onClick: () -> Unit, danger: Boolean = fals
         BasicText(
             text = label,
             style = TextStyle(
-                color = if (danger) ComponentTokens.textAccent else ComponentTokens.textSecondary,
+                // R78：遮罩浅纸背板上朱砂 1.61 / 茶褐 2.43 均不达 3.0；前景改深墨（遮罩浅纸 5.55）。
+                color = ComponentTokens.textPrimary,
                 fontSize = 13.sp,
                 fontFamily = FontFamily.SansSerif,
             ),

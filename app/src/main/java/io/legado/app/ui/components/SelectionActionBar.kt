@@ -219,7 +219,8 @@ private fun SelectAllChip(allSelected: Boolean, onToggle: () -> Unit) {
         androidx.compose.foundation.text.BasicText(
             text = if (allSelected) "取消全选" else "全选",
             style = TextStyle(
-                color = ComponentTokens.textSecondary,
+                // R78：遮罩落在绢帛浅背板上，前景改深墨（遮罩绢帛 5.20），不再压茶褐次级（2.27 不达标）。
+                color = ComponentTokens.textPrimary,
                 fontSize = 13.sp,
                 fontFamily = FontFamily.SansSerif,
             ),
@@ -243,7 +244,8 @@ private fun RevertChip(onClick: () -> Unit) {
         androidx.compose.foundation.text.BasicText(
             text = "反选",
             style = TextStyle(
-                color = ComponentTokens.textSecondary,
+                // R78：遮罩绢帛背板前景改深墨（5.20），茶褐次级在遮罩浅背板上仅 2.27 不达标。
+                color = ComponentTokens.textPrimary,
                 fontSize = 13.sp,
                 fontFamily = FontFamily.SansSerif,
             ),
@@ -266,7 +268,8 @@ private fun MainActionButton(action: SelectionAction) {
         androidx.compose.foundation.text.BasicText(
             text = action.label,
             style = TextStyle(
-                color = if (action.enabled) ComponentTokens.brandGold else ComponentTokens.textTertiary,
+                // R78：浅绢帛底上的金色主动作文字走加深金变体（绢帛 4.99）；禁用态保留三级灰豁免档。
+                color = if (action.enabled) ComponentTokens.brandGoldDeep else ComponentTokens.textTertiary,
                 fontSize = 14.sp,
                 fontFamily = FontFamily.SansSerif,
                 fontWeight = FontWeight.Medium,
@@ -275,7 +278,7 @@ private fun MainActionButton(action: SelectionAction) {
     }
 }
 
-/** 次级动作芯片：删除类走朱砂色，禁用态压灰。 */
+/** 次级动作芯片：R78 起遮罩绢帛浅背板上启用态前景统一深墨；禁用态压三级灰豁免档。 */
 @Composable
 private fun SelectionActionChip(action: SelectionAction) {
     val gesture = rememberInkGesture(enabled = action.enabled, onClick = action.onClick)
@@ -291,11 +294,9 @@ private fun SelectionActionChip(action: SelectionAction) {
         androidx.compose.foundation.text.BasicText(
             text = action.label,
             style = TextStyle(
-                color = when {
-                    !action.enabled -> ComponentTokens.textTertiary
-                    action.danger -> ComponentTokens.textAccent
-                    else -> ComponentTokens.textSecondary
-                },
+                // R78：遮罩绢帛浅背板上朱砂 1.51 / 茶褐 2.27 均不达 3.0；启用态前景统一改深墨（5.20）。
+                // 禁用态保留三级灰豁免档。
+                color = if (action.enabled) ComponentTokens.textPrimary else ComponentTokens.textTertiary,
                 fontSize = 13.sp,
                 fontFamily = FontFamily.SansSerif,
             ),
