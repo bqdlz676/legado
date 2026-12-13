@@ -21,17 +21,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.InkLoadingDots
 import io.legado.app.ui.components.ToolAction
+import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberInkGesture
+import io.legado.app.ui.components.rememberSpringEnter
+import io.legado.app.ui.components.springEnter
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 视图层栏位 / 动态槽族 · 归并自旧布局：
@@ -41,6 +45,8 @@ import io.legado.app.ui.components.rememberInkGesture
  *  - [InkDynamicSlot]：`view_dynamic`（内容 / 错误 / 加载三态槽，内含 `view_error`、`view_loading`）。
  *
  * 形参只收状态与回调；自绘几何走 [Canvas] / drawBehind，不接旧自定义 View 嵌套。
+ * 颜色只取当前皮肤 [LocalSkin] 色板与 [ComponentTokens]，屏内不内联 hex、不造色值；
+ * 进场动效走 [InkMotion] 弹簧 + [rememberSpringEnter] / [springEnter]，不挂 Material ripple。
  */
 
 /** 顶栏：返回 + 衬线标题 + 右侧动作；[dark] 档底色压深，正文反白。 */
@@ -52,11 +58,16 @@ fun InkTitleBar(
     dark: Boolean = false,
     actions: List<ToolAction> = emptyList(),
 ) {
+    val palette = LocalSkin.current.palette
+    // 进场弹簧：走 InkMotion 错峰浮入档，透明度 / 微缩放 / 上浮由弹簧进度派生，不挂 ripple
+    val enter = rememberSpringEnter(visible = true, spec = InkMotion.revealSpring())
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(56.dp)
-            .background(if (dark) EasternTokens.ink else EasternTokens.paper)
+            // 底色：明档绢帛页面底 paperBase；dark 档压深到凹陷面 paperSunken（承旧墨色面板）
+            .background(if (dark) Color(palette.paperSunken) else Color(palette.paperBase))
+            .springEnter(enter)
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -71,7 +82,8 @@ fun InkTitleBar(
             BasicText(
                 text = "←",
                 style = TextStyle(
-                    color = if (dark) EasternTokens.paper else EasternTokens.muted,
+                    // 箭头：dark 档反白主文字 textPrimary；明档次阶文字 textSecondary（承旧 muted）
+                    color = if (dark) Color(palette.textPrimary) else Color(palette.textSecondary),
                     fontSize = 18.sp,
                     fontFamily = FontFamily.SansSerif,
                 ),
@@ -80,7 +92,8 @@ fun InkTitleBar(
         BasicText(
             text = title,
             style = TextStyle(
-                color = if (dark) EasternTokens.paper else ComponentTokens.textPrimary,
+                // 标题：dark 档反白 textPrimary；明档主文字沿用 ComponentTokens.textPrimary
+                color = if (dark) Color(palette.textPrimary) else ComponentTokens.textPrimary,
                 fontSize = 17.sp,
                 fontFamily = FontFamily.Serif,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
@@ -105,7 +118,8 @@ fun InkTitleBar(
                         color = when {
                             !action.enabled -> ComponentTokens.textTertiary
                             action.danger -> ComponentTokens.textAccent
-                            else -> if (dark) EasternTokens.paper else ComponentTokens.textSecondary
+                            // 动作文案：dark 档反白 textPrimary；明档次阶文字 ComponentTokens.textSecondary
+                            else -> if (dark) Color(palette.textPrimary) else ComponentTokens.textSecondary
                         },
                         fontSize = 14.sp,
                         fontFamily = FontFamily.SansSerif,
@@ -129,11 +143,16 @@ fun InkSelectActionBar(
     onPrimary: () -> Unit = {},
     onMore: () -> Unit = {},
 ) {
+    val palette = LocalSkin.current.palette
+    // 进场弹簧：走 InkMotion 错峰浮入档，不挂 ripple
+    val enter = rememberSpringEnter(visible = true, spec = InkMotion.revealSpring())
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .background(EasternTokens.paper)
+            // 条底：绢帛页面底 paperBase（承旧 paper 铺底）
+            .background(Color(palette.paperBase))
+            .springEnter(enter)
             .padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -154,7 +173,8 @@ fun InkSelectActionBar(
                 contentAlignment = Alignment.Center,
             ) {
                 if (allChecked) {
-                    BasicText("✓", style = TextStyle(color = EasternTokens.paper, fontSize = 12.sp))
+                    // 勾选：朱砂底上反白主文字 textPrimary（承旧 paper 反白）
+                    BasicText("✓", style = TextStyle(color = Color(palette.textPrimary), fontSize = 12.sp))
                 }
             }
             Spacer(Modifier.width(6.dp))
@@ -215,13 +235,15 @@ fun InkFastScroller(
     onScrolled: (Float) -> Unit = {},
 ) {
     if (!visible) return
+    val palette = LocalSkin.current.palette
     val fraction = progress.coerceIn(0f, 1f)
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
         Canvas(Modifier.fillMaxSize()) {
             val trackWidth = 4.dp.toPx()
             val trackX = size.width - trackWidth - 8.dp.toPx()
             drawRoundRect(
-                color = EasternTokens.goldStroke,
+                // 轨道：暖金细线 strokeHairline（承旧 goldStroke 金边口径，不再另算 alpha）
+                color = Color(palette.strokeHairline),
                 topLeft = Offset(trackX, 0f),
                 size = androidx.compose.ui.geometry.Size(trackWidth, size.height),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(trackWidth / 2),
@@ -229,6 +251,7 @@ fun InkFastScroller(
             val handleHeight = size.height * 0.18f
             val handleY = fraction * (size.height - handleHeight)
             drawRoundRect(
+                // 手柄：沿用 ComponentTokens.brandCopper 古铜
                 color = ComponentTokens.brandCopper,
                 topLeft = Offset(trackX, handleY),
                 size = androidx.compose.ui.geometry.Size(trackWidth, handleHeight),
@@ -240,13 +263,15 @@ fun InkFastScroller(
                 Modifier
                     .padding(end = 24.dp)
                     .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
-                    .background(EasternTokens.ink)
+                    // 气泡底：凹陷面 paperSunken（承旧墨色气泡）
+                    .background(Color(palette.paperSunken))
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 BasicText(
                     text = sectionLabel,
-                    style = TextStyle(color = EasternTokens.paper, fontSize = 14.sp, fontFamily = FontFamily.Serif),
+                    // 气泡文案：反白主文字 textPrimary（承旧 paper），衬线
+                    style = TextStyle(color = Color(palette.textPrimary), fontSize = 14.sp, fontFamily = FontFamily.Serif),
                 )
             }
         }
@@ -264,7 +289,13 @@ fun InkDynamicSlot(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit = {},
 ) {
-    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    val palette = LocalSkin.current.palette
+    // 进场弹簧：走 InkMotion 错峰浮入档，三态槽整体落定，不挂 ripple
+    val enter = rememberSpringEnter(visible = true, spec = InkMotion.revealSpring())
+    Box(
+        modifier = modifier.fillMaxSize().springEnter(enter),
+        contentAlignment = Alignment.Center,
+    ) {
         when (state) {
             DynamicSlotState.CONTENT -> content()
             DynamicSlotState.ERROR -> InkEmptyState(

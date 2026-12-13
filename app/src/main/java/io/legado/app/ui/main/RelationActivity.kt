@@ -17,7 +17,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.ui.text.TextStyle
@@ -38,6 +37,8 @@ import io.legado.app.help.person.graph.Node
 import io.legado.app.help.person.graph.PersonGraphExtractor
 import io.legado.app.model.ReadBook
 import io.legado.app.ui.components.InkEmptyState
+// 取色收口到组件 token：本页所有颜色只从 ComponentTokens 槽位取，禁止再内联 0x 裸色；与人物详情页同套口径。
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.utils.printOnDebug
 import org.json.JSONArray
@@ -129,7 +130,8 @@ class RelationActivity : AppCompatActivity() {
                         Column(
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
-                                .background(Color(0xCC1B1410.toInt()))
+                                // 底部条背板取绢帛面 token：旧深黑半透明条是旧深色壳遗留，纸底主题下与人物详情卡面统一为 bgSurface；适用条件：仅作面板底色，不用于画布绘制层。
+                                .background(ComponentTokens.bgSurface)
                                 .padding(12.dp),
                         ) {
                             // X11：名物脉络面板（锚点 / 两跳邻居分桶 / 逐级路径）；无在册名物时面板不占行。
@@ -141,7 +143,8 @@ class RelationActivity : AppCompatActivity() {
                             )
                             BasicText(
                                 text = artifactStripText(),
-                                style = TextStyle(color = Color(0xFFE8D9B8), fontSize = 12.sp),
+                                // 底部名物条正文：二级墨色 token，纸底上可读；适用条件：条内概述文案，主名级内容才用 textPrimary。
+                                style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 12.sp),
                             )
                         }
                     }
@@ -428,12 +431,14 @@ class RelationActivity : AppCompatActivity() {
         val era = anchorLabel?.takeIf { it.isNotBlank() } ?: "年代未载"
         BasicText(
             text = "所处年代　$era",
-            style = TextStyle(color = Color(0xFFE8D9B8), fontSize = 11.sp),
+            // 年代标签：二级墨色，标签层级低于锚点主名；适用条件：面板内说明性前缀，不承担主信息可读级。
+            style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 11.sp),
             modifier = Modifier.padding(bottom = 4.dp),
         )
         BasicText(
             text = "锚点　${view.anchor}",
-            style = TextStyle(color = Color(0xFFE8D9B8), fontSize = 12.sp),
+            // 锚点主名：主字墨色 token，节点主名级别；适用条件：面板内首行主信息，点击换锚能力原样保留。
+            style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 12.sp),
             modifier = Modifier.padding(bottom = 4.dp),
         )
 
@@ -441,7 +446,8 @@ class RelationActivity : AppCompatActivity() {
         if (reason != null) {
             BasicText(
                 text = "脉络　$reason",
-                style = TextStyle(color = Color(0xFFB8A888), fontSize = 11.sp),
+                // 兜底理由行：三级辅助墨色，弱化不抢主信息；适用条件：投影件收口的异常 / 缺数据理由文案。
+                style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 11.sp),
             )
             return
         }
@@ -449,13 +455,15 @@ class RelationActivity : AppCompatActivity() {
         view.buckets.forEach { bucket ->
             BasicText(
                 text = "${bucket.relationWire}（${bucket.neighbors.size}）",
-                style = TextStyle(color = Color(0xFFD8C9A8), fontSize = 11.sp),
+                // 关系分桶小标题：二级墨色，标签层级低于锚点主名；适用条件：分桶分组前缀，不含可点节点名。
+                style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 11.sp),
                 modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
             )
             bucket.neighbors.forEach { neighbor ->
                 BasicText(
                     text = "· ${neighbor.name}（${neighbor.hops}跳）",
-                    style = TextStyle(color = Color(0xFFE8D9B8), fontSize = 11.sp),
+                    // 可点邻居名：主字墨色，与详情页邻居行同层级；适用条件：可连续走链的节点名，点击回调不改。
+                    style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 11.sp),
                     modifier = Modifier
                         .padding(bottom = 2.dp)
                         .clickable { onNeighborClick(neighbor.name) },
@@ -466,7 +474,8 @@ class RelationActivity : AppCompatActivity() {
         if (paths.isEmpty()) {
             BasicText(
                 text = "暂无可达牵连路径",
-                style = TextStyle(color = Color(0xFFB8A888), fontSize = 11.sp),
+                // 空路径兜底句：三级辅助墨色；适用条件：邻居 / 路径为空时的占位文案，原文案照旧、不留白屏。
+                style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 11.sp),
                 modifier = Modifier.padding(top = 4.dp),
             )
             return
@@ -474,13 +483,15 @@ class RelationActivity : AppCompatActivity() {
         paths.forEach { path ->
             BasicText(
                 text = "链 ${path.length} 跳　${path.sentence}",
-                style = TextStyle(color = Color(0xFFE8D9B8), fontSize = 11.sp),
+                // 逐级路径成句：主字墨色；适用条件：可达路径主句，链长与成句原样透传不缩写。
+                style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 11.sp),
                 modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
             )
             path.candidates.forEach { candidate ->
                 BasicText(
                     text = "另途　${candidate.sentence}（${candidate.length}跳）",
-                    style = TextStyle(color = Color(0xFFB8A888), fontSize = 10.sp),
+                    // 另途候选句：三级辅助墨色、字号最小一档；适用条件：主句之外的备选路径，层级低于主句。
+                    style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 10.sp),
                     modifier = Modifier.padding(bottom = 2.dp),
                 )
             }

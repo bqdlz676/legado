@@ -223,7 +223,8 @@ class DesignTokenGuardTest {
             // S-12 接线后该文件裸 hex 已收口到 InkDerivedColors（K-18），2026-12-13 PERSON 换肤批次又把
             // 余下 11 处裸色收进 ComponentTokens —— 文件内 8 位 hex 命中已归零，条目正式摘除。
             // 双向对账（命中集==基线集）因此成立；unexpected 分支仍会拦下任何新增裸色值。
-            "io/legado/app/ui/main/RelationActivity.kt",
+            // RELATION 换肤单已把本件 10 处裸 hex 收进 ComponentTokens / palette，命中归零，条目同步摘除；
+            // 与上行 PersonDetailActivity 同理，靠 unexpected 分支继续拦新增裸色。
             "io/legado/app/ui/main/chrono/ChronoTokens.kt",
             // D23：SearchTokens 12 色已收口到 ComponentPalette，文件内无裸 8 位 hex，基线条目失效；
             // 双向对账摘除（不是放宽断言：unexpected 分支仍会拦下任何新增裸色值）。曲线 / 时长本地副本见文件头 KDoc。

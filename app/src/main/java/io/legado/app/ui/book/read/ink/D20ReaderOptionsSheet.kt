@@ -20,8 +20,13 @@ import io.legado.app.ui.components.InkHalfSheet
  * 三簇面板装进既有 [InkHalfSheet]；状态真值在 [InkReadController] 持有的各状态件，
  * 本件只做装配与回调转发，不另存第二份状态。
  *
- * 复用约束：控件只取既有 InkButton / InkHalfSheet / InkEmptyState；颜色只取 token；
- * 动效守组件弹簧铁律，本件不另设 tween / linear。
+ * 落文皮肤契约（与阅读底栏 [InkBottomBar] 同一口径，保证底栏与半屏观感连续）：
+ *  - 取色：本壳不直取皮肤色板；磨砂底 / 描边 / 文案 / 按压墨触分别由组件库
+ *    [FrostPanel] / [InkHalfSheet] / [InkButton] 从 [ComponentTokens] 与
+ *    `LocalSkin.current.palette` 取色，本件不写裸色值、不内联十六进制色码；
+ *    壳层唯一直接引用的尺寸档 [ComponentTokens.sheetRadius] 走组件 token。
+ *  - 动效：半屏进出场归 [InkHalfSheet]（拖拽回位走 sheet 弹簧档），按压反馈归
+ *    [InkButton] 自绘墨触覆盖层；本件不另设 tween / linear / 手搓弹簧，不挂 Material ripple。
  *
  * 可达路径：阅读页底栏「菜单」→ [InkBottomBar.onMenu] → Activity 置本面板可见 →
  * 本半屏展开；面板内「正文编辑」回退既有内容编辑半屏。
@@ -38,6 +43,8 @@ fun D20ReaderOptionsSheet(
     onPickBatch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 进度 / 目标只读快照：真值归 controller.timer 持有，本件不另算第二份，避免双状态漂移；
+    // 适用条件：计时面板回读与目标录入都吃这份快照，保存仍经 onSaveGoals 回写控制器。
     val progress = ReadingProgressUi.from(controller.timer)
     val goals = controller.timer.goals()
 
@@ -50,6 +57,7 @@ fun D20ReaderOptionsSheet(
             // X56 设置面板磨砂：复用组件库 FrostPanel（frostGlass 真实层模糊 + 暖金 1dp 描边），
             // 滚动槽位原样透传，不另写半透明纯色背板。
             FrostPanel(
+                // 圆角取组件库 sheet 档：与顶栏磨砂带 / 阅读底栏同圆角口径，半屏观感连续，不另立圆角值。
                 shape = RoundedCornerShape(ComponentTokens.sheetRadius),
             ) {
             Column(
@@ -95,7 +103,8 @@ fun D20ReaderOptionsSheet(
                 )
                 // patch210 三簇面板：全书搜索 / 高亮笔记 / 脚注（汇总件统一挂载，不再缺槽）。
                 InkReaderBatchPanels(controller = controller)
-                // 既有正文编辑入口（B31 承接件）保留可达，不被 D20 面板顶替。
+                // 既有正文编辑入口（B31 承接件）保留可达，不被 D20 面板顶替；按压墨触由
+                // InkButton 自绘覆盖层承担，本壳不挂 Material ripple。
                 InkButton(
                     text = "正文编辑",
                     onClick = onEditContent,

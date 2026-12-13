@@ -1,8 +1,11 @@
 package io.legado.app.ui.book.read.tts
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,17 +16,25 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.audio.TtsBoundaryMessage
-import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.frostGlass
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.rememberSpringEnter
+import io.legado.app.ui.components.springEnter
+import io.legado.app.ui2.skin.compose.LocalSkin
 import kotlin.math.roundToInt
 
 /**
@@ -34,8 +45,8 @@ import kotlin.math.roundToInt
  * 持有引擎桥 / 控制器，不硬挂阅读页；后续壳层在阅读页销毁时把控制器状态映射进本件即可。
  * 阅读页挂载另有单，本件留槽不接线。
  *
- * 〔视觉口径〕绢帛底 + 磨砂毛玻璃面板，暖金描边，墨色正文；色值取 `EasternTokens` 契约四色
- * 及其派生档，面板内不另写裸色值。
+ * 〔视觉口径〕磨砂毛玻璃面板 + 暖金细线描边 + 墨色正文；色值只取 [ComponentTokens] 静态
+ * token 与 `LocalSkin.current.palette` 皮肤槽，面板内不另写裸色值 / 内联十六进制色码。
  */
 
 /** 面板快照：全部字段由控制器回调映射，面板内不自持状态。 */
@@ -71,26 +82,33 @@ data class TtsPanelActions(
     val onJumpTo: (Int) -> Unit = {},
 )
 
-/** 契约四色及其派生档一律转发 [EasternTokens]，面板内不再抄裸色值（与卡片 / 详情 / 设置屏同一色源）。 */
-private val Paper = EasternTokens.paper
-private val Ink = EasternTokens.ink
-private val Gold = EasternTokens.gold
-private val Muted = EasternTokens.muted
-private val GoldStroke = EasternTokens.goldStroke
-private val PaperFrost = EasternTokens.paperFrost
-private val InkSoft = EasternTokens.inkSoft
-
 @Composable
 fun TtsControlPanel(
     state: TtsPanelUiState,
     actions: TtsPanelActions,
     modifier: Modifier = Modifier,
 ) {
+    // 颜色一律走当前皮肤色板：未提供 skin 时 LocalSkin 回落默认绢帛墨金，面板内不钉死浅色值。
+    val palette = LocalSkin.current.palette
+    // 面板进场：本件是常驻覆盖面板，入场进度恒为 1；起落大行程取 sheet 弹簧档
+    // （[InkMotion.sheetSpring]），透明度 / 微缩放 / 上浮位移由 springEnter 层派生，不在屏内另写曲线。
+    val enter = rememberSpringEnter(visible = true, spec = InkMotion.sheetSpring<Float>())
+
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(PaperFrost)
-            .border(1.dp, GoldStroke, RoundedCornerShape(16.dp))
+            .springEnter(enter)
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            // X56 面板磨砂：真实层模糊（frostGlass 统一档）+ 表面色 0.72 保底 tint，与阅读底栏同口径；
+            // 适用条件：常驻朗读面板背板，不承担弹窗遮罩（遮罩另走 bgOverlay/scrim 槽）。
+            .frostGlass(shape = RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(ComponentTokens.bgSurface.copy(alpha = 0.72f))
+            // 描边宽走组件库 borderWidth（1dp）；暖金细线取皮肤 strokeHairline 槽，与底栏描边同槽，
+            // 不另立金 / 墨第二套描边值。
+            .border(
+                ComponentTokens.borderWidth,
+                Color(palette.strokeHairline),
+                RoundedCornerShape(ComponentTokens.cardRadius),
+            )
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -104,26 +122,38 @@ fun TtsControlPanel(
 /** 边界横幅：标题 + 可操作指引；诊断细节不占主行。 */
 @Composable
 private fun IssueBanner(message: TtsBoundaryMessage) {
+    val palette = LocalSkin.current.palette
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(Ink.copy(alpha = 0.06f))
-            .border(1.dp, GoldStroke, RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(ComponentTokens.tagRadius))
+            // 横幅浅衬：主字色 6% 淡墨底，与原 ink@6% 同透明度；适用条件：提示横幅内衬，不铺实心底块。
+            .background(ComponentTokens.textPrimary.copy(alpha = 0.06f))
+            .border(
+                ComponentTokens.borderWidth,
+                Color(palette.strokeHairline),
+                RoundedCornerShape(ComponentTokens.tagRadius),
+            )
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         BasicText(
             text = message.title,
             style = TextStyle(
-                color = Ink,
+                // 横幅标题取主字档 textPrimary；适用条件：提示首行短标题，不加粗到强调色。
+                color = ComponentTokens.textPrimary,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
             ),
         )
         BasicText(
             text = message.guidance,
-            style = TextStyle(color = InkSoft, fontSize = 12.sp, lineHeight = 17.sp),
+            style = TextStyle(
+                // 指引文案取次级字档 textSecondary；适用条件：标题之下的操作指引，比主标题弱一阶。
+                color = ComponentTokens.textSecondary,
+                fontSize = 12.sp,
+                lineHeight = 17.sp,
+            ),
         )
     }
 }
@@ -168,21 +198,35 @@ private fun MetaRow(state: TtsPanelUiState) {
     ) {
         BasicText(
             text = if (state.segmentCount == 0) {
+                // 空态兜底：无句段时落「暂无朗读内容」，不渲染句序分母；适用条件：segmentCount == 0。
                 "暂无朗读内容"
             } else {
                 "句 ${state.currentIndex + 1} / ${state.segmentCount}"
             },
-            style = TextStyle(color = Muted, fontSize = 12.sp),
+            style = TextStyle(
+                // 句序 / 总数属辅助元信息，取三级字档 textTertiary；适用条件：信息行内计数文案。
+                color = ComponentTokens.textTertiary,
+                fontSize = 12.sp,
+            ),
         )
         BasicText(
             text = formatRemaining(state.remainingMs),
-            style = TextStyle(color = Muted, fontSize = 12.sp),
+            style = TextStyle(
+                // 剩余时长同属辅助元信息，取三级字档 textTertiary；零值文案由 formatRemaining 兜底。
+                color = ComponentTokens.textTertiary,
+                fontSize = 12.sp,
+            ),
         )
     }
     state.segmentPreview?.takeIf { it.isNotBlank() }?.let { preview ->
         BasicText(
             text = preview,
-            style = TextStyle(color = InkSoft, fontSize = 13.sp, lineHeight = 18.sp),
+            style = TextStyle(
+                // 当前句预览属次级正文，取二级字档 textSecondary；适用条件：横幅 / 信息行之下的句段预览。
+                color = ComponentTokens.textSecondary,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+            ),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -199,14 +243,23 @@ private fun SpeedRow(state: TtsPanelUiState, actions: TtsPanelActions) {
     ) {
         BasicText(
             text = "语速",
-            style = TextStyle(color = Muted, fontSize = 12.sp),
+            style = TextStyle(
+                // 行标题属辅助标注，取三级字档 textTertiary；适用条件：语速行左侧标签，不与倍速数值同级。
+                color = ComponentTokens.textTertiary,
+                fontSize = 12.sp,
+            ),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             GlyphButton(label = "−", enabled = state.actionsEnabled && state.speed > 0.5f, onClick = actions.onSpeedDecrease)
             Box(Modifier.size(8.dp))
             BasicText(
                 text = speedLabel(state.speed),
-                style = TextStyle(color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Medium),
+                style = TextStyle(
+                    // 倍速数值是本行主信息，取主字档 textPrimary；适用条件：− / + 之间的当前档位读数。
+                    color = ComponentTokens.textPrimary,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                ),
             )
             Box(Modifier.size(8.dp))
             GlyphButton(label = "+", enabled = state.actionsEnabled && state.speed < 2.0f, onClick = actions.onSpeedIncrease)
@@ -222,27 +275,71 @@ private fun GlyphButton(
     onClick: () -> Unit,
     emphasized: Boolean = false,
 ) {
+    val palette = LocalSkin.current.palette
+    // 墨触手势源：不挂 Material ripple（indication = null）；按压快照只驱动微缩与泛色两层反馈。
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    // 按下微缩：走 [InkMotion.pressSpring] 近临界阻尼，小行程回正不晃；适用条件：按钮形状反馈。
+    // 泛色透明度不走本弹簧（弹簧过冲会让朱砂泛色一闪一闪），透明度另走 pressFadeTween。
+    val scale by animateFloatAsState(
+        targetValue = if (pressed && enabled) 0.97f else 1f,
+        animationSpec = InkMotion.pressSpring(),
+        label = "ttsGlyphPress",
+    )
+    // 按下泛色：朱砂 16% 覆盖层，透明度走 [InkMotion.pressFadeTween] 120ms 微过渡；
+    // 适用条件：按压浸染；本件为常驻面板无指针 hover 场景，悬浮档不取值。
+    val overlayAlpha by animateFloatAsState(
+        targetValue = if (pressed && enabled) {
+            ComponentTokens.accentOverlay(pressed = true, hovered = false)
+        } else {
+            0f
+        },
+        animationSpec = InkMotion.pressFadeTween(),
+        label = "ttsGlyphOverlay",
+    )
+
     val background = when {
-        !enabled -> Ink.copy(alpha = 0.08f)
-        emphasized -> Ink
-        else -> Paper
+        // 禁用衬底：主字色 8% 淡底，与原 ink@8% 禁用底同透明度；适用条件：动作总闸关闭或无句段时的按钮衬底。
+        !enabled -> ComponentTokens.textPrimary.copy(alpha = 0.08f)
+        // 强调播放钮：实心底取主字墨色 token；适用条件：唯一主操作「播放 / 暂停」。
+        emphasized -> ComponentTokens.textPrimary
+        // 次阶钮：表面色 token 衬底；适用条件：上一句 / 下一句 / 语速 −/+。
+        else -> ComponentTokens.bgSurface
     }
     val contentColor = when {
-        !enabled -> Muted.copy(alpha = 0.5f)
-        emphasized -> Gold
-        else -> Ink
+        // 禁用文案取三级弱化档 textTertiary，与 InkButton 禁用态同口径；不再叠 50% 旧透明白。
+        !enabled -> ComponentTokens.textTertiary
+        // 墨底上的暖金前景取品牌金 token；适用条件：深墨底上的金字，浅底金字另取 brandGoldDeep。
+        emphasized -> ComponentTokens.brandGold
+        else -> ComponentTokens.textPrimary
     }
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
+            .graphicsLayer(scaleX = scale, scaleY = scale)
+            .clip(RoundedCornerShape(ComponentTokens.tagRadius))
             .background(background)
-            .border(1.dp, GoldStroke, RoundedCornerShape(10.dp))
-            .pointerInput(label) {
-                if (enabled) detectTapGestures(onTap = { onClick() })
-            }
+            .border(
+                ComponentTokens.borderWidth,
+                Color(palette.strokeHairline),
+                RoundedCornerShape(ComponentTokens.tagRadius),
+            )
+            .clickable(
+                enabled = enabled,
+                interactionSource = interaction,
+                indication = null,
+                onClick = onClick,
+            )
             .padding(horizontal = 16.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
+        // 朱砂泛色覆盖层：压在容器之上、文案之下；alpha 为 0 时不占层。
+        if (overlayAlpha > 0f) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .background(ComponentTokens.textAccent.copy(alpha = overlayAlpha)),
+            )
+        }
         BasicText(
             text = label,
             style = TextStyle(color = contentColor, fontSize = 13.sp, fontWeight = FontWeight.Medium),

@@ -1,6 +1,5 @@
 package io.legado.app.ui.book.read.ink
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,10 +22,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
@@ -41,12 +39,18 @@ import io.legado.app.utils.toastOnUi
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.frostGlass
 import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.rememberSpringEnter
+import io.legado.app.ui.components.springEnter
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 阅读底栏（契约第五节：底栏 60dp 用 Compose 全吃）。
  *
  * 磨砂底（组件库 [frostGlass] 真实层模糊 + 暖金描边）+ 顶部细分隔线；进度 = 蚕丝金线 +
  * 朱砂圆点，点按轨道跳转。按钮统一走 [InkIconButton] 墨触，不写 ripple。收起态缩成 4dp 金线。
+ *
+ * 取色口径：颜色只从 [ComponentTokens] 与 [LocalSkin.current.palette] 取，本件不写裸 hex；
+ * 进出场只走组件库弹簧入场（[rememberSpringEnter] / [springEnter]），不另手搓曲线。
  */
 @Composable
 fun InkBottomBar(
@@ -62,10 +66,10 @@ fun InkBottomBar(
 ) {
     val clamped = progress.coerceIn(0f, 1f)
     val context = LocalContext.current
-    // X63：底栏表面 / 文字 / 金线随当前预设色板，不再钉死冻结 token 浅色值。
-    val palette = LocalD20Palette.current
+    // 颜色一律走当前皮肤色板：未提供 skin 时 LocalSkin 回落默认绢帛墨金，避免在组件内钉死浅色值。
+    val palette = LocalSkin.current.palette
 
-    // X56 底栏磨砂：真实层模糊（frostGlass 统一 12dp 档）+ 暖金 1dp 描边；圆角取组件库 sheet 档。
+    // 底栏是半屏式面板，圆角取组件库 sheet 档，与顶栏磨砂带同一圆角口径，不另立圆角值。
     val barShape = RoundedCornerShape(
         topStart = ComponentTokens.sheetRadius,
         topEnd = ComponentTokens.sheetRadius,
@@ -87,26 +91,19 @@ fun InkBottomBar(
         onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
-    // 进出进度：0 = 收起金线态，1 = 底栏落定；曲线走统一 sheet 弹簧（InkMotion.sheet）。
-    // 首帧按当前 visible 落初值，避免快照 / 首帧把已展开的底栏先渲染成透明；后续开合由
-    // LaunchedEffect 驱动弹簧滑行，离场段保留本体下滑淡出，不直接摘子树。
-    // 命名避开形参 `progress`（阅读进度 0..1）：两者口径不同，不共用一个名字。
-    val barProgress = remember { Animatable(if (visible) 1f else 0f) }
-    LaunchedEffect(visible) {
-        barProgress.animateTo(
-            targetValue = if (visible) 1f else 0f,
-            animationSpec = InkMotion.sheetSpring(),
-        )
-    }
-    val barPx = with(LocalDensity.current) { InkTokens.BOTTOM_BAR_HEIGHT.toPx() }
-    val enter = barProgress.value
+    // 进出场进度：0 = 收起金线态，1 = 底栏落定；大行程起落取 sheet 弹簧档（InkMotion.sheetSpring）。
+    // 首帧按当前 visible 落初值，避免快照 / 首帧把已展开的底栏先渲染成透明；离场段进度回 0，
+    // 由下方早期分支决定摘子树时机。透明度 / 上浮位移由 springEnter 层派生，不在屏内另写曲线。
+    val enter = rememberSpringEnter(visible = visible, spec = InkMotion.sheetSpring<Float>())
+    val enterProgress = enter.progress
 
-    if (!visible && enter <= 0.001f) {
+    if (!visible && enterProgress <= 0.001f) {
+        // 收起态：缩成一条 4dp 金线；金饰取皮肤 gold1（描金一阶），与顶栏金饰同槽。
         Box(
             modifier = modifier
                 .fillMaxWidth()
                 .height(4.dp)
-                .background(palette.gold),
+                .background(Color(palette.gold1)),
         )
         return
     }
@@ -115,14 +112,12 @@ fun InkBottomBar(
         modifier = modifier
             .fillMaxWidth()
             .height(InkTokens.BOTTOM_BAR_HEIGHT)
-            .graphicsLayer {
-                alpha = enter
-                translationY = (1f - enter) * barPx
-            }
+            .springEnter(enter)
+            // X63：磨砂保底 tint 用同色系表面色覆盖，深色皮肤下底栏不留浅色割裂块；0.72 透明度与顶栏一致。
             .frostGlass(shape = barShape)
-            // X63：磨砂保底 tint 用预设同色系表面色覆盖，深色预设下底栏不留浅色割裂块。
-            .background(palette.surface.copy(alpha = 0.72f), barShape)
-            .border(1.dp, palette.gold, barShape),
+            .background(ComponentTokens.bgSurface.copy(alpha = 0.72f), barShape)
+            // 描边宽走组件库 borderWidth（1dp），与顶栏描边厚度对齐；描边色取皮肤 gold1 暖金。
+            .border(ComponentTokens.borderWidth, Color(palette.gold1), barShape),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -159,12 +154,12 @@ fun InkBottomBar(
             )
         }
 
-        // 顶部分隔线
+        // 顶部分隔线：取组件库 colorDivider（墨色低透细线），不另立金 / 墨第二套分隔值。
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(palette.divider)
+                .background(ComponentTokens.colorDivider)
                 .align(Alignment.TopCenter),
         )
     }
@@ -177,7 +172,7 @@ private fun BarAction(
     onLongClick: (() -> Unit)? = null,
     testTag: String? = null,
 ) {
-    val palette = LocalD20Palette.current
+    val palette = LocalSkin.current.palette
     InkIconButton(
         onClick = {
             SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_TAP_BUTTON)
@@ -195,7 +190,8 @@ private fun BarAction(
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
                     fontSize = 13.sp,
-                    color = palette.muted,
+                    // 工具按钮文案属次级文字，取 textSecondary 档；不压到三级弱化档。
+                    color = ComponentTokens.textSecondary,
                 ),
             )
         }
@@ -208,7 +204,7 @@ private fun BarAction(
  */
 @Composable
 private fun SfxToggleButton(mode: SfxMode, onClick: () -> Unit) {
-    val palette = LocalD20Palette.current
+    val palette = LocalSkin.current.palette
     InkIconButton(onClick = onClick, modifier = Modifier.padding(horizontal = 10.dp)) {
         Box(modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)) {
             BasicText(
@@ -216,7 +212,8 @@ private fun SfxToggleButton(mode: SfxMode, onClick: () -> Unit) {
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
                     fontSize = 13.sp,
-                    color = palette.muted,
+                    // 扬声器字形与工具文案同级，同取 textSecondary 次级文字档。
+                    color = ComponentTokens.textSecondary,
                 ),
             )
         }
@@ -231,7 +228,7 @@ private fun ProgressTrack(
 ) {
     var trackWidth by remember { mutableStateOf(1f) }
     val dotRadius = 5.dp
-    val palette = LocalD20Palette.current
+    val palette = LocalSkin.current.palette
 
     Box(
         modifier = modifier
@@ -254,25 +251,25 @@ private fun ProgressTrack(
                 trackWidth = size.width
                 val cy = size.height / 2f
                 val lineH = 2.dp.toPx()
-                // 蚕丝金线轨道（金饰半透）
+                // 蚕丝金线轨道：金饰半透（0.5），已读段再叠实金。
                 drawLine(
-                    color = palette.gold.copy(alpha = 0.5f),
+                    color = Color(palette.gold1).copy(alpha = 0.5f),
                     start = Offset(0f, cy),
                     end = Offset(size.width, cy),
                     strokeWidth = lineH,
                 )
                 // 已读段金饰加深
                 drawLine(
-                    color = palette.gold,
+                    color = Color(palette.gold1),
                     start = Offset(0f, cy),
                     end = Offset(size.width * progress, cy),
                     strokeWidth = lineH,
                 )
-                // 朱砂圆点浮线上 2dp
+                // 朱砂圆点浮线上 2dp：取组件库 textAccent 朱砂强调色，不与金色轨道混用。
                 val cx = (trackWidth * progress)
                     .coerceIn(dotRadius.toPx(), trackWidth - dotRadius.toPx())
                 drawCircle(
-                    color = InkTokens.textAccent,
+                    color = ComponentTokens.textAccent,
                     radius = dotRadius.toPx(),
                     center = Offset(cx, cy),
                 )

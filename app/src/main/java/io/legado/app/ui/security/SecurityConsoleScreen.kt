@@ -1,8 +1,11 @@
 package io.legado.app.ui.security
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,18 +28,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.model.ContentGate
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.InkEmptyState
+import io.legado.app.ui.components.InkMotion
 import io.legado.app.ui.components.material.paperGrain
-import io.legado.app.model.ContentGate
+import io.legado.app.ui.components.rememberSpringEnter
+import io.legado.app.ui.components.springEnter
+import io.legado.app.ui2.skin.compose.LocalSkin
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -58,6 +68,9 @@ data class ConsoleState(
  *
  * 视觉口径：绢帛纸底 + 纸面颗粒，暖金辉光描边，磨砂毛玻璃浮层；分级用墨色浓淡与暖金强调，
  * 不走红黄绿交通灯。四块：威胁档案 / 处置区 / 扫描台 / 隔离区；空态、加载态、错误态均有收口。
+ *
+ * 取色口径：颜色只取 [LocalSkin] 当前皮肤色板（缺省回落绢帛墨金），屏内不裸写 hex；
+ * 圆角 / 间距 / 细分隔线等组件规格走 [ComponentTokens]。
  */
 @Composable
 fun SecurityConsoleScreen(
@@ -78,11 +91,20 @@ fun SecurityConsoleScreen(
     var confirmClearWhitelist by remember { mutableStateOf(false) }
     val timeFormat = remember { SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()) }
 
+    // 皮肤色板：本屏所有前景 / 底色从这里取；皮肤未提供时由 LocalSkin 回落默认色板，不崩。
+    val palette = LocalSkin.current.palette
+    // 动效降级：系统 / 用户开启 reduce-motion 时，弹簧退近瞬时档，不反弹。
+    val reduced = LocalSkin.current.motion.reduced
+    // 页面进场：透明度 + 微缩放 + 上浮位移由 springEnter 派生，不在屏内另写动画曲线。
+    val enter = rememberSpringEnter(visible = true)
+
     Box(
         Modifier
             .fillMaxSize()
-            .background(EasternTokens.paper)
-            .paperGrain(),
+            // 绢帛纸底：页面最底层底色，其上叠纸面颗粒材质。
+            .background(Color(palette.paperBase))
+            .paperGrain()
+            .springEnter(enter),
     ) {
         Column(Modifier.fillMaxSize()) {
             ConsoleTopBar(onBack = onBack)
@@ -199,29 +221,65 @@ fun SecurityConsoleScreen(
 
 @Composable
 private fun ConsoleTopBar(onBack: () -> Unit) {
+    val palette = LocalSkin.current.palette
+    val reduced = LocalSkin.current.motion.reduced
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    // 按下泛色走 pressFadeTween：透明度是均匀过渡，弹簧过冲会让金泛色一闪一闪。
+    val overlayAlpha by animateFloatAsState(
+        targetValue = if (pressed) 1f else 0f,
+        animationSpec = InkMotion.pressFadeTween(),
+        label = "seccon-back-press",
+    )
+    // 按下微缩放走 pressSpring：近临界阻尼，松手回正不晃；reduce-motion 下由弹簧退近瞬时档。
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.96f else 1f,
+        animationSpec = InkMotion.pressSpring(reduced),
+        label = "seccon-back-scale",
+    )
+
     Row(
         Modifier
             .fillMaxWidth()
             .padding(start = 8.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BasicText(
-            text = "‹",
-            style = TextStyle(color = EasternTokens.ink, fontSize = 26.sp, fontFamily = FontFamily.Serif),
-            modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
-                .clickable(onClick = onBack)
-                .padding(horizontal = 8.dp, vertical = 4.dp),
-        )
+        Box(
+            Modifier
+                .size(36.dp)
+                .graphicsLayer(scaleX = scale, scaleY = scale)
+                .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    onClick = onBack,
+                )
+                .padding(horizontal = 8.dp, vertical = 4.dp)
+                .semantics { contentDescription = "返回" },
+            contentAlignment = Alignment.Center,
+        ) {
+            if (overlayAlpha > 0f) {
+                Box(
+                    Modifier.matchParentSize()
+                        // 按下金泛色：取暖金一阶，压到 10% 再乘覆盖系数；只做反馈不做底色。
+                        .background(Color(palette.gold1).copy(alpha = 0.10f * overlayAlpha)),
+                )
+            }
+            BasicText(
+                text = "‹",
+                style = TextStyle(color = Color(palette.textPrimary), fontSize = 26.sp, fontFamily = FontFamily.Serif),
+            )
+        }
         Spacer(Modifier.size(8.dp))
         Column {
             BasicText(
                 text = "安全台",
-                style = TextStyle(color = EasternTokens.ink, fontSize = 20.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textPrimary), fontSize = 20.sp, fontFamily = FontFamily.Serif),
             )
             BasicText(
                 text = "闸门拦截 · 待复核 · 源体检 · 隔离恢复",
-                style = TextStyle(color = EasternTokens.muted, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+                // 副标题取三级字色：与主标题拉开层次，不抢正文阅读。
+                style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
             )
         }
     }
@@ -229,6 +287,7 @@ private fun ConsoleTopBar(onBack: () -> Unit) {
 
 @Composable
 private fun ConsoleLoading() {
+    val palette = LocalSkin.current.palette
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -237,13 +296,14 @@ private fun ConsoleLoading() {
                         Modifier
                             .size(8.dp)
                             .clip(RoundedCornerShape(50))
-                            .background(EasternTokens.gold.copy(alpha = 0.35f + it * 0.25f)),
+                            // 三点递进金透：0.35 → 0.60 → 0.85，呈现轮转顺序；金一阶取色。
+                            .background(Color(palette.gold1).copy(alpha = 0.35f + it * 0.25f)),
                     )
                 }
             }
             BasicText(
                 text = "正在归集闸门留痕…",
-                style = TextStyle(color = EasternTokens.muted, fontSize = 13.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textTertiary), fontSize = 13.sp, fontFamily = FontFamily.Serif),
             )
         }
     }
@@ -272,46 +332,51 @@ private fun SummaryStrip(state: ConsoleState) {
 
 @Composable
 private fun SummaryChip(label: String, value: String) {
+    val palette = LocalSkin.current.palette
     Row(
         Modifier
             .clip(RoundedCornerShape(ComponentTokens.cardRadius))
-            .background(EasternTokens.paperFrost)
-            .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.cardRadius))
+            // 磨砂浮层底色：取浮起纸面，保留毛玻璃保底 tint。
+            .background(Color(palette.paperRaised))
+            // 细描边：取发丝描边档，浮层 / 卡片 1dp 金边统一口径。
+            .border(1.dp, Color(palette.strokeHairline), RoundedCornerShape(ComponentTokens.cardRadius))
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         BasicText(
             text = label,
-            style = TextStyle(color = EasternTokens.muted, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
         )
         BasicText(
             text = value,
-            style = TextStyle(color = EasternTokens.ink, fontSize = 15.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textPrimary), fontSize = 15.sp, fontFamily = FontFamily.Serif),
         )
     }
 }
 
 @Composable
 private fun SectionHeader(title: String, count: Int) {
+    val palette = LocalSkin.current.palette
     Row(
         Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BasicText(
             text = title,
-            style = TextStyle(color = EasternTokens.ink, fontSize = 16.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textPrimary), fontSize = 16.sp, fontFamily = FontFamily.Serif),
         )
         Spacer(Modifier.size(8.dp))
         BasicText(
             text = "· $count",
-            style = TextStyle(color = EasternTokens.muted, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
         )
         Box(
             Modifier
                 .weight(1f)
                 .height(1.dp)
-                .background(EasternTokens.inkDivider),
+                // 区块分隔线：取组件库细分隔线档（墨 8% 细线），压层次不抢卡片。
+                .background(ComponentTokens.colorDivider),
         )
     }
 }
@@ -323,56 +388,84 @@ private fun EmptyHint(text: String) {
 
 @Composable
 private fun ThreatCard(record: ThreatRecord, time: String) {
+    val palette = LocalSkin.current.palette
+    val reduced = LocalSkin.current.motion.reduced
     var expanded by remember { mutableStateOf(false) }
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val overlayAlpha by animateFloatAsState(
+        targetValue = if (pressed) 1f else 0f,
+        animationSpec = InkMotion.pressFadeTween(),
+        label = "seccon-threat-press",
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.97f else 1f,
+        animationSpec = InkMotion.pressSpring(reduced),
+        label = "seccon-threat-scale",
+    )
+    // 分档描边：已拦截取金一阶 55% 强描边；其余取发丝描边，两档可区分。
     val stroke = if (record.verdict == ThreatVerdict.DROP) {
-        EasternTokens.gold.copy(alpha = 0.55f)
+        Color(palette.gold1).copy(alpha = 0.55f)
     } else {
-        EasternTokens.goldStroke
+        Color(palette.strokeHairline)
     }
-    Column(
+    Box(
         Modifier
             .fillMaxWidth()
+            .graphicsLayer(scaleX = scale, scaleY = scale)
             .clip(RoundedCornerShape(ComponentTokens.cardRadius))
-            .background(EasternTokens.paperFrost)
+            .background(Color(palette.paperRaised))
             .border(1.dp, stroke, RoundedCornerShape(ComponentTokens.cardRadius))
-            .clickable { expanded = !expanded }
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+            ) { expanded = !expanded }
             .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            GradeChip(record.verdict.label, record.verdict == ThreatVerdict.DROP)
-            BasicText(
-                text = record.ruleName ?: record.ruleId ?: "未命名规则",
-                style = TextStyle(
-                    color = if (record.verdict == ThreatVerdict.DROP) EasternTokens.ink else EasternTokens.inkSoft,
-                    fontSize = 15.sp, fontFamily = FontFamily.Serif,
-                ),
-                modifier = Modifier.weight(1f),
-            )
-            BasicText(
-                text = record.kind.label,
-                style = TextStyle(color = EasternTokens.muted, fontSize = 11.sp, fontFamily = FontFamily.Serif),
+        if (overlayAlpha > 0f) {
+            Box(
+                Modifier.matchParentSize()
+                    // 按下金泛色：低饱和 8% 乘覆盖系数，反馈止于卡片内。
+                    .background(Color(palette.gold1).copy(alpha = 0.08f * overlayAlpha)),
             )
         }
-        BasicText(
-            text = record.sourceUrl.ifBlank { "无来源地址" },
-            style = TextStyle(color = EasternTokens.muted, fontSize = 12.sp, fontFamily = FontFamily.Serif),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        BasicText(
-            text = record.excerpt.ifBlank { "（无片段留痕）" },
-            style = TextStyle(color = EasternTokens.inkSoft, fontSize = 13.sp, fontFamily = FontFamily.Serif),
-            maxLines = if (expanded) Int.MAX_VALUE else 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (expanded) {
-            DetailMeta(record, time)
-        } else {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GradeChip(record.verdict.label, record.verdict == ThreatVerdict.DROP)
+                BasicText(
+                    text = record.ruleName ?: record.ruleId ?: "未命名规则",
+                    style = TextStyle(
+                        // 已拦截用主墨色加重，其余用次阶墨，保留处置强度差异。
+                        color = if (record.verdict == ThreatVerdict.DROP) Color(palette.textPrimary) else Color(palette.textSecondary),
+                        fontSize = 15.sp, fontFamily = FontFamily.Serif,
+                    ),
+                    modifier = Modifier.weight(1f),
+                )
+                BasicText(
+                    text = record.kind.label,
+                    style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = FontFamily.Serif),
+                )
+            }
             BasicText(
-                text = time,
-                style = TextStyle(color = EasternTokens.muted, fontSize = 11.sp, fontFamily = FontFamily.Serif),
+                text = record.sourceUrl.ifBlank { "无来源地址" },
+                style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
+            BasicText(
+                text = record.excerpt.ifBlank { "（无片段留痕）" },
+                style = TextStyle(color = Color(palette.textSecondary), fontSize = 13.sp, fontFamily = FontFamily.Serif),
+                maxLines = if (expanded) Int.MAX_VALUE else 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (expanded) {
+                DetailMeta(record, time)
+            } else {
+                BasicText(
+                    text = time,
+                    style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = FontFamily.Serif),
+                )
+            }
         }
     }
 }
@@ -389,14 +482,15 @@ private fun DetailMeta(record: ThreatRecord, time: String) {
 
 @Composable
 private fun MetaLine(label: String, value: String) {
+    val palette = LocalSkin.current.palette
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         BasicText(
             text = label,
-            style = TextStyle(color = EasternTokens.muted, fontSize = 11.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = FontFamily.Serif),
         )
         BasicText(
             text = value,
-            style = TextStyle(color = EasternTokens.inkSoft, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textSecondary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -405,16 +499,19 @@ private fun MetaLine(label: String, value: String) {
 
 @Composable
 private fun GradeChip(label: String, strong: Boolean) {
+    val palette = LocalSkin.current.palette
     Box(
         Modifier
             .clip(RoundedCornerShape(ComponentTokens.pillRadius))
-            .background(EasternTokens.goldGlow)
+            // 分级徽标底：取暖辉光槽位，弱于卡片实底，呈现浮起印记。
+            .background(Color(palette.glowWarm))
             .padding(horizontal = 8.dp, vertical = 3.dp),
     ) {
         BasicText(
             text = label,
             style = TextStyle(
-                color = if (strong) EasternTokens.gold else EasternTokens.inkSoft,
+                // 强档（已拦截 / 高风险）取金一阶作前景；弱档取次阶墨，分档不靠同一 accent 硬撑。
+                color = if (strong) Color(palette.gold1) else Color(palette.textSecondary),
                 fontSize = 11.sp, fontFamily = FontFamily.Serif,
             ),
         )
@@ -428,12 +525,13 @@ private fun DispositionCard(
     onWhitelist: () -> Unit,
     onClean: () -> Unit,
 ) {
+    val palette = LocalSkin.current.palette
     Column(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(ComponentTokens.cardRadius))
-            .background(EasternTokens.paperFrost)
-            .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(Color(palette.paperRaised))
+            .border(1.dp, Color(palette.strokeHairline), RoundedCornerShape(ComponentTokens.cardRadius))
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -441,19 +539,19 @@ private fun DispositionCard(
             GradeChip(record.verdict.label, strong = false)
             BasicText(
                 text = record.ruleName ?: record.ruleId ?: "未命名规则",
-                style = TextStyle(color = EasternTokens.ink, fontSize = 15.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textPrimary), fontSize = 15.sp, fontFamily = FontFamily.Serif),
                 modifier = Modifier.weight(1f),
             )
         }
         BasicText(
             text = record.sourceUrl.ifBlank { "无来源地址" },
-            style = TextStyle(color = EasternTokens.muted, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         BasicText(
             text = record.excerpt.ifBlank { "（无片段留痕）" },
-            style = TextStyle(color = EasternTokens.inkSoft, fontSize = 13.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textSecondary), fontSize = 13.sp, fontFamily = FontFamily.Serif),
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
         )
@@ -473,7 +571,7 @@ private fun DispositionCard(
         }
         BasicText(
             text = time,
-            style = TextStyle(color = EasternTokens.muted, fontSize = 11.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = FontFamily.Serif),
         )
     }
 }
@@ -486,12 +584,13 @@ private fun ReviewQueueCard(
     onDrop: () -> Unit,
     onIgnore: () -> Unit,
 ) {
+    val palette = LocalSkin.current.palette
     Column(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(ComponentTokens.cardRadius))
-            .background(EasternTokens.paperFrost)
-            .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(Color(palette.paperRaised))
+            .border(1.dp, Color(palette.strokeHairline), RoundedCornerShape(ComponentTokens.cardRadius))
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -499,23 +598,23 @@ private fun ReviewQueueCard(
             GradeChip(entry.disposition.label, strong = entry.disposition == ReviewDisposition.DROPPED)
             BasicText(
                 text = entry.ruleName ?: entry.ruleId ?: "未命名规则",
-                style = TextStyle(color = EasternTokens.ink, fontSize = 15.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textPrimary), fontSize = 15.sp, fontFamily = FontFamily.Serif),
                 modifier = Modifier.weight(1f),
             )
             BasicText(
                 text = entry.kind.label,
-                style = TextStyle(color = EasternTokens.muted, fontSize = 11.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = FontFamily.Serif),
             )
         }
         BasicText(
             text = entry.sourceUrl.ifBlank { "无来源地址" },
-            style = TextStyle(color = EasternTokens.muted, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         BasicText(
             text = entry.excerpt.ifBlank { entry.reason.ifBlank { "（无片段留痕）" } },
-            style = TextStyle(color = EasternTokens.inkSoft, fontSize = 13.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textSecondary), fontSize = 13.sp, fontFamily = FontFamily.Serif),
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
         )
@@ -541,7 +640,7 @@ private fun ReviewQueueCard(
         }
         BasicText(
             text = time,
-            style = TextStyle(color = EasternTokens.muted, fontSize = 11.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = FontFamily.Serif),
         )
     }
 }
@@ -553,6 +652,20 @@ private fun ScanControls(
     onRunScan: () -> Unit,
     onToggleHighRisk: (Boolean) -> Unit,
 ) {
+    val palette = LocalSkin.current.palette
+    val reduced = LocalSkin.current.motion.reduced
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val overlayAlpha by animateFloatAsState(
+        targetValue = if (pressed) 1f else 0f,
+        animationSpec = InkMotion.pressFadeTween(),
+        label = "seccon-toggle-press",
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.97f else 1f,
+        animationSpec = InkMotion.pressSpring(reduced),
+        label = "seccon-toggle-scale",
+    )
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         InkButton(
             text = if (scanning) "体检进行中" else "开始静态体检",
@@ -563,16 +676,28 @@ private fun ScanControls(
         )
         Box(
             Modifier
+                .graphicsLayer(scaleX = scale, scaleY = scale)
                 .clip(RoundedCornerShape(ComponentTokens.pillRadius))
-                .background(if (onlyHighRisk) EasternTokens.goldGlow else EasternTokens.paperFrost)
-                .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.pillRadius))
-                .clickable { onToggleHighRisk(!onlyHighRisk) }
+                // 选中态底取暖辉光槽位；未选中回落浮起纸面，两态可辨。
+                .background(if (onlyHighRisk) Color(palette.glowWarm) else Color(palette.paperRaised))
+                .border(1.dp, Color(palette.strokeHairline), RoundedCornerShape(ComponentTokens.pillRadius))
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                ) { onToggleHighRisk(!onlyHighRisk) }
                 .padding(horizontal = 12.dp, vertical = 8.dp),
         ) {
+            if (overlayAlpha > 0f) {
+                Box(
+                    Modifier.matchParentSize()
+                        .background(Color(palette.gold1).copy(alpha = 0.08f * overlayAlpha)),
+                )
+            }
             BasicText(
                 text = "仅高风险",
                 style = TextStyle(
-                    color = if (onlyHighRisk) EasternTokens.gold else EasternTokens.inkSoft,
+                    // 选中取金一阶前景，未选中取次阶墨；与徽标分档口径一致。
+                    color = if (onlyHighRisk) Color(palette.gold1) else Color(palette.textSecondary),
                     fontSize = 12.sp, fontFamily = FontFamily.Serif,
                 ),
             )
@@ -582,16 +707,18 @@ private fun ScanControls(
 
 @Composable
 private fun SourceCard(result: SourceScanResult) {
+    val palette = LocalSkin.current.palette
+    // 三级描边：高风险金一阶 55% 强描边；留意取发丝描边；洁净取细分隔线档。三档强度递减，可区分。
     val stroke = when (result.grade) {
-        SourceGrade.HIGH -> EasternTokens.gold.copy(alpha = 0.55f)
-        SourceGrade.WATCH -> EasternTokens.goldStroke
-        SourceGrade.CLEAN -> EasternTokens.inkDivider
+        SourceGrade.HIGH -> Color(palette.gold1).copy(alpha = 0.55f)
+        SourceGrade.WATCH -> Color(palette.strokeHairline)
+        SourceGrade.CLEAN -> ComponentTokens.colorDivider
     }
     Column(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(ComponentTokens.cardRadius))
-            .background(EasternTokens.paperFrost)
+            .background(Color(palette.paperRaised))
             .border(1.dp, stroke, RoundedCornerShape(ComponentTokens.cardRadius))
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -600,24 +727,24 @@ private fun SourceCard(result: SourceScanResult) {
             GradeChip(result.grade.label, result.grade == SourceGrade.HIGH)
             BasicText(
                 text = result.sourceName.ifBlank { result.sourceUrl },
-                style = TextStyle(color = EasternTokens.ink, fontSize = 15.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textPrimary), fontSize = 15.sp, fontFamily = FontFamily.Serif),
                 modifier = Modifier.weight(1f),
             )
             BasicText(
                 text = if (result.enabled) "启用" else "停用",
-                style = TextStyle(color = EasternTokens.muted, fontSize = 11.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = FontFamily.Serif),
             )
         }
         result.sourceGroup?.takeIf { it.isNotBlank() }?.let {
             BasicText(
                 text = "分组 · $it",
-                style = TextStyle(color = EasternTokens.muted, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
             )
         }
         if (result.hits.isEmpty()) {
             BasicText(
                 text = "未命中闸门特征",
-                style = TextStyle(color = EasternTokens.muted, fontSize = 13.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textTertiary), fontSize = 13.sp, fontFamily = FontFamily.Serif),
             )
         } else {
             result.hits.forEach { hit ->
@@ -625,16 +752,17 @@ private fun SourceCard(result: SourceScanResult) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         BasicText(
                             text = hit.field,
-                            style = TextStyle(color = EasternTokens.gold, fontSize = 11.sp, fontFamily = FontFamily.Serif),
+                            // 命中字段取金一阶作小标，扫读时先定位字段再看规则名。
+                            style = TextStyle(color = Color(palette.gold1), fontSize = 11.sp, fontFamily = FontFamily.Serif),
                         )
                         BasicText(
                             text = hit.ruleName ?: hit.ruleId ?: "-",
-                            style = TextStyle(color = EasternTokens.inkSoft, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+                            style = TextStyle(color = Color(palette.textSecondary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
                         )
                     }
                     BasicText(
                         text = hit.excerpt.ifBlank { "（无片段）" },
-                        style = TextStyle(color = EasternTokens.muted, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+                        style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -650,12 +778,13 @@ private fun IsolationCard(
     time: String,
     onRestore: () -> Unit,
 ) {
+    val palette = LocalSkin.current.palette
     Column(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(ComponentTokens.cardRadius))
-            .background(EasternTokens.paperFrost)
-            .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(Color(palette.paperRaised))
+            .border(1.dp, Color(palette.strokeHairline), RoundedCornerShape(ComponentTokens.cardRadius))
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -663,23 +792,23 @@ private fun IsolationCard(
             GradeChip(if (entry.restored) "已恢复" else "隔离", strong = !entry.restored)
             BasicText(
                 text = entry.ruleName ?: entry.ruleId ?: "未命名规则",
-                style = TextStyle(color = EasternTokens.ink, fontSize = 15.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textPrimary), fontSize = 15.sp, fontFamily = FontFamily.Serif),
                 modifier = Modifier.weight(1f),
             )
             BasicText(
                 text = entry.kind.label,
-                style = TextStyle(color = EasternTokens.muted, fontSize = 11.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = FontFamily.Serif),
             )
         }
         BasicText(
             text = entry.sourceUrl.ifBlank { "无来源地址" },
-            style = TextStyle(color = EasternTokens.muted, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         BasicText(
             text = entry.excerpt.ifBlank { "（无片段留痕）" },
-            style = TextStyle(color = EasternTokens.inkSoft, fontSize = 13.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textSecondary), fontSize = 13.sp, fontFamily = FontFamily.Serif),
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
         )
@@ -687,7 +816,7 @@ private fun IsolationCard(
             if (entry.restored) {
                 BasicText(
                     text = "已加入白名单，待下次拉取放行",
-                    style = TextStyle(color = EasternTokens.muted, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+                    style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
                     modifier = Modifier.weight(1f),
                 )
             } else {
@@ -700,7 +829,7 @@ private fun IsolationCard(
             }
             BasicText(
                 text = time,
-                style = TextStyle(color = EasternTokens.muted, fontSize = 11.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = FontFamily.Serif),
             )
         }
     }
@@ -728,13 +857,14 @@ private fun WhitelistCard(
     entry: ContentGate.WhitelistEntry,
     onRevoke: () -> Unit,
 ) {
+    val palette = LocalSkin.current.palette
     val kind = ThreatKind.fromGateKind(entry.kind)
     Column(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(ComponentTokens.cardRadius))
-            .background(EasternTokens.paperFrost)
-            .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(Color(palette.paperRaised))
+            .border(1.dp, Color(palette.strokeHairline), RoundedCornerShape(ComponentTokens.cardRadius))
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -742,7 +872,7 @@ private fun WhitelistCard(
             GradeChip(kind.label, strong = false)
             BasicText(
                 text = entry.key.ifBlank { "无来源地址" },
-                style = TextStyle(color = EasternTokens.inkSoft, fontSize = 15.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textSecondary), fontSize = 15.sp, fontFamily = FontFamily.Serif),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
@@ -751,7 +881,7 @@ private fun WhitelistCard(
         Row(verticalAlignment = Alignment.CenterVertically) {
             BasicText(
                 text = kind.label,
-                style = TextStyle(color = EasternTokens.muted, fontSize = 11.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = FontFamily.Serif),
             )
             Spacer(Modifier.weight(1f))
             InkButton(

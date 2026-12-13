@@ -17,7 +17,7 @@ import io.legado.app.help.candlelight.CandlelightGrainQuantize
 import io.legado.app.help.candlelight.CandlelightParams
 import io.legado.app.help.candlelight.CandlelightRenderPlan
 import io.legado.app.help.candlelight.CandlelightTuning
-import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.skin.compose.LocalSkin
 import kotlin.random.Random
 
 /**
@@ -28,7 +28,8 @@ import kotlin.random.Random
  * 本层只画背景氛围，不注册任何 pointerInput，点击 / 翻页手势全部透传下层。
  *
  * 不变式：
- *  - 颜色只取 [ComponentTokens] / [InkTokens] 既有 token，不在本件内联裸色值；
+ *  - 颜色只取 [LocalSkin.current] 的 `palette` 槽位；alpha 上限等数值常量回 [InkTokens] 既有 token，
+ *    不在本件内联裸色值 / 内联 8 位 hex；
  *  - 强度 / 暖度 / 暗角 / 颗粒全部由 [CandlelightRenderPlan] 折算后的纯数值驱动，渲染层不再判边界；
  *  - [CandlelightParams.enabled] 为 false 时直接 return，不挂绘制修饰符，叠层零开销。
  *
@@ -54,12 +55,18 @@ fun CandlelightOverlay(
     params: CandlelightParams,
     modifier: Modifier = Modifier,
 ) {
+    // 关闭态逐条保留：enabled=false 直接 return，不挂绘制修饰符，叠层零开销；
+    // 适用条件：主题门禁（暗色 / 纯黑）或参数自身带 disabled() 走到这里，整层不产生任何绘制负担。
     if (!params.enabled) return
 
     // 密度在组合期取一次并参与闭包捕获：CacheDrawScope 的失效键只有 size，
     // 若在缓存段里裸读 `density.density`，改「显示大小 / 字体缩放」时尺寸不变就会沿用旧密度
     // 折算颗粒网格（W16 发现的唯一漏读）。组合期读 → 密度变即重组 → 新 modifier → 缓存重建。
     val densityScale = LocalDensity.current.density
+
+    // 皮肤色板在组合期读一次：LocalSkin 是 staticCompositionLocalOf，缺省回落绢帛墨金、未提供皮肤不抛异常；
+    // 切换皮肤会触发重组 → 重建 modifier → drawWithCache 缓存重建，叠层颜色随当前皮肤走，不钉死静态色。
+    val palette = LocalSkin.current.palette
 
     // 点表内容级缓存（跨 drawWithCache 重建存活）：见 GrainCache 注释。
     val grainCache = remember { GrainCache() }
@@ -77,10 +84,12 @@ fun CandlelightOverlay(
                     density = densityScale,
                 )
 
-                // 暖度在暖金与古铜两个既有 token 之间插值，不自拟色温 hex。
-                val warmColor = lerp(ComponentTokens.brandGold, ComponentTokens.brandCopper, plan.warmth)
+                // 色温轴保留：亮金 ↔ 深古铜沿皮肤描金三阶 gold1→gold3 插值，不自拟色温 hex；
+                // 适用条件：warmth=0 取 gold1（暖金）、warmth=1 取 gold3（古铜），中间档按 plan.warmth 线性过渡；
+                // 不用 glowWarm 槽：那是单档辉光色，没有两站色温斜坡，接不住本层的色温轴能力。
+                val warmColor = lerp(Color(palette.gold1), Color(palette.gold3), plan.warmth)
 
-                // 左上烛光：暖金辉光自左上角径向淡出，峰值透明度取 plan.glowAlpha；为 0 不建 Brush。
+                // 左上烛光：暖金辉光自左上角径向淡出，峰值透明度取 plan.glowAlpha；为 0 不建 Brush（零开销护栏）。
                 val glowBrush = if (plan.glowAlpha > 0f) {
                     Brush.radialGradient(
                         colors = listOf(
@@ -94,12 +103,14 @@ fun CandlelightOverlay(
                     null
                 }
 
-                // 右下暗角：墨褐薄纱自右下角径向压暗，强度取 plan.vignetteAlpha；为 0 不建 Brush。
+                // 右下暗角：浮层叠色（surfaceOverlay）自右下角径向压暗，强度取 plan.vignetteAlpha；为 0 不建 Brush。
+                // 为什么不用 scrim：scrim 是模态全屏遮罩（自带高 alpha），压到边角过重；为什么不用正文色：
+                // 暗底正文反白，撒成薄纱会提亮而非压暗。surfaceOverlay 语义即「浮层中性叠色」，峰值 alpha 仍由 plan 折算。
                 val vignetteBrush = if (plan.vignetteAlpha > 0f) {
                     Brush.radialGradient(
                         colors = listOf(
-                            ComponentTokens.textSecondary.copy(alpha = plan.vignetteAlpha),
-                            ComponentTokens.textSecondary.copy(alpha = 0f),
+                            Color(palette.surfaceOverlay).copy(alpha = plan.vignetteAlpha),
+                            Color(palette.surfaceOverlay).copy(alpha = 0f),
                         ),
                         center = Offset(size.width, size.height),
                         radius = plan.vignetteRadiusPx,
@@ -122,10 +133,13 @@ fun CandlelightOverlay(
                         val rand = Random(CANDLELIGHT_GRAIN_SEED)
                         val step = plan.grainStepPx.coerceAtLeast(1f)
                         val capacity = plan.grainPoints
+                        // 颗粒单点 alpha 上限取 NOISE_ALPHA（同包 InkTokens 的 0.05 常量，属数值上限非颜色槽位）× grain；
+                        // 不乘这个上限会 20 倍过曝，把纸面噪点画成黑斑。
                         val maxDotAlpha = InkTokens.NOISE_ALPHA * plan.grain
+                        // 颗粒墨点取粒子墨色槽 particleInk：与墨爆 / 落点残留同口径；正文色在暗底反白，不能当噪点。
                         val lists = Array(CandlelightGrainQuantize.BUCKET_COUNT) { ArrayList<Offset>(capacity / 8) }
                         val colors = Array(CandlelightGrainQuantize.BUCKET_COUNT) { i ->
-                            ComponentTokens.textPrimary.copy(
+                            Color(palette.particleInk).copy(
                                 alpha = CandlelightGrainQuantize.bucketAlpha(i, maxDotAlpha),
                             )
                         }
@@ -144,6 +158,7 @@ fun CandlelightOverlay(
                                     // 颗粒单点上限 alpha = NOISE_ALPHA(0.05, token 单源) × grain × rand；
                                     // 不乘 token 会 20 倍过曝，把纸面噪点画成黑斑。
                                     val dotAlpha = maxDotAlpha * rand.nextFloat()
+                                    // 砂砾落点抖动：在格点范围内随机偏移，固定种子跨帧稳定；抖动曲线与幅度逐条保留，不收紧。
                                     val dotRadius = DOT_RADIUS_MIN_PX +
                                         (DOT_RADIUS_MAX_PX - DOT_RADIUS_MIN_PX) * rand.nextFloat()
                                     val bucket = CandlelightGrainQuantize.bucketIndex(
@@ -172,6 +187,7 @@ fun CandlelightOverlay(
                 }
 
                 onDrawBehind {
+                    // 叠层混合顺序逐条保留：先左上暖光 → 再右下暗角 → 最后纸面颗粒；层级顺序不动，不为观感并层或减量。
                     glowBrush?.let { drawRect(it) }
                     vignetteBrush?.let { drawRect(it) }
                     grainBuckets?.let { buckets ->

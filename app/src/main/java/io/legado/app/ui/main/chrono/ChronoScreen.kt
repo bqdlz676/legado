@@ -31,6 +31,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -40,9 +44,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.core.chronicle.calendar.CalendarFacade
+import io.legado.app.core.host.moonphase.MoonphaseEvent
+import io.legado.app.core.host.moonphase.MoonphaseHost
+import io.legado.app.core.host.moonphase.MoonphaseStage
 import io.legado.app.help.chrono.Chronology
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkDivider
 import io.legado.app.ui.components.InkDividerVariant
 import io.legado.app.ui.components.InkEmptyState
@@ -53,7 +60,9 @@ import io.legado.app.ui.components.springEnter
 import io.legado.app.ui.map.astro.SkyActivity
 import io.legado.app.ui.map.astro.SkyDaySnapshot
 import io.legado.app.ui.map.astro.putDaySnapshot
+import io.legado.app.ui2.skin.compose.LocalSkin
 import java.time.LocalDate
+import kotlin.math.abs
 
 /**
  * 落文 · 纪年时间轴页（ui/main/chrono 独占）。
@@ -64,13 +73,16 @@ import java.time.LocalDate
  *  - 页面底绢帛纸底 [ComponentTokens.bgPage]；条目 / 按钮面 [ComponentTokens.bgSurface]，
  *    圆角取 [ComponentTokens.buttonRadius] / [ComponentTokens.chipRadius]，不挂 Material elevation；
  *  - 字色三级 [ComponentTokens.textPrimary] / [textSecondary] / [textTertiary]，品牌金
- *    [ComponentTokens.brandGold]；头环细线 [EasternTokens.goldStroke]、环心微光
- *    [EasternTokens.goldGlow]，整屏仅此一处暖金高光，粒子为暗金余烬不铺满发光；
+ *    [ComponentTokens.brandGold]；头环细线 / 环心微光取皮肤色板槽位（`strokeHairline` /
+ *    `glowWarm`，经 `LocalSkin.current.palette` 读取），整屏仅此一处暖金高光，粒子为暗金余烬不铺满发光；
  *  - 进场 [rememberSpringEnter] / [springEnter] spring 落定；可点件按压走 [InkMotion.pressSpring]
  *    微缩放，泛色走朱砂覆盖档，`indication = null` 不挂 Material ripple。
  *
  * 三态闭环：资料在途居中墨豆；载入失败落空态并可重试；世系缺失由 Timeline 兜底行承接。
  * 年份缺失 / 节气缺失不空白：年代未知回落当日干支，日候字段缺省滤空，快照字段全缺显「日候未载」。
+ *
+ * 月相槽位：今夜月相取 [CalendarFacade.describe] 当日朔望结论，状态机阶段收口在
+ * [MoonphaseHost]；缺日 / 表未装载 / 朔望未覆盖 / 月龄越界各有可读兜底，不空白不崩。
  *
  * @param initialYear 起始公元年；null 取当日公历
  * @param daySnapshot 星象页写出的日级快照；非星象入口落 null，回跳星象时原样回传
@@ -117,6 +129,9 @@ fun ChronoScreenHost(
     }
     val state = remember(year, rows, dayLink) { ChronoPresenter.build(year, rows, today, dayLink) }
 
+    // 今夜月相：锚定当日公历，纯推算不联网；同一天两次渲染同值（兜底口径见 [MoonPhaseCard]）。
+    val moonSlot = remember(today) { resolveMoonPhase(today) }
+
     // 反向跳转：回星象对应日，日级参数随快照原样回传；意图 extra 写入走 [putDaySnapshot] 单点口。
     val onBackToSky: () -> Unit = {
         runCatching {
@@ -136,6 +151,7 @@ fun ChronoScreenHost(
         loading = loading,
         loadError = loadError,
         onRetry = { retryKey++ },
+        moonPhase = moonSlot,
         modifier = modifier,
     )
 }
@@ -148,6 +164,7 @@ fun ChronoScreen(
     loading: Boolean = false,
     loadError: String? = null,
     onRetry: () -> Unit = {},
+    moonPhase: MoonPhaseSlot? = null,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current.density
@@ -227,6 +244,12 @@ fun ChronoScreen(
                 ) {
                     HeaderBlock(state, yearPulse.value, Modifier.padding(top = ComponentTokens.space2Xl))
 
+                    // 今夜月相卡：纪年语境下就近承接当日朔望；不占星象回跳行的槽位。
+                    MoonPhaseCard(
+                        slot = moonPhase,
+                        modifier = Modifier.padding(top = ComponentTokens.spaceLg),
+                    )
+
                     YearSwitcher(
                         onPrev = { onShiftYear(-1) },
                         onNext = { onShiftYear(1) },
@@ -266,15 +289,17 @@ private fun HeaderBlock(
     pulse: Float,
     modifier: Modifier,
 ) {
+    // 皮肤色板：描金细线取 strokeHairline，环心微光取 glowWarm；槽位随皮肤切换，不写裸色。
+    val palette = LocalSkin.current.palette
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        // 头环：暖金 1dp 细线 + 环心微光，整屏唯一一处暖金高光。
+        // 头环：1dp 细线 + 环心微光，整屏唯一一处暖金高光。
         Canvas(Modifier.size(120.dp)) {
             drawCircle(
-                EasternTokens.goldStroke,
+                Color(palette.strokeHairline),
                 radius = size.minDimension * 0.46f,
                 style = Stroke(width = 1f),
             )
-            drawCircle(EasternTokens.goldGlow, radius = size.minDimension * 0.30f)
+            drawCircle(Color(palette.glowWarm), radius = size.minDimension * 0.30f)
         }
         BasicText(
             text = state.ganzhi,
@@ -437,4 +462,176 @@ private fun ArrowButton(label: String, onClick: () -> Unit) {
             ),
         )
     }
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// 月相槽位（chronicle.calendar 出天文相位，host.moonphase 出四态阶段）
+// ─────────────────────────────────────────────────────────────────────
+
+/**
+ * 月相槽位只读视图：界面层只做缺件兜底与可读态，不重复推算朔望。
+ *
+ * @property phaseName 八段月相名；缺件 null
+ * @property ageDays 月龄（日）；缺件 null
+ * @property brightness 照面比例 0–1；缺件 null
+ * @property waxing 是否盈（盈月亮面在右，亏月亮面在左）
+ * @property visible 主机可见度判定：新月不可见，其余可见
+ * @property stage 四态：Ready / Degraded / Empty / Failed
+ * @property reason 缺件中文原因；可读态副行承接
+ */
+private data class MoonPhaseSlot(
+    val phaseName: String?,
+    val ageDays: Double?,
+    val brightness: Double?,
+    val waxing: Boolean,
+    val visible: Boolean,
+    val stage: MoonphaseStage,
+    val reason: String?,
+)
+
+/** 盈侧八段名（与 core LunarPhaseCalendar.stageNames 前四档同序）；用于判亮面在右。 */
+private val WAXING_NAMES = setOf("朔月", "蛾眉月", "上弦月", "盈凸月")
+
+/** 朔望月均值（日）：与 core LunarPhase 兜底档同值；只用于月龄越界裁剪，不做相位推算。 */
+private const val LUNATION_DAYS = 29.5306
+
+/**
+ * 解析当日月相：先过 host 状态机定阶段，再取 facade 日级朔望结论；任一缺件落可读兜底。
+ * 为什么不直读朔望表：表装载 / 脏行口径已收口在 CalendarTables，界面层只走公开门面，不另造适配层。
+ */
+private fun resolveMoonPhase(date: LocalDate?): MoonPhaseSlot {
+    // 兜底①缺日：日期未定落 Empty；不查注册表、不抛空指针。
+    if (date == null) {
+        return MoonPhaseSlot(null, null, null, false, false, MoonphaseStage.Empty, "日期未定，月相暂缺")
+    }
+    // 状态机事件索引取公历日序；负索引由主机拒收并落 Empty（越界兜底）。
+    val host = MoonphaseHost()
+    host.dispatch(MoonphaseEvent.SetDay(date.toEpochDay()))
+
+    // 表未装载按 Failed 可读态承接；注册表查询本身异常也兜住，不冒泡崩屏。
+    val facade = runCatching { CalendarFacade.fromRegistry() }.getOrNull()
+    if (facade == null) {
+        return MoonPhaseSlot(null, null, null, false, false, MoonphaseStage.Failed, "历法表未装载，月相暂缺")
+    }
+    val profile = runCatching { facade.describe(date) }.getOrNull()
+    val phase = profile?.lunarPhase
+    if (phase == null || phase.nearestNewMoon == null) {
+        // 朔望表未覆盖本日：Failed 可读态；原因回写 facade 在 reasons 留的中文。
+        val reason = profile?.reasons?.get("lunarPhase") ?: "朔望表未覆盖本日，月相暂缺"
+        return MoonPhaseSlot(null, null, null, false, false, MoonphaseStage.Failed, reason)
+    }
+    // 兜底③月龄越界：裁到 [0, 朔望月]；跨朔望边界按归一比例判盈亏侧，不归一直接分段会判反。
+    val age = phase.ageDays?.coerceIn(0.0, LUNATION_DAYS)
+    val brightness = phase.brightness?.coerceIn(0.0, 1.0)
+    val waxing = WAXING_NAMES.contains(phase.phaseName)
+    return MoonPhaseSlot(
+        phaseName = phase.phaseName,
+        ageDays = age,
+        brightness = brightness,
+        waxing = waxing,
+        visible = (brightness ?: 0.0) > 0.02,
+        stage = host.stage,
+        reason = null,
+    )
+}
+
+/**
+ * 今夜月相卡：左自绘月相盘，右相位名 / 月龄 / 照面；四态各有可读兜底，不挂 ripple。
+ * 进场动效随外层 springEnter 错峰浮入；本卡纯展示，不另加按压反馈。
+ */
+@Composable
+private fun MoonPhaseCard(slot: MoonPhaseSlot?, modifier: Modifier = Modifier) {
+    // 缺槽位兜底：无数据给一条可读占位，不留空白格。
+    val safe = slot ?: MoonPhaseSlot(
+        phaseName = null,
+        ageDays = null,
+        brightness = null,
+        waxing = false,
+        visible = false,
+        stage = MoonphaseStage.Empty,
+        reason = "月相待载",
+    )
+    Box(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(ComponentTokens.bgSurface)
+            .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            MoonDisc(safe)
+            Column(Modifier.padding(start = ComponentTokens.spaceMd)) {
+                BasicText(
+                    text = phaseTitle(safe),
+                    style = TextStyle(
+                        color = ComponentTokens.textPrimary,
+                        fontSize = 15.sp,
+                        fontFamily = FontFamily.Serif,
+                    ),
+                )
+                BasicText(
+                    text = phaseSubline(safe),
+                    style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 12.sp),
+                    modifier = Modifier.padding(top = ComponentTokens.spaceXs),
+                )
+            }
+        }
+    }
+}
+
+/** 月相盘：Compose 自绘，不引第三方图；暗墨底盘 + 暖金亮面，金边 1dp 收口。 */
+@Composable
+private fun MoonDisc(slot: MoonPhaseSlot) {
+    val pending = slot.stage == MoonphaseStage.Empty || slot.stage == MoonphaseStage.Failed
+    val palette = LocalSkin.current.palette
+    Canvas(Modifier.size(56.dp)) {
+        val r = size.minDimension / 2f
+        val c = center
+        // 暗面整月：墨三级 18% 透明，作未受光底。
+        drawCircle(ComponentTokens.textTertiary.copy(alpha = 0.18f), r, c)
+        if (!pending) {
+            drawMoonLit(
+                brightness = (slot.brightness ?: 0.5f).coerceIn(0f, 1f),
+                litOnRight = slot.waxing,
+                r = r,
+                center = c,
+            )
+        }
+        // 描金细线：整盘收口，缺件态同样保留轮廓。
+        drawCircle(Color(palette.strokeHairline), r, c, style = Stroke(width = 1f))
+    }
+}
+
+/**
+ * 亮面裁形：照面比例 k=(1−cos i)/2，终止线半横轴 a=R·|cos i|（cos i=1−2k）。
+ * 盈亏侧：盈月亮面在右，亏月亮面在左；新月 / 满月由照面比例自然收束成暗盘 / 金盘。
+ */
+private fun DrawScope.drawMoonLit(brightness: Float, litOnRight: Boolean, r: Float, center: Offset) {
+    val cosT = (1f - 2f * brightness).coerceIn(-1f, 1f)
+    val a = r * abs(cosT)
+    val limb = Rect(center.x - r, center.y - r, center.x + r, center.y + r)
+    val term = Rect(center.x - a, center.y - r, center.x + a, center.y + r)
+    val path = Path()
+    path.moveTo(center.x, center.y - r)
+    // 肢体半圆弧：顶 → 侧 → 底；亏月走左侧半弧。
+    path.arcTo(limb, -90f, if (litOnRight) 180f else -180f, forceMoveTo = false)
+    // 终止线椭圆弧：底 → 顶；按 cos i 符号取椭圆对侧半弧。
+    path.arcTo(term, 90f, if (cosT >= 0f) 180f else -180f, forceMoveTo = false)
+    path.close()
+    drawPath(path, ComponentTokens.brandGold)
+}
+
+/** 相位主标题：缺件态回落阶段文案；Ready / Degraded 出八段月相名。 */
+private fun phaseTitle(slot: MoonPhaseSlot): String = when (slot.stage) {
+    MoonphaseStage.Empty -> "月相待载"
+    MoonphaseStage.Failed -> "月相未载"
+    MoonphaseStage.Ready, MoonphaseStage.Degraded -> slot.phaseName ?: "月相"
+}
+
+/** 副行：月龄 + 照面比例；缺件态回写原因文案，保证整卡可读不空。 */
+private fun phaseSubline(slot: MoonPhaseSlot): String {
+    val age = slot.ageDays
+    val lit = slot.brightness
+    if (age == null || lit == null) return slot.reason ?: ""
+    return "月龄 ${String.format("%.1f", age)} 日 · 照面 ${(lit * 100).toInt()}%"
 }

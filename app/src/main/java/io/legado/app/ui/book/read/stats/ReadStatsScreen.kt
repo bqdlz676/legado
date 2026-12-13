@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
@@ -37,13 +38,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.InkLoadingDots
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
+import io.legado.app.ui2.skin.compose.LocalSkin
 import android.app.Activity
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
@@ -55,7 +56,7 @@ import kotlinx.coroutines.withContext
  * 视觉口径（绢帛 / 暖金体系，组件库既有 token，不另立色值）：
  * - 底：宣纸 [ComponentTokens.bgPage]；格面：绢帛 [ComponentTokens.bgSurface]；
  * - 柱 / 格强度按当日净时长落 [StatsTiers] 五档配色；选中件暖金 [ComponentTokens.brandGold]，
- *   描边走 [EasternTokens.goldStroke]；今日格古铜细边 [ComponentTokens.brandCopper]；
+ *   描边走皮肤描金槽 `palette.gold1`；今日格古铜细边 [ComponentTokens.brandCopper]；
  * - 数字走等宽数字族，标题 / 正文走宋体族；单位与说明落云灰小字；空态 / 失败态由兜底面板承接，不留空白槽。
  *
  * 数据口径：[ReadStatsModel.build] 优先读 Room 逐日明细（X112），新表为空 / 不可读时回落事件流
@@ -64,8 +65,8 @@ import kotlinx.coroutines.withContext
  * 顶部 [StatsCumulativeBlock] 走 Room 阅读记录快照（书卷去重本数 + readTime 全表求和），
  * 与下方逐日图表（事件留痕窗口聚合）口径不同，块内已注明，二者不可直接相减。
  *
- * 手感口径：进场 [rememberSpringEnter] / [springEnter] 面板档弹簧；可点件按压微缩走
- * [InkMotion.pressSpring] 近临界阻尼；点击区域不挂 Material ripple（indication = null）。
+ * 手感口径：进场 [rememberSpringEnter] / [springEnter] 面板档弹簧（规格取 [InkMotion.sheetSpring]）；
+ * 可点件按压微缩走 [InkMotion.pressSpring] 近临界阻尼；点击区域不挂 Material ripple（indication = null）。
  */
 @Composable
 fun ReadStatsScreen(modifier: Modifier = Modifier) {
@@ -76,7 +77,8 @@ fun ReadStatsScreen(modifier: Modifier = Modifier) {
         cumulative = withContext(Dispatchers.IO) { ReadStatsCumulative.load() }
     }
     // 进场 spring：面板档；alpha 0→1、scale 0.96→1.0、上浮 14dp 由 [SpringEnterState] 派生，不另写补间曲线。
-    val enter = rememberSpringEnter(visible = true, spec = EasternTokens.panelSpring())
+    // 弹簧档位由旧 EasternTokens.panelSpring 收口到 InkMotion.sheetSpring（同 0.72 阻尼 / 320 刚度）。
+    val enter = rememberSpringEnter(visible = true, spec = InkMotion.sheetSpring())
     val context = LocalContext.current
 
     Box(
@@ -395,6 +397,8 @@ private fun RowScope.WeekBar(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    // 皮肤色板：选中描金槽从 LocalSkin 取，不读旧 EasternTokens，也不在屏内抄裸色值。
+    val palette = LocalSkin.current.palette
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -420,7 +424,8 @@ private fun RowScope.WeekBar(
                 .background(barColor)
                 .then(
                     if (selected) {
-                        Modifier.border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(6.dp))
+                        // 选中描边：旧 goldStroke 换皮肤描金 palette.gold1，线宽走 ComponentTokens.borderWidth。
+                        Modifier.border(ComponentTokens.borderWidth, Color(palette.gold1), RoundedCornerShape(6.dp))
                     } else {
                         Modifier
                     },
@@ -501,6 +506,8 @@ private fun HeatCell(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    // 皮肤色板：选中描金槽从 LocalSkin 取，不读旧 EasternTokens，也不在屏内抄裸色值。
+    val palette = LocalSkin.current.palette
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -516,8 +523,9 @@ private fun HeatCell(
             .background(StatsTiers.colorFor(point.ms))
             .then(
                 when {
-                    selected -> Modifier.border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(4.dp))
-                    point.isToday -> Modifier.border(1.dp, ComponentTokens.brandCopper, RoundedCornerShape(4.dp))
+                    // 选中描边：旧 goldStroke 换皮肤描金 palette.gold1，线宽走 ComponentTokens.borderWidth。
+                    selected -> Modifier.border(ComponentTokens.borderWidth, Color(palette.gold1), RoundedCornerShape(4.dp))
+                    point.isToday -> Modifier.border(ComponentTokens.borderWidth, ComponentTokens.brandCopper, RoundedCornerShape(4.dp))
                     else -> Modifier
                 },
             )

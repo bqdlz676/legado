@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -38,14 +39,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.frostGlass
 import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.InkLoadingDots
+import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberInkGesture
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 视频播放外层 · 落文画面层（R54）。
@@ -55,8 +57,8 @@ import io.legado.app.ui.components.springEnter
  * 不读缓冲参数。宿主尚未整体切 Compose 时，本层作为 token 原生目标画面层交付，
  * 既有 XML 控制器在宿主切换前继续承接触控与时序。
  *
- * 色值只取 [ComponentTokens] / [EasternTokens] / [ComponentPalette] 既有派生；
- * 动效走 spring 物理（[EasternTokens.panelSpring] / [rememberSpringEnter]），不新增固定时长补间；
+ * 色值只取 [ComponentTokens] / [LocalSkin] 当前皮肤色板既有派生；
+ * 动效走 spring 物理（[InkMotion.sheetSpring] / [rememberSpringEnter]），不新增固定时长补间；
  * 触控热区统一 ≥48dp；图标只用既有矢量资源，不内联 emoji。
  */
 
@@ -102,13 +104,17 @@ fun VideoPlayerShell(
     onRetry: () -> Unit = {},
     onSheetDismiss: () -> Unit = {},
 ) {
-    val enter = rememberSpringEnter(visible = true, spec = EasternTokens.panelSpring())
+    // 取当前皮肤色板：遮罩 / 前景 / 描边随皮肤走，屏内不写裸色值
+    val palette = LocalSkin.current.palette
+    // 面板升起弹簧走 InkMotion 半屏档（阻尼 0.72 / 刚度 320），不另填弹簧参数
+    val enter = rememberSpringEnter(visible = true, spec = InkMotion.sheetSpring())
     Box(modifier = modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)
-                .background(EasternTokens.scrim)
+                // 茶玻遮罩：浮层背后压暗，alpha 由色板 scrim 槽自带
+                .background(Color(palette.scrim))
                 .springEnter(enter)
                 .padding(horizontal = ComponentTokens.spaceSm),
             verticalAlignment = Alignment.CenterVertically,
@@ -116,7 +122,8 @@ fun VideoPlayerShell(
             BasicText(
                 text = state.titleLabel,
                 style = TextStyle(
-                    color = EasternTokens.paper,
+                    // 顶栏标题取皮肤主字色，随明暗皮肤切换
+                    color = Color(palette.textPrimary),
                     fontSize = 16.sp,
                     fontFamily = FontFamily.Serif,
                 ),
@@ -215,17 +222,21 @@ private fun VideoControllerBar(
     onFullscreen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 取当前皮肤色板：底栏遮罩与时间字色随皮肤走
+    val palette = LocalSkin.current.palette
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(EasternTokens.scrim)
+            // 茶玻遮罩：底栏背后压暗，alpha 由色板 scrim 槽自带
+            .background(Color(palette.scrim))
             .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             BasicText(
                 text = state.currentLabel,
                 style = TextStyle(
-                    color = EasternTokens.paper,
+                    // 当前时间取皮肤主字色
+                    color = Color(palette.textPrimary),
                     fontSize = 12.sp,
                     fontFamily = FontFamily.SansSerif,
                 ),
@@ -240,7 +251,8 @@ private fun VideoControllerBar(
             BasicText(
                 text = state.totalLabel,
                 style = TextStyle(
-                    color = EasternTokens.paper,
+                    // 总时长取皮肤主字色
+                    color = Color(palette.textPrimary),
                     fontSize = 12.sp,
                     fontFamily = FontFamily.SansSerif,
                 ),
@@ -284,6 +296,8 @@ private fun VideoSeekTrack(
     onSeek: (Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 取当前皮肤色板：拖动圆点底色与金边随皮肤走
+    val palette = LocalSkin.current.palette
     val fraction = progress.coerceIn(0f, 1f)
     var trackWidth by remember { mutableStateOf(0) }
     Box(
@@ -327,8 +341,9 @@ private fun VideoSeekTrack(
                 .padding(start = thumbStart)
                 .size(ComponentTokens.thumbRadius)
                 .clip(RoundedCornerShape(50))
-                .background(EasternTokens.paper)
-                .border(ComponentTokens.borderWidth, EasternTokens.goldStroke, RoundedCornerShape(50)),
+                // 拖动圆点取皮肤主字色；描边取皮肤细金边槽
+                .background(Color(palette.textPrimary))
+                .border(ComponentTokens.borderWidth, Color(palette.strokeHairline), RoundedCornerShape(50)),
         )
     }
 }
@@ -341,6 +356,8 @@ private fun BarIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 取当前皮肤色板：图标染色随皮肤主字色走
+    val palette = LocalSkin.current.palette
     val gesture = rememberInkGesture(enabled = true, onClick = onClick)
     Box(
         modifier = modifier
@@ -352,7 +369,8 @@ private fun BarIconButton(
         androidx.compose.foundation.Image(
             painter = painterResource(icon),
             contentDescription = contentDescription,
-            colorFilter = ColorFilter.tint(EasternTokens.paper),
+            // 图标染色取皮肤主字色，不挂 Material ripple
+            colorFilter = ColorFilter.tint(Color(palette.textPrimary)),
             modifier = Modifier.size(24.dp),
         )
     }
@@ -364,6 +382,8 @@ private fun BarTextEntry(
     label: String,
     onClick: () -> Unit,
 ) {
+    // 取当前皮肤色板：胶囊文案取皮肤主字色
+    val palette = LocalSkin.current.palette
     val gesture = rememberInkGesture(enabled = true, onClick = onClick)
     Box(
         modifier = Modifier
@@ -376,7 +396,7 @@ private fun BarTextEntry(
         BasicText(
             text = label,
             style = TextStyle(
-                color = EasternTokens.paper,
+                color = Color(palette.textPrimary),
                 fontSize = 14.sp,
                 fontFamily = FontFamily.SansSerif,
             ),
@@ -390,18 +410,22 @@ private fun ResolutionBadge(
     label: String,
     modifier: Modifier = Modifier,
 ) {
+    // 取当前皮肤色板：烙印金边与文案随皮肤走
+    val palette = LocalSkin.current.palette
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(ComponentTokens.pillRadius))
             .background(ComponentTokens.bgOverlay)
-            .border(ComponentTokens.borderWidth, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.pillRadius))
+            // 烙印描边取皮肤细金边槽
+            .border(ComponentTokens.borderWidth, Color(palette.strokeHairline), RoundedCornerShape(ComponentTokens.pillRadius))
             .padding(horizontal = ComponentTokens.spaceSm, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
         BasicText(
             text = label,
             style = TextStyle(
-                color = EasternTokens.paper,
+                // 烙印文案取皮肤主字色
+                color = Color(palette.textPrimary),
                 fontSize = 12.sp,
                 fontFamily = FontFamily.SansSerif,
             ),
@@ -414,6 +438,8 @@ private fun ResolutionBadge(
 private fun VideoLoadingOverlay(
     modifier: Modifier = Modifier,
 ) {
+    // 取当前皮肤色板：缓冲提示取三级辅助字色
+    val palette = LocalSkin.current.palette
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(ComponentTokens.sheetRadius))
@@ -427,7 +453,8 @@ private fun VideoLoadingOverlay(
         BasicText(
             text = "缓冲中",
             style = TextStyle(
-                color = EasternTokens.mutedSoft,
+                // 缓冲提示取皮肤三级辅助字色
+                color = Color(palette.textTertiary),
                 fontSize = 13.sp,
                 fontFamily = FontFamily.Serif,
             ),
@@ -442,9 +469,12 @@ private fun VideoErrorOverlay(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 取当前皮肤色板：失败态整屏遮罩随皮肤 scrim 槽
+    val palette = LocalSkin.current.palette
     Box(
         modifier = modifier
-            .background(EasternTokens.scrim)
+            // 茶玻遮罩：失败态背后压暗，alpha 由色板 scrim 槽自带
+            .background(Color(palette.scrim))
             .padding(ComponentTokens.spaceBlock24),
         contentAlignment = Alignment.Center,
     ) {
@@ -484,6 +514,8 @@ private fun VideoChapterSheet(
     onSelect: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    // 取当前皮肤色板：选中金边 / 常态细金边随皮肤走
+    val palette = LocalSkin.current.palette
     InkBottomSheet(
         visible = visible,
         onDismiss = onDismiss,
@@ -506,7 +538,8 @@ private fun VideoChapterSheet(
                         .frostGlass(RoundedCornerShape(ComponentTokens.tagRadius))
                         .border(
                             ComponentTokens.borderWidth,
-                            if (selected) EasternTokens.gold else EasternTokens.goldStroke,
+                            // 选中取皮肤描金槽，常态取皮肤细金边槽
+                            if (selected) Color(palette.gold1) else Color(palette.strokeHairline),
                             RoundedCornerShape(ComponentTokens.tagRadius),
                         )
                         .then(gesture.gestureModifier)
@@ -539,12 +572,15 @@ fun VideoFloatingController(
     onFullscreen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 取当前皮肤色板：悬浮窗顶栏遮罩随皮肤 scrim 槽
+    val palette = LocalSkin.current.palette
     Box(modifier = modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)
-                .background(EasternTokens.scrim)
+                // 茶玻遮罩：悬浮窗顶栏背后压暗，alpha 由色板 scrim 槽自带
+                .background(Color(palette.scrim))
                 .padding(horizontal = ComponentTokens.spaceSm),
             verticalAlignment = Alignment.CenterVertically,
         ) {

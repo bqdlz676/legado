@@ -45,7 +45,6 @@ import androidx.compose.ui.window.Dialog
 import io.legado.app.data.entities.Book
 import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.FrostPanel
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -135,7 +134,7 @@ data class BookInfoInkLabels(
  *
  * 〔口径〕
  * - 页面底 [ComponentTokens.bgPage] 宣纸；分区之间只走 [InkDivider] 云灰发丝线，不每块套磨砂卡片；
- *   主操作暖金 [EasternTokens.gold] 底 + 深墨前景（R78 用色修正保持不变），次操作走 [InkButton] OUTLINE（SECONDARY）变体。
+ *   主操作暖金 [ComponentTokens.brandGold] 底 + 深墨前景（R78 用色修正保持不变），次操作走 [InkButton] OUTLINE（SECONDARY）变体。
  * - 不引 Material ripple / colorScheme；墨触反馈走无 indication 的可点区域，按压微缩走 [InkMotion.pressSpring]。
  * - 状态（书缺失 / 简介空 / 目录空 / 离线）均有可读兜底文案，不留空白态。
  */
@@ -178,9 +177,9 @@ fun BookInfoInkScreen(
     onMenuLog: () -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
-    // 页面入场 spring：进入详情取 panelSpring 档（EasternTokens 面板 / 进入详情档位）；
+    // 页面入场 spring：走 rememberSpringEnter 既有默认档（与 R79 发现页 / 搜索页同口径）；
     // alpha 0→1、scale 0.96→1.0、上浮 14dp 由 [SpringEnterState] 派生，不另写补间曲线。
-    val enter = rememberSpringEnter(visible = true, spec = EasternTokens.panelSpring())
+    val enter = rememberSpringEnter(visible = true)
 
     Box(
         modifier = Modifier
@@ -385,7 +384,8 @@ private fun CoverBlock(
                     spotColor = CardTokens.shadowDefault,
                 )
                 .clip(coverShape)
-                .border(1.dp, EasternTokens.inkDivider, coverShape),
+                // 封面描边取发丝分隔线 token：墨色细线只勾轮廓不抢封面；适用条件：封面 1dp 外框，金描边留给浮层卡片不在此处用。
+                .border(1.dp, ComponentTokens.colorDivider, coverShape),
             onClick = onCoverClick,
             onLongClick = onCoverLongClick,
         )
@@ -413,7 +413,8 @@ private fun MetaBlock(
         InkClickableText(
             text = ui.name.ifBlank { labels.bookNameFallback },
             style = TextStyle(
-                color = EasternTokens.ink,
+                // 书名正文取主字墨色 token：详情页首行主信息层级；适用条件：书名与兜底书名共用本档。
+                color = ComponentTokens.textPrimary,
                 // 书名正文族较作者 / 来源加大一档（20sp 衬线半粗），层级先于装饰色。
                 fontSize = 20.sp,
                 fontFamily = FontFamily.Serif,
@@ -472,7 +473,8 @@ private fun InfoRow(
         InkClickableText(
             text = value.ifBlank { label },
             style = TextStyle(
-                color = EasternTokens.muted,
+                // 元信息次级文字取二级墨色 token：作者 / 来源值 / 最新章节 / 分组等次级行；适用条件：非首行主信息，可读但弱于书名。
+                color = ComponentTokens.textSecondary,
                 fontSize = 13.sp,
                 fontFamily = FontFamily.Serif,
             ),
@@ -559,8 +561,8 @@ private fun IntroBlock(
                 InkClickableText(
                     text = if (ui.introExpanded) labels.introCollapse else labels.introExpand,
                     style = TextStyle(
-                        // R78：浅绢帛底上的金色可点文字走加深金变体（纸面 5.42），主品牌金在纸面仅 2.01 不达 3.0。
-                        color = EasternTokens.goldDeep,
+                        // R78：浅绢帛底上的金色可点文字走加深金变体 token（brandGoldDeep，纸面 5.42），主品牌金在纸面仅 2.01 不达 3.0。
+                        color = ComponentTokens.brandGoldDeep,
                         fontSize = 14.sp,
                         fontFamily = FontFamily.Serif,
                     ),
@@ -597,8 +599,8 @@ private fun OverflowDialog(
 ) {
     Dialog(onDismissRequest = onDismiss) {
         val shape = RoundedCornerShape(ComponentTokens.cardRadius)
-        // 弹出走 spring 物理（对话框弹簧），透明度 + 微缩放 + 上浮位移由弹簧进度派生。
-        val enter = rememberSpringEnter(visible = true, spec = EasternTokens.dialogSpring())
+        // 弹出走 rememberSpringEnter 既有默认档（浮层弹簧），透明度 + 微缩放 + 上浮位移由弹簧进度派生。
+        val enter = rememberSpringEnter(visible = true)
         FrostPanel(
             modifier = Modifier
                 .fillMaxWidth()
@@ -663,7 +665,8 @@ private fun OverflowRow(
         BasicText(
             text = text,
             style = TextStyle(
-                color = EasternTokens.ink,
+                // 菜单项正文取主字墨色 token：菜单行主文案层级；适用条件：可点条目名，不含右侧勾选标记。
+                color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
                 fontFamily = FontFamily.Serif,
             ),
@@ -673,7 +676,8 @@ private fun OverflowRow(
             BasicText(
                 text = "✓",
                 style = TextStyle(
-                    color = EasternTokens.stone,
+                    // 选中勾取石青辅助色 token：勾选 / 提示态专用，不与正文墨色混用；适用条件：仅 checked=true 的右置 ✓。
+                    color = ComponentTokens.stoneBlue,
                     fontSize = 14.sp,
                     fontFamily = FontFamily.Serif,
                 ),
@@ -697,7 +701,8 @@ private fun TrailChip(text: String, onClick: () -> Unit) {
             .graphicsLayer(scaleX = scale, scaleY = scale)
             .heightIn(min = 32.dp)
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
-            .background(EasternTokens.goldGlow)
+            // 芯片底取暖金微光 token（colorGlow）：浅金辉光底配石青字成弱对比；适用条件：换源 / 分组 / 目录 / 题材等次阶入口 chip 底，不承担主操作实心金底。
+            .background(ComponentTokens.colorGlow)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -709,7 +714,8 @@ private fun TrailChip(text: String, onClick: () -> Unit) {
         BasicText(
             text = text,
             style = TextStyle(
-                color = EasternTokens.stone,
+                // 芯片文字取石青辅助色 token：与微光金底配套；适用条件：chip 内次阶入口文案，主操作按钮文字另走深墨档。
+                color = ComponentTokens.stoneBlue,
                 fontSize = 12.sp,
                 fontFamily = FontFamily.Serif,
             ),
@@ -766,7 +772,8 @@ private fun GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = M
             .graphicsLayer(scaleX = scale, scaleY = scale)
             .heightIn(min = 44.dp)
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
-            .background(EasternTokens.gold)
+            // 主操作实心底取品牌金 token：与 InkButton 主变体同金；适用条件：底部「开始阅读」唯一主按钮，次按钮走 SECONDARY 描边变体。
+            .background(ComponentTokens.brandGold)
             .clickable(
                 interactionSource = interaction,
                 indication = null,

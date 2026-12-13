@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -43,10 +44,10 @@ import io.legado.app.lib.dialogs.alert
 import io.legado.app.model.ReadManga
 import io.legado.app.ui.browser.WebViewActivity
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.SpringEnterState
 import io.legado.app.ui.components.springEnter
 import io.legado.app.ui.components.frostGlass
+import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.utils.openUrl
 import io.legado.app.utils.startActivity
 import java.text.SimpleDateFormat
@@ -60,8 +61,9 @@ import java.util.Locale
  * 上一章 / 下一章、页内滑杆、追更状态胶囊逐条搬到 Compose。对外契约逐字保留：
  * [CallBack] 三回调、`runMenuIn / runMenuOut / upSeekBar / setRightToLeft / canShowMenu` 公开方法名不变。
  *
- * 视觉：顶栏 / 底栏同走一条 spring 出入（不允许一滑一淡），面板为磨砂毛玻璃 + 暖金 1dp 细描边；
+ * 视觉：顶栏 / 底栏同走一条 spring 出入（不允许一滑一淡），面板为磨砂毛玻璃 + 皮肤发丝描边；
  * 追更状态压成极轻的毛玻璃胶囊，预取进度用暖金细线，不用系统进度条。
+ * 取色只走 [LocalSkin.current.palette] 与 [ComponentTokens]，屏内不内联 hex、不造裸色值。
  */
 class MangaMenu(val callback: CallBack) {
 
@@ -165,18 +167,21 @@ fun MangaMenuOverlay(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    // 当前皮肤色板：缺省回落绢帛墨金，未提供 skin 时不抛异常；浮层取色统一从这里出。
+    val palette = LocalSkin.current.palette
     Box(modifier.fillMaxSize()) {
         // 茶玻遮罩：点按收起菜单（旧 vwMenuBg 行为）；透明度随同一 spring 进退。
+        // 适用条件：遮罩压暗整屏，色值取皮肤 scrim（自带 alpha），再按入场进度插值淡入。
         Box(
             Modifier
                 .matchParentSize()
-                .background(EasternTokens.scrim.copy(alpha = enter.alpha))
+                .background(Color(palette.scrim).copy(alpha = enter.alpha))
                 .pointerInput(menu.visible) {
                     detectTapGestures { menu.runMenuOut() }
                 },
         )
 
-        // 顶栏：书源 / 章节入口。磨砂毛玻璃 + 暖金细描边，让出状态栏；书源行 48dp 触控热区。
+        // 顶栏：书源 / 章节入口。磨砂毛玻璃 + 发丝描边，让出状态栏；书源行 48dp 触控热区。
         Column(
             Modifier
                 .align(Alignment.TopCenter)
@@ -191,14 +196,15 @@ fun MangaMenuOverlay(
                 )
                 .border(
                     1.dp,
-                    EasternTokens.goldStroke,
+                    // 描边取皮肤发丝线槽：浮层 1dp 金边统一口径，不在屏内另配金色透明度。
+                    Color(palette.strokeHairline),
                     RoundedCornerShape(
                         bottomStart = ComponentTokens.sheetRadius,
                         bottomEnd = ComponentTokens.sheetRadius,
                     ),
                 ),
         ) {
-            // 面板握把：暖金细线，对齐组件库 grabber 尺寸口径。
+            // 面板握把：发丝细线，对齐组件库 grabber 尺寸口径。
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -212,7 +218,7 @@ fun MangaMenuOverlay(
                             height = ComponentTokens.sheetGrabberHeight,
                         )
                         .clip(RoundedCornerShape(ComponentTokens.pillRadius))
-                        .background(EasternTokens.goldStroke),
+                        .background(Color(palette.strokeHairline)),
                 )
             }
             Row(
@@ -233,7 +239,8 @@ fun MangaMenuOverlay(
                 androidx.compose.foundation.text.BasicText(
                     text = menu.sourceName.ifBlank { context.getString(R.string.book_source) },
                     style = TextStyle(
-                        color = EasternTokens.inkSoft,
+                        // 书源行属次级正文：取皮肤二级文字槽，与主标题拉开层次。
+                        color = Color(palette.textSecondary),
                         fontSize = 15.sp,
                         fontFamily = FontFamily.Serif,
                     ),
@@ -283,7 +290,8 @@ fun MangaMenuOverlay(
                     )
                     .border(
                         1.dp,
-                        EasternTokens.goldStroke,
+                        // 底栏描边同顶栏：发丝线槽，保证浮层描边口径一致。
+                        Color(palette.strokeHairline),
                         RoundedCornerShape(
                             topStart = ComponentTokens.sheetRadius,
                             topEnd = ComponentTokens.sheetRadius,
@@ -307,18 +315,24 @@ fun MangaMenuOverlay(
 }
 
 /**
- * 章节入口chip：绢帛磨砂底 + 暖金细描边，44dp 触控热区；点按进章节、长按弹浏览器选择，
+ * 章节入口chip：绢帛磨砂底 + 发丝描边，44dp 触控热区；点按进章节、长按弹浏览器选择，
  * 回调口径与旧 ChapterLabel 逐字一致。
  */
 @Composable
 private fun ChapterChip(text: String, menu: MangaMenu) {
     val context = LocalContext.current
+    val palette = LocalSkin.current.palette
     Box(
         Modifier
             .heightIn(min = 44.dp)
             .clip(RoundedCornerShape(ComponentTokens.chipRadius))
-            .background(EasternTokens.paperFrost)
-            .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.chipRadius))
+            // chip 半透底取皮肤浮起面：磨砂层之外的保底 tint，不直接铺实纸色。
+            .background(Color(palette.paperRaised))
+            .border(
+                1.dp,
+                Color(palette.strokeHairline),
+                RoundedCornerShape(ComponentTokens.chipRadius),
+            )
             .combinedClickable(
                 onClick = { openChapter(context, menu) },
                 onLongClick = {
@@ -335,7 +349,8 @@ private fun ChapterChip(text: String, menu: MangaMenu) {
         androidx.compose.foundation.text.BasicText(
             text = text,
             style = TextStyle(
-                color = EasternTokens.mutedSoft,
+                // 章节名属三级辅助字：取皮肤三级文字槽，弱化在书源行之后。
+                color = Color(palette.textTertiary),
                 fontSize = 13.sp,
                 fontFamily = FontFamily.Serif,
             ),
@@ -346,6 +361,7 @@ private fun ChapterChip(text: String, menu: MangaMenu) {
 /** 章节翻页动作：48dp 触控热区 + 墨触圆角底，回调口径与旧 BarAction 一致。 */
 @Composable
 private fun BarAction(text: String, onClick: () -> Unit) {
+    val palette = LocalSkin.current.palette
     Box(
         Modifier
             .heightIn(min = 48.dp)
@@ -357,7 +373,8 @@ private fun BarAction(text: String, onClick: () -> Unit) {
         androidx.compose.foundation.text.BasicText(
             text = text,
             style = TextStyle(
-                color = EasternTokens.inkSoft,
+                // 翻页动作标签属次级正文：二级文字槽，与滑杆三级占位区分。
+                color = Color(palette.textSecondary),
                 fontSize = 14.sp,
                 fontFamily = FontFamily.Serif,
             ),
@@ -372,6 +389,7 @@ private fun BarAction(text: String, onClick: () -> Unit) {
 @Composable
 private fun MenuSeekBar(menu: MangaMenu, modifier: Modifier = Modifier) {
     var trackWidth by remember { mutableIntStateOf(0) }
+    val palette = LocalSkin.current.palette
     val fraction = if (menu.seekMax <= 0) 0f else menu.seekProgress.toFloat() / menu.seekMax.toFloat()
 
     fun progressAt(x: Float): Int {
@@ -398,7 +416,8 @@ private fun MenuSeekBar(menu: MangaMenu, modifier: Modifier = Modifier) {
                 .fillMaxWidth()
                 .height(4.dp)
                 .clip(RoundedCornerShape(2.dp))
-                .background(EasternTokens.inkDivider),
+                // 未走轨道取发丝线槽：墨 8% 细分隔线的统一新口径。
+                .background(Color(palette.strokeHairline)),
         )
         Box(
             Modifier
@@ -416,7 +435,7 @@ private fun MenuSeekBar(menu: MangaMenu, modifier: Modifier = Modifier) {
                 .size(18.dp)
                 .clip(RoundedCornerShape(9.dp))
                 .background(ComponentTokens.brandGold)
-                .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(9.dp)),
+                .border(1.dp, Color(palette.strokeHairline), RoundedCornerShape(9.dp)),
         )
     }
 }
@@ -438,6 +457,7 @@ private fun FollowUpCapsule(
         return
     }
 
+    val palette = LocalSkin.current.palette
     val statusText = when {
         follow.offline -> "已暂停 · 等待网络"
         follow.errorCount > 0 || follow.errorMessage.isNotBlank() -> "拉取失败 · 重试"
@@ -449,10 +469,13 @@ private fun FollowUpCapsule(
         else -> "追更中"
     }
     val statusColor = when {
-        follow.offline -> EasternTokens.mutedSoft
-        follow.errorCount > 0 || follow.errorMessage.isNotBlank() -> EasternTokens.accent
-        follow.running -> EasternTokens.inkSoft
-        else -> EasternTokens.mutedSoft
+        // 离线 / 空闲：三级辅助字。
+        follow.offline -> Color(palette.textTertiary)
+        // 失败重试：朱砂强调槽，只在错误态点亮。
+        follow.errorCount > 0 || follow.errorMessage.isNotBlank() -> Color(palette.accent)
+        // 追更中：二级正文。
+        follow.running -> Color(palette.textSecondary)
+        else -> Color(palette.textTertiary)
     }
     val progressFraction = if (follow.total <= 0) 0f else follow.successCount.toFloat() / follow.total.toFloat()
 
@@ -460,7 +483,7 @@ private fun FollowUpCapsule(
         modifier
             .heightIn(min = 44.dp)
             .frostGlass(shape = RoundedCornerShape(ComponentTokens.chipRadius))
-            .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.chipRadius))
+            .border(1.dp, Color(palette.strokeHairline), RoundedCornerShape(ComponentTokens.chipRadius))
             .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceXs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
@@ -484,7 +507,8 @@ private fun FollowUpCapsule(
                     .weight(1f)
                     .height(1.dp)
                     .clip(RoundedCornerShape(1.dp))
-                    .background(EasternTokens.gold.copy(alpha = 0.25f)),
+                    // 进度轨道底：暖金二阶金压 25% 透明度，保持旧细线低存在感。
+                    .background(Color(palette.gold2).copy(alpha = 0.25f)),
             ) {
                 Box(
                     Modifier
@@ -500,11 +524,13 @@ private fun FollowUpCapsule(
 /** 追更开关：小金轨 + 暖金拇指，跟随开关状态滑动。 */
 @Composable
 private fun FollowSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val palette = LocalSkin.current.palette
     Box(
         Modifier
             .size(width = 34.dp, height = 20.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(if (checked) EasternTokens.goldGlow else EasternTokens.inkDivider)
+            // 选中轨道取一阶金；未选轨道取发丝线槽（旧未选墨线口径）。
+            .background(if (checked) Color(palette.gold1) else Color(palette.strokeHairline))
             .clickable { onCheckedChange(!checked) }
             .padding(2.dp),
         contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
@@ -513,7 +539,8 @@ private fun FollowSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
             Modifier
                 .size(16.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(if (checked) ComponentTokens.brandGold else EasternTokens.muted),
+                // 未选拇指取二级文字色：旧次阶墨在新皮肤的对应槽。
+                .background(if (checked) ComponentTokens.brandGold else Color(palette.textSecondary)),
         )
     }
 }

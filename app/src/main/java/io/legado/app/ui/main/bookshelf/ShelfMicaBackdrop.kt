@@ -8,10 +8,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.material.MaterialTokens
 import io.legado.app.ui.components.material.paperGrain
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 书架页 Mica 背景（R-S-1685）。
@@ -25,24 +25,31 @@ import io.legado.app.ui.components.material.paperGrain
  *  - 真 Mica 的「透壁纸」只在桌面端 JNI/JNA 接 DWM 时成立；本件在移动端是材质观感近似，
  *    不宣称拿到了系统背景通道；
  *  - 颗粒层复用 [paperGrain] 种子化噪点，失败静默跳过，不崩帧；
- *  - 色值 / 透明度系数全部回 [MaterialTokens] / [EasternTokens]，不在此内联裸色值。
+ *  - 色值全部回 [ComponentTokens] / [LocalSkin] 当前皮肤色板，透明度系数回 [MaterialTokens]，
+ *    不在此内联裸色值。
+ *
+ * 动效口径：本件是静态背板层，无点击 / 入场动效节点，不挂 ripple；后续若叠加转场动效，
+ * 一律走 InkMotion 具名弹簧 / 补间档，不另填阻尼刚度。
  */
 @Composable
 fun ShelfMicaBackdrop(modifier: Modifier = Modifier) {
+    // 当前皮肤色板：纸面底随皮肤 paperBase 槽切换，屏内不另造裸色值
+    val palette = LocalSkin.current.palette
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(ShelfTokens.bgPage)
-            // 纸面颗粒：绢帛纸底落墨点，强度走 MaterialTokens 单源。
+            // 绢帛纸底：取皮肤色板 paperBase 槽，作为磨砂暖染与受光的承托面
+            .background(Color(palette.paperBase))
+            // 纸面颗粒：种子化噪点叠层，强度走 MaterialTokens 单源；种子 / 平铺块沿用默认档，密度不减
             .paperGrain(alpha = MaterialTokens.PAPER_GRAIN_ALPHA),
     ) {
-        // 磨砂暖染：暖金 8% 压在绢帛底上，一层暖雾（FROST_WASH_ALPHA 单源）。
+        // 磨砂暖染：暖金 8% 压在绢帛底上，一层暖雾（FROST_WASH_ALPHA 单源；暖染层独立保留，不并层）
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(EasternTokens.gold.copy(alpha = MaterialTokens.FROST_WASH_ALPHA)),
+                .background(ComponentTokens.brandGold.copy(alpha = MaterialTokens.FROST_WASH_ALPHA)),
         )
-        // 顶部受光：白 6% 线性渐变到中部消失，模拟案上斜照（FROST_SHEEN_ALPHA 单源）。
+        // 顶部受光：白 6% 线性渐变到中部消失，模拟案上斜照（FROST_SHEEN_ALPHA 单源；渐变起止 0 → 55% 高度保留）
         Box(
             modifier = Modifier
                 .fillMaxSize()
