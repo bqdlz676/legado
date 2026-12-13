@@ -40,13 +40,42 @@ data class SourcePickerRowUi(
     val group: String,
 )
 
+/**
+ * 书源选择空态档位（纯数据，可 JVM 直接断言）。
+ * 优先级高 → 低：错误 > 离线 > 空候选；有候选归内容态。
+ */
+enum class SourcePickerEmptySlot {
+    /** 拉取失败：错误文案兜底。 */
+    ERROR,
+
+    /** 断网：走 InkEmptyState 既有 offline 档。 */
+    OFFLINE,
+
+    /** 无可用书源。 */
+    EMPTY,
+
+    /** 有候选行，渲染列表。 */
+    CONTENT,
+}
+
 /** 书源选择状态快照。 */
 data class SourcePickerState(
     val query: String,
     val rows: List<SourcePickerRowUi>,
     val loading: Boolean,
     val error: String?,
-)
+    /** 网络不可用标记；由宿主回读既有网络单源灌入，状态层不自造全局变量。 */
+    val offline: Boolean = false,
+) {
+    /** 空态档位纯推导：错误 > 离线 > 空候选；有候选为内容态。 */
+    val emptySlot: SourcePickerEmptySlot
+        get() = when {
+            !error.isNullOrBlank() -> SourcePickerEmptySlot.ERROR
+            offline -> SourcePickerEmptySlot.OFFLINE
+            rows.isEmpty() -> SourcePickerEmptySlot.EMPTY
+            else -> SourcePickerEmptySlot.CONTENT
+        }
+}
 
 /**
  * @param onQueryChange 搜索关键字变更
@@ -85,25 +114,34 @@ fun SourcePickerDialog(
                     style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp),
                 )
 
-                !state.error.isNullOrBlank() -> InkEmptyState(
-                    message = state.error,
-                    offline = true,
-                    state = ComponentVisualState.OFFLINE,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                else -> when (state.emptySlot) {
+                    SourcePickerEmptySlot.ERROR -> InkEmptyState(
+                        message = state.error.orEmpty(),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
 
-                state.rows.isEmpty() -> InkEmptyState(
-                    message = "没有可用书源",
-                    state = ComponentVisualState.EMPTY,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                    SourcePickerEmptySlot.OFFLINE -> InkEmptyState(
+                        // 离线文案复用 InkEmptyState 既有 offline 档回落字面量，不新造 key；
+                        // 重试复用既有 onQueryChange 回灌当前词，触发宿主重拉书源流。
+                        message = "",
+                        offline = true,
+                        onAction = { onQueryChange(state.query) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
 
-                else -> LazyColumn(
-                    Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    itemsIndexed(state.rows) { _, row ->
-                        SourceRow(row = row, onClick = { onPick(row.key) })
+                    SourcePickerEmptySlot.EMPTY -> InkEmptyState(
+                        message = "没有可用书源",
+                        state = ComponentVisualState.EMPTY,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+
+                    SourcePickerEmptySlot.CONTENT -> LazyColumn(
+                        Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        itemsIndexed(state.rows) { _, row ->
+                            SourceRow(row = row, onClick = { onPick(row.key) })
+                        }
                     }
                 }
             }

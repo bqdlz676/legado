@@ -61,6 +61,26 @@ sealed interface ManageSheet {
 }
 
 /**
+ * 书源管理空态档位（纯数据，可 JVM 直接断言）。
+ *
+ * 优先级高 → 低：错误 > 离线 > 检索无果 > 空库。
+ * 〔为什么错误压离线〕数据没读到时谈离线 / 空库都是误导；离线只在无错误但断网时兜底缓存。
+ */
+enum class SourceManageEmptySlot {
+    /** 加载 / 刷新失败：展示错误文案 + 重试入口。 */
+    ERROR,
+
+    /** 网络不可用：走 [io.legado.app.ui.components.InkEmptyState] 既有 offline 档兜底。 */
+    OFFLINE,
+
+    /** 有检索词但无命中：展示无果文案。 */
+    QUERY_EMPTY,
+
+    /** 空库：引导添加书源。 */
+    ALL_EMPTY,
+}
+
+/**
  * 管理页整页状态。
  *
  * @param query 搜索框原文（保留 `group:` 前缀等旧语义）
@@ -120,4 +140,16 @@ data class SourceManageUiState(
     /** 列表是否允许拖拽排序：仅手动排序且未按域名归组（旧 adapter 同款约束）。 */
     val canDrag: Boolean
         get() = sort == BookSourceSort.Default && !groupByDomain
+
+    /**
+     * 空态档位纯推导（优先级：错误 > 离线 > 检索无果 > 空库）。
+     * 判定只读本状态既有字段，不碰网络 / View，便于 JVM 单测逐档断言。
+     */
+    val emptySlot: SourceManageEmptySlot
+        get() = when {
+            error != null -> SourceManageEmptySlot.ERROR
+            offline -> SourceManageEmptySlot.OFFLINE
+            query.isNotBlank() -> SourceManageEmptySlot.QUERY_EMPTY
+            else -> SourceManageEmptySlot.ALL_EMPTY
+        }
 }

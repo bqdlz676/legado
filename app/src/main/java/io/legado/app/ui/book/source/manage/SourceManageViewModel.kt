@@ -9,6 +9,7 @@ import io.legado.app.data.entities.toBookSource
 import io.legado.app.help.SourceSharePassphrase
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.source.SourceHelp
+import io.legado.app.receiver.NetworkChangedListener
 import io.legado.app.ui.components.ToastKind
 import io.legado.app.ui.components.ToastMessage
 import io.legado.app.utils.ACache
@@ -61,18 +62,32 @@ class SourceManageViewModel(application: Application) : BaseViewModel(applicatio
     private val hostMap = HashMap<String, String>()
     private val importRecordKey = "bookSourceRecordKey"
 
+    // 网络真源复用仓内既有 [NetworkChangedListener]：在线与否一律回读 [NetworkUtils.isAvailable]
+    // 单源，不在 VM 自造全局网络状态；回调只刷新 offline 标记，列表仍走本地库流兜底缓存。
+    private val networkChangedListener by lazy { NetworkChangedListener(context) }
+
     init {
-        // 偏好回填（旧页启动时读取的两个开关）
+        // 偏好回填（旧页启动时读取的两个开关）；offline 取网络单源初值，断网 / 恢复由监听回调刷新。
         _uiState.update {
             it.copy(
                 showCheckStatus = AppConfig.showSourceCheckStatus,
                 showBookshelfCount = AppConfig.showSourceBookshelfCount,
                 blockSourceNavigation = AppConfig.blockSourceNavigation,
+                offline = !NetworkUtils.isAvailable(),
             )
         }
+        networkChangedListener.onNetworkChanged = {
+            _uiState.update { it.copy(offline = !NetworkUtils.isAvailable()) }
+        }
+        networkChangedListener.register()
         bindGroups()
         bindBookshelfCounts()
         bindSources()
+    }
+
+    override fun onCleared() {
+        networkChangedListener.unRegister()
+        super.onCleared()
     }
 
     // ───────────────────────────── 数据流 ─────────────────────────────

@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -63,6 +64,7 @@ import io.legado.app.data.appDb
 import io.legado.app.data.entities.RssSource
 import io.legado.app.help.source.SourceHelp
 import io.legado.app.lib.dialogs.alert
+import io.legado.app.receiver.NetworkChangedListener
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.InkCard
@@ -103,6 +105,7 @@ import io.legado.app.ui.rss.read.ReadRssActivity
 import io.legado.app.ui.rss.source.edit.RssSourceEditActivity
 import io.legado.app.ui.rss.source.manage.RssSourceActivity
 import io.legado.app.ui.rss.subscription.RuleSubActivity
+import io.legado.app.utils.NetworkUtils
 import io.legado.app.utils.openUrl
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.startActivity
@@ -161,6 +164,16 @@ fun RssSubscribeScreen(
     var loading by remember { mutableStateOf(true) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var retryKey by remember { mutableStateOf(0) }
+    // 离线判定复用仓内既有 NetworkChangedListener + NetworkUtils.isAvailable 单源；
+    // 不在组合期自造全局网络状态，回调只刷新 offline 供空态档位推导。
+    var offline by remember { mutableStateOf(!NetworkUtils.isAvailable()) }
+
+    DisposableEffect(context) {
+        val listener = NetworkChangedListener(context)
+        listener.onNetworkChanged = { offline = !NetworkUtils.isAvailable() }
+        listener.register()
+        onDispose { listener.unRegister() }
+    }
 
     var actionTarget by remember { mutableStateOf<RssSource?>(null) }
 
@@ -390,19 +403,45 @@ fun RssSubscribeScreen(
                         InkLoadingDots(Modifier.padding(vertical = 4.dp))
                     }
 
-                    workingList.isEmpty() -> if (errorMessage != null) {
-                        RssErrorState(
-                            message = errorMessage!!,
+                    workingList.isEmpty() -> when (
+                        RssSubscribeEmptySlotDeriver.derive(
+                            errorMessage = errorMessage,
+                            offline = offline,
+                            query = query,
+                            listEmpty = workingList.isEmpty(),
+                        )
+                    ) {
+                        RssSubscribeEmptySlot.ERROR -> RssErrorState(
+                            message = errorMessage.orEmpty(),
                             onRetry = { retryKey++ },
                             modifier = Modifier.fillMaxWidth(),
                         )
-                    } else {
-                        InkEmptyState(
-                            message = if (query.isBlank()) "暂无订阅源" else "未找到匹配订阅源",
+
+                        RssSubscribeEmptySlot.OFFLINE -> InkEmptyState(
+                            // 离线文案复用 InkEmptyState 既有 offline 档回落字面量，不新造 string key；
+                            // 重试复用既有 retryKey 自增，触发源流重拉。
+                            message = "",
+                            offline = true,
+                            actionLabel = stringResource(R.string.retry),
+                            onAction = { retryKey++ },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+
+                        RssSubscribeEmptySlot.QUERY_EMPTY -> InkEmptyState(
+                            message = "未找到匹配订阅源",
                             actionLabel = stringResource(R.string.setting),
                             onAction = ::openManage,
                             modifier = Modifier.fillMaxWidth(),
                         )
+
+                        RssSubscribeEmptySlot.ALL_EMPTY -> InkEmptyState(
+                            message = "暂无订阅源",
+                            actionLabel = stringResource(R.string.setting),
+                            onAction = ::openManage,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+
+                        RssSubscribeEmptySlot.CONTENT -> Unit
                     }
 
                     else -> LazyColumn(

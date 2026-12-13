@@ -543,18 +543,28 @@ private fun LoadingBody() {
 
 @Composable
 private fun EmptyBody(state: SourceManageUiState, onAdd: () -> Unit, onRetry: () -> Unit) {
-    when {
-        state.error != null -> InkEmptyState(
-            message = state.error,
+    // 空态档位由状态层纯推导：错误 > 离线 > 检索无果 > 空库（见 SourceManageUiState.emptySlot）。
+    when (state.emptySlot) {
+        SourceManageEmptySlot.ERROR -> InkEmptyState(
+            message = state.error.orEmpty(),
             actionLabel = stringResource(R.string.retry),
             onAction = onRetry,
         )
 
-        state.query.isNotBlank() -> InkEmptyState(
+        SourceManageEmptySlot.OFFLINE -> InkEmptyState(
+            // 离线文案复用 InkEmptyState 既有 offline 档回落字面量「当前离线，展示缓存内容」，
+            // 不新造 string key；重试入口取既有 R.string.retry。
+            message = "",
+            offline = true,
+            actionLabel = stringResource(R.string.retry),
+            onAction = onRetry,
+        )
+
+        SourceManageEmptySlot.QUERY_EMPTY -> InkEmptyState(
             message = stringResource(R.string.source_empty_filter),
         )
 
-        else -> InkEmptyState(
+        SourceManageEmptySlot.ALL_EMPTY -> InkEmptyState(
             message = stringResource(R.string.source_empty_all),
             actionLabel = stringResource(R.string.add_book_source),
             onAction = onAdd,

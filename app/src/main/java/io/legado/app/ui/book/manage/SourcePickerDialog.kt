@@ -15,10 +15,12 @@ import io.legado.app.data.appDb
 import io.legado.app.data.entities.BookSource
 import io.legado.app.data.entities.BookSourcePart
 import io.legado.app.help.config.AppConfig
+import io.legado.app.receiver.NetworkChangedListener
 import io.legado.app.ui.components.dialog.SourcePickerDialog
 import io.legado.app.ui.components.dialog.SourcePickerRowUi
 import io.legado.app.ui.components.dialog.SourcePickerState
 import io.legado.app.ui.widget.number.NumberPickerDialog
+import io.legado.app.utils.NetworkUtils
 import io.legado.app.utils.setLayout
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -42,9 +44,24 @@ class SourcePickerDialog : DialogFragment() {
     private var loading by mutableStateOf(false)
     private var error by mutableStateOf<String?>(null)
 
+    // 离线判定复用仓内既有 NetworkChangedListener + NetworkUtils.isAvailable 单源，
+    // 宿主不自造全局网络状态；回调只刷新 offline 标记供空态档位推导。
+    private var offline by mutableStateOf(false)
+    private val networkChangedListener by lazy { NetworkChangedListener(requireContext()) }
+
     override fun onStart() {
         super.onStart()
         setLayout(1f, ViewGroup.LayoutParams.MATCH_PARENT)
+        offline = !NetworkUtils.isAvailable()
+        networkChangedListener.onNetworkChanged = {
+            offline = !NetworkUtils.isAvailable()
+        }
+        networkChangedListener.register()
+    }
+
+    override fun onStop() {
+        networkChangedListener.unRegister()
+        super.onStop()
     }
 
     override fun onCreateView(
@@ -67,6 +84,7 @@ class SourcePickerDialog : DialogFragment() {
                         },
                         loading = loading,
                         error = error,
+                        offline = offline,
                     ),
                     onQueryChange = { value ->
                         query = value

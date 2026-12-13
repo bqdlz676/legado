@@ -68,7 +68,7 @@
                             android:layout_marginTop="90dp"
                             app:arcDirectionTop="true"
                             app:arcHeight="36dp"
-                            app:bgColor="@color/background" />
+                            app:bgColor="@color/skin_paper_base" />
 
                         <androidx.cardview.widget.CardView
                             android:id="@+id/iv_cover_c"
@@ -95,7 +95,7 @@
                         android:id="@+id/ll_info"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:background="@color/background"
+                        android:background="@color/skin_paper_base"
                         android:orientation="vertical"
                         android:paddingLeft="8dp"
                         android:paddingRight="8dp"
@@ -124,7 +124,7 @@
                                     android:includeFontPadding="false"
                                     android:singleLine="true"
                                     android:text="@string/book_name"
-                                    android:textColor="@color/primaryText"
+                                    android:textColor="@color/skin_text_primary"
                                     android:textSize="18sp"
                                     tools:ignore="RtlHardcoded" />
                             </HorizontalScrollView>
@@ -177,7 +177,7 @@
                                     android:paddingEnd="6dp"
                                     android:singleLine="true"
                                     android:text="@string/author"
-                                    android:textColor="@color/tv_text_summary"
+                                    android:textColor="@color/skin_text_secondary"
                                     android:textSize="13sp"
                                     tools:ignore="NestedWeights,RtlSymmetry" />
 
@@ -209,7 +209,7 @@
                                     android:includeFontPadding="false"
                                     android:paddingEnd="6dp"
                                     android:singleLine="true"
-                                    android:textColor="@color/tv_text_summary"
+                                    android:textColor="@color/skin_text_secondary"
                                     android:textSize="13sp"
                                     tools:ignore="NestedWeights,RtlSymmetry"
                                     tools:text="@string/origin_format" />
@@ -254,7 +254,7 @@
                                     android:includeFontPadding="false"
                                     android:paddingEnd="6dp"
                                     android:singleLine="true"
-                                    android:textColor="@color/tv_text_summary"
+                                    android:textColor="@color/skin_text_secondary"
                                     android:textSize="13sp"
                                     tools:ignore="NestedWeights,RtlSymmetry"
                                     tools:text="@string/read_dur_progress" />
@@ -286,7 +286,7 @@
                                     android:includeFontPadding="false"
                                     android:paddingEnd="6dp"
                                     android:singleLine="true"
-                                    android:textColor="@color/tv_text_summary"
+                                    android:textColor="@color/skin_text_secondary"
                                     android:textSize="13sp"
                                     tools:ignore="NestedWeights,RtlSymmetry"
                                     tools:text="@string/group_s" />
@@ -330,7 +330,7 @@
                                     android:includeFontPadding="false"
                                     android:paddingEnd="6dp"
                                     android:singleLine="true"
-                                    android:textColor="@color/tv_text_summary"
+                                    android:textColor="@color/skin_text_secondary"
                                     android:textSize="13sp"
                                     tools:ignore="NestedWeights,RtlSymmetry"
                                     tools:text="@string/toc_s" />
@@ -397,13 +397,13 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1px"
-            android:background="@color/bg_divider_line" />
+            android:background="@color/skin_stroke_hairline" />
 
         <LinearLayout
             android:id="@+id/fl_action"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/background_menu"
+            android:background="@color/skin_paper_raised"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="12dp"

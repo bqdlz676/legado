@@ -18,7 +18,7 @@
         android:id="@+id/ll_chapter_base_info"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/background"
+        android:background="@color/skin_paper_base"
         android:elevation="5dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -37,7 +37,7 @@
             android:paddingLeft="10dp"
             android:paddingRight="10dp"
             android:singleLine="true"
-            android:textColor="@color/primaryText"
+            android:textColor="@color/skin_text_primary"
             android:textSize="12sp" />
 
         <androidx.appcompat.widget.AppCompatImageView
