@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -37,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.core.host.SheetHostContract
 import io.legado.app.ui.components.contract.ComponentVisualState
+import io.legado.app.ui2.skin.compose.LocalSkin
 import kotlin.math.abs
 import kotlinx.coroutines.launch
 
@@ -123,10 +125,13 @@ fun InkBottomSheet(
     val progress = remember { Animatable(if (visible) 1f else 0f) }
     var dragOffsetPx by remember { mutableStateOf(0f) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    // 当前皮肤色板：描边色走皮肤 stroke 槽，随皮肤切换；其余取组件库语义 token。
+    val spec = LocalSkin.current
 
     LaunchedEffect(visible) {
         // 升起 / 回落均走 spring 物理（面板弹簧），阻尼刚度可调，不用固定时长遮罩补间。
-        progress.animateTo(if (visible) 1f else 0f, EasternTokens.panelSpring())
+        // 旧 EasternTokens.panelSpring() 收口为组件库 sheetSpring（阻尼 0.72 / 刚度 320，弹簧档原值保留）。
+        progress.animateTo(if (visible) 1f else 0f, ComponentTokens.sheetSpring())
     }
 
     if (progress.value == 0f && !visible) return
@@ -143,7 +148,8 @@ fun InkBottomSheet(
             Modifier
                 .fillMaxSize()
                 .background(
-                    EasternTokens.scrim.copy(alpha = SheetDetent.maskAlpha(progress.value)),
+                    // 旧 EasternTokens.scrim 换组件库 bgOverlay（墨 45%）；透明度随升起进度联动，口径逐条保留。
+                    ComponentTokens.bgOverlay.copy(alpha = SheetDetent.maskAlpha(progress.value)),
                 )
                 .then(rememberInkGesture(enabled = true, onClick = onDismiss).gestureModifier),
         )
@@ -166,7 +172,8 @@ fun InkBottomSheet(
                 // 磨砂毛玻璃：真实层模糊（API 31+ RenderEffect/BlurEffect，12dp）+ 暖金描边；
                 // 不用半透明纯色冒充磨砂。入场弹簧进度派生上浮位移。
                 .frostGlass(sheetShape)
-                .border(1.dp, EasternTokens.goldStroke, sheetShape)
+                // 旧 EasternTokens.goldStroke 换当前皮肤 strokeHairline 发丝描边；1dp 线宽与 sheetShape 圆角原样保留。
+                .border(1.dp, Color(spec.palette.strokeHairline), sheetShape)
                 .graphicsLayer { translationY = (1f - progress.value) * 120f }
                 .safeDrawingPadding(),
         ) {
@@ -181,7 +188,8 @@ fun InkBottomSheet(
                         .width(ComponentTokens.sheetGrabberWidth)
                         .height(ComponentTokens.sheetGrabberHeight)
                         .clip(RoundedCornerShape(50))
-                        .background(EasternTokens.gold),
+                        // 旧 EasternTokens.gold 换组件库品牌金 brandGold；横杠宽 / 高尺寸档保留。
+                        .background(ComponentTokens.brandGold),
                 )
             }
 
@@ -189,7 +197,8 @@ fun InkBottomSheet(
                 androidx.compose.foundation.text.BasicText(
                     text = title,
                     style = TextStyle(
-                        color = EasternTokens.ink,
+                        // 旧 EasternTokens.ink 换组件库主文字 textPrimary；17sp 衬线版式保留。
+                        color = ComponentTokens.textPrimary,
                         fontSize = 17.sp,
                         fontFamily = FontFamily.Serif,
                     ),

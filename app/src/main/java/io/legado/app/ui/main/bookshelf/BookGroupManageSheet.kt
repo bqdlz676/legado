@@ -673,7 +673,7 @@ private fun MembershipBookRow(
         animationSpec = InkMotion.pressFadeTween(),
         label = "memberRowOverlay",
     )
-    Row(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer(scaleX = scale, scaleY = scale)
@@ -683,16 +683,14 @@ private fun MembershipBookRow(
                 if (checked) Color(palette.gold1) else ComponentTokens.colorDivider,
                 shape,
             )
+            .padding(horizontal = 12.dp, vertical = 8.dp)
             .combinedClickable(
                 interactionSource = interaction,
                 indication = null,
                 onClick = onToggle,
-            )
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ),
     ) {
-        // 按压泛色层：朱砂 / 金 8%→16% 浸染，alpha 随 overlayAlpha 收尾；不遮挡封面与文字。
+        // 按压泛色层：matchParentSize 只能在 BoxScope 用，外层先套 Box 承载底材，本层在真 Box 作用域内铺满卡面、不挤压兄弟；朱砂 / 金 8%→16% 浸染，alpha 随 overlayAlpha 收尾。
         Box(
             Modifier
                 .matchParentSize()
@@ -702,37 +700,42 @@ private fun MembershipBookRow(
                     ),
                 ),
         )
-        CoverImage(
-            coverUrl = book.getDisplayCover(),
-            name = book.name,
-            author = book.author,
-            sourceOrigin = book.origin,
-            modifier = Modifier
-                .width(40.dp)
-                .aspectRatio(2f / 3f),
-            shape = RoundedCornerShape(6.dp),
-            noImageLabel = "无封面",
-        )
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            BasicText(
-                text = book.name.ifBlank { "无名卷" },
-                style = TextStyle(
-                    color = ComponentTokens.textPrimary,
-                    fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
-                    fontWeight = FontWeight.Medium,
-                ),
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            CoverImage(
+                coverUrl = book.getDisplayCover(),
+                name = book.name,
+                author = book.author,
+                sourceOrigin = book.origin,
+                modifier = Modifier
+                    .width(40.dp)
+                    .aspectRatio(2f / 3f),
+                shape = RoundedCornerShape(6.dp),
+                noImageLabel = "无封面",
             )
-            BasicText(
-                text = book.author.ifBlank { "佚名" },
-                style = TextStyle(
-                    color = ComponentTokens.textSecondary,
-                    fontSize = 11.sp,
-                    fontFamily = FontFamily.Serif,
-                ),
-            )
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                BasicText(
+                    text = book.name.ifBlank { "无名卷" },
+                    style = TextStyle(
+                        color = ComponentTokens.textPrimary,
+                        fontSize = 14.sp,
+                        fontFamily = FontFamily.Serif,
+                        fontWeight = FontWeight.Medium,
+                    ),
+                )
+                BasicText(
+                    text = book.author.ifBlank { "佚名" },
+                    style = TextStyle(
+                        color = ComponentTokens.textSecondary,
+                        fontSize = 11.sp,
+                        fontFamily = FontFamily.Serif,
+                    ),
+                )
+            }
+            CheckboxBox(checked = checked)
         }
-        CheckboxBox(checked = checked)
     }
 }
 

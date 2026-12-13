@@ -212,8 +212,11 @@ internal object ReaderEngineDrawFixtures {
             if (page.anchorStart < prevEnd) issues += "页锚点回退：page ${page.pageIndex}"
             prevEnd = page.anchorEnd
         }
-        if (book.pages.isNotEmpty() && book.pages.last().anchorEnd != plainSource.length) {
-            issues += "末页锚点未覆盖原文末尾：${book.pages.last().anchorEnd} != ${plainSource.length}"
+        // 锚点下标按原文（含段间换行）口径：与内核 PlacedLine.start/end、接线桥
+        // ChapterPlanBridge.isValid 对原文 text.length 的校验一致；拼接比对才去换行，
+        // 末页覆盖对 source.length，不复用 plainSource.length（两口径差段间换行数）。
+        if (book.pages.isNotEmpty() && book.pages.last().anchorEnd != book.source.length) {
+            issues += "末页锚点未覆盖原文末尾：${book.pages.last().anchorEnd} != ${book.source.length}"
         }
         return issues
     }

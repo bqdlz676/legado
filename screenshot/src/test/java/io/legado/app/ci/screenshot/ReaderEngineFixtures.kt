@@ -187,8 +187,11 @@ object ReaderEngineFixtures {
             }
             prevEnd = page.anchorEnd
         }
-        if (book.pages.isNotEmpty() && book.pages.last().anchorEnd != plainSource.length) {
-            issues += "末页锚点未覆盖原文末尾：${book.pages.last().anchorEnd} != ${plainSource.length}"
+        // 锚点下标按原文（含段间换行）口径：与内核 PlacedLine.start/end、接线桥
+        // ChapterPlanBridge.isValid 对原文 text.length 的校验一致；上面拼接比对才去换行，
+        // 两个长度口径不同，末页覆盖必须对 source.length，不能复用 plainSource.length。
+        if (book.pages.isNotEmpty() && book.pages.last().anchorEnd != book.source.length) {
+            issues += "末页锚点未覆盖原文末尾：${book.pages.last().anchorEnd} != ${book.source.length}"
         }
         return issues
     }

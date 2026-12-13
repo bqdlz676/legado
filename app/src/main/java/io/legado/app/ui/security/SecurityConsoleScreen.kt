@@ -42,7 +42,8 @@ import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.InkEmptyState
-import io.legado.app.ui.components.InkMotion
+// 为什么走 motion 子包：InkMotion 真实声明在 ui.components.motion，原 ui.components 路径会 Unresolved reference。
+import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.material.paperGrain
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter

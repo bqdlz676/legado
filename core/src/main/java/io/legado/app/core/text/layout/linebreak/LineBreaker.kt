@@ -232,7 +232,10 @@ object LineBreaker {
             val keep = cur.dropLast(1)
             val removed = units[cur.last()]
             val width = curWidth - removed.width
-            return BoundaryDecision(keep, nextIdx, false, BreakCandidate.Soft(units[keep.last()].end), width)
+            // 行尾禁则开标点摘出上行后须回采到下行首（与旧 core/compute/LineBreakPolicy 的
+            // requeue 同口径）：nextCursor 指被摘单元下标而非下一单元；原 nextIdx 会把被摘
+            // 单元跳过，开标点从行序列丢失（自检“逐行拼接 == 原文”据此掉字）。适用条件：本推移分支。
+            return BoundaryDecision(keep, cur.last(), false, BreakCandidate.Soft(units[keep.last()].end), width)
         }
         // 上行只剩开标点：标点不能孤悬行尾，也不能独自成行，强行把下一单元挂
         // 上行同线（接受超宽）；开标点与其后首字必须同线是硬约束，优先于版心宽。

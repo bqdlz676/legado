@@ -479,7 +479,8 @@ private fun ArrowButton(label: String, onClick: () -> Unit) {
  * @property stage 四态：Ready / Degraded / Empty / Failed
  * @property reason 缺件中文原因；可读态副行承接
  */
-private data class MoonPhaseSlot(
+// 为什么 public：ChronoScreen 是公开 Composable，其形参类型必须对 public 可见；private 会触发"exposes private-in-file parameter type"编译错。
+public data class MoonPhaseSlot(
     val phaseName: String?,
     val ageDays: Double?,
     val brightness: Double?,
@@ -591,7 +592,8 @@ private fun MoonDisc(slot: MoonPhaseSlot) {
         drawCircle(ComponentTokens.textTertiary.copy(alpha = 0.18f), r, c)
         if (!pending) {
             drawMoonLit(
-                brightness = (slot.brightness ?: 0.5f).coerceIn(0f, 1f),
+                // 为什么 toFloat：brightness 是 Double?，形参 brightness 为 Float；显式收敛到 Float，保留 0..1 夹取，避免 Double/Float 重载不匹配。
+                brightness = (slot.brightness ?: 0.5).toFloat().coerceIn(0f, 1f),
                 litOnRight = slot.waxing,
                 r = r,
                 center = c,

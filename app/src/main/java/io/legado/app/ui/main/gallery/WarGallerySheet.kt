@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -292,7 +291,7 @@ private fun GalleryRow(
                 onClick = onClick,
             ),
     ) {
-        // 按下泛色层：暖金辉光槽随 pressAlpha 0→1 淡入淡出；透明度是均匀过渡，故走 tween 不走弹簧。
+        // 按下泛色层：matchParentSize 只能在 BoxScope 用，本层在外层 Box 的真 Box 作用域内铺满整卡；该符号是 BoxScope 成员扩展、无顶层 foundation.layout.matchParentSize 导入，旧导入已删；暖金辉光槽随 pressAlpha 0→1 淡入淡出，透明度均匀过渡故走 tween 不走弹簧。
         Box(
             modifier = Modifier
                 .matchParentSize()

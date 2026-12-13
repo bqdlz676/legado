@@ -16,15 +16,19 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 磨砂毛玻璃材质（三屏 / 卡片 / 阅读页气泡之外的公共悬浮面统一入口）。
  *
+ * 取色口径：底色 / 暖染 / 描边全部经 [LocalSkin.current] 当前皮肤色板槽位取色，不再钉旧静态色板；
+ * 换肤触发重组，分层底色随当前皮肤走。材质档位（模糊半径 / 暖染 alpha / 受光 alpha / 噪点 alpha）
+ * 收口皮肤材质档与同包 [MaterialTokens]，本件不内联裸色值。
+ *
  * 三层口径：
  *  1. 真模糊：API 31（S）及以上挂 [Modifier.blur] 高斯层模糊；旧版本 / 低端档位不挂模糊层，
  *     由分层半透底色 + 种子颗粒叠层兜底，不用一块不透明纯色冒充磨砂。
- *  2. 分层底色：绢帛半透底（[EasternTokens.paperFrost]）+ 暖金暖染 + 顶部受光渐变，三层
+ *  2. 分层底色：浮起面板纸底（`palette.paperRaised`）+ 暖金暖染（`palette.gold1`）+ 顶部受光渐变，三层
  *     半透叠加，避免单层平涂的塑料感。
  *  3. 颗粒：[PaperGrain] 种子化噪点叠层，雾面质感。
  *
@@ -52,25 +56,32 @@ object FrostMaterial {
     fun supportsBlur(sdkInt: Int = Build.VERSION.SDK_INT): Boolean =
         sdkInt >= Build.VERSION_CODES.S
 
-    /** 三屏统一模糊半径（来自 [EasternTokens.FROST_BLUR_RADIUS_DP]）。 */
-    val blurRadius: Dp get() = EasternTokens.FROST_BLUR_RADIUS_DP
+    /** 三屏统一模糊半径：取当前皮肤材质档 `material.blurRadius`（dp 语义），负值夹 0 保底；不再钉旧静态色板的固定 12dp。 */
+    val blurRadius: Dp get() = LocalSkin.current.material.blurRadius.coerceAtLeast(0f).dp
 }
 
 /**
- * 磨砂分层底色：绢帛半透底 + 暖金暖染 + 顶部受光渐变；不含模糊层与颗粒，供修饰链拼装。
+ * 磨砂分层底色：浮起面板纸底 + 暖金暖染 + 顶部受光渐变；不含模糊层与颗粒，供修饰链拼装。
  */
-private fun Modifier.frostBase(shape: Shape): Modifier = this
-    .background(EasternTokens.paperFrost, shape)
-    .background(EasternTokens.gold.copy(alpha = MaterialTokens.FROST_WASH_ALPHA), shape)
-    .background(
-        Brush.verticalGradient(
-            colors = listOf(
-                Color.White.copy(alpha = MaterialTokens.FROST_SHEEN_ALPHA),
-                Color.Transparent,
+private fun Modifier.frostBase(shape: Shape): Modifier {
+    // 皮肤色板组合期读一次：LocalSkin 缺省回落绢帛墨金、未提供皮肤不抛异常；只读一次，不进绘制回调。
+    val palette = LocalSkin.current.palette
+    return this
+        // 第一层浮起纸底：取色槽 paperRaised（浮起面板面），承担原绢帛半透底的保底 tint 职责。
+        .background(Color(palette.paperRaised), shape)
+        // 第二层暖金暖染：取色槽 gold1（浅金暖染基准）；暖染 alpha 档位 FROST_WASH_ALPHA 原样保留。
+        .background(Color(palette.gold1).copy(alpha = MaterialTokens.FROST_WASH_ALPHA), shape)
+        // 第三层顶部受光：中性白 6% 渐变到透明；色板暂无中性高光槽，白保留平台常量，受光 alpha 档位 FROST_SHEEN_ALPHA 原样保留。
+        .background(
+            Brush.verticalGradient(
+                colors = listOf(
+                    Color.White.copy(alpha = MaterialTokens.FROST_SHEEN_ALPHA),
+                    Color.Transparent,
+                ),
             ),
-        ),
-        shape,
-    )
+            shape,
+        )
+}
 
 /**
  * 磨砂修饰链：圆角裁剪 + 真高斯模糊（API 31+）+ 分层底色。
@@ -80,7 +91,7 @@ private fun Modifier.frostBase(shape: Shape): Modifier = this
  * 指望背板被模糊。
  *
  * @param shape 面板圆角。
- * @param radius 模糊半径，默认三屏统一档；变体不得另传私有值，真要分档先在 [EasternTokens] 立档。
+ * @param radius 模糊半径，默认三屏统一档；变体不得另传私有值，真要分档先在皮肤材质档 / [MaterialTokens] 立档。
  * @param enabled 低端机传 false 不挂模糊层，底色由分层半透 + 颗粒保底，保帧预算。
  */
 fun Modifier.frostMaterial(
@@ -91,6 +102,7 @@ fun Modifier.frostMaterial(
     .clip(shape)
     .then(
         if (enabled && FrostMaterial.supportsBlur()) {
+            // 真高斯模糊层：边缘 Unbounded，半径取统一档；低端 / 旧版本由分层底色兜底。
             Modifier.blur(radius = radius, edgeTreatment = BlurredEdgeTreatment.Unbounded)
         } else {
             Modifier
@@ -129,6 +141,8 @@ fun BackdropFrostPanel(
     enabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
+    // 皮肤色板组合期读一次：描边槽随当前皮肤走；不进绘制回调。
+    val palette = LocalSkin.current.palette
     Box(modifier = modifier) {
         // 背景采样层：高斯只作用于这份背景副本。
         Box(
@@ -150,8 +164,10 @@ fun BackdropFrostPanel(
             Modifier
                 .matchParentSize()
                 .frostBase(shape)
+                // 颗粒叠层：噪点 alpha 档位 FROST_GRAIN_ALPHA 原样保留，不减弱雾面强度。
                 .paperGrain(alpha = MaterialTokens.FROST_GRAIN_ALPHA)
-                .border(1.dp, EasternTokens.goldStroke, shape),
+                // 暖金描边：取色槽 strokeHairline（细线金描边），描边宽度 1dp 原样保留。
+                .border(1.dp, Color(palette.strokeHairline), shape),
         ) {
             content()
         }
@@ -176,13 +192,17 @@ fun FrostPanel(
     enabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
+    // 皮肤色板组合期读一次：描边槽随当前皮肤走；不进绘制回调。
+    val palette = LocalSkin.current.palette
     Box(modifier = modifier) {
         Box(
             Modifier
                 .matchParentSize()
                 .frostMaterial(shape = shape, enabled = enabled)
+                // 颗粒叠层：噪点 alpha 档位 FROST_GRAIN_ALPHA 原样保留。
                 .paperGrain(alpha = MaterialTokens.FROST_GRAIN_ALPHA)
-                .border(1.dp, EasternTokens.goldStroke, shape),
+                // 暖金描边：取色槽 strokeHairline（细线金描边），描边宽度 1dp 原样保留。
+                .border(1.dp, Color(palette.strokeHairline), shape),
         )
         Box(Modifier.matchParentSize()) {
             content()

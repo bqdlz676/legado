@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -43,14 +44,17 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.FrostPanel
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.rememberSpringEnter
+import io.legado.app.ui.components.springEnter
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 落文 · 弹窗共用骨架（D1 界面皮重写批次）。
  *
  * 口径：
- * - 颜色 / 圆角 / 曲线 / 时长一律取 [ComponentTokens]（转发 [io.legado.app.ui.components.ComponentPalette]），
+ * - 颜色一律取当前皮肤 [LocalSkin] 色板；圆角 / 发丝线宽 / 间距走 [ComponentTokens]，
  *   本骨架不内联裸 hex；磨砂毛玻璃复用既有 [FrostPanel]，不另起一套模糊实现。
  * - 形参只收纯展示状态与回调 lambda；不引用 Context / ViewModel / SharedPreferences / Room DAO / 位图。
  * - 触达区 ≥ 48dp；勾选 / 单选 / 滑块 / 输入框全部为可点实现，读屏语义补 Role.Button / selected。
@@ -63,8 +67,14 @@ fun DialogPanel(
     shape: Shape = RoundedCornerShape(ComponentTokens.cardRadius),
     content: @Composable () -> Unit,
 ) {
+    // 当前皮肤色板：面板底色 / 描边 / 文字全部从 palette 取，屏内不写裸色值。
+    val palette = LocalSkin.current.palette
+    // 进场 spring：浮层档位走统一 [InkMotion.sheetSpring]，透明度 / 微缩放 / 上浮位移由 rememberSpringEnter 派生。
+    val enter = rememberSpringEnter(visible = true, spec = InkMotion.sheetSpring())
     FrostPanel(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .springEnter(enter),
         shape = shape,
     ) {
         Column(
@@ -87,6 +97,8 @@ fun DialogHeader(
     onClose: (() -> Unit)? = null,
     actionSlot: @Composable (() -> Unit)? = null,
 ) {
+    // 取当前皮肤色板：标题墨色 / 副文茶褐随皮肤切换。
+    val palette = LocalSkin.current.palette
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -95,7 +107,7 @@ fun DialogHeader(
             BasicDialogText(
                 title,
                 style = TextStyle(
-                    color = ComponentTokens.textPrimary,
+                    color = Color(palette.textPrimary),
                     fontSize = 18.sp,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.SemiBold,
@@ -106,7 +118,7 @@ fun DialogHeader(
                 BasicDialogText(
                     subtitle,
                     style = TextStyle(
-                        color = ComponentTokens.textSecondary,
+                        color = Color(palette.textSecondary),
                         fontSize = 12.sp,
                         fontFamily = FontFamily.SansSerif,
                     ),
@@ -120,7 +132,7 @@ fun DialogHeader(
     }
 }
 
-/** 弹窗底部按钮行：主按钮（朱砂/暖金）+ 次按钮（幽灵）+ 可选危险按钮。 */
+/** 弹窗底部按钮行：主按钮（暖金）+ 次按钮（幽灵）+ 可选危险按钮。 */
 @Composable
 fun DialogFooter(
     primaryLabel: String,
@@ -157,11 +169,13 @@ fun DialogPrimaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    // 取当前皮肤色板：金底取 gold1，禁用底回落三级墨；前景墨色随皮肤。
+    val palette = LocalSkin.current.palette
     Box(
         modifier = modifier
             .heightIn(min = 40.dp)
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
-            .background(if (enabled) ComponentTokens.brandGold else ComponentTokens.textTertiary)
+            .background(if (enabled) Color(palette.gold1) else Color(palette.textTertiary))
             .clickable(enabled = enabled, onClick = onClick)
             .semantics { role = Role.Button },
         contentAlignment = Alignment.Center,
@@ -171,7 +185,7 @@ fun DialogPrimaryButton(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             style = TextStyle(
                 // R78：金底 sanctioned 前景为深墨（R60 第 9 项 8.06 达标）；禁用态保留纸白豁免档。
-                color = if (enabled) ComponentTokens.textPrimary else ComponentTokens.bgPage,
+                color = if (enabled) Color(palette.textPrimary) else Color(palette.paperBase),
                 fontSize = 14.sp,
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.Medium,
@@ -180,7 +194,7 @@ fun DialogPrimaryButton(
     }
 }
 
-/** 幽灵次按钮：绢帛面 + 暖金细描边；danger 态文字走朱砂。 */
+/** 幽灵次按钮：绢帛面 + 暖金发丝描边；danger 态文字走朱砂强调。 */
 @Composable
 fun DialogGhostButton(
     text: String,
@@ -189,11 +203,13 @@ fun DialogGhostButton(
     enabled: Boolean = true,
     danger: Boolean = false,
 ) {
+    // 取当前皮肤色板：发丝描边走 strokeHairline，危险文字走 accent，次文走 textSecondary。
+    val palette = LocalSkin.current.palette
     Box(
         modifier = modifier
             .heightIn(min = 40.dp)
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
-            .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.buttonRadius))
+            .border(ComponentTokens.borderWidth, Color(palette.strokeHairline), RoundedCornerShape(ComponentTokens.buttonRadius))
             .clickable(enabled = enabled, onClick = onClick)
             .semantics { role = Role.Button },
         contentAlignment = Alignment.Center,
@@ -202,7 +218,7 @@ fun DialogGhostButton(
             text,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             style = TextStyle(
-                color = if (danger) ComponentTokens.textAccent else ComponentTokens.textSecondary,
+                color = if (danger) Color(palette.accent) else Color(palette.textSecondary),
                 fontSize = 14.sp,
                 fontFamily = FontFamily.Serif,
             ),
@@ -219,6 +235,8 @@ fun DialogIconButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    // 取当前皮肤色板：glyph 墨色走 textSecondary。
+    val palette = LocalSkin.current.palette
     Box(
         modifier = modifier
             .size(48.dp)
@@ -230,7 +248,7 @@ fun DialogIconButton(
         BasicDialogText(
             glyph,
             style = TextStyle(
-                color = ComponentTokens.textSecondary,
+                color = Color(palette.textSecondary),
                 fontSize = 16.sp,
                 fontFamily = FontFamily.Serif,
             ),
@@ -247,6 +265,8 @@ fun DialogRadioOption(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    // 取当前皮肤色板：选中填 gold1，未选绢帛浮起面，描边 strokeHairline，内芯纸白底。
+    val palette = LocalSkin.current.palette
     Row(
         modifier = modifier
             .heightIn(min = 48.dp)
@@ -264,8 +284,8 @@ fun DialogRadioOption(
             Modifier
                 .size(20.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(if (selected) ComponentTokens.brandGold else ComponentTokens.bgSurface)
-                .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(10.dp)),
+                .background(if (selected) Color(palette.gold1) else Color(palette.paperRaised))
+                .border(ComponentTokens.borderWidth, Color(palette.strokeHairline), RoundedCornerShape(10.dp)),
             contentAlignment = Alignment.Center,
         ) {
             if (selected) {
@@ -273,14 +293,14 @@ fun DialogRadioOption(
                     Modifier
                         .size(8.dp)
                         .clip(RoundedCornerShape(4.dp))
-                        .background(ComponentTokens.bgPage),
+                        .background(Color(palette.paperBase)),
                 )
             }
         }
         BasicDialogText(
             label,
             style = TextStyle(
-                color = ComponentTokens.textPrimary,
+                color = Color(palette.textPrimary),
                 fontSize = 14.sp,
                 fontFamily = FontFamily.Serif,
             ),
@@ -297,6 +317,8 @@ fun DialogCheckRow(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    // 取当前皮肤色板：选中填 gold1，未选绢帛浮起面，描边 strokeHairline，对勾墨色 textPrimary。
+    val palette = LocalSkin.current.palette
     Row(
         modifier = modifier
             .heightIn(min = 48.dp)
@@ -314,8 +336,8 @@ fun DialogCheckRow(
             Modifier
                 .size(20.dp)
                 .clip(RoundedCornerShape(6.dp))
-                .background(if (checked) ComponentTokens.brandGold else ComponentTokens.bgSurface)
-                .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(6.dp)),
+                .background(if (checked) Color(palette.gold1) else Color(palette.paperRaised))
+                .border(ComponentTokens.borderWidth, Color(palette.strokeHairline), RoundedCornerShape(6.dp)),
             contentAlignment = Alignment.Center,
         ) {
             if (checked) {
@@ -323,7 +345,7 @@ fun DialogCheckRow(
                     "✓",
                     style = TextStyle(
                         // R78：金底对勾取深墨前景（金底 8.06），不再压纸白（金底 2.01 不达标）。
-                        color = ComponentTokens.textPrimary,
+                        color = Color(palette.textPrimary),
                         fontSize = 13.sp,
                         fontFamily = FontFamily.Serif,
                     ),
@@ -333,7 +355,7 @@ fun DialogCheckRow(
         BasicDialogText(
             label,
             style = TextStyle(
-                color = ComponentTokens.textPrimary,
+                color = Color(palette.textPrimary),
                 fontSize = 14.sp,
                 fontFamily = FontFamily.Serif,
             ),
@@ -352,6 +374,8 @@ fun DialogSliderRow(
     valueLabel: String? = null,
     enabled: Boolean = true,
 ) {
+    // 取当前皮肤色板：标题墨色 textPrimary，现值标签 textSecondary。
+    val palette = LocalSkin.current.palette
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -361,7 +385,7 @@ fun DialogSliderRow(
                 title,
                 modifier = Modifier.weight(1f),
                 style = TextStyle(
-                    color = ComponentTokens.textPrimary,
+                    color = Color(palette.textPrimary),
                     fontSize = 14.sp,
                     fontFamily = FontFamily.Serif,
                 ),
@@ -370,7 +394,7 @@ fun DialogSliderRow(
                 BasicDialogText(
                     valueLabel,
                     style = TextStyle(
-                        color = ComponentTokens.textSecondary,
+                        color = Color(palette.textSecondary),
                         fontSize = 12.sp,
                         fontFamily = FontFamily.SansSerif,
                     ),
@@ -398,6 +422,8 @@ private fun DialogSeekBar(
     enabled: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    // 取当前皮肤色板：空轨 strokeHairline，已读段 gold3 深金，拇指 gold1 + 发丝描边。
+    val palette = LocalSkin.current.palette
     val fraction = if (max <= 0) 0f else value.toFloat() / max.toFloat()
     var trackWidth by remember { mutableIntStateOf(0) }
     Box(
@@ -426,14 +452,14 @@ private fun DialogSeekBar(
                 .fillMaxWidth()
                 .height(4.dp)
                 .clip(RoundedCornerShape(2.dp))
-                .background(EasternTokens.goldStroke),
+                .background(Color(palette.strokeHairline)),
         )
         Box(
             Modifier
                 .fillMaxWidth(fraction.coerceIn(0f, 1f))
                 .height(4.dp)
                 .clip(RoundedCornerShape(2.dp))
-                .background(ComponentTokens.brandCopper),
+                .background(Color(palette.gold3)),
         )
         val thumbStartDp = with(LocalDensity.current) {
             (fraction * trackWidth).toInt().coerceAtLeast(0).toDp()
@@ -443,8 +469,8 @@ private fun DialogSeekBar(
                 .padding(start = thumbStartDp)
                 .size(20.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(ComponentTokens.brandGold)
-                .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(10.dp)),
+                .background(Color(palette.gold1))
+                .border(ComponentTokens.borderWidth, Color(palette.strokeHairline), RoundedCornerShape(10.dp)),
         )
     }
 }
@@ -464,12 +490,14 @@ fun DialogTextField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     trailing: @Composable (() -> Unit)? = null,
 ) {
+    // 取当前皮肤色板：绢帛浮起面底、发丝描边、正文墨色、占位三级墨、光标 accent。
+    val palette = LocalSkin.current.palette
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (!label.isNullOrBlank()) {
             BasicDialogText(
                 label,
                 style = TextStyle(
-                    color = ComponentTokens.textSecondary,
+                    color = Color(palette.textSecondary),
                     fontSize = 13.sp,
                     fontFamily = FontFamily.Serif,
                 ),
@@ -480,8 +508,8 @@ fun DialogTextField(
                 modifier = Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
-                    .background(ComponentTokens.bgSurface)
-                    .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.bubbleRadius))
+                    .background(Color(palette.paperRaised))
+                    .border(ComponentTokens.borderWidth, Color(palette.strokeHairline), RoundedCornerShape(ComponentTokens.bubbleRadius))
                     .padding(horizontal = 12.dp, vertical = 10.dp),
             ) {
                 BasicTextField(
@@ -491,18 +519,18 @@ fun DialogTextField(
                     enabled = enabled,
                     visualTransformation = visualTransformation,
                     textStyle = TextStyle(
-                        color = if (enabled) ComponentTokens.textPrimary else ComponentTokens.textTertiary,
+                        color = if (enabled) Color(palette.textPrimary) else Color(palette.textTertiary),
                         fontSize = 15.sp,
                         fontFamily = if (monospace) FontFamily.Monospace else FontFamily.Serif,
                     ),
-                    cursorBrush = androidx.compose.ui.graphics.SolidColor(ComponentTokens.textAccent),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(Color(palette.accent)),
                     keyboardOptions = keyboardOptions,
                     decorationBox = { inner ->
                         if (value.isEmpty()) {
                             BasicDialogText(
                                 hint,
                                 style = TextStyle(
-                                    color = ComponentTokens.textTertiary,
+                                    color = Color(palette.textTertiary),
                                     fontSize = 15.sp,
                                     fontFamily = if (monospace) FontFamily.Monospace else FontFamily.Serif,
                                 ),
@@ -519,14 +547,16 @@ fun DialogTextField(
     }
 }
 
-/** 分区小标题（石青 14sp）。 */
+/** 分区小标题（提示蓝 14sp）。 */
 @Composable
 fun DialogSectionLabel(text: String, modifier: Modifier = Modifier) {
+    // 取当前皮肤色板：分区标题走 info 提示色，与设置页分组标题同口径。
+    val palette = LocalSkin.current.palette
     BasicDialogText(
         text,
         modifier = modifier.padding(vertical = 4.dp),
         style = TextStyle(
-            color = ComponentTokens.stoneBlue,
+            color = Color(palette.info),
             fontSize = 14.sp,
             fontFamily = FontFamily.SansSerif,
             fontWeight = FontWeight.Medium,
