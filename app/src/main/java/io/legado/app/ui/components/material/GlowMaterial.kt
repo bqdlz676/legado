@@ -41,29 +41,23 @@ fun WarmGoldGlow(
             val short = size.minDimension
 
             val outer = Brush.radialGradient(
-                colorStops = listOf(
-                    0f to base.copy(alpha = base.alpha * MaterialTokens.GLOW_OUTER_ALPHA * scale),
-                    0.55f to base.copy(alpha = base.alpha * MaterialTokens.GLOW_OUTER_ALPHA * 0.4f * scale),
-                    1f to Color.Transparent,
-                ),
+                0f to base.copy(alpha = base.alpha * MaterialTokens.GLOW_OUTER_ALPHA * scale),
+                0.55f to base.copy(alpha = base.alpha * MaterialTokens.GLOW_OUTER_ALPHA * 0.4f * scale),
+                1f to Color.Transparent,
                 center = center,
                 radius = short * MaterialTokens.GLOW_OUTER_RADIUS,
             )
             val midBrush = Brush.radialGradient(
-                colorStops = listOf(
-                    0f to mid.copy(alpha = mid.alpha * MaterialTokens.GLOW_MID_ALPHA * scale),
-                    1f to Color.Transparent,
-                ),
+                0f to mid.copy(alpha = mid.alpha * MaterialTokens.GLOW_MID_ALPHA * scale),
+                1f to Color.Transparent,
                 center = center,
                 radius = short * MaterialTokens.GLOW_MID_RADIUS,
             )
             val coreBrush = Brush.radialGradient(
-                colorStops = listOf(
-                    0f to core.copy(
-                        alpha = MaterialTokens.GLOW_CORE_GOLD_ALPHA * MaterialTokens.GLOW_CORE_ALPHA * scale,
-                    ),
-                    1f to Color.Transparent,
+                0f to core.copy(
+                    alpha = MaterialTokens.GLOW_CORE_GOLD_ALPHA * MaterialTokens.GLOW_CORE_ALPHA * scale,
                 ),
+                1f to Color.Transparent,
                 center = center,
                 radius = short * MaterialTokens.GLOW_CORE_RADIUS,
             )

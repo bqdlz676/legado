@@ -85,13 +85,6 @@ data class InkFleck(
     val gold: Boolean,
 )
 
-/** 一轮墨爆的粒子几何（纯 JVM 数据，Compose 只负责按进度画出来）。 */
-data class InkExplosionModel(
-    val blots: List<InkBlot>,
-    val halos: List<InkHalo>,
-    val flecks: List<InkFleck>,
-)
-
 /** 种子化 LCG：固定序列，重组 / 出帧不漂移，单测可复现。 */
 private class InkExplosionRng(seed: Long) {
     private var state = seed and Long.MAX_VALUE
@@ -102,149 +95,153 @@ private class InkExplosionRng(seed: Long) {
     }
 }
 
-/** 粒子几何构建：数量钳位，方向 / 距离 / 半径 / 浓淡 / 延迟全部由种子序列决定。 */
-object InkExplosionModel {
+/** 一轮墨爆的粒子几何（纯 JVM 数据，Compose 只负责按进度画出来）。 */
+data class InkExplosionModel(
+    val blots: List<InkBlot>,
+    val halos: List<InkHalo>,
+    val flecks: List<InkFleck>,
+) {
+    /** 粒子几何构建：数量钳位，方向 / 距离 / 半径 / 浓淡 / 延迟全部由种子序列决定。 */
+    companion object {
 
-    /** 总量硬上限：默认 52，配置上调后仍钳在 60 以内，保证低端机单帧可跑。 */
-    const val MAX_TOTAL: Int = 60
+        /** 总量硬上限：默认 52，配置上调后仍钳在 60 以内，保证低端机单帧可跑。 */
+        const val MAX_TOTAL: Int = 60
 
-    private const val BLOT_COUNT: Int = 7
-    private const val HALO_COUNT: Int = 3
+        private const val BLOT_COUNT: Int = 7
+        private const val HALO_COUNT: Int = 3
 
-    fun build(config: InkExplosionConfig): InkExplosionModel {
-        val rng = InkExplosionRng(config.seed)
-        // 墨碎点 + 金碎点合计不超过总量上限减去墨斑 / 墨晕
-        val budget = MAX_TOTAL - BLOT_COUNT - HALO_COUNT
-        val ink = config.inkCount.coerceIn(0, budget)
-        val gold = config.goldCount.coerceIn(0, (budget - ink).coerceAtLeast(0))
+        fun build(config: InkExplosionConfig): InkExplosionModel {
+            val rng = InkExplosionRng(config.seed)
+            // 墨碎点 + 金碎点合计不超过总量上限减去墨斑 / 墨晕
+            val budget = MAX_TOTAL - BLOT_COUNT - HALO_COUNT
+            val ink = config.inkCount.coerceIn(0, budget)
+            val gold = config.goldCount.coerceIn(0, (budget - ink).coerceAtLeast(0))
 
-        val blots = List(BLOT_COUNT) {
-            val angle = rng.next() * 2f * PI.toFloat()
-            InkBlot(
-                dirX = cos(angle.toDouble()).toFloat(),
-                dirY = sin(angle.toDouble()).toFloat(),
-                offsetRatio = rng.next() * 0.45f,
-                radiusRatio = 0.45f + rng.next() * 0.55f,
-                alpha = 0.55f + rng.next() * 0.40f,
-            )
+            val blots = List(BLOT_COUNT) {
+                val angle = rng.next() * 2f * PI.toFloat()
+                InkBlot(
+                    dirX = cos(angle.toDouble()).toFloat(),
+                    dirY = sin(angle.toDouble()).toFloat(),
+                    offsetRatio = rng.next() * 0.45f,
+                    radiusRatio = 0.45f + rng.next() * 0.55f,
+                    alpha = 0.55f + rng.next() * 0.40f,
+                )
+            }
+            val halos = List(HALO_COUNT) {
+                val angle = rng.next() * 2f * PI.toFloat()
+                InkHalo(
+                    dirX = cos(angle.toDouble()).toFloat(),
+                    dirY = sin(angle.toDouble()).toFloat(),
+                    offsetRatio = rng.next() * 0.20f,
+                    radiusRatio = 1.40f + rng.next() * 0.80f,
+                    alpha = 0.06f + rng.next() * 0.04f,
+                )
+            }
+            val flecks = List(ink + gold) { index ->
+                val goldFleck = index >= ink
+                val angle = rng.next() * 2f * PI.toFloat()
+                InkFleck(
+                    dirX = cos(angle.toDouble()).toFloat(),
+                    // 轻微向上偏置：墨滴落纸后碎点略向上溅，避免纯径向圆盘感
+                    dirY = sin(angle.toDouble()).toFloat() - 0.12f,
+                    travelRatio = 0.10f + rng.next() * 0.30f,
+                    radiusDp = if (goldFleck) 0.8f + rng.next() * 0.8f else 1.0f + rng.next() * 1.6f,
+                    alpha = 0.55f + rng.next() * 0.40f,
+                    delay = rng.next() * 0.12f,
+                    gold = goldFleck,
+                )
+            }
+            return InkExplosionModel(blots, halos, flecks)
         }
-        val halos = List(HALO_COUNT) {
-            val angle = rng.next() * 2f * PI.toFloat()
-            InkHalo(
-                dirX = cos(angle.toDouble()).toFloat(),
-                dirY = sin(angle.toDouble()).toFloat(),
-                offsetRatio = rng.next() * 0.20f,
-                radiusRatio = 1.40f + rng.next() * 0.80f,
-                alpha = 0.06f + rng.next() * 0.04f,
-            )
-        }
-        val flecks = List(ink + gold) { index ->
-            val goldFleck = index >= ink
-            val angle = rng.next() * 2f * PI.toFloat()
-            InkFleck(
-                dirX = cos(angle.toDouble()).toFloat(),
-                // 轻微向上偏置：墨滴落纸后碎点略向上溅，避免纯径向圆盘感
-                dirY = sin(angle.toDouble()).toFloat() - 0.12f,
-                travelRatio = 0.10f + rng.next() * 0.30f,
-                radiusDp = if (goldFleck) 0.8f + rng.next() * 0.8f else 1.0f + rng.next() * 1.6f,
-                alpha = 0.55f + rng.next() * 0.40f,
-                delay = rng.next() * 0.12f,
-                gold = goldFleck,
-            )
-        }
-        return InkExplosionModel(blots, halos, flecks)
     }
 }
+
+/** 扩散段终点（0.58）：此前碎点飞散、墨团铺开；此后进入消散渐隐。 */
+private const val DISSIPATE_START: Float = 0.58f
 
 /** 墨爆绘制：进度 t ∈ [0,1] 跨「起爆 / 扩散 / 消散」三段；纯函数，无状态、无每帧对象分配。 */
-object InkExplosionDraw {
+private fun DrawScope.drawInkExplosion(
+    progress: Float,
+    config: InkExplosionConfig,
+    model: InkExplosionModel,
+) {
+    val t = progress.coerceIn(0f, 1f)
+    if (t <= 0f) return
+    val centerX = size.width / 2f
+    val centerY = size.height / 2f
+    val minSide = minOf(size.width, size.height)
+    val corePx = config.coreRadiusDp.dp.toPx()
+    val ringPx = config.ringRadiusDp.dp.toPx()
 
-    /** 扩散段终点（0.58）：此前碎点飞散、墨团铺开；此后进入消散渐隐。 */
-    private const val DISSIPATE_START: Float = 0.58f
+    // 入场：8% 时长内快速显出；消散：0.58 之后整体 alpha 线性渐隐，不硬切
+    val fadeIn = (t / 0.08f).coerceIn(0f, 1f)
+    val fadeOut = 1f - ((t - DISSIPATE_START) / (1f - DISSIPATE_START)).coerceIn(0f, 1f)
 
-    fun DrawScope.draw(
-        progress: Float,
-        config: InkExplosionConfig,
-        model: InkExplosionModel,
-    ) {
-        val t = progress.coerceIn(0f, 1f)
-        if (t <= 0f) return
-        val centerX = size.width / 2f
-        val centerY = size.height / 2f
-        val minSide = minOf(size.width, size.height)
-        val corePx = config.coreRadiusDp.dp.toPx()
-        val ringPx = config.ringRadiusDp.dp.toPx()
+    val inkPrimary = ComponentTokens.textPrimary
+    val inkSecondary = ComponentTokens.textSecondary
+    val gold = ComponentTokens.brandGold
 
-        // 入场：8% 时长内快速显出；消散：0.58 之后整体 alpha 线性渐隐，不硬切
-        val fadeIn = (t / 0.08f).coerceIn(0f, 1f)
-        val fadeOut = 1f - ((t - DISSIPATE_START) / (1f - DISSIPATE_START)).coerceIn(0f, 1f)
-
-        val inkPrimary = ComponentTokens.textPrimary
-        val inkSecondary = ComponentTokens.textSecondary
-        val gold = ComponentTokens.brandGold
-
-        // ① 墨晕（最底层）：慢扩散、低透明度，宣纸洇开的边缘
-        val haloGrow = easeOutCubic((t / 0.70f).coerceIn(0f, 1f))
-        model.halos.forEach { h ->
-            val r = corePx * h.radiusRatio * haloGrow
-            val x = centerX + h.dirX * h.offsetRatio * corePx * haloGrow
-            val y = centerY + h.dirY * h.offsetRatio * corePx * haloGrow
-            drawCircle(
-                color = inkSecondary,
-                radius = r,
-                center = Offset(x, y),
-                alpha = h.alpha * fadeOut,
-            )
-        }
-
-        // ② 冲击环（起爆段）：圆环外扩后淡出，只在起爆段可见
-        val ringT = (t / 0.24f).coerceIn(0f, 1f)
-        if (ringT < 1f) {
-            val ringR = ringPx * easeOutCubic(ringT)
-            drawCircle(
-                color = inkPrimary,
-                radius = ringR,
-                center = Offset(centerX, centerY),
-                alpha = 0.20f * (1f - ringT) * fadeIn,
-                style = Stroke(width = 1.5.dp.toPx()),
-            )
-        }
-
-        // ③ 核心墨斑：多团偏心墨斑叠出不规则浓墨团，浓淡各不相同
-        val coreGrow = easeOutCubic((t / 0.50f).coerceIn(0f, 1f))
-        model.blots.forEach { b ->
-            val r = corePx * b.radiusRatio * coreGrow
-            val x = centerX + b.dirX * b.offsetRatio * corePx * coreGrow * 0.55f
-            val y = centerY + b.dirY * b.offsetRatio * corePx * coreGrow * 0.55f
-            drawCircle(
-                color = inkPrimary,
-                radius = r,
-                center = Offset(x, y),
-                alpha = b.alpha * fadeIn * fadeOut,
-            )
-        }
-
-        // ④ 飞溅碎点：径向飞出，错峰延迟；墨色为主，少量暖金点缀
-        model.flecks.forEach { f ->
-            val ft = ((t - f.delay) / (1f - f.delay)).coerceIn(0f, 1f)
-            if (ft <= 0f) return@forEach
-            val dist = easeOutCubic(ft) * f.travelRatio * minSide
-            val x = centerX + f.dirX * dist
-            val y = centerY + f.dirY * dist
-            val r = f.radiusDp.dp.toPx()
-            // 飞行末段再压一档亮度，配合整体 fadeOut 收尾
-            val a = f.alpha * fadeOut * (1f - ft * 0.25f)
-            drawCircle(
-                color = if (f.gold) gold else inkSecondary,
-                radius = r,
-                center = Offset(x, y),
-                alpha = a,
-            )
-        }
+    // ① 墨晕（最底层）：慢扩散、低透明度，宣纸洇开的边缘
+    val haloGrow = easeOutCubic((t / 0.70f).coerceIn(0f, 1f))
+    model.halos.forEach { h ->
+        val r = corePx * h.radiusRatio * haloGrow
+        val x = centerX + h.dirX * h.offsetRatio * corePx * haloGrow
+        val y = centerY + h.dirY * h.offsetRatio * corePx * haloGrow
+        drawCircle(
+            color = inkSecondary,
+            radius = r,
+            center = Offset(x, y),
+            alpha = h.alpha * fadeOut,
+        )
     }
 
-    private fun easeOutCubic(u: Float): Float = 1f - (1f - u) * (1f - u) * (1f - u)
+    // ② 冲击环（起爆段）：圆环外扩后淡出，只在起爆段可见
+    val ringT = (t / 0.24f).coerceIn(0f, 1f)
+    if (ringT < 1f) {
+        val ringR = ringPx * easeOutCubic(ringT)
+        drawCircle(
+            color = inkPrimary,
+            radius = ringR,
+            center = Offset(centerX, centerY),
+            alpha = 0.20f * (1f - ringT) * fadeIn,
+            style = Stroke(width = 1.5.dp.toPx()),
+        )
+    }
+
+    // ③ 核心墨斑：多团偏心墨斑叠出不规则浓墨团，浓淡各不相同
+    val coreGrow = easeOutCubic((t / 0.50f).coerceIn(0f, 1f))
+    model.blots.forEach { b ->
+        val r = corePx * b.radiusRatio * coreGrow
+        val x = centerX + b.dirX * b.offsetRatio * corePx * coreGrow * 0.55f
+        val y = centerY + b.dirY * b.offsetRatio * corePx * coreGrow * 0.55f
+        drawCircle(
+            color = inkPrimary,
+            radius = r,
+            center = Offset(x, y),
+            alpha = b.alpha * fadeIn * fadeOut,
+        )
+    }
+
+    // ④ 飞溅碎点：径向飞出，错峰延迟；墨色为主，少量暖金点缀
+    model.flecks.forEach { f ->
+        val ft = ((t - f.delay) / (1f - f.delay)).coerceIn(0f, 1f)
+        if (ft <= 0f) return@forEach
+        val dist = easeOutCubic(ft) * f.travelRatio * minSide
+        val x = centerX + f.dirX * dist
+        val y = centerY + f.dirY * dist
+        val r = f.radiusDp.dp.toPx()
+        // 飞行末段再压一档亮度，配合整体 fadeOut 收尾
+        val a = f.alpha * fadeOut * (1f - ft * 0.25f)
+        drawCircle(
+            color = if (f.gold) gold else inkSecondary,
+            radius = r,
+            center = Offset(x, y),
+            alpha = a,
+        )
+    }
 }
+
+private fun easeOutCubic(u: Float): Float = 1f - (1f - u) * (1f - u) * (1f - u)
 
 /**
  * 墨爆粒子组件。
@@ -276,6 +273,6 @@ fun InkExplosion(
         onFinished()
     }
     Canvas(modifier = modifier) {
-        InkExplosionDraw.draw(progress.value, config, model)
+        drawInkExplosion(progress.value, config, model)
     }
 }
