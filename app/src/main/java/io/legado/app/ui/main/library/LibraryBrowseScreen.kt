@@ -1,8 +1,11 @@
 package io.legado.app.ui.main.library
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -37,8 +41,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkEmptyState
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.rememberSpringEnter
+import io.legado.app.ui.components.springEnter
 
 /**
  * 馆藏分类浏览页（X71）。
@@ -46,8 +54,12 @@ import io.legado.app.ui.components.InkEmptyState
  * 三段结构：顶栏（返回 + 模式标题 + 关键字检索）→ 分类树横排类目 → 条目列表；
  * 点条目起详情半屏，展示内核真实字段并挂关联跳转。三类模式共用本件，不另造第二套页面。
  *
- * 视觉口径：绢帛底 / 墨字 / 暖金描边 / 茶玻遮罩，颜色只取 [EasternTokens]；动效走 spring，
- * 不写固定时长补间。空结果给说明文案，不留白、不崩溃。
+ * 视觉口径：绢帛底 [ComponentTokens.bgPage] / 墨字 [ComponentTokens.textPrimary] /
+ * 暖金辉光 [ComponentTokens.colorGlow] / 茶玻遮罩 [ComponentTokens.bgOverlay]，
+ * 金色描边走 [EasternTokens.goldStroke]；圆角 / 间距全部取 [ComponentTokens] 阶梯，
+ * 不写裸 hex 与私有 dp/sp 常量。动效：进场 [rememberSpringEnter] / [springEnter] 面板档弹簧；
+ * 可点件按压微缩走 [InkMotion.pressSpring] 近临界阻尼，不挂 Material ripple。
+ * 空结果给说明文案，不留白、不崩溃。
  */
 @Composable
 fun LibraryBrowseScreen(
@@ -84,10 +96,14 @@ fun LibraryBrowseScreen(
         LibraryNavigation.openLibraryEntry(context, targetMode, target.id)
     }
 
+    // 页面进场 spring：alpha / 微缩放 / 上浮位移由 [SpringEnterState] 派生，不另写补间曲线。
+    val enter = rememberSpringEnter(visible = true, spec = EasternTokens.panelSpring())
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(EasternTokens.paper),
+            .background(ComponentTokens.bgPage)
+            .springEnter(enter),
     ) {
         Column(Modifier.fillMaxSize()) {
             LibraryTopBar(
@@ -96,25 +112,25 @@ fun LibraryBrowseScreen(
                 onQueryChange = { query = it },
                 onBack = onBack,
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(ComponentTokens.spaceLg))
             if (landingMissing) {
                 BasicText(
                     text = "未找到条目「${initialEntryId.trim()}」，已退回目录",
                     style = TextStyle(
                         fontFamily = FontFamily.Serif,
                         fontSize = 12.sp,
-                        color = EasternTokens.mutedSoft,
+                        color = ComponentTokens.textTertiary,
                     ),
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                    modifier = Modifier.padding(horizontal = ComponentTokens.spaceXl),
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(ComponentTokens.spaceMd))
             }
             CategoryChips(
                 categories = categories,
                 selectedKey = categoryKey,
                 onSelect = { categoryKey = it },
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(ComponentTokens.spaceLg))
             when {
                 entries.isNotEmpty() -> EntryList(
                     entries = entries,
@@ -156,15 +172,31 @@ private fun LibraryTopBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = ComponentTokens.spaceXl, vertical = ComponentTokens.spaceLg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val backInteraction = remember { MutableInteractionSource() }
+        val backPressed by backInteraction.collectIsPressedAsState()
+        val backScale by animateFloatAsState(
+            targetValue = if (backPressed) 0.96f else 1f,
+            animationSpec = InkMotion.pressSpring(),
+            label = "library-back-press",
+        )
         Box(
             modifier = Modifier
+                .graphicsLayer(scaleX = backScale, scaleY = backScale)
                 .size(36.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .border(1.dp, EasternTokens.inkDivider, RoundedCornerShape(12.dp))
-                .clickable(onClick = onBack)
+                .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
+                .border(
+                    ComponentTokens.borderWidth,
+                    ComponentTokens.colorDivider,
+                    RoundedCornerShape(ComponentTokens.bubbleRadius),
+                )
+                .clickable(
+                    interactionSource = backInteraction,
+                    indication = null,
+                    onClick = onBack,
+                )
                 .semantics { contentDescription = "返回" },
             contentAlignment = Alignment.Center,
         ) {
@@ -173,21 +205,21 @@ private fun LibraryTopBar(
                 style = TextStyle(
                     fontFamily = FontFamily.Serif,
                     fontSize = 20.sp,
-                    color = EasternTokens.ink,
+                    color = ComponentTokens.textPrimary,
                 ),
             )
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(ComponentTokens.spaceLg))
         BasicText(
             text = title,
             style = TextStyle(
                 fontFamily = FontFamily.Serif,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = EasternTokens.ink,
+                color = ComponentTokens.textPrimary,
             ),
         )
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(ComponentTokens.spaceLg))
         SearchField(
             query = query,
             onQueryChange = onQueryChange,
@@ -204,10 +236,14 @@ private fun SearchField(
 ) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(EasternTokens.paperFrost)
-            .border(1.dp, EasternTokens.inkDivider, RoundedCornerShape(12.dp))
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
+            .background(ComponentTokens.bgSurface)
+            .border(
+                ComponentTokens.borderWidth,
+                ComponentTokens.colorDivider,
+                RoundedCornerShape(ComponentTokens.bubbleRadius),
+            )
+            .padding(horizontal = ComponentTokens.spaceLg, vertical = ComponentTokens.spaceMd),
     ) {
         BasicTextField(
             value = query,
@@ -216,7 +252,7 @@ private fun SearchField(
             textStyle = TextStyle(
                 fontFamily = FontFamily.Serif,
                 fontSize = 13.sp,
-                color = EasternTokens.ink,
+                color = ComponentTokens.textPrimary,
             ),
             decorationBox = { inner ->
                 if (query.isEmpty()) {
@@ -225,7 +261,7 @@ private fun SearchField(
                         style = TextStyle(
                             fontFamily = FontFamily.Serif,
                             fontSize = 13.sp,
-                            color = EasternTokens.mutedSoft,
+                            color = ComponentTokens.textTertiary,
                         ),
                     )
                 }
@@ -247,8 +283,8 @@ private fun CategoryChips(
     LazyRow(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = ComponentTokens.spaceXl),
+        horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd),
     ) {
         item {
             Chip(
@@ -276,15 +312,23 @@ private fun Chip(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val background = if (selected) EasternTokens.goldGlow else EasternTokens.paperFrost
-    val stroke = if (selected) EasternTokens.goldStroke else EasternTokens.inkDivider
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.97f else 1f,
+        animationSpec = InkMotion.pressSpring(),
+        label = "library-chip-press",
+    )
+    val background = if (selected) ComponentTokens.colorGlow else ComponentTokens.bgSurface
+    val stroke = if (selected) EasternTokens.goldStroke else ComponentTokens.colorDivider
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
+            .graphicsLayer(scaleX = scale, scaleY = scale)
+            .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
             .background(background)
-            .border(1.dp, stroke, RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 7.dp)
+            .border(ComponentTokens.borderWidth, stroke, RoundedCornerShape(ComponentTokens.buttonRadius))
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .padding(horizontal = ComponentTokens.spaceLg, vertical = ComponentTokens.spaceMd)
             .semantics { contentDescription = "$title，$count 条" },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -293,17 +337,17 @@ private fun Chip(
                 style = TextStyle(
                     fontFamily = FontFamily.Serif,
                     fontSize = 13.sp,
-                    color = if (selected) EasternTokens.gold else EasternTokens.ink,
+                    color = if (selected) ComponentTokens.brandGoldDeep else ComponentTokens.textPrimary,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                 ),
             )
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(ComponentTokens.spaceSm))
             BasicText(
                 text = count.toString(),
                 style = TextStyle(
                     fontFamily = FontFamily.Serif,
                     fontSize = 11.sp,
-                    color = EasternTokens.mutedSoft,
+                    color = ComponentTokens.textTertiary,
                 ),
             )
         }
@@ -320,8 +364,8 @@ private fun ColumnScope.EntryList(
     LazyColumn(
         modifier = Modifier
             .weight(1f)
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(horizontal = ComponentTokens.spaceXl),
+        verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceLg),
     ) {
         items(entries, key = { it.id }) { ref ->
             EntryCard(ref = ref, onClick = { onEntryClick(ref) })
@@ -334,14 +378,26 @@ private fun EntryCard(
     ref: LibraryEntryRef,
     onClick: () -> Unit,
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.98f else 1f,
+        animationSpec = InkMotion.pressSpring(),
+        label = "library-entry-press",
+    )
     Box(
         modifier = Modifier
+            .graphicsLayer(scaleX = scale, scaleY = scale)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(EasternTokens.paper)
-            .border(1.dp, EasternTokens.inkDivider, RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
-            .padding(14.dp)
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(ComponentTokens.bgPage)
+            .border(
+                ComponentTokens.borderWidth,
+                ComponentTokens.colorDivider,
+                RoundedCornerShape(ComponentTokens.cardRadius),
+            )
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .padding(ComponentTokens.spaceXl)
             .semantics { contentDescription = "${ref.title}，${ref.subtitle}" },
     ) {
         Column {
@@ -352,28 +408,28 @@ private fun EntryCard(
                         fontFamily = FontFamily.Serif,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = EasternTokens.ink,
+                        color = ComponentTokens.textPrimary,
                     ),
                 )
                 if (!ref.pinyin.isNullOrBlank()) {
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(ComponentTokens.spaceMd))
                     BasicText(
                         text = ref.pinyin,
                         style = TextStyle(
                             fontFamily = FontFamily.Serif,
                             fontSize = 12.sp,
-                            color = EasternTokens.muted,
+                            color = ComponentTokens.textSecondary,
                         ),
                     )
                 }
             }
-            Spacer(Modifier.height(5.dp))
+            Spacer(Modifier.height(ComponentTokens.spaceSm))
             BasicText(
                 text = ref.subtitle,
                 style = TextStyle(
                     fontFamily = FontFamily.Serif,
                     fontSize = 12.sp,
-                    color = EasternTokens.muted,
+                    color = ComponentTokens.textSecondary,
                 ),
             )
         }
@@ -391,19 +447,22 @@ private fun DetailSheet(
     onOpenPlace: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    // 半屏进场弹簧：面板档；遮罩点按即收，不挂按压反馈。
+    val sheetEnter = rememberSpringEnter(visible = true, spec = EasternTokens.panelSpring())
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(EasternTokens.scrim)
+            .background(ComponentTokens.bgOverlay)
             .clickable(onClick = onDismiss),
     ) {
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
-                .background(EasternTokens.paper)
-                .padding(horizontal = 18.dp, vertical = 16.dp)
+                .springEnter(sheetEnter)
+                .clip(RoundedCornerShape(topStart = ComponentTokens.sheetRadius, topEnd = ComponentTokens.sheetRadius))
+                .background(ComponentTokens.bgPage)
+                .padding(horizontal = ComponentTokens.spaceXl, vertical = ComponentTokens.spaceXl)
                 .semantics { contentDescription = "${ref.title} 详情" },
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -413,36 +472,36 @@ private fun DetailSheet(
                         fontFamily = FontFamily.Serif,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = EasternTokens.ink,
+                        color = ComponentTokens.textPrimary,
                     ),
                 )
                 if (!ref.pinyin.isNullOrBlank()) {
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(ComponentTokens.spaceMd))
                     BasicText(
                         text = ref.pinyin,
                         style = TextStyle(
                             fontFamily = FontFamily.Serif,
                             fontSize = 13.sp,
-                            color = EasternTokens.muted,
+                            color = ComponentTokens.textSecondary,
                         ),
                     )
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(ComponentTokens.spaceLg))
             DetailBody(ref = ref)
             if (ref.kind == LibraryEntryKind.PLACE) {
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(ComponentTokens.spaceLg))
                 JumpButton(title = "在地图中查看") { onOpenPlace(ref.title) }
             }
             if (related.isNotEmpty()) {
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(ComponentTokens.spaceLg))
                 RelatedRow(related = related, onRelatedClick = onOpenEntry)
             }
             if (relatedDict.isNotEmpty()) {
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(ComponentTokens.spaceLg))
                 RelatedDictRow(words = relatedDict, onOpenEntry = onOpenEntry)
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(ComponentTokens.spaceMd))
             SourceLine(source = ref.sourceLabel)
         }
     }
@@ -459,7 +518,7 @@ private fun DetailBody(ref: LibraryEntryRef) {
             }
             if (!ref.shuowen.isNullOrBlank()) FieldLine("说文", ref.shuowen)
             if (ref.usage.isNotEmpty()) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(ComponentTokens.spaceMd))
                 SectionLabel("古籍用例")
                 ref.usage.forEach { FieldLine("用例", it) }
             }
@@ -480,7 +539,7 @@ private fun DetailBody(ref: LibraryEntryRef) {
         LibraryEntryKind.ALLUSION -> {
             ref.senses.forEach { FieldLine("释义", it) }
             if (ref.detail.isNotBlank()) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(ComponentTokens.spaceMd))
                 SectionLabel("本事与原文")
                 BasicText(
                     text = ref.detail,
@@ -488,7 +547,7 @@ private fun DetailBody(ref: LibraryEntryRef) {
                         fontFamily = FontFamily.Serif,
                         fontSize = 13.sp,
                         lineHeight = 20.sp,
-                        color = EasternTokens.inkSoft,
+                        color = ComponentTokens.textSecondary,
                     ),
                 )
             }
@@ -499,22 +558,22 @@ private fun DetailBody(ref: LibraryEntryRef) {
 @Composable
 private fun FieldLine(label: String, value: String) {
     if (value.isBlank()) return
-    Row(Modifier.padding(vertical = 3.dp)) {
+    Row(Modifier.padding(vertical = ComponentTokens.spaceXs)) {
         BasicText(
             text = label,
             style = TextStyle(
                 fontFamily = FontFamily.Serif,
                 fontSize = 12.sp,
-                color = EasternTokens.muted,
+                color = ComponentTokens.textSecondary,
             ),
         )
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(ComponentTokens.spaceMd))
         BasicText(
             text = value,
             style = TextStyle(
                 fontFamily = FontFamily.Serif,
                 fontSize = 13.sp,
-                color = EasternTokens.ink,
+                color = ComponentTokens.textPrimary,
             ),
             modifier = Modifier.weight(1f),
         )
@@ -529,10 +588,10 @@ private fun SectionLabel(text: String) {
             fontFamily = FontFamily.Serif,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
-            color = EasternTokens.gold,
+            color = ComponentTokens.brandGoldDeep,
         ),
     )
-    Spacer(Modifier.height(4.dp))
+    Spacer(Modifier.height(ComponentTokens.spaceXs))
 }
 
 @Composable
@@ -541,25 +600,9 @@ private fun RelatedRow(
     onRelatedClick: (LibraryEntryRef) -> Unit,
 ) {
     SectionLabel("相关典故")
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd)) {
         items(related, key = { it.id }) { item ->
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(EasternTokens.goldGlow)
-                    .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(16.dp))
-                    .clickable { onRelatedClick(item) }
-                    .padding(horizontal = 12.dp, vertical = 7.dp),
-            ) {
-                BasicText(
-                    text = item.title,
-                    style = TextStyle(
-                        fontFamily = FontFamily.Serif,
-                        fontSize = 13.sp,
-                        color = EasternTokens.ink,
-                    ),
-                )
-            }
+            RelatedChip(title = item.title, onClick = { onRelatedClick(item) })
         }
     }
 }
@@ -571,38 +614,60 @@ private fun RelatedDictRow(
     onOpenEntry: (LibraryEntryRef) -> Unit,
 ) {
     SectionLabel("相关字词")
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd)) {
         items(words, key = { it.id }) { item ->
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(EasternTokens.goldGlow)
-                    .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(16.dp))
-                    .clickable { onOpenEntry(item) }
-                    .padding(horizontal = 12.dp, vertical = 7.dp),
-            ) {
-                BasicText(
-                    text = item.title,
-                    style = TextStyle(
-                        fontFamily = FontFamily.Serif,
-                        fontSize = 13.sp,
-                        color = EasternTokens.ink,
-                    ),
-                )
-            }
+            RelatedChip(title = item.title, onClick = { onOpenEntry(item) })
         }
+    }
+}
+
+/** 关联条目胶囊：金辉底 + 金边，按压微缩；两行（典故 / 字词）共用同一装配。 */
+@Composable
+private fun RelatedChip(title: String, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.97f else 1f,
+        animationSpec = InkMotion.pressSpring(),
+        label = "library-related-press",
+    )
+    Box(
+        modifier = Modifier
+            .graphicsLayer(scaleX = scale, scaleY = scale)
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(ComponentTokens.colorGlow)
+            .border(ComponentTokens.borderWidth, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.cardRadius))
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .padding(horizontal = ComponentTokens.spaceLg, vertical = ComponentTokens.spaceMd),
+    ) {
+        BasicText(
+            text = title,
+            style = TextStyle(
+                fontFamily = FontFamily.Serif,
+                fontSize = 13.sp,
+                color = ComponentTokens.textPrimary,
+            ),
+        )
     }
 }
 
 @Composable
 private fun JumpButton(title: String, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.97f else 1f,
+        animationSpec = InkMotion.pressSpring(),
+        label = "library-jump-press",
+    )
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(EasternTokens.goldGlow)
-            .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .graphicsLayer(scaleX = scale, scaleY = scale)
+            .clip(RoundedCornerShape(ComponentTokens.toastRadius))
+            .background(ComponentTokens.colorGlow)
+            .border(ComponentTokens.borderWidth, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.toastRadius))
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .padding(horizontal = ComponentTokens.spaceLg, vertical = ComponentTokens.spaceMd),
     ) {
         BasicText(
             text = title,
@@ -610,7 +675,7 @@ private fun JumpButton(title: String, onClick: () -> Unit) {
                 fontFamily = FontFamily.Serif,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = EasternTokens.gold,
+                color = ComponentTokens.brandGoldDeep,
             ),
         )
     }
@@ -624,7 +689,7 @@ private fun SourceLine(source: String) {
             fontFamily = FontFamily.Serif,
             fontSize = 11.sp,
             lineHeight = 16.sp,
-            color = EasternTokens.mutedSoft,
+            color = ComponentTokens.textTertiary,
         ),
     )
 }

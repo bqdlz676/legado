@@ -5,8 +5,12 @@ package io.legado.app.ui.map.replay
 import android.content.ComponentCallbacks2
 import android.content.res.Configuration
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -30,9 +35,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -51,16 +57,27 @@ import io.legado.app.help.sim.MoveRecord
 import io.legado.app.help.sim.TurnResult
 import io.legado.app.help.sim.VictoryResult
 import io.legado.app.service.AudioPlayService
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.rememberSpringEnter
+import io.legado.app.ui.components.springEnter
 import io.legado.app.ui.map.sandbox.DemTerrainCache
 import io.legado.app.ui.map.sandbox.DemTerrainLoader
 import io.legado.app.ui.map.sandbox.TerrainElevation
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 3D 战役回放自绘壳（ui/map/replay 独占，切片-07）。
  *
- * 不包裹 MaterialTheme：顶栏 / 仪表盘 / 信息卡颜色全部从 [ReplayTokens] 的 12 色 token
- * 转换；绢帛军图三档地貌色取 [ReplaySurface] 派生值。推演时钟、出生编排、交战效果
- * 都在 [ReplayDirector] 纯 JVM 层，本壳只按帧节拍重读状态并自绘叠加层。
+ * 不包裹 MaterialTheme：顶栏 / 仪表盘 / 信息卡颜色全部从 [LocalSkin.current] 色板取色，
+ * 间距 / 圆角收口到 [ComponentTokens]；推演时钟、出生编排、交战效果都在 [ReplayDirector]
+ * 纯 JVM 层，本壳只按帧节拍重读状态并自绘叠加层。
+ *
+ * 视觉口径（对齐 MyProfile / Chrono 换肤样板）：
+ *  - 绢帛底取色板 paperBase；正文墨取 textPrimary / textSecondary / textTertiary，
+ *    暖金饰件取 gold1，深金描线取 gold3，朱砂告警取 warn；
+ *  - 进场复用 [rememberSpringEnter] / [springEnter] spring 落定；可点件按压走
+ *    [InkMotion.pressSpring] 微缩放 + 金辉泛色，`indication = null` 不挂 Material ripple。
  */
 @Composable
 fun ReplayScreenHost(
@@ -69,6 +86,7 @@ fun ReplayScreenHost(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val palette = LocalSkin.current.palette
     // 高程来源优先级：外部显式注入 > 外部导演自带 > 单例缓存订阅（首帧 Flat，后台解码后重组拿真值）。
     // 回放域内不二次解码 PNG；解码失败由加载器回落 Flat。显式传导演 / 注入高程时不触发资产解码。
     val injectedElevation: TerrainElevation? = elevation ?: director?.elevation
@@ -226,22 +244,37 @@ fun ReplayScreenHost(
     val nowMs = System.currentTimeMillis()
     val birthStage = activeDirector.birthStage(nowMs)
 
+    // 页面进场 spring：复用仓内既有 rememberSpringEnter 先例（R79 发现页 / 搜索页同口径）。
+    val enter = rememberSpringEnter(visible = true)
+    // 整屏按压反馈：点画面任意位置暂停 / 刷新空闲计时，泛色走金辉覆盖，不压尺寸、不挂 ripple。
+    val hostInteraction = remember { MutableInteractionSource() }
+    val hostPressed by hostInteraction.collectIsPressedAsState()
+
     Box(
         modifier = modifier
             .fillMaxSize()
-            .pointerInput(Unit) {
-                detectTapGestures {
-                    // 播放中点画面任意位置 → 暂停；其余碰屏刷新栏位空闲计时。
-                    if (activeDirector.playing) activeDirector.pause()
-                    activeDirector.interact()
-                }
+            .background(Color(palette.paperBase))
+            .springEnter(enter)
+            .clickable(
+                interactionSource = hostInteraction,
+                indication = null,
+            ) {
+                // 播放中点画面任意位置 → 暂停；其余碰屏刷新栏位空闲计时。
+                if (activeDirector.playing) activeDirector.pause()
+                activeDirector.interact()
             },
     ) {
         // 绢帛暗底；出生阶段 GRID/RISE 由渲染 pass 叠经纬网与地形隆起。
         // 读取 [tick] 作为帧节拍，导演状态变更后驱动本层重读。
         Canvas(Modifier.fillMaxSize()) {
             val shimmer = 0.98f + 0.02f * ((tick and 1).toFloat())
-            drawRect(Color(ReplaySurface.silkBase).copy(alpha = shimmer))
+            drawRect(Color(palette.paperBase).copy(alpha = shimmer))
+        }
+        if (hostPressed) {
+            Box(
+                Modifier.matchParentSize()
+                    .background(Color(palette.glowWarm)),
+            )
         }
 
         // 地形降级标志：DEM 缺失 / 解码失败回落平面时右上角一行小字提示；不阻断推演。
@@ -249,13 +282,13 @@ fun ReplayScreenHost(
             BasicText(
                 text = "平面地形",
                 style = TextStyle(
-                    color = Color(ReplayTokens.textTertiary),
+                    color = Color(palette.textTertiary),
                     fontSize = 12.sp,
                     fontFamily = FontFamily.Serif,
                 ),
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(16.dp),
+                    .padding(ComponentTokens.spaceXl),
             )
         }
 
@@ -263,7 +296,8 @@ fun ReplayScreenHost(
         BgmSpeakerButton(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(top = 56.dp, end = 16.dp),
+                .padding(top = ComponentTokens.space2Xl + ComponentTokens.spaceXl,
+                    end = ComponentTokens.spaceXl),
         )
 
         // 顶栏：无背景，战役名 16sp / 年代 12sp；3 秒无操作自动淡出。
@@ -271,30 +305,30 @@ fun ReplayScreenHost(
             Row(
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .padding(16.dp),
+                    .padding(ComponentTokens.spaceXl),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 BasicText(
                     text = "←",
                     style = TextStyle(
-                        color = Color(ReplayTokens.headerInk),
+                        color = Color(palette.textPrimary).copy(alpha = 0.7f),
                         fontSize = 16.sp,
                     ),
-                    modifier = Modifier.padding(end = 12.dp),
+                    modifier = Modifier.padding(end = ComponentTokens.spaceLg),
                 )
                 BasicText(
                     text = campaign.title,
                     style = TextStyle(
-                        color = Color(ReplayTokens.headerInk),
+                        color = Color(palette.textPrimary),
                         fontSize = ReplayConfig.TITLE_SP.sp,
                         fontFamily = FontFamily.Serif,
                     ),
                 )
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(ComponentTokens.spaceMd))
                 BasicText(
                     text = campaign.era,
                     style = TextStyle(
-                        color = Color(ReplayTokens.headerInk),
+                        color = Color(palette.textSecondary),
                         fontSize = ReplayConfig.ERA_SP.sp,
                     ),
                 )
@@ -307,13 +341,14 @@ fun ReplayScreenHost(
             BasicText(
                 text = "⚠ $latestWarning",
                 style = TextStyle(
-                    color = Color(ReplayTokens.textAccent),
+                    color = Color(palette.warn),
                     fontSize = 11.sp,
                     fontFamily = FontFamily.Serif,
                 ),
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .padding(start = 16.dp, top = 56.dp),
+                    .padding(start = ComponentTokens.spaceXl,
+                        top = ComponentTokens.space2Xl + ComponentTokens.spaceXl),
             )
         }
 
@@ -323,27 +358,13 @@ fun ReplayScreenHost(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .padding(16.dp),
+                    .padding(ComponentTokens.spaceXl),
             ) {
                 if (activeDirector.bottomBarExpanded) {
                     DashboardRow(activeDirector)
                 } else {
                     // 收起态：只剩一条 4dp 高金线，点金线展开。
-                    Canvas(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(ReplayConfig.COLLAPSED_BAR_DP.dp)
-                            .pointerInput(Unit) {
-                                detectTapGestures { activeDirector.interact() }
-                            },
-                    ) {
-                        drawLine(
-                            color = Color(ReplayTokens.brandGold),
-                            start = Offset(0f, size.height / 2),
-                            end = Offset(size.width, size.height / 2),
-                            strokeWidth = 1f,
-                        )
-                    }
+                    CollapsedBar { activeDirector.interact() }
                 }
             }
         }
@@ -353,13 +374,13 @@ fun ReplayScreenHost(
             BasicText(
                 text = "${card.title}｜${card.body}",
                 style = TextStyle(
-                    color = Color(ReplayTokens.bgSurface),
+                    color = Color(palette.textPrimary),
                     fontSize = 12.sp,
                     fontFamily = FontFamily.Serif,
                 ),
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .padding(16.dp),
+                    .padding(ComponentTokens.spaceXl),
             )
         }
     }
@@ -367,42 +388,52 @@ fun ReplayScreenHost(
 
 @Composable
 private fun DashboardRow(director: ReplayDirector) {
+    val palette = LocalSkin.current.palette
     val campaign = director.campaign
-    Column {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            BasicText(
-                text = "回合 ${director.turn.toInt()}/${campaign.rounds}",
-                style = TextStyle(
-                    color = Color(ReplayTokens.brandGold),
-                    fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
-                ),
-            )
-            Spacer(Modifier.width(12.dp))
-            ProgressLine(director.progress().toFloat())
-        }
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            // 播放 / 暂停 / 单步：自绘文字按钮，不用 Material 图标与 ripple。
-            PlayPauseButton(director)
-            Spacer(Modifier.width(16.dp))
-            PhaseCopperDots(director)
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(Color(palette.paperRaised))
+            .padding(ComponentTokens.spaceMd),
+    ) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BasicText(
+                    text = "回合 ${director.turn.toInt()}/${campaign.rounds}",
+                    style = TextStyle(
+                        color = Color(palette.gold1),
+                        fontSize = 12.sp,
+                        fontFamily = FontFamily.Serif,
+                    ),
+                )
+                Spacer(Modifier.width(ComponentTokens.spaceLg))
+                ProgressLine(director.progress().toFloat())
+            }
+            Spacer(Modifier.height(ComponentTokens.spaceMd))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // 播放 / 暂停 / 单步：自绘文字按钮，不用 Material 图标与 ripple。
+                PlayPauseButton(director)
+                Spacer(Modifier.width(ComponentTokens.spaceXl))
+                PhaseCopperDots(director)
+            }
         }
     }
 }
 
 @Composable
 private fun ProgressLine(progress: Float) {
+    val palette = LocalSkin.current.palette
     Canvas(Modifier.fillMaxWidth().height(2.dp)) {
         drawLine(
-            color = Color(ReplayTokens.brandCopper),
+            color = Color(palette.gold3),
             start = Offset(0f, size.height / 2),
             end = Offset(size.width, size.height / 2),
             strokeWidth = 1f,
         )
         // 朱砂圆点浮在线上方 2dp，不嵌在线上。
         drawCircle(
-            color = Color(ReplayTokens.textAccent),
+            color = Color(palette.warn),
             radius = 4f,
             center = Offset(
                 size.width * progress.coerceIn(0f, 1f),
@@ -412,52 +443,109 @@ private fun ProgressLine(progress: Float) {
     }
 }
 
+/** 收起态金线：按压泛金辉覆盖，点击展开；按压不挂 Material ripple。 */
+@Composable
+private fun CollapsedBar(onTap: () -> Unit) {
+    val palette = LocalSkin.current.palette
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(ReplayConfig.COLLAPSED_BAR_DP.dp)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onTap,
+            ),
+    ) {
+        if (pressed) {
+            Box(
+                Modifier.matchParentSize()
+                    .background(Color(palette.glowWarm)),
+            )
+        }
+        Canvas(Modifier.fillMaxWidth().height(ReplayConfig.COLLAPSED_BAR_DP.dp)) {
+            drawLine(
+                color = Color(palette.gold1),
+                start = Offset(0f, size.height / 2),
+                end = Offset(size.width, size.height / 2),
+                strokeWidth = 1f,
+            )
+        }
+    }
+}
+
 @Composable
 private fun PlayPauseButton(director: ReplayDirector) {
+    val palette = LocalSkin.current.palette
     val label = when {
         director.playing -> "⏸"
         else -> "▶"
     }
-    BasicText(
-        text = label,
-        style = TextStyle(
-            color = Color(ReplayTokens.brandGold),
-            fontSize = 16.sp,
-        ),
-        modifier = Modifier.pointerInput(Unit) {
-            detectTapGestures(
-                onTap = {
+    val playSource = remember { MutableInteractionSource() }
+    val playPressed by playSource.collectIsPressedAsState()
+    val playScale by animateFloatAsState(
+        targetValue = if (playPressed) 0.96f else 1f,
+        animationSpec = InkMotion.pressSpring(),
+        label = "replay-play-press",
+    )
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        BasicText(
+            text = label,
+            style = TextStyle(
+                color = Color(palette.gold1),
+                fontSize = 16.sp,
+            ),
+            modifier = Modifier
+                .graphicsLayer(scaleX = playScale, scaleY = playScale)
+                .clickable(
+                    interactionSource = playSource,
+                    indication = null,
+                ) {
                     if (director.playing) director.pause() else director.play()
                 },
-            )
-        },
-    )
-    // 暂停态单步前进。
-    if (!director.playing) {
-        Spacer(Modifier.width(12.dp))
-        BasicText(
-            text = "▸▸",
-            style = TextStyle(
-                color = Color(ReplayTokens.textTertiary),
-                fontSize = 14.sp,
-            ),
-            modifier = Modifier.pointerInput(Unit) {
-                detectTapGestures { director.stepForward() }
-            },
         )
+        // 暂停态单步前进。
+        if (!director.playing) {
+            Spacer(Modifier.width(ComponentTokens.spaceLg))
+            val stepSource = remember { MutableInteractionSource() }
+            val stepPressed by stepSource.collectIsPressedAsState()
+            val stepScale by animateFloatAsState(
+                targetValue = if (stepPressed) 0.96f else 1f,
+                animationSpec = InkMotion.pressSpring(),
+                label = "replay-step-press",
+            )
+            BasicText(
+                text = "▸▸",
+                style = TextStyle(
+                    color = Color(palette.textTertiary),
+                    fontSize = 14.sp,
+                ),
+                modifier = Modifier
+                    .graphicsLayer(scaleX = stepScale, scaleY = stepScale)
+                    .clickable(
+                        interactionSource = stepSource,
+                        indication = null,
+                    ) {
+                        director.stepForward()
+                    },
+            )
+        }
     }
 }
 
 @Composable
 private fun PhaseCopperDots(director: ReplayDirector) {
+    val palette = LocalSkin.current.palette
     val current = director.currentPhase()
     Row {
         director.campaign.phases.forEach { phase ->
             val active = phase == current
-            Spacer(Modifier.width(8.dp))
-            Canvas(Modifier.size(8.dp)) {
+            Spacer(Modifier.width(ComponentTokens.spaceMd))
+            Canvas(Modifier.size(ComponentTokens.spaceMd)) {
                 drawCircle(
-                    Color(if (active) ReplayTokens.brandGold else ReplayTokens.brandCopper),
+                    Color(if (active) palette.gold1 else palette.gold3),
                 )
             }
         }
@@ -474,6 +562,7 @@ private fun PhaseCopperDots(director: ReplayDirector) {
  */
 @Composable
 private fun BgmSpeakerButton(modifier: Modifier = Modifier) {
+    val palette = LocalSkin.current.palette
     // 本地镜像档位：点击轮转后立即刷新图标；初始值从控制器（已绑持久化 store）读回。
     var switch by remember { mutableStateOf(BgmController.currentSwitch) }
     // 用户音乐优先闸：落文播放器在播时 BGM 池不启新轨；每帧重组时重读，状态变化即刷新提示。
@@ -491,30 +580,44 @@ private fun BgmSpeakerButton(modifier: Modifier = Modifier) {
         switch == BgmSwitch.LOW -> "BGM 低音量"
         else -> "BGM 关"
     }
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.96f else 1f,
+        animationSpec = InkMotion.pressSpring(),
+        label = "replay-speaker-press",
+    )
     Row(
         modifier = modifier
+            .clip(RoundedCornerShape(ComponentTokens.chipRadius))
+            .background(
+                if (pressed) Color(palette.surfaceOverlay) else Color(palette.paperRaised),
+            )
+            .graphicsLayer(scaleX = scale, scaleY = scale)
             .semantics {
                 contentDescription = "$stateLabel；点击切换 BGM 档位（开 / 低音量 / 关）"
             }
-            .pointerInput(Unit) {
-                detectTapGestures {
-                    switch = BgmController.cycleSwitch()
-                }
-            },
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+            ) {
+                switch = BgmController.cycleSwitch()
+            }
+            .padding(horizontal = ComponentTokens.spaceSm, vertical = ComponentTokens.spaceXs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BasicText(
             text = stateLabel,
             style = TextStyle(
-                color = Color(ReplayTokens.textTertiary),
+                color = Color(palette.textTertiary),
                 fontSize = 11.sp,
                 fontFamily = FontFamily.Serif,
             ),
         )
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(ComponentTokens.spaceSm))
         BasicText(
             text = icon,
-            style = TextStyle(color = Color(ReplayTokens.brandGold), fontSize = 16.sp),
+            style = TextStyle(color = Color(palette.gold1), fontSize = 16.sp),
         )
     }
 }
