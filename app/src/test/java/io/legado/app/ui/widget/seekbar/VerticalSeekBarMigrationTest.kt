@@ -53,7 +53,13 @@ class VerticalSeekBarMigrationTest {
         assertTrue(source.contains("ViewCompat.LAYOUT_DIRECTION_LTR"))
         assertTrue(source.contains("MeasureSpec.makeMeasureSpec(contentHeight"))
         assertTrue(source.contains("child.measuredHeight + paddingLeft + paddingRight"))
-        assertTrue(readMenu.contains("seekBrightness.applyTint(context.accentColor)"))
+        // 旧 ReadMenu 亮度滑杆 seekBrightness.applyTint(context.accentColor) 随旧 View 壳退役：
+        // 新菜单无渲染亮度滑杆（Compose 侧无 Slider 承接；亮度状态/处理器见
+        // brightnessControlUsesRotatedAppCompatSeekBar 用例），View 专属 applyTint 已无控件可挂。
+        // 缺失守卫：旧 View seekbar 入口及其强调色着色在新菜单确已退；新壳若补亮度滑杆，
+        // 需在 Compose Slider colors 上重接 accent，不在此伪造着色断言。
+        assertFalse(readMenu.contains("seekBrightness"))
+        assertFalse(readMenu.contains(".applyTint(context.accentColor)"))
     }
 
     private fun projectFile(pathInApp: String): File {

@@ -32,7 +32,9 @@ class VariableDialogLayoutTest {
 
         // 变量输入：占位 `variable`；标签内嵌只读键名；变量值上行 onVariableChange。
         assertTrue(component.contains("hint = \"variable\""))
-        assertTrue(component.contains("label = \"变量（键：${state.key}）\""))
+        // 转义 `$`：断言串需逐字匹配生产源码里的 "${state.key}" 模板；
+        // 不转义会被 Kotlin 当成本测试作用域内的 state 插值（Unresolved reference 'state'）。
+        assertTrue(component.contains("label = \"变量（键：\${state.key}）\""))
         assertTrue(component.contains("value = state.variable"))
         assertTrue(component.contains("onValueChange = onVariableChange"))
         assertTrue(component.contains("singleLine = true"))
