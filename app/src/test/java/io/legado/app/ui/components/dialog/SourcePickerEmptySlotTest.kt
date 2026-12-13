@@ -53,7 +53,8 @@ class SourcePickerEmptySlotTest {
             rows = listOf(row),
             loading = false,
             error = null,
-            offline = true,
+            // 内容态用例必须 online：离线优先级高于内容，offline=true 会被 OFFline 档吃掉（旧夹具自撞优先级）。
+            offline = false,
         )
         assertEquals(SourcePickerEmptySlot.CONTENT, state.emptySlot)
     }

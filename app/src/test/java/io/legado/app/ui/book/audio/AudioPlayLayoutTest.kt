@@ -11,6 +11,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 class AudioPlayLayoutTest {
 
     @Test
+    // 播放键图标已从 Material 固定白改走皮肤主文字槽（皮肤 26 槽导出后旧页跟随昼夜），断言同步新槽名。
     fun playButtonsUseCompatTintForTheirWhiteIcons() {
         val layoutPaths = listOf(
             "src/main/res/layout/activity_audio_play.xml",
@@ -22,7 +23,7 @@ class AudioPlayLayoutTest {
 
             assertEquals(
                 path,
-                "@color/md_black_1000",
+                "@color/skin_text_primary",
                 fab.getAttributeNS(appNamespace, "tint")
             )
             assertFalse(path, fab.hasAttributeNS(androidNamespace, "tint"))
@@ -56,7 +57,7 @@ class AudioPlayLayoutTest {
             assertEquals(path, "12sp", chapterIndex.getAttributeNS(androidNamespace, "textSize"))
             assertEquals(
                 path,
-                "@color/md_dark_secondary",
+                "@color/skin_text_secondary",
                 chapterIndex.getAttributeNS(androidNamespace, "textColor"),
             )
         }

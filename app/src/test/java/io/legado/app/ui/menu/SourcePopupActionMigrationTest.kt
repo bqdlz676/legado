@@ -152,7 +152,7 @@ class SourcePopupActionMigrationTest {
             "actions.onLogin(source)",
             "actions.onSearch(source)",
             "actions.onDebug(source)",
-            "vm.enableExplore(!source.enabledExplore, source)",
+            "callbacks.onToggleExplore(!source.enabledExplore, source)",
             "vm.delete(listOf(source))"
         )
     }
