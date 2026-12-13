@@ -302,10 +302,12 @@ class DefaultGateRuleProvider(
     private fun review(ctx: ContentGate.Context, ruleId: String, ruleName: String, excerpt: String) =
         ContentGate.Verdict.Review(ruleName, evidence(ctx, ruleId, ruleName, excerpt))
 
-    private fun reviewFallback(ctx: ContentGate.Context, content: String) {
+    // 显式声明返回类型：块体函数末句是 review(...) 时 Kotlin 会推成 Unit，
+    // 调用侧 `return reviewFallback(...)` 就会报 "expected Verdict, actual Unit"（本轮 CI 三条红的根因）。
+    private fun reviewFallback(ctx: ContentGate.Context, content: String): ContentGate.Verdict {
         val ruleName = "未识别内容，默认待复核"
         // 空白内容无原文可截：证据片段回落规则名，保证 Review 必带非空片段（R20 §1.1 证据口径）。
-        review(ctx, "GATE_FALLBACK_REVIEW", ruleName, content.ifBlank { ruleName })
+        return review(ctx, "GATE_FALLBACK_REVIEW", ruleName, content.ifBlank { ruleName })
     }
 
     // endregion
