@@ -74,7 +74,8 @@ class DefaultGateRuleProviderTest {
 
     @Test
     fun `gibberish long blob drops`() {
-        val blob = "Kx9pQ2mZ8vLcR4nT7wY3hD6fJ1sA5eU0oI9uY2tR8wP4qM7nB3vC6xZ1kL0jH5gF"
+        // 触发阈值按 R20 §1.1：整行无 CJK 且 80+ 位连续字母数字 / Base64 样 blob 才判混淆串。
+        val blob = "Kx9pQ2mZ8vLcR4nT7wY3hD6fJ1sA5eU0oI9uY2tR8wP4qM7nB3vC6xZ1kL0jH5gF2sR8tW4yN6bV1cX7zK3jM9pQ2wE5rTyU"
         val content = "前缀\n$blob\n后缀"
         val v = provider.siftText(ctx(ContentGate.Kind.CHAPTER_TEXT), content)
         assertTrue(v is ContentGate.Verdict.Drop)

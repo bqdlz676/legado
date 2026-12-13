@@ -146,11 +146,11 @@ object SearchTokens {
     /** 骨架短条宽度占比 40%（规格 R-V-1476）。 */
     const val SKELETON_BAR_SHORT_RATIO: Float = 0.4f
 
-    /** 骨架灰块底色（同 CardTokens.skeletonShade：云灰 15% 透在纸白上）。 */
-    val SKELETON_SHADE: Color = Color(0x269B9687)
+    /** 骨架灰块底色（同 CardTokens.skeletonShade：云灰 15% 透在纸白上；真值源 ComponentPalette.SKELETON_SHADE）。 */
+    val SKELETON_SHADE: Color = Color(ComponentPalette.SKELETON_SHADE)
 
-    /** 提示条底色（同 CardTokens.shadowPressed：朱砂 30% 透底，rgba(194,59,46,.3)）。 */
-    val TIP_BAR_BG: Color = Color(0x4DC23B2E)
+    /** 提示条底色（同 CardTokens.shadowPressed：朱砂 30% 透底，rgba(194,59,46,.3)；真值源 ComponentPalette.SHADOW_ACCENT_PRESSED）。 */
+    val TIP_BAR_BG: Color = Color(ComponentPalette.SHADOW_ACCENT_PRESSED)
 
     // ─────────────────────────── 圆角档（规格 R-V-106：r_4/r_8/r_12/r_16/r_20） ───────────────────────────
 

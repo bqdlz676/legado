@@ -223,6 +223,8 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
                         .setDialogId(REVIEW_ICON_COLOR)
                         .show(requireActivity())
                 },
+                // 重置后回读快照：标签由 "Set" 翻回 "Default"，与 Compose 状态单一真值保持一致。
+                onLongClickReviewColor = { resetReviewIconColor(); state = buildState() },
                 onApplyReviewSvgTemplate = { item ->
                     applyReviewIconTemplate(item)
                     state = buildState()
@@ -520,6 +522,17 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
         ChapterProvider.clearReviewIconCache()
         ChapterProvider.refreshReviewColumnsForStyleChange()
         postEvent(EventBus.UP_CONFIG, arrayListOf(9, 11))
+    }
+
+    // 长按批注颜色条目恢复跟随主题：旧 tvReviewIconColor.setOnLongClickListener 同口径——
+    // 仅当已自设色（≠0）才清零并刷新；未设色本就跟随主题，不重复发事件。
+    // 事件码 8/9/11 与取色回调一致：刷新段评图标列、清缓存并重排。
+    private fun resetReviewIconColor() {
+        if (ReadBookConfig.reviewIconColor != 0) {
+            ReadBookConfig.reviewIconColor = 0
+            postEvent(EventBus.UP_CONFIG, arrayListOf(8, 9, 11))
+            toastOnUi(R.string.review_icon_color_reset)
+        }
     }
 
     private fun isValidReviewIconSvg(svg: String): Boolean {

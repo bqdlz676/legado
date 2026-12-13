@@ -17,11 +17,12 @@ class ReadControlVisualStateTest {
 
         // 章前按钮：旧 tvPre 落点；回调与禁用闸门与旧壳一致。
         assertTrue(source.contains("ReadBook.moveToPrevChapter(upContent = true, toLast = false)"))
-        assertTrue(source.contains("enabled = prevEnabled"))
+        // 状态经 ReadMenuActionRowUiState 快照收口（测试接缝），闸门仍挂 prevEnabled 镜像。
+        assertTrue(source.contains("enabled = state.prevEnabled"))
         assertTrue(source.contains("R.string.previous_chapter"))
         // 章后按钮：旧 tvNext 落点。
         assertTrue(source.contains("ReadBook.moveToNextChapter(true)"))
-        assertTrue(source.contains("enabled = nextEnabled"))
+        assertTrue(source.contains("enabled = state.nextEnabled"))
         assertTrue(source.contains("R.string.next_chapter"))
         // 闸门求值与旧壳同口径：首章禁用章前、末章禁用章后。
         assertTrue(source.contains("prevEnabled = ReadBook.durChapterIndex != 0"))

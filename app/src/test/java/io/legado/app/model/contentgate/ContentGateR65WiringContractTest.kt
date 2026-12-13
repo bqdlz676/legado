@@ -38,7 +38,8 @@ class ContentGateR65WiringContractTest {
         assertTrue(manager.contains("@Volatile"))
         assertTrue(manager.contains("resolverInstalled"))
         assertTrue(manager.contains("@Synchronized"))
-        assertTrue(manager.contains("ContentGate.mediaProbeResolver = { url -> probeByUrl[url] }"))
+        // 未命中回退 UNKNOWN（durationMs=null，即取不到记 null）；闸门侧 takeIf 仍按未知时长回落原判定。
+        assertTrue(manager.contains("ContentGate.mediaProbeResolver = { url -> probeByUrl[url] ?: ContentGate.MediaProbe.UNKNOWN }"))
         // 采样时点：override fun start()（媒体开始播放，非构造、非点击）内回写探针
         assertTrue(manager.contains("override fun start()"))
         assertTrue(manager.contains("recordCurrentProbe()"))

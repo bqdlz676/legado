@@ -133,7 +133,7 @@ object ContentGate {
      * 一条复核队列记录（R62）。
      *
      * 与章节侧车 `gateReview` 互补：侧车只挂正文 / 媒体章节身份；本队列是三类内容
-     * （含图片 URL）统一可查询的待复核台账，落 CacheManager 永久口径，不新增 Room 实体。
+     * （含图片 URL）统一可查询的待复核台账，落 CacheManager 永久口径，不新增本地表实体。
      */
     data class ReviewEntry(
         val recordKey: String,
@@ -153,7 +153,7 @@ object ContentGate {
         val resolvedNote: String?,
     )
 
-    // region 白名单（持久化在 appDb.cacheDao，CacheManager 永久口径 saveTime=0，不新增 Room 实体）
+    // region 白名单（走 CacheManager 永久口径 saveTime=0，不新增本地表实体）
 
     /** 一条白名单记录：类别 + 放行 key（章节 URL / 图片 URL / 媒体 URL）。 */
     data class WhitelistEntry(val kind: Kind, val key: String)
@@ -211,7 +211,7 @@ object ContentGate {
 
     // endregion
 
-    // region 人工拦截名单（持久化口径与白名单同通道，不改形状、不新增 Room 实体）
+    // region 人工拦截名单（持久化口径与白名单同通道，不改形状、不新增本地表实体）
 
     /** 人工拦截命中判定：key 为章节 URL 或媒体 / 图片 URL。 */
     fun isDenied(kind: Kind, key: String): Boolean {

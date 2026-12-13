@@ -70,7 +70,8 @@ class ReviewDetailMediaSourceTest {
             .substringBefore("private fun AvatarView(")
 
         assertTrue(nameRow.contains("name.orEmpty()"))
-        assertTrue(contentText.contains("val replyToName = item.replyToName.orEmpty().trim()"))
+        // ContentText 参数化收 replyToName，内部归一化为 replyPrefix；锚点校验「回复目标名先 orEmpty/trim 再拼前缀」，语义不放宽。
+        assertTrue(contentText.contains("val replyPrefix = replyToName.orEmpty().trim()"))
         assertTrue(contentText.contains("\"回复 \$replyPrefix：\""))
         assertFalse(source.contains("tvName.gone()"))
     }

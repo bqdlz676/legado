@@ -580,7 +580,11 @@ object BookHelp {
                         ruleId = "IM_BAD_IMAGE_BYTES",
                         ruleName = "坏图/空图字节校验",
                     )
+                    // 字节校验不过构造 Review 结论并入复核台账：坏图不落盘，留痕待人工复核。
+                    // 适用条件：仅在传输层 / 落盘层探针判定失败时入账；链路不加重试，不循环回源重取。
+                    val reviewVerdict = ContentGate.Verdict.Review(badReason, evidence)
                     ContentGate.recordInterception(evidence)
+                    ContentGate.enqueueReview(imageCtx, reviewVerdict)
                     AppLog.put("${book.name} ${chapter?.title} 图片 $src 字节校验未通过：$badReason")
                     return@let
                 }

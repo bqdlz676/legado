@@ -1,5 +1,6 @@
 package io.legado.app.ui.book.read.config
 
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -79,6 +80,7 @@ data class BgTextConfigState(
  * @param onPickReviewSvg 编辑当前批注图标 SVG 文本。
  * @param onPickReviewSize 选批注图标尺寸。
  * @param onPickReviewColor 取批注图标颜色。
+ * @param onLongClickReviewColor 长按批注颜色条目：恢复跟随主题（色值清零），旧 View 壳长按口径。
  * @param onApplyReviewSvgTemplate 点按网格模板套用该 SVG。
  * @param onLongClickReviewSvgTemplate 长按网格模板，宿主弹重命名 / 另存 / 删除菜单。
  * @param onSaveReviewSvgTemplate 把当前 SVG 另存为新模板。
@@ -106,6 +108,7 @@ fun BgTextConfigPanel(
     onPickReviewSvg: () -> Unit,
     onPickReviewSize: () -> Unit,
     onPickReviewColor: () -> Unit,
+    onLongClickReviewColor: () -> Unit,
     onApplyReviewSvgTemplate: (ReviewSvgTemplateUi) -> Unit,
     onLongClickReviewSvgTemplate: (ReviewSvgTemplateUi) -> Unit,
     onSaveReviewSvgTemplate: () -> Unit,
@@ -203,7 +206,7 @@ fun BgTextConfigPanel(
         ) {
             EntryButton(state.reviewSvgLabel, onPickReviewSvg, Modifier.weight(1f))
             EntryButton(state.reviewSizeLabel, onPickReviewSize, Modifier.weight(1f))
-            EntryButton(state.reviewColorLabel, onPickReviewColor, Modifier.weight(1f))
+            EntryButton(state.reviewColorLabel, onPickReviewColor, Modifier.weight(1f), onLongClickReviewColor)
         }
 
         DialogSectionLabel("Review templates")
@@ -263,11 +266,13 @@ private fun EntryButton(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onLongClick: () -> Unit = {},
 ) {
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
-            .clickable(onClick = onClick)
+            // onLongClick 默认空：仅批注颜色条目需要长按恢复默认，其余条目保持单点按。
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 10.dp, vertical = 8.dp),
     ) {
         androidx.compose.foundation.text.BasicText(

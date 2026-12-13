@@ -173,6 +173,13 @@ class DefaultGateRuleProvider(
         if (url.isBlank()) return reviewFallback(ctx, url)
 
         val trimmed = url.trim()
+
+        // 播放列表正文（入参本身就是 m3u8 文本、不是 URL）必须先于协议校验判定：
+        // 整段文本不带 scheme，若先过协议分支会被误判成未知协议 Review，漏掉夹带广告段的 Drop。
+        if (containsAdPlaylistSegment(trimmed)) {
+            return drop(ctx, "MD_AD_SEGMENT", "m3u8夹带广告段", trimmed)
+        }
+
         val scheme = trimmed.lowercase().substringBefore(':')
         when {
             scheme in GateSignatures.blockedSchemes ->
@@ -194,11 +201,6 @@ class DefaultGateRuleProvider(
         // 已知广告投放域名（媒体流地址）→ Drop
         if (isAdDomain(host)) {
             return drop(ctx, "MD_AD_DOMAIN", "已知广告投放域名", trimmed)
-        }
-
-        // m3u8 播放列表正文夹带 ads 段（内容本身就是播放列表文本）→ Drop
-        if (containsAdPlaylistSegment(trimmed)) {
-            return drop(ctx, "MD_AD_SEGMENT", "m3u8夹带广告段", trimmed)
         }
 
         when {
@@ -300,8 +302,11 @@ class DefaultGateRuleProvider(
     private fun review(ctx: ContentGate.Context, ruleId: String, ruleName: String, excerpt: String) =
         ContentGate.Verdict.Review(ruleName, evidence(ctx, ruleId, ruleName, excerpt))
 
-    private fun reviewFallback(ctx: ContentGate.Context, content: String) =
-        review(ctx, "GATE_FALLBACK_REVIEW", "未识别内容，默认待复核", content)
+    private fun reviewFallback(ctx: ContentGate.Context, content: String) {
+        val ruleName = "未识别内容，默认待复核"
+        // 空白内容无原文可截：证据片段回落规则名，保证 Review 必带非空片段（R20 §1.1 证据口径）。
+        review(ctx, "GATE_FALLBACK_REVIEW", ruleName, content.ifBlank { ruleName })
+    }
 
     // endregion
 

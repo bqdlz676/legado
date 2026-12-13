@@ -27,7 +27,7 @@ class ComposeRowChannelsTest {
         val list = mutableListOf("a", "b", "c", "d", "e")
         applySwaps(list, swaps)
         // 原下标 1 的 b 被逐对交换推到下标 4。
-        assertEquals(listOf("a", "c", "d", "b", "e"), list)
+        assertEquals(listOf("a", "c", "d", "e", "b"), list)
     }
 
     @Test

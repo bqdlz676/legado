@@ -229,6 +229,9 @@ class DesignTokenGuardTest {
             // 双向对账摘除（不是放宽断言：unexpected 分支仍会拦下任何新增裸色值）。曲线 / 时长本地副本见文件头 KDoc。
             "io/legado/app/ui/map/globe/astro/StarField.kt",
             "io/legado/app/ui/map/globe/terrain/FbmNoise.kt",
+            // D3：MapSilkWeave.kt 的 0x7fffffff 是 LCG 哈希掩码（非色值），与上两条同属地图伪随机批次；
+            // 登记基线避免误报，该文件颜色全部取自 ComponentPalette，无裸颜色字面量。
+            "io/legado/app/ui/map/MapSilkWeave.kt",
             "io/legado/app/ui/map/replay/BattleArrow.kt",
             "io/legado/app/ui/map/replay/ClashEffect.kt",
             "io/legado/app/ui/map/replay/PieceVisual.kt",

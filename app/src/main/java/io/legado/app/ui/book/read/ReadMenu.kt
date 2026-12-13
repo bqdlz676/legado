@@ -208,6 +208,8 @@ class ReadMenu @JvmOverloads constructor(
     private var bookTitle by mutableStateOf("")
     private var chapterTitle by mutableStateOf("")
     private var chapterUrlText by mutableStateOf<String?>(null)
+    // 旧壳 showReadTitleChapterNameOnly 的 Compose 镜像：开启时顶栏只铺章节名，章节 URL 动作收起。
+    private var chapterNameOnly by mutableStateOf(AppConfig.showReadTitleChapterNameOnly)
     private var sourceLabel by mutableStateOf(context.getString(R.string.book_source))
     private var sourceVisible by mutableStateOf(true)
     private var customButtonVisible by mutableStateOf(false)
@@ -256,6 +258,7 @@ class ReadMenu @JvmOverloads constructor(
         brightnessAuto = brightnessAuto()
         brightnessProgress = AppConfig.readBrightness
         brightnessVwPos = AppConfig.brightnessVwPos
+        chapterNameOnly = AppConfig.showReadTitleChapterNameOnly
         upBookView()
         upSeekBar()
     }
@@ -376,6 +379,7 @@ class ReadMenu @JvmOverloads constructor(
     private fun menuEnterSideEffect() {
         sourceLabel = ReadBook.bookSource?.bookSourceName ?: context.getString(R.string.book_source)
         sourceVisible = !ReadBook.isLocalBook
+        chapterNameOnly = AppConfig.showReadTitleChapterNameOnly
         ReadBook.bookSource?.let {
             if (it.customButton) {
                 customButtonVisible = true
@@ -826,16 +830,19 @@ class ReadMenu @JvmOverloads constructor(
                     ),
                 )
             }
-            chapterUrlText?.let { url ->
-                InkIconButton(onClick = { onClickChapterUrl() }) {
-                    BasicText(
-                        text = url,
-                        style = TextStyle(
-                            fontFamily = InkFonts.composeFamily,
-                            fontSize = 11.sp,
-                            color = InkTokens.textTertiary,
-                        ),
-                    )
+            // 章节名-only 开关开启时收起章节 URL 动作；章节名按钮与书源动作保留（旧壳 tvChapterUrl.alpha 口径的 Compose 承接）。
+            if (!chapterNameOnly) {
+                chapterUrlText?.let { url ->
+                    InkIconButton(onClick = { onClickChapterUrl() }) {
+                        BasicText(
+                            text = url,
+                            style = TextStyle(
+                                fontFamily = InkFonts.composeFamily,
+                                fontSize = 11.sp,
+                                color = InkTokens.textTertiary,
+                            ),
+                        )
+                    }
                 }
             }
             if (sourceVisible) {

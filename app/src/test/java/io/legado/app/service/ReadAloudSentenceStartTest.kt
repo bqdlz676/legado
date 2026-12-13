@@ -55,7 +55,9 @@ class ReadAloudSentenceStartTest {
         val select = projectFile("src/main/java/io/legado/app/ui/book/read/page/ReadView.kt")
         val onClick = activity.substringAfter("override fun onClickReadAloud()")
             .substringBefore("override fun showHelp()")
-        val readFromHere = activity.substringAfter("llReadFromHere.setOnClickListener")
+        // 旧 llReadFromHere 点击接线已由 Compose 浮条入口 onAloudBarReadFromHere() 承接：
+        // 段落模式回段落顶，否则走无句段回退的裸 readAloud()；不强制 rewindToSentenceStart。
+        val readFromHere = activity.substringAfter("fun onAloudBarReadFromHere()")
             .substringBefore("}")
         val rewind = service.substringAfter("if (shouldRewindReadAloudToSentenceStart(")
             .substringBefore("readAloudChapterStart = readAloudNumber")
