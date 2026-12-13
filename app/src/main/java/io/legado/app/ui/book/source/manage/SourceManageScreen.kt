@@ -70,17 +70,103 @@ interface SourceManageActions {
 }
 
 /**
+ * 落文 · 书源管理屏 state-only 回调契约。
+ *
+ * 〔为什么拆出来〕纯数据 [SourceManageUiState] 之外的全部副作用出口统一收口到本接口：
+ * VM 壳逐方法委托；Paparazzi / JVM 单测可传桩实现直接出帧，不再构造需要 Application、
+ * Room DAO 与 AppConfig 回填的 [SourceManageViewModel]。每个成员与旧 VM 方法一一对应，
+ * 语义、入参与触发时机逐条不变，本接口不新增页面行为。
+ */
+interface SourceManageCallbacks {
+    /** 搜索框原文变更（旧 vm.onQueryChange） */
+    fun onQueryChange(text: String)
+    /** 打开半屏 Sheet（旧 vm.openSheet） */
+    fun onOpenSheet(sheet: ManageSheet)
+    /** 关闭当前半屏 Sheet（旧 vm.closeSheet） */
+    fun onCloseSheet()
+    /** 预设筛选切换（旧 vm.selectPreset） */
+    fun onSelectPreset(preset: SourcePreset, groupName: String?)
+    /** 校验状态筛选项下标切换（旧 vm.setCheckStatusFilter） */
+    fun onSetCheckStatusFilter(index: Int)
+    /** 失败重试（旧 vm.retry） */
+    fun onRetry()
+    /** 取书源域名分组标题（旧 vm.getSourceHost；内部带 hostMap 备忘） */
+    fun hostLabelOf(sourceUrl: String): String
+    /** 勾选 / 取消勾选一条（旧 vm.toggleSelect） */
+    fun onToggleSelect(sourceUrl: String)
+    /** 启停一条书源（旧 vm.enable） */
+    fun onToggleEnable(enable: Boolean, source: BookSourcePart)
+    /** 收起轻提示（旧 vm.dismissToast） */
+    fun onDismissToast(id: Long)
+    /** 全选当前可见源（旧 vm.selectAll） */
+    fun onSelectAll()
+    /** 批量删除当前选中并清空选择（旧 vm.delete + vm.clearSelection） */
+    fun onDeleteSelection()
+    /** 排序维度切换（旧 vm.setSort） */
+    fun onSetSort(sort: BookSourceSort)
+    /** 升降序翻转（旧 vm.toggleAscending） */
+    fun onToggleAscending()
+    /** 域名归组开关（旧 vm.toggleGroupByDomain） */
+    fun onToggleGroupByDomain()
+    /** 校验状态可见开关（旧 vm.toggleShowCheckStatus） */
+    fun onToggleShowCheckStatus()
+    /** 书架引用数可见开关（旧 vm.toggleShowBookshelfCount） */
+    fun onToggleShowBookshelfCount()
+    /** 拦截书源跳转开关（旧 vm.toggleBlockSourceNavigation） */
+    fun onToggleBlockSourceNavigation()
+    /** 删分组（旧 vm.deleteGroup） */
+    fun onDeleteGroup(group: String)
+    /** 重命名分组（旧 vm.renameGroup） */
+    fun onRenameGroup(oldGroup: String, newGroup: String?)
+    /** 新建分组并归入未分组源（旧 vm.addGroup） */
+    fun onAddGroup(group: String)
+    /** 在线导入历史地址（旧 vm.cachedImportUrls） */
+    fun cachedImportUrls(): List<String>
+    /** 移除一条在线导入历史（旧 vm.removeCachedImportUrl） */
+    fun onRemoveCachedImportUrl(url: String)
+    /** 记录一条在线导入历史（旧 vm.rememberImportUrl） */
+    fun onRememberImportUrl(url: String)
+    /** 置顶（旧 vm.topSource） */
+    fun onTopSource(sources: List<BookSourcePart>)
+    /** 置底（旧 vm.bottomSource） */
+    fun onBottomSource(sources: List<BookSourcePart>)
+    /** 发现开关切换（旧 vm.enableExplore） */
+    fun onToggleExplore(enable: Boolean, source: BookSourcePart)
+    /** 删除单条（旧 vm.delete） */
+    fun onDeleteSource(source: BookSourcePart)
+    /** 批量启用（旧 vm.enableSelection） */
+    fun onEnableSelection()
+    /** 批量禁用（旧 vm.disableSelection） */
+    fun onDisableSelection()
+    /** 反选（旧 vm.revertSelection） */
+    fun onRevertSelection()
+    /** 批量启用发现（旧 vm.enableSelectExplore） */
+    fun onEnableSelectExplore()
+    /** 批量禁用发现（旧 vm.disableSelectExplore） */
+    fun onDisableSelectExplore()
+    /** 加入分组（旧 vm.selectionAddToGroups） */
+    fun onAddToGroups(selection: List<BookSourcePart>, group: String)
+    /** 移出分组（旧 vm.selectionRemoveFromGroups） */
+    fun onRemoveFromGroups(selection: List<BookSourcePart>, group: String)
+    /** 选中区间全选（旧 vm.selectCheckedInterval） */
+    fun onSelectCheckedInterval()
+}
+
+/**
  * 落文 · 书源管理页（绢帛纸底 + 暖金描边卡片；替代旧 BookSourceActivity + BookSourceAdapter + 全部旧菜单）。
  *
  * 覆盖旧页全部功能：搜索 / 预设筛选 / 分组筛选 / 七种排序 + 升降序 / 域名归组 / 多选 /
  * 批量启停 / 批量发现 / 批量分组 / 置顶置底 / 导出 / 分享 / 校验 / 书架引用数 / 校验状态。
  * 边界兜底：空库、无匹配、加载中、失败重试、离线缓存全部有明确文案与可重试路径。
  * 颜色一律取既有 token，不内联 hex；空 / 无果 / 不可用三档走 [InkEmptyState]。
+ *
+ * 本重载为 state-only 槽：只吃纯数据 [state] 与 [callbacks] 副作用出口，不持有 ViewModel；
+ * 帧覆盖 / 单测可直接构造出帧。VM 绑定由同名 [SourceManageScreen] 壳重载完成。
  */
 @Composable
 fun SourceManageScreen(
     state: SourceManageUiState,
-    vm: SourceManageViewModel,
+    callbacks: SourceManageCallbacks,
     actions: SourceManageActions,
     modifier: Modifier = Modifier,
 ) {
@@ -96,16 +182,16 @@ fun SourceManageScreen(
                 state = state,
                 searchActive = searchActive,
                 onSearchToggle = { searchActive = !searchActive },
-                onQueryChange = vm::onQueryChange,
+                onQueryChange = callbacks::onQueryChange,
                 onBack = actions::onBack,
                 onAdd = actions::onAddSource,
-                onOverflow = { vm.openSheet(ManageSheet.MainOptions) },
+                onOverflow = { callbacks.onOpenSheet(ManageSheet.MainOptions) },
             )
 
-            PresetChips(state = state, onSelect = vm::selectPreset)
+            PresetChips(state = state, onSelect = callbacks::onSelectPreset)
 
             if (state.showCheckStatus) {
-                CheckStatusChips(state = state, onSelect = vm::setCheckStatusFilter)
+                CheckStatusChips(state = state, onSelect = callbacks::onSetCheckStatusFilter)
             }
 
             if (state.checking) {
@@ -115,32 +201,98 @@ fun SourceManageScreen(
             Box(Modifier.weight(1f)) {
                 when {
                     state.loading -> LoadingBody()
+                    // 无源兜底：列表为空一律落既有 [InkEmptyState] 三档（错误重试 / 无果文案 / 空库引导），不白屏。
                     state.items.isEmpty() -> EmptyBody(
                         state = state,
                         onAdd = actions::onAddSource,
-                        onRetry = vm::retry,
+                        onRetry = callbacks::onRetry,
                     )
                     else -> SourceList(
                         state = state,
-                        vm = vm,
+                        callbacks = callbacks,
                         actions = actions,
                     )
                 }
             }
 
             if (state.inSelectionMode) {
-                SelectionBar(state = state, vm = vm, actions = actions)
+                SelectionBar(state = state, callbacks = callbacks, actions = actions)
             }
         }
 
         InkToastHost(
             toasts = state.toasts,
             modifier = Modifier.align(Alignment.BottomCenter),
-            onDismiss = { vm.dismissToast(it.id) },
+            onDismiss = { callbacks.onDismissToast(it.id) },
         )
 
-        ManageSheets(state = state, vm = vm, actions = actions)
+        ManageSheets(state = state, callbacks = callbacks, actions = actions)
     }
+}
+
+/**
+ * VM 绑定壳：从 [vm] 取数后转成纯数据委托给 state-only 重载；
+ * 点击语义、列表顺序、空态文案与旧屏逐条不变。本重载只做方法委托，不新增页面逻辑。
+ */
+@Composable
+fun SourceManageScreen(
+    state: SourceManageUiState,
+    vm: SourceManageViewModel,
+    actions: SourceManageActions,
+    modifier: Modifier = Modifier,
+) {
+    SourceManageScreen(
+        state = state,
+        callbacks = object : SourceManageCallbacks {
+            override fun onQueryChange(text: String) = vm.onQueryChange(text)
+            override fun onOpenSheet(sheet: ManageSheet) = vm.openSheet(sheet)
+            override fun onCloseSheet() = vm.closeSheet()
+            override fun onSelectPreset(preset: SourcePreset, groupName: String?) =
+                vm.selectPreset(preset, groupName)
+            override fun onSetCheckStatusFilter(index: Int) = vm.setCheckStatusFilter(index)
+            override fun onRetry() = vm.retry()
+            override fun hostLabelOf(sourceUrl: String) = vm.getSourceHost(sourceUrl)
+            override fun onToggleSelect(sourceUrl: String) = vm.toggleSelect(sourceUrl)
+            override fun onToggleEnable(enable: Boolean, source: BookSourcePart) =
+                vm.enable(enable, source)
+            override fun onDismissToast(id: Long) = vm.dismissToast(id)
+            override fun onSelectAll() = vm.selectAll()
+            override fun onDeleteSelection() {
+                vm.delete(state.selection)
+                vm.clearSelection()
+            }
+            override fun onSetSort(sort: BookSourceSort) = vm.setSort(sort)
+            override fun onToggleAscending() = vm.toggleAscending()
+            override fun onToggleGroupByDomain() = vm.toggleGroupByDomain()
+            override fun onToggleShowCheckStatus() = vm.toggleShowCheckStatus()
+            override fun onToggleShowBookshelfCount() = vm.toggleShowBookshelfCount()
+            override fun onToggleBlockSourceNavigation() = vm.toggleBlockSourceNavigation()
+            override fun onDeleteGroup(group: String) = vm.deleteGroup(group)
+            override fun onRenameGroup(oldGroup: String, newGroup: String?) =
+                vm.renameGroup(oldGroup, newGroup)
+            override fun onAddGroup(group: String) = vm.addGroup(group)
+            override fun cachedImportUrls(): List<String> = vm.cachedImportUrls()
+            override fun onRemoveCachedImportUrl(url: String) = vm.removeCachedImportUrl(url)
+            override fun onRememberImportUrl(url: String) = vm.rememberImportUrl(url)
+            override fun onTopSource(sources: List<BookSourcePart>) = vm.topSource(sources)
+            override fun onBottomSource(sources: List<BookSourcePart>) = vm.bottomSource(sources)
+            override fun onToggleExplore(enable: Boolean, source: BookSourcePart) =
+                vm.enableExplore(enable, source)
+            override fun onDeleteSource(source: BookSourcePart) = vm.delete(listOf(source))
+            override fun onEnableSelection() = vm.enableSelection()
+            override fun onDisableSelection() = vm.disableSelection()
+            override fun onRevertSelection() = vm.revertSelection()
+            override fun onEnableSelectExplore() = vm.enableSelectExplore()
+            override fun onDisableSelectExplore() = vm.disableSelectExplore()
+            override fun onAddToGroups(selection: List<BookSourcePart>, group: String) =
+                vm.selectionAddToGroups(selection, group)
+            override fun onRemoveFromGroups(selection: List<BookSourcePart>, group: String) =
+                vm.selectionRemoveFromGroups(selection, group)
+            override fun onSelectCheckedInterval() = vm.selectCheckedInterval()
+        },
+        actions = actions,
+        modifier = modifier,
+    )
 }
 
 // ───────────────────────────── 顶栏 ─────────────────────────────
@@ -338,7 +490,7 @@ private fun CheckBanner(message: String?, onCancel: () -> Unit) {
 @Composable
 private fun SourceList(
     state: SourceManageUiState,
-    vm: SourceManageViewModel,
+    callbacks: SourceManageCallbacks,
     actions: SourceManageActions,
 ) {
     var lastHost by remember { mutableStateOf<String?>(null) }
@@ -350,7 +502,7 @@ private fun SourceList(
         ),
     ) {
         items(state.items, key = { it.bookSourceUrl }) { source ->
-            val host = vm.getSourceHost(source.bookSourceUrl)
+            val host = callbacks.hostLabelOf(source.bookSourceUrl)
             val showHostHeader = state.groupByDomain && host != lastHost
             lastHost = host
             SourceManageRow(
@@ -362,10 +514,10 @@ private fun SourceList(
                 showCheckStatus = state.showCheckStatus,
                 showBookshelfCount = state.showBookshelfCount,
                 bookshelfCount = state.bookshelfCounts[source.bookSourceUrl] ?: 0,
-                onToggleSelect = { vm.toggleSelect(source.bookSourceUrl) },
+                onToggleSelect = { callbacks.onToggleSelect(source.bookSourceUrl) },
                 onOpenEdit = { actions.onEdit(source) },
-                onToggleEnable = { vm.enable(it, source) },
-                onMore = { vm.openSheet(ManageSheet.ItemActions(source.bookSourceUrl)) },
+                onToggleEnable = { callbacks.onToggleEnable(it, source) },
+                onMore = { callbacks.onOpenSheet(ManageSheet.ItemActions(source.bookSourceUrl)) },
             )
         }
     }
@@ -415,7 +567,7 @@ private fun EmptyBody(state: SourceManageUiState, onAdd: () -> Unit, onRetry: ()
 @Composable
 private fun SelectionBar(
     state: SourceManageUiState,
-    vm: SourceManageViewModel,
+    callbacks: SourceManageCallbacks,
     actions: SourceManageActions,
 ) {
     Row(
@@ -438,20 +590,19 @@ private fun SelectionBar(
         InkButton(
             text = stringResource(R.string.select_all),
             variant = InkButtonVariant.SECONDARY,
-            onClick = vm::selectAll,
+            onClick = callbacks::onSelectAll,
         )
         InkButton(
             text = stringResource(R.string.delete),
             variant = InkButtonVariant.GHOST,
-            onClick = {
-                vm.delete(state.selection)
-                vm.clearSelection()
-            },
+            onClick = callbacks::onDeleteSelection,
         )
         InkButton(
             text = stringResource(R.string.source_more),
             variant = InkButtonVariant.SECONDARY,
-            onClick = { vm.openSheet(ManageSheet.SelectionActions(state.selection)) },
+            onClick = {
+                callbacks.onOpenSheet(ManageSheet.SelectionActions(state.selection))
+            },
         )
     }
 }

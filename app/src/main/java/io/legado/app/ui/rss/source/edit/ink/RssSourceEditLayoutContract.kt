@@ -4,7 +4,7 @@ package io.legado.app.ui.rss.source.edit.ink
  * RSS 源编辑页 · 布局只读契约（平台无关层）。
  *
  * 〔口径来源〕旧布局 `app/src/main/res/layout/activity_rss_source_edit.xml`，逐槽位对齐：
- *  - 选项卡 `options_card`：CardView 底色 `background_card`、圆角 8dp、elevation 0、卡片本身不可点；
+ *  - 选项卡 `options_card`：CardView 底色 `background_card`、圆角 16dp（R66 裁定；旧 XML 原值 8dp）、elevation 0、卡片本身不可点；
  *  - 表头 `options_header`：minHeight 48dp、clickable / focusable、纵向居中，左侧标题 + 摘要
  *    （单行、`ellipsize=end`、12sp、secondaryText），右侧展开箭头 40dp、tint secondaryText、
  *    `importantForAccessibility=no`；表头带汇总 `contentDescription`；
@@ -35,7 +35,11 @@ data class RssSourceEditLayoutContract(
 
     /** 选项卡（旧 XML：`options_card` CardView）。 */
     data class OptionsCard(
-        /** 旧 XML `cardCornerRadius=8dp`。 */
+        /**
+         * 卡片圆角档位（R66 裁定 16dp）。
+         * 为什么 16dp：与底栏/半屏圆角档对齐，8dp 在长标签下显得切线生硬；
+         * 旧 XML `cardCornerRadius=8dp` 仅作历史留档，渲染侧走既有卡片圆角 token，不另造裸 dp。
+         */
         val cornerRadiusDp: Int,
         /** 旧 XML `cardElevation=0dp` 平卡。 */
         val elevationDp: Int,
@@ -136,7 +140,7 @@ data class RssSourceEditLayoutContract(
          */
         val CURRENT: RssSourceEditLayoutContract = RssSourceEditLayoutContract(
             optionsCard = OptionsCard(
-                cornerRadiusDp = 8,
+                cornerRadiusDp = 16,
                 elevationDp = 0,
                 clickable = false,
                 backgroundToken = "background_card",
