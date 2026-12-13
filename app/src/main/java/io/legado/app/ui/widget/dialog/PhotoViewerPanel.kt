@@ -8,7 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import io.legado.app.ui.components.EasternTokens
+import androidx.compose.ui.graphics.Color
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 图片查看全屏面板（对应旧 `dialog_photo_view.xml`）。
@@ -27,11 +28,15 @@ fun PhotoViewerPanel(
     onDismiss: () -> Unit,
     content: @Composable () -> Unit,
 ) {
+    // 当前皮肤色板：茶玻遮罩取皮肤 scrim 槽（自带 alpha）；缺省回落绢帛墨金，组件内不钉死浅色值。
+    val palette = LocalSkin.current.palette
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(EasternTokens.scrim)
+            // 茶玻遮罩：压暗整屏；点按图片 / 遮罩走 onDismiss，色值不写裸 hex。
+            .background(Color(palette.scrim))
             .clickable(
+                // 墨触手势源：不挂 Material ripple（indication = null），按压不另起涟漪。
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onDismiss,

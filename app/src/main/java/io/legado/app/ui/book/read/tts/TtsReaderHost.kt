@@ -1,6 +1,7 @@
 package io.legado.app.ui.book.read.tts
 
 import android.app.Activity
+import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,7 +33,9 @@ import io.legado.app.audio.TtsEngineBridge
 import io.legado.app.audio.TtsIssue
 import io.legado.app.audio.TtsPlaybackController
 import io.legado.app.audio.TtsSegment
-import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.frostGlass
+import io.legado.app.ui2.skin.compose.LocalSkin
 import java.util.Locale
 
 /**
@@ -99,11 +102,12 @@ class TtsReaderHost(private val activity: Activity) {
         val host = ComposeView(activity).apply {
             setContent { ReaderTtsOverlay() }
         }
+        // 全屏承载覆盖层：宽高均 MATCH_PARENT，参数走显式 import 的 ViewGroup，不写全限定名。
         activity.window.addContentView(
             host,
-            android.view.ViewGroup.LayoutParams(
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
             ),
         )
     }
@@ -203,7 +207,7 @@ class TtsReaderHost(private val activity: Activity) {
         BackHandler(enabled = panelOpen) { closePanel() }
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
             if (panelOpen) {
-                // 遮罩只收点关闭，不挡正文手势以外的区域；覆盖层不重排正文。
+                // 遮罩只收点关闭，不挡正文手势以外的区域；覆盖层不重排正文。透明遮罩仍取 Color.Transparent 常量。
                 Box(
                     Modifier
                         .fillMaxSize()
@@ -224,30 +228,37 @@ class TtsReaderHost(private val activity: Activity) {
         }
     }
 
-    /** 折叠态 chrome 入口：暖金描边小丸，点按开合面板；不挤占正文排版。 */
+    /** 折叠态 chrome 入口：磨砂描边小丸，点按开合面板；不挤占正文排版。 */
     @Composable
     private fun ChromeTogglePill(modifier: Modifier = Modifier) {
+        // 当前皮肤色板：发丝描边从皮肤 strokeHairline 槽取，不在屏内另配金色透明度；与朗读面板同口径。
+        val palette = LocalSkin.current.palette
         Box(
             modifier
                 .padding(16.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .background(PaperFrost)
-                .border(1.dp, GoldStroke, RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(ComponentTokens.toastRadius))
+                // 磨砂毛玻璃：frostGlass 统一模糊档 + 表面色 0.72 保底 tint，与面板背板同口径。
+                .frostGlass(shape = RoundedCornerShape(ComponentTokens.toastRadius))
+                .background(ComponentTokens.bgSurface.copy(alpha = 0.72f))
+                .border(
+                    // 描边宽走组件库 borderWidth（1dp）；暖金细线取皮肤 strokeHairline 槽，不另立描边值。
+                    ComponentTokens.borderWidth,
+                    Color(palette.strokeHairline),
+                    RoundedCornerShape(ComponentTokens.toastRadius),
+                )
                 .clickable { openPanel() }
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             contentAlignment = Alignment.Center,
         ) {
             BasicText(
                 text = "朗读",
-                style = TextStyle(color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Medium),
+                style = TextStyle(
+                    // 入口文案取主字档 textPrimary；适用条件：折叠态唯一主入口标签。
+                    color = ComponentTokens.textPrimary,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                ),
             )
         }
-    }
-
-    private companion object {
-        // 契约色转发 EasternTokens，宿主不抄裸色值；透明遮罩仍用 Color.Transparent。
-        private val Ink = EasternTokens.ink
-        private val GoldStroke = EasternTokens.goldStroke
-        private val PaperFrost = EasternTokens.paperFrost
     }
 }

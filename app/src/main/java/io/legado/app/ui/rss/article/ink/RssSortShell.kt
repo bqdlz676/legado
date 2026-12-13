@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.data.entities.RssArticle
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkDivider
 import io.legado.app.ui.components.InkDividerVariant
 import io.legado.app.ui.components.InkEmptyState
@@ -75,7 +74,7 @@ import java.util.Locale
  * 标签条目来自源配置的排序项（`sortUrl` / `sortUrls()`），列表条目由宿主 DAO 流喂入。
  *
  * 视觉口径（与书架 / 漫画 / 视频列表统一的落文语言）：
- *  - 条目卡：绢帛磨砂底 [ComponentTokens.bgSurface] + 1dp 暖金描边 [EasternTokens.goldStroke]，
+ *  - 条目卡：绢帛磨砂底 [ComponentTokens.bgSurface] + 1dp 暖金描边（[ComponentTokens.brandGold] 派生 45% 透），
  *    圆角取既有卡片圆角 [ComponentTokens.cardRadius]，不另造 dp；
  *  - 时间轴：按发布日期分组，分组头为石青窄标签 + 云灰发丝线，滚动时 stickyHeader 吸顶；
  *  - 未读：标题前一点古铜 [ComponentTokens.brandCopper] 轻强调，不放大字号；已读：标题 / 摘要
@@ -368,7 +367,8 @@ private fun ArticleCard(
             .fillMaxWidth()
             .clip(cardShape)
             .background(ComponentTokens.bgSurface)
-            .border(ComponentTokens.borderWidth, EasternTokens.goldStroke, cardShape)
+            // 旧 goldStroke=品牌金 45% 描边；组件库无独立描金槽，按已验收 InkBottomSheet 口径由 brandGold 派生 45% 透
+            .border(ComponentTokens.borderWidth, ComponentTokens.brandGold.copy(alpha = 0.45f), cardShape)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -380,7 +380,8 @@ private fun ArticleCard(
             Box(
                 Modifier
                     .matchParentSize()
-                    .background(EasternTokens.goldGlow.copy(alpha = EasternTokens.goldGlow.alpha * overlayAlpha)),
+                    // 旧 goldGlow=暖金按压辉光；组件库对应槽 colorGlow，保留「槽位自带 alpha × 按压透明度」旧叠加结构，不改泛色语义
+                    .background(ComponentTokens.colorGlow.copy(alpha = ComponentTokens.colorGlow.alpha * overlayAlpha)),
             )
         }
         if (thumbUrl.isNullOrBlank()) {

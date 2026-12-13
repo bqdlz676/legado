@@ -14,13 +14,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import io.legado.app.R
 import io.legado.app.help.config.ThemeConfig
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
+import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.ui.config.settings.ConfirmSheet
 import io.legado.app.ui.config.settings.InkBottomSheetHost
 import io.legado.app.ui.config.settings.SheetExitHost
@@ -35,7 +36,7 @@ import io.legado.app.utils.toastOnUi
  *
  * 口径：
  * - 主题读写 / 分享 / 删除复用既有 [ThemeConfig]，不新建偏好键或第二份主题清单。
- * - 行视觉收口 B3 行组件同一实例卡口径，色值取 [EasternTokens]；删除确认走既有
+ * - 行视觉收口 B3 行组件同一实例卡口径，色值取当前皮肤 `LocalSkin.current.palette`；删除确认走既有
  *   [ConfirmSheet]，两段式离场走既有 [SheetExitHost] 控制器，不另造阶段机。
  * - 边界兜底：清单读取异常 / 导入剪贴板格式坏值 / 删除异常全部 runCatching 收口，回落空清单或既有
  *   条目，不崩页面、不留白页。旧壳类保留供旧调用链，设置页入口改落本面。
@@ -54,6 +55,8 @@ fun ThemeListSheet(
     var deleteIndex by remember { mutableStateOf<Int?>(null) }
     // B29：删除确认弹层两段式离场控制器；离场段拒收重复打开，与既有分区同口径。
     val exit = rememberSheetExitController()
+    // 皮肤色槽组合期读一次：标题 / 空态 / 条目名均取当前皮肤色板，LocalSkin.current 不进 refreshItems 普通函数。
+    val spec = LocalSkin.current
 
     fun refreshItems() {
         items = runCatching { ThemeConfig.configList.toList() }.getOrDefault(emptyList())
@@ -75,7 +78,8 @@ fun ThemeListSheet(
                 androidx.compose.foundation.text.BasicText(
                     text = context.getString(R.string.theme_list),
                     style = androidx.compose.ui.text.TextStyle(
-                        color = EasternTokens.ink,
+                        // 旧 EasternTokens.ink 标题墨 → 当前皮肤 textPrimary。
+                        color = Color(spec.palette.textPrimary),
                         fontSize = 18.sp18(),
                         fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
                     ),
@@ -102,7 +106,8 @@ fun ThemeListSheet(
                 androidx.compose.foundation.text.BasicText(
                     text = "暂无已保存主题，可从剪贴板导入",
                     style = androidx.compose.ui.text.TextStyle(
-                        color = EasternTokens.mutedSoft,
+                        // 旧 EasternTokens.mutedSoft 空态柔次阶 → 当前皮肤 textTertiary。
+                        color = Color(spec.palette.textTertiary),
                         fontSize = 14.sp14(),
                     ),
                     modifier = Modifier.height(48.dp),
@@ -117,7 +122,8 @@ fun ThemeListSheet(
                             androidx.compose.foundation.text.BasicText(
                                 text = config.themeName,
                                 style = androidx.compose.ui.text.TextStyle(
-                                    color = EasternTokens.ink,
+                                    // 旧 EasternTokens.ink 条目名墨 → 当前皮肤 textPrimary。
+                                    color = Color(spec.palette.textPrimary),
                                     fontSize = 15.sp15(),
                                 ),
                                 modifier = Modifier.weight(1f),

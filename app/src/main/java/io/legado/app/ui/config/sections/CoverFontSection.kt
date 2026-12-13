@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -18,8 +19,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
 import io.legado.app.constant.PreferKey
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkCard
+import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.ui.config.settings.NumberPickerSheet
 import io.legado.app.ui.config.settings.SettingGroup
 import io.legado.app.ui.config.settings.SettingList
@@ -98,12 +99,15 @@ private fun CoverPreviewCard() {
     val context = LocalContext.current
     val titleLarge = context.getPrefInt(PreferKey.coverTitleLargeSize, 100)
     val authorLarge = context.getPrefInt(PreferKey.coverAuthorLargeSize, 100)
+    // 皮肤色槽组合期读一次：预览书名 / 作者字色取当前皮肤色板，不引用旧 EasternTokens。
+    val spec = LocalSkin.current
     InkCard {
         Column(Modifier.padding(20.dp)) {
             BasicText(
                 text = "书名预览",
                 style = TextStyle(
-                    color = EasternTokens.ink,
+                    // 旧 EasternTokens.ink 预览书名墨 → 当前皮肤 textPrimary。
+                    color = Color(spec.palette.textPrimary),
                     fontSize = (titleLarge / 10f).sp,
                     fontFamily = FontFamily.Serif,
                 ),
@@ -112,7 +116,8 @@ private fun CoverPreviewCard() {
             BasicText(
                 text = "作者预览",
                 style = TextStyle(
-                    color = EasternTokens.muted,
+                    // 旧 EasternTokens.muted 预览作者次阶墨 → 当前皮肤 textSecondary。
+                    color = Color(spec.palette.textSecondary),
                     fontSize = (authorLarge / 10f).sp,
                     fontFamily = FontFamily.SansSerif,
                 ),

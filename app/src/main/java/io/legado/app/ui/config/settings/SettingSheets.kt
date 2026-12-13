@@ -19,14 +19,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 设置页弹层：数字步进盘 / 文本编辑 / 列表单选 / 多选 / 确认框。
@@ -52,6 +53,8 @@ fun NumberPickerSheet(
     // B29：不按 visible 早退摘子树——离场段 visible=false 时子树保留组合，由 InkBottomSheet
     // 内部保留帧条件（progress 归 0 且 !visible）收束；宿主在动画收束后才清空槽位摘子树。
     var value by remember(current) { mutableIntStateOf(current.coerceIn(min, max)) }
+    // 皮肤色槽组合期读一次：LocalSkin.current 只在 @Composable 体内求值，不进普通 getter / Modifier 工厂。
+    val spec = LocalSkin.current
     InkBottomSheet(visible = visible, onDismiss = onDismiss, title = title) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
             Row(
@@ -64,7 +67,8 @@ fun NumberPickerSheet(
                 BasicText(
                     text = value.toString() + (unit?.let { " $it" } ?: ""),
                     style = TextStyle(
-                        color = EasternTokens.ink,
+                        // 旧 EasternTokens.ink 正文墨 → 当前皮肤 textPrimary，随明暗皮肤切换。
+                        color = Color(spec.palette.textPrimary),
                         fontSize = 24.sp,
                         fontFamily = FontFamily.Serif,
                     ),
@@ -107,6 +111,8 @@ fun TextEditSheet(
 ) {
     // B29：离场段不早退，子树保留播离场动画（口径见 NumberPickerSheet 注释）。
     var text by remember(initial) { mutableStateOf(initial ?: "") }
+    // 皮肤色槽组合期读一次：输入字与占位提示均取当前皮肤色板，不引用旧 EasternTokens。
+    val spec = LocalSkin.current
     InkBottomSheet(visible = visible, onDismiss = onDismiss, title = title) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
             BasicTextField(
@@ -114,7 +120,8 @@ fun TextEditSheet(
                 onValueChange = { text = it },
                 singleLine = true,
                 textStyle = TextStyle(
-                    color = EasternTokens.ink,
+                    // 旧 EasternTokens.ink 正文墨 → 当前皮肤 textPrimary。
+                    color = Color(spec.palette.textPrimary),
                     fontSize = 16.sp,
                     fontFamily = FontFamily.Serif,
                 ),
@@ -123,7 +130,8 @@ fun TextEditSheet(
                     .padding(vertical = 8.dp),
                 decorationBox = { inner ->
                     if (text.isBlank()) {
-                        BasicText(hint, TextStyle(color = EasternTokens.mutedSoft, fontSize = 14.sp))
+                        // 旧 EasternTokens.mutedSoft 柔次阶占位 → 当前皮肤 textTertiary 提示字。
+                        BasicText(hint, TextStyle(color = Color(spec.palette.textTertiary), fontSize = 14.sp))
                     }
                     inner()
                 },
@@ -152,6 +160,8 @@ fun ListPickSheet(
     onDismiss: () -> Unit,
 ) {
     // B29：离场段不早退，子树保留播离场动画（口径见 NumberPickerSheet 注释）。
+    // 皮肤色槽组合期读一次：选中强调与未选正文均取当前皮肤色板槽位。
+    val spec = LocalSkin.current
     InkBottomSheet(visible = visible, onDismiss = onDismiss, title = title) {
         Column(
             Modifier
@@ -165,14 +175,16 @@ fun ListPickSheet(
                     BasicText(
                         text = label,
                         style = TextStyle(
-                            color = if (selected) EasternTokens.accent else EasternTokens.ink,
+                            // 旧 EasternTokens.accent 选中强调 → palette.accent；未选 ink → textPrimary。
+                            color = if (selected) Color(spec.palette.accent) else Color(spec.palette.textPrimary),
                             fontSize = 16.sp,
                             fontFamily = FontFamily.Serif,
                         ),
                     )
                     Spacer(Modifier.weight(1f))
                     if (selected) {
-                        BasicText("·", TextStyle(color = EasternTokens.gold, fontSize = 18.sp))
+                        // 旧 EasternTokens.gold 选中金点 → 当前皮肤描金 gold1。
+                        BasicText("·", TextStyle(color = Color(spec.palette.gold1), fontSize = 18.sp))
                     }
                 }
             }
@@ -192,6 +204,8 @@ fun MultiChoiceSheet(
 ) {
     // B29：离场段不早退，子树保留播离场动画（口径见 NumberPickerSheet 注释）。
     val state = remember(checked) { checked.copyOf() }
+    // 皮肤色槽组合期读一次：多选条目正文取当前皮肤 textPrimary。
+    val spec = LocalSkin.current
     InkBottomSheet(visible = visible, onDismiss = onDismiss, title = title) {
         Column(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
             items.forEachIndexed { index, label ->
@@ -203,7 +217,8 @@ fun MultiChoiceSheet(
                 ) {
                     BasicText(
                         text = label,
-                        style = TextStyle(color = EasternTokens.ink, fontSize = 16.sp, fontFamily = FontFamily.Serif),
+                        // 旧 EasternTokens.ink 正文墨 → 当前皮肤 textPrimary。
+                        style = TextStyle(color = Color(spec.palette.textPrimary), fontSize = 16.sp, fontFamily = FontFamily.Serif),
                     )
                     Spacer(Modifier.weight(1f))
                     InkSwitch(checked = state[index], enabled = true, onCheckedChange = { state[index] = it })
@@ -233,12 +248,15 @@ fun ConfirmSheet(
     onDismiss: () -> Unit,
 ) {
     // B29：离场段不早退，子树保留播离场动画（口径见 NumberPickerSheet 注释）。
+    // 皮肤色槽组合期读一次：确认文案取当前皮肤次阶字色。
+    val spec = LocalSkin.current
     InkBottomSheet(visible = visible, onDismiss = onDismiss, title = title) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
             BasicText(
                 text = message,
                 style = TextStyle(
-                    color = EasternTokens.muted,
+                    // 旧 EasternTokens.muted 次阶墨 → 当前皮肤 textSecondary 说明字。
+                    color = Color(spec.palette.textSecondary),
                     fontSize = 14.sp,
                     fontFamily = FontFamily.SansSerif,
                 ),

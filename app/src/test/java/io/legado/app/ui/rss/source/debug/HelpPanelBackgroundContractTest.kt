@@ -33,7 +33,8 @@ class HelpPanelBackgroundContractTest {
         // 面板根挂 RSS 壳纸底（对应旧 XML help 根 @color/background）。
         assertTrue(helpPanel.contains(".background(rssPaper)"))
         // 内层可点行只挂暖金细描边，不叠 bgSurface 卡片底。
-        assertTrue(helpPanel.contains("EasternTokens.goldStroke"))
+        // 为什么改断言：面板描边已从旧 EasternTokens.goldStroke 迁到组件库 brandGold 45% 派生，断言必须跟真实表达式对齐，否则旧名残留会让测试永远假红。
+        assertTrue(helpPanel.contains("ComponentTokens.brandGold.copy(alpha = 0.45f)"))
         assertFalse(helpPanel.contains(".background(ComponentTokens.bgSurface)"))
     }
 

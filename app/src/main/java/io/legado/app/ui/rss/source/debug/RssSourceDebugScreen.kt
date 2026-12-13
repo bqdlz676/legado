@@ -25,7 +25,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.ToolAction
 import io.legado.app.ui.components.ToolPageScaffold
@@ -173,7 +172,7 @@ private fun HelpPanel(
     onContent: () -> Unit,
 ) {
     // 背景归属对齐旧 activity_rss_source_debug.xml：面板根节点挂一次 RSS 壳纸底（rssPaper，
-    // 对应旧 @color/background）；内层可点行不叠卡片底，只靠暖金细描边（EasternTokens.goldStroke）
+    // 对应旧 @color/background）；内层可点行不叠卡片底，只靠暖金细描边（ComponentTokens.brandGold 派生 45% 透）
     // 与间距分层。归属契约快照见 HelpPanelBackgroundContract.current。
     val panelGap = HelpPanelBackgroundContract.current.childCardGapDp.dp
     Column(
@@ -190,9 +189,10 @@ private fun HelpPanel(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+                // 旧 goldStroke=品牌金 45% 描边；组件库无独立描金槽，由 brandGold 派生 45% 透
                 .border(
                     ComponentTokens.borderWidth,
-                    EasternTokens.goldStroke,
+                    ComponentTokens.brandGold.copy(alpha = 0.45f),
                     RoundedCornerShape(ComponentTokens.cardRadius),
                 )
                 .combinedClickable(onClick = onSortClick, onLongClick = onSortLongClick)
@@ -211,9 +211,10 @@ private fun HelpPanel(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+                // 旧 goldStroke=品牌金 45% 描边；组件库无独立描金槽，由 brandGold 派生 45% 透
                 .border(
                     ComponentTokens.borderWidth,
-                    EasternTokens.goldStroke,
+                    ComponentTokens.brandGold.copy(alpha = 0.45f),
                     RoundedCornerShape(ComponentTokens.cardRadius),
                 )
                 .combinedClickable(onClick = onContent)
