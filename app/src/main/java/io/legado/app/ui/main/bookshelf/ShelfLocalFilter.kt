@@ -9,7 +9,9 @@ import io.legado.app.help.book.isLocal
  * X101 · 书架本地搜索 / 筛选纯 JVM 层（不依赖 Compose / Android，宿主单测可直接喂 `List<Book>`）。
  *
  * 口径（全部回源真实 Book 字段，不造第二套状态）：
- * - 搜索：书名 / 作者子串包含；空白与大小写规整后比较；空词不缩窄结果。
+ * - 搜索：书名 / 作者 / 来源名 / 来源标识 / 分类 / 简介六字段子串包含；空白与大小写规整后比较；空词不缩窄结果。
+ *   （此处有意偏离旧 View 版：旧版 `Book.contains` 大小写敏感，本层双侧 `lowercase()` 后比较为大小写不敏感，
+ *   搜索体验更好，属改进而非退化；字段表与旧版六字段一致。）
  * - 阅读状态：章节进度三分——未读（进度 0）/ 在读（0 < 进度 < 1）/ 读完（进度 ≥ 1）；
  *   进度尺子与卡片 [ShelfBookMath.progressOf] 同一把（`durChapterIndex + 1 / totalChapterNum`，夹紧 0..1）。
  * - 分组：`book.group` 位掩码与真实 [BookGroup.groupId] 按位与命中；无用户组位的书卷归「未分组」合成项（groupId = 0L）。
@@ -79,11 +81,21 @@ object ShelfLocalFilter {
     fun normalize(raw: String): String =
         DefaultTextNormalizer().normalize(raw).trim().lowercase()
 
-    /** 书名 / 作者任一包含规整后关键词；空词恒 true。 */
+    /**
+     * 查询词命中六字段子串：[Book.name] / [Book.author] / [Book.originName] / [Book.origin] /
+     * [Book.kind] / [Book.intro]，与旧 View 版 `Book.contains` 字段表一致；双侧规整后比较，
+     * 大小写不敏感（有意偏离旧版，见层 KDoc）；空词恒 true。
+     * 每字段一次规整 + 一次包含判定，O(1) 内存，不建集合、不爆分配。
+     */
     fun matchesQuery(book: Book, query: String): Boolean {
         val q = normalize(query)
         if (q.isEmpty()) return true
-        return normalize(book.name).contains(q) || normalize(book.author).contains(q)
+        return normalize(book.name).contains(q)
+            || normalize(book.author).contains(q)
+            || normalize(book.originName).contains(q)
+            || normalize(book.origin).contains(q)
+            || book.kind?.let { normalize(it).contains(q) } == true
+            || book.intro?.let { normalize(it).contains(q) } == true
     }
 
     /** 章节口径进度：与卡片同一把尺子（总章数未知时回落 0）。 */
@@ -117,7 +129,7 @@ object ShelfLocalFilter {
         return groupIds.contains(0L)
     }
 
-    /** 单书是否命中当前筛选态：查询 + 三类叠加，类内相与、类间相与。 */
+    /** 单书是否命中当前筛选态：查询 + 三类叠加；类内多选为或（成员命中任一即入列），类间相与（四类同时命中）。 */
     fun match(book: Book, state: ShelfFilterState): Boolean {
         if (!matchesQuery(book, state.query)) return false
         if (state.statuses.isNotEmpty() && statusOf(book) !in state.statuses) return false
