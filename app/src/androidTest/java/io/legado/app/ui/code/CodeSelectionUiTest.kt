@@ -79,6 +79,7 @@ import io.legado.app.ui.association.ImportRssSourceDialog
 import io.legado.app.ui.association.ImportRssSourceViewModel
 import io.legado.app.ui.widget.dialog.CodeDialog
 import io.legado.app.utils.GSON
+import io.legado.app.ui.widget.code.CodeView
 import io.legado.app.ui.widget.code.KeywordTokenizer
 import org.junit.After
 import org.junit.Assert.*
@@ -599,10 +600,10 @@ class CodeSelectionUiTest {
                             assertEquals("1", preview!!.requestId)
                             original = preview!!.currentOriginalCode()
                             preview!!.setReplaceRuleRefreshPending(true)
-                            assertFalse(preview!!.binding.toolBar.menu.findItem(R.id.menu_fullscreen_edit).isEnabled)
+                            assertFalse(preview!!.isMenuItemEnabled(R.id.menu_fullscreen_edit))
                             preview!!.setReplaceRuleRefreshPending(false)
-                            assertEquals(replacements, preview!!.binding.cbSourceReplacementPreview.isChecked)
-                            assertTrue(preview!!.binding.toolBar.menu.findItem(R.id.menu_save).isVisible)
+                            assertEquals(replacements, preview!!.isReplacementPreviewChecked())
+                            assertTrue(preview!!.isMenuItemVisible(R.id.menu_save))
                         }
                         onView(withId(R.id.menu_fullscreen_edit)).inRoot(isDialog()).perform(click())
                         var inputPath: String? = null
@@ -658,12 +659,12 @@ class CodeSelectionUiTest {
                             instrumentation.runOnMainSync {
                                 val expected = if (replacements) edited.replace("#edited", "#edited-once") else edited
                                 ready = preview!!.currentOriginalCode() == edited &&
-                                    preview!!.binding.codeView.text.toString() == expected &&
+                                    preview!!.currentDisplayedCode() == expected &&
                                     preview!!.dialog?.window?.decorView?.hasWindowFocus() == true &&
-                                    preview!!.binding.toolBar.menu.findItem(R.id.menu_fullscreen_edit).isEnabled
+                                    preview!!.isMenuItemEnabled(R.id.menu_fullscreen_edit)
                                 if (ready) {
-                                    assertEquals(replacements, preview!!.binding.cbSourceReplacementPreview.isChecked)
-                                    assertTrue(preview!!.binding.toolBar.menu.findItem(R.id.menu_save).isVisible)
+                                    assertEquals(replacements, preview!!.isReplacementPreviewChecked())
+                                    assertTrue(preview!!.isMenuItemVisible(R.id.menu_save))
                                 }
                             }
                             ready
@@ -697,7 +698,7 @@ class CodeSelectionUiTest {
                             var ready = false
                             instrumentation.runOnMainSync {
                                 ready = preview!!.dialog?.window?.decorView?.hasWindowFocus() == true &&
-                                    preview!!.binding.toolBar.menu.findItem(R.id.menu_fullscreen_edit).isEnabled
+                                    preview!!.isMenuItemEnabled(R.id.menu_fullscreen_edit)
                                 if (ready) assertEquals(edited, preview!!.currentOriginalCode())
                             }
                             ready
@@ -727,10 +728,10 @@ class CodeSelectionUiTest {
                                     instrumentation.runOnMainSync {
                                         ready = preview!!.currentOriginalCode() == draft &&
                                             preview!!.dialog?.window?.decorView?.hasWindowFocus() == true &&
-                                            preview!!.binding.toolBar.menu.findItem(R.id.menu_fullscreen_edit).isEnabled
+                                            preview!!.isMenuItemEnabled(R.id.menu_fullscreen_edit)
                                         if (ready) {
                                             val expected = if (draft == invalid) draft else edited.replace("#edited", "#edited-once")
-                                            assertEquals(expected, preview!!.binding.codeView.text.toString())
+                                            assertEquals(expected, preview!!.currentDisplayedCode())
                                             val raw = if (rss) ViewModelProvider(parent!!)[ImportRssSourceViewModel::class.java].originalSourceJson(1)
                                                 else ViewModelProvider(parent!!)[ImportBookSourceViewModel::class.java].originalSourceJson(1)
                                             assertEquals(edited, raw)
@@ -771,8 +772,8 @@ class CodeSelectionUiTest {
                                 ready
                             }
                             instrumentation.runOnMainSync {
-                                assertTrue(readOnlyPreview.binding.cbSourceReplacementPreview.isChecked)
-                                assertFalse(readOnlyPreview.binding.toolBar.menu.findItem(R.id.menu_save).isVisible)
+                                assertTrue(readOnlyPreview.isReplacementPreviewChecked())
+                                assertFalse(readOnlyPreview.isMenuItemVisible(R.id.menu_save))
                             }
                             onView(withId(R.id.menu_fullscreen_edit)).inRoot(isDialog()).perform(click())
                             await {
@@ -891,7 +892,7 @@ class CodeSelectionUiTest {
                 ready
             }
             instrumentation.runOnMainSync {
-                dialog.binding.codeView.setTokenizer(object : MultiAutoCompleteTextView.Tokenizer {
+                dialog.codeView().setTokenizer(object : MultiAutoCompleteTextView.Tokenizer {
                     override fun findTokenStart(text: CharSequence, cursor: Int): Int {
                         tokenCalls++
                         return KeywordTokenizer().findTokenStart(text, cursor)
@@ -899,16 +900,16 @@ class CodeSelectionUiTest {
                     override fun findTokenEnd(text: CharSequence, cursor: Int) = text.length
                     override fun terminateToken(text: CharSequence) = text
                 })
-                assertNull(dialog.binding.codeView.adapter)
-                assertFalse("Code preview must not invoke prose spell checking", dialog.binding.codeView.isSuggestionsEnabled)
-                assertFalse("Code preview must not run EmojiCompat over the whole document", dialog.binding.codeView.isEmojiCompatEnabled)
+                assertNull(dialog.codeView().adapter)
+                assertFalse("Code preview must not invoke prose spell checking", dialog.codeView().isSuggestionsEnabled)
+                assertFalse("Code preview must not run EmojiCompat over the whole document", dialog.codeView().isEmojiCompatEnabled)
             }
             val focusStart = SystemClock.uptimeMillis()
             onView(withId(R.id.code_view)).inRoot(isDialog()).perform(click())
             await {
                 var visible = false
                 instrumentation.runOnMainSync {
-                    visible = ViewCompat.getRootWindowInsets(dialog.binding.codeView)
+                    visible = ViewCompat.getRootWindowInsets(dialog.codeView())
                         ?.isVisible(WindowInsetsCompat.Type.ime()) == true
                 }
                 visible
@@ -918,7 +919,7 @@ class CodeSelectionUiTest {
             val frame = CountDownLatch(1)
             val inputStart = SystemClock.uptimeMillis()
             instrumentation.runOnMainSync {
-                val view = dialog.binding.codeView
+                val view = dialog.codeView()
                 val selectionStart = SystemClock.uptimeMillis()
                 view.setSelection(offset)
                 timings["selectionMs"] = SystemClock.uptimeMillis() - selectionStart
@@ -941,7 +942,7 @@ class CodeSelectionUiTest {
             }
             assertTrue("Typing still stalls the native preview: $timings", timings.getValue("inputAndFrameMs") < 1_000)
             instrumentation.runOnMainSync {
-                val view = dialog.binding.codeView
+                val view = dialog.codeView()
                 view.setAdapter(ArrayAdapter(context, android.R.layout.simple_list_item_1, listOf("target")))
                 view.setText("prefix target")
                 view.setSelection(view.length())
@@ -972,7 +973,7 @@ class CodeSelectionUiTest {
             await {
                 var visible = false
                 instrumentation.runOnMainSync {
-                    visible = ViewCompat.getRootWindowInsets(dialog.binding.codeView)
+                    visible = ViewCompat.getRootWindowInsets(dialog.codeView())
                         ?.isVisible(WindowInsetsCompat.Type.ime()) == true
                 }
                 visible
@@ -984,11 +985,11 @@ class CodeSelectionUiTest {
                 val frame = CountDownLatch(1)
                 var editMs = 0L
                 var committedAt = 0L
-                instrumentation.runOnMainSync { dialog.binding.codeView.setSelection(cursor) }
+                instrumentation.runOnMainSync { dialog.codeView().setSelection(cursor) }
                 val started = SystemClock.uptimeMillis()
                 val event = instrumentation.uiAutomation.executeAndWaitForEvent({
                     instrumentation.runOnMainSync {
-                        val view = dialog.binding.codeView
+                        val view = dialog.codeView()
                         assertTrue(view.isHardwareAccelerated)
                         view.viewTreeObserver.registerFrameCommitCallback {
                             committedAt = SystemClock.uptimeMillis()
@@ -1016,8 +1017,8 @@ class CodeSelectionUiTest {
                     assertEquals("Accessibility must expose the edited text", expected, event.text.single().toString())
                     instrumentation.runOnMainSync {
                         assertEquals(expected, dialog.currentOriginalCode())
-                        assertEquals(cursor - 1, dialog.binding.codeView.selectionStart)
-                        assertEquals(cursor - 1, dialog.binding.codeView.selectionEnd)
+                        assertEquals(cursor - 1, dialog.codeView().selectionStart)
+                        assertEquals(cursor - 1, dialog.codeView().selectionEnd)
                     }
                 } finally { event.recycle() }
             }
@@ -1050,21 +1051,21 @@ class CodeSelectionUiTest {
                 val opened = SystemClock.uptimeMillis()
                 scenario!!.onActivity {
                     dialog.showNow(it.supportFragmentManager, "reported-rss-$label")
-                    if (label == "actual-unwrapped") dialog.binding.codeView.setHorizontallyScrolling(true)
-                    if (label == "actual-monospace") dialog.binding.codeView.typeface = android.graphics.Typeface.MONOSPACE
+                    if (label == "actual-unwrapped") dialog.codeView().setHorizontallyScrolling(true)
+                    if (label == "actual-monospace") dialog.codeView().typeface = android.graphics.Typeface.MONOSPACE
                 }
                 try {
                     await {
                         var ready = false
                         instrumentation.runOnMainSync {
                             ready = dialog.dialog?.window?.decorView?.hasWindowFocus() == true &&
-                                dialog.binding.codeView.layout != null
+                                dialog.codeView().layout != null
                         }
                         ready
                     }
                     report.append("$label; characters=${code.length}; openMs=${SystemClock.uptimeMillis() - opened}\n")
                     instrumentation.runOnMainSync {
-                        val view = dialog.binding.codeView
+                        val view = dialog.codeView()
                         report.append("$label; breakStrategy=${view.breakStrategy}; hyphenation=${view.hyphenationFrequency}; lines=${view.lineCount}\n")
                     }
                     val focusStarted = SystemClock.uptimeMillis()
@@ -1072,7 +1073,7 @@ class CodeSelectionUiTest {
                     await {
                         var visible = false
                         instrumentation.runOnMainSync {
-                            visible = ViewCompat.getRootWindowInsets(dialog.binding.codeView)
+                            visible = ViewCompat.getRootWindowInsets(dialog.codeView())
                                 ?.isVisible(WindowInsetsCompat.Type.ime()) == true
                         }
                         visible
@@ -1094,7 +1095,7 @@ class CodeSelectionUiTest {
                         } else null
                         try {
                             instrumentation.runOnMainSync {
-                                val view = dialog.binding.codeView
+                                val view = dialog.codeView()
                                 val selectStarted = SystemClock.uptimeMillis()
                                 view.setSelection(offset)
                                 selectionMs = SystemClock.uptimeMillis() - selectStarted
@@ -1119,7 +1120,7 @@ class CodeSelectionUiTest {
                         expected = expected.substring(0, offset) + "x" + expected.substring(offset)
                         instrumentation.runOnMainSync {
                             assertEquals(expected, dialog.currentOriginalCode())
-                            assertEquals(offset + 1, dialog.binding.codeView.selectionEnd)
+                            assertEquals(offset + 1, dialog.codeView().selectionEnd)
                         }
                         report.append("$label; offset=$offset; selectMs=$selectionMs; editMs=$editMs; frameMs=${SystemClock.uptimeMillis() - started}\n")
                         val deleteStarted = SystemClock.uptimeMillis()
@@ -1355,6 +1356,10 @@ class CodeSelectionUiTest {
     private fun withEditor(action: (CodeEditor) -> Unit) {
         scenario!!.onActivity { action(it.findViewById(R.id.editText)) }
     }
+
+    /** 经 Fragment 公开 view 树按 id 取回编辑器视图；不触碰 CodeDialog 内部私有 binding。 */
+    private fun CodeDialog.codeView(): CodeView =
+        checkNotNull(view?.findViewById(R.id.code_view)) { "CodeView 尚未挂载" }
 
     private fun awaitEditor(condition: (CodeEditor) -> Boolean) = await {
         var ready = false
