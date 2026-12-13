@@ -6,10 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import io.legado.app.ui.components.DialogFooter
-import io.legado.app.ui.components.DialogHeader
-import io.legado.app.ui.components.DialogPanel
-import io.legado.app.ui.components.DialogTextField
 
 /**
  * 多字段文本编辑弹窗（对应旧 `dialog_multiple_edit_text.xml`）。

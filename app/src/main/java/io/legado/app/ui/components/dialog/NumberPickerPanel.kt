@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
-import io.legado.app.ui.components.DialogFooter
-import io.legado.app.ui.components.DialogHeader
-import io.legado.app.ui.components.DialogPanel
 
 /**
  * 数值选择弹窗（对应旧 `dialog_number_picker.xml`）。
@@ -59,7 +56,7 @@ fun NumberPickerPanel(
                 update = { picker ->
                     picker.minValue = state.min
                     picker.maxValue = state.max
-                    state.displayedValues?.let { picker.displayedValues = it }
+                    state.displayedValues?.let { picker.displayedValues = it.toTypedArray() }
                     picker.value = state.value.coerceIn(state.min, state.max)
                 },
             )
