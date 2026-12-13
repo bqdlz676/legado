@@ -78,13 +78,13 @@ class ContrastAuditTest {
     // ── 浅纸 / 绢帛面：正文与次级（主 token 冻结档回归钉桩） ──
 
     @Test
-    fun `正文墨色在纸底与绢帛面达正文 AA 4.5`() {
+    fun `正文墨色在纸底与绢帛面达正文 AA 4_5`() {
         assertAtLeast("正文/纸底", ComponentPalette.TEXT_PRIMARY, ComponentPalette.BG_PAGE, 4.5)
         assertAtLeast("正文/绢帛面", ComponentPalette.TEXT_PRIMARY, ComponentPalette.BG_SURFACE, 4.5)
     }
 
     @Test
-    fun `次级茶褐在纸底与绢帛面达次级 AA 3.0`() {
+    fun `次级茶褐在纸底与绢帛面达次级 AA 3_0`() {
         assertAtLeast("次级/纸底", ComponentPalette.TEXT_SECONDARY, ComponentPalette.BG_PAGE, 3.0)
         assertAtLeast("次级/绢帛面", ComponentPalette.TEXT_SECONDARY, ComponentPalette.BG_SURFACE, 3.0)
     }
@@ -92,7 +92,7 @@ class ContrastAuditTest {
     // ── R60 可读三级变体：替代不达标的主三级色，用于浅底真实三级文字 ──
 
     @Test
-    fun `可读三级变体在纸底与绢帛面达次级 AA 3.0`() {
+    fun `可读三级变体在纸底与绢帛面达次级 AA 3_0`() {
         assertAtLeast("可读三级/纸底", ComponentPalette.TEXT_TERTIARY_READABLE, ComponentPalette.BG_PAGE, 3.0)
         assertAtLeast("可读三级/绢帛面", ComponentPalette.TEXT_TERTIARY_READABLE, ComponentPalette.BG_SURFACE, 3.0)
     }
@@ -100,7 +100,7 @@ class ContrastAuditTest {
     // ── R60 加深金变体：浅底上金色文字 / 金饰图形达非文本 AA 3.0 ──
 
     @Test
-    fun `加深金变体在纸底绢帛面与契约纸面上达非文本 AA 3.0`() {
+    fun `加深金变体在纸底绢帛面与契约纸面上达非文本 AA 3_0`() {
         assertAtLeast("深金/纸底", ComponentPalette.BRAND_GOLD_DEEP, ComponentPalette.BG_PAGE, 3.0)
         assertAtLeast("深金/绢帛面", ComponentPalette.BRAND_GOLD_DEEP, ComponentPalette.BG_SURFACE, 3.0)
         assertAtLeast("深金/契约纸面", ComponentPalette.BRAND_GOLD_DEEP, CONTRACT_PAPER, 3.0)
@@ -109,21 +109,21 @@ class ContrastAuditTest {
     // ── 金底文字： sanctioned 前景是深墨（KDoc“暖金底 + 墨字”），深墨/品牌金达正文 AA ──
 
     @Test
-    fun `深墨在品牌金底上达正文 AA 4.5`() {
+    fun `深墨在品牌金底上达正文 AA 4_5`() {
         assertAtLeast("深墨/品牌金", ComponentPalette.TEXT_PRIMARY, ComponentPalette.BRAND_GOLD, 4.5)
     }
 
     // ── 朱砂底符号：绢帛浅色对勾 / 符号达图标 AA 3.0 ──
 
     @Test
-    fun `绢帛浅色在朱砂底上达图标 AA 3.0`() {
+    fun `绢帛浅色在朱砂底上达图标 AA 3_0`() {
         assertAtLeast("浅色/朱砂", CREAM, ComponentPalette.TEXT_ACCENT, 3.0)
     }
 
     // ── 暗色背板：茶玻遮罩 / 夜读底上的浅字（只在真实暗色参考背板上钉桩） ──
 
     @Test
-    fun `浅字在遮罩合成暗底与夜读底上达正文 AA 4.5`() {
+    fun `浅字在遮罩合成暗底与夜读底上达正文 AA 4_5`() {
         val overlayOverDark = compose(ComponentPalette.BG_OVERLAY, ComponentPalette.BG_PAGE_DARK)
         assertAtLeast("浅字/遮罩暗底", CREAM, overlayOverDark, 4.5)
         assertAtLeast("夜读浅字/夜读底", ComponentPalette.TEXT_PRIMARY_DARK, ComponentPalette.BG_PAGE_DARK, 4.5)
@@ -132,7 +132,7 @@ class ContrastAuditTest {
     // ── 其余功能色图标 / 图形对账 ──
 
     @Test
-    fun `石青与古铜在浅底上达图标 AA 3.0`() {
+    fun `石青与古铜在浅底上达图标 AA 3_0`() {
         assertAtLeast("石青/绢帛面", ComponentPalette.STONE_BLUE, ComponentPalette.BG_SURFACE, 3.0)
         assertAtLeast("古铜/纸底", ComponentPalette.BRAND_COPPER, ComponentPalette.BG_PAGE, 3.0)
     }
@@ -150,7 +150,7 @@ class ContrastAuditTest {
     // 改回 sanctioned 深色。下面钉桩修回后的新配对，防止后续调色又把浅前景压回金底 / 遮罩浅背板。
 
     @Test
-    fun `深墨在遮罩合成浅纸与绢帛背板上达正文 AA 4.5`() {
+    fun `深墨在遮罩合成浅纸与绢帛背板上达正文 AA 4_5`() {
         val overlayOverPaper = compose(ComponentPalette.BG_OVERLAY, ComponentPalette.BG_PAGE)
         val overlayOverSurface = compose(ComponentPalette.BG_OVERLAY, ComponentPalette.BG_SURFACE)
         assertAtLeast("深墨/遮罩浅纸", ComponentPalette.TEXT_PRIMARY, overlayOverPaper, 4.5)
@@ -158,7 +158,7 @@ class ContrastAuditTest {
     }
 
     @Test
-    fun `深墨在契约金底上达正文 AA 4.5`() {
+    fun `深墨在契约金底上达正文 AA 4_5`() {
         assertAtLeast("深墨/契约金", ComponentPalette.TEXT_PRIMARY, CONTRACT_GOLD, 4.5)
     }
 

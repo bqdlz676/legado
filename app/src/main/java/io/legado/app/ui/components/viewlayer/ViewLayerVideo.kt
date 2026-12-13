@@ -167,6 +167,41 @@ fun VideoPlayerShell(
     }
 }
 
+/**
+ * 底栏控制条的公开等价体：把扁平字段映射到 [VideoControllerBar] 的状态模型。
+ * 只做参数适配、不新增视觉分支，保证截图/预览夹具与真实底栏同源。
+ */
+@Composable
+fun InkVideoControllerBar(
+    current: String,
+    total: String,
+    progress: Float,
+    playing: Boolean,
+    @Suppress("UNUSED_PARAMETER") fullscreen: Boolean,
+    onEpisode: () -> Unit = {},
+    onSpeed: () -> Unit = {},
+    onToggleDanmaku: () -> Unit = {},
+    onPlayPause: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
+    VideoControllerBar(
+        state = VideoPlayerShellState(
+            playing = playing,
+            currentLabel = current,
+            totalLabel = total,
+            progress = progress,
+        ),
+        onPlayPause = onPlayPause,
+        onSeek = {},
+        onSpeed = onSpeed,
+        onOpenSheet = onEpisode,
+        onNext = {},
+        onToggleDanmaku = onToggleDanmaku,
+        onFullscreen = {},
+        modifier = modifier,
+    )
+}
+
 /** 底栏控制条：时间 + 进度轨道 + 播放 / 下一集 / 弹幕 / 选集 / 倍速 / 全屏。 */
 @Composable
 private fun VideoControllerBar(
