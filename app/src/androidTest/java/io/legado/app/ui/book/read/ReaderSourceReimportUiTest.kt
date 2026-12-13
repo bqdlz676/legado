@@ -217,7 +217,7 @@ class ReaderSourceReimportUiTest {
         main {
             val code = dialog().childFragmentManager.fragments.filterIsInstance<CodeDialog>().single()
             assertTrue(code.currentOriginalCode().contains("#before@text"))
-            assertTrue(code.binding.codeView.text.toString().contains("#after@text"))
+            assertTrue(code.currentDisplayedCode().contains("#after@text"))
         }
         pressBack()
         onView(withId(R.id.tv_cancel)).inRoot(isDialog()).perform(click())
