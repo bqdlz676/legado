@@ -217,6 +217,7 @@ class ReadMenu @JvmOverloads constructor(
     }
 
     fun runMenuIn(anim: Boolean = !AppConfig.isEInkMode) {
+        // 门控判据与旧 View 版逐字一致：偏好 `showBookMemo` 默认 false；每次呼出菜单（含备忘弹窗关闭后再回菜单）重新求值。
         memoVisible = context.getPrefBoolean(PreferKey.showBookMemo, false)
         callBack.onMenuShow()
         menuVisible = true
@@ -539,12 +540,16 @@ class ReadMenu @JvmOverloads constructor(
                     }
                 )
             }
-            InkIconButton(
-                onClick = { runMenuOut { callBack.showBookMemo() } },
-                // 测试定位物：旧备忘录条目 id ll_memo，仅承载测试匹配，不改视觉/行为。
-                modifier = Modifier.testTag("ll_memo"),
-            ) {
-                ActionLabel(context.getString(R.string.book_memo))
+            // 旧 View 版门控原样搬入：`showBookMemo` 偏好为真才显示备忘条目（否则 GONE），
+            // 判据与刷新时机见 [runMenuIn]；偏好关闭时该节点不进入组合树，等价旧 GONE。
+            if (memoVisible) {
+                InkIconButton(
+                    onClick = { runMenuOut { callBack.showBookMemo() } },
+                    // 测试定位物：旧备忘录条目 id ll_memo，仅承载测试匹配，不改视觉/行为。
+                    modifier = Modifier.testTag("ll_memo"),
+                ) {
+                    ActionLabel(context.getString(R.string.book_memo))
+                }
             }
             InkIconButton(
                 onClick = { runMenuOut { callBack.showReadStyle() } },
