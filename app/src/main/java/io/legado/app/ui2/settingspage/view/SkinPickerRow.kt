@@ -15,15 +15,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui2.skin.spec.BuiltinSkins
 
 /**
- * 内置皮肤色板排：绢帛墨金 / 青瓷夜雨 / 宣纸素白三套，缩略方块自绘。
+ * 内置皮肤色板排（落文语言）：绢帛墨金 / 青瓷夜雨 / 宣纸素白三套，缩略方块自绘。
  *
  * 状态与点击后果：
  *  - [currentSkinId] 与内置皮肤 `SkinId.value` 比对，命中者描金边；
@@ -60,8 +61,8 @@ fun SkinPickerRow(
                         )
                         .border(
                             width = if (selected) 2.dp else 1.dp,
-                            color = if (selected) Color(builtin.palette.gold1)
-                            else Color(builtin.palette.strokeHairline),
+                            color = if (selected) ComponentTokens.brandGold
+                            else EasternTokens.goldStroke,
                             shape = RoundedCornerShape(10.dp),
                         ),
                 ) {
@@ -74,19 +75,25 @@ fun SkinPickerRow(
                         Box(
                             Modifier
                                 .size(14.dp)
-                                .background(Color(builtin.palette.gold1), RoundedCornerShape(3.dp)),
+                                .background(
+                                    Color(builtin.palette.gold1),
+                                    RoundedCornerShape(3.dp),
+                                ),
                         )
                         Box(
                             Modifier
                                 .size(14.dp)
-                                .background(Color(builtin.palette.ink3), RoundedCornerShape(3.dp)),
+                                .background(
+                                    Color(builtin.palette.ink3),
+                                    RoundedCornerShape(3.dp),
+                                ),
                         )
                     }
                 }
                 BasicText(
                     text = builtin.name,
                     style = TextStyle(
-                        color = Color(builtin.palette.textSecondary),
+                        color = ComponentTokens.textSecondary,
                         fontSize = 11.sp,
                     ),
                 )

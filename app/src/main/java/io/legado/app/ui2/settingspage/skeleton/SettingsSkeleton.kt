@@ -18,10 +18,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
- * 设置加载骨架：三组占位，每组一条分组头 + 三条行条，低幅透明度呼吸。
+ * 设置加载骨架（落文语言）：三组占位，每组一条分组头 + 三条行条，低幅透明度呼吸。
  * 皮肤动效 [io.legado.app.ui2.skin.model.SkinMotion.reduced] 为 true 时静止不闪；
  * 否则时长取 medium 档，不跑粒子、不画真实条目。
  */
@@ -45,29 +46,34 @@ fun SettingsSkeleton(modifier: Modifier = Modifier) {
     Column(
         modifier
             .fillMaxWidth()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .background(ComponentTokens.bgPage)
+            .padding(ComponentTokens.spaceMd),
+        verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd),
     ) {
         repeat(GROUP_COUNT) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs)) {
                 Box(
                     Modifier
                         .width(96.dp)
                         .height(14.dp)
-                        .background(Color(spec.palette.paperSunken).copy(alpha = pulseAlpha)),
+                        .background(shade(pulseAlpha)),
                 )
                 repeat(ROW_COUNT) {
                     Box(
                         Modifier
                             .fillMaxWidth()
                             .height(20.dp)
-                            .background(Color(spec.palette.paperSunken).copy(alpha = pulseAlpha)),
+                            .background(shade(pulseAlpha)),
                     )
                 }
             }
         }
     }
 }
+
+/** 骨架条底色：骨架灰叠呼吸透明度；纸底上的占位条不喧宾夺主。 */
+private fun shade(alpha: Float): Color =
+    ComponentTokens.skeletonShade.copy(alpha = alpha)
 
 private const val GROUP_COUNT = 3
 private const val ROW_COUNT = 3

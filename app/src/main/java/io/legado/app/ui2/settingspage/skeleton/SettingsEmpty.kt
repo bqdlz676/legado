@@ -1,24 +1,21 @@
 package io.legado.app.ui2.settingspage.skeleton
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.legado.app.ui2.skin.compose.LocalSkin
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.InkButton
+import io.legado.app.ui.components.InkButtonVariant
 
 /**
- * 设置空态：三类成因各有兜底文案，不留只画插画不给出路的空白块。
+ * 设置空态（落文语言）：三类成因各有兜底文案，不留只画插画不给出路的空白块。
  *
  * 状态与点击后果：
  *  - [reason] 取三键：`empty` 无可用设置、`read-failed` 读取失败、`search-empty` 搜索无结果；
@@ -31,7 +28,6 @@ fun SettingsEmpty(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val spec = LocalSkin.current
     val text = when (reason) {
         REASON_EMPTY -> "无可用设置"
         REASON_READ_FAILED -> "读取失败，点击重试"
@@ -40,25 +36,20 @@ fun SettingsEmpty(
     }
     Column(
         modifier = modifier
+            .background(ComponentTokens.bgPage)
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        BasicText(
+        androidx.compose.foundation.text.BasicText(
             text = text,
-            style = TextStyle(color = Color(spec.palette.textSecondary), fontSize = 15.sp),
+            style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 15.sp),
         )
-        Box(
-            Modifier
-                .background(Color(spec.palette.accent), RoundedCornerShape(10.dp))
-                .padding(horizontal = 16.dp, vertical = 10.dp)
-                .clickable(onClick = onRetry),
-        ) {
-            BasicText(
-                text = "重试",
-                style = TextStyle(color = Color(spec.palette.textPrimary), fontSize = 14.sp),
-            )
-        }
+        InkButton(
+            text = "重试",
+            onClick = onRetry,
+            variant = InkButtonVariant.PRIMARY,
+        )
     }
 }
 
