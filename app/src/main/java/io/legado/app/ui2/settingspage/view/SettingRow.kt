@@ -33,7 +33,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.motion.InkMotionimport io.legado.app.ui.components.InkSwitch
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.InkSwitch
 import io.legado.app.ui.components.list.RowGlyph
 import io.legado.app.ui2.settingspage.state.SettingItem
 import io.legado.app.ui2.settingspage.state.SettingKind
