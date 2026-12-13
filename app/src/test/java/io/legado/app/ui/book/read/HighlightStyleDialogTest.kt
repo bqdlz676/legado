@@ -77,21 +77,35 @@ class HighlightStyleDialogTest {
         val row = projectFile("src/main/res/layout/item_highlight_channel.xml").readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-        val dialog = projectFile("src/main/res/layout/dialog_highlight_underline.xml").readText().lines()
-            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
         val source = projectFile(
             "src/main/java/io/legado/app/ui/book/read/HighlightStyleDialog.kt"
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
+        val dialog = projectFile(UNDERLINE_DIALOG_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
+        // item_highlight_channel.xml 入口与 HighlightStyleDialog 触发接线不在本单处置范围，原断言保留。
         assertTrue(row.contains("@+id/tv_tune"))
         assertTrue(source.contains("highlight_underline_adjust"))
-        assertTrue(dialog.contains("@+id/dsb_width"))
-        assertTrue(dialog.contains("@+id/dsb_distance"))
-        assertTrue(dialog.contains("app:max=\"20\""))
-        assertTrue(dialog.contains("app:max=\"60\""))
+
+        // 迁移前（dialog_highlight_underline.xml）：dsb_width / dsb_distance 两个 DetailSeekBar，
+        // 宽度 max=20、间距 max=60（进度单位为半 dp ×2）。
+        // 迁移后（UnderlineEditDialog.kt / UnderlineEditContent）：两个 InkStyleSlider 绑定公开
+        // 实体常量 Underline.MIN/MAX_WIDTH、MIN/MAX_DISTANCE；持久化边界 0..10 / 0..30，
+        // 提交前走 Underline.normalized() 归一化。
+        assertEquals(2, Regex("InkStyleSlider\\(").findAll(dialog).count())
+        assertTrue(dialog.contains("min = Underline.MIN_WIDTH,"))
+        assertTrue(dialog.contains("max = Underline.MAX_WIDTH,"))
+        assertTrue(dialog.contains("min = Underline.MIN_DISTANCE,"))
+        assertTrue(dialog.contains("max = Underline.MAX_DISTANCE,"))
+        assertTrue(dialog.contains(".normalized()"))
+
+        assertEquals(0f, HighlightStyle.Underline.MIN_WIDTH)
+        assertEquals(10f, HighlightStyle.Underline.MAX_WIDTH)
+        assertEquals(0f, HighlightStyle.Underline.MIN_DISTANCE)
+        assertEquals(30f, HighlightStyle.Underline.MAX_DISTANCE)
     }
 
     @Test
@@ -132,4 +146,9 @@ class HighlightStyleDialogTest {
         sequenceOf(File(pathInApp), File("app/$pathInApp"))
             .firstOrNull(File::isFile)
             ?: error("Missing project file: $pathInApp")
+
+    private companion object {
+        const val UNDERLINE_DIALOG_PATH =
+            "src/main/java/io/legado/app/ui/book/read/UnderlineEditDialog.kt"
+    }
 }

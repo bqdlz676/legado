@@ -2,7 +2,6 @@ package io.legado.app.ui.book.info.edit
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.w3c.dom.Document
@@ -14,31 +13,33 @@ class BookInfoEditLayoutTest {
 
     @Test
     fun `all editable content stays inside the bounded scroll viewport`() {
-        val document = parse(LAYOUT_PATH)
-        val root = document.documentElement
-        val titleBar = document.elementById("title_bar")
-        val scroller = document.elementsByTagName(SCROLL_VIEW).single()
+        val screen = File(repositoryRoot, SCREEN_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
-        assertSame(root, titleBar.parentNode)
-        assertSame(root, scroller.parentNode)
-        assertEquals("match_parent", scroller.androidAttribute("layout_width"))
-        assertEquals("0dp", scroller.androidAttribute("layout_height"))
-        assertEquals("1", scroller.androidAttribute("layout_weight"))
-        assertEquals("true", scroller.androidAttribute("fillViewport"))
-        assertEquals(1, scroller.childElements().size)
+        // 迁移前（activity_book_info_edit.xml）：title_bar 与滚动 scroller 同父；scroller 宽
+        // match_parent、高 0dp、weight=1、fillViewport；9 个可编辑位全部是 scroller 后代。
+        // 迁移后（BookInfoEditScreen.kt）：顶栏由 ToolPageScaffold 承接，表单 Column 走
+        // fillMaxSize + verticalScroll 滚动视口；下列 9 个落点按源码顺序位于滚动 Column 内。
+        assertTrue(screen.contains("ToolPageScaffold("))
+        val scrollIdx = screen.indexOf(".verticalScroll(rememberScrollState())")
+        assertTrue(scrollIdx >= 0)
+        assertTrue(screen.contains(".fillMaxSize()"))
 
-        listOf(
-            "iv_cover",
-            "tie_book_name",
-            "tie_book_author",
-            "sp_type",
-            "tie_cover_url",
-            "tv_select_cover",
-            "tv_change_cover",
-            "tv_refresh_cover",
-            "tie_book_intro"
-        ).forEach { id ->
-            assertTrue("$id must scroll with the form", document.elementById(id).hasAncestor(SCROLL_VIEW))
+        val slots = listOf(
+            "text = \"封面\"",
+            "ToolTextField(label = \"书名\"",
+            "ToolTextField(label = \"作者\"",
+            "TypeChips(",
+            "ToolTextField(label = \"封面链接\"",
+            "InkButton(text = \"换源封面\"",
+            "InkButton(text = \"选择本地封面\"",
+            "InkButton(text = \"刷新封面\"",
+            "ToolTextField(label = \"简介\"",
+        )
+        slots.forEach { slot ->
+            val idx = screen.indexOf(slot)
+            assertTrue("scroll viewport must contain $slot", idx > scrollIdx)
         }
     }
 
@@ -98,16 +99,6 @@ class BookInfoEditLayoutTest {
         return (0 until nodes.length).map { nodes.item(it) as Element }
     }
 
-    private fun Element.childElements(): List<Element> =
-        (0 until childNodes.length)
-            .map { childNodes.item(it) }
-            .filterIsInstance<Element>()
-
-    private fun Element.hasAncestor(name: String): Boolean =
-        generateSequence(parentNode) { it.parentNode }
-            .filterIsInstance<Element>()
-            .any { it.tagName == name }
-
     private fun Element.androidAttribute(name: String): String =
         getAttributeNS(ANDROID_NAMESPACE, name)
 
@@ -130,6 +121,8 @@ class BookInfoEditLayoutTest {
 
     private companion object {
         const val LAYOUT_PATH = "app/src/main/res/layout/activity_book_info_edit.xml"
+        const val SCREEN_PATH =
+            "app/src/main/java/io/legado/app/ui/book/info/edit/BookInfoEditScreen.kt"
         const val SCROLL_VIEW = "io.legado.app.ui.widget.NoChildScrollNestedScrollView"
         const val ANDROID_NAMESPACE = "http://schemas.android.com/apk/res/android"
         const val APP_NAMESPACE = "http://schemas.android.com/apk/res-auto"
