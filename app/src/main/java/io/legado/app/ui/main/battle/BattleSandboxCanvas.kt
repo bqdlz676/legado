@@ -53,9 +53,8 @@ import io.legado.app.ui.main.TerrainFactionPalette
 import io.legado.app.ui.main.TerrainLabelInput
 import io.legado.app.ui.main.TerrainLabelLayer
 import io.legado.app.ui.main.TerrainLabelPlaced
-import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.map.crossing.model.CampaignDefinition
+import io.legado.app.ui2.skin.compose.LocalSkin
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
@@ -91,6 +90,18 @@ fun BattleSandboxCanvas(
     ).toFloat()
     val tier = TerrainDemSource.deviceTier(shortSideDp)
     val budget = ParticleBudget.forTier(tier)
+
+    // 皮肤色板组合期读一次：取色束不可变下沉给 DrawScope 私有助手；助手非组合期不能直读 CompositionLocal。
+    val palette = LocalSkin.current.palette
+    val skinColors = SandboxSkinColors(
+        paperBase = Color(palette.paperBase),
+        paperRaised = Color(palette.paperRaised),
+        surfaceOverlay = Color(palette.surfaceOverlay),
+        gold2 = Color(palette.gold2),
+        particleInk = Color(palette.particleInk),
+        particleGold = Color(palette.particleGold),
+        textSecondary = Color(palette.textSecondary),
+    )
 
     var overlay by remember(def?.id) { mutableStateOf<CampaignOverlayOutcome?>(null) }
     var terrain by remember(def?.id) { mutableStateOf<SandboxTerrain?>(null) }
@@ -151,7 +162,7 @@ fun BattleSandboxCanvas(
                     }
                 },
         ) {
-            drawSandbox(model, snapshot, terrain, terrainNotice, burst)
+            drawSandbox(model, snapshot, terrain, terrainNotice, burst, skinColors)
         }
 
         // 回合切换条：顶置磨砂小条，◀ ▶ 切换当前回合态势；无回合记录时收口为占位文案。
@@ -165,14 +176,14 @@ fun BattleSandboxCanvas(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(Modifier.clickable(enabled = currentTurn > 0) { currentTurn-- }) {
-                BattleBodyLine("◀", color = EasternTokens.gold)
+                BattleBodyLine("◀", color = Color(palette.gold2))
             }
             BattleBodyLine(
                 "第 ${(currentTurn + 1).coerceAtMost(turns.size)} / ${turns.size} 回合",
-                color = EasternTokens.ink,
+                color = Color(palette.textPrimary),
             )
             Row(Modifier.clickable(enabled = currentTurn < turns.size - 1) { currentTurn++ }) {
-                BattleBodyLine("▶", color = EasternTokens.gold)
+                BattleBodyLine("▶", color = Color(palette.gold2))
             }
         }
     }
@@ -201,6 +212,21 @@ private data class SandboxTerrain(
     val degraded: Boolean,
     val missingAll: Boolean,
     val field: TerrainElevationField,
+)
+
+/**
+ * 沙盘取色束：组合期从 [LocalSkin] 读一次后不可变下沉给 DrawScope 私有助手。
+ * 为什么不走助手内直读：DrawScope 扩展函数不在组合期，读 CompositionLocal 非法；
+ * 色值随皮肤换肤重组时重建本束，几何 / 粒子预算 / 高程采样一律不动。
+ */
+private data class SandboxSkinColors(
+    val paperBase: Color,
+    val paperRaised: Color,
+    val surfaceOverlay: Color,
+    val gold2: Color,
+    val particleInk: Color,
+    val particleGold: Color,
+    val textSecondary: Color,
 )
 
 /**
@@ -348,8 +374,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSandbox(
     terrain: SandboxTerrain?,
     terrainNotice: String?,
     burst: InkBurstController,
+    colors: SandboxSkinColors,
 ) {
-    drawRect(EasternTokens.paper)
+    drawRect(colors.paperBase)
     val half = ((model?.focusRadiusKm ?: DEFAULT_FOCUS_RADIUS_KM) * 1000.0 / METERS_PER_DEG)
         .coerceIn(HALF_DEG_MIN, HALF_DEG_MAX)
     val proj = SandboxProjection(
@@ -361,11 +388,11 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSandbox(
     )
 
     if (terrain != null && !terrain.missingAll) {
-        drawRelief(terrain, proj)
+        drawRelief(terrain, proj, colors)
     } else {
-        // 平面兜底：绢帛 wash + 聚焦圈，不露白；高程缺件不绘隆起三角。
+        // 平面兜底：浮起纸底 wash + 聚焦圈，不露白；高程缺件不绘隆起三角。
         drawCircle(
-            EasternTokens.paperFrost,
+            colors.paperRaised,
             center = Offset(size.width / 2f, size.height * MAP_VERTICAL_RATIO),
             radius = size.minDimension * 0.32f,
             alpha = 0.6f,
@@ -375,7 +402,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSandbox(
     // 聚焦中心金环。
     if (model != null) {
         val center = proj.project(model.focusLat, model.focusLng, 0.0)
-        drawCircle(ComponentTokens.brandGold, center = center, radius = CENTER_RADIUS_DP.dp.toPx() * 0.8f, alpha = 0.9f)
+        drawCircle(colors.gold2, center = center, radius = CENTER_RADIUS_DP.dp.toPx() * 0.8f, alpha = 0.9f)
     }
 
     // 胜负目标金环。
@@ -384,7 +411,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSandbox(
     if (objectiveLat != null && objectiveLng != null) {
         val objective = proj.project(objectiveLat, objectiveLng, 0.0)
         drawCircle(
-            ComponentTokens.brandGold,
+            colors.gold2,
             center = objective,
             radius = OBJECTIVE_RING_DP.dp.toPx(),
             style = Stroke(width = 1.6.dp.toPx()),
@@ -426,13 +453,13 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSandbox(
             anchor = proj.project(model.focusLat, model.focusLng, 0.0),
             baseWidth = model.title.length * LABEL_CHAR_DP.dp.toPx().toDouble(),
             baseHeight = LABEL_TEXT_SP.sp.toPx().toDouble(),
-            color = ComponentTokens.brandGold,
+            color = colors.gold2,
         )
     }
     val placed = TerrainLabelLayer.plan(labels, size.width, size.height, SANDBOX_ZOOM)
-    drawLabels(placed)
+    drawLabels(placed, colors)
 
-    drawBurst(burst, terrain?.field, proj)
+    drawBurst(burst, terrain?.field, proj, colors)
 
     val notices = buildList {
         terrainNotice?.let { add(it) }
@@ -442,13 +469,14 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSandbox(
         }
         addAll(model?.degraded.orEmpty())
     }
-    notices.take(NOTICE_MAX_LINES).forEachIndexed { index, notice -> drawNotice(notice, index) }
+    notices.take(NOTICE_MAX_LINES).forEachIndexed { index, notice -> drawNotice(notice, index, colors) }
 }
 
 /** 逐三角填充：晕渲系数 × 法线光照系数三顶点平均；背面三角跳过。 */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRelief(
     terrain: SandboxTerrain,
     proj: SandboxProjection,
+    colors: SandboxSkinColors,
 ) {
     val projected = terrain.vertices.map { v ->
         val lng = terrain.west + v.x * (terrain.east - terrain.west)
@@ -471,7 +499,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRelief(
             lineTo(pc.x, pc.y)
             close()
         }
-        drawPath(path, reliefColor(combined))
+        drawPath(path, reliefColor(combined, colors))
     }
 }
 
@@ -521,9 +549,10 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRoute(
 /** 标注文字上屏：底衬茶玻 + 势力色细描边 + 纸白描字，起伏地形上可读；避让由内核排出。 */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLabels(
     placed: List<TerrainLabelPlaced>,
+    colors: SandboxSkinColors,
 ) {
     val paint = android.graphics.Paint().apply {
-        color = ComponentTokens.bgPage.toArgb()
+        color = colors.paperBase.toArgb()
         textSize = with(this@drawLabels) { LABEL_TEXT_SP.sp.toPx() }
         isAntiAlias = true
         textAlign = android.graphics.Paint.Align.CENTER
@@ -535,7 +564,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLabels(
         val topLeft = Offset(label.rectLeft, label.rectTop)
         val size = androidx.compose.ui.geometry.Size(width, height)
         drawRoundRect(
-            color = ComponentTokens.bgOverlay,
+            color = colors.surfaceOverlay,
             topLeft = topLeft,
             size = size,
             cornerRadius = CornerRadius(LABEL_CORNER_DP.dp.toPx()),
@@ -559,6 +588,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBurst(
     burst: InkBurstController,
     field: TerrainElevationField?,
     proj: SandboxProjection,
+    colors: SandboxSkinColors,
 ) {
     burst.aliveParticles().forEach { ink ->
         val p = ink.particle
@@ -575,9 +605,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBurst(
             val ground = proj.project(anchor.lat, anchor.lng, lift)
             Offset(ground.x + (p.x - ink.originX).toFloat(), ground.y + (p.y - ink.originY).toFloat())
         }
-        drawCircle(INK_COLOR, center = pos, radius = radius, alpha = (0.85f * fade).toFloat())
+        drawCircle(colors.particleInk, center = pos, radius = radius, alpha = (0.85f * fade).toFloat())
         if (ink.energy > 0.78) {
-            drawCircle(ComponentTokens.brandGold, center = pos, radius = radius * 0.45f, alpha = (0.6f * fade).toFloat())
+            drawCircle(colors.particleGold, center = pos, radius = radius * 0.45f, alpha = (0.6f * fade).toFloat())
         }
     }
 }
@@ -641,16 +671,20 @@ private fun shadeNormal(cell: ShadeCell): GlobeVec3 {
     ).normalize()
 }
 
-/** 晕渲系数 → 颜色：0 暗部绢帛面，1 受光暖金；中段过渡不跳色。 */
-private fun reliefColor(coeff: Double): Color {
+/** 晕渲系数 → 颜色：0 暗部浮起纸面，1 受光暖金；中段过渡不跳色。 */
+private fun reliefColor(coeff: Double, colors: SandboxSkinColors): Color {
     val t = coeff.coerceIn(0.0, 1.0).toFloat()
-    return lerp(ComponentTokens.bgSurface, ComponentTokens.brandGold, t)
+    return lerp(colors.paperRaised, colors.gold2, t)
 }
 
 /** 顶层提示文案：缺数据 / 残缺说明，压在地形层左上，不遮挡中心标记。 */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawNotice(text: String, index: Int) {
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawNotice(
+    text: String,
+    index: Int,
+    colors: SandboxSkinColors,
+) {
     val paint = android.graphics.Paint().apply {
-        color = ComponentTokens.textSecondary.toArgb()
+        color = colors.textSecondary.toArgb()
         textSize = NOTICE_TEXT_SP.sp.toPx()
         isAntiAlias = true
     }
@@ -700,9 +734,6 @@ private const val ROUTE_FADED_ALPHA: Float = 0.22f
 /** 墨粒基础半径（dp）与活力附加半径（dp）。 */
 private const val PARTICLE_BASE_RADIUS_DP: Float = 1.8f
 private const val PARTICLE_ENERGY_RADIUS_DP: Float = 1.6f
-
-/** 墨色颗粒：正文墨色 token（12 色出口），壳层不另造墨色 hex。 */
-private val INK_COLOR: Color = ComponentTokens.textPrimary
 
 /** 环境光底：背光面不压黑，保留绢帛面可读层次。 */
 private const val AMBIENT_LIGHT: Double = 0.38

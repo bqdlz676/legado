@@ -11,11 +11,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.main.BattleOutlookBridge
 import io.legado.app.ui.main.BattlePhaseBridge
 import io.legado.app.ui.map.crossing.model.Morale
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 战役相位面板（战况块之一）。
@@ -60,6 +61,8 @@ private fun PhaseCard(
     expanded: Boolean,
     onToggle: () -> Unit,
 ) {
+    // 皮肤色板组合期读一次：相位标题前景走描金基准槽 gold2；点击语义与旧版一致，不挂 ripple 指示。
+    val palette = LocalSkin.current.palette
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -71,7 +74,7 @@ private fun PhaseCard(
         val action = if (phase.action.isBlank()) "" else "　动作 ${phase.action}"
         BattleBodyLine(
             "${phase.phase}（回合 ${phase.start}–${phase.end}）$action",
-            color = EasternTokens.gold,
+            color = Color(palette.gold2),
         )
 
         if (expanded) {

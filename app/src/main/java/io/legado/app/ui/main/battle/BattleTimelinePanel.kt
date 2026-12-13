@@ -12,12 +12,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.main.BattleGeoBridge
 import io.legado.app.ui.main.ReplayCard
 import io.legado.app.ui.main.ReplayDeck
 import io.legado.app.ui.map.crossing.model.Morale
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 回合时间线面板（战况块之一）。
@@ -86,6 +87,8 @@ private fun TurnCard(
     expanded: Boolean,
     onToggle: () -> Unit,
 ) {
+    // 皮肤色板组合期读一次：回合号前景走描金基准槽 gold2；点击语义与旧版一致，不挂 ripple 指示。
+    val palette = LocalSkin.current.palette
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -98,7 +101,7 @@ private fun TurnCard(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            BattleBodyLine("第 ${card.turn} 回合", color = EasternTokens.gold)
+            BattleBodyLine("第 ${card.turn} 回合", color = Color(palette.gold2))
             card.stateLabel?.let { BattleNoteLine(it) }
         }
 

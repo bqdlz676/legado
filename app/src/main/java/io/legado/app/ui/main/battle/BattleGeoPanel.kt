@@ -7,9 +7,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.main.ReplayDeck
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 地理裁决面板（战况块之一）。
@@ -21,6 +22,8 @@ import io.legado.app.ui.main.ReplayDeck
 @Composable
 fun BattleGeoPanel(deck: ReplayDeck, modifier: Modifier = Modifier) {
     val summary = remember(deck) { BattleGeoAdjudication.adjudicate(deck) }
+    // 皮肤色板组合期读一次：方名前景走描金基准槽 gold2；备注行由 BattleNoteLine 内部取次阶墨槽。
+    val palette = LocalSkin.current.palette
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -40,7 +43,7 @@ fun BattleGeoPanel(deck: ReplayDeck, modifier: Modifier = Modifier) {
                     .padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                BattleBodyLine(side.sideName, color = EasternTokens.gold)
+                BattleBodyLine(side.sideName, color = Color(palette.gold2))
                 BattleNoteLine(side.routeText)
                 BattleNoteLine(side.supplyText)
                 BattleNoteLine(terrainText(side.occluded, side.maxHeightDiffM))
