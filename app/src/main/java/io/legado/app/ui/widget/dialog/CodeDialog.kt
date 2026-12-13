@@ -4,6 +4,7 @@ import android.app.Activity.RESULT_OK
 import android.content.Intent
 import android.os.Bundle
 import android.text.method.KeyListener
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
@@ -11,6 +12,12 @@ import android.widget.SeekBar
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.SearchView
 import androidx.core.widget.doAfterTextChanged
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.viewinterop.AndroidView
 import io.legado.app.R
 import io.legado.app.base.BaseDialogFragment
 import io.legado.app.databinding.DialogCodeViewBinding
@@ -19,6 +26,8 @@ import io.legado.app.help.findTextRanges
 import io.legado.app.lib.theme.primaryColor
 import io.legado.app.ui.code.CodeEditActivity
 import io.legado.app.ui.code.CodeTextTransfer
+import io.legado.app.ui.components.InkBottomSheet
+import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui.widget.code.EditSafety
 import io.legado.app.ui.widget.code.addJsPattern
 import io.legado.app.ui.widget.code.addJsonPattern
@@ -30,7 +39,6 @@ import io.legado.app.utils.gone
 import io.legado.app.utils.setLayout
 import io.legado.app.utils.toastOnUi
 import io.legado.app.utils.visible
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 
 internal fun resolveCodeDialogOriginal(
     showingAlternate: Boolean,
@@ -67,7 +75,7 @@ class CodeDialog() : BaseDialogFragment(R.layout.dialog_code_view) {
         }
     }
 
-    val binding by viewBinding(DialogCodeViewBinding::bind)
+    private lateinit var binding: DialogCodeViewBinding
     private var editKeyListener: KeyListener? = null
     private var originalCode = ""
     private var alternateCode: String? = null
@@ -120,6 +128,30 @@ class CodeDialog() : BaseDialogFragment(R.layout.dialog_code_view) {
             editorTextPath = null
             editorPending = false
             updateEditorAction()
+        }
+    }
+
+    /** 壳内三态：代码文本 / 只读态由参数回显，无异步列表，常态 DEFAULT。 */
+    private var sheetState by mutableStateOf(ComponentVisualState.DEFAULT)
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        val oldRoot = inflater.inflate(R.layout.dialog_code_view, null)
+        binding = DialogCodeViewBinding.bind(oldRoot)
+        return ComposeView(requireContext()).apply {
+            setContent {
+                InkBottomSheet(
+                    visible = true,
+                    onDismiss = { dismissAllowingStateLoss() },
+                    state = sheetState,
+                    title = "",
+                ) {
+                    AndroidView(factory = { oldRoot }, modifier = Modifier.fillMaxWidth())
+                }
+            }
         }
     }
 
