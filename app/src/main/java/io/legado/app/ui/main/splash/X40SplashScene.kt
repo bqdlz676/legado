@@ -105,8 +105,8 @@ fun X40SplashScene(
                 awaitPointerEventScope {
                     while (true) {
                         val event = awaitPointerEvent()
-                        // 点击 / 滑动任意按下即打断：Press 覆盖点按，Drag 覆盖滑动起手。
-                        if (event.type == PointerEventType.Press || event.type == PointerEventType.Drag) {
+                        // 点击 / 滑动起手即打断：Press 同时覆盖点按与拖拽首触（本 Compose 版本无 Drag 枚举）。
+                        if (event.type == PointerEventType.Press) {
                             controller.requestFinish()
                         }
                     }

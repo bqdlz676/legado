@@ -203,7 +203,7 @@ class X40SplashController(
             sweep = sweep,
             goldDot = goldDot,
             sloganAlpha = sloganAlpha,
-            fade = fadeProgress(t),
+            fade = 1f - progress(SplashParams.FADE_START_MS, SplashParams.TOTAL_MS.toLong(), t),
         )
     }
 
