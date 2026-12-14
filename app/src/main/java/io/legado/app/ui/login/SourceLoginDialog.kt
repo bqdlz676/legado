@@ -3,12 +3,27 @@ package io.legado.app.ui.login
 import android.annotation.SuppressLint
 import android.content.DialogInterface
 import android.os.Bundle
-import android.text.Editable
-import android.text.InputType
-import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.text.BasicText
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.view.setPadding
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
@@ -20,12 +35,13 @@ import io.legado.app.data.entities.BaseSource
 import io.legado.app.data.entities.rule.RowUi
 import io.legado.app.databinding.DialogLoginBinding
 import io.legado.app.databinding.ItemFilletTextBinding
-import io.legado.app.databinding.ItemSourceEditBinding
 import io.legado.app.databinding.ItemSelectorSingleBinding
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.theme.primaryColor
 import io.legado.app.model.jsSource.JsSourceEngine
 import io.legado.app.ui.about.AppLogDialog
+import io.legado.app.ui.components.dialog.DialogTextField
+import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.utils.GSON
 import io.legado.app.utils.applyOpenTint
 import io.legado.app.utils.applyTint
@@ -59,7 +75,6 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatSpinner
 import io.legado.app.data.entities.rule.RowUi.Type
-import io.legado.app.ui.widget.text.TextInputLayout
 import io.legado.app.utils.buildMainHandler
 import io.legado.app.utils.indexOf
 import io.legado.app.utils.installMd3OverflowMenu
@@ -80,6 +95,7 @@ class SourceLoginDialog : BaseDialogFragment(R.layout.dialog_login, true),
     private var isRenderingLoginUi = false
     private var isLoginUiV2 = false
     private var v2Delegate: SourceLoginV2Delegate? = null
+    private val fieldValues = linkedMapOf<String, FieldRowState>()
     private val sourceLoginJsExtensions by lazy {
         SourceLoginJsExtensions(
             activity as AppCompatActivity,
@@ -134,35 +150,35 @@ class SourceLoginDialog : BaseDialogFragment(R.layout.dialog_login, true),
             val newLoginInfo: MutableMap<String, String> = mutableMapOf()
             rowUis?.forEachIndexed { index, rowUi ->
                 val default = rowUi.default
-                when (val rowView = binding.root.findViewById<View>(index + 1000)) {
-                    is TextInputLayout -> {
+                when (rowUi.type) {
+                    Type.text, Type.password -> {
                         val value = default ?: ""
                         newLoginInfo[rowUi.name] = value
-                        rowView.editText?.setText(value)
+                        fieldValues[rowUi.name]?.stateValue?.value = value
                     }
 
-                    is TextView -> {
-                        when (rowUi.type) {
-                            Type.button -> {
-                                rowView.text = rowUi.viewName ?: rowUi.name
-                            }
-                            Type.toggle -> {
-                                val char = default ?: run{
-                                    val chars = rowUi.chars?.filterNotNull() ?: listOf("chars is null")
-                                    chars.getOrNull(0) ?: ""
-                                }
-                                newLoginInfo[rowUi.name] = char
-                                val name =  rowUi.viewName ?: rowUi.name
-                                val left = rowUi.style?.layout_justifySelf != "right"
-                                rowView.text = if (left) char + name else name + char
-                            }
+                    Type.button -> {
+                        val rowView = binding.root.findViewById<TextView>(index + 1000) ?: return@forEachIndexed
+                        rowView.text = rowUi.viewName ?: rowUi.name
+                    }
+
+                    Type.toggle -> {
+                        val rowView = binding.root.findViewById<TextView>(index + 1000) ?: return@forEachIndexed
+                        val char = default ?: run {
+                            val chars = rowUi.chars?.filterNotNull() ?: listOf("chars is null")
+                            chars.getOrNull(0) ?: ""
                         }
+                        newLoginInfo[rowUi.name] = char
+                        val name = rowUi.viewName ?: rowUi.name
+                        val left = rowUi.style?.layout_justifySelf != "right"
+                        rowView.text = if (left) char + name else name + char
                     }
 
-                    is LinearLayout -> {
-                        val chars = rowUi.chars?.filterNotNull() ?: listOf("chars","is null")
+                    else -> {
+                        val rowView = binding.root.findViewById<LinearLayout>(index + 1000) ?: return@forEachIndexed
+                        val chars = rowUi.chars?.filterNotNull() ?: listOf("chars", "is null")
                         val index = chars.indexOf(default)
-                        newLoginInfo[rowUi.name] = default ?: run{
+                        newLoginInfo[rowUi.name] = default ?: run {
                             chars.getOrNull(0) ?: ""
                         }
                         rowView.findViewById<AppCompatSpinner>(R.id.sp_type)?.setSelectionSafely(index)
@@ -179,34 +195,33 @@ class SourceLoginDialog : BaseDialogFragment(R.layout.dialog_login, true),
             if (index != -1) {
                 val rowUi = rowUis?.getOrNull(index) ?: return@forEach
                 val value = value ?: rowUi.default
-                when (val rowView = binding.root.findViewById<View>(index + 1000)) {
-                    is TextInputLayout -> {
-                        val value = value ?: ""
-                        loginInfo[rowUi.name] = value
-                        rowView.editText?.setText(value)
+                when (rowUi.type) {
+                    Type.text, Type.password -> {
+                        val v = value ?: ""
+                        loginInfo[rowUi.name] = v
+                        fieldValues[rowUi.name]?.stateValue?.value = v
                     }
 
-                    is TextView -> {
-                        when (rowUi.type) {
-                            Type.button -> {
-                                rowView.text = value ?: rowUi.viewName ?: key
-                            }
+                    Type.button -> {
+                        val rowView = binding.root.findViewById<TextView>(index + 1000) ?: return@forEach
+                        rowView.text = value ?: rowUi.viewName ?: key
+                    }
 
-                            Type.toggle -> {
-                                val char = value ?: run{
-                                    val chars = rowUi.chars?.filterNotNull() ?: listOf("chars is null")
-                                    chars.getOrNull(0) ?: ""
-                                }
-                                loginInfo[rowUi.name] = char
-                                val name =  rowUi.viewName ?: rowUi.name
-                                val left = rowUi.style?.layout_justifySelf != "right"
-                                rowView.text = if (left) char + name else name + char
-                            }
+                    Type.toggle -> {
+                        val rowView = binding.root.findViewById<TextView>(index + 1000) ?: return@forEach
+                        val char = value ?: run {
+                            val chars = rowUi.chars?.filterNotNull() ?: listOf("chars is null")
+                            chars.getOrNull(0) ?: ""
                         }
+                        loginInfo[rowUi.name] = char
+                        val name = rowUi.viewName ?: rowUi.name
+                        val left = rowUi.style?.layout_justifySelf != "right"
+                        rowView.text = if (left) char + name else name + char
                     }
 
-                    is LinearLayout -> {
-                        val items = rowUi.chars?.filterNotNull() ?: listOf("chars","is null")
+                    else -> {
+                        val rowView = binding.root.findViewById<LinearLayout>(index + 1000) ?: return@forEach
+                        val items = rowUi.chars?.filterNotNull() ?: listOf("chars", "is null")
                         val index = items.indexOf(value)
                         rowView.findViewById<AppCompatSpinner>(R.id.sp_type)?.setSelectionSafely(index)
                     }
@@ -271,6 +286,7 @@ class SourceLoginDialog : BaseDialogFragment(R.layout.dialog_login, true),
         if (!deltaUp) {
             binding.flexbox.removeAllViews()
             rowUiName.clear()
+            fieldValues.clear()
         }
         rowUis?.forEachIndexed { index, rowUi ->
             val type = rowUi.type
@@ -306,125 +322,9 @@ class SourceLoginDialog : BaseDialogFragment(R.layout.dialog_login, true),
                 rowUiName.add(name)
             }
             when (type) {
-                Type.text -> ItemSourceEditBinding.inflate(
-                    layoutInflater,
-                    binding.root,
-                    false
-                ).let {
-                    val editText = it.editText
-                    binding.flexbox.addView(it.root, insertIndex)
-                    rowUi.style().apply {
-                        when (this.layout_justifySelf) {
-                            "center" -> editText.gravity = Gravity.CENTER
-                            "flex_end" -> editText.gravity = Gravity.END
-                        }
-                        apply(it.root)
-                    }
-                    it.root.id = index + 1000
-                    if (viewName == null) {
-                        it.textInputLayout.hint = name
-                    } else if (viewName.length in 3..19 && viewName.first() == '\'' && viewName.last() == '\'') {
-                        it.textInputLayout.hint = viewName.substring(1, viewName.length - 1)
-                    } else {
-                        it.textInputLayout.hint = name
-                        execute {
-                            evalUiJs(viewName)
-                        }.onSuccess { n ->
-                            if (n.isNullOrEmpty()) {
-                                it.textInputLayout.hint = "null"
-                            } else {
-                                it.textInputLayout.hint = n
-                            }
-                        }.onError{ _ ->
-                            it.textInputLayout.hint = "err"
-                        }
-                    }
-                    editText.setText(loginInfo[name] ?: default)
-                    action?.let { jsStr ->
-                        val watcher = object : TextWatcher {
-                            private var content: String? = null
-                            private val runnable = Runnable {
-                                handleButtonClick(source, jsStr, name, false)
-                            }
-                            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
-                                content = s.toString()
-                            }
+                Type.text -> addTextRow(source, rowUi, insertIndex, password = false)
 
-                            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-
-                            override fun afterTextChanged(s: Editable?) {
-                                val reContent = s.toString()
-                                if (reContent != content) {
-                                    handler.removeCallbacks(runnable)
-                                    handler.postDelayed(runnable, 600)
-                                }
-                            }
-                        }
-                        editText.addTextChangedListener(watcher)
-                    }
-                }
-
-                Type.password -> ItemSourceEditBinding.inflate(
-                    layoutInflater,
-                    binding.root,
-                    false
-                ).let {
-                    val editText = it.editText
-                    binding.flexbox.addView(it.root, insertIndex)
-                    rowUi.style().apply {
-                        when (this.layout_justifySelf) {
-                            "center" -> editText.gravity = Gravity.CENTER
-                            "flex_end" -> editText.gravity = Gravity.END
-                        }
-                        apply(it.root)
-                    }
-                    it.root.id = index + 1000
-                    if (viewName == null) {
-                        it.textInputLayout.hint = name
-                    } else if (viewName.length in 3..19 && viewName.first() == '\'' && viewName.last() == '\'') {
-                        it.textInputLayout.hint = viewName.substring(1, viewName.length - 1)
-                    } else {
-                        it.textInputLayout.hint = name
-                        execute {
-                            evalUiJs(viewName)
-                        }.onSuccess { n ->
-                            if (n.isNullOrEmpty()) {
-                                it.textInputLayout.hint = "null"
-                            } else {
-                                it.textInputLayout.hint = n
-                            }
-                        }.onError{ _ ->
-                            it.textInputLayout.hint = "err"
-                        }
-                    }
-                    editText.inputType =
-                        InputType.TYPE_TEXT_VARIATION_PASSWORD or InputType.TYPE_CLASS_TEXT
-                    it.textInputLayout.endIconMode =
-                        com.google.android.material.textfield.TextInputLayout.END_ICON_PASSWORD_TOGGLE
-                    editText.setText(loginInfo[name] ?: default)
-                    action?.let { jsStr ->
-                        val watcher = object : TextWatcher {
-                            private var content: String? = null
-                            private val runnable = Runnable {
-                                handleButtonClick(source, jsStr, name, false)
-                            }
-                            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
-                                content = s.toString()
-                            }
-
-                            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-
-                            override fun afterTextChanged(s: Editable?) {
-                                val reContent = s.toString()
-                                if (reContent != content) {
-                                    handler.removeCallbacks(runnable)
-                                    handler.postDelayed(runnable, 600)
-                                }
-                            }
-                        }
-                        editText.addTextChangedListener(watcher)
-                    }
-                }
+                Type.password -> addTextRow(source, rowUi, insertIndex, password = true)
 
                 Type.select -> ItemSelectorSingleBinding.inflate(
                     layoutInflater,
@@ -659,6 +559,71 @@ class SourceLoginDialog : BaseDialogFragment(R.layout.dialog_login, true),
         }
     }
 
+    private fun addTextRow(
+        source: BaseSource,
+        rowUi: RowUi,
+        insertIndex: Int,
+        password: Boolean,
+    ) {
+        val name = rowUi.name
+        val viewName = rowUi.viewName
+        val initial = viewModel.loginInfo[name] ?: rowUi.default
+        val quoted = viewName != null && viewName.length in 3..19 &&
+            viewName.first() == '\'' && viewName.last() == '\''
+        val initialHint = when {
+            viewName == null -> name
+            quoted -> viewName.substring(1, viewName.length - 1)
+            else -> name
+        }
+        val state = FieldRowState(
+            name = name,
+            password = password,
+            stateValue = mutableStateOf(initial ?: ""),
+            stateHint = mutableStateOf(initialHint),
+        )
+        if (viewName != null && !quoted) {
+            execute { evalUiJs(viewName) }.onSuccess { n ->
+                state.stateHint.value = if (n.isNullOrEmpty()) "null" else n
+            }.onError { _ ->
+                state.stateHint.value = "err"
+            }
+        }
+        val actionRunnable = rowUi.action?.let { jsStr ->
+            Runnable { handleButtonClick(source, jsStr, name, false) }
+        }
+        val align = when (rowUi.style().layout_justifySelf) {
+            "center" -> TextAlign.Center
+            "flex_end" -> TextAlign.End
+            else -> TextAlign.Start
+        }
+        val view = ComposeView(requireContext())
+        binding.flexbox.addView(view, insertIndex)
+        rowUi.style().apply(view)
+        view.setContent {
+            DialogTextField(
+                label = state.stateHint.value,
+                hint = "",
+                value = state.stateValue.value,
+                onValueChange = {
+                    state.stateValue.value = it
+                    actionRunnable?.let {
+                        handler.removeCallbacks(it)
+                        handler.postDelayed(it, 600)
+                    }
+                },
+                singleLine = true,
+                visualTransformation = if (password && !state.passwordVisible) {
+                    PasswordVisualTransformation()
+                } else {
+                    VisualTransformation.None
+                },
+                textAlign = align,
+                trailing = if (password) { { PasswordToggle(state) } } else null,
+            )
+        }
+        fieldValues[name] = state
+    }
+
     private fun buttonUi(source: BaseSource, rowUis: List<RowUi>?) {
         rowUiBuilder(source, rowUis, false)
     }
@@ -816,13 +781,11 @@ class SourceLoginDialog : BaseDialogFragment(R.layout.dialog_login, true),
 
     private fun getLoginData(rowUis: List<RowUi>?): MutableMap<String, String> {
         val loginData = hashMapOf<String, String>()
-        rowUis?.forEachIndexed { index, rowUi ->
+        rowUis?.forEach { rowUi ->
             when (rowUi.type) {
                 Type.text, Type.password -> {
-                    val rowView = binding.root.findViewById<View>(index + 1000)
-                    ItemSourceEditBinding.bind(rowView).editText.text.let {
-                        loginData[rowUi.name] = it?.toString() ?: rowUi.default ?: "" //没文本的时候存空字符串,而不是删除loginInfo
-                    }
+                    loginData[rowUi.name] = fieldValues[rowUi.name]?.stateValue?.value
+                        ?: rowUi.default ?: "" //没文本的时候存空字符串,而不是删除loginInfo
                 }
             }
         }
@@ -879,6 +842,33 @@ class SourceLoginDialog : BaseDialogFragment(R.layout.dialog_login, true),
         }
         super.onDismiss(dialog)
         activity?.finish()
+    }
+
+    private class FieldRowState(
+        val name: String,
+        val password: Boolean,
+        val stateValue: androidx.compose.runtime.MutableState<String>,
+        val stateHint: androidx.compose.runtime.MutableState<String>,
+    ) {
+        var passwordVisible: Boolean by mutableStateOf(false)
+    }
+
+    @Composable
+    private fun PasswordToggle(state: FieldRowState) {
+        val visible = state.passwordVisible
+        BasicText(
+            text = if (visible) "隐藏" else "显示",
+            style = TextStyle(
+                color = Color(LocalSkin.current.palette.textSecondary),
+                fontSize = 13.sp,
+            ),
+            modifier = Modifier
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                ) { state.passwordVisible = !visible }
+                .padding(horizontal = 8.dp),
+        )
     }
 
 }

@@ -489,9 +489,15 @@ fun DialogTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     trailing: @Composable (() -> Unit)? = null,
+    error: String? = null,
+    readOnly: Boolean = false,
+    onClick: (() -> Unit)? = null,
+    textAlign: androidx.compose.ui.text.style.TextAlign = androidx.compose.ui.text.style.TextAlign.Start,
+    maxLines: Int = Int.MAX_VALUE,
 ) {
     // 取当前皮肤色板：绢帛浮起面底、发丝描边、正文墨色、占位三级墨、光标 accent。
     val palette = LocalSkin.current.palette
+    val fieldEnabled = enabled && !readOnly
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (!label.isNullOrBlank()) {
             BasicDialogText(
@@ -510,21 +516,24 @@ fun DialogTextField(
                     .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
                     .background(Color(palette.paperRaised))
                     .border(ComponentTokens.borderWidth, Color(palette.strokeHairline), RoundedCornerShape(ComponentTokens.bubbleRadius))
+                    .then(if (onClick != null) Modifier.clickableNoRipple(onClick) else Modifier)
                     .padding(horizontal = 12.dp, vertical = 10.dp),
             ) {
                 BasicTextField(
                     value = value,
                     onValueChange = onValueChange,
                     singleLine = singleLine,
-                    enabled = enabled,
+                    enabled = fieldEnabled,
+                    maxLines = maxLines,
                     visualTransformation = visualTransformation,
                     textStyle = TextStyle(
-                        color = if (enabled) Color(palette.textPrimary) else Color(palette.textTertiary),
+                        color = if (fieldEnabled) Color(palette.textPrimary) else Color(palette.textTertiary),
                         fontSize = 15.sp,
                         fontFamily = if (monospace) FontFamily.Monospace else FontFamily.Serif,
                     ),
                     cursorBrush = androidx.compose.ui.graphics.SolidColor(Color(palette.accent)),
                     keyboardOptions = keyboardOptions,
+                    textAlign = textAlign,
                     decorationBox = { inner ->
                         if (value.isEmpty()) {
                             BasicDialogText(
@@ -543,6 +552,16 @@ fun DialogTextField(
             if (trailing != null) {
                 trailing()
             }
+        }
+        if (!error.isNullOrBlank()) {
+            BasicDialogText(
+                error,
+                style = TextStyle(
+                    color = Color(palette.warn),
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+            )
         }
     }
 }

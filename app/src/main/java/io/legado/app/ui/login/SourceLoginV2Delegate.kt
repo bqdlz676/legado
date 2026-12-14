@@ -1,12 +1,29 @@
 package io.legado.app.ui.login
 
 import android.os.CountDownTimer
-import android.text.InputType
 import android.view.LayoutInflater
 import android.widget.TextView
 import androidx.core.view.setPadding
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.textfield.TextInputLayout
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.BasicText
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.script.rhino.runScriptWithContext
 import io.legado.app.R
 import io.legado.app.constant.AppLog
@@ -18,10 +35,11 @@ import io.legado.app.databinding.DialogLoginBinding
 import io.legado.app.databinding.ItemFilletTextBinding
 import io.legado.app.databinding.ItemLoginLabelBinding
 import io.legado.app.databinding.ItemLoginToggleBinding
-import io.legado.app.databinding.ItemSourceEditBinding
 import io.legado.app.lib.dialogs.selector
 import io.legado.app.lib.theme.view.ThemeSwitch
 import io.legado.app.model.login.LoginUiV2
+import io.legado.app.ui.components.dialog.DialogTextField
+import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.utils.GSON
 import io.legado.app.utils.dpToPx
 import io.legado.app.utils.gone
@@ -33,6 +51,13 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/**
+ * V2 登录表单代理。
+ *
+ * 口径：text / password / select 行旧 `item_source_edit.xml` 已退役，改由共享 Compose 行件
+ * [DialogTextField] 渲染；label / toggle / button 行保持旧绑定。请求、校验、存储、倒计时、
+ * JS dispatch 链路只搬调用不改实现。
+ */
 class SourceLoginV2Delegate(
     private val fragment: SourceLoginDialog,
     private val binding: DialogLoginBinding,
@@ -46,7 +71,7 @@ class SourceLoginV2Delegate(
     private var actionJob: Job? = null
     private var firstRender = true
     private val sessionValues = linkedMapOf<String, String>()
-    private val fieldViews = linkedMapOf<String, ItemSourceEditBinding>()
+    private val fieldStates = linkedMapOf<String, FieldState>()
     private val toggleViews = linkedMapOf<String, ThemeSwitch>()
     private val buttonViews = hashMapOf<String, TextView>()
     private val toggleActionViews = hashMapOf<String, ThemeSwitch>()
@@ -66,7 +91,7 @@ class SourceLoginV2Delegate(
         actionJob?.cancel()
         countdownTimers.values.forEach(CountDownTimer::cancel)
         countdownTimers.clear()
-        fieldViews.clear()
+        fieldStates.clear()
         toggleViews.clear()
         buttonViews.clear()
         toggleActionViews.clear()
@@ -124,7 +149,7 @@ class SourceLoginV2Delegate(
 
     private fun showRenderError() {
         binding.flexbox.removeAllViews()
-        fieldViews.clear()
+        fieldStates.clear()
         toggleViews.clear()
         buttonViews.clear()
         toggleActionViews.clear()
@@ -136,15 +161,15 @@ class SourceLoginV2Delegate(
 
     private fun buildViews(rows: List<RowUi>, stored: Map<String, String>) {
         binding.flexbox.removeAllViews()
-        fieldViews.clear()
+        fieldStates.clear()
         toggleViews.clear()
         buttonViews.clear()
         toggleActionViews.clear()
         buttonLabels.clear()
         rows.forEach { row ->
             when (row.type) {
-                RowUi.Type.text -> addField(row, stored, password = false)
-                RowUi.Type.password -> addField(row, stored, password = true)
+                RowUi.Type.text -> addField(row, stored, password = false, select = false)
+                RowUi.Type.password -> addField(row, stored, password = true, select = false)
                 RowUi.Type.label -> addLabel(row)
                 RowUi.Type.select -> addSelect(row, stored)
                 RowUi.Type.toggle -> addToggle(row, stored)
@@ -156,23 +181,53 @@ class SourceLoginV2Delegate(
         }
     }
 
-    private fun addField(row: RowUi, stored: Map<String, String>, password: Boolean) {
-        ItemSourceEditBinding.inflate(inflater, binding.root, false).let { field ->
-            binding.flexbox.addView(field.root)
-            row.style().apply(field.root)
-            field.textInputLayout.hint = row.name
-            field.textInputLayout.placeholderText = row.hint
-            if (password) {
-                field.editText.inputType =
-                    InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-                field.textInputLayout.endIconMode = TextInputLayout.END_ICON_PASSWORD_TOGGLE
+    private fun addField(row: RowUi, stored: Map<String, String>, password: Boolean, select: Boolean) {
+        val key = requireNotNull(row.key)
+        val options = if (select) requireNotNull(row.options) else null
+        val initial = LoginUiV2.resolveFieldValue(row.value, sessionValues[key], stored[key])
+            .orEmpty()
+        val state = FieldState(
+            key = key,
+            select = select,
+            password = password,
+            options = options,
+            initial = initial,
+        )
+        val view = ComposeView(fragment.requireContext())
+        binding.flexbox.addView(view)
+        row.style().apply(view)
+        view.setContent {
+            val selectValue: (() -> Unit)? = if (select) {
+                {
+                    fragment.context?.selector(row.name, options.orEmpty()) { _, item, _ ->
+                        state.value.value = item
+                    }
+                }
+            } else {
+                null
             }
-            val key = requireNotNull(row.key)
-            field.editText.setText(
-                LoginUiV2.resolveFieldValue(row.value, sessionValues[key], stored[key])
+            DialogTextField(
+                label = row.name,
+                hint = row.hint ?: row.name,
+                value = state.value.value,
+                onValueChange = { state.value.value = it },
+                singleLine = true,
+                readOnly = select,
+                onClick = selectValue,
+                visualTransformation = if (password && !state.passwordVisible) {
+                    PasswordVisualTransformation()
+                } else {
+                    VisualTransformation.None
+                },
+                error = state.error.value,
+                trailing = when {
+                    password -> { { PasswordToggle(state) } }
+                    select -> { { SelectArrow() } }
+                    else -> null
+                },
             )
-            fieldViews[key] = field
         }
+        fieldStates[key] = state
     }
 
     private fun addLabel(row: RowUi) {
@@ -184,32 +239,7 @@ class SourceLoginV2Delegate(
     }
 
     private fun addSelect(row: RowUi, stored: Map<String, String>) {
-        val key = requireNotNull(row.key)
-        val options = requireNotNull(row.options)
-        ItemSourceEditBinding.inflate(inflater, binding.root, false).let { field ->
-            binding.flexbox.addView(field.root)
-            row.style().apply(field.root)
-            field.textInputLayout.hint = row.name
-            field.editText.isFocusable = false
-            field.editText.isCursorVisible = false
-            field.editText.keyListener = null
-            field.textInputLayout.endIconMode = TextInputLayout.END_ICON_CUSTOM
-            field.textInputLayout.setEndIconDrawable(R.drawable.ic_arrow_drop_down)
-            val value = LoginUiV2.resolveFieldValue(row.value, sessionValues[key], stored[key])
-                ?.takeIf { it in options }
-                ?: options.first()
-            field.editText.setText(value)
-            val selectValue = {
-                fragment.context?.selector(row.name, options) { _, item, _ ->
-                    field.editText.setText(item)
-                }
-                Unit
-            }
-            field.root.setOnClickListener { selectValue() }
-            field.editText.setOnClickListener { selectValue() }
-            field.textInputLayout.setEndIconOnClickListener { selectValue() }
-            fieldViews[key] = field
-        }
+        addField(row, stored, password = false, select = true)
     }
 
     private fun addButton(row: RowUi) {
@@ -246,8 +276,8 @@ class SourceLoginV2Delegate(
 
     private fun collectForm(): Map<String, String> {
         val form = linkedMapOf<String, String>()
-        fieldViews.forEach { (key, field) ->
-            form[key] = field.editText.text?.toString().orEmpty()
+        fieldStates.forEach { (key, field) ->
+            form[key] = field.value.value
         }
         toggleViews.forEach { (key, toggle) ->
             form[key] = toggle.isChecked.toString()
@@ -257,16 +287,16 @@ class SourceLoginV2Delegate(
     }
 
     private fun clearErrors() {
-        fieldViews.values.forEach { it.textInputLayout.error = null }
+        fieldStates.values.forEach { it.error.value = null }
     }
 
     private fun applyErrors(errors: Map<String, String>) {
         errors.forEach { (key, message) ->
-            val field = fieldViews[key]
+            val field = fieldStates[key]
             if (field == null) {
                 fragment.context?.toastOnUi(message)
             } else {
-                field.textInputLayout.error = message
+                field.error.value = message
             }
         }
     }
@@ -382,4 +412,44 @@ class SourceLoginV2Delegate(
             it.text = "${buttonLabels[action]} (${left}s)"
         }
     }
+
+    private class FieldState(
+        val key: String,
+        val select: Boolean,
+        val password: Boolean,
+        options: List<String>?,
+        initial: String,
+    ) {
+        val value: androidx.compose.runtime.MutableState<String> = mutableStateOf(initial)
+        val error: androidx.compose.runtime.MutableState<String?> = mutableStateOf(null)
+        var passwordVisible: Boolean by mutableStateOf(false)
+        var options: List<String>? = options
+    }
+
+    @Composable
+    private fun PasswordToggle(state: FieldState) {
+        val visible = state.passwordVisible
+        BasicText(
+            text = if (visible) "隐藏" else "显示",
+            style = TextStyle(
+                color = Color(LocalSkin.current.palette.textSecondary),
+                fontSize = 13.sp,
+            ),
+            modifier = Modifier
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                ) { state.passwordVisible = !visible }
+                .padding(horizontal = 8.dp),
+        )
+    }
+
+    @Composable
+    private fun SelectArrow() {
+        Image(
+            painter = painterResource(R.drawable.ic_arrow_drop_down),
+            contentDescription = null,
+        )
+    }
+
 }

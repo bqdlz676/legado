@@ -1,23 +1,26 @@
 package io.legado.app.ui.rss.source.edit
 
 import android.annotation.SuppressLint
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import io.legado.app.R
-import io.legado.app.databinding.ItemSourceEditBinding
+import io.legado.app.base.adapter.ComposeViewHolder
 import io.legado.app.databinding.ItemSourceEditCheckBoxBinding
 import io.legado.app.help.config.AppConfig
+import io.legado.app.ui.components.dialog.DialogTextField
 import io.legado.app.ui.widget.code.EditSafety
-import io.legado.app.ui.widget.code.addJsPattern
-import io.legado.app.ui.widget.code.addJsonPattern
-import io.legado.app.ui.widget.code.addLegadoPattern
 import io.legado.app.ui.widget.text.EditEntity
 import io.legado.app.utils.isTrue
 
+/**
+ * RSS 源编辑列表适配器。
+ *
+ * 口径：文本行旧 `item_source_edit.xml` 已退役，改由共享 Compose 行件 [DialogTextField]
+ * 承接；复选框行仍走旧绑定。安全态回放原样保留：超长 / 组合字符不进内联编辑器，只落
+ * 占位预览，点按 / 长按走 [onUnsafeTextEdit] 拉起全屏编辑器。
+ */
 class RssSourceEditAdapter(
     private val onUnsafeTextEdit: (EditEntity) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
@@ -44,14 +47,7 @@ class RssSourceEditAdapter(
                 CheckBoxViewHolder(binding)
             }
 
-            else -> {
-                val binding = ItemSourceEditBinding
-                    .inflate(LayoutInflater.from(parent.context), parent, false)
-                binding.editText.addLegadoPattern()
-                binding.editText.addJsonPattern()
-                binding.editText.addJsPattern()
-                EditTextViewHolder(binding)
-            }
+            else -> EditTextViewHolder(ComposeViewHolder(parent))
         }
     }
 
@@ -66,13 +62,14 @@ class RssSourceEditAdapter(
         return editEntities.size
     }
 
-    inner class EditTextViewHolder(val binding: ItemSourceEditBinding) :
-        RecyclerView.ViewHolder(binding.root) {
+    inner class EditTextViewHolder(
+        private val holder: ComposeViewHolder,
+    ) : RecyclerView.ViewHolder(holder.itemView) {
 
         private var isUnsafeText = false
 
         init {
-            binding.editText.addOnAttachStateChangeListener(
+            holder.itemView.addOnAttachStateChangeListener(
                 object : View.OnAttachStateChangeListener {
                     override fun onViewAttachedToWindow(v: View) {
                         applyInteractionState()
@@ -83,7 +80,7 @@ class RssSourceEditAdapter(
             )
         }
 
-        fun bind(editEntity: EditEntity) = binding.run {
+        fun bind(editEntity: EditEntity) {
             val rawText = editEntity.value.orEmpty()
             val presentation = if (EditSafety.isTooLongForInline(rawText)) {
                 EditSafety.Presentation(
@@ -101,72 +98,33 @@ class RssSourceEditAdapter(
             }
             isUnsafeText = !presentation.isInlineEditable
 
-            editText.setTag(R.id.tag, editEntity.key)
-            editText.getTag(R.id.tag2)?.let {
-                if (it is TextWatcher) {
-                    editText.removeTextChangedListener(it)
-                }
-            }
-            editText.setTag(R.id.tag2, null)
-            editText.setOnClickListener(null)
-            editText.setOnLongClickListener(null)
-            editText.onFocusChangeListener = null
-            editText.isEnabled = true
-            editText.isClickable = true
-            editText.isLongClickable = true
-            editText.alpha = 1f
-            editText.contentDescription = null
-            editText.maxLines = if (isUnsafeText) {
+            val maxLines = if (isUnsafeText) {
                 EditSafety.PREVIEW_LINES
             } else {
                 editEntityMaxLine
             }
             applyInteractionState()
-            editText.setText(presentation.text)
-            textInputLayout.hint = editEntity.hint
 
-            if (presentation.isInlineEditable) {
-                val textWatcher = object : TextWatcher {
-                    override fun beforeTextChanged(
-                        s: CharSequence,
-                        start: Int,
-                        count: Int,
-                        after: Int
-                    ) = Unit
-
-                    override fun onTextChanged(
-                        s: CharSequence,
-                        start: Int,
-                        before: Int,
-                        count: Int
-                    ) = Unit
-
-                    override fun afterTextChanged(s: Editable?) {
-                        editEntity.value = s?.toString()
-                    }
-                }
-                editText.addTextChangedListener(textWatcher)
-                editText.setTag(R.id.tag2, textWatcher)
-            } else {
-                editText.contentDescription = presentation.text
-                editText.setOnClickListener {
-                    onUnsafeTextEdit(editEntity)
-                }
-                editText.setOnLongClickListener {
-                    onUnsafeTextEdit(editEntity)
-                    true
-                }
+            val entity = editEntity
+            holder.setContent {
+                DialogTextField(
+                    hint = entity.hint,
+                    value = presentation.text,
+                    onValueChange = { entity.value = it },
+                    readOnly = isUnsafeText,
+                    onClick = if (isUnsafeText) {
+                        { onUnsafeTextEdit(entity) }
+                    } else {
+                        null
+                    },
+                    maxLines = maxLines,
+                )
             }
-            editText.clearFocus()
         }
 
-        private fun applyInteractionState() = binding.editText.run {
-            isCursorVisible = false
-            isFocusable = !isUnsafeText
-            isFocusableInTouchMode = !isUnsafeText
-            if (!isUnsafeText) {
-                isCursorVisible = true
-            }
+        private fun applyInteractionState() {
+            itemView.isFocusable = !isUnsafeText
+            itemView.isFocusableInTouchMode = !isUnsafeText
         }
     }
 
@@ -186,6 +144,5 @@ class RssSourceEditAdapter(
         }
 
     }
-
 
 }

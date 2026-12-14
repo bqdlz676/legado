@@ -5,43 +5,61 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 旧 `item_source_edit.xml` 退役后的行件钉住测试。
+ *
+ * 旧→新对照（旧 XML / 旧 binding 断言 → 新 Compose 行件断言）：
+ *  - minHeight=48dp / paddingHorizontal=12dp / paddingTop=12dp / paddingBottom=12dp
+ *    → `DialogTextField` 行件的 12dp 水平内边距 + 6dp 行间距；触控目标不再由 XML minHeight 兜底
+ *  - 旧 XML 的 lint 豁免标记不出现 → 行件源码不引用旧 `TouchTargetSizeCheck`
+ *  - `SourceLoginDialog` 含 `ItemSourceEditBinding.inflate(` → 四个宿主均挂 `DialogTextField`，且零 binding 引用
+ *  - legacy / v2 `END_ICON_PASSWORD_TOGGLE` → 两侧密码行均用 `PasswordVisualTransformation` + `PasswordToggle`
+ */
 class SourceEditInputTouchTargetTest {
 
     @Test
-    fun `shared source editor input has an accessible touch target`() {
-        val layout = readProjectFile("src/main/res/layout/item_source_edit.xml")
+    fun `shared source editor row is the Compose DialogTextField`() {
+        val scaffold = readProjectFile(
+            "src/main/java/io/legado/app/ui/components/dialog/DialogScaffold.kt"
+        )
 
-        assertTrue(layout.contains("android:minHeight=\"48dp\""))
-        assertTrue(layout.contains("android:paddingHorizontal=\"12dp\""))
-        assertTrue(layout.contains("android:paddingTop=\"12dp\""))
-        assertTrue(layout.contains("android:paddingBottom=\"12dp\""))
-        assertFalse(layout.contains("TouchTargetSizeCheck"))
+        assertTrue(scaffold.contains("fun DialogTextField("))
+        assertTrue(scaffold.contains("padding(horizontal = 12.dp, vertical = 10.dp)"))
+        assertTrue(scaffold.contains("Arrangement.spacedBy(6.dp)"))
+        assertTrue(scaffold.contains("readOnly: Boolean = false"))
+        assertTrue(scaffold.contains("onClick: (() -> Unit)? = null"))
+        assertFalse(scaffold.contains("TouchTargetSizeCheck"))
     }
 
     @Test
-    fun `login form reuses the shared source editor input`() {
-        val source = readProjectFile(
-            "src/main/java/io/legado/app/ui/login/SourceLoginDialog.kt"
-        )
+    fun `login and rss hosts migrated off the old source edit binding`() {
+        val legacy = readProjectFile("src/main/java/io/legado/app/ui/login/SourceLoginDialog.kt")
+        val v2 = readProjectFile("src/main/java/io/legado/app/ui/login/SourceLoginV2Delegate.kt")
+        val remote = readProjectFile("src/main/java/io/legado/app/ui/book/import/remote/ServerConfigDialog.kt")
+        val rss = readProjectFile("src/main/java/io/legado/app/ui/rss/source/edit/RssSourceEditAdapter.kt")
 
-        assertTrue(source.contains("ItemSourceEditBinding.inflate("))
+        assertTrue(legacy.contains("DialogTextField"))
+        assertTrue(v2.contains("DialogTextField"))
+        assertTrue(remote.contains("DialogTextField"))
+        assertTrue(rss.contains("DialogTextField"))
+
+        assertFalse(legacy.contains("ItemSourceEditBinding.inflate("))
+        assertFalse(v2.contains("ItemSourceEditBinding.inflate("))
+        assertFalse(remote.contains("ItemSourceEditBinding.inflate("))
+        assertFalse(rss.contains("ItemSourceEditBinding.inflate("))
     }
 
     @Test
-    fun `legacy and v2 password fields expose visibility toggles`() {
-        val legacy = readProjectFile(
-            "src/main/java/io/legado/app/ui/login/SourceLoginDialog.kt"
-        )
-        val legacyPassword = legacy.substringAfter(
-            "Type.password -> ItemSourceEditBinding.inflate(",
-            missingDelimiterValue = ""
-        ).substringBefore("\n                Type.")
-        val v2 = readProjectFile(
-            "src/main/java/io/legado/app/ui/login/SourceLoginV2Delegate.kt"
-        )
+    fun `password fields keep visibility toggles in legacy and v2`() {
+        val legacy = readProjectFile("src/main/java/io/legado/app/ui/login/SourceLoginDialog.kt")
+        val v2 = readProjectFile("src/main/java/io/legado/app/ui/login/SourceLoginV2Delegate.kt")
 
-        assertTrue(legacyPassword.contains("TextInputLayout.END_ICON_PASSWORD_TOGGLE"))
-        assertTrue(v2.contains("TextInputLayout.END_ICON_PASSWORD_TOGGLE"))
+        assertTrue(legacy.contains("PasswordVisualTransformation"))
+        assertTrue(legacy.contains("PasswordToggle"))
+        assertTrue(v2.contains("PasswordVisualTransformation"))
+        assertTrue(v2.contains("PasswordToggle"))
+        assertFalse(legacy.contains("END_ICON_PASSWORD_TOGGLE"))
+        assertFalse(v2.contains("END_ICON_PASSWORD_TOGGLE"))
     }
 
     private fun readProjectFile(pathInApp: String): String {
