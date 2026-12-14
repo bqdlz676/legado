@@ -17,6 +17,7 @@ import androidx.core.view.doOnLayout
 import androidx.core.view.doOnNextLayout
 import androidx.lifecycle.lifecycleScope
 import androidx.viewbinding.ViewBinding
+import com.dirror.lyricviewx.LyricEntry
 import com.dirror.lyricviewx.LyricUtil
 import com.dirror.lyricviewx.LyricViewX
 import com.dirror.lyricviewx.OnPlayClickListener
@@ -122,6 +123,7 @@ class AudioPlayActivity :
     private var playMode = AudioPlay.PlayMode.LIST_END_STOP
     private var lyricOn = false
     private var oldLyric: String? = null
+    private var lyricPresentState by mutableStateOf(false)
     private var pendingAudioCacheAction: (() -> Unit)? = null
     private var lyricView: LyricViewX? = null
 
@@ -229,6 +231,7 @@ class AudioPlayActivity :
                         hasBook = AudioPlay.book != null,
                         chapterCount = AudioPlay.simulatedChapterSize,
                         active = AudioPlay.status == Status.PLAY || AudioPlay.status == Status.PAUSE,
+                        lyricPresent = lyricPresentState,
                     ),
                     labels = AudioPlayLabels(
                         loading = getString(R.string.loading),
@@ -273,7 +276,7 @@ class AudioPlayActivity :
                         },
                     ),
                     menuActions = buildMenuActions(),
-                    onLyricViewReady = { lyricView = it },
+                    onLyricViewReady = ::onLyricViewAttached,
                 )
             }
         }
@@ -454,50 +457,95 @@ class AudioPlayActivity :
         coverPathState = path
     }
 
+    /**
+     * 歌词下发入口（AudioPlay.CallBack）。来源裁定：缓存音频旁同名 .lrc 优先，书源 LRC 兜底；
+     * 仅元数据 / 无时间轴行时按无歌词处理，画面落占位而不是空视图。
+     */
     override fun upLyric(lyric: String?) {
-        if (oldLyric == lyric) return
-        oldLyric = lyric
-        lyricView?.gone()
-        if (lyric.isNullOrBlank()) return
-        lifecycleScope.launch {
-            // Sources may return only LRC metadata when no subtitles are available.
-            val lyricEntries = withContext(Default) {
-                LyricUtil.parseLrc(arrayOf(lyric, null))
-            }
-            if (oldLyric != lyric || lyricEntries.isNullOrEmpty()) return@launch
-            val view = lyricView ?: return@launch
-            if (!lyricOn) {
-                lyricOn = true
-                view.apply {
-                    setLabel("")
-                    setNormalTextSize(50F)
-                    setCurrentTextSize(60F)
-                    // 旧 View 页运行期读不到 CompositionLocal：时间轴着色回落默认皮肤 accent 静态档。
-                    setTimelineTextColor(Color(SkinRegistry.default.palette.accent).toArgb())
-                    setDraggable(true, object : OnPlayClickListener {
-                        override fun onPlayClick(time: Long): Boolean {
-                            AudioPlay.adjustProgress(time.toInt())
-                            playButton(false)
-                            return true
-                        }
-                    })
-                }
-            }
-            // Keep lyrics out of the draw pass until ConstraintLayout has assigned their width.
-            view.invisible()
-            fun loadLyricWhenWide(target: android.view.View) {
-                if (oldLyric != lyric) return
-                // LyricViewX subtracts 16dp padding on both sides before building StaticLayout.
-                if (target.width <= 32.dpToPx()) {
-                    target.doOnNextLayout(::loadLyricWhenWide)
-                } else {
-                    view.loadLyric(lyricEntries)
-                    view.visible()
-                    upLyricP(AudioPlay.durChapterPos)
-                }
-            }
-            view.doOnLayout(::loadLyricWhenWide)
+        val sourceLrc = AudioLyricResolver.normalize(lyric)
+        if (oldLyric == sourceLrc) return
+        oldLyric = sourceLrc
+        lyricPresentState = false
+        if (sourceLrc == null) {
+            lyricView?.gone()
+            return
         }
+        lifecycleScope.launch {
+            val resolved = withContext(Default) {
+                val localLrc = runCatching {
+                    AudioLyricLocalSource.readSiblingLrc(AudioPlay.durMediaUrl)
+                }.getOrNull()
+                AudioLyricResolver.resolve(localLrc, sourceLrc)
+            }
+            if (oldLyric != sourceLrc) return@launch
+            // Sources may return only LRC metadata when no subtitles are available.
+            var entries = withContext(Default) {
+                LyricUtil.parseLrc(arrayOf(resolved.text, null))
+            }
+            // 本地同名 .lrc 若只有元数据 / 无时间轴行，回退再试书源 LRC，不把有效源歌词 let 掉。
+            if (entries.isNullOrEmpty()) {
+                entries = withContext(Default) {
+                    LyricUtil.parseLrc(arrayOf(sourceLrc, null))
+                }
+            }
+            if (entries.isNullOrEmpty()) {
+                lyricView?.gone()
+                return@launch
+            }
+            lyricPresentState = true
+            feedLyricToView(sourceLrc, entries)
+        }
+    }
+
+    /** 歌词视图就绪回调：视图晚于歌词到达时补喂当前歌词并对齐当前播放进度。 */
+    private fun onLyricViewAttached(view: LyricViewX) {
+        lyricView = view
+        val retained = oldLyric ?: return
+        lifecycleScope.launch {
+            val entries = withContext(Default) {
+                LyricUtil.parseLrc(arrayOf(retained, null))
+            }
+            if (oldLyric != retained || entries.isNullOrEmpty()) return@launch
+            feedLyricToView(retained, entries)
+        }
+    }
+
+    private fun feedLyricToView(
+        sourceLrc: String,
+        entries: List<LyricEntry>,
+    ) {
+        val view = lyricView ?: return
+        if (!lyricOn) {
+            lyricOn = true
+            view.apply {
+                setLabel("")
+                setNormalTextSize(50F)
+                setCurrentTextSize(60F)
+                // 旧 View 页运行期读不到 CompositionLocal：时间轴着色回落默认皮肤 accent 静态档。
+                setTimelineTextColor(Color(SkinRegistry.default.palette.accent).toArgb())
+                setDraggable(true, object : OnPlayClickListener {
+                    override fun onPlayClick(time: Long): Boolean {
+                        AudioPlay.adjustProgress(time.toInt())
+                        playButton(false)
+                        return true
+                    }
+                })
+            }
+        }
+        // Keep lyrics out of the draw pass until ConstraintLayout has assigned their width.
+        view.invisible()
+        fun loadLyricWhenWide(target: android.view.View) {
+            if (oldLyric != sourceLrc) return
+            // LyricViewX subtracts 16dp padding on both sides before building StaticLayout.
+            if (target.width <= 32.dpToPx()) {
+                target.doOnNextLayout(::loadLyricWhenWide)
+            } else {
+                view.loadLyric(entries)
+                view.visible()
+                upLyricP(AudioPlay.durChapterPos)
+            }
+        }
+        view.doOnLayout(::loadLyricWhenWide)
     }
 
     override fun upLyricP(position: Int) {

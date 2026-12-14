@@ -163,6 +163,8 @@ data class AudioPlayUiState(
     val hasBook: Boolean,
     val chapterCount: Int,
     val active: Boolean,
+    /** 宿主裁定后是否有可用歌词（解析出非空时间轴行）；false 落「无歌词」占位。 */
+    val lyricPresent: Boolean = false,
 )
 
 /** 页面文案（宿主按既有 string 资源解析后透传，本屏不直写文案字面量）。 */
@@ -412,7 +414,10 @@ private fun PlaybackStage(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         CoverBlock(state = state)
-        LyricHost(onLyricViewReady = onLyricViewReady)
+        LyricHost(
+            lyricPresent = state.lyricPresent,
+            onLyricViewReady = onLyricViewReady,
+        )
         BasicText(
             text = state.subtitle,
             style = TextStyle(
@@ -531,22 +536,44 @@ private fun CoverBlock(state: AudioPlayUiState) {
  *
  * 环境退化口径：LyricViewX 在 layoutlib 缺系统服务环境下构造即抛异常（静态初始化 / 构造器触达
  * 缺失服务）。组合期先构造一次探测：拿到真实例才挂 AndroidView 并回调宿主；构造失败退化为
- * 绢墨多行静态歌词占位，不留白、不崩溃。真机构造成功，真歌词视图与就绪回调口径不变。
+ * 绢墨多行静态歌词占位，不留白、不崩溃。真机构造成功但宿主裁定无可用歌词时，落单行「无歌词」
+ * 占位，不挂空视图；真歌词视图与就绪回调口径不变。
  */
 @Composable
-private fun LyricHost(onLyricViewReady: (LyricViewX) -> Unit) {
+private fun LyricHost(
+    lyricPresent: Boolean,
+    onLyricViewReady: (LyricViewX) -> Unit,
+) {
     val context = LocalContext.current
     // 探测一次即锁定：构造失败后不再重试该类，避免同 JVM 反复触发初始化连坐。
     val lyricView = remember { runCatching { LyricViewX(context) }.getOrNull() }
-    if (lyricView != null) {
-        AndroidView(
+    when {
+        lyricView == null -> LyricPlaceholder()
+        !lyricPresent -> LyricEmptyPlaceholder()
+        else -> AndroidView(
             factory = { lyricView.also(onLyricViewReady) },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(120.dp),
         )
-    } else {
-        LyricPlaceholder()
+    }
+}
+
+/** 真机无歌词占位：单行三级墨色「无歌词」，不引歌词视图链路，不留白、不崩溃。 */
+@Composable
+private fun LyricEmptyPlaceholder() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(120.dp)
+            .padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        BasicText(
+            text = "无歌词",
+            style = placeholderLineStyle(ComponentTokens.textTertiary),
+        )
     }
 }
 
