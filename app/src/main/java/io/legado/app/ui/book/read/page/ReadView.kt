@@ -16,6 +16,8 @@ import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.widget.Magnifier
 import androidx.annotation.RequiresApi
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import io.legado.app.BuildConfig
 import io.legado.app.R
 import io.legado.app.constant.PageAnim
@@ -47,6 +49,7 @@ import io.legado.app.ui.book.read.page.provider.TextPageFactory
 import io.legado.app.ui.components.ReaderColorPresetState
 import io.legado.app.ui.components.ReaderColorPresetToken
 import io.legado.app.ui.widget.InkPaperDrawable
+import io.legado.app.ui2.skin.spec.SkinRegistry
 import io.legado.app.utils.activity
 import io.legado.app.utils.invisible
 import io.legado.app.utils.longToastOnUi
@@ -276,8 +279,12 @@ class ReadView(context: Context, attrs: AttributeSet) :
         }
     }
 
-    private val inkReadPaint = Paint().apply { color = 0xFFC23B2E.toInt() }
-    private val inkUnreadPaint = Paint().apply { color = 0x2E9B9687 }
+    // 页边进度：已读朱砂取 accent 槽；未读云灰取 textTertiary 槽并保留原 0x2E 半透明档。
+    // 普通 View 取不到 CompositionLocal，回落 SkinRegistry.default.palette，不复制色值常量。
+    private val inkReadPaint = Paint().apply { color = Color(SkinRegistry.default.palette.accent).toArgb() }
+    private val inkUnreadPaint = Paint().apply {
+        color = Color(SkinRegistry.default.palette.textTertiary).copy(alpha = 0x2E / 255f).toArgb()
+    }
 
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)

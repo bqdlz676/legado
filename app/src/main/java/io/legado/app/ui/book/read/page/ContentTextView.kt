@@ -23,6 +23,8 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.animation.OvershootInterpolator
 import android.widget.PopupWindow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import io.legado.app.R
 import io.legado.app.data.entities.BookHighlight
 import io.legado.app.data.entities.Bookmark
@@ -54,6 +56,7 @@ import io.legado.app.ui.book.read.page.entities.column.TextColumn
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
 import io.legado.app.ui.components.ReaderColorPresetState
 import io.legado.app.ui.book.read.page.provider.TextPageFactory
+import io.legado.app.ui2.skin.spec.SkinRegistry
 import io.legado.app.ui.widget.dialog.PhotoDialog
 import io.legado.app.utils.activity
 import io.legado.app.utils.dpToPx
@@ -74,8 +77,9 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
     private val allusionCache = IdentityHashMap<TextPage, Map<TextLine, List<AllusionDict.Hit>>>()
     private val allusionPaint by lazy {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            // X81：典故 / 注释下划线取预设次阶色；缺省回落原注脚绿。
-            color = ReaderColorPresetState.mutedColor() ?: 0x80567A46.toInt()
+            // X81：典故 / 注释下划线取预设次阶色；缺省回落默认皮肤 textTertiary 槽，保留原 0x80 半透明档。
+            color = ReaderColorPresetState.mutedColor() ?: Color(SkinRegistry.default.palette.textTertiary)
+                .copy(alpha = 0x80 / 255f).toArgb()
             style = Paint.Style.STROKE
             strokeWidth = 1.3f * resources.displayMetrics.density
         }
@@ -1393,7 +1397,7 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
             ViewGroup.LayoutParams.WRAP_CONTENT,
             true
         ).apply {
-            setBackgroundDrawable(ColorDrawable(0x00000000))
+            setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
             isOutsideTouchable = true
             isFocusable = false
         }
@@ -1432,8 +1436,8 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         private var meaningLayout: StaticLayout? = null
 
         private val detPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            // X95：详情链接强调取对比度裁决后的预设金饰；缺省回落原朱砂。
-            color = ReaderColorPresetState.goldResolvedArgb() ?: 0xFFC23B2E.toInt()
+            // X95：详情链接强调取对比度裁决后的预设金饰；缺省回落默认皮肤 accent 槽（朱砂）。
+            color = ReaderColorPresetState.goldResolvedArgb() ?: Color(SkinRegistry.default.palette.accent).toArgb()
             textSize = 12f * dm.scaledDensity
             textAlign = Paint.Align.RIGHT
         }
@@ -1443,26 +1447,26 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         }
 
         private val charPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            // X81：单字墨色随预设；缺省回落原字色。
-            color = ReaderColorPresetState.inkColor() ?: 0xFF24201A.toInt()
+            // X81：单字墨色随预设；缺省回落默认皮肤 textPrimary 槽。
+            color = ReaderColorPresetState.inkColor() ?: Color(SkinRegistry.default.palette.textPrimary).toArgb()
             textSize = 26f * dm.scaledDensity
             textAlign = Paint.Align.CENTER
         }
         private val pyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            // X95：注音次阶随预设次阶色；缺省回落原青灰。
-            color = ReaderColorPresetState.mutedColor() ?: 0xFF3A5C6C.toInt()
+            // X95：注音次阶随预设次阶色；缺省回落默认皮肤 textTertiary 槽。
+            color = ReaderColorPresetState.mutedColor() ?: Color(SkinRegistry.default.palette.textTertiary).toArgb()
             textSize = 13f * dm.scaledDensity
             textAlign = Paint.Align.CENTER
         }
         private val meanPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            // X81：释义正文墨色随预设；缺省回落原墨色。
-            color = ReaderColorPresetState.inkColor() ?: 0xFF1A1410.toInt()
+            // X81：释义正文墨色随预设；缺省回落默认皮肤 textPrimary 槽。
+            color = ReaderColorPresetState.inkColor() ?: Color(SkinRegistry.default.palette.textPrimary).toArgb()
             textSize = 12f * dm.scaledDensity
             textAlign = Paint.Align.LEFT
         }
         private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            // X81：释义气泡纸面随预设纸色；缺省回落原纸色。
-            color = ReaderColorPresetState.paperColor() ?: 0xFFFBF6EA.toInt()
+            // X81：释义气泡纸面随预设纸色；缺省回落默认皮肤 paperBase 槽。
+            color = ReaderColorPresetState.paperColor() ?: Color(SkinRegistry.default.palette.paperBase).toArgb()
         }
 
         // —— 撕边纸片 / 金边流光 ——
@@ -1471,14 +1475,14 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         private var builtW = -1f
         private var builtH = -1f
         private val goldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            // X95：金边取对比度裁决后的预设金饰；缺省回落原铜金。
-            color = ReaderColorPresetState.goldResolvedArgb() ?: 0xC08B6914.toInt()
+            // X95：金边取对比度裁决后的预设金饰；缺省回落默认皮肤 gold3 槽（铜金描边）。
+            color = ReaderColorPresetState.goldResolvedArgb() ?: Color(SkinRegistry.default.palette.gold3).toArgb()
             style = Paint.Style.STROKE
             strokeWidth = 1f * dm.density
         }
         private val flowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            // X95：流光金饰取对比度裁决后的预设金饰；缺省回落原流光金。
-            color = ReaderColorPresetState.goldResolvedArgb() ?: 0xFFE8C77A.toInt()
+            // X95：流光金饰取对比度裁决后的预设金饰；缺省回落默认皮肤 gold1 槽（亮金流光）。
+            color = ReaderColorPresetState.goldResolvedArgb() ?: Color(SkinRegistry.default.palette.gold1).toArgb()
             style = Paint.Style.STROKE
             strokeWidth = 1.4f * dm.density
             strokeCap = Paint.Cap.ROUND
@@ -1492,7 +1496,8 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         init {
             // 暖金辉光走 software layer，撕边 path 的阴影才画得出来
             setLayerType(LAYER_TYPE_SOFTWARE, null)
-            bgPaint.setShadowLayer(7f * dm.density, 0f, 3f * dm.density, 0x40D4A54A)
+            bgPaint.setShadowLayer(7f * dm.density, 0f, 3f * dm.density,
+                Color(SkinRegistry.default.palette.glowWarm).copy(alpha = 0x40 / 255f).toArgb())
         }
 
         /** 金边流光跑一圈（2s）后自动熄灭。 */

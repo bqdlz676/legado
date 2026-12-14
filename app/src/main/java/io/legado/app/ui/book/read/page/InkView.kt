@@ -14,6 +14,8 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
+import androidx.compose.ui.graphics.toArgb
+import io.legado.app.ui2.skin.spec.SkinRegistry
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.sqrt
@@ -35,11 +37,11 @@ class InkView @JvmOverloads constructor(
 ) : View(context, attrs) {
 
     companion object {
-        /** 朱砂 / 花青 / 藤黄 / 墨灰 */
-        val INK_RED = Color.parseColor("#C23B2E")
-        val INK_BLUE = Color.parseColor("#2F5D73")
-        val INK_YELLOW = Color.parseColor("#D99B3C")
-        val INK_GRAY = Color.parseColor("#4A4A46")
+        /** 朱砂 / 花青 / 藤黄 / 墨灰：取默认皮肤色板槽；伴生对象非组合期，回落 SkinRegistry.default.palette */
+        val INK_RED = androidx.compose.ui.graphics.Color(SkinRegistry.default.palette.accent).toArgb()
+        val INK_BLUE = androidx.compose.ui.graphics.Color(SkinRegistry.default.palette.info).toArgb()
+        val INK_YELLOW = androidx.compose.ui.graphics.Color(SkinRegistry.default.palette.gold2).toArgb()
+        val INK_GRAY = androidx.compose.ui.graphics.Color(SkinRegistry.default.palette.textTertiary).toArgb()
 
         private const val SEG = 6
         private const val GRID = 32

@@ -8,21 +8,6 @@ import java.io.File
 class BookInfoShelfActionStyleTest {
 
     @Test
-    fun `shelf action uses tonal accent style in both orientations`() {
-        val layouts = listOf(
-            readProjectFile("src/main/res/layout/activity_book_info.xml"),
-            readProjectFile("src/main/res/layout-land/activity_book_info.xml")
-        )
-
-        layouts.forEach { layout ->
-            assertTrue(layout.contains("AccentTonalBgTextView"))
-            assertTrue(layout.contains("android:id=\"@+id/tv_shelf\""))
-            assertTrue(layout.contains("android:layout_height=\"48dp\""))
-            assertTrue(layout.contains("app:radius=\"8dp\""))
-        }
-    }
-
-    @Test
     fun `tonal accent style keeps text readable`() {
         val source = readProjectFile(
             "src/main/java/io/legado/app/ui/widget/text/AccentTonalBgTextView.kt"

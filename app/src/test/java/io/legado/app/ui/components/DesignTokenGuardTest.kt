@@ -214,10 +214,10 @@ class DesignTokenGuardTest {
         val legacyBaseline = setOf(
             "io/legado/app/ui/book/read/HighlightStyleDialog.kt",
             "io/legado/app/ui/book/read/ReadBookActivity.kt",
-            "io/legado/app/ui/book/read/page/ContentTextView.kt",
+            // RENDERHEX 批次（2026-12-14）：阅读页自绘件裸色已收口到默认皮肤色板槽，文件内 8 位 hex
+            // 命中归零，按双向对账移出基线（unexpected 分支仍拦新增裸色值，断言未放宽）：
+            //   ContentTextView / InkMoodView / ReadView / InkView。
             "io/legado/app/ui/book/read/page/HighlightDraw.kt",
-            "io/legado/app/ui/book/read/page/InkMoodView.kt",
-            "io/legado/app/ui/book/read/page/ReadView.kt",
             "io/legado/app/ui/book/read/page/delegate/CoverPageDelegate.kt",
             "io/legado/app/ui/book/read/page/delegate/SimulationPageDelegate.kt",
             // S-12 接线后该文件裸 hex 已收口到 InkDerivedColors（K-18），2026-12-13 PERSON 换肤批次又把

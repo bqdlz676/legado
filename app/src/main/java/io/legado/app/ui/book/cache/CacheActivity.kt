@@ -2,13 +2,17 @@ package io.legado.app.ui.book.cache
 
 import android.annotation.SuppressLint
 import android.os.Bundle
-import android.view.Menu
-import android.view.MenuItem
 import android.view.View
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.viewbinding.ViewBinding
 import com.google.android.material.textfield.TextInputLayout
 import io.legado.app.R
 import io.legado.app.base.VMBaseActivity
@@ -21,7 +25,6 @@ import io.legado.app.data.appDb
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.data.entities.BookGroup
-import io.legado.app.databinding.ActivityCacheBookBinding
 import io.legado.app.databinding.DialogEditTextBinding
 import io.legado.app.databinding.DialogSelectSectionExportBinding
 import io.legado.app.help.book.getExportFileName
@@ -34,25 +37,24 @@ import io.legado.app.lib.dialogs.selector
 import io.legado.app.model.CacheBook
 import io.legado.app.service.ExportBookService
 import io.legado.app.ui.about.AppLogDialog
+import io.legado.app.ui.book.cache.CacheActions
+import io.legado.app.ui.book.cache.CacheLabels
+import io.legado.app.ui.book.cache.CacheScreen
+import io.legado.app.ui.book.cache.CacheUiState
+import io.legado.app.ui.components.ToolAction
 import io.legado.app.ui.file.HandleFileContract
-import io.legado.app.ui.widget.popupActionMenu
 import io.legado.app.utils.ACache
 import io.legado.app.utils.FileDoc
-import io.legado.app.utils.applyNavigationBarPadding
-import io.legado.app.utils.applyTint
 import io.legado.app.utils.checkWrite
 import io.legado.app.utils.cnCompare
 import io.legado.app.utils.enableCustomExport
 import io.legado.app.utils.flowWithLifecycleAndDatabaseChange
-import io.legado.app.utils.iconItemOnLongClick
 import io.legado.app.utils.isContentScheme
 import io.legado.app.utils.observeEvent
-import io.legado.app.utils.setIconCompat
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.startService
 import io.legado.app.utils.toastOnUi
 import io.legado.app.utils.verificationField
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
@@ -65,22 +67,33 @@ import splitties.init.appCtx
 import kotlin.math.max
 
 /**
- * cache/download 缓存界面
+ * 离线缓存管理页宿主（旧 View 九页 Compose 壳）。
+ *
+ * 业务链路原样保留：书目 / 分组数据流、批量与单本起停、导出契约、章节自定义导出、文件名 /
+ * 格式 / 编码配置、事件总线刷新、导出进度与消息回传；文件 / 数据库操作实现不随画面搬迁。
+ * 画面层由 [CacheScreen] 自绘；类名与 Manifest 入口保持不变。
  */
-class CacheActivity : VMBaseActivity<ActivityCacheBookBinding, CacheViewModel>(),
+class CacheActivity : VMBaseActivity<ViewBinding, CacheViewModel>(),
     CacheAdapter.CallBack {
 
-    override val binding by viewBinding(ActivityCacheBookBinding::inflate)
     override val viewModel by viewModels<CacheViewModel>()
+
+    override val isComposeContentView = true
 
     private val exportBookPathKey = "exportBookPath"
     private val exportTypes = arrayListOf("txt", "epub", "pdf")
-    private val layoutManager by lazy { LinearLayoutManager(this) }
-    private val adapter by lazy { CacheAdapter(this, this) }
     private var booksFlowJob: Job? = null
-    private var menu: Menu? = null
-    private val groupList: ArrayList<BookGroup> = arrayListOf()
+    private val groupList = mutableStateListOf<BookGroup>()
     private var groupId: Long = -1
+
+    // ── 画面快照：值取自数据流 / Service / ViewModel 真值，本类不另立画面状态 ──
+    private val booksState = mutableStateListOf<Book>()
+    private var subtitleState by mutableStateOf("")
+    private var cacheRunningState by mutableStateOf(CacheBook.isRun)
+    private var loadingState by mutableStateOf(true)
+    private var confirmPendingAll by mutableStateOf(false)
+    private var pendingAll = false
+    private var revisionState by mutableLongStateOf(0)
 
     private val exportDir = registerForActivityResult(HandleFileContract()) { result ->
         var isReadyPath = false
@@ -111,138 +124,143 @@ class CacheActivity : VMBaseActivity<ActivityCacheBookBinding, CacheViewModel>()
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         groupId = intent.getLongExtra("groupId", -1)
         lifecycleScope.launch {
-            binding.titleBar.subtitle = withContext(IO) {
+            subtitleState = withContext(IO) {
                 appDb.bookGroupDao.getByID(groupId)?.groupName
                     ?: getString(R.string.no_group)
             }
         }
-        initRecyclerView()
         initGroupData()
         initBookData()
     }
 
-    override fun onCompatCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.book_cache, menu)
-        menu.iconItemOnLongClick(R.id.menu_download) {
-            showDownloadMenu(it)
-        }
-        return super.onCompatCreateOptionsMenu(menu)
-    }
-
-    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
-        this.menu = menu
-        updateDownloadMenuState()
-        upMenu()
-        return super.onPrepareOptionsMenu(menu)
-    }
-
-    private fun showDownloadMenu(anchor: View) {
-        popupActionMenu(this) {
-            item(getString(R.string.menu_download_after), "download_after")
-            item(getString(R.string.menu_download_all), "download_all")
-        }.show(anchor) { action ->
-            when (action) {
-                "download_after" -> startDownloadAfterCurrent()
-                "download_all" -> startDownloadAll()
-            }
-        }
-    }
-
-    private fun startDownloadAfterCurrent() {
-        if (!CacheBook.isRun) {
-            sureCacheBook {
-                adapter.getItems().forEach { book ->
-                    CacheBook.start(
-                        this@CacheActivity,
-                        book,
-                        book.durChapterIndex,
-                        book.lastChapterIndex
-                    )
-                }
-            }
-        } else {
-            CacheBook.stop(this@CacheActivity)
-        }
-    }
-
-    private fun startDownloadAll() {
-        if (!CacheBook.isRun) {
-            sureCacheBook {
-                adapter.getItems().forEach { book ->
-                    CacheBook.start(
-                        this@CacheActivity,
-                        book,
-                        0,
-                        book.lastChapterIndex
-                    )
-                }
-            }
-        } else {
-            CacheBook.stop(this@CacheActivity)
-        }
-    }
-
-    override fun onMenuOpened(featureId: Int, menu: Menu): Boolean {
-        menu.findItem(R.id.menu_enable_replace)?.isChecked = AppConfig.exportUseReplace
-        // 菜单打开时读取状态[enableCustomExport]
-        menu.findItem(R.id.menu_enable_custom_export)?.isChecked = AppConfig.enableCustomExport
-        menu.findItem(R.id.menu_export_no_chapter_name)?.isChecked = AppConfig.exportNoChapterName
-        menu.findItem(R.id.menu_export_web_dav)?.isChecked = AppConfig.exportToWebDav
-        menu.findItem(R.id.menu_export_pics_file)?.isChecked = AppConfig.exportPictureFile
-        menu.findItem(R.id.menu_parallel_export)?.isChecked = AppConfig.parallelExportBook
-        menu.findItem(R.id.menu_export_type)?.title =
-            "${getString(R.string.export_type)}(${getTypeName()})"
-        menu.findItem(R.id.menu_export_charset)?.title =
-            "${getString(R.string.export_charset)}(${AppConfig.exportCharset})"
-        return super.onMenuOpened(featureId, menu)
-    }
-
-    private fun upMenu() {
-        menu?.findItem(R.id.menu_book_group)?.subMenu?.let { subMenu ->
-            subMenu.removeGroup(R.id.menu_group)
-            groupList.forEach { bookGroup ->
-                subMenu.add(R.id.menu_group, bookGroup.order, Menu.NONE, bookGroup.groupName)
-            }
+    override fun renderCompose() {
+        setContent {
+            CacheScreen(
+                state = CacheUiState(
+                    title = getString(R.string.offline_cache),
+                    subtitle = subtitleState,
+                    books = booksState.toList(),
+                    groups = groupList.toList(),
+                    selectedGroupId = groupId,
+                    cacheRunning = cacheRunningState,
+                    loading = loadingState,
+                    confirmPending = confirmPendingAll,
+                    revision = revisionState,
+                    cacheChapters = viewModel.cacheChapters,
+                    exportProgress = { ExportBookService.exportProgress[it] },
+                    exportMsg = { ExportBookService.exportMsg[it] },
+                ),
+                labels = CacheLabels(
+                    emptyMessage = getString(R.string.no_book),
+                    export = getString(R.string.export),
+                    authorShow = getString(R.string.author_show, ""),
+                    localBook = getString(R.string.local_book),
+                    downloadCount = getString(R.string.download_count),
+                    loading = getString(R.string.loading),
+                    confirmTitle = getString(R.string.draw),
+                    confirmMessage = getString(R.string.sure_cache_book),
+                    confirmYes = getString(R.string.ok),
+                    confirmNo = getString(R.string.cancel),
+                    startLabel = getString(R.string.download_start),
+                    stopLabel = getString(R.string.stop),
+                    group = getString(R.string.group),
+                    overflow = getString(R.string.menu),
+                ),
+                actions = CacheActions(
+                    onBack = { onBackPressedDispatcher.onBackPressed() },
+                    onToggleAfterCurrent = ::startDownloadAfterCurrent,
+                    onToggleAll = ::startDownloadAll,
+                    onExportAll = ::exportAll,
+                    onRowToggle = ::toggleBook,
+                    onRowExport = ::export,
+                    onGroupSelect = ::selectGroup,
+                    onExportFolder = { selectExportFolder(-1) },
+                    onExportFileName = ::alertExportFileName,
+                    onExportType = ::showExportTypeConfig,
+                    onExportCharset = ::showCharsetConfig,
+                    onToggleReplace = { AppConfig.exportUseReplace = !AppConfig.exportUseReplace },
+                    onToggleCustomExport = { AppConfig.enableCustomExport = !AppConfig.enableCustomExport },
+                    onToggleWebDav = { AppConfig.exportToWebDav = !AppConfig.exportToWebDav },
+                    onToggleNoChapterName = { AppConfig.exportNoChapterName = !AppConfig.exportNoChapterName },
+                    onTogglePicsFile = { AppConfig.exportPictureFile = !AppConfig.exportPictureFile },
+                    onToggleParallel = { AppConfig.parallelExportBook = !AppConfig.parallelExportBook },
+                    onOpenLog = { showDialogFragment<AppLogDialog>() },
+                    onConfirmYes = ::confirmBulkCache,
+                    onConfirmDismiss = { confirmPendingAll = false },
+                ),
+                menuActions = buildMenuActions(),
+            )
         }
     }
 
-    /**
-     * 菜单按下回调
-     */
-    override fun onCompatOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.menu_download -> startDownloadAfterCurrent()
+    /** 溢出菜单条目：旧 options menu 逐条承接；勾选态由 AppConfig 真值解析到标签。 */
+    private fun buildMenuActions(): List<ToolAction> = listOf(
+        ToolAction(
+            label = getString(R.string.menu_download_after),
+            onClick = ::startDownloadAfterCurrent,
+        ),
+        ToolAction(
+            label = getString(R.string.menu_download_all),
+            onClick = ::startDownloadAll,
+        ),
+        ToolAction(
+            label = getString(R.string.export_all),
+            onClick = ::exportAll,
+        ),
+        ToolAction(
+            label = checkableLabel(AppConfig.exportUseReplace, R.string.replace_purify),
+            onClick = { AppConfig.exportUseReplace = !AppConfig.exportUseReplace },
+        ),
+        ToolAction(
+            label = checkableLabel(
+                AppConfig.enableCustomExport,
+                R.string.custom_export_section,
+            ),
+            onClick = { AppConfig.enableCustomExport = !AppConfig.enableCustomExport },
+        ),
+        ToolAction(
+            label = checkableLabel(AppConfig.exportToWebDav, R.string.export_to_web_dav),
+            onClick = { AppConfig.exportToWebDav = !AppConfig.exportToWebDav },
+        ),
+        ToolAction(
+            label = checkableLabel(
+                AppConfig.exportNoChapterName,
+                R.string.export_no_chapter_name,
+            ),
+            onClick = { AppConfig.exportNoChapterName = !AppConfig.exportNoChapterName },
+        ),
+        ToolAction(
+            label = checkableLabel(AppConfig.exportPictureFile, R.string.export_pics_file),
+            onClick = { AppConfig.exportPictureFile = !AppConfig.exportPictureFile },
+        ),
+        ToolAction(
+            label = checkableLabel(AppConfig.parallelExportBook, R.string.parallel_export_book),
+            onClick = { AppConfig.parallelExportBook = !AppConfig.parallelExportBook },
+        ),
+        ToolAction(
+            label = getString(R.string.export_folder),
+            onClick = { selectExportFolder(-1) },
+        ),
+        ToolAction(
+            label = getString(R.string.export_file_name),
+            onClick = ::alertExportFileName,
+        ),
+        ToolAction(
+            label = "${getString(R.string.export_type)}(${getTypeName()})",
+            onClick = ::showExportTypeConfig,
+        ),
+        ToolAction(
+            label = "${getString(R.string.export_charset)}(${AppConfig.exportCharset})",
+            onClick = ::showCharsetConfig,
+        ),
+        ToolAction(
+            label = getString(R.string.log),
+            onClick = { showDialogFragment<AppLogDialog>() },
+        ),
+    )
 
-            R.id.menu_export_all -> exportAll()
-            R.id.menu_enable_replace -> AppConfig.exportUseReplace = !item.isChecked
-            // 更改菜单状态[enableCustomExport]
-            R.id.menu_enable_custom_export -> AppConfig.enableCustomExport = !item.isChecked
-            R.id.menu_export_no_chapter_name -> AppConfig.exportNoChapterName = !item.isChecked
-            R.id.menu_export_web_dav -> AppConfig.exportToWebDav = !item.isChecked
-            R.id.menu_export_pics_file -> AppConfig.exportPictureFile = !item.isChecked
-            R.id.menu_parallel_export -> AppConfig.parallelExportBook = !item.isChecked
-            R.id.menu_export_folder -> {
-                selectExportFolder(-1)
-            }
-
-            R.id.menu_export_file_name -> alertExportFileName()
-            R.id.menu_export_type -> showExportTypeConfig()
-            R.id.menu_export_charset -> showCharsetConfig()
-            R.id.menu_log -> showDialogFragment<AppLogDialog>()
-            else -> if (item.groupId == R.id.menu_group) {
-                binding.titleBar.subtitle = item.title
-                groupId = appDb.bookGroupDao.getByName(item.title.toString())?.groupId ?: 0
-                initBookData()
-            }
-        }
-        return super.onCompatOptionsItemSelected(item)
-    }
-
-    private fun initRecyclerView() {
-        binding.recyclerView.layoutManager = layoutManager
-        binding.recyclerView.adapter = adapter
-        binding.recyclerView.applyNavigationBarPadding()
-    }
+    private fun checkableLabel(checked: Boolean, resId: Int): String =
+        if (checked) "✓ ${getString(resId)}" else getString(resId)
 
     private fun initBookData() {
         booksFlowJob?.cancel()
@@ -269,7 +287,9 @@ class CacheActivity : VMBaseActivity<ActivityCacheBookBinding, CacheViewModel>()
             ).catch {
                 AppLog.put("缓存管理界面获取书籍列表失败\n${it.localizedMessage}", it)
             }.flowOn(IO).conflate().collect { books ->
-                adapter.setItems(books)
+                booksState.clear()
+                booksState.addAll(books)
+                loadingState = false
                 viewModel.loadCacheFiles(books)
             }
         }
@@ -283,35 +303,63 @@ class CacheActivity : VMBaseActivity<ActivityCacheBookBinding, CacheViewModel>()
             }.flowOn(IO).conflate().collect {
                 groupList.clear()
                 groupList.addAll(it)
-                adapter.notifyDataSetChanged()
-                upMenu()
             }
         }
+    }
+
+    private fun selectGroup(groupId: Long) {
+        this.groupId = groupId
+        subtitleState = groupList.firstOrNull { it.groupId == groupId }?.groupName
+            ?: getString(R.string.no_group)
+        initBookData()
+    }
+
+    private fun startDownloadAfterCurrent() {
+        if (!CacheBook.isRun) {
+            confirmPendingAll = true
+            pendingAll = false
+        } else {
+            CacheBook.stop(this)
+            cacheRunningState = false
+        }
+    }
+
+    private fun startDownloadAll() {
+        if (!CacheBook.isRun) {
+            confirmPendingAll = true
+            pendingAll = true
+        } else {
+            CacheBook.stop(this)
+            cacheRunningState = false
+        }
+    }
+
+    /** 确认档：承接旧 `sureCacheBook` 确认框，确认后按待执行口径批量起停。 */
+    private fun confirmBulkCache() {
+        confirmPendingAll = false
+        val all = pendingAll
+        booksState.toList().forEach { book ->
+            if (all) {
+                CacheBook.start(this, book, 0, book.lastChapterIndex)
+            } else {
+                CacheBook.start(this, book, book.durChapterIndex, book.lastChapterIndex)
+            }
+        }
+        cacheRunningState = CacheBook.isRun
+    }
+
+    private fun toggleBook(book: Book) {
+        CacheBook.cacheBookMap[book.bookUrl]?.let {
+            if (!it.isStop()) {
+                CacheBook.remove(this, book.bookUrl)
+            } else {
+                CacheBook.start(this, book, 0, book.lastChapterIndex)
+            }
+        } ?: CacheBook.start(this, book, 0, book.lastChapterIndex)
     }
 
     private fun notifyItemChanged(bookUrl: String) {
-        kotlin.runCatching {
-            adapter.getItems().forEachIndexed { index, book ->
-                if (bookUrl == book.bookUrl) {
-                    adapter.notifyItemChanged(index, true)
-                    return
-                }
-            }
-        }
-    }
-
-    private fun updateDownloadMenuState() {
-        menu?.findItem(R.id.menu_download)?.let { item ->
-            if (CacheBook.isRun) {
-                item.setTitle(R.string.stop)
-                item.setIconCompat(R.drawable.ic_stop_black_24dp)
-            } else {
-                item.setTitle(R.string.download_start)
-                item.setIconCompat(R.drawable.ic_play_24dp)
-            }
-            item.actionView?.contentDescription = item.title
-        }
-        menu?.applyTint(this)
+        revisionState++
     }
 
     override fun observeLiveBus() {
@@ -325,7 +373,7 @@ class CacheActivity : VMBaseActivity<ActivityCacheBookBinding, CacheViewModel>()
             notifyItemChanged(it)
         }
         observeEvent<String>(EventBus.UP_DOWNLOAD_STATE) {
-            updateDownloadMenuState()
+            cacheRunningState = CacheBook.isRun
         }
         observeEvent<Pair<Book, BookChapter>>(EventBus.SAVE_CONTENT) { (book, chapter) ->
             viewModel.cacheChapters[book.bookUrl]?.add(chapter.url)
@@ -377,7 +425,7 @@ class CacheActivity : VMBaseActivity<ActivityCacheBookBinding, CacheViewModel>()
                 fun enableLyEtEpubFilenameIcon() {
                     lyEtEpubFilename.endIconMode = TextInputLayout.END_ICON_CUSTOM
                     lyEtEpubFilename.setEndIconOnClickListener {
-                        adapter.getItem(position)?.run {
+                        booksState.getOrNull(position)?.run {
                             lyEtEpubFilename.helperText =
                                 if (verifyExportFileNameJsStr(etEpubFilename.text.toString()))
                                     "${resources.getString(R.string.result_analyzed)}: ${
@@ -465,7 +513,7 @@ class CacheActivity : VMBaseActivity<ActivityCacheBookBinding, CacheViewModel>()
                 }
                 etInputScope.error = null
                 val epubSize = etEpubSize.text.toString().toIntOrNull() ?: 1
-                adapter.getItem(position)?.let { book ->
+                booksState.getOrNull(position)?.let { book ->
                     startService<ExportBookService> {
                         action = IntentAction.start
                         putExtra("bookUrl", book.bookUrl)
@@ -477,7 +525,6 @@ class CacheActivity : VMBaseActivity<ActivityCacheBookBinding, CacheViewModel>()
                 }
                 alertDialog.hide()
             }
-
         }
     }
 
@@ -500,8 +547,8 @@ class CacheActivity : VMBaseActivity<ActivityCacheBookBinding, CacheViewModel>()
             else -> "txt"
         }
         if (exportPosition == -10) {
-            if (adapter.getItems().isNotEmpty()) {
-                adapter.getItems().forEach { book ->
+            if (booksState.isNotEmpty()) {
+                booksState.forEach { book ->
                     startService<ExportBookService> {
                         action = IntentAction.start
                         putExtra("bookUrl", book.bookUrl)
@@ -513,7 +560,7 @@ class CacheActivity : VMBaseActivity<ActivityCacheBookBinding, CacheViewModel>()
                 toastOnUi(R.string.no_book)
             }
         } else if (exportPosition >= 0) {
-            adapter.getItem(exportPosition)?.let { book ->
+            booksState.getOrNull(exportPosition)?.let { book ->
                 startService<ExportBookService> {
                     action = IntentAction.start
                     putExtra("bookUrl", book.bookUrl)
@@ -568,16 +615,6 @@ class CacheActivity : VMBaseActivity<ActivityCacheBookBinding, CacheViewModel>()
         }
     }
 
-    private fun sureCacheBook(action: () -> Unit) {
-        alert(R.string.draw) {
-            setMessage(R.string.sure_cache_book)
-            noButton()
-            yesButton {
-                action.invoke()
-            }
-        }
-    }
-
     override val cacheChapters: HashMap<String, HashSet<String>>
         get() = viewModel.cacheChapters
 
@@ -588,5 +625,4 @@ class CacheActivity : VMBaseActivity<ActivityCacheBookBinding, CacheViewModel>()
     override fun exportMsg(bookUrl: String): String? {
         return ExportBookService.exportMsg[bookUrl]
     }
-
 }

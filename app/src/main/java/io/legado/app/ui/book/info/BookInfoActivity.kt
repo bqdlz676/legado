@@ -11,21 +11,24 @@ import android.text.Spanned
 import android.text.TextUtils
 import android.text.style.LeadingMarginSpan
 import android.view.LayoutInflater
-import android.view.Menu
-import android.view.MenuItem
 import android.view.MotionEvent
-import android.view.textclassifier.TextClassifier
+import android.textclassifier.TextClassifier
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.CheckBox
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.viewbinding.ViewBinding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
 import io.legado.app.R
@@ -38,7 +41,6 @@ import io.legado.app.data.entities.BaseSource
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.data.entities.BookSource
-import io.legado.app.databinding.ActivityBookInfoBinding
 import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.AppWebDav
 import io.legado.app.help.GlideImageGetter
@@ -98,16 +100,15 @@ import io.legado.app.ui.login.SourceLoginActivity
 import io.legado.app.ui.video.VideoPlayerActivity
 import io.legado.app.ui.widget.dialog.PhotoDialog
 import io.legado.app.ui.widget.dialog.VariableDialog
-import io.legado.app.ui.widget.dialog.WaitDialog
 import io.legado.app.ui.widget.text.ScrollTextView
+import io.legado.app.ui2.skin.compose.SkinProvider
+import io.legado.app.ui2.skin.model.SkinId
 import io.legado.app.ui2.skin.spec.SkinRegistry
 import io.legado.app.utils.ConvertUtils
 import io.legado.app.utils.FileDoc
 import io.legado.app.utils.GSON
 import io.legado.app.utils.StartActivityContract
-import io.legado.app.utils.applyNavigationBarPadding
 import io.legado.app.utils.dpToPx
-import io.legado.app.utils.gone
 import io.legado.app.utils.longSnackbar
 import io.legado.app.utils.longToastOnUi
 import io.legado.app.utils.observeEvent
@@ -119,8 +120,7 @@ import io.legado.app.utils.setMarkdown
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.startActivity
 import io.legado.app.utils.toastOnUi
-import io.legado.app.utils.viewbindingdelegate.viewBinding
-import io.legado.app.utils.visible
+import io.legado.app.utils.NetworkUtils
 import io.noties.markwon.Markwon
 import io.noties.markwon.ext.tables.TablePlugin
 import io.noties.markwon.html.HtmlPlugin
@@ -134,12 +134,23 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
+/**
+ * 书情页宿主（旧 View → Compose 装配）。
+ *
+ * 画面层由 [BookInfoComposeScreen] 装配；本类只保留原有业务链路：ViewModel 初始化、换源 / 缓存 /
+ * 朗读听书分流 / 目录加载 / 书架 / 编辑 / 上传 / 变量 / 登录跳转。业务实现不随画面搬迁。
+ * 加载态一律走屏内骨架（[BookInfoStage.Loading]），不再弹 waitDialog 挡屏。
+ */
 class BookInfoActivity :
-    VMBaseActivity<ActivityBookInfoBinding, BookInfoViewModel>(toolBarTheme = Theme.Dark, showOpenMenuIcon = false),
+    VMBaseActivity<ViewBinding, BookInfoViewModel>(toolBarTheme = Theme.Dark, showOpenMenuIcon = false),
     GroupSelectDialog.CallBack,
     ChangeBookSourceDialog.CallBack,
     ChangeCoverDialog.CallBack,
     VariableDialog.Callback {
+
+    override val viewModel by viewModels<BookInfoViewModel>()
+
+    override val isComposeContentView = true
 
     private val tocActivityResult = registerForActivityResult(TocActivityResult()) {
         it?.let {
@@ -206,13 +217,17 @@ class BookInfoActivity :
         }
     }
     private var chapterChanged = false
-    private val waitDialog by lazy { WaitDialog(this) }
-    private var editMenuItem: MenuItem? = null
-    private var menuCustomBtn: MenuItem? = null
     private val book get() = viewModel.getBook(false)
 
-    override val binding by viewBinding(ActivityBookInfoBinding::inflate)
-    override val viewModel by viewModels<BookInfoViewModel>()
+    // ── 画面快照：值取自 ViewModel 真值，本类不另立书籍状态 ──
+
+    private var stageState by mutableStateOf(BookInfoStage.Loading)
+    private var uiState by mutableStateOf(emptyBookInfoUi())
+    private var labelsState by mutableStateOf(buildLabels())
+    private var errorMessageState by mutableStateOf("")
+
+    // 富文本简介宿主：旧 ScrollTextView / 池化 WebView 经 AndroidView 挂进 Compose 简介插槽。
+    private lateinit var introHostView: FrameLayout
     private var isIntroTextViewAttached = false
     private var introContent: String? = null
     private var introExpanded = false
@@ -221,7 +236,7 @@ class BookInfoActivity :
     private var introRenderJob: Job? = null
     private val introTextViewDelegate = lazy {
         val inflater = LayoutInflater.from(this)
-        val view = inflater.inflate(R.layout.view_book_intro, binding.tvIntroContainer, false) as ScrollTextView
+        val view = inflater.inflate(R.layout.view_book_intro, introHostView, false) as ScrollTextView
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
             view.revealOnFocusHint = false
         }
@@ -262,198 +277,158 @@ class BookInfoActivity :
 
     @SuppressLint("PrivateResource")
     override fun onActivityCreated(savedInstanceState: Bundle?) {
-        // 旧 View 页运行期读不到 CompositionLocal：按落文皮肤契约回落默认皮肤（绢帛墨金）色板静态档，
-        // 普通 Activity 方法不读 LocalSkin.current（组合期副作用禁入）；取色只走下列槽位，不裸写 hex。
-        val palette = SkinRegistry.default.palette
-        binding.titleBar.setBackgroundResource(R.color.transparent)
-        binding.refreshLayout?.setColorSchemeColors(Color(palette.accent).toArgb())
-        binding.refreshProgressBar.secondColor = Color(palette.accent).toArgb()
-        binding.arcView?.setBgColor(Color(palette.paperBase).toArgb())
-        binding.llInfo.setBackgroundColor(Color(palette.paperBase).toArgb())
-        binding.ivCoverC.setCardBackgroundColor(Color(palette.paperBase).toArgb())
-        binding.flAction.setBackgroundColor(Color(palette.paperRaised).toArgb())
-        binding.vwBg.applyNavigationBarPadding()
-        binding.tvShelf.setTextColor(Color(palette.textPrimary).toArgb())
-        binding.tvToc.text = getString(R.string.toc_s, getString(R.string.loading))
         viewModel.bookData.observe(this) { showBook(it) }
         viewModel.chapterListData.observe(this) {
             upLoading(viewModel.loadingData.value == true, it)
         }
         viewModel.loadingData.observe(this) { isLoading ->
-            binding.refreshProgressBar.isAutoLoading = isLoading
             if (isLoading) {
                 upLoading(true)
             } else {
                 viewModel.chapterListData.value?.let { upLoading(false, it) }
             }
+            recomputeStage()
         }
         viewModel.waitDialogData.observe(this) { upWaitDialogStatus(it) }
         viewModel.initData(intent)
-        initViewEvent()
     }
 
-    override fun onCompatCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.book_info, menu)
-        editMenuItem = menu.findItem(R.id.menu_edit)
-        menuCustomBtn = menu.findItem(R.id.menu_custom_btn).also {
-            it.isVisible = viewModel.hasCustomBtn
-        }
-        return super.onCompatCreateOptionsMenu(menu)
-    }
-
-    override fun onMenuOpened(featureId: Int, menu: Menu): Boolean {
-        menu.findItem(R.id.menu_can_update)?.isChecked =
-            viewModel.bookData.value?.canUpdate ?: true
-        menu.findItem(R.id.menu_split_long_chapter)?.isChecked =
-            viewModel.bookData.value?.getSplitLongChapter() ?: true
-        menu.findItem(R.id.menu_login)?.isVisible =
-            viewModel.bookSource?.hasLogin() == true
-        menu.findItem(R.id.menu_set_source_variable)?.isVisible =
-            viewModel.bookSource != null
-        menu.findItem(R.id.menu_set_book_variable)?.isVisible =
-            viewModel.bookSource != null
-        menu.findItem(R.id.menu_can_update)?.isVisible =
-            viewModel.bookSource != null
-        menu.findItem(R.id.menu_split_long_chapter)?.isVisible =
-            viewModel.bookData.value?.isLocalTxt ?: false
-        menu.findItem(R.id.menu_upload)?.isVisible =
-            viewModel.bookData.value?.isLocal ?: false
-        menu.findItem(R.id.menu_create_book_update_task)?.isVisible =
-            viewModel.bookData.value?.let {
-                viewModel.inBookshelf &&
-                    viewModel.bookSource != null &&
-                    !it.isLocal &&
-                    it.canUpdate
-            } == true
-        menu.findItem(R.id.menu_delete_alert)?.isChecked =
-            LocalConfig.bookInfoDeleteAlert
-        return super.onMenuOpened(featureId, menu)
-    }
-
-    override fun onCompatOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.menu_custom_btn -> {
-                viewModel.bookSource?.customButton?.let {
-                    viewModel.getBook()?.let { book ->
-                        SourceCallBack.callBackBtn(
-                            this,
-                            SourceCallBack.CLICK_CUSTOM_BUTTON,
-                            viewModel.bookSource,
-                            book,
-                            null
+    override fun renderCompose() {
+        setContent {
+            SkinProvider(SkinRegistry.byId(SkinId(AppConfig.uiSkinId))) {
+                BookInfoComposeScreen(
+                    stage = stageState,
+                    ui = uiState,
+                    labels = labelsState,
+                    errorMessage = errorMessageState,
+                    actions = bookInfoActions(),
+                    onRetry = { retryLoad() },
+                    introHost = {
+                        AndroidView(
+                            factory = { ctx -> FrameLayout(ctx).also { introHostView = it } },
+                            modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
                         )
-                    }
-                }
-            }
-
-            R.id.menu_edit -> {
-                viewModel.getBook()?.let {
-                    infoEditResult.launch {
-                        putExtra("bookUrl", it.bookUrl)
-                    }
-                }
-            }
-
-            R.id.menu_share_it -> {
-                viewModel.getBook()?.let {
-                    val bookJson = GSON.toJson(it)
-                    val shareStr = "${it.bookUrl}#$bookJson"
-                    SourceCallBack.callBackBtn(
-                        this,
-                        SourceCallBack.CLICK_SHARE_BOOK,
-                        viewModel.bookSource,
-                        it,
-                        null,
-                        result = shareStr
-                    ) {
-                        val intent = Intent(Intent.ACTION_SEND)
-                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        intent.putExtra(Intent.EXTRA_TEXT, shareStr)
-                        intent.type = "text/plain"
-                        startActivity(Intent.createChooser(intent, it.name))
-                    }
-                }
-            }
-
-            R.id.menu_refresh -> {
-                refreshBook()
-            }
-
-            R.id.menu_create_book_update_task -> viewModel.getBook()?.let {
-                openBookUpdateTask(it)
-            }
-
-            R.id.menu_login -> viewModel.bookSource?.let {
-                startActivity<SourceLoginActivity> {
-                    putExtra("type", "bookSource")
-                    putExtra("key", it.bookSourceUrl)
-                    putExtra("bookUrl", book?.bookUrl)
-                }
-            }
-
-            R.id.menu_top -> viewModel.topBook()
-            R.id.menu_set_source_variable -> setSourceVariable()
-            R.id.menu_set_book_variable -> setBookVariable()
-            R.id.menu_copy_book_url -> viewModel.getBook()?.let {
-                SourceCallBack.callBackBtn(
-                    this,
-                    SourceCallBack.CLICK_COPY_BOOK_URL,
-                    viewModel.bookSource,
-                    it,
-                    null,
-                    result = it.bookUrl
-                ) {
-                    sendToClip(it.bookUrl)
-                }
-            }
-
-            R.id.menu_copy_toc_url -> viewModel.getBook()?.let {
-                SourceCallBack.callBackBtn(
-                    this,
-                    SourceCallBack.CLICK_COPY_TOC_URL,
-                    viewModel.bookSource,
-                    it,
-                    null,
-                    result = it.tocUrl
-                ) {
-                    sendToClip(it.tocUrl)
-                }
-            }
-
-            R.id.menu_can_update -> {
-                viewModel.getBook()?.let {
-                    it.canUpdate = !it.canUpdate
-                    if (viewModel.inBookshelf) {
-                        if (!it.canUpdate) {
-                            it.removeType(BookType.updateError)
-                        }
-                        viewModel.saveBook(it)
-                    }
-                }
-            }
-
-            R.id.menu_clear_cache -> viewModel.getBook()?.let {
-                    SourceCallBack.callBackBtn(this, SourceCallBack.CLICK_CLEAR_CACHE, viewModel.bookSource, it, null) {
-                        viewModel.clearCache(it)
-                    }
-                }
-            R.id.menu_log -> showDialogFragment<AppLogDialog>()
-            R.id.menu_split_long_chapter -> {
-                upLoading(true)
-                viewModel.getBook()?.let {
-                    it.setSplitLongChapter(!item.isChecked)
-                    viewModel.loadBookInfo(it, false)
-                }
-                item.isChecked = !item.isChecked
-                if (!item.isChecked) longToastOnUi(R.string.need_more_time_load_content)
-            }
-
-            R.id.menu_delete_alert -> LocalConfig.bookInfoDeleteAlert = !item.isChecked
-            R.id.menu_upload -> {
-                viewModel.getBook()?.let { confirmAndUploadBook(it) }
+                    },
+                )
             }
         }
-        return super.onCompatOptionsItemSelected(item)
+    }
+
+    // ── 快照构造 ──
+
+    private fun emptyBookInfoUi(): BookInfoInkUi = BookInfoInkUi(
+        name = "",
+        author = "",
+        origin = "",
+        lasted = "",
+        tocLine = "",
+        groupText = "",
+        kinds = emptyList(),
+        introPresent = false,
+        introCanCollapse = false,
+        introExpanded = false,
+        bookMissing = true,
+        inShelf = false,
+        isLocal = false,
+        isWebFile = false,
+        sourceExists = false,
+        hasLogin = false,
+        canUpdateTask = false,
+        isLocalTxt = false,
+        hasCustomBtn = false,
+        canUpdateChecked = false,
+        splitLongChecked = false,
+        deleteAlertChecked = false,
+        coverBook = null,
+    )
+
+    private fun buildLabels(): BookInfoInkLabels = BookInfoInkLabels(
+        title = getString(R.string.book_info),
+        author = getString(R.string.author),
+        origin = getString(R.string.origin_format),
+        latest = getString(R.string.read_dur_progress),
+        group = getString(R.string.group_s),
+        toc = getString(R.string.toc_s),
+        changeSource = getString(R.string.change_origin),
+        changeGroup = getString(R.string.change_group),
+        viewToc = getString(R.string.view_toc),
+        reading = getString(R.string.reading),
+        shelfAdd = getString(R.string.add_to_bookshelf),
+        shelfRemove = getString(R.string.remove_from_bookshelf),
+        introExpand = getString(R.string.book_intro_expand),
+        introCollapse = getString(R.string.book_intro_collapse),
+        introEmpty = getString(R.string.book_intro),
+        bookMissing = getString(R.string.book_not_exist),
+        bookNameFallback = getString(R.string.book_name),
+        customBtn = getString(R.string.custom_button),
+        edit = getString(R.string.edit),
+        share = getString(R.string.share),
+        upload = getString(R.string.upload_to_remote),
+        refresh = getString(R.string.refresh),
+        updateTask = getString(R.string.create_book_update_task),
+        login = getString(R.string.login),
+        toTop = getString(R.string.to_top),
+        sourceVariable = getString(R.string.set_source_variable),
+        bookVariable = getString(R.string.set_book_variable),
+        copyBookUrl = getString(R.string.copy_book_url),
+        copyTocUrl = getString(R.string.copy_toc_url),
+        allowUpdate = getString(R.string.allow_update),
+        splitLongChapter = getString(R.string.split_long_chapter),
+        deleteAlert = getString(R.string.delete_alert),
+        clearCache = getString(R.string.clear_cache),
+        log = getString(R.string.log),
+        retry = getString(R.string.retry),
+    )
+
+    /** 动作收口：与渲染层回调一一对应；业务实现全部下沉本类既有私有方法。 */
+    private fun bookInfoActions(): BookInfoActions = BookInfoActions(
+        onBack = { onBackPressedDispatcher.onBackPressed() },
+        onCoverClick = { onCoverClick() },
+        onCoverLongClick = { onCoverLongClick() },
+        onNameClick = { nameClick() },
+        onNameLongClick = { nameLongClick() },
+        onAuthorClick = { authorClick() },
+        onAuthorLongClick = { authorLongClick() },
+        onOriginClick = { onOriginClick() },
+        onChangeSource = { onChangeSource() },
+        onViewToc = { onViewToc() },
+        onChangeGroup = { onChangeGroup() },
+        onKindClick = { kind -> kindClick(kind) },
+        onToggleIntro = { toggleIntro() },
+        onRead = { onRead() },
+        onToggleShelf = { onToggleShelf() },
+        onRefresh = { refreshBook() },
+        onMenuCustomBtn = { onMenuCustomBtn() },
+        onMenuEdit = { onMenuEdit() },
+        onMenuShare = { onMenuShare() },
+        onMenuUpload = { onMenuUpload() },
+        onMenuUpdateTask = { onMenuUpdateTask() },
+        onMenuLogin = { onMenuLogin() },
+        onMenuTop = { viewModel.topBook() },
+        onMenuSourceVariable = { setSourceVariable() },
+        onMenuBookVariable = { setBookVariable() },
+        onMenuCopyBookUrl = { onMenuCopyBookUrl() },
+        onMenuCopyTocUrl = { onMenuCopyTocUrl() },
+        onMenuCanUpdate = { onMenuCanUpdate() },
+        onMenuSplitLongChapter = { onMenuSplitLongChapter() },
+        onMenuDeleteAlert = { onMenuDeleteAlert() },
+        onMenuClearCache = { onMenuClearCache() },
+        onMenuLog = { showDialogFragment<AppLogDialog>() },
+    )
+
+    private fun recomputeStage() {
+        val present = viewModel.bookData.value != null
+        val loading = viewModel.loadingData.value == true || viewModel.waitDialogData.value == true
+        val offline = !NetworkUtils.isAvailable()
+        stageState = resolveBookInfoStage(present, loading, offline, failed = false)
+    }
+
+    private fun retryLoad() {
+        if (viewModel.bookData.value != null) {
+            refreshBook()
+        } else {
+            viewModel.initData(intent)
+        }
     }
 
     override fun observeLiveBus() {
@@ -487,6 +462,247 @@ class BookInfoActivity :
             }
         }
         return super.dispatchTouchEvent(ev)
+    }
+
+    // ── 事件回调（旧 initViewEvent 迁移） ──
+
+    private fun onCoverClick() {
+        viewModel.getBook()?.let {
+            showDialogFragment(
+                ChangeCoverDialog(it.name, it.author)
+            )
+        }
+    }
+
+    private fun onCoverLongClick() {
+        viewModel.getBook()?.getDisplayCover()?.let { path ->
+            showDialogFragment(PhotoDialog(path, isBook = true))
+        }
+    }
+
+    private fun onRead() {
+        viewModel.getBook()?.let { book ->
+            // 待装条目不进阅读页：正文未落库，先走数据馆补齐入口，避免空章节 / 空正文。
+            if (BundledBooksImporter.isPending(book)) {
+                BundledBooksImporter.requestFill(book)
+                toastOnUi("正文待装，已为你打开数据馆补齐")
+                return
+            }
+            if (book.isWebFile) {
+                showWebFileDownloadAlert {
+                    readBook(it)
+                }
+            } else {
+                readBook(book)
+            }
+        }
+    }
+
+    private fun onToggleShelf() {
+        viewModel.getBook()?.let { book ->
+            if (viewModel.inBookshelf) {
+                deleteBook()
+            } else {
+                if (book.isWebFile) {
+                    showWebFileDownloadAlert()
+                } else {
+                    viewModel.addToBookshelf {
+                        upTvBookshelf()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun onOriginClick() {
+        viewModel.getBook()?.let { book ->
+            if (book.isLocal) return@let
+            if (!appDb.bookSourceDao.has(book.origin)) {
+                toastOnUi(R.string.error_no_source)
+                return@let
+            }
+            editSourceResult.launch {
+                putExtra("sourceUrl", book.origin)
+            }
+        }
+    }
+
+    private fun onChangeSource() {
+        viewModel.getBook()?.let { book ->
+            // X25：换源入口收口到与书架长按同一块半屏（SourceCompareSheet）；
+            // 目录校验 / 源替换落库仍走既有 ChangeBookSourceViewModel → WebBook.changeSource 链路。
+            showDialogFragment(SourceCompareSheetDialog.newInstance(book))
+        }
+    }
+
+    private fun onViewToc() {
+        if (viewModel.chapterListData.value.isNullOrEmpty()) {
+            toastOnUi(R.string.chapter_list_empty)
+            return
+        }
+        val book = viewModel.getBook(false)
+        if (book == null) {
+            toastOnUi(R.string.book_not_exist)
+            return
+        }
+        if (!viewModel.inBookshelf) {
+            viewModel.saveBook(book) { //点击目录会保存book
+                viewModel.saveChapterList {
+                    openChapterList()
+                }
+            }
+        } else {
+            openChapterList()
+        }
+    }
+
+    private fun onChangeGroup() {
+        viewModel.getBook()?.let {
+            showDialogFragment(
+                GroupSelectDialog(it.group)
+            )
+        }
+    }
+
+    private fun toggleIntro() {
+        if (!introCanCollapse || !isIntroTextViewAttached) return
+        introExpanded = !introExpanded
+        applyIntroCollapseState()
+        scheduleIntroOverflowCheck(introRenderGeneration)
+        uiState = uiState.copy(introExpanded = introExpanded, introCanCollapse = introCanCollapse)
+    }
+
+    // ── 菜单动作（旧 R.menu.book_info 迁移） ──
+
+    private fun onMenuCustomBtn() {
+        viewModel.bookSource?.customButton?.let {
+            viewModel.getBook()?.let { book ->
+                SourceCallBack.callBackBtn(
+                    this,
+                    SourceCallBack.CLICK_CUSTOM_BUTTON,
+                    viewModel.bookSource,
+                    book,
+                    null
+                )
+            }
+        }
+    }
+
+    private fun onMenuEdit() {
+        viewModel.getBook()?.let {
+            infoEditResult.launch {
+                putExtra("bookUrl", it.bookUrl)
+            }
+        }
+    }
+
+    private fun onMenuShare() {
+        viewModel.getBook()?.let {
+            val bookJson = GSON.toJson(it)
+            val shareStr = "${it.bookUrl}#$bookJson"
+            SourceCallBack.callBackBtn(
+                this,
+                SourceCallBack.CLICK_SHARE_BOOK,
+                viewModel.bookSource,
+                it,
+                null,
+                result = shareStr
+            ) {
+                val intent = Intent(Intent.ACTION_SEND)
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                intent.putExtra(Intent.EXTRA_TEXT, shareStr)
+                intent.type = "text/plain"
+                startActivity(Intent.createChooser(intent, it.name))
+            }
+        }
+    }
+
+    private fun onMenuUpload() {
+        viewModel.getBook()?.let { confirmAndUploadBook(it) }
+    }
+
+    private fun onMenuUpdateTask() {
+        viewModel.getBook()?.let { openBookUpdateTask(it) }
+    }
+
+    private fun onMenuLogin() {
+        viewModel.bookSource?.let {
+            startActivity<SourceLoginActivity> {
+                putExtra("type", "bookSource")
+                putExtra("key", it.bookSourceUrl)
+                putExtra("bookUrl", book?.bookUrl)
+            }
+        }
+    }
+
+    private fun onMenuSourceVariable() = setSourceVariable()
+
+    private fun onMenuBookVariable() = setBookVariable()
+
+    private fun onMenuCopyBookUrl() {
+        viewModel.getBook()?.let {
+            SourceCallBack.callBackBtn(
+                this,
+                SourceCallBack.CLICK_COPY_BOOK_URL,
+                viewModel.bookSource,
+                it,
+                null,
+                result = it.bookUrl
+            ) {
+                sendToClip(it.bookUrl)
+            }
+        }
+    }
+
+    private fun onMenuCopyTocUrl() {
+        viewModel.getBook()?.let {
+            SourceCallBack.callBackBtn(
+                this,
+                SourceCallBack.CLICK_COPY_TOC_URL,
+                viewModel.bookSource,
+                it,
+                null,
+                result = it.tocUrl
+            ) {
+                sendToClip(it.tocUrl)
+            }
+        }
+    }
+
+    private fun onMenuCanUpdate() {
+        viewModel.getBook()?.let {
+            it.canUpdate = !it.canUpdate
+            if (viewModel.inBookshelf) {
+                if (!it.canUpdate) {
+                    it.removeType(BookType.updateError)
+                }
+                viewModel.saveBook(it)
+            }
+            uiState = uiState.copy(canUpdateChecked = it.canUpdate)
+        }
+    }
+
+    private fun onMenuSplitLongChapter() {
+        upLoading(true)
+        viewModel.getBook()?.let {
+            it.setSplitLongChapter(!uiState.splitLongChecked)
+            viewModel.loadBookInfo(it, false)
+        }
+        uiState = uiState.copy(splitLongChecked = !uiState.splitLongChecked)
+        if (!uiState.splitLongChecked) longToastOnUi(R.string.need_more_time_load_content)
+    }
+
+    private fun onMenuDeleteAlert() {
+        LocalConfig.bookInfoDeleteAlert = !LocalConfig.bookInfoDeleteAlert
+        uiState = uiState.copy(deleteAlertChecked = LocalConfig.bookInfoDeleteAlert)
+    }
+
+    private fun onMenuClearCache() {
+        viewModel.getBook()?.let {
+            SourceCallBack.callBackBtn(this, SourceCallBack.CLICK_CLEAR_CACHE, viewModel.bookSource, it, null) {
+                viewModel.clearCache(it)
+            }
+        }
     }
 
     private fun refreshBook() {
@@ -528,8 +744,6 @@ class BookInfoActivity :
         onFinished: () -> Unit = {},
     ) {
         lifecycleScope.launch {
-            waitDialog.setText(R.string.loading)
-            waitDialog.show()
             var uploadConflict = false
             try {
                 bookWebDav
@@ -548,8 +762,6 @@ class BookInfoActivity :
                 } else {
                     toastOnUi(e.localizedMessage)
                 }
-            } finally {
-                waitDialog.dismiss()
             }
             if (uploadConflict) {
                 onConflict?.invoke() ?: onFinished()
@@ -570,8 +782,6 @@ class BookInfoActivity :
             return
         }
         lifecycleScope.launch {
-            waitDialog.setText(R.string.loading)
-            waitDialog.show()
             val remoteExists = try {
                 withContext(IO) { bookWebDav.hasRemoteBook(book) }
             } catch (e: Exception) {
@@ -579,8 +789,6 @@ class BookInfoActivity :
                 toastOnUi(e.localizedMessage)
                 onFinished()
                 return@launch
-            } finally {
-                waitDialog.dismiss()
             }
             if (!remoteExists) {
                 upLoadBook(
@@ -617,23 +825,34 @@ class BookInfoActivity :
         }
     }
 
-    private fun showBook(book: Book) = binding.run {
+    private fun showBook(book: Book) {
         showCover(book)
-        tvName.text = book.name
-        tvAuthor.text = getString(R.string.author_show, book.getRealAuthor())
-        tvOrigin.text = getString(R.string.origin_show, book.originName)
-        tvLasted.text = getString(R.string.lasted_show, book.latestChapterTitle)
+        uiState = uiState.copy(
+            name = book.name,
+            author = book.getRealAuthor(),
+            origin = book.originName,
+            lasted = book.latestChapterTitle,
+            introPresent = !book.getDisplayIntro().isNullOrBlank(),
+            bookMissing = false,
+            inShelf = viewModel.inBookshelf,
+            isLocal = book.isLocal,
+            isWebFile = book.isWebFile,
+            sourceExists = viewModel.bookSource != null,
+            hasLogin = viewModel.bookSource?.hasLogin() == true,
+            canUpdateTask = viewModel.inBookshelf &&
+                viewModel.bookSource != null && !book.isLocal && book.canUpdate,
+            isLocalTxt = book.isLocalTxt,
+            hasCustomBtn = viewModel.hasCustomBtn,
+            canUpdateChecked = book.canUpdate,
+            splitLongChecked = book.getSplitLongChapter(),
+            deleteAlertChecked = LocalConfig.bookInfoDeleteAlert,
+            coverBook = book,
+        )
         showBookIntro(book)
-        if (book.isWebFile) {
-            llToc.gone()
-            tvLasted.text = getString(R.string.lasted_show, "下载中...")
-        } else {
-            llToc.visible()
-        }
-        menuCustomBtn?.isVisible = viewModel.hasCustomBtn
         upTvBookshelf()
         upKinds(book)
         upGroup(book.group)
+        recomputeStage()
     }
 
     inner class CustomWebViewClient : WebViewClient() {
@@ -654,7 +873,7 @@ class BookInfoActivity :
                     }
 
                     is WebViewSecurityBaseline.SchemeDecision.ExternalConfirm -> {
-                        binding.root.longSnackbar(R.string.jump_to_another_app, R.string.confirm) {
+                        introHostView.longSnackbar(R.string.jump_to_another_app, R.string.confirm) {
                             openUrl(decision.uri)
                         }
                         true
@@ -670,7 +889,7 @@ class BookInfoActivity :
         override fun onPageFinished(view: WebView?, url: String?) {
             super.onPageFinished(view, url)
             view?.post {
-                binding.tvIntroContainer.requestLayout()
+                introHostView.requestLayout()
             }
         }
     }
@@ -684,9 +903,9 @@ class BookInfoActivity :
             introRenderGeneration++
             introRenderJob?.cancel()
             destroyWeb()
-            binding.tvIntroContainer.removeAllViews()
+            introHostView.removeAllViews()
             isIntroTextViewAttached = false
-            binding.tvIntroContainer.gone()
+            uiState = uiState.copy(introPresent = false, introCanCollapse = false, introExpanded = false)
             updateIntroToggle()
             return
         }
@@ -697,7 +916,6 @@ class BookInfoActivity :
         }
         val renderGeneration = ++introRenderGeneration
         introRenderJob?.cancel()
-        binding.tvIntroContainer.visible()
         if (intro.startsWith("<useweb>")) {
             val lastIndex = intro.lastIndexOf("<")
             if (lastIndex < 8) {
@@ -819,8 +1037,8 @@ class BookInfoActivity :
         val webView = pooled.realWebView
         if (isIntroTextViewAttached || pooledWebView == null) {
             isIntroTextViewAttached = false
-            binding.tvIntroContainer.removeAllViews()
-            binding.tvIntroContainer.addView(webView)
+            introHostView.removeAllViews()
+            introHostView.addView(webView)
         }
         val bookUrl = viewModel.getBook()?.bookUrl
             ?.takeIf { it.startsWith("http", true) }
@@ -851,9 +1069,9 @@ class BookInfoActivity :
         val tvIntro = introTextView
         if (!isIntroTextViewAttached || pooledWebView != null) {
             destroyWeb()
-            binding.tvIntroContainer.removeAllViews()
+            introHostView.removeAllViews()
             tvIntro.text = null
-            binding.tvIntroContainer.addView(tvIntro)
+            introHostView.addView(tvIntro)
             isIntroTextViewAttached = true
         }
         applyIntroCollapseState(tvIntro)
@@ -914,25 +1132,14 @@ class BookInfoActivity :
         }
     }
 
-    private fun updateIntroToggle() = binding.tvIntroToggle.run {
-        if (!introCanCollapse || !isIntroTextViewAttached || pooledWebView != null) {
-            gone()
-            return@run
-        }
-        setText(
-            if (introExpanded) {
-                R.string.book_intro_collapse
-            } else {
-                R.string.book_intro_expand
-            }
-        )
-        visible()
+    private fun updateIntroToggle() {
+        uiState = uiState.copy(introCanCollapse = introCanCollapse, introExpanded = introExpanded)
     }
 
-    private fun upKinds(book: Book) = binding.run {
+    private fun upKinds(book: Book) {
         lifecycleScope.launch {
             var kinds = book.getKindList()
-            // 内置待装条目：标签行追加「待装」；阅读按钮拦截走数据馆补齐（tvRead 已处理）。
+            // 内置待装条目：标签行追加「待装」；阅读按钮拦截走数据馆补齐（onRead 已处理）。
             if (BundledBooksImporter.isPending(book)) {
                 kinds = kinds.toMutableList().apply { add("待装") }
             }
@@ -950,41 +1157,12 @@ class BookInfoActivity :
                     }
                 }
             }
-            if (kinds.isEmpty()) {
-                lbKind.gone()
-            } else {
-                lbKind.visible()
-                val source = viewModel.bookSource
-                if (source == null) {
-                    lbKind.setLabels(kinds)
-                    return@launch
-                }
-                lbKind.setLabels(
-                    kinds,
-                    // 单源化：点击动作与 kindClick() 共用同一处 router 调用。
-                    // 为什么：旧 View 与 ink 新皮两套入口曾各写一份 openShelfSearch，语义重复且被 ShelfEntrySweepTest 以调用点数锁契约。
-                    // 适用条件：只要 kindClick() 仍是标签检索的唯一实现；换皮时改 kindClick 即可，两套入口自动跟随。
-                    { kind -> kindClick(kind) },
-                    { kind ->
-                        SourceCallBack.callBackBtn(
-                            this@BookInfoActivity,
-                            SourceCallBack.LONG_CLICK_BOOK_LABEL,
-                            source,
-                            book,
-                            null,
-                            result = kind
-                        )
-                        true
-                    }
-                )
-            }
+            uiState = uiState.copy(kinds = kinds)
         }
     }
 
     /**
      * 标签点击：先过书源回调（CLICK_BOOK_LABEL），未被脚本接管时按「单源」范围改道书架浮层检索。
-     * 为什么单源化：旧 View 与 ink 新皮两套入口曾各写一份 openShelfSearch，ShelfEntrySweepTest 以调用点数锁契约。
-     * 适用条件：只有在需要改搜索范围口径时改这里；调用点不要各自再拼 scope，也不要新增第二处三参调用。
      */
     private fun kindClick(kind: String) {
         val book = viewModel.getBook(false) ?: return
@@ -1004,8 +1182,6 @@ class BookInfoActivity :
 
     /**
      * 作者点击 / 长按：全书库检索作者名（不带 scope，A 类入口）。
-     * 为什么走 router：检索只收口到书架页下拉浮层，不再拉起独立搜索页。
-     * 适用条件：关键词口径固定为 book.author；要改口径只改这里，两处入口自动跟随。
      */
     private fun authorClick() {
         viewModel.getBook(false)?.let { book ->
@@ -1039,7 +1215,6 @@ class BookInfoActivity :
 
     /**
      * 书名点击 / 长按：全书库检索书名（不带 scope）。
-     * 适用条件同上：口径固定为 book.name。
      */
     private fun nameClick() {
         viewModel.getBook(false)?.let { book ->
@@ -1072,189 +1247,56 @@ class BookInfoActivity :
     }
 
     private fun showCover(book: Book) {
-        binding.ivCover.load(book, false) {
-            if (!AppConfig.isEInkMode) {
-                BookCover.loadBlur(
-                    this,
-                    book.getDisplayCover(),
-                    false,
-                    book.getCoverSourceOrigin()
-                )
-                    .into(binding.bgBook)
-            }
+        // 封面位由渲染层 CoverImage 承载；此处仅保留旧规则触发的封面兜底位图广播。
+        if (!AppConfig.isEInkMode) {
+            BookCover.loadBlur(
+                this,
+                book.getDisplayCover(),
+                false,
+                book.getCoverSourceOrigin()
+            )
         }
     }
 
     private fun upLoading(isLoading: Boolean, chapterList: List<BookChapter>? = null) {
-        when {
-            isLoading -> {
-                binding.tvToc.text = getString(R.string.toc_s, getString(R.string.loading))
-            }
-
-            chapterList.isNullOrEmpty() -> {
-                binding.tvToc.text = getString(
-                    R.string.toc_s,
-                    getString(R.string.error_load_toc)
-                )
-                binding.tvLasted.text = getString(R.string.lasted_show, book?.latestChapterTitle)
-            }
-
+        val book = book
+        val tocTitle = when {
+            isLoading -> getString(R.string.loading)
+            chapterList.isNullOrEmpty() -> getString(R.string.error_load_toc)
             else -> {
                 book?.let {
-                    val tocTitle = resolveBookInfoTocTitle(
+                    resolveBookInfoTocTitle(
                         it.durChapterTitle,
                         it.durChapterIndex,
                         chapterList,
                     ) ?: getString(R.string.no_last_chapter)
-                    val readStatus = resolveBookInfoReadProgress(it)?.let { percent ->
-                        getString(R.string.read_y, "$percent%")
-                    }
-                    binding.tvToc.text = getString(
-                        R.string.toc_s,
-                        listOfNotNull(tocTitle, readStatus).joinToString("  ·  "),
-                    )
-                    binding.tvLasted.text = getString(R.string.lasted_show, it.latestChapterTitle)
-                }
+                } ?: getString(R.string.no_last_chapter)
             }
         }
+        val readStatus = book?.let { resolveBookInfoReadProgress(it) }?.let { percent ->
+            getString(R.string.read_y, "$percent%")
+        }
+        val tocLine = listOfNotNull(tocTitle, readStatus).joinToString("  ·  ")
+        val lasted = book?.latestChapterTitle ?: ""
+        uiState = uiState.copy(tocLine = tocLine, lasted = lasted)
     }
 
     private fun upTvBookshelf() {
-        if (viewModel.inBookshelf) {
-            binding.tvShelf.text = getString(R.string.remove_from_bookshelf)
-        } else {
-            binding.tvShelf.text = getString(R.string.add_to_bookshelf)
-        }
-        editMenuItem?.isVisible = viewModel.inBookshelf
+        uiState = uiState.copy(inShelf = viewModel.inBookshelf)
     }
 
     private fun upGroup(groupId: Long) {
         viewModel.loadGroup(groupId) {
-            if (it.isNullOrEmpty()) {
-                binding.tvGroup.text = if (book?.isLocal == true) {
+            val groupText = if (it.isNullOrEmpty()) {
+                if (book?.isLocal == true) {
                     getString(R.string.group_s, getString(R.string.local_no_group))
                 } else {
                     getString(R.string.group_s, getString(R.string.no_group))
                 }
             } else {
-                binding.tvGroup.text = getString(R.string.group_s, it)
+                getString(R.string.group_s, it)
             }
-        }
-    }
-
-    private fun initViewEvent() = binding.run {
-        tvIntroToggle.setOnClickListener {
-            if (!introCanCollapse || !isIntroTextViewAttached) return@setOnClickListener
-            introExpanded = !introExpanded
-            applyIntroCollapseState()
-            scheduleIntroOverflowCheck(introRenderGeneration)
-        }
-        ivCover.setOnClickListener {
-            viewModel.getBook()?.let {
-                showDialogFragment(
-                    ChangeCoverDialog(it.name, it.author)
-                )
-            }
-        }
-        ivCover.setOnLongClickListener {
-            viewModel.getBook()?.getDisplayCover()?.let { path ->
-                showDialogFragment(PhotoDialog(path, isBook = true))
-            }
-            true
-        }
-        tvRead.setOnClickListener {
-            viewModel.getBook()?.let { book ->
-                // 待装条目不进阅读页：正文未落库，先走数据馆补齐入口，避免空章节 / 空正文。
-                if (BundledBooksImporter.isPending(book)) {
-                    BundledBooksImporter.requestFill(book)
-                    toastOnUi("正文待装，已为你打开数据馆补齐")
-                    return@setOnClickListener
-                }
-                if (book.isWebFile) {
-                    showWebFileDownloadAlert {
-                        readBook(it)
-                    }
-                } else {
-                    readBook(book)
-                }
-            }
-        }
-        tvShelf.setOnClickListener {
-            viewModel.getBook()?.let { book ->
-                if (viewModel.inBookshelf) {
-                    deleteBook()
-                } else {
-                    if (book.isWebFile) {
-                        showWebFileDownloadAlert()
-                    } else {
-                        viewModel.addToBookshelf {
-                            upTvBookshelf()
-                        }
-                    }
-                }
-            }
-        }
-        tvOrigin.setOnClickListener {
-            viewModel.getBook()?.let { book ->
-                if (book.isLocal) return@let
-                if (!appDb.bookSourceDao.has(book.origin)) {
-                    toastOnUi(R.string.error_no_source)
-                    return@let
-                }
-                editSourceResult.launch {
-                    putExtra("sourceUrl", book.origin)
-                }
-            }
-        }
-        tvChangeSource.setOnClickListener {
-            viewModel.getBook()?.let { book ->
-                // X25：换源入口收口到与书架长按同一块半屏（SourceCompareSheet）；
-                // 目录校验 / 源替换落库仍走既有 ChangeBookSourceViewModel → WebBook.changeSource 链路。
-                showDialogFragment(SourceCompareSheetDialog.newInstance(book))
-            }
-        }
-        tvTocView.setOnClickListener {
-            if (viewModel.chapterListData.value.isNullOrEmpty()) {
-                toastOnUi(R.string.chapter_list_empty)
-                return@setOnClickListener
-            }
-            val book = viewModel.getBook(false)
-            if (book == null) {
-                toastOnUi(R.string.book_not_exist)
-                return@setOnClickListener
-            }
-            if (!viewModel.inBookshelf) {
-                viewModel.saveBook(book) { //点击目录会保存book
-                    viewModel.saveChapterList {
-                        openChapterList()
-                    }
-                }
-            } else {
-                openChapterList()
-            }
-        }
-        tvChangeGroup.setOnClickListener {
-            viewModel.getBook()?.let {
-                showDialogFragment(
-                    GroupSelectDialog(it.group)
-                )
-            }
-        }
-        // 单源化：旧 View 监听只转发事件，动作实现在 authorClick()/nameClick()，
-        // 为什么：initViewEvent 与 ink 新皮回调曾各写一份 openShelfSearch，重复且违反「一处单源」契约。
-        tvAuthor.setOnClickListener { authorClick() }
-        tvAuthor.setOnLongClickListener {
-            authorLongClick()
-            true
-        }
-        tvName.setOnClickListener { nameClick() }
-        tvName.setOnLongClickListener {
-            nameLongClick()
-            true
-        }
-        refreshLayout?.setOnRefreshListener {
-            refreshLayout.isRefreshing = false
-            refreshBook()
+            uiState = uiState.copy(groupText = groupText)
         }
     }
 
@@ -1371,16 +1413,12 @@ class BookInfoActivity :
             return
         }
         lifecycleScope.launch {
-            waitDialog.setText(R.string.loading)
-            waitDialog.show()
             val deleted = try {
                 withContext(IO) { bookWebDav.delete(book) }
             } catch (e: Exception) {
                 currentCoroutineContext().ensureActive()
                 toastOnUi(e.localizedMessage ?: getString(R.string.delete_webdav_book_file_fail))
                 return@launch
-            } finally {
-                waitDialog.dismiss()
             }
             if (!deleted) {
                 toastOnUi(R.string.delete_webdav_book_file_fail)
@@ -1651,30 +1689,23 @@ class BookInfoActivity :
     }
 
     private fun upWaitDialogStatus(isShow: Boolean) {
-        val showText = "Loading....."
-        if (isShow) {
-            waitDialog.run {
-                setText(showText)
-                show()
-            }
-        } else {
-            waitDialog.dismiss()
+        // 旧 waitDialog 挡屏已退役：阻塞加载态折算进屏内骨架档（Loading），不再弹对话框。
+        recomputeStage()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (initGetter) {
+            glideImageGetter.start()
         }
     }
 
-     override fun onStart() {
-         super.onStart()
-         if (initGetter) {
-             glideImageGetter.start()
-         }
-     }
-
-     override fun onStop() {
-         super.onStop()
-         if (initGetter) {
-             glideImageGetter.stop()
-         }
-     }
+    override fun onStop() {
+        super.onStop()
+        if (initGetter) {
+            glideImageGetter.stop()
+        }
+    }
 
     override fun onDestroy() {
         introRenderJob?.cancel()

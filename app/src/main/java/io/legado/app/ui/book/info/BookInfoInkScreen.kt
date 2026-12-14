@@ -125,6 +125,7 @@ data class BookInfoInkLabels(
     val deleteAlert: String,
     val clearCache: String,
     val log: String,
+    val retry: String,
 )
 
 /**
