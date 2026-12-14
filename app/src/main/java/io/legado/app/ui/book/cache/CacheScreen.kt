@@ -334,7 +334,7 @@ private fun OverflowPanel(
                 indication = null,
                 onClick = onDismiss,
             ),
-    )
+    ) {
     Column(
         modifier = Modifier
             .align(Alignment.TopEnd)
@@ -375,6 +375,7 @@ private fun OverflowPanel(
                 },
             )
         }
+    }
     }
 }
 

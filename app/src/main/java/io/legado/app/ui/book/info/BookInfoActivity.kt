@@ -12,7 +12,7 @@ import android.text.TextUtils
 import android.text.style.LeadingMarginSpan
 import android.view.LayoutInflater
 import android.view.MotionEvent
-import android.textclassifier.TextClassifier
+import android.view.textclassifier.TextClassifier
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -25,6 +25,8 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -306,7 +308,7 @@ class BookInfoActivity :
                     introHost = {
                         AndroidView(
                             factory = { ctx -> FrameLayout(ctx).also { introHostView = it } },
-                            modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     },
                 )
@@ -959,7 +961,7 @@ class BookInfoActivity :
                 return
             }
             val mark = intro.substring(4, lastIndex)
-            tvIntro.text = null
+            tvIntro.text = ""
             introRenderJob = lifecycleScope.launch {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     tvIntro.setTextClassifier(TextClassifier.NO_OP)
@@ -1070,7 +1072,7 @@ class BookInfoActivity :
         if (!isIntroTextViewAttached || pooledWebView != null) {
             destroyWeb()
             introHostView.removeAllViews()
-            tvIntro.text = null
+            tvIntro.text = ""
             introHostView.addView(tvIntro)
             isIntroTextViewAttached = true
         }
