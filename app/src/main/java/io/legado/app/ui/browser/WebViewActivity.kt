@@ -160,7 +160,7 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
         }
         binding.titleBar.title = intent.getStringExtra("title") ?: getString(R.string.loading)
         binding.titleBar.subtitle = intent.getStringExtra("sourceName")
-        pageTitle = binding.titleBar.title
+        pageTitle = binding.titleBar.title?.toString().orEmpty()
         // 旧标题栏由壳顶栏取代，隐藏避免双栏；正文 currentWebView 原样保留在 webViewContainer。
         binding.titleBar.gone()
         // 纸底防白闪：本轮唯一允许的画面色改动；JS 桥 / 证书 / 白名单 / UA 链路一律不动。
@@ -599,7 +599,7 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
                 } else {
                     binding.titleBar.title = intent.getStringExtra("title")
                 }
-                pageTitle = binding.titleBar.title
+                pageTitle = binding.titleBar.title?.toString().orEmpty()
                 // 失败态粘住不被完成回调覆盖；无正文则显空态，否则收浮层进就绪。
                 if (pageState != ToolPageState.Error) {
                     pageState = if (view.url.isNullOrBlank()) {
@@ -627,8 +627,10 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
             error: WebResourceError?
         ) {
             // 失败浮层：回调只回灌既有 reload；不改动证书 / 白名单 / UA / JS 桥链路。
-            pageMessage = error?.description?.takeIf { it.isNotBlank() }
-                ?: getString(R.string.draw)
+            pageMessage = (
+                error?.description?.takeIf { it.isNotBlank() }
+                    ?: getString(R.string.draw)
+                ).toString()
             pageState = ToolPageState.Error
         }
 

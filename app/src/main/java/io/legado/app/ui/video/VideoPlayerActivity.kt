@@ -240,7 +240,7 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
             playerView.setSurfaceToPlay()
             playerView.startAfterPrepared()
             binding.titleBar.title = VideoPlay.videoTitle
-            pageTitle = VideoPlay.videoTitle
+            pageTitle = VideoPlay.videoTitle.orEmpty()
         }
         setupPlayerView()
         initView()
