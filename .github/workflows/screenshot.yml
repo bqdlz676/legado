@@ -12,8 +12,32 @@ name: Screenshot frames (Paparazzi, independent)
 on:
   push:
     branches: [ main ]
+    # 路径收窄：347 帧全量渲染 ≈30 分钟，只在可能改画面的路径变动时跑。
+    # 纯 docs/JSON/测试断言提交（不碰 app 生产码）不再触发，省一轮全帧渲染。
+    paths:
+      - 'screenshot/**'
+      - 'app/**'
+      - 'core/**'
+      - 'modules/**'
+      - 'gradle/**'
+      - 'gradle.properties'
+      - 'settings.gradle'
+      - 'build.gradle'
+      - 'data_scripts/**'
+      - '.github/workflows/screenshot.yml'
   pull_request:
     branches: [ main ]
+    paths:
+      - 'screenshot/**'
+      - 'app/**'
+      - 'core/**'
+      - 'modules/**'
+      - 'gradle/**'
+      - 'gradle.properties'
+      - 'settings.gradle'
+      - 'build.gradle'
+      - 'data_scripts/**'
+      - '.github/workflows/screenshot.yml'
   workflow_dispatch:
 
 permissions:
@@ -81,7 +105,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.gradle/caches/modules-2
-          key: gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          key: gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/build.gradle', '**/build.gradle') }}
           restore-keys: |
             gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-mod-${{ runner.os }}-jdk21-
@@ -93,7 +117,7 @@ jobs:
           path: ~/.gradle/caches/build-cache-1
           # 去 github.sha / ref_name：缓存条目不可变，串入每次变化的 commit sha 会让主 key 永不跨 run 相等；
           # 指纹只留 OS + JDK 大版本 + 发行版哈希 + 构建脚本/版本目录哈希，restore-keys 前缀逐级兜底。
-          key: gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          key: gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle', 'gradle/libs.versions.toml') }}
           restore-keys: |
             gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-bc-${{ runner.os }}-jdk21-

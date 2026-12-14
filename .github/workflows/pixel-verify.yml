@@ -15,8 +15,28 @@ name: PixelVerify (bookshelf + reader golden gate)
 on:
   push:
     branches: [ main ]
+    # 路径收窄：只有帧本体、帧测试、设计令牌层、外置门脚本变化才可能改像素结果。
+    # 为什么：此前每次 main 推送（含纯 docs/测试/JSON 提交）都跑一轮 record+verify ≈20 分钟，
+    # 一天十来次推送就是两三个小时云机时，且与 screenshot 车道抢同一批 runner。
+    # 二阶兜底：core/ 等非常见路径若悄悄影响渲染，由下面每日 04:20 的定时跑补抓（最迟 24h 内发现漂移）。
+    paths:
+      - 'screenshot/**'
+      - 'app/src/main/java/io/legado/app/ui/**'
+      - 'app/src/main/java/io/legado/app/ui2/**'
+      - 'data_scripts/pixel_baseline_verify.py'
+      - '.github/workflows/pixel-verify.yml'
   pull_request:
     branches: [ main ]
+    paths:
+      - 'screenshot/**'
+      - 'app/src/main/java/io/legado/app/ui/**'
+      - 'app/src/main/java/io/legado/app/ui2/**'
+      - 'data_scripts/pixel_baseline_verify.py'
+      - '.github/workflows/pixel-verify.yml'
+  # 每日兜底：路径过滤会漏掉"间接影响渲染"的改动（core 色值、字体资源等），
+  # 定时跑一轮把漂移发现窗口压到 24h 内，成本 1 次/天。
+  schedule:
+    - cron: '20 20 * * *'
   workflow_dispatch:
 
 permissions:

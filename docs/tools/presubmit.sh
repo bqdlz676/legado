@@ -62,12 +62,25 @@ run_gate kotlin_sanity python3 docs/tools/kotlin_sanity.py --repo . --diff "$DIF
 #    与「禁高负载」直接冲突；而且 /tmp 上中文 assets 还会检出失败。
 FOOTGUN="$HOME/.doubao/agent_mode/workspace/.user_skills/kotlin-footguns/skills/footgun-scan/scripts/scan.py"
 if [ -f "$FOOTGUN" ] && [ -n "${SCAN_DIR:-}" ]; then
+  # 口径（2026-12-15 改）：按本次 diff 的 .kt 改动清单逐个 --all 整文件扫，不再走 --base 全仓 diff。
+  # 为什么：本仓 5.5 万文件，--base 在并发 git 抢占下会枚举数万条删除项并超时/OOM（实测 rc=124 两次、137 一次），
+  # 子代理为不卡死只能自行退回 --all，口径反而漂移；定成唯一默认路径后覆盖比 added-lines 更严、耗时只随改动文件数增长。
   BASE_SHA="${DIFF%%..*}"
-  if ( cd "$SCAN_DIR" && python3 "$FOOTGUN" --base "$BASE_SHA" --fail ); then
-    echo "--- [footgun_scan] OK ($SCAN_DIR)"
+  CHANGED="$(cd "$SCAN_DIR" && git diff --name-only "$BASE_SHA" -- '*.kt' 2>/dev/null)"
+  if [ -z "$CHANGED" ]; then
+    echo "--- [footgun_scan] SKIP：本次 diff 无 .kt 改动"
   else
-    echo "--- [footgun_scan] RED ($SCAN_DIR)" >&2
-    FAILED="${FAILED}footgun_scan "
+    FG_RC=0
+    for f in $CHANGED; do
+      [ -f "$SCAN_DIR/$f" ] || continue
+      if ! ( cd "$SCAN_DIR" && python3 "$FOOTGUN" --all "$f" --fail ); then FG_RC=1; fi
+    done
+    if [ "$FG_RC" -eq 0 ]; then
+      echo "--- [footgun_scan] OK ($SCAN_DIR)"
+    else
+      echo "--- [footgun_scan] RED ($SCAN_DIR)" >&2
+      FAILED="${FAILED}footgun_scan "
+    fi
   fi
 elif [ -f "$FOOTGUN" ]; then
   echo "--- [footgun_scan] SKIP：未给 --scan-dir（请产出槽在自己 worktree 里跑并回报 RC）"
