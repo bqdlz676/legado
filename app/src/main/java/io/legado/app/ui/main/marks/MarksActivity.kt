@@ -48,6 +48,12 @@ class MarksActivity : VMBaseActivity<ViewBinding, MarksViewModel>() {
     /** DAO 异常呈现闸：任一源查询抛错即抬，交空态页显失败 + 重试，不显假空列表。 */
     private var loadFailed by mutableStateOf(false)
 
+    /** 双源首查未回显 true；两条书签 / 划线源都首条流出或异常落档后翻 false。 */
+    private var loading by mutableStateOf(true)
+
+    /** 待收尾的数据源计数：书签 + 划线各一；首条流出或异常各收一档。 */
+    private var pendingSources = 2
+
     private val exportDir = registerForActivityResult(HandleFileContract()) { result ->
         result.uri?.let { uri ->
             if (result.requestCode == REQUEST_EXPORT) {
@@ -67,11 +73,13 @@ class MarksActivity : VMBaseActivity<ViewBinding, MarksViewModel>() {
                 .catch {
                     AppLog.put("书摘页读取书签失败\n${it.localizedMessage}", it)
                     loadFailed = true
+                    markSourceDone()
                 }
                 .flowOn(Dispatchers.IO)
                 .collect { list ->
                     bookmarks.clear()
                     bookmarks.addAll(list)
+                    markSourceDone()
                 }
         }
     }
@@ -82,13 +90,21 @@ class MarksActivity : VMBaseActivity<ViewBinding, MarksViewModel>() {
                 .catch {
                     AppLog.put("书摘页读取划线失败\n${it.localizedMessage}", it)
                     loadFailed = true
+                    markSourceDone()
                 }
                 .flowOn(Dispatchers.IO)
                 .collect { list ->
                     highlights.clear()
                     highlights.addAll(list)
+                    markSourceDone()
                 }
         }
+    }
+
+    /** 单源首档收尾：两源都落档后才摘掉加载闸；重复补发不重复计数。 */
+    private fun markSourceDone() {
+        if (pendingSources > 0) pendingSources -= 1
+        if (pendingSources == 0) loading = false
     }
 
     private fun currentEntries(): List<MarkEntry> =
@@ -99,6 +115,7 @@ class MarksActivity : VMBaseActivity<ViewBinding, MarksViewModel>() {
         setContent {
             MarksScreen(
                 entries = currentEntries(),
+                loading = loading,
                 loadFailed = loadFailed,
                 onBack = { onBackPressedDispatcher.onBackPressed() },
                 onOpen = ::openMark,
@@ -107,6 +124,8 @@ class MarksActivity : VMBaseActivity<ViewBinding, MarksViewModel>() {
                 onExport = { exportDir.launch { requestCode = REQUEST_EXPORT } },
                 onRetry = {
                     loadFailed = false
+                    loading = true
+                    pendingSources = 2
                     collectBookmarks()
                     collectHighlights()
                 },
