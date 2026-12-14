@@ -127,9 +127,11 @@ fun InkHalfSheet(
                 0f,
                 tween(HalfSheetAnchors.MASK_DURATION_MS, easing = ComponentTokens.maskEasing),
             )
+            // 关闭 Sheet 走弹簧档（阻尼 / 刚度单源 [ComponentTokens.sheetSpring]）；
+            // 弹起仍走 250ms ease-out，遮罩回亮仍 200ms maskEasing，口径不变。
             progress.animateTo(
                 0f,
-                tween(HalfSheetAnchors.RISE_DURATION_MS, easing = ComponentTokens.cardEnterEasing),
+                ComponentTokens.sheetSpring(),
             )
         }
     }

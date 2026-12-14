@@ -6,12 +6,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,14 +20,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.activity.compose.BackHandler
 import io.legado.app.constant.AppLog
+import io.legado.app.ui.components.InkHalfSheet
 import io.legado.app.ui.book.read.ink.InkSpec
 import io.legado.app.ui.map.replay.ReplayActivity
 import io.legado.app.ui.rss.subscribe.RssSubscribeScreen
@@ -186,57 +183,39 @@ private fun TopicDetailSheet(
     topic: AllusionTopic,
     onDismiss: () -> Unit,
 ) {
-    val scrimInteraction = rememberInkCardInteraction()
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(InkExploreTokens.BgOverlay)
-            .inkClickable(scrimInteraction, onDismiss),
-    ) {
-        val sheetInteraction = rememberInkCardInteraction()
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
-                .background(InkExploreTokens.BgSurface)
-                .inkClickable(sheetInteraction) { /* 吞掉面板点击，避免误触遮罩关闭 */ }
-                .padding(20.dp, 20.dp, 20.dp, 28.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                BasicText(
-                    text = topic.title.ifBlank { "未命名专题" },
-                    style = androidx.compose.ui.text.TextStyle(
-                        fontFamily = FontFamily.Serif,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 18.sp,
-                        color = InkExploreTokens.TextPrimary,
-                    ),
-                    modifier = Modifier.weight(1f),
-                )
-                Spacer(Modifier.width(8.dp))
-                BasicText(
-                    text = if (topic.allusionCount > 0) "${topic.allusionCount} 则" else "待校",
-                    style = androidx.compose.ui.text.TextStyle(
-                        fontFamily = FontFamily.Serif,
-                        fontSize = 11.sp,
-                        color = InkExploreTokens.BrandCopper,
-                    ),
-                )
-            }
-            Spacer(Modifier.height(14.dp))
-            val preview = topic.preview
-            if (preview.isEmpty()) {
-                BasicText(
-                    text = "条目正在汇编，更多内容将随数据包更新。",
-                    style = androidx.compose.ui.text.TextStyle(
-                        fontFamily = FontFamily.Serif,
-                        fontSize = 12.sp,
-                        color = InkExploreTokens.TextTertiary,
-                    ),
-                )
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // 详情收口统一半屏 [InkHalfSheet]：遮罩 / 金杠 / 60% 限高 / 弹簧关闭由组件单源承担，
+    // 本屏不再自造 scrim + 面板壳；标题与条数 / 预览 / 兜底脚注原样落内容槽。
+    InkHalfSheet(
+        visible = true,
+        onDismiss = onDismiss,
+        title = topic.title.ifBlank { "未命名专题" },
+        content = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Spacer(Modifier.weight(1f))
+                    BasicText(
+                        text = if (topic.allusionCount > 0) "${topic.allusionCount} 则" else "待校",
+                        style = androidx.compose.ui.text.TextStyle(
+                            fontFamily = FontFamily.Serif,
+                            fontSize = 11.sp,
+                            color = InkExploreTokens.BrandCopper,
+                        ),
+                    )
+                }
+                val preview = topic.preview
+                if (preview.isEmpty()) {
+                    BasicText(
+                        text = "条目正在汇编，更多内容将随数据包更新。",
+                        style = androidx.compose.ui.text.TextStyle(
+                            fontFamily = FontFamily.Serif,
+                            fontSize = 12.sp,
+                            color = InkExploreTokens.TextTertiary,
+                        ),
+                    )
+                } else {
                     preview.forEach { word ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
@@ -257,16 +236,15 @@ private fun TopicDetailSheet(
                         }
                     }
                 }
+                BasicText(
+                    text = "该专题目录随数据包逐步扩充，点击遮罩或返回即可关闭。",
+                    style = androidx.compose.ui.text.TextStyle(
+                        fontFamily = FontFamily.Serif,
+                        fontSize = 10.sp,
+                        color = InkExploreTokens.TextTertiary,
+                    ),
+                )
             }
-            Spacer(Modifier.height(16.dp))
-            BasicText(
-                text = "该专题目录随数据包逐步扩充，点击遮罩或返回即可关闭。",
-                style = androidx.compose.ui.text.TextStyle(
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 10.sp,
-                    color = InkExploreTokens.TextTertiary,
-                ),
-            )
-        }
-    }
+        },
+    )
 }

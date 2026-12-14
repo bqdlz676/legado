@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.help.artifact.ArtifactTaxonomy
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
+import io.legado.app.ui.components.InkHalfSheet
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
@@ -462,72 +463,56 @@ private fun DetailSheet(
     onDismiss: () -> Unit,
     reduced: Boolean,
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(ComponentTokens.bgOverlay)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onDismiss,
-            ),
-    ) {
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = ComponentTokens.sheetRadius, topEnd = ComponentTokens.sheetRadius))
-                .background(ComponentTokens.bgSurface)
-                .padding(horizontal = ComponentTokens.spaceXl, vertical = ComponentTokens.spaceLg)
-                .semantics { contentDescription = "${item.name} 详情" },
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                BasicText(
-                    text = item.name,
-                    style = TextStyle(
-                        fontFamily = FontFamily.Serif,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = ComponentTokens.textPrimary,
-                    ),
-                )
+    // 名物详情收口统一半屏 [InkHalfSheet]：遮罩 / 金杠 / 60% 限高 / 弹簧关闭由组件单源承担，
+    // 本屏不再自造 scrim + 面板壳；档案段 / 邻接 / 谱系 / 典故 / 关系图入口 / 出处原样落内容槽。
+    InkHalfSheet(
+        visible = true,
+        onDismiss = onDismiss,
+        title = item.name,
+        content = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { contentDescription = "${item.name} 详情" },
+            ) {
                 item.reviewTag?.takeIf { it.isNotBlank() }?.let { tag ->
-                    Spacer(Modifier.width(ComponentTokens.spaceMd))
-                    Badge(text = tag)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Badge(text = tag)
+                    }
+                    Spacer(Modifier.height(ComponentTokens.spaceLg))
                 }
-            }
-            Spacer(Modifier.height(ComponentTokens.spaceLg))
-            DetailBody(item = item)
+                DetailBody(item = item)
 
-            if (neighbors.isNotEmpty()) {
+                if (neighbors.isNotEmpty()) {
+                    Spacer(Modifier.height(ComponentTokens.spaceLg))
+                    NeighborRow(neighbors = neighbors, onJump = onJump, reduced = reduced)
+                }
+                if (paths.isNotEmpty()) {
+                    Spacer(Modifier.height(ComponentTokens.spaceLg))
+                    PathRow(paths = paths, onJump = onJump, reduced = reduced)
+                }
+                if (allusions.isNotEmpty()) {
+                    Spacer(Modifier.height(ComponentTokens.spaceLg))
+                    AllusionRow(allusions = allusions, onOpenAllusion = onOpenAllusion, reduced = reduced)
+                }
                 Spacer(Modifier.height(ComponentTokens.spaceLg))
-                NeighborRow(neighbors = neighbors, onJump = onJump, reduced = reduced)
+                if (item.name.isBlank()) {
+                    BasicText(
+                        text = "名物名缺载，关系图无法定位",
+                        style = TextStyle(
+                            fontFamily = FontFamily.Serif,
+                            fontSize = 12.sp,
+                            color = ComponentTokens.textSecondary.copy(alpha = 0.82f),
+                        ),
+                    )
+                } else {
+                    GraphButton(title = "在关系图中查看", reduced = reduced) { onOpenGraph(item) }
+                }
+                Spacer(Modifier.height(ComponentTokens.spaceMd))
+                SourceLine(source = item.source, anchor = item.sourceAnchor)
             }
-            if (paths.isNotEmpty()) {
-                Spacer(Modifier.height(ComponentTokens.spaceLg))
-                PathRow(paths = paths, onJump = onJump, reduced = reduced)
-            }
-            if (allusions.isNotEmpty()) {
-                Spacer(Modifier.height(ComponentTokens.spaceLg))
-                AllusionRow(allusions = allusions, onOpenAllusion = onOpenAllusion, reduced = reduced)
-            }
-            Spacer(Modifier.height(ComponentTokens.spaceLg))
-            if (item.name.isBlank()) {
-                BasicText(
-                    text = "名物名缺载，关系图无法定位",
-                    style = TextStyle(
-                        fontFamily = FontFamily.Serif,
-                        fontSize = 12.sp,
-                        color = ComponentTokens.textSecondary.copy(alpha = 0.82f),
-                    ),
-                )
-            } else {
-                GraphButton(title = "在关系图中查看", reduced = reduced) { onOpenGraph(item) }
-            }
-            Spacer(Modifier.height(ComponentTokens.spaceMd))
-            SourceLine(source = item.source, anchor = item.sourceAnchor)
-        }
-    }
+        },
+    )
 }
 
 @Composable
