@@ -88,9 +88,13 @@ fun ReaderTopBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        InkIconButton(onClick = onBack) {
-            BarLabel(LocalContext.current.getString(R.string.back), color = Color(palette.textSecondary))
-        }
+        // BarLabel 本身就是墨触基类 [InkIconButton] 的包装，外面再套一层等于双重点击域；
+        // 这里直接把 onClick 交给 BarLabel（原写法漏传 onClick，编译不过）。
+        BarLabel(
+            text = LocalContext.current.getString(R.string.back),
+            onClick = onBack,
+            color = Color(palette.textSecondary),
+        )
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -127,9 +131,11 @@ fun ReaderTopBar(
                 ),
             )
         }
-        InkIconButton(onClick = onMore) {
-            BarLabel(LocalContext.current.getString(R.string.reader_menu_more), color = Color(palette.textSecondary))
-        }
+        BarLabel(
+            text = LocalContext.current.getString(R.string.reader_menu_more),
+            onClick = onMore,
+            color = Color(palette.textSecondary),
+        )
     }
 }
 
