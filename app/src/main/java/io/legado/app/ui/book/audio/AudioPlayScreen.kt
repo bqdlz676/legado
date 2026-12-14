@@ -445,61 +445,143 @@ private fun PlaybackStage(
     }
 }
 
-/** 封面区：模糊背景 + 暗色遮罩 + 圆形封面。 */
+/**
+ * 封面区：模糊背景 + 暗色遮罩 + 圆形封面。
+ *
+ * 环境退化口径：离线快照 / 无 Application 进程下 [BookCover] 静态初始化首触全局偏好即 NPE
+ * （splitties appCtx 未初始化），同 JVM 再取该类连坐 NoClassDefFoundError。组合期先探测类是否可用：
+ * 可用走真封面链路；不可用退化为绢纸圆形占位，不再触达 BookCover，帧不空白、不崩溃。
+ * 真机 BookCover 恒可用，真封面加载与遮罩口径不变。
+ */
 @Composable
 private fun CoverBlock(state: AudioPlayUiState) {
     val context = LocalContext.current
     val palette = LocalSkin.current.palette
+    // 探测一次即锁定：离线环境类已标记初始化失败，重复探测只会复抛连坐错误。
+    val coverReady = remember { runCatching { BookCover.toString() }.isSuccess }
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(260.dp),
         contentAlignment = Alignment.Center,
     ) {
+        if (coverReady) {
+            AndroidView(
+                factory = { ctx -> ImageView(ctx) },
+                update = { view ->
+                    runCatching {
+                        BookCover.loadBlur(
+                            context = context,
+                            path = state.coverPath,
+                            sourceOrigin = state.coverSourceOrigin,
+                        ).into(view)
+                    }
+                },
+                modifier = Modifier.fillMaxSize(),
+            )
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color(palette.scrim).copy(alpha = 0.36f)),
+            )
+            AndroidView(
+                factory = { ctx -> CircleImageView(ctx) },
+                update = { view ->
+                    runCatching {
+                        BookCover.load(
+                            context = context,
+                            path = state.coverPath,
+                            sourceOrigin = state.coverSourceOrigin,
+                        ).into(view)
+                    }
+                },
+                modifier = Modifier
+                    .size(200.dp)
+                    .clip(CircleShape),
+            )
+        } else {
+            // 离线占位：暗遮罩打底 + 绢纸圆面，圆心落书名首字，不引图片加载链路。
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color(palette.scrim).copy(alpha = 0.36f)),
+            )
+            Box(
+                Modifier
+                    .size(200.dp)
+                    .clip(CircleShape)
+                    .background(ComponentTokens.bgSurface),
+                contentAlignment = Alignment.Center,
+            ) {
+                BasicText(
+                    text = state.title.firstOrNull()?.toString() ?: "篆",
+                    style = TextStyle(
+                        color = Color(palette.textTertiary),
+                        fontSize = 40.sp,
+                        fontFamily = FontFamily.Serif,
+                    ),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * 歌词宿主：旧 LyricViewX 经 interop 承接；解析 / 高亮实现仍归宿主。
+ *
+ * 环境退化口径：LyricViewX 在 layoutlib 缺系统服务环境下构造即抛异常（静态初始化 / 构造器触达
+ * 缺失服务）。组合期先构造一次探测：拿到真实例才挂 AndroidView 并回调宿主；构造失败退化为
+ * 绢墨多行静态歌词占位，不留白、不崩溃。真机构造成功，真歌词视图与就绪回调口径不变。
+ */
+@Composable
+private fun LyricHost(onLyricViewReady: (LyricViewX) -> Unit) {
+    val context = LocalContext.current
+    // 探测一次即锁定：构造失败后不再重试该类，避免同 JVM 反复触发初始化连坐。
+    val lyricView = remember { runCatching { LyricViewX(context) }.getOrNull() }
+    if (lyricView != null) {
         AndroidView(
-            factory = { ctx -> ImageView(ctx) },
-            update = { view ->
-                BookCover.loadBlur(
-                    context = context,
-                    path = state.coverPath,
-                    sourceOrigin = state.coverSourceOrigin,
-                ).into(view)
-            },
-            modifier = Modifier.fillMaxSize(),
-        )
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(Color(palette.scrim).copy(alpha = 0.36f)),
-        )
-        AndroidView(
-            factory = { ctx -> CircleImageView(ctx) },
-            update = { view ->
-                BookCover.load(
-                    context = context,
-                    path = state.coverPath,
-                    sourceOrigin = state.coverSourceOrigin,
-                ).into(view)
-            },
+            factory = { lyricView.also(onLyricViewReady) },
             modifier = Modifier
-                .size(200.dp)
-                .clip(CircleShape),
+                .fillMaxWidth()
+                .height(120.dp),
+        )
+    } else {
+        LyricPlaceholder()
+    }
+}
+
+/** 离线歌词占位：三行绢墨衬线占位段，色槽取 ComponentTokens，不内联 hex。 */
+@Composable
+private fun LyricPlaceholder() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(120.dp)
+            .padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        BasicText(
+            text = "────",
+            style = placeholderLineStyle(ComponentTokens.textTertiary),
+        )
+        BasicText(
+            text = "────────",
+            style = placeholderLineStyle(ComponentTokens.textSecondary),
+        )
+        BasicText(
+            text = "────",
+            style = placeholderLineStyle(ComponentTokens.textTertiary),
         )
     }
 }
 
-/** 歌词宿主：旧 LyricViewX 经 interop 承接；解析 / 高亮实现仍归宿主。 */
-@Composable
-private fun LyricHost(onLyricViewReady: (LyricViewX) -> Unit) {
-    AndroidView(
-        factory = { ctx ->
-            LyricViewX(ctx).also(onLyricViewReady)
-        },
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(120.dp),
-    )
-}
+/** 占位行文字样式：三级 / 二级墨色衬线，随宿主色槽走，不另造颜色。 */
+private fun placeholderLineStyle(color: Color): TextStyle = TextStyle(
+    color = color,
+    fontSize = 14.sp,
+    fontFamily = FontFamily.Serif,
+)
 
 /** 进度条行：当前时长 / 进度条（缓冲打底）/ 总时长。 */
 @Composable

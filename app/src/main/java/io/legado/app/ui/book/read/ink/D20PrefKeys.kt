@@ -64,14 +64,20 @@ internal object D20PresetPrefStore {
 
     /** 读预设 id；null / 空白回落默认预设 id。 */
     fun readPresetId(): String =
-        appCtx.getPrefString(PREF_KEY, D20ThemePresets.DEFAULT.id)
-            .orEmpty()
-            .takeIf { it.isNotBlank() }
-            ?: D20ThemePresets.DEFAULT.id
+        // 为什么兜 runCatching：截图帧 / 纯 JVM 单测不起 Application 进程，splitties appCtx 未初始化，
+        // 直读偏好即 NPE（对照 SfxModePrefStore 同款兜底）；读失败回落默认预设，控制器单例 clinit 不崩。
+        // 适用条件：真机 appCtx 恒可用，兜底只在无壳环境生效，生产偏好读取口径不变。
+        runCatching {
+            appCtx.getPrefString(PREF_KEY, D20ThemePresets.DEFAULT.id)
+                .orEmpty()
+                .takeIf { it.isNotBlank() }
+                ?: D20ThemePresets.DEFAULT.id
+        }.getOrDefault(D20ThemePresets.DEFAULT.id)
 
     /** 落盘预设 id；空串 / 空白不写，保留旧偏好值。 */
     fun writePresetId(id: String) {
         if (id.isBlank()) return
-        appCtx.putPrefString(PREF_KEY, id)
+        // 同款兜底：无壳环境写偏好失败静默跳过，不把控制器选择拖成崩溃。
+        runCatching { appCtx.putPrefString(PREF_KEY, id) }
     }
 }

@@ -56,10 +56,13 @@ fun ShelfFilterPanel(
     onToggleSource: (String) -> Unit,
     onClearFilter: () -> Unit,
     modifier: Modifier = Modifier,
+    // 自动聚焦开关：真机浮层一开即落焦输入框，连贯「点页眉 → 直接打字」；离线快照 / 无 IME 环境
+    // （layoutlib）下落焦会拉起平台 IME 线程，其 setThreadPriority 触达 layoutlib 缺失的 ART 方法而崩帧，
+    // 此类环境关闭自动聚焦即可绕开。默认 true，真机既有聚焦口径不变。
+    autoFocus: Boolean = true,
 ) {
-    // 面板一展开即落焦输入框：连贯「点页眉 → 直接打字」，不要求再点一次框。
     val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    LaunchedEffect(Unit) { if (autoFocus) focusRequester.requestFocus() }
 
     Row(
         modifier = modifier

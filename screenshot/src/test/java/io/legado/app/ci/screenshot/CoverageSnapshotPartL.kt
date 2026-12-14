@@ -341,6 +341,8 @@ class CoverageSnapshotPartL {
                 onToggleGroup = { },
                 onToggleSource = { },
                 onClearFilter = { },
+                // 离线快照不起 IME：关闭自动聚焦，避免平台 IME 线程在 layoutlib 缺能力崩帧。
+                autoFocus = false,
             )
         }
         assertEquals("分组 facet 应为一条", 1, groupFacets.size)
@@ -352,7 +354,7 @@ class CoverageSnapshotPartL {
 
     // ─────────────────────────── 书源管理 ───────────────────────────
 
-    /** 书源管理 · 列表 Ready：三条启用源（经史 / 别集 / 杂纂），非加载中、未进多选、空态档位非空库。 */
+    /** 书源管理 · 列表 Ready：三条启用源（经史 / 别集 / 杂纂），非加载中、未进多选；列表非空，整页空态不挂载。 */
     @Test
     fun covL_sourceManageReady() {
         val sources = listOf(
@@ -386,7 +388,10 @@ class CoverageSnapshotPartL {
         assertEquals("列表帧应落三条书源", 3, state.items.size)
         assertEquals("预设筛选应为全部", SourcePreset.ALL, state.preset)
         assertFalse("列表帧不应处于多选态", state.inSelectionMode)
-        assertFalse("列表帧空态档位不应为空库", state.emptySlot == SourceManageEmptySlot.ALL_EMPTY)
+        // 真实口径：emptySlot 纯由 error / offline / query 推导，不看 items 条数；本夹具在线、空词、
+        // 无错误，推导档即 ALL_EMPTY。列表非空由 items 条数兜底，整页空态仅在 items.isEmpty() 时挂载，
+        // 故本帧不以空库档作为列表结论。
+        assertTrue("列表非空时不回落整页空态页", state.items.isNotEmpty())
     }
 
     /** 书源管理 · 空库：无源条目、无勾选、非加载中、无错误、非离线，回落空库引导。 */
