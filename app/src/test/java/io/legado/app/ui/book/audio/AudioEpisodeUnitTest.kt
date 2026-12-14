@@ -41,7 +41,11 @@ class AudioEpisodeUnitTest {
         assertTrue(activity.contains("R.string.audio_stop_chapters"))
         assertTrue(activity.contains("R.string.audio_chapter_progress"))
         assertTrue(activity.contains("AudioPlay.durChapterIndex + 1"))
-        assertTrue(activity.contains("chapterIndexState = getString(R.string.audio_chapter_progress,"))
+        // 2026-12-14：Activity 侧改多行调用，断言语义不变，改跨行正则（原单行字面量已不存在）
+        assertTrue(
+            Regex("chapterIndexState = getString\\s*\\(\\s*R.string.audio_chapter_progress,")
+                .containsMatchIn(activity),
+        )
         assertTrue(activity.contains("chapterIndexState = null"))
         assertEquals(
             1,
