@@ -283,7 +283,7 @@ class AudioPlayActivity :
 
     private fun buildMenuActions(): List<ToolAction> = buildList {
         if (customBtnVisibleState) {
-            add(ToolAction(getString(R.string.custom_button)) {
+            add(ToolAction(getString(R.string.custom_button), {
                 AudioPlay.bookSource?.let { source ->
                     AudioPlay.book?.let { book ->
                         SourceCallBack.callBackBtn(
@@ -298,22 +298,22 @@ class AudioPlayActivity :
                 }
             })
         }
-        add(ToolAction(getString(R.string.change_origin)) {
+        add(ToolAction(getString(R.string.change_origin), {
             AudioPlay.book?.let {
                 showDialogFragment(SourceCompareSheetDialog.newInstance(it))
             }
         })
         if (loginVisibleState) {
-            add(ToolAction(getString(R.string.login)) {
+            add(ToolAction(getString(R.string.login), {
                 startActivity<SourceLoginActivity> {
                     putExtra("bookType", BookType.audio)
                 }
             })
         }
-        add(ToolAction(getString(R.string.audio_play_wake_lock)) {
+        add(ToolAction(getString(R.string.audio_play_wake_lock), {
             AppConfig.audioPlayUseWakeLock = !AppConfig.audioPlayUseWakeLock
         })
-        add(ToolAction(getString(R.string.copy_play_url)) {
+        add(ToolAction(getString(R.string.copy_play_url), {
             AudioPlay.book?.let {
                 val url = AudioPlay.durPlayUrl.ifBlank {
                     AudioPlay.durChapter?.resourceUrl.orEmpty()
@@ -331,22 +331,22 @@ class AudioPlayActivity :
                 }
             }
         })
-        add(ToolAction(getString(R.string.audio_cache_select_folder)) { selectAudioCacheFolder() })
-        add(ToolAction(getString(R.string.audio_cache_range)) { showAudioCacheRange() })
-        add(ToolAction(getString(R.string.audio_cache_clear_current_chapter)) { clearCurrentAudioCache() })
-        add(ToolAction(getString(R.string.edit_book_source)) {
+        add(ToolAction(getString(R.string.audio_cache_select_folder), { selectAudioCacheFolder() })
+        add(ToolAction(getString(R.string.audio_cache_range), { showAudioCacheRange() })
+        add(ToolAction(getString(R.string.audio_cache_clear_current_chapter), { clearCurrentAudioCache() })
+        add(ToolAction(getString(R.string.edit_book_source), {
             AudioPlay.bookSource?.let {
                 sourceEditResult.launch {
                     putExtra("sourceUrl", it.bookSourceUrl)
                 }
             }
         })
-        add(ToolAction(getString(R.string.skip_book_credits)) {
+        add(ToolAction(getString(R.string.skip_book_credits), {
             AudioPlay.book?.let {
                 showDialogFragment(AudioSkipCredits.newInstance(it))
             }
         })
-        add(ToolAction(getString(R.string.log)) { showDialogFragment<AppLogDialog>() })
+        add(ToolAction(getString(R.string.log), { showDialogFragment<AppLogDialog>() })
     }
 
     private fun selectAudioCacheFolder(onSelected: (() -> Unit)? = null) {
