@@ -256,6 +256,48 @@ class BookSourceEditLayoutTest {
         assertFalse(helper.contains("AppColorScheme"))
     }
 
+    @Test
+    fun `save shows in-progress state and a retryable failure toast`() {
+        val state = File(repositoryRoot, STATE_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val viewModel = File(repositoryRoot, VIEW_MODEL_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val screen = File(repositoryRoot, SCREEN_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+
+        // 保存进行中标志留在纯状态模型；起存置真、成功 / 失败回落置假。
+        assertTrue(state.contains("val saving: Boolean = false"))
+        assertTrue(viewModel.contains("_uiState.update { it.copy(saving = true) }"))
+        assertTrue(viewModel.contains("state.copy(saving = false)"))
+        // 失败不静默：屏内失败 toast 带「重试」动作，动作回调回到保存入口。
+        assertTrue(viewModel.contains("actionLabel = context.getString(R.string.retry)"))
+        assertTrue(screen.contains("onAction = { actions.onSave() }"))
+        // 顶栏保存按钮随保存态转加载并禁用重复提交。
+        assertTrue(screen.contains("saving = state.saving"))
+        assertTrue(screen.contains("loading = saving"))
+        assertTrue(screen.contains("enabled = !saving"))
+    }
+
+    @Test
+    fun `bottom action bar exposes debug paste and qr import with touch targets`() {
+        val screen = File(repositoryRoot, SCREEN_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+
+        // 底部常驻动作区三条主路径：调试 / 粘贴导入 / 扫码导入（旧 menu_debug_source、
+        // menu_paste_source、menu_qr_code_camera 的新落点）。
+        assertTrue(screen.contains("BottomActionBar("))
+        assertTrue(screen.contains("stringResource(R.string.debug_source)"))
+        assertTrue(screen.contains("stringResource(R.string.paste_source)"))
+        assertTrue(screen.contains("stringResource(R.string.import_by_qr_code)"))
+        // 可点目标统一走触控下限常量，不写死 48dp。
+        assertTrue(screen.contains("ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp"))
+        assertFalse(screen.contains("Modifier.size(48.dp)"))
+    }
+
     private val repositoryRoot: File by lazy {
         val userDir = requireNotNull(System.getProperty("user.dir"))
         generateSequence(File(userDir)) { it.parentFile }
@@ -267,6 +309,8 @@ class BookSourceEditLayoutTest {
             "app/src/main/java/io/legado/app/ui/book/source/edit/SourceEditScreen.kt"
         const val VIEW_MODEL_PATH =
             "app/src/main/java/io/legado/app/ui/book/source/edit/SourceEditViewModel.kt"
+        const val STATE_PATH =
+            "app/src/main/java/io/legado/app/ui/book/source/edit/SourceEditState.kt"
         const val ACTIVITY_PATH =
             "app/src/main/java/io/legado/app/ui/book/source/edit/BookSourceEditActivity.kt"
         const val RSS_ADAPTER_PATH =

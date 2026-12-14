@@ -279,6 +279,8 @@ class SourceEditViewModel(application: Application) : BaseViewModel(application)
     }
 
     fun save(source: BookSource, success: ((BookSource) -> Unit)? = null) {
+        // 保存进行中：收起重复提交入口；失败回落为带「重试」动作的屏内提示，不允许静默吞错。
+        _uiState.update { it.copy(saving = true) }
         execute {
             if (source.bookSourceUrl.isBlank() || source.bookSourceName.isBlank()) {
                 throw NoStackTraceException(context.getString(R.string.non_null_name_url))
@@ -306,9 +308,15 @@ class SourceEditViewModel(application: Application) : BaseViewModel(application)
             concurrentRecordMap.remove(source.bookSourceUrl)
             source
         }.onSuccess {
+            _uiState.update { state -> state.copy(saving = false) }
             success?.invoke(it)
         }.onError {
-            context.toastOnUi(it.localizedMessage)
+            _uiState.update { state -> state.copy(saving = false) }
+            postToast(
+                ToastKind.FAILURE,
+                it.localizedMessage ?: context.getString(R.string.non_null_name_url),
+                actionLabel = context.getString(R.string.retry),
+            )
             it.printOnDebug()
         }
     }
@@ -379,14 +387,14 @@ class SourceEditViewModel(application: Application) : BaseViewModel(application)
 
     fun toJson(source: BookSource): String = GSON.toJson(source)
 
-    fun postToast(kind: ToastKind, text: String) {
+    fun postToast(kind: ToastKind, text: String, actionLabel: String? = null) {
         val id = System.nanoTime()
         val factory = when (kind) {
             ToastKind.SUCCESS -> ToastMessage::success
             ToastKind.FAILURE -> ToastMessage::failure
             ToastKind.INFO -> ToastMessage::info
         }
-        _uiState.update { it.copy(toasts = it.toasts + factory(id, text, null)) }
+        _uiState.update { it.copy(toasts = it.toasts + factory(id, text, actionLabel)) }
     }
 
     fun dismissToast(id: Long) {
