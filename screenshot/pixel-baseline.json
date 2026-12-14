@@ -30,11 +30,12 @@
       "method": "bookshelfContent",
       "frameName": "io.legado.app.ci.screenshot_BookshelfSnapshotTest_bookshelfContent.png",
       "goldenPath": "screenshot/src/test/snapshots/images/io.legado.app.ci.screenshot_BookshelfSnapshotTest_bookshelfContent.png",
-      "status": "expected-ci-bootstrap",
-      "width": null,
-      "height": null,
-      "sha256": null,
-      "bytes": null
+      "status": "bootstrapped-2026-12-14",
+      "width": 562,
+      "height": 1000,
+      "sha256": "7e1509fa558497a192ac3d23a275218d52f535d3a48e77608b6a894c47fd707c",
+      "bytes": 56519,
+      "bootstrappedFrom": "workflow_dispatch run 49303058736 (pixel-current artifact)"
     },
     {
       "domain": "bookshelf",
@@ -42,11 +43,12 @@
       "method": "bookshelfEmpty",
       "frameName": "io.legado.app.ci.screenshot_BookshelfSnapshotTest_bookshelfEmpty.png",
       "goldenPath": "screenshot/src/test/snapshots/images/io.legado.app.ci.screenshot_BookshelfSnapshotTest_bookshelfEmpty.png",
-      "status": "expected-ci-bootstrap",
-      "width": null,
-      "height": null,
-      "sha256": null,
-      "bytes": null
+      "status": "bootstrapped-2026-12-14",
+      "width": 562,
+      "height": 1000,
+      "sha256": "22f65a8b67007b427a7e9bde740ab84ab1f29a93d6a03cf9531be15d114fdba1",
+      "bytes": 66999,
+      "bootstrappedFrom": "workflow_dispatch run 49303058736 (pixel-current artifact)"
     },
     {
       "domain": "reader",
@@ -54,11 +56,12 @@
       "method": "readerBodyPage",
       "frameName": "io.legado.app.ci.screenshot_ReaderSnapshotPartA_readerBodyPage.png",
       "goldenPath": "screenshot/src/test/snapshots/images/io.legado.app.ci.screenshot_ReaderSnapshotPartA_readerBodyPage.png",
-      "status": "expected-ci-bootstrap",
-      "width": null,
-      "height": null,
-      "sha256": null,
-      "bytes": null
+      "status": "bootstrapped-2026-12-14",
+      "width": 562,
+      "height": 1000,
+      "sha256": "dd88fdc905bc2bcf440f1582f799d23eeb0d72779baffa094c7aebb9962a6d7b",
+      "bytes": 91080,
+      "bootstrappedFrom": "workflow_dispatch run 49303058736 (pixel-current artifact)"
     },
     {
       "domain": "reader",
@@ -66,11 +69,12 @@
       "method": "readerCatalog",
       "frameName": "io.legado.app.ci.screenshot_ReaderSnapshotPartA_readerCatalog.png",
       "goldenPath": "screenshot/src/test/snapshots/images/io.legado.app.ci.screenshot_ReaderSnapshotPartA_readerCatalog.png",
-      "status": "expected-ci-bootstrap",
-      "width": null,
-      "height": null,
-      "sha256": null,
-      "bytes": null
+      "status": "bootstrapped-2026-12-14",
+      "width": 562,
+      "height": 1000,
+      "sha256": "c4468fa12fc9c32909ecb8d060b8c96f1bdc9678a251de77436e994fd88cac14",
+      "bytes": 32868,
+      "bootstrappedFrom": "workflow_dispatch run 49303058736 (pixel-current artifact)"
     }
   ]
 }
