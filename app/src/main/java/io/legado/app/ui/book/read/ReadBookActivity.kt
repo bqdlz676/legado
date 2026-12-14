@@ -161,11 +161,14 @@ import io.legado.app.ui.book.read.ink.InkMoreMenuSheet
 import io.legado.app.ui.book.read.ink.InkPageTurnSheet
 import io.legado.app.ui.book.read.ink.InkReaderMenuBridge
 import io.legado.app.ui.book.read.ink.ReaderBottomToolbar
+import io.legado.app.ui.book.read.ink.ReaderActionRow
+import io.legado.app.ui.book.read.ink.ReaderBrightnessPanel
 import io.legado.app.ui.book.read.ink.ReaderChromeLoadState
 import io.legado.app.ui.book.read.ink.ReaderSheetOverlay
 import io.legado.app.ui.book.read.ink.ReaderSheetState
 import io.legado.app.ui.book.read.ink.ReaderStateOverlay
 import io.legado.app.ui.book.read.ink.ReaderTopBar
+import io.legado.app.ui.book.read.ink.ReaderTopActionRow
 import io.legado.app.ui.components.HalfSheetAnchors
 import io.legado.app.ui.components.ReaderSnapshot
 import io.legado.app.ui.book.read.page.delegate.ScrollPageDelegate
