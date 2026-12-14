@@ -10,14 +10,14 @@ import androidx.core.view.WindowInsetsControllerCompat
 import io.legado.app.ui.font.InkFontLoader
 import io.legado.app.ui.main.MainActivity
 import io.legado.app.ui.main.splash.X40SplashScene
+import io.legado.app.ui.perf.AppStartupTrace
 
 /**
  * 落文 · 启动动画宿主（ui/welcome 独占）。
  *
- * 旧版 View 三件套（墨晕 / 金线 / 竖线书名）全部废弃，本页由 [X40SplashScene] 纯 Compose 自绘：
- * 墨爆（core/inkburst 内核）→ 绢帛横向展开 → 暖金辉光扫边，全程由 core 弹簧阻尼积分驱动，
- * 非固定时长补间；任意点击 / 滑动可立即打断直进主界面。不放进度条 / 转圈 / 版本号 / Logo，
- * 不检测网络、不播放声音（启动动画原文「不做的」）。
+ * 本页由 [X40SplashScene] 纯 Compose 自绘切片-01 固定 2.8s 时间线：墨滴坠落 → 炸裂回聚成
+ * 竖排「落 / 文」→ 金粉爆 → 远山雾气 → 暖金线收束金点 → 落款淡出；任意点击 / 滑动可立即
+ * 打断直进主界面。不放进度条 / 转圈 / 版本号 / Logo，不检测网络、不播放声音（启动动画原文「不做的」）。
  *
  * 导航说明：最后阅读直达分支（旧版 lastReadBook → ReadBookActivity）属共享入口接线，
  * 留主控 merge 时接回；本类只负责动画收口后落 [MainActivity]——B2 Compose 主壳宿主，
@@ -27,6 +27,10 @@ open class WelcomeActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 启动分段打点开启：与书架首帧配对，对账「首帧 → 书架可见」是否落在 2.8s 红线内；
+        // 打点幂等，重复进入只记首次时刻，不另开销。
+        AppStartupTrace.enabled = true
+        AppStartupTrace.mark(AppStartupTrace.Mark.FIRST_ACTIVITY_CREATE)
         // 已在前台被桌面再次拉起：不重播动画，直接收口
         if (intent.flags and Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT != 0) {
             finish()

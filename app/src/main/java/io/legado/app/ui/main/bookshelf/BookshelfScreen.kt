@@ -281,6 +281,11 @@ fun BookshelfScreen(
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyGridState()
+    // 书架首帧打点：与启动页 SPLASH_FIRST_FRAME 配对，对账「首帧 → 书架可见」分段耗时；
+    // 幂等，只记首次组合时刻，不随书目 / 筛选重建重复打点。
+    LaunchedEffect(Unit) {
+        io.legado.app.ui.perf.AppStartupTrace.mark(io.legado.app.ui.perf.AppStartupTrace.Mark.SHELF_FIRST_FRAME)
+    }
     // 装配层信号：书目集合每变一次，用真实书目与数量触发一次 shelf 域状态机；只打点不改序。
     LaunchedEffect(books.size, books.firstOrNull()?.id) {
         io.legado.app.assembly.HostSignals.shelfBooks(books.map { it.title })
