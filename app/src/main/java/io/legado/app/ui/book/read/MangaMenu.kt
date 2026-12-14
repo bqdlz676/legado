@@ -1,7 +1,6 @@
 package io.legado.app.ui.book.read
 
 import android.content.Context
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,11 +30,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -50,8 +47,6 @@ import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.SpringEnterState
 import io.legado.app.ui.components.springEnter
 import io.legado.app.ui.components.frostGlass
-import io.legado.app.ui.components.contract.ComponentSystemParams
-import io.legado.app.ui.book.read.ink.InkIconButton
 import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.utils.openUrl
 import io.legado.app.utils.startActivity
@@ -81,9 +76,6 @@ class MangaMenu(val callback: CallBack) {
     var chapterName by mutableStateOf("")
     var chapterUrl by mutableStateOf("")
     var sourceName by mutableStateOf("")
-
-    /** 书名标题：旧壳 setTitle(book.name) 在 Compose 顶栏的落点。 */
-    var bookName by mutableStateOf("")
     var seekProgress by mutableStateOf(0)
     var seekMax by mutableStateOf(0)
     var rtl by mutableStateOf(false)
@@ -172,8 +164,6 @@ fun MangaMenuOverlay(
     enter: SpringEnterState,
     onToggleFollow: (Boolean) -> Unit,
     onRetry: () -> Unit,
-    onBack: () -> Unit,
-    onOpenMore: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -229,38 +219,6 @@ fun MangaMenuOverlay(
                         )
                         .clip(RoundedCornerShape(ComponentTokens.pillRadius))
                         .background(Color(palette.strokeHairline)),
-                )
-            }
-            // 导航行：返回 / 书名标题 / 更多（旧 TitleBar 自带返回箭头与系统溢出菜单的 Compose 落点）。
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp)
-                    .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceXs),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
-            ) {
-                InkIconAction(
-                    iconRes = R.drawable.ic_arrow_back,
-                    description = context.getString(R.string.back),
-                    onClick = onBack,
-                    tint = Color(palette.textSecondary),
-                )
-                androidx.compose.foundation.text.BasicText(
-                    text = menu.bookName,
-                    modifier = Modifier.weight(1f),
-                    style = TextStyle(
-                        color = Color(palette.textPrimary),
-                        fontSize = 16.sp,
-                        fontFamily = FontFamily.Serif,
-                    ),
-                    maxLines = 1,
-                )
-                InkIconAction(
-                    iconRes = R.drawable.ic_more_vert,
-                    description = context.getString(R.string.menu),
-                    onClick = onOpenMore,
-                    tint = Color(palette.textSecondary),
                 )
             }
             Row(
@@ -351,39 +309,8 @@ fun MangaMenuOverlay(
                     text = context.getString(R.string.next_chapter),
                     onClick = { ReadManga.moveToNextChapter(true) },
                 )
-                // 设置入口：底栏溢出动作收口到同一「更多」半屏（旧系统溢出菜单 Compose 落点）。
-                InkIconAction(
-                    iconRes = R.drawable.ic_settings,
-                    description = context.getString(R.string.setting),
-                    onClick = onOpenMore,
-                    tint = Color(palette.textSecondary),
-                )
             }
         }
-    }
-}
-
-/**
- * 墨触图标动作：复用组件库 [InkIconButton] 按压朱砂覆盖层与木鱼音，48dp 最小触控热区；
- * 图标描边取皮肤二级文字槽，不在屏内自绘 ripple。
- */
-@Composable
-private fun InkIconAction(
-    iconRes: Int,
-    description: String,
-    onClick: () -> Unit,
-    tint: Color,
-) {
-    InkIconButton(
-        onClick = onClick,
-        modifier = Modifier.size(ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp),
-    ) {
-        Image(
-            painter = painterResource(iconRes),
-            contentDescription = description,
-            modifier = Modifier.size(24.dp),
-            colorFilter = ColorFilter.tint(tint),
-        )
     }
 }
 
