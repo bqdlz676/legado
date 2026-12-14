@@ -633,10 +633,10 @@ class VideoPlayerActivity : VMBaseActivity<ViewBinding, VideoPlayerViewModel>(),
         }
     }
 
-    /** 播放 / 暂停：回灌 GSY 既有 clickStartIcon 链路，壳内只翻本地图标态。 */
+    /** 播放 / 暂停：触发控制器内部 start 条目，回灌 GSY 既有播放/暂停链路；壳内只翻本地图标态。 */
     private fun togglePlayPause() {
         playingState = !playingState
-        playerView.clickStartIcon()
+        playerView.findViewById<View>(R.id.start)?.performClick()
     }
 
     /** 进度跳转：按已夹取比例换算毫秒后 seekTo；不另立缓冲 / 进度状态机。 */

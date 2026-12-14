@@ -58,7 +58,7 @@ class VideoPageShellContractTest {
         assertTrue(activity.contains("AndroidView(factory = { legacyHost }"))
         assertTrue(activity.contains("LayoutInflater.from(this)"))
         // 播控回调回灌既有 GSY / VideoPlay 链路，不另立播放器实例。
-        assertTrue(activity.contains("playerView.clickStartIcon()"))
+        assertTrue(activity.contains("playerView.findViewById<View>(R.id.start)?.performClick()"))
         assertTrue(activity.contains("playerView.findViewById<View>(R.id.playback_speed)?.performClick()"))
         assertTrue(activity.contains("onFullscreen = { toggleFullScreen() }"))
         // 失败重试回灌既有 startPlay 解码链路。
