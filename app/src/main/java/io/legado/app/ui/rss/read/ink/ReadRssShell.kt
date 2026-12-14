@@ -4,16 +4,22 @@ import android.widget.ImageView
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -38,11 +44,15 @@ import io.legado.app.ui.components.InkDivider
 import io.legado.app.ui.components.InkDividerVariant
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.InkLoadingDots
+import io.legado.app.ui.components.contract.ComponentSystemParams
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.rss.ink.RssErrorState
+import io.legado.app.ui.rss.ink.RssOfflineState
 import io.legado.app.ui.rss.ink.RssTopAction
 import io.legado.app.ui.rss.ink.RssTopBar
+import io.legado.app.ui.rss.read.rssFontZoomAt
 import io.legado.app.ui.rss.ink.rssBodyFamily
+import io.legado.app.ui.rss.ink.rssButtonRadius
 import io.legado.app.ui.rss.ink.rssCaptionSize
 import io.legado.app.ui.rss.ink.rssCardRadius
 import io.legado.app.ui.rss.ink.rssGap
@@ -72,7 +82,9 @@ import kotlin.math.roundToInt
  *    收尾 [InkDividerVariant.CLOUD_LINE] 细分隔线；
  *  - 首图：有图才渲染，全宽 16:10 圆角 [rssCardRadius]，加载中 / 失败落既有占位图
  *    [R.drawable.image_rss_article]，槽位尺寸不变不跳；无图不占位、不留空洞；
- *  - 三态：加载 [InkLoadingDots] 居中；失败 [RssErrorState] 可点重试；空正文 [InkEmptyState]；
+ *  - 五态：加载 [InkLoadingDots] 居中；离线 [RssOfflineState] 可点重试；失败 [RssErrorState]
+ *    可点重试；空正文 [InkEmptyState]；就绪由 `webContent` 槽承接 WebView；
+ *  - 底部条：上一篇 / 下一篇邻项切换、字号五档调节、打开原文入口；触点外扩到组件触控下限；
  *  - 手感：进场淡入 + 轻微上移，弹簧走既有 [InkMotion.revealSpring]，不新造动效体系。
  */
 @Composable
@@ -83,12 +95,21 @@ fun ReadRssShell(
     heroImage: String?,
     origin: String,
     loading: Boolean,
+    offline: Boolean = false,
     errorMessage: String?,
     emptyBody: Boolean,
     actions: List<RssTopAction>,
     progress: Int,
+    fontZoomIndex: Int = 0,
+    canGoPrev: Boolean = false,
+    canGoNext: Boolean = false,
     onBack: () -> Unit,
     onRetry: () -> Unit,
+    onFontZoomOut: () -> Unit = {},
+    onFontZoomIn: () -> Unit = {},
+    onOpenOrigin: () -> Unit = {},
+    onPrev: () -> Unit = {},
+    onNext: () -> Unit = {},
     webContent: @Composable () -> Unit,
 ) {
     // 进场淡入 + 上移：弹簧规格复用 reveal 档；首帧 0 透明度，落定后全不透明。
@@ -112,7 +133,7 @@ fun ReadRssShell(
                 .alpha(reveal.value)
                 .offset { IntOffset(0, ((1f - reveal.value) * revealOffsetPx).roundToInt()) },
         ) {
-            if (!loading && errorMessage == null) {
+            if (!loading && !offline && errorMessage == null) {
                 ArticleHeader(
                     heroImage = heroImage,
                     origin = origin,
@@ -133,6 +154,11 @@ fun ReadRssShell(
                         InkLoadingDots(Modifier.height(20.dp))
                     }
 
+                    offline -> RssOfflineState(
+                        onRetry = onRetry,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+
                     errorMessage != null -> RssErrorState(
                         message = errorMessage,
                         onRetry = onRetry,
@@ -146,6 +172,17 @@ fun ReadRssShell(
                 }
             }
         }
+
+        ReadRssBottomBar(
+            fontZoomIndex = fontZoomIndex,
+            canGoPrev = canGoPrev,
+            canGoNext = canGoNext,
+            onFontZoomOut = onFontZoomOut,
+            onFontZoomIn = onFontZoomIn,
+            onOpenOrigin = onOpenOrigin,
+            onPrev = onPrev,
+            onNext = onNext,
+        )
     }
 }
 
@@ -273,6 +310,91 @@ private fun ReadRssProgressStrip(progress: Int) {
                 .fillMaxWidth(progress / 100f)
                 .height(3.dp)
                 .background(rssGold),
+        )
+    }
+}
+
+/**
+ * 底部条：左侧上一篇 / 下一篇邻项切换，中间字号五档 A- / 百分比 / A+，右侧打开原文。
+ * 到首尾的邻项键降云灰且不可点；字号键始终可用，档位钳制在五档区间内（见 [rssFontZoomAt]）。
+ */
+@Composable
+private fun ReadRssBottomBar(
+    fontZoomIndex: Int,
+    canGoPrev: Boolean,
+    canGoNext: Boolean,
+    onFontZoomOut: () -> Unit,
+    onFontZoomIn: () -> Unit,
+    onOpenOrigin: () -> Unit,
+    onPrev: () -> Unit,
+    onNext: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(rssSurface)
+            .padding(horizontal = rssGap, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ReaderBarAction(
+            label = "上一篇",
+            enabled = canGoPrev,
+            onClick = onPrev,
+            modifier = Modifier.weight(1f),
+        )
+        ReaderBarAction(label = "A-", enabled = true, onClick = onFontZoomOut)
+        BasicText(
+            text = "${rssFontZoomAt(fontZoomIndex)}%",
+            style = TextStyle(
+                fontFamily = rssBodyFamily,
+                fontSize = rssCaptionSize,
+                color = rssSecondary,
+            ),
+            modifier = Modifier
+                .widthIn(min = 44.dp)
+                .wrapContentWidth(Alignment.CenterHorizontally),
+        )
+        ReaderBarAction(label = "A+", enabled = true, onClick = onFontZoomIn)
+        ReaderBarAction(
+            label = "下一篇",
+            enabled = canGoNext,
+            onClick = onNext,
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(Modifier.width(8.dp))
+        ReaderBarAction(label = "原文", enabled = true, onClick = onOpenOrigin)
+    }
+}
+
+/** 底部条小键：命中区外扩到组件触控下限；禁用态云灰、不挂点击。无 Material ripple。 */
+@Composable
+private fun ReaderBarAction(
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val tint = if (enabled) rssSecondary else rssTertiary
+    Box(
+        modifier = modifier
+            .heightIn(min = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp)
+            .clip(RoundedCornerShape(rssButtonRadius))
+            .clickable(
+                indication = null,
+                interactionSource = interaction,
+                enabled = enabled,
+            ) { onClick() }
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(
+            text = label,
+            style = TextStyle(
+                fontFamily = rssBodyFamily,
+                fontSize = rssCaptionSize,
+                color = tint,
+            ),
         )
     }
 }
