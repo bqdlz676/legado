@@ -360,6 +360,8 @@ fun BookshelfScreen(
     }
     // R41：本地筛选面板开合态（仅画面层；查询词与三类选中位归宿主 filterState，会话内保留，不落盘）。
     var filterPanelOpen by remember { mutableStateOf(false) }
+    // 藏书印半屏开合态：仅画面层持有；桥与印面状态归 [BooksealSheet] 内部 [BooksealBridge]，不跨层接 VM。
+    var sealSheetOpen by remember { mutableStateOf(false) }
     // 分区推导按状态记忆：每敲一字整屏重组一次，不记忆就让 bodyOf 在每次重组重跑一遍，
     // 面板里几十个派生分支也跟着重算（纯函数但非零成本）；key 用两个真源，语义不变。
     val overlayBody = remember(searchState, searchUiState) {
@@ -509,6 +511,7 @@ fun BookshelfScreen(
                 onOpenStats = onOpenStats,
                 onOpenGallery = onOpenGallery,
                 onOpenGroups = onOpenGroups,
+                onOpenSeal = { sealSheetOpen = true },
                 // R41 本地筛选面板开合与条件回调，直透宿主持有态。
                 filterPanelOpen = filterPanelOpen,
                 onToggleFilterPanel = { filterPanelOpen = !filterPanelOpen },
@@ -552,6 +555,7 @@ fun BookshelfScreen(
                 onOpenStats = onOpenStats,
                 onOpenGallery = onOpenGallery,
                 onOpenGroups = onOpenGroups,
+                onOpenSeal = { sealSheetOpen = true },
                 // R41 本地筛选面板开合与条件回调，直透宿主持有态。
                 filterPanelOpen = filterPanelOpen,
                 onToggleFilterPanel = { filterPanelOpen = !filterPanelOpen },
@@ -660,6 +664,12 @@ fun BookshelfScreen(
                 onCopyPlain = { onCopyCardPlain(input) },
             )
         }
+
+        // 藏书印半屏：页眉「印」印信拉起；桥在 Sheet 内自持，开合态归本屏 remember 布尔。
+        BooksealSheet(
+            visible = sealSheetOpen,
+            onDismiss = { sealSheetOpen = false },
+        )
     }
 }
 
@@ -697,6 +707,7 @@ private fun ShelfGrid(
     onOpenStats: () -> Unit = {},
     onOpenGallery: () -> Unit = {},
     onOpenGroups: () -> Unit = {},
+    onOpenSeal: () -> Unit = {},
     modifier: Modifier = Modifier,
     networkAvailable: Boolean = true,
     // R41 本地筛选：开合态 + 筛选态 + 三类 facet + 条件回调，由主屏透传。
@@ -751,6 +762,7 @@ private fun ShelfGrid(
                 onOpenStats = onOpenStats,
                 onOpenGallery = onOpenGallery,
                 onOpenGroups = onOpenGroups,
+                onOpenSeal = onOpenSeal,
                 filterActive = filterState.active,
                 onToggleFilter = onToggleFilterPanel,
                 modifier = Modifier.padding(bottom = 4.dp),
@@ -869,6 +881,7 @@ private fun ShelfHeader(
     onOpenStats: () -> Unit,
     onOpenGallery: () -> Unit,
     onOpenGroups: () -> Unit,
+    onOpenSeal: () -> Unit = {},
     filterActive: Boolean = false,
     onToggleFilter: () -> Unit = {},
     modifier: Modifier = Modifier,
@@ -928,6 +941,8 @@ private fun ShelfHeader(
             GalleryGlyphButton(onOpenGallery)
             // R35 分组管理：页眉「组」印拉起分组 CRUD / 移书面板；无分组由面板自身空态承接。
             GroupManageGlyphButton(onOpenGroups)
+            // 藏书印：页眉「印」印拉起藏书印半屏；印面 / 泥色 / 落印状态由 Sheet 内桥自持。
+            SealGlyphButton(onOpenSeal)
             // Y-04 复习微标：开关关闭时组件自隐；无记录显示待复习 0，不崩。
             ReviewBadge()
             BasicText(
@@ -1153,6 +1168,19 @@ private fun GroupManageGlyphButton(onOpenGroups: () -> Unit, modifier: Modifier 
     )
 }
 
+/** 藏书印入口：「印」印，朱砂色；点击拉起藏书印半屏（印面 / 泥色 / 落印在 Sheet 内经桥驱动）。 */
+@Composable
+private fun SealGlyphButton(onOpenSeal: () -> Unit, modifier: Modifier = Modifier) {
+    ShelfHeaderSealButton(
+        seal = "印",
+        tint = ShelfTokens.textAccent,
+        description = "藏书印",
+        actionLabel = "打开藏书印",
+        onClick = onOpenSeal,
+        modifier = modifier,
+    )
+}
+
 /**
  * Q441 视差开关按钮：右上角小「📱」两态——暖金=开启，云灰=关闭 / 无传感器置灰。
  * 为什么用 BasicText 字形：规格指定 📱 图标；配色只取书架 token，不用 Material 蓝紫。
@@ -1369,6 +1397,7 @@ private fun OfflineShelf(
     onOpenStats: () -> Unit = {},
     onOpenGallery: () -> Unit = {},
     onOpenGroups: () -> Unit = {},
+    onOpenSeal: () -> Unit = {},
     // R41 本地筛选：与主屏 / ShelfGrid 同一套透传参数；离线缓存书卷同样可按条件收窄。
     filterPanelOpen: Boolean = false,
     onToggleFilterPanel: () -> Unit = {},
@@ -1444,6 +1473,7 @@ private fun OfflineShelf(
                 onOpenStats = onOpenStats,
                 onOpenGallery = onOpenGallery,
                 onOpenGroups = onOpenGroups,
+                onOpenSeal = onOpenSeal,
                 filterPanelOpen = filterPanelOpen,
                 onToggleFilterPanel = onToggleFilterPanel,
                 filterState = filterState,
