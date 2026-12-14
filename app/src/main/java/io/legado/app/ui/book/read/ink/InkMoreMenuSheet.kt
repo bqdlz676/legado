@@ -46,6 +46,7 @@ fun InkMoreMenuSheet(
     onOpenStyle: () -> Unit,
     onOpenTypography: () -> Unit,
     onOpenHeaderFooter: () -> Unit,
+    onOpenPageTurn: (() -> Unit)? = null,
 ) {
     if (!visible) return
 
@@ -70,6 +71,10 @@ fun InkMoreMenuSheet(
                     MenuRow(label = "正文样式", onClick = onOpenStyle)
                     MenuRow(label = "排版", onClick = onOpenTypography)
                     MenuRow(label = "页眉页脚", onClick = onOpenHeaderFooter)
+                    // 翻页方式条目：可选入口；宿主不传回调时该行不进入组合树，既有四行行为不变。
+                    if (onOpenPageTurn != null) {
+                        MenuRow(label = "翻页方式", onClick = onOpenPageTurn)
+                    }
                 }
             }
         },

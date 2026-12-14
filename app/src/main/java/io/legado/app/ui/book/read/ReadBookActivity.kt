@@ -36,6 +36,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -92,6 +95,7 @@ import io.legado.app.help.book.update
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.help.config.ReadTipConfig
+import io.legado.app.help.config.ThemeConfig
 import io.legado.app.help.AllusionDict
 import io.legado.app.help.ChineseDict
 import io.legado.app.help.EnDict
@@ -153,8 +157,15 @@ import io.legado.app.ui.book.read.page.ReadView
 import io.legado.app.ui.book.read.page.entities.TextChapter
 import io.legado.app.ui.book.read.tts.TtsReaderHost
 import io.legado.app.ui.book.read.ink.PackMissingHintConnector
+import io.legado.app.ui.book.read.ink.InkMoreMenuSheet
+import io.legado.app.ui.book.read.ink.InkPageTurnSheet
+import io.legado.app.ui.book.read.ink.InkReaderMenuBridge
+import io.legado.app.ui.book.read.ink.ReaderBottomToolbar
+import io.legado.app.ui.book.read.ink.ReaderChromeLoadState
 import io.legado.app.ui.book.read.ink.ReaderSheetOverlay
 import io.legado.app.ui.book.read.ink.ReaderSheetState
+import io.legado.app.ui.book.read.ink.ReaderStateOverlay
+import io.legado.app.ui.book.read.ink.ReaderTopBar
 import io.legado.app.ui.components.HalfSheetAnchors
 import io.legado.app.ui.components.ReaderSnapshot
 import io.legado.app.ui.book.read.page.delegate.ScrollPageDelegate
@@ -345,6 +356,23 @@ class ReadBookActivity : BaseReadBookActivity(),
      * 不滚动正文、不改写选中 / 下划线。Compose 覆盖层在 [onActivityCreated] 挂载。
      */
     private val readerSheetState = ReaderSheetState()
+
+    // ── Compose 壳镜像：章 / 页 / 进度 / 日夜真值仍在 ReadBook / ReadBookConfig / AppConfig，
+    // 这里只做组合回灌；不新增 VM 依赖，回调从本 Activity 既有方法透传。 ──
+    /** 顶栏 / 底工具条在场态（菜单开合）。 */
+    private var chromeMenuVisible by mutableStateOf(false)
+    /** 顶栏书名镜像。 */
+    private var chromeBookTitle by mutableStateOf("")
+    /** 顶栏章节名镜像。 */
+    private var chromeChapterTitle by mutableStateOf("")
+    /** 底工具条进度 0..1 镜像。 */
+    private var chromeProgressFraction by mutableStateOf(0f)
+    /** 夜间档镜像。 */
+    private var chromeNightActive by mutableStateOf(AppConfig.isNightTheme)
+    /** 字号 / 行距排版半屏在场态。 */
+    private var chromeTypePanelVisible by mutableStateOf(false)
+    /** 翻页方式选择半屏在场态。 */
+    private var chromePageTurnVisible by mutableStateOf(false)
 
     /**
      * B30 宿主级批注弹窗离场闸：弹窗在场（OPEN）或离场动画段（EXITING）内，宿主再次发起
@@ -654,8 +682,10 @@ class ReadBookActivity : BaseReadBookActivity(),
 
     /**
      * Compose 壳装配入口（基类双路分派在 [isComposeContentView] 下调用）。
-     * 旧 activity_book_read.xml 的兄弟视图树改为 Box 分层 AndroidView 承载，图层顺序与旧 XML 一致；
-     * 排版引擎 ReadView / ParagraphReadView / InkView / InkMoodView 内部一字未改，仅经 AndroidView 上屏。
+     * 图层顺序自底向上：排版引擎四件套 → 选中锚点 / 光标 → 全文搜索菜单 → 导航栏 →
+     * 朗读浮条容器 → 手写批注工具条；引擎 ReadView / ParagraphReadView / InkView /
+     * InkMoodView 内部一字未改，仅经 AndroidView 上屏。壳层（顶栏 / 底工具条 / 半屏）
+     * 由本方法内 Compose 件承接，回调透传本 Activity 既有方法，不新增 VM 依赖。
      */
     override fun renderCompose() {
         setContent {
@@ -670,7 +700,6 @@ class ReadBookActivity : BaseReadBookActivity(),
                 )
                 AndroidView(factory = { cursorLeft })
                 AndroidView(factory = { cursorRight })
-                AndroidView(factory = { readMenu }, modifier = Modifier.fillMaxSize())
                 AndroidView(factory = { searchMenu }, modifier = Modifier.fillMaxSize())
                 AndroidView(
                     factory = { navigationBar },
@@ -681,6 +710,104 @@ class ReadBookActivity : BaseReadBookActivity(),
                     factory = { inkToolbar },
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 48.dp),
                 )
+
+                // 三态兜底：加载中 / 失败（可重试）/ 空章；READY 不遮正文。
+                ReaderStateOverlay(
+                    state = chromeLoadState(),
+                    message = ReadBook.msg,
+                    onRetry = { ReadBook.loadOrUpContent() },
+                    modifier = Modifier.fillMaxSize(),
+                )
+
+                // 顶栏：返回 / 书名 / 章节名 / 进度 / 更多。
+                ReaderTopBar(
+                    visible = chromeMenuVisible,
+                    bookTitle = chromeBookTitle,
+                    chapterTitle = chromeChapterTitle,
+                    progressText = chromeProgressText(),
+                    onBack = { onBackPressedDispatcher.onBackPressed() },
+                    onBookInfo = { openBookInfoActivity() },
+                    onMore = { InkReaderMenuBridge.openMoreMenu() },
+                    modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
+                )
+
+                // 底工具条：目录 / 进度 / 夜间 / 字号 / 听书 / 菜单。
+                ReaderBottomToolbar(
+                    visible = chromeMenuVisible,
+                    progress = chromeProgressFraction,
+                    nightActive = chromeNightActive,
+                    ttsLabel = getString(R.string.read_aloud),
+                    onCatalog = {
+                        closeReaderMenu()
+                        openChapterList()
+                    },
+                    onSeek = { seekFraction(it) },
+                    onNight = { toggleNightTheme() },
+                    onFont = {
+                        closeReaderMenu()
+                        chromeTypePanelVisible = true
+                    },
+                    onTts = {
+                        closeReaderMenu()
+                        if (BaseReadAloudService.isRun) {
+                            showReadAloudDialog()
+                        } else {
+                            onClickReadAloud()
+                        }
+                    },
+                    onTtsLongClick = {
+                        closeReaderMenu()
+                        showReadAloudDialog()
+                    },
+                    onMenu = { InkReaderMenuBridge.openMoreMenu() },
+                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+                )
+
+                // 阅读菜单半屏（更多）：条目跳转回调收口到既有 CallBack 方法。
+                InkMoreMenuSheet(
+                    visible = InkReaderMenuBridge.moreMenuVisible,
+                    onDismiss = { InkReaderMenuBridge.closeMoreMenu() },
+                    onOpenContentEdit = {
+                        InkReaderMenuBridge.closeMoreMenu()
+                        openReplaceRule()
+                    },
+                    onOpenStyle = {
+                        InkReaderMenuBridge.closeMoreMenu()
+                        showReadStyle()
+                    },
+                    onOpenTypography = {
+                        InkReaderMenuBridge.closeMoreMenu()
+                        chromeTypePanelVisible = true
+                    },
+                    onOpenHeaderFooter = {
+                        InkReaderMenuBridge.closeMoreMenu()
+                        showBookMemo()
+                    },
+                    onOpenPageTurn = {
+                        InkReaderMenuBridge.closeMoreMenu()
+                        chromePageTurnVisible = true
+                    },
+                )
+
+                // 字号 / 行距排版半屏：滑杆回写配置后经 UP_CONFIG 事件走既有重组路径刷新正文。
+                TypographyPanelSheet(
+                    visible = chromeTypePanelVisible,
+                    onDismiss = { chromeTypePanelVisible = false },
+                    onStyleChanged = { postEvent(EventBus.UP_CONFIG, arrayListOf(1, 2, 5)) },
+                )
+
+                // 翻页方式选择半屏：选中码回传后落盘并重装配保留件翻页委托。
+                InkPageTurnSheet(
+                    visible = chromePageTurnVisible,
+                    currentCode = ReadBook.pageAnim(),
+                    onDismiss = { chromePageTurnVisible = false },
+                    onSelect = { code ->
+                        ReadBook.book?.setPageAnim(code)
+                        readView.upPageAnim()
+                        chromePageTurnVisible = false
+                    },
+                )
+
                 reviewDetailController?.let { controller ->
                     ReviewDetailSheet(
                         controller = controller,
@@ -692,6 +819,54 @@ class ReadBookActivity : BaseReadBookActivity(),
                 }
             }
         }
+    }
+
+    /** 收起 Compose 壳菜单：同步镜像位并走既有菜单离场路径，保持系统 UI / 朗读浮条口径一致。 */
+    private fun closeReaderMenu() {
+        chromeMenuVisible = false
+        readMenu.runMenuOut()
+    }
+
+    /** 底工具条进度拖动：页口径直跳页，章口径走既有章节跳转回调。 */
+    private fun seekFraction(fraction: Float) {
+        when (AppConfig.progressBarBehavior) {
+            "page" -> {
+                val max = (ReadBook.curTextChapter?.pageSize?.minus(1))?.coerceAtLeast(0) ?: 0
+                val target = (fraction * max).toInt().coerceIn(0, max)
+                ReadBook.skipToPage(target)
+            }
+
+            else -> {
+                val max = (ReadBook.simulatedChapterSize - 1).coerceAtLeast(0)
+                val target = (fraction * max).toInt().coerceIn(0, max)
+                skipToChapter(target)
+            }
+        }
+    }
+
+    /** 夜间 / 白天切换：口径同旧壳 onClickNightTheme，翻转偏好后应用日夜主题并回写镜像。 */
+    private fun toggleNightTheme() {
+        AppConfig.isNightTheme = !AppConfig.isNightTheme
+        ThemeConfig.applyDayNight(this)
+        chromeNightActive = AppConfig.isNightTheme
+    }
+
+    /** 顶栏进度文案：页口径显示页序，章口径显示章序；章未就绪回落空串。 */
+    private fun chromeProgressText(): String {
+        val chapter = ReadBook.curTextChapter ?: return ""
+        return when (AppConfig.progressBarBehavior) {
+            "page" -> "${ReadBook.durPageIndex + 1}/${chapter.pageSize.coerceAtLeast(1)}"
+            else -> "${ReadBook.durChapterIndex + 1}/${ReadBook.simulatedChapterSize.coerceAtLeast(1)}"
+        }
+    }
+
+    /** 三态归类：失败优先于加载，空章单列；真值回读 ReadBook，不另存第二份章 / 页状态。 */
+    private fun chromeLoadState(): ReaderChromeLoadState {
+        if (ReadBook.msg != null) return ReaderChromeLoadState.FAILED
+        val chapter = ReadBook.curTextChapter ?: return ReaderChromeLoadState.LOADING
+        if (!chapter.isCompleted) return ReaderChromeLoadState.LOADING
+        if (chapter.getContent().isNullOrBlank()) return ReaderChromeLoadState.EMPTY
+        return ReaderChromeLoadState.READY
     }
 
     /**
@@ -2144,6 +2319,9 @@ class ReadBookActivity : BaseReadBookActivity(),
             upMenu()
             readMenu.upBookView()
             inkMood.setChapter(ReadBook.curTextChapter?.title)
+            chromeBookTitle = ReadBook.book?.name.orEmpty()
+            chromeChapterTitle = ReadBook.curTextChapter?.title.orEmpty()
+            chromeProgressFraction = chromeFraction()
         }
     }
 
@@ -2343,12 +2521,29 @@ class ReadBookActivity : BaseReadBookActivity(),
             else /* chapter */ -> ReadBook.durChapterIndex
         }
         readMenu.setSeekPage(progress)
+        chromeProgressFraction = chromeFraction()
+    }
+
+    /** 进度 0..1 镜像：页口径按章页数，章口径按模拟章数；分母缺失回落 0，不除零。 */
+    private fun chromeFraction(): Float {
+        return when (AppConfig.progressBarBehavior) {
+            "page" -> {
+                val max = (ReadBook.curTextChapter?.pageSize?.minus(1))?.coerceAtLeast(0) ?: 0
+                if (max <= 0) 0f else ReadBook.durPageIndex.toFloat() / max
+            }
+
+            else -> {
+                val max = (ReadBook.simulatedChapterSize - 1).coerceAtLeast(0)
+                if (max <= 0) 0f else ReadBook.durChapterIndex.toFloat() / max
+            }
+        }
     }
 
     /**
      * 显示菜单
      */
     override fun showMenuBar() {
+        chromeMenuVisible = true
         readMenu.runMenuIn()
     }
 
@@ -3362,11 +3557,13 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
 
     override fun onMenuShow() {
+        chromeMenuVisible = true
         readView.autoPager.pause()
         updateReadAloudFloatBar(menuShowing = true)
     }
 
     override fun onMenuHide() {
+        chromeMenuVisible = false
         if (!paragraphModeActive) readView.autoPager.resume()
         aloudControls.reveal()
         updateReadAloudFloatBar(menuHiding = true)
