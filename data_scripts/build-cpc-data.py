@@ -10,6 +10,8 @@
     1. --update：以内置只读种子（逐条带来源与置信度）对 topics/cpc/ 下既有产物做确定性
        扩容（长征节点 / 根据地条目 / 党史事件 / 四渡推演字段），回填派生字段，重算逐条
        sha256/条数，写出 topic_cpc_manifest.json。
+       解耦口径：种子只重建长征节点骨架（id/日期/地名/坐标/事件/branch/source/confidence）；
+       人工按出处补齐的 troops / troopsNote 等字段按节点 id 从既有产物合并保留，重跑不得剥回 null。
     2. --check：只校验 + 比对磁盘清单，不一致即退出码 1；不写任何文件、不联网。
 
 适用:
@@ -1103,30 +1105,49 @@ def _ring_radius_km(ring: list[list[float]]) -> int:
 # 1936 会师段属红二、四方面军 track；与红一方面军 track 不做相邻间距硬连（跨军别）。
 LM_BRANCH_SECOND_FOURTH = {"甘孜", "岷县", "会宁会师", "将台堡", "三大主力会师"}
 
+# 人工补齐字段白名单（种子骨架与人工回源数据解耦）。
+# 适用条件：troops / troopsNote 由人工按公开出处逐条回源填写——明载兵力/建制，或留空封闭
+# 备注「未查到可靠出处」；内置种子不掌握这些值，--update 重建骨架时按节点 id 原样合并保留，
+# 缺省不回填、不剥回 null。manual / troopsSource 为预留人工标记位（节点上一旦出现即一并保留），
+# 当前资产尚未写入，脚本自身不生成这两个标记。
+LM_MANUAL_FIELDS = ("troops", "troopsNote", "manual", "troopsSource")
+
 
 def _build_long_march(doc: dict) -> dict:
-    """回填/重建长征节点数组；既有 segments 展示层原样保留（D17 壳契约）。"""
+    """回填/重建长征节点骨架；人工补齐字段按节点 id 保留（D17 segments 展示层原样保留）。"""
+    prior_by_id = {
+        n.get("id"): n for n in doc.get("nodes", []) if isinstance(n, dict) and n.get("id")
+    }
     nodes = []
     for i, (date, place, lon, lat, event, conf) in enumerate(LM_NODES, start=1):
+        nid = f"lm-{i:03d}"
         branch = "second-fourth" if place in LM_BRANCH_SECOND_FOURTH else "central"
-        nodes.append({
-            "id": f"lm-{i:03d}",
+        skeleton = {
+            "id": nid,
             "date": date,
             "place": place,
             "lon": lon,
             "lat": lat,
             "event": event,
-            "troops": None,  # 各节点部队番号/兵力公开出版物未逐条明载，留 null 待核
+            "troops": None,  # 明载兵力/建制走人工补齐；种子不填估算值
             "branch": branch,
             "source": SRC_LONGMARCH,
             "confidence": conf,
-        })
+        }
+        prior = prior_by_id.get(nid)
+        if prior:
+            # 解耦：种子只写骨架字段；白名单内的人工字段按 id 合并保留，种子不覆盖。
+            for field in LM_MANUAL_FIELDS:
+                if field in prior:
+                    skeleton[field] = prior[field]
+        nodes.append(skeleton)
     doc["nodes"] = nodes
-    doc["note"] = (
+    # 顶层 note 属人工说明文案：既有产物已带 note 时原样保留，种子只在缺省时补默认值。
+    doc.setdefault("note", (
         "中央红军（红一方面军）长征行军节点 1934-10 瑞金出发至 1935-10 到陕北，"
         "含 1936 会宁会师；地点为今地名概位，日期取公开大事记口径；兵力无明载写 null。"
         "segments 为 D17 壳展示层 17 段箭头数据，nodes 为本轮扩容的可连线节点。"
-    )
+    ))
     return doc
 
 

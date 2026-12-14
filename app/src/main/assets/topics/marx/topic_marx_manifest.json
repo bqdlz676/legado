@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
  "topic": "marx",
- "lastUpdated": "2026-12-07",
+ "lastUpdated": "2026-12-15",
  "counts": {
   "years": 69,
   "events": 112,
@@ -40,8 +40,8 @@
   {
    "path": "app/src/main/assets/topics/marx/timeline.json",
    "rows": 262,
-   "bytes": 122904,
-   "sha256": "abefe651ad2a698b3bad41a41006921680f3060b43ba595b38e34951a2bd5f34"
+   "bytes": 122929,
+   "sha256": "f650c3bc536226ddbbd2b60cf9a527e1c62a82f1516ecf4edcab7b7a8124ef62"
   },
   {
    "path": "app/src/main/assets/topics/marx/concepts.json",

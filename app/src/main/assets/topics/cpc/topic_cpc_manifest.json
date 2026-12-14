@@ -2,7 +2,7 @@
  "schemaVersion": 1,
  "topic": "cpc",
  "license": "公开出版物引用 + 公版信息 + CC0 事实层；逐条出处见 sources.md",
- "lastUpdated": "2026-12-07",
+ "lastUpdated": "2026-12-15",
  "files": [
   {
    "path": "app/src/main/assets/topics/cpc/base_areas.json",
@@ -13,8 +13,8 @@
   {
    "path": "app/src/main/assets/topics/cpc/long_march.json",
    "rows": 82,
-   "bytes": 44497,
-   "sha256": "191174bd424bbb75408812dd10e24d4fabd7c6402401f89d50284805677d6afe"
+   "bytes": 50032,
+   "sha256": "1895b47367f72585cacf82ec79a079af05d388fc7570ac2a58318d5d6d4c354f"
   },
   {
    "path": "app/src/main/assets/topics/cpc/events.json",
