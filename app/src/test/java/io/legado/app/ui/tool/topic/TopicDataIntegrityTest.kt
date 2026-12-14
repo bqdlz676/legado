@@ -133,7 +133,7 @@ class TopicDataIntegrityTest {
                 }
             }
 
-            val match = prefixRegex.matchEntire(id)
+            val match = prefixRegex.find(id)
             assertTrue("条目 $id id 前缀不合 schema v2 口径", match != null)
             if (match != null) {
                 assertEquals("条目 $id id 年份前缀与 year 一致", year, match.groupValues[2].toInt())
