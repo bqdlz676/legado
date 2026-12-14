@@ -1,0 +1,86 @@
+# 编译快车道：只做「编译」不做「单测」，给工作分支 wip/** 提供 ~8 分钟的编译反馈。
+#
+# 为什么单独开一个 workflow 而不并进 verify.yml：
+#   本仓首轮红绝大多数是编译级错误（签名/字面量/私有符号冲突），而 verify 一轮要跑 discover + 4 分片，
+#   墙钟 20~30 分钟；把编译前移到 wip 分支，单槽可在分钟级拿到反馈，主分支只留一轮最终验证。
+# 为什么只挂 wip/**：
+#   不挂 main、不挂 PR，不与 verify 共享 concurrency group，避免取消主分支在跑的验证。
+# 适用条件：子代理把分支推到 origin wip/<name> 后由本车道自查；主分支合入前仍以 verify 为准。
+name: Compile gate · wip
+
+on:
+  push:
+    branches: ['wip/**']
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: '要编译的 ref（留空用当前）'
+        required: false
+        default: ''
+      targets:
+        description: '编译目标（空格分隔）'
+        required: false
+        default: ':app:compileAppDebugKotlin :app:compileAppDebugUnitTestKotlin :core:compileDebugKotlin :screenshot:compileDebugUnitTestKotlin'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compile-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    name: Compile only (${{ github.ref_name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          fetch-depth: 1
+
+      - name: Set up JDK 21 (preinstalled, no network)
+        run: |
+          set -euo pipefail
+          for H in "${JAVA_HOME_21_X64:-}" "${JAVA_HOME_21_ARM64:-}"; do
+            if [ -n "$H" ] && [ -x "$H/bin/java" ]; then
+              echo "JAVA_HOME=$H" >> "$GITHUB_ENV"
+              echo "$H/bin" >> "$GITHUB_PATH"
+              exit 0
+            fi
+          done
+          echo "::error::runner 未预装 JDK21"; exit 1
+
+      - name: Install SDK components (skip when image preinstalled)
+        run: |
+          set -e
+          if [ -d "${ANDROID_HOME}/platforms/android-36" ] && [ -d "${ANDROID_HOME}/build-tools/36.0.0" ]; then
+            echo "SDK 组件已预装"; exit 0
+          fi
+          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager)"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          for i in 1 2 3; do
+            if "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"; then exit 0; fi
+            sleep 20
+          done
+          echo "::error::sdkmanager failed"; exit 1
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-compile-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          restore-keys: gradle-
+
+      - name: Compile
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          TARGETS="${{ inputs.targets }}"
+          [ -n "$TARGETS" ] || TARGETS=":app:compileAppDebugKotlin :app:compileAppDebugUnitTestKotlin :core:compileDebugKotlin :screenshot:compileDebugUnitTestKotlin"
+          ./gradlew $TARGETS --no-daemon --stacktrace 2>&1 | tee compile-gate.log
