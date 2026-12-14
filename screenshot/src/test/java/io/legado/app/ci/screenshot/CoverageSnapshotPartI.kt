@@ -3,6 +3,7 @@ package io.legado.app.ci.screenshot
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,7 +84,7 @@ class CoverageSnapshotPartI {
      */
     @Test
     fun covI_readerMenuSheetOpen() {
-        val menu = ReaderMenuState.show(MenuTab.Font)
+        val menu = ReaderMenuState.Closed.show(MenuTab.Font)
         val content = ReadingUiState.Content(
             bookTitle = "左传",
             chapterTitle = "庄公十年 · 曹刿论战",
@@ -270,7 +271,6 @@ class CoverageSnapshotPartI {
         assertEquals(MoonphaseStage.Ready, phase.stage)
         assertTrue(phase.visible)
 
-        val parallaxState = rememberShelfParallaxState(enabled = false)
         paparazzi.snapshot {
             Box(
                 Modifier
@@ -278,6 +278,7 @@ class CoverageSnapshotPartI {
                     .background(ComponentTokens.bgPage),
                 contentAlignment = Alignment.Center,
             ) {
+                val parallaxState = rememberShelfParallaxState(enabled = false)
                 Box(Modifier.width(150.dp)) {
                     ShelfBookCard(
                         book = ScreenshotFixtures.books(1)[0],
