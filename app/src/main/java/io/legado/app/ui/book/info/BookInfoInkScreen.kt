@@ -53,6 +53,7 @@ import io.legado.app.ui.components.InkDividerVariant
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.ToolAction
 import io.legado.app.ui.components.ToolTopBar
+import io.legado.app.ui.components.contract.ComponentSystemParams
 import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
@@ -565,6 +566,7 @@ private fun IntroBlock(
                         fontSize = 14.sp,
                         fontFamily = FontFamily.Serif,
                     ),
+                    modifier = Modifier.heightIn(min = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp),
                     onClick = onToggleIntro,
                 )
             }
@@ -769,7 +771,7 @@ private fun GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = M
     Box(
         modifier = modifier
             .graphicsLayer(scaleX = scale, scaleY = scale)
-            .heightIn(min = 44.dp)
+            .heightIn(min = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp)
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
             // 主操作实心底取品牌金 token：与 InkButton 主变体同金；适用条件：底部「开始阅读」唯一主按钮，次按钮走 SECONDARY 描边变体。
             .background(ComponentTokens.brandGold)

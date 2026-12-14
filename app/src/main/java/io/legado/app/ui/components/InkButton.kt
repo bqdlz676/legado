@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
+import io.legado.app.ui.components.contract.ComponentSystemParams
 import io.legado.app.ui.components.contract.ComponentVisualState
 
 /**
@@ -173,7 +174,7 @@ fun InkButton(
                 if (border != null) Modifier.border(1.dp, border, shape) else Modifier,
             )
             .alpha(effectiveState.contentAlpha)
-            .heightIn(min = 44.dp)
+            .heightIn(min = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp)
             .padding(horizontal = 20.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
