@@ -514,22 +514,6 @@ class ReadMenu @JvmOverloads constructor(
         }
     }
 
-    private fun onLongClickCustomButton(): Boolean {
-        val book = ReadBook.book ?: return true
-        val chapter = appDb.bookChapterDao.getChapter(book.bookUrl, ReadBook.durChapterIndex)
-        activity?.let { activity ->
-            SourceCallBack.callBackBtn(
-                activity,
-                SourceCallBack.LONG_CLICK_CUSTOM_BUTTON,
-                ReadBook.bookSource,
-                book,
-                chapter,
-                BookType.text
-            )
-        }
-        return true
-    }
-
     private fun onClickSourceAction() {
         val hasLogin = ReadBook.bookSource?.hasLogin() == true
         val canPay = hasLogin
@@ -644,23 +628,6 @@ class ReadMenu @JvmOverloads constructor(
         autoPageActive = autoPageActive,
         nightThemeActive = nightThemeActive,
     )
-
-    @Composable
-    private fun LegacyActionRow(modifier: Modifier = Modifier) {
-        ReadMenuActionRow(
-            state = currentActionRowState(),
-            onPrevChapter = { ReadBook.moveToPrevChapter(upContent = true, toLast = false) },
-            onNextChapter = { ReadBook.moveToNextChapter(true) },
-            onSearch = { runMenuOut { callBack.openSearchActivity(null) } },
-            onAutoPage = { runMenuOut { callBack.autoPage() } },
-            onReplaceRule = { callBack.openReplaceRule() },
-            onNightTheme = ::onClickNightTheme,
-            onShowMemo = { runMenuOut { callBack.showBookMemo() } },
-            onShowStyle = { runMenuOut { callBack.showReadStyle() } },
-            onShowSetting = { runMenuOut { callBack.showMoreSetting() } },
-            modifier = modifier,
-        )
-    }
 
     /**
      * 旧壳 ll_brightness 竖向亮度条承接件：顶部自动亮度开关、中部竖向滑杆、底部贴边方位切换。

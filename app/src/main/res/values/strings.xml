@@ -1596,4 +1596,11 @@
     <string name="ttsvoice_label_language">语种</string>
     <!-- X97：主壳第三槽底栏标签（我的）；新增键，不改既有 setting 键名，避免与 values-en/values-zh 冲突。 -->
     <string name="my_tab_label">我的</string>
+    <!-- 目录页多选底栏：下载 / 缓存 / 取消三项；复用既有 CacheBook 与 AudioCacheManager 业务通道。 -->
+    <string name="toc_batch_download">批量下载</string>
+    <string name="toc_batch_cache">批量缓存</string>
+    <string name="toc_batch_done">已加入缓存队列（%1$d 章）</string>
+    <string name="toc_local_no_action">本地书籍无需下载或缓存</string>
+    <string name="toc_load_failed">目录加载失败</string>
+    <string name="toc_select_count">已选 %1$d 章</string>
 </resources>

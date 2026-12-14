@@ -47,6 +47,13 @@ class ChapterListAdapter(context: Context, val callback: Callback) :
     private val depthIndent = 10.dpToPx()
     private var released = false
 
+    /** 多选模式与选中章序：由宿主 Fragment 持有口径，适配器只做行内渲染与回传。 */
+    private var selectionMode = false
+    private val selectedIndexes = mutableSetOf<Int>()
+
+    /** 已有书签的章序：与阅读页共用 bookmarks 表，仅用于目录行可见标记。 */
+    private val bookmarkedIndexes = mutableSetOf<Int>()
+
     /** 章节面板桥：越界驳回 / READ 让位 CURRENT / 倒序展示 / 重复已读幂等规则收口在 core。 */
     private val paneBridge = ChapterListPaneBridge()
 
@@ -138,6 +145,25 @@ class ChapterListAdapter(context: Context, val callback: Callback) :
         displayTitleMap = ConcurrentHashMap()
     }
 
+    /** 进入 / 退出多选模式；退出时清空选中，不保留跨模式残留。 */
+    fun setSelectionMode(mode: Boolean) {
+        selectionMode = mode
+        if (!mode) selectedIndexes.clear()
+        notifyItemRangeChanged(0, itemCount, true)
+    }
+
+    fun setSelectedIndexes(indexes: Set<Int>) {
+        selectedIndexes.clear()
+        selectedIndexes.addAll(indexes)
+        notifyItemRangeChanged(0, itemCount, true)
+    }
+
+    fun setBookmarkedIndexes(indexes: Set<Int>) {
+        bookmarkedIndexes.clear()
+        bookmarkedIndexes.addAll(indexes)
+        notifyItemRangeChanged(0, itemCount, true)
+    }
+
     fun upDisplayTitles(startIndex: Int) {
         if (released) return
         upDisplayTitleJob?.cancel()
@@ -224,6 +250,8 @@ class ChapterListAdapter(context: Context, val callback: Callback) :
                         cacheFileNames.contains(chapter.getFileName())
                     }
             tvChapterName.text = getDisplayTitle(item)
+            val isBookmarked = chapter.index in bookmarkedIndexes
+            val isSelected = chapter.index in selectedIndexes
 
             if (payloads.isEmpty()) {
                 val isCurrentGroup = isCurrentChapter ||
@@ -270,6 +298,8 @@ class ChapterListAdapter(context: Context, val callback: Callback) :
 
                 if (item is TocListItem.Volume) {
                     ivChecked.gone()
+                    ivBookmark.gone()
+                    cbSelected.gone()
                     if (item.canToggle) {
                         ivVolumeArrow.setImageResource(
                             if (item.collapsed) R.drawable.ic_arrow_right
@@ -293,10 +323,25 @@ class ChapterListAdapter(context: Context, val callback: Callback) :
                     endActions.contentDescription = null
                     endActions.isFocusable = false
                     endActions.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                    ivBookmark.visible()
+                    ivBookmark.setImageResource(
+                        if (isBookmarked) R.drawable.ic_bookmark_filled else R.drawable.ic_bookmark
+                    )
+                    ivBookmark.setColorFilter(
+                        if (isBookmarked) context.accentColor
+                        else context.getCompatColor(R.color.secondaryText)
+                    )
+                    ivBookmark.contentDescription = context.getString(
+                        if (isBookmarked) R.string.bookmark_removed else R.string.bookmark_add
+                    )
+                    ivBookmark.setOnClickListener { callback.onToggleBookmark(chapter) }
+                    cbSelected.visibility = if (selectionMode) View.VISIBLE else View.GONE
+                    cbSelected.isChecked = isSelected
                 }
                 expandEndActionTouchTarget(binding)
             }
             if (!isVolume) upHasCache(binding, isCurrentChapter, cached)
+            if (selectionMode) ivChecked.gone()
         }
     }
 
@@ -321,9 +366,16 @@ class ChapterListAdapter(context: Context, val callback: Callback) :
     override fun registerListener(holder: ItemViewHolder, binding: ItemChapterListBinding) {
         holder.itemView.setOnClickListener {
             getItem(holder.layoutPosition)?.let { item ->
-                val readingChapter = item.readingChapter
-                if (readingChapter != null) callback.openChapter(readingChapter)
-                else if (item is TocListItem.Volume && item.canToggle) callback.onVolumeToggled(item.chapter.index)
+                val readingChapter = item.readingChapter ?: return@let
+                if (selectionMode) {
+                    callback.onToggleSelect(readingChapter)
+                    return@setOnClickListener
+                }
+                if (item is TocListItem.Volume && item.canToggle) {
+                    callback.onVolumeToggled(item.chapter.index)
+                } else {
+                    callback.openChapter(readingChapter)
+                }
             }
         }
         binding.endActions.setOnClickListener {
@@ -337,7 +389,12 @@ class ChapterListAdapter(context: Context, val callback: Callback) :
         }
         holder.itemView.setOnLongClickListener {
             getItem(holder.layoutPosition)?.let { item ->
-                context.longToastOnUi(getDisplayTitle(item))
+                val readingChapter = item.readingChapter
+                if (readingChapter != null && item !is TocListItem.Volume) {
+                    callback.onLongClickChapter(readingChapter)
+                } else {
+                    context.longToastOnUi(getDisplayTitle(item))
+                }
             }
             true
         }
@@ -390,5 +447,11 @@ class ChapterListAdapter(context: Context, val callback: Callback) :
         fun onListChanged()
         fun onVolumeToggled(volumeIndex: Int)
         fun onItemsUpdated()
+        /** 长按章节行：进入多选并首条即选。 */
+        fun onLongClickChapter(bookChapter: BookChapter)
+        /** 多选模式下点行：切换选中态。 */
+        fun onToggleSelect(bookChapter: BookChapter)
+        /** 目录行书签图标：增 / 删共用既有 bookmarks 表。 */
+        fun onToggleBookmark(bookChapter: BookChapter)
     }
 }
