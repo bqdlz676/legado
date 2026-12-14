@@ -16,7 +16,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
@@ -25,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkTokens
+import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.InkEmptyState
 
 /**
@@ -32,8 +36,9 @@ import io.legado.app.ui.components.InkEmptyState
  *
  * 阶段序列取自 [CpcTopicData.phases]（chishui_phases.json）；长征段取自
  * [CpcTopicData.marchSegments]，段内节点摘要回源平表 [CpcTopicData.marchNodes]，
- * 兵力缺考统一走「兵力未知」兜底。点赤水阶段卡片进阶段半屏 Sheet；长征段当前只做
- * 展示条列，竹简卡 / 地图层归后续接线。
+ * 兵力缺考统一走「兵力未知」兜底。点赤水阶段卡片进阶段半屏 Sheet；点长征段卡进
+ * 段内节点半屏 Sheet（节点名 + 兵力文本，节点为空回落「该段节点待核」）。
+ * 段选中态 remember 在本屏内持有，不进 VM。
  *
  * @param data 主题快照
  * @param selectedPhaseId 当前选中阶段 id；null 未展开竹简卡
@@ -47,7 +52,13 @@ fun CpcRoutesTab(
 ) {
     val phases = remember(data) { data.phases }
     val marchSegments = remember(data) { data.marchSegments }
+    // 长征段半屏选中态：remember 在本屏内，不进 VM。
+    var selectedSegmentId by remember { mutableStateOf<String?>(null) }
+    val selectedSegment = remember(selectedSegmentId, marchSegments) {
+        marchSegments.firstOrNull { it.id == selectedSegmentId }
+    }
 
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         // 图例：红军朱砂实线 / 国民党军铜色虚线，与战役卡语义一致。
         Row(
@@ -79,18 +90,37 @@ fun CpcRoutesTab(
                 )
             }
 
-            MarchSection(marchSegments = marchSegments)
+            MarchSection(
+                marchSegments = marchSegments,
+                onSegmentSelect = { selectedSegmentId = it.id },
+            )
             Spacer(Modifier.height(16.dp))
         }
+    }
+
+    // 长征段半屏 Sheet：按序列段内节点（节点名 + 兵力文本，兵力缺考走兜底文案）；
+    // 节点为空回落封闭占位文案，不造空白态。
+    InkBottomSheet(
+        visible = selectedSegmentId != null,
+        onDismiss = { selectedSegmentId = null },
+        title = selectedSegment?.name.orEmpty(),
+    ) {
+        selectedSegment?.let { segment ->
+            SegmentSheetContent(segment = segment)
+        }
+    }
     }
 }
 
 /**
  * 长征 17 段分区：段名 / 年份 / 起讫 / 节点数 + 节点摘要（兵力缺考兜底「兵力未知」）。
- * 段表为空时回落既有 [InkEmptyState]，不空白、不崩溃。
+ * 段表为空时回落既有 [InkEmptyState]，不空白、不崩溃；段卡点击进段内节点半屏 Sheet。
  */
 @Composable
-private fun MarchSection(marchSegments: List<CpcMarchSegmentView>) {
+private fun MarchSection(
+    marchSegments: List<CpcMarchSegmentView>,
+    onSegmentSelect: (CpcMarchSegmentView) -> Unit,
+) {
     if (marchSegments.isEmpty()) {
         InkEmptyState(message = "长征段数据待核（资产回源后补录）", compact = true)
         return
@@ -116,18 +146,19 @@ private fun MarchSection(marchSegments: List<CpcMarchSegmentView>) {
             )
         }
         marchSegments.forEach { seg ->
-            MarchSegmentCard(seg)
+            MarchSegmentCard(seg, onClick = { onSegmentSelect(seg) })
         }
     }
 }
 
-/** 长征段卡片：金色侧条 + 段名 / 年份起讫 / 节点数；下挂挂接节点摘要与兵力兜底文案。 */
+/** 长征段卡片：金色侧条 + 段名 / 年份起讫 / 节点数；下挂挂接节点摘要与兵力兜底文案；点击进段内节点 Sheet。 */
 @Composable
-private fun MarchSegmentCard(seg: CpcMarchSegmentView) {
+private fun MarchSegmentCard(seg: CpcMarchSegmentView, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .padding(vertical = 6.dp)
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(4.dp).height(22.dp).background(InkTokens.BRAND_GOLD))
@@ -227,6 +258,56 @@ private fun PhaseCard(phase: CpcPhaseView, selected: Boolean, onClick: () -> Uni
                 style = TextStyle(color = InkTokens.TEXT_TERTIARY, fontSize = 10.sp),
                 modifier = Modifier.padding(top = 6.dp),
             )
+        }
+    }
+}
+
+/**
+ * 长征段半屏 Sheet 内容：按序列段内节点（节点名 + 兵力文本）；节点名为地点回落事件摘要，
+ * 再回落节点 id；兵力文本解析期已缺考回落 [UNKNOWN_TROOPS_TEXT]。节点为空回落
+ * [SEGMENT_NODES_PENDING] 封闭占位，不造假节点、不留空白态。
+ */
+@Composable
+internal fun SegmentSheetContent(segment: CpcMarchSegmentView) {
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        segment.year?.let { year -> SheetRow(label = "年份", value = "${year} 年") }
+        val places = listOfNotNull(segment.fromPlace, segment.toPlace)
+        if (places.size == 2) {
+            SheetRow(label = "起讫", value = places.joinToString(" → "))
+        }
+
+        Spacer(Modifier.height(10.dp))
+        BasicText(
+            text = "段内节点",
+            style = TextStyle(
+                color = InkTokens.TEXT_SECONDARY,
+                fontSize = 12.sp,
+                fontFamily = FontFamily.Serif,
+            ),
+        )
+        if (segment.nodes.isEmpty()) {
+            InkEmptyState(message = SEGMENT_NODES_PENDING, compact = true)
+        } else {
+            segment.nodes.forEachIndexed { index, node ->
+                Column(Modifier.padding(vertical = 4.dp)) {
+                    BasicText(
+                        text = "${index + 1}. ${nodeDisplayName(node)}",
+                        style = TextStyle(color = InkTokens.TEXT_PRIMARY, fontSize = 12.sp),
+                    )
+                    node.event?.takeIf { it.isNotBlank() && it != node.place }?.let { event ->
+                        BasicText(
+                            text = event,
+                            style = TextStyle(color = InkTokens.TEXT_SECONDARY, fontSize = 10.sp),
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
+                    }
+                    BasicText(
+                        text = "兵力：${node.troopsText}",
+                        style = TextStyle(color = InkTokens.TEXT_TERTIARY, fontSize = 10.sp),
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+            }
         }
     }
 }

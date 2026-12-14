@@ -17,7 +17,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
@@ -28,13 +31,15 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.core.timeline.topic.TimelineEntry
 import io.legado.app.core.timeline.topic.TimelineKind
 import io.legado.app.ui.book.read.ink.InkTokens
+import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.InkEmptyState
 
 /**
  * 生平时间轴 + 著作年表 Tab。
  *
  * 上半屏：当年内容（人物年龄 / 生平事件 / 同期世界史 / 著作条目）；底部金线轴落篆章年份节点；
- * 右上角「恩 / 马」切换恩格斯 / 马克思轴。著作条目点击进半屏 Sheet。
+ * 右上角「恩 / 马」切换恩格斯 / 马克思轴。著作条目与章节目录章节行点击各进半屏 Sheet；
+ * 章节目录按 work 卷分组折叠（默认全展开），折叠 / 选中态 remember 在本屏内。
  *
  * @param data 主题快照（core 归一窗口 + 概念表）
  * @param person 当前轴人物：`marx` / `engels`
@@ -69,6 +74,14 @@ fun MarxTimelineTab(
     val age = ageOf(year, birthYear)
     val personLabel = if (person == "engels") "恩格斯" else "马克思"
 
+    // 章节目录半屏选中态：remember 在本屏内持有，不进 VM；卷分组折叠态同样屏内闭环。
+    var selectedChapterId by remember { mutableStateOf<String?>(null) }
+    val chapterGroups = remember(data.chapters) { groupChaptersByWork(data.chapters) }
+    val selectedChapter = remember(selectedChapterId, data.chapters) {
+        data.chapters.firstOrNull { it.id == selectedChapterId }
+    }
+
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -110,11 +123,30 @@ fun MarxTimelineTab(
             SectionBlock(label = "生平事件", entries = events, clickable = false, onWorkSelect = onWorkSelect)
             SectionBlock(label = "代表著作", entries = works, clickable = true, onWorkSelect = onWorkSelect)
             SectionBlock(label = "同期世界史", entries = worlds, clickable = false, onWorkSelect = onWorkSelect)
-            MarxChapterDirectory(chapters = data.chapters)
+            MarxChapterDirectory(
+                groups = chapterGroups,
+                onChapterSelect = { selectedChapterId = it.id },
+            )
             Spacer(Modifier.height(16.dp))
         }
 
         GoldYearAxis(years = years, selectedYear = year, onYearSelect = onYearSelect)
+    }
+
+    // 章节目录半屏 Sheet：章标题（浮层标题槽）+ 所属卷 + 条目数 + 卷内选读章节清单；
+    // 清单为空回落封闭占位文案，不造空白态。
+    InkBottomSheet(
+        visible = selectedChapterId != null,
+        onDismiss = { selectedChapterId = null },
+        title = selectedChapter?.title.orEmpty(),
+    ) {
+        selectedChapter?.let { chapter ->
+            ChapterSheetContent(
+                chapter = chapter,
+                group = groupOfChapter(chapter, chapterGroups),
+            )
+        }
+    }
     }
 }
 
@@ -165,16 +197,22 @@ private fun SectionBlock(
 }
 
 /**
- * 章节目录 section：选读件章节按资产源序列出（章节名 / 所属部分卷次 / 序号）。
- * 空表回落既有 [InkEmptyState] 内置空态文案；缺地点条目展示封闭兜底文案，不补假地名。
- * 颜色只取 [InkTokens] 语义槽，不另造色值。
+ * 章节目录 section：选读章节按 work 卷分组列示；卷头一行（卷名 + 章数）点击折叠 / 展开，
+ * 默认全展开；章节行点击进章节目录半屏 Sheet。空表回落既有 [InkEmptyState] 内置空态文案。
+ * 颜色只取 [InkTokens] 语义槽，不另造色值；折叠态 remember 在本屏内，不进 VM。
  */
 @Composable
-private fun MarxChapterDirectory(chapters: List<MarxChapterView>) {
-    if (chapters.isEmpty()) {
+private fun MarxChapterDirectory(
+    groups: List<MarxChapterGroup>,
+    onChapterSelect: (MarxChapterView) -> Unit,
+) {
+    if (groups.isEmpty()) {
         InkEmptyState(message = "", compact = true)
         return
     }
+    // 折叠卷头标签集合；默认空集即全展开，点卷头在集合内 / 外翻转。
+    val collapsed = remember { mutableStateOf<Set<String>>(emptySet()) }
+
     BasicText(
         text = "章节目录",
         style = TextStyle(
@@ -184,24 +222,107 @@ private fun MarxChapterDirectory(chapters: List<MarxChapterView>) {
         ),
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
     )
-    chapters.forEach { chapter ->
-        Column(
-            Modifier.padding(horizontal = 16.dp, vertical = 5.dp),
+    groups.forEach { group ->
+        val isCollapsed = group.workLabel in collapsed.value
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickableNoRipple {
+                    collapsed.value = if (isCollapsed) {
+                        collapsed.value - group.workLabel
+                    } else {
+                        collapsed.value + group.workLabel
+                    }
+                }
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             BasicText(
-                text = "${chapter.ordinal}. ${chapter.title}",
-                style = TextStyle(color = InkTokens.TEXT_PRIMARY, fontSize = 13.sp),
+                text = if (isCollapsed) "▸ " else "▾ ",
+                style = TextStyle(color = InkTokens.BRAND_GOLD, fontSize = 12.sp),
             )
-            listOfNotNull(chapter.work, chapter.place)
-                .joinToString(" · ")
-                .takeIf { it.isNotBlank() }
-                ?.let { subtitle ->
+            BasicText(
+                text = group.workLabel,
+                style = TextStyle(
+                    color = InkTokens.TEXT_PRIMARY,
+                    fontSize = 13.sp,
+                    fontFamily = FontFamily.Serif,
+                    fontWeight = FontWeight.Bold,
+                ),
+                modifier = Modifier.weight(1f),
+            )
+            BasicText(
+                text = "${group.chapterCount} 章",
+                style = TextStyle(color = InkTokens.TEXT_TERTIARY, fontSize = 11.sp),
+            )
+        }
+        if (!isCollapsed) {
+            group.chapters.forEach { chapter ->
+                Column(
+                    Modifier
+                        .padding(horizontal = 16.dp, vertical = 5.dp)
+                        .clickableNoRipple { onChapterSelect(chapter) },
+                ) {
                     BasicText(
-                        text = subtitle,
-                        style = TextStyle(color = InkTokens.TEXT_TERTIARY, fontSize = 11.sp),
-                        modifier = Modifier.padding(top = 2.dp),
+                        text = "${chapter.ordinal}. ${chapter.title}",
+                        style = TextStyle(color = InkTokens.TEXT_PRIMARY, fontSize = 13.sp),
                     )
+                    listOfNotNull(chapter.work, chapter.place)
+                        .joinToString(" · ")
+                        .takeIf { it.isNotBlank() }
+                        ?.let { subtitle ->
+                            BasicText(
+                                text = subtitle,
+                                style = TextStyle(color = InkTokens.TEXT_TERTIARY, fontSize = 11.sp),
+                                modifier = Modifier.padding(top = 2.dp),
+                            )
+                        }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * 章节目录半屏 Sheet 内容：所属卷 + 条目数 + 卷内选读章节清单；当前章以品牌金标出。
+ * 清单为空回落封闭占位文案 [CHAPTER_ENTRIES_PENDING]，不造空白态、不补假条目。
+ */
+@Composable
+internal fun ChapterSheetContent(chapter: MarxChapterView, group: MarxChapterGroup?) {
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        val workLabel = group?.workLabel
+            ?: chapter.work?.takeIf { it.isNotBlank() }
+            ?: WORK_UNKNOWN
+        SheetRow(label = "所属卷", value = workLabel)
+        SheetRow(label = "条目数", value = (group?.chapterCount ?: 0).toString())
+        chapter.year?.let { year -> SheetRow(label = "年份", value = year.toString()) }
+        chapter.place.takeIf { it.isNotBlank() && it != PLACE_UNKNOWN }?.let { place ->
+            SheetRow(label = "地点", value = place)
+        }
+
+        Spacer(Modifier.height(10.dp))
+        BasicText(
+            text = "卷内选读章节",
+            style = TextStyle(
+                color = InkTokens.TEXT_SECONDARY,
+                fontSize = 12.sp,
+                fontFamily = FontFamily.Serif,
+            ),
+        )
+        val entries = group?.chapters.orEmpty()
+        if (entries.isEmpty()) {
+            InkEmptyState(message = CHAPTER_ENTRIES_PENDING, compact = true)
+        } else {
+            entries.forEach { item ->
+                BasicText(
+                    text = "${item.ordinal}. ${item.title}",
+                    style = TextStyle(
+                        color = if (item.id == chapter.id) InkTokens.BRAND_GOLD else InkTokens.TEXT_PRIMARY,
+                        fontSize = 12.sp,
+                    ),
+                    modifier = Modifier.padding(vertical = 3.dp),
+                )
+            }
         }
     }
 }

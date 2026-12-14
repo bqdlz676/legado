@@ -65,6 +65,25 @@ data class MarxChapterView(
 )
 
 /**
+ * 卷分组展示条目：同一 work 卷名下的选读章节（资产源序稳定，不按年 / 卷次重排）。
+ *
+ * 口径备注：schema v2 章记录未挂子条目数组；卷内章节即该著作的选读条目，
+ * 卷头「章数」与章节目录半屏「条目数」均由本清单派生，不另造条目表。
+ *
+ * @param work 原始卷名（回源 entries.work；缺考 null）
+ * @param workLabel 可展示卷名：work 空白时回落 [WORK_UNKNOWN]，不补假卷名
+ * @param chapters 同卷章节序列（保持资产源序）
+ */
+data class MarxChapterGroup(
+    val work: String?,
+    val workLabel: String,
+    val chapters: List<MarxChapterView>,
+) {
+    /** 卷内章数（＝卷内选读条目数）；由章节清单派生。 */
+    val chapterCount: Int get() = chapters.size
+}
+
+/**
  * 主题数据快照：core 内核门面 + 概念视图表 + 人物生卒表 + 章节目录表。
  *
  * @param entryPoint core 归一后的时间轴 / 行迹门面；条目检索 / 段序列只读本件
@@ -116,6 +135,12 @@ data class MarxTopicData(
 
 /** 地点缺考封闭兜底文案：city 空白时落此串，不补假地名、不编造出处。 */
 const val PLACE_UNKNOWN = "地点未载"
+
+/** 卷次缺考封闭兜底文案：work 为 null / 空白时回填，不补假卷名。 */
+internal const val WORK_UNKNOWN = "卷次未载"
+
+/** 章节目录半屏：卷内条目清单为空时的封闭占位文案，不造假条目、不留空白态。 */
+internal const val CHAPTER_ENTRIES_PENDING = "本章条目待核"
 
 /**
  * 条目 id 前缀归人物：`marx-` → marx；`engels-` → engels；`world-` → world（同期世界史）。
@@ -195,6 +220,34 @@ internal fun parseChapters(text: String?): List<MarxChapterView> {
     }
     return out
 }
+
+/**
+ * 按 work 卷名对章节目录分组：保持章节资产源序；null / 空白 work 归入同一兜底卷
+ * ([WORK_UNKNOWN])，不按卷次重排、不丢章节。空表返空表，不造空卷头。
+ */
+internal fun groupChaptersByWork(chapters: List<MarxChapterView>): List<MarxChapterGroup> {
+    if (chapters.isEmpty()) return emptyList()
+    val buckets = LinkedHashMap<String, MutableList<MarxChapterView>>()
+    val fallback = ArrayList<MarxChapterView>()
+    chapters.forEach { chapter ->
+        val work = chapter.work?.takeIf { it.isNotBlank() }
+        if (work == null) fallback += chapter else buckets.getOrPut(work) { ArrayList() } += chapter
+    }
+    val out = ArrayList<MarxChapterGroup>(buckets.size + if (fallback.isEmpty()) 0 else 1)
+    buckets.forEach { (work, list) ->
+        out += MarxChapterGroup(work = work, workLabel = work, chapters = list)
+    }
+    if (fallback.isNotEmpty()) {
+        out += MarxChapterGroup(work = null, workLabel = WORK_UNKNOWN, chapters = fallback)
+    }
+    return out
+}
+
+/** 取章节所属卷分组；按章节 id 命中，未命中返 null（调用侧按空表降级占位）。 */
+internal fun groupOfChapter(
+    chapter: MarxChapterView,
+    groups: List<MarxChapterGroup>,
+): MarxChapterGroup? = groups.firstOrNull { group -> group.chapters.any { it.id == chapter.id } }
 
 /** 解析生卒区间表；缺考 / 0 落 null，坏 JSON 返空 map。 */
 internal fun parsePersons(text: String?): Map<String, PersonSpan> {

@@ -189,4 +189,66 @@ class MarxTopicDataTest {
         assertEquals(emptyList<MarxChapterView>(), parseChapters("{\"entries\":{}}"))
         assertEquals(emptyList<MarxChapterView>(), parseChapters("{\"entries\":[\"x\"]}"))
     }
+
+    private fun chapter(
+        id: String,
+        ordinal: Int,
+        title: String,
+        work: String?,
+    ) = MarxChapterView(
+        id = id,
+        ordinal = ordinal,
+        title = title,
+        work = work,
+        year = null,
+        place = PLACE_UNKNOWN,
+    )
+
+    /** 卷分组：同 work 归组且保持源序；null / 空白 work 落兜底卷；组内章数派生一致。 */
+    @Test
+    fun groupChaptersByWork_groupsInSourceOrderWithFallback() {
+        val chapters = listOf(
+            chapter("a1", 1, "章一", "手稿"),
+            chapter("a2", 2, "章二", "宣言"),
+            chapter("a3", 3, "章三", "手稿"),
+            chapter("a4", 4, "章四", null),
+            chapter("a5", 5, "章五", "  "),
+        )
+        val groups = groupChaptersByWork(chapters)
+        assertEquals(3, groups.size)
+        assertEquals("手稿", groups[0].workLabel)
+        assertEquals(listOf("a1", "a3"), groups[0].chapters.map { it.id })
+        assertEquals(2, groups[0].chapterCount)
+        assertEquals("宣言", groups[1].workLabel)
+        assertEquals(listOf("a2"), groups[1].chapters.map { it.id })
+        assertEquals(1, groups[1].chapterCount)
+        assertEquals(WORK_UNKNOWN, groups[2].workLabel)
+        assertEquals(listOf("a4", "a5"), groups[2].chapters.map { it.id })
+        // 空表返空表，不造空卷头
+        assertTrue(groupChaptersByWork(emptyList()).isEmpty())
+    }
+
+    /** 卷分组定位：按章节 id 命中所属卷；未命中返 null，不猜卷名。 */
+    @Test
+    fun groupOfChapter_hitByIdOrNull() {
+        val chapters = listOf(
+            chapter("a1", 1, "章一", "手稿"),
+            chapter("a2", 2, "章二", "宣言"),
+        )
+        val groups = groupChaptersByWork(chapters)
+        assertEquals("手稿", groupOfChapter(chapters[0], groups)?.workLabel)
+        assertEquals("宣言", groupOfChapter(chapters[1], groups)?.workLabel)
+        assertNull(groupOfChapter(chapter("zz", 9, "缺章", "手稿"), groups))
+    }
+
+    /** 真实资产：85 章全部分卷归组，各组章数之和等于总章数，卷名不留空白。 */
+    @Test
+    fun groupChaptersRealAsset_coversAllChapters() {
+        val text = loadRealTimelineText() ?: error("timeline.json 资产应可读")
+        val chapters = parseChapters(text)
+        val groups = groupChaptersByWork(chapters)
+        assertEquals(chapters.size, groups.sumOf { it.chapterCount })
+        assertTrue(groups.all { it.workLabel.isNotBlank() })
+        assertTrue(groups.all { it.chapters.isNotEmpty() })
+    }
 }

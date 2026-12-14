@@ -97,4 +97,42 @@ class CpcLongMarchConsumptionTest {
         assertTrue(parseMarchSegments("{\"segments\":null}", emptyList()).isEmpty())
         assertTrue(parseMarchSegments("not-a-json", emptyList()).isEmpty())
     }
+
+    private fun node(
+        id: String,
+        place: String?,
+        event: String?,
+        troopsText: String = UNKNOWN_TROOPS_TEXT,
+    ) = CpcMarchNodeView(
+        id = id,
+        date = null,
+        place = place,
+        event = event,
+        troopsText = troopsText,
+        branch = null,
+        source = null,
+        confidence = null,
+    )
+
+    /** 节点展示名回落：地点优先，地点空白回落事件摘要，再回落节点 id；不补假名。 */
+    @Test
+    fun `节点展示名按地点到事件到 id 回落`() {
+        assertEquals("遵义", nodeDisplayName(node("n1", "遵义", "开会")))
+        assertEquals("四渡赤水", nodeDisplayName(node("n2", null, "四渡赤水")))
+        assertEquals("n3", nodeDisplayName(node("n3", "", "")))
+    }
+
+    /** 段节点空态占位文案封闭在册；段内节点为空时界面回落该文案，不造假节点。 */
+    @Test
+    fun `段节点空态占位文案封闭在册`() {
+        assertEquals("该段节点待核", SEGMENT_NODES_PENDING)
+    }
+
+    /** 真实资产：全部节点展示名非空；兵力缺考节点仍走兜底文案。 */
+    @Test
+    fun `真实资产节点展示名非空且兵力兜底一致`() {
+        val nodes = parseMarchNodes(loadMarchText())
+        assertTrue(nodes.all { nodeDisplayName(it).isNotBlank() })
+        assertTrue(nodes.all { it.troopsText == UNKNOWN_TROOPS_TEXT })
+    }
 }

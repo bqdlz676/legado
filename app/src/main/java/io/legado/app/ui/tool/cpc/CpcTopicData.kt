@@ -208,6 +208,18 @@ data class CpcTopicData(
 /** 兵力缺考封闭兜底文案：troops 为 null / 空白时回填，禁止据此估算兵力数字。 */
 internal const val UNKNOWN_TROOPS_TEXT = "兵力未知"
 
+/** 段内节点清单为空时的封闭占位文案：端点锚点未命中不造假节点、不留空白态。 */
+internal const val SEGMENT_NODES_PENDING = "该段节点待核"
+
+/**
+ * 节点展示名回落口径：优先地点，回落事件摘要，再回落节点 id；任一层空白都不补假名。
+ * 纯函数：节点平表上直调，JVM 单测可断言。
+ */
+internal fun nodeDisplayName(node: CpcMarchNodeView): String =
+    node.place?.takeIf { it.isNotBlank() }
+        ?: node.event?.takeIf { it.isNotBlank() }
+        ?: node.id
+
 /** 解析根据地表；文本缺失 / 坏 JSON / 坏行跳过，不抛异常穿透（纯 JVM Gson，单测可用）。 */
 internal fun parseAreas(text: String?): List<CpcAreaView> {
     if (text.isNullOrBlank()) return emptyList()
