@@ -10,29 +10,33 @@ class ReadControlVisualStateTest {
     fun chapterNavigationKeepsDisabledTextVisibleOnTheReaderBackground() {
         // 旧 View 壳：章前/章后按钮文字色取 Selector.colorBuild() 选择器
         // （默认 textColor，禁用态 textColor@40% 透明度），挂到 tvPre/tvNext。
-        // Compose 化后章导航收口到 ReadMenu.LegacyActionRow 的两个 InkIconButton：
-        // 禁用态由 enabled 闸门（prevEnabled/nextEnabled）+ chapterNavColor 统一求值的
-        // 40% 透明度文字降级双承担；可用态标签走 ActionLabel 的 InkTokens.textSecondary 令牌。
-        val source = readProjectFile("src/main/java/io/legado/app/ui/book/read/ReadMenu.kt")
+        // READMENU2 起章导航迁入新壳 ReaderActionRow：禁用态由 enabled 闸门（prevEnabled/
+        // nextEnabled）+ chapterNavColor 统一求值的 40% 透明度文字降级双承担；可用态标签走
+        // ComponentTokens.textSecondary 令牌。回调与闸门落在宿主 Activity，标签 / 禁用色落在 Panels。
+        val panels = readProjectFile(
+            "src/main/java/io/legado/app/ui/book/read/ink/InkReaderPanels.kt"
+        )
+        val activity = readProjectFile(
+            "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
+        )
 
         // 章前按钮：旧 tvPre 落点；回调与禁用闸门与旧壳一致。
-        assertTrue(source.contains("ReadBook.moveToPrevChapter(upContent = true, toLast = false)"))
-        // 状态经 ReadMenuActionRowUiState 快照收口（测试接缝），闸门仍挂 prevEnabled 镜像。
-        assertTrue(source.contains("enabled = state.prevEnabled"))
-        assertTrue(source.contains("R.string.previous_chapter"))
+        assertTrue(activity.contains("ReadBook.moveToPrevChapter(upContent = true, toLast = false)"))
+        assertTrue(panels.contains("prevEnabled"))
+        assertTrue(panels.contains("R.string.previous_chapter"))
         // 章后按钮：旧 tvNext 落点。
-        assertTrue(source.contains("ReadBook.moveToNextChapter(true)"))
-        assertTrue(source.contains("enabled = state.nextEnabled"))
-        assertTrue(source.contains("R.string.next_chapter"))
+        assertTrue(activity.contains("ReadBook.moveToNextChapter(true)"))
+        assertTrue(panels.contains("nextEnabled"))
+        assertTrue(panels.contains("R.string.next_chapter"))
         // 闸门求值与旧壳同口径：首章禁用章前、末章禁用章后。
-        assertTrue(source.contains("prevEnabled = ReadBook.durChapterIndex != 0"))
-        assertTrue(source.contains("nextEnabled = ReadBook.durChapterIndex != ReadBook.simulatedChapterSize - 1"))
+        assertTrue(activity.contains("prevEnabled = ReadBook.durChapterIndex != 0"))
+        assertTrue(activity.contains("nextEnabled = ReadBook.durChapterIndex != ReadBook.simulatedChapterSize - 1"))
         // 标签可读色令牌（旧 chapterTextColor 可用态文字色的承接件）。
-        assertTrue(source.contains("InkTokens.textSecondary"))
+        assertTrue(panels.contains("ComponentTokens.textSecondary"))
         // 能力回补：旧 Selector 禁用色 textColor@40% 透明度在 Compose 侧有承担者——
         // chapterNavColor 统一一处求值，禁用态把基线令牌色降到 0.4f 透明度（旧口径 0.4f 不变）。
-        assertTrue(source.contains("chapterNavColor"))
-        assertTrue(source.contains("copy(alpha = 0.4f)"))
+        assertTrue(panels.contains("chapterNavColor"))
+        assertTrue(panels.contains("copy(alpha = 0.4f)"))
     }
 
     @Test

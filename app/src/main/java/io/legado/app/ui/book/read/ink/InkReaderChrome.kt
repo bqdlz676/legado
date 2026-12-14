@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -27,11 +28,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
+import io.legado.app.ui.components.contract.ComponentSystemParams
 import io.legado.app.ui.components.frostGlass
 import io.legado.app.ui2.skin.compose.LocalSkin
 
@@ -335,4 +338,92 @@ private fun BarLabel(
             )
         }
     }
+}
+
+/**
+ * 阅读壳 · 顶栏次级动作行承接件（章节链接 / 书源动作 / 自定义按钮）。
+ *
+ * 〔边界〕业务链原样透传：条目点击 / 长按收口到宿主既有方法，本件只画行。章节链接照旧壳
+ * showReadTitleChapterNameOnly 门控——开启时收起 URL 动作；本地书不挂链接（宿主侧判空回传）。
+ * 颜色只取 [ComponentTokens] 与 [LocalSkin.current.palette]，不写裸 hex；命中区外扩到最小触控档。
+ *
+ * @param chapterUrl 当前章节绝对链接，本地书 / 未就绪为 null，null 不挂链接条目。
+ * @param sourceLabel 书源名，缺省回落通用书源文案（宿主兜底）。
+ * @param sourceVisible 书源动作在场态；本地书宿主回传 false。
+ * @param customVisible 自定义按钮在场态；书源未配 customButton 时宿主回传 false。
+ * @param chapterNameOnly 旧壳 showReadTitleChapterNameOnly 镜像；true 时收起章节 URL 动作。
+ */
+@Composable
+fun ReaderTopActionRow(
+    visible: Boolean,
+    chapterUrl: String?,
+    sourceLabel: String,
+    sourceVisible: Boolean,
+    customVisible: Boolean,
+    chapterNameOnly: Boolean,
+    onUrlClick: () -> Unit,
+    onUrlLongClick: () -> Unit,
+    onSourceClick: () -> Unit,
+    onCustomClick: () -> Unit,
+    onCustomLongClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (!visible) return
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.End,
+    ) {
+        if (!chapterNameOnly && chapterUrl != null) {
+            InkIconButton(
+                onClick = onUrlClick,
+                onLongClick = onUrlLongClick,
+            ) {
+                TopActionLabel(
+                    text = chapterUrl,
+                    color = ComponentTokens.textTertiary,
+                    fontSize = 11.sp,
+                )
+            }
+        }
+        if (sourceVisible) {
+            InkIconButton(onClick = onSourceClick) {
+                TopActionLabel(
+                    text = sourceLabel,
+                    color = ComponentTokens.brandGold,
+                    fontSize = 12.sp,
+                )
+            }
+        }
+        if (customVisible) {
+            InkIconButton(
+                onClick = onCustomClick,
+                onLongClick = onCustomLongClick,
+            ) {
+                TopActionLabel(
+                    text = LocalContext.current.getString(R.string.book_source),
+                    color = ComponentTokens.textAccent,
+                    fontSize = 12.sp,
+                )
+            }
+        }
+    }
+}
+
+/** 顶栏次级动作文案：命中区外扩到 [ComponentSystemParams.MIN_TOUCH_TARGET_DP] 触控下限。 */
+@Composable
+private fun TopActionLabel(text: String, color: Color, fontSize: TextUnit) {
+    BasicText(
+        text = text,
+        style = TextStyle(
+            fontFamily = InkFonts.composeFamily,
+            fontSize = fontSize,
+            color = color,
+        ),
+        modifier = Modifier
+            .heightIn(min = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp)
+            .padding(horizontal = 4.dp, vertical = 8.dp),
+    )
 }

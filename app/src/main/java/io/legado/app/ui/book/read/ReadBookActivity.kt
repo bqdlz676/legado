@@ -212,7 +212,9 @@ import io.legado.app.utils.isTrue
 import io.legado.app.utils.launch
 import io.legado.app.utils.observeEvent
 import io.legado.app.utils.observeEventSticky
+import io.legado.app.utils.openUrl
 import io.legado.app.utils.postEvent
+import io.legado.app.utils.putPrefBoolean
 import io.legado.app.utils.sendToClip
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.showHelp
@@ -373,6 +375,33 @@ class ReadBookActivity : BaseReadBookActivity(),
     private var chromeTypePanelVisible by mutableStateOf(false)
     /** 翻页方式选择半屏在场态。 */
     private var chromePageTurnVisible by mutableStateOf(false)
+    // ── 旧菜单遗留条目壳镜像（章导航 / 搜索 / 自动翻页 / 替换 / 备忘 / 亮度 / 链接 / 书源 / 自定义）──
+    /** 上一章可用态镜像（首章禁用）。 */
+    private var chromePrevEnabled by mutableStateOf(false)
+    /** 下一章可用态镜像（末章禁用）。 */
+    private var chromeNextEnabled by mutableStateOf(false)
+    /** 自动翻页在场态镜像。 */
+    private var chromeAutoPageActive by mutableStateOf(false)
+    /** 备忘条目在场态镜像（showBookMemo 偏好门控）。 */
+    private var chromeMemoVisible by mutableStateOf(false)
+    /** 当前章节绝对链接镜像，本地书 / 未就绪为 null。 */
+    private var chromeChapterUrl by mutableStateOf<String?>(null)
+    /** 书源名镜像，缺省回落通用书源文案。 */
+    private var chromeSourceLabel by mutableStateOf(getString(R.string.book_source))
+    /** 书源动作在场态镜像（本地书 false）。 */
+    private var chromeSourceVisible by mutableStateOf(true)
+    /** 自定义按钮在场态镜像（书源未配 customButton 时 false）。 */
+    private var chromeCustomVisible by mutableStateOf(false)
+    /** 亮度进度 0..255 镜像。 */
+    private var chromeBrightnessProgress by mutableStateOf(AppConfig.readBrightness)
+    /** 亮度条在场态镜像（showBrightnessView 偏好门控）。 */
+    private var chromeShowBrightnessView by mutableStateOf(
+        getPrefBoolean(PreferKey.showBrightnessView, true)
+    )
+    /** 自动亮度在场态镜像。 */
+    private var chromeBrightnessAuto by mutableStateOf(chromeBrightnessAuto())
+    /** 亮度条贴边方位镜像：true 贴右，false 贴左。 */
+    private var chromeBrightnessVwPosRight by mutableStateOf(AppConfig.brightnessVwPos)
 
     /**
      * B30 宿主级批注弹窗离场闸：弹窗在场（OPEN）或离场动画段（EXITING）内，宿主再次发起
@@ -731,6 +760,22 @@ class ReadBookActivity : BaseReadBookActivity(),
                     modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
                 )
 
+                // 顶栏次级动作：章节链接 / 书源动作 / 自定义按钮（旧 ReadMenu 顶栏条目承接件）。
+                ReaderTopActionRow(
+                    visible = chromeMenuVisible,
+                    chapterUrl = chromeChapterUrl,
+                    sourceLabel = chromeSourceLabel,
+                    sourceVisible = chromeSourceVisible,
+                    customVisible = chromeCustomVisible,
+                    chapterNameOnly = AppConfig.showReadTitleChapterNameOnly,
+                    onUrlClick = { openChapterUrl() },
+                    onUrlLongClick = { toggleUrlInBrowser() },
+                    onSourceClick = { openSourceActionMenu() },
+                    onCustomClick = { triggerCustomButton(false) },
+                    onCustomLongClick = { triggerCustomButton(true) },
+                    modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
+                )
+
                 // 底工具条：目录 / 进度 / 夜间 / 字号 / 听书 / 菜单。
                 ReaderBottomToolbar(
                     visible = chromeMenuVisible,
@@ -761,6 +806,46 @@ class ReadBookActivity : BaseReadBookActivity(),
                     },
                     onMenu = { InkReaderMenuBridge.openMoreMenu() },
                     modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+                )
+
+                // 旧菜单动作行：上一章 / 下一章 / 搜索 / 自动翻页 / 替换规则 / 备忘（旧 ReadMenu 承接件）。
+                ReaderActionRow(
+                    visible = chromeMenuVisible,
+                    prevEnabled = chromePrevEnabled,
+                    nextEnabled = chromeNextEnabled,
+                    autoPageActive = chromeAutoPageActive,
+                    memoVisible = chromeMemoVisible,
+                    onPrevChapter = { ReadBook.moveToPrevChapter(upContent = true, toLast = false) },
+                    onNextChapter = { ReadBook.moveToNextChapter(true) },
+                    onSearch = {
+                        closeReaderMenu()
+                        openSearchActivity(null)
+                    },
+                    onAutoPage = {
+                        closeReaderMenu()
+                        autoPage()
+                    },
+                    onReplaceRule = { openReplaceRule() },
+                    onShowMemo = {
+                        closeReaderMenu()
+                        showBookMemo()
+                    },
+                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+                )
+
+                // 旧 ll_brightness 竖向亮度条：偏好门控在场，贴边方位随 AppConfig.brightnessVwPos。
+                ReaderBrightnessPanel(
+                    visible = chromeShowBrightnessView,
+                    progress = chromeBrightnessProgress,
+                    auto = chromeBrightnessAuto,
+                    vwPosRight = chromeBrightnessVwPosRight,
+                    onAutoToggle = { toggleBrightnessAuto() },
+                    onPosToggle = { toggleBrightnessPos() },
+                    onProgress = { onBrightnessProgress(it) },
+                    onStop = { onBrightnessStop(it) },
+                    modifier = Modifier.align(
+                        if (chromeBrightnessVwPosRight) Alignment.CenterEnd else Alignment.CenterStart,
+                    ),
                 )
 
                 // 阅读菜单半屏（更多）：条目跳转回调收口到既有 CallBack 方法。
@@ -849,6 +934,116 @@ class ReadBookActivity : BaseReadBookActivity(),
         AppConfig.isNightTheme = !AppConfig.isNightTheme
         ThemeConfig.applyDayNight(this)
         chromeNightActive = AppConfig.isNightTheme
+    }
+
+    /** 自动亮度判定：旧壳 brightnessAuto()——偏好自动亮度或关闭亮度条时视为自动。 */
+    private fun chromeBrightnessAuto(): Boolean {
+        return getPrefBoolean("brightnessAuto", true) || !chromeShowBrightnessView
+    }
+
+    /** 刷新旧菜单遗留条目壳镜像：章导航 / 链接 / 书源 / 自定义 / 亮度口径照旧壳求值。 */
+    private fun refreshChromeMenuState() {
+        val chapter = ReadBook.curTextChapter
+        chromePrevEnabled = ReadBook.durChapterIndex != 0
+        chromeNextEnabled = ReadBook.durChapterIndex != ReadBook.simulatedChapterSize - 1
+        chromeChapterUrl = chapter?.let { if (ReadBook.isLocalBook) null else it.chapter.getAbsoluteURL() }
+        chromeSourceLabel = ReadBook.bookSource?.bookSourceName ?: getString(R.string.book_source)
+        chromeSourceVisible = !ReadBook.isLocalBook
+        chromeCustomVisible = ReadBook.bookSource?.customButton == true
+        chromeMemoVisible = getPrefBoolean(PreferKey.showBookMemo, false)
+        chromeBrightnessProgress = AppConfig.readBrightness
+        chromeBrightnessAuto = chromeBrightnessAuto()
+        chromeBrightnessVwPosRight = AppConfig.brightnessVwPos
+        chromeShowBrightnessView = getPrefBoolean(PreferKey.showBrightnessView, true)
+    }
+
+    /** 章节链接动作：浏览器开 / 站内 WebView 承接，口径照旧壳 onClickChapterUrl。 */
+    private fun openChapterUrl() {
+        if (ReadBook.isLocalBook) return
+        val url = chromeChapterUrl ?: return
+        if (AppConfig.readUrlInBrowser) {
+            openUrl(url.substringBefore(",{"))
+        } else {
+            Coroutine.async {
+                startActivity<WebViewActivity> {
+                    putExtra("title", ReadBook.curTextChapter?.title)
+                    putExtra("url", url)
+                    val bookSource = ReadBook.bookSource
+                    putExtra("sourceOrigin", bookSource?.bookSourceUrl)
+                    putExtra("sourceName", bookSource?.bookSourceName)
+                    putExtra("sourceType", bookSource?.getSourceType())
+                }
+            }
+        }
+    }
+
+    /** 章节链接长按：切换「浏览器打开」偏好并落盘，口径照旧壳 onLongClickChapterUrl。 */
+    private fun toggleUrlInBrowser() {
+        if (ReadBook.isLocalBook) return
+        alert(R.string.open_fun) {
+            setMessage(R.string.use_browser_open)
+            okButton { AppConfig.readUrlInBrowser = true }
+            noButton { AppConfig.readUrlInBrowser = false }
+        }
+    }
+
+    /** 书源动作轻菜单：登录 / 本章付费 / 编辑书源 / 禁用书源，回调收口既有 CallBack。 */
+    private fun openSourceActionMenu() {
+        val hasLogin = ReadBook.bookSource?.hasLogin() == true
+        val canPay = hasLogin && ReadBook.curTextChapter?.isVip == true && ReadBook.curTextChapter?.isPay != true
+        popupActionMenu(this) {
+            item(getString(R.string.login), "login", hasLogin)
+            item(getString(R.string.chapter_pay), "chapterPay", canPay)
+            item(getString(R.string.edit_book_source), "editSource")
+            item(getString(R.string.disable_book_source), "disableSource")
+        }.show(readMenu) { action ->
+            when (action) {
+                "login" -> showLogin()
+                "chapterPay" -> payAction()
+                "editSource" -> openSourceEditActivity()
+                "disableSource" -> disableSource()
+            }
+        }
+    }
+
+    /** 自定义按钮动作：点按 / 长按走 SourceCallBack.callBackBtn，口径照旧壳。 */
+    private fun triggerCustomButton(longClick: Boolean) {
+        val book = ReadBook.book ?: return
+        val chapter = appDb.bookChapterDao.getChapter(book.bookUrl, ReadBook.durChapterIndex)
+        val event = if (longClick) SourceCallBack.LONG_CLICK_CUSTOM_BUTTON
+        else SourceCallBack.CLICK_CUSTOM_BUTTON
+        SourceCallBack.callBackBtn(
+            this,
+            event,
+            ReadBook.bookSource,
+            book,
+            chapter,
+            BookType.text
+        )
+    }
+
+    /** 自动亮度开关：翻转偏好后回刷亮度态，口径照旧壳 onClickBrightnessAuto。 */
+    private fun toggleBrightnessAuto() {
+        putPrefBoolean("brightnessAuto", !chromeBrightnessAuto)
+        refreshChromeMenuState()
+        readMenu.upBrightnessState()
+    }
+
+    /** 亮度条贴边方位：切换左 / 右并落盘，口径照旧壳 onToggleBrightnessPos。 */
+    private fun toggleBrightnessPos() {
+        AppConfig.brightnessVwPos = !AppConfig.brightnessVwPos
+        chromeBrightnessVwPosRight = AppConfig.brightnessVwPos
+    }
+
+    /** 亮度拖动中：回写进度镜像并改屏亮，口径照旧壳 onBrightnessProgressChanged。 */
+    private fun onBrightnessProgress(progress: Int) {
+        chromeBrightnessProgress = progress
+        readMenu.setScreenBrightness(progress.toFloat())
+    }
+
+    /** 亮度松手：进度落盘偏好，口径照旧壳 onBrightnessStopTracking。 */
+    private fun onBrightnessStop(progress: Int) {
+        AppConfig.readBrightness = progress
     }
 
     /** 顶栏进度文案：页口径显示页序，章口径显示章序；章未就绪回落空串。 */
@@ -2322,6 +2517,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             chromeBookTitle = ReadBook.book?.name.orEmpty()
             chromeChapterTitle = ReadBook.curTextChapter?.title.orEmpty()
             chromeProgressFraction = chromeFraction()
+            refreshChromeMenuState()
         }
     }
 
@@ -2686,6 +2882,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         } else {
             readView.autoPager.start()
             readMenu.setAutoPage(true)
+            chromeAutoPageActive = true
             screenTimeOut = -1L
             screenOffTimerStart()
         }
@@ -2695,6 +2892,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         if (isAutoPage) {
             readView.autoPager.stop()
             readMenu.setAutoPage(false)
+            chromeAutoPageActive = false
             dismissDialogFragment<AutoReadDialog>()
             upScreenTimeOut()
         }

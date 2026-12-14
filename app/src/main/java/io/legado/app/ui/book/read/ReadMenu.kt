@@ -581,24 +581,9 @@ class ReadMenu @JvmOverloads constructor(
     @Composable
     private fun MenuContent() {
         Box(Modifier.fillMaxWidth()) {
-            // 顶栏：书名 / 章节名 / 章节链接 / 来源动作 / 自定义按钮（旧顶栏条目全量保留）。
-            Column(Modifier.align(Alignment.TopCenter).fillMaxWidth()) {
-                TopBarRow()
-            }
-
-            // 旧壳 ll_brightness 竖向亮度条：偏好 showBrightnessView 关闭时不进入组合树（等价旧 GONE）；
-            // 贴边方位随 AppConfig.brightnessVwPos（旧 vw_brightness_pos_adjust 切换左 / 右）。
-            if (showBrightnessView) {
-                BrightnessPanel(
-                    modifier = Modifier.align(
-                        if (brightnessVwPos) Alignment.CenterEnd else Alignment.CenterStart,
-                    ),
-                )
-            }
-
-            // 旧底栏遗留动作簇（上一章 / 下一章 / 搜索 / 自动翻页 / 替换 / 夜间 / 备忘录 / 字体 / 设置），
-            // 条目与默认值全量保留，回调仍走既有 CallBack；ink 令牌体系重绘。
-            LegacyActionRow(Modifier.align(Alignment.BottomCenter).fillMaxWidth())
+            // 〔已迁壳〕顶栏章节链接 / 来源动作 / 自定义按钮、旧动作行（上下章 / 搜索 / 自动翻页 /
+            // 替换 / 备忘）、竖向亮度条已迁入新壳 InkReaderChrome / InkReaderPanels，由宿主 Activity
+            // 组合层挂载；本件不再组合这些旧视图节点。类与 interlock 方法、CallBack 接口保留供宿主调用。
 
             // 承接件：ink 底栏（目录 / 进度金线朱砂点 / 朗读 / 更多）。
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
