@@ -177,6 +177,11 @@ if [ "$fail" -ne 0 ]; then
 	exit 3
 fi
 
+# 16 KiB 页对齐：Android 15+ 设备要求 64 位 .so 的 PT_LOAD p_align ≥ 16384 且 STORED 条目按 16384 对齐；
+# 落文用 Cronet 自带 .so，装机会崩的问题在这里静态拦下，比等真机快。脚本自研，思路见各文件头注释。
+HERE_DIR=$(cd "$(dirname "$0")" && pwd)
+python3 "$HERE_DIR/apk_16k_check.py" "$APK" || { echo "::error::16KB 页对齐未通过（退出码 4）: $APK"; exit 4; }
+
 APK_ABS=$(cd "$(dirname "$APK")" && pwd)/$(basename "$APK")
 BYTES=$(wc -c < "$APK_ABS" | tr -d '[:space:]')
 DIGEST=$(sha256sum "$APK_ABS" | cut -d' ' -f1)
