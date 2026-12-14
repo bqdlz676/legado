@@ -15,6 +15,8 @@
 本脚本职责:
   1. --update：以内置只读种子（逐条带来源与许可）生成 topics/marx/ 下五件产物 +
      unresolved TSV，重算逐条 sha256/条数/许可分布，写出 topic_marx_manifest.json。
+     解耦口径：种子只重建条目骨架；人工按出处订正的年份/详情须同步进种子，人工标记位
+     （manual / manualSource）按条目 id 从既有产物合并保留，重跑不剥回。
   2. --check：只校验 + 比对磁盘清单，不一致即退出码 1；不写任何文件、不联网。
 
 红线:
@@ -1120,14 +1122,14 @@ NEW_WORLD = [
     (1818, None, "伦敦", "《弗兰肯斯坦》出版", "玛丽·雪莱《弗兰肯斯坦》出版，科幻文学早期代表作。", "S6", "low"),
     (1821, None, None, "拿破仑·波拿巴去世", "拿破仑病逝于圣赫勒拿岛，欧洲复辟格局延续。", "S6", "low"),
     (1825, None, None, "俄国十二月党人起义", "俄国贵族军官在圣彼得堡发动起义，要求立宪，被镇压。", "S6", "low"),
-    (1829, None, "曼彻斯特", "利物浦—曼彻斯特铁路通车", "世界上第一条城际客运铁路通车，铁路时代开启。", "S6", "low"),
+    (1830, None, "曼彻斯特", "利物浦—曼彻斯特铁路通车", "世界上第一条城际客运铁路通车，铁路时代开启。", "S6", "low"),
     (1833, None, "伦敦", "英国废除殖民地奴隶制", "英国议会通过法案废除殖民地奴隶制。", "S6", "low"),
     (1837, None, "伦敦", "维多利亚女王即位", "维多利亚女王即位，英国进入工业繁荣与殖民扩张时期。", "S6", "low"),
     (1839, None, "伦敦", "宪章派第二次请愿", "宪章派向议会递交第二次请愿书，签名者众。", "S6", "low"),
     (1842, None, "伦敦", "宪章派第三次请愿", "宪章派第三次请愿被镇压，工人运动转入低潮。", "S6", "low"),
     (1849, None, None, "法兰克福国民议会", "德意志各邦资产阶级自由派在法兰克福召开国民议会，谋求统一。", "S6", "low"),
     (1850, None, None, "加利福尼亚淘金热兴起", "美国加利福尼亚发现金矿，淘金热兴起。", "S6", "low"),
-    (1853, None, None, "太平天国起义", "中国太平天国起义定都天京，动摇清王朝统治。", "S6", "low"),
+    (1851, None, None, "太平天国起义", "1851 年 1 月金田起义，建号太平天国；1853 年攻克南京、定都天京。", "S6", "low"),
     (1856, None, "巴黎", "克里米亚战争结束", "交战各方签订巴黎和约，克里米亚战争结束。", "S6", "low"),
     (1856, None, None, "第二次鸦片战争爆发", "英法联合发动侵华战争，中国半殖民地化加深。", "S6", "low"),
     (1860, None, None, "林肯当选美国总统", "林肯当选美国总统，南北矛盾激化。", "S6", "low"),
@@ -1472,6 +1474,18 @@ def _sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _load_prior_timeline() -> dict | None:
+    """读既有 timeline.json 供人工字段按 id 合并保留；缺失/损坏返回 None（幂等、可离线）。"""
+    path = os.path.join(MARX_DIR, "timeline.json")
+    if not os.path.exists(path):
+        return None
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
 def _require_source(record, errs, where):
     src = str(record.get("source", "")).strip()
     if not src:
@@ -1572,15 +1586,38 @@ def _slug(text: str) -> str:
     return re.sub(r"[^0-9A-Za-z一-鿿]+", "-", text).strip("-")[:40]
 
 
+# 人工订正字段白名单（种子骨架与人工回源数据解耦，与 build-cpc-data.py 同一范式）。
+# 适用条件：manual / manualSource 为预留人工标记位——条目上一旦出现即按 id 从既有产物
+# 合并保留，缺省不回填、不剥回；脚本自身不生成这两个标记。种子骨架字段（year/title/detail
+# 等）以种子为准；人工按出处订正过的条目，其订正值须同步进种子（见 NEW_WORLD 铁路/太平天国两行）。
+TIMELINE_MANUAL_FIELDS = ("manual", "manualSource")
+
+
 def build_timeline():
-    """扁平时间轴记录：旧种子事件/著作逐条压平为记录，再追加世界史锚点与章节级著作。"""
+    """扁平时间轴记录：旧种子事件/著作逐条压平为记录，再追加世界史锚点与章节级著作。
+
+    解耦口径：种子只重建骨架字段；白名单内人工标记按条目 id 从既有 timeline.json 合并
+    保留，重跑 --update 不剥回。
+    """
     records: list[dict] = []
     seen: set[str] = set()
+
+    prior_doc = _load_prior_timeline()
+    prior_by_id = {
+        e.get("id"): e for e in prior_doc.get("entries", [])
+        if isinstance(e, dict) and e.get("id")
+    } if prior_doc else {}
 
     def add(rec: dict):
         if rec["id"] in seen:
             return
         seen.add(rec["id"])
+        prior = prior_by_id.get(rec["id"])
+        if prior:
+            # 解耦：种子只写骨架字段；白名单内人工标记按 id 合并保留，种子不覆盖。
+            for field in TIMELINE_MANUAL_FIELDS:
+                if field in prior:
+                    rec[field] = prior[field]
         records.append(rec)
 
     for row in merge_timeline_rows(TIMELINE_SEED, TIMELINE_R2_SEED):
@@ -1631,11 +1668,13 @@ def build_timeline():
         })
 
     records.sort(key=lambda r: (r["year"] if r["year"] is not None else 0, r["id"]))
+    # 顶层 note 属人工说明文案：既有产物已带 note 时原样保留，种子只在缺省时补默认值。
+    prior_note = prior_doc.get("note") if prior_doc else None
     return {
         "schemaVersion": 2,
         "topic": "marx",
         "layer": "timeline",
-        "note": "扁平记录：event 生平事件 / work 著作 / 章节 选读件章节 / world 同期世界史锚点；age 脚本按生年计算；取不到的年月/坐标置 null 见 unresolved。",
+        "note": prior_note or "扁平记录：event 生平事件 / work 著作 / 章节 选读件章节 / world 同期世界史锚点；age 脚本按生年计算；取不到的年月/坐标置 null 见 unresolved。",
         "persons": {p: {"birthYear": BIRTH_YEAR[p], "deathYear": (1883 if p == "marx" else 1895)} for p in BIRTH_YEAR},
         "entries": records,
     }
