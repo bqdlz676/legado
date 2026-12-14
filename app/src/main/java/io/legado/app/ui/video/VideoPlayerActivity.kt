@@ -13,18 +13,24 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.FrameLayout
 import android.widget.TextView
 import android.view.textclassifier.TextClassifier
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.addCallback
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.viewbinding.ViewBinding
 import androidx.annotation.OptIn
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
@@ -44,7 +50,6 @@ import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.data.entities.BookSource
 import io.legado.app.data.entities.RssSource
-import io.legado.app.databinding.ActivityVideoPlayerBinding
 import io.legado.app.help.GlideImageGetter
 import io.legado.app.help.TextViewTagHandler
 import io.legado.app.help.WebCacheManager
@@ -74,12 +79,12 @@ import io.legado.app.ui.login.SourceLoginActivity
 import io.legado.app.ui.rss.favorites.RssFavoritesDialog
 import io.legado.app.ui.rss.source.edit.RssSourceEditActivity
 import io.legado.app.ui.video.config.SettingsDialog
+import io.legado.app.ui.widget.TitleBar
 import io.legado.app.ui.widget.dialog.PhotoDialog
+import io.legado.app.ui.widget.image.CoverImageView
+import io.legado.app.ui.widget.image.ImageButton
 import io.legado.app.ui.widget.text.ScrollTextView
 import io.legado.app.ui2.skin.spec.SkinRegistry
-import io.legado.app.ui2.toolpage.ToolPageChrome
-import io.legado.app.ui2.toolpage.ToolPageState
-import io.legado.app.ui2.toolpage.attachToolPageShell
 import io.legado.app.utils.StartActivityContract
 import io.legado.app.utils.dpToPx
 import io.legado.app.utils.gone
@@ -96,7 +101,6 @@ import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.startActivity
 import io.legado.app.utils.toastOnUi
 import io.legado.app.utils.toggleSystemBar
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 import io.legado.app.utils.visible
 import io.noties.markwon.Markwon
 import io.noties.markwon.ext.tables.TablePlugin
@@ -107,16 +111,35 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlayerViewModel>(),
+class VideoPlayerActivity : VMBaseActivity<ViewBinding, VideoPlayerViewModel>(),
     SettingsDialog.CallBack,RssFavoritesDialog.Callback {
-    override val binding by viewBinding(ActivityVideoPlayerBinding::inflate)
+    override val isComposeContentView = true
     override val viewModel by viewModels<VideoPlayerViewModel>()
-    private val playerView: VideoPlayer by lazy { binding.playerView }
+
+    // 旧 XML 骨架宿主：GSY 表面 / 简介 / 选集列表等旧 View 整体经 AndroidView 挂进 Compose 壳正文槽；
+    // 解码器 / Surface / 缓冲策略一律留在 playerView 既有链路，本类不另立播放状态机。
+    private lateinit var legacyHost: ViewGroup
+    private val playerView: VideoPlayer by lazy { legacyHost.findViewById(R.id.playerView) }
+    private val titleBar: TitleBar by lazy { legacyHost.findViewById(R.id.title_bar) }
+    private val chapters: RecyclerView by lazy { legacyHost.findViewById(R.id.chapters) }
+    private val emptyEpisode: TextView by lazy { legacyHost.findViewById(R.id.empty_episode) }
+    private val volumes: RecyclerView by lazy { legacyHost.findViewById(R.id.volumes) }
+    private val dataView: View by lazy { legacyHost.findViewById(R.id.data) }
+    private val chaptersContainer: View by lazy { legacyHost.findViewById(R.id.chapters_container) }
+    private val tvIntroContainer: FrameLayout by lazy { legacyHost.findViewById(R.id.tv_intro_container) }
+    private val ivCover: CoverImageView by lazy { legacyHost.findViewById(R.id.iv_cover) }
+    private val ivChapter: ImageButton by lazy { legacyHost.findViewById(R.id.iv_chapter) }
+    private val tvName: TextView by lazy { legacyHost.findViewById(R.id.tv_name) }
+    private val tvAuthor: TextView by lazy { legacyHost.findViewById(R.id.tv_author) }
+    private val errorMessage: TextView by lazy { legacyHost.findViewById(R.id.error_message) }
+    private val stateError: ViewGroup by lazy { legacyHost.findViewById(R.id.state_error) }
+    private val btnRetry: TextView by lazy { legacyHost.findViewById(R.id.btn_retry) }
+
     private var starMenuItem: MenuItem? = null
     private var isIntroTextViewAttached = false
     private val introTextView by lazy {
         val inflater = LayoutInflater.from(this)
-        val view = inflater.inflate(R.layout.view_book_intro, binding.tvIntroContainer, false) as ScrollTextView
+        val view = inflater.inflate(R.layout.view_book_intro, tvIntroContainer, false) as ScrollTextView
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
             view.revealOnFocusHint = false
         }
@@ -130,10 +153,12 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
         textView.width - textView.paddingLeft - textView.paddingRight - 8.dpToPx()
     }
     private var initGetter = false
-    // 壳编排状态：正文 playerView（旧 VideoPlayer）原样保留，这里只驱动顶栏与三档浮层。
+    // 壳编排状态：正文 playerView（旧 VideoPlayer）原样保留，这里只驱动顶栏、播控条与三档浮层。
     private var pageTitle by mutableStateOf("")
-    private var pageState by mutableStateOf(ToolPageState.Loading)
+    private var pageStage by mutableStateOf(VideoPageStage.LOADING)
     private var pageMessage by mutableStateOf("")
+    private var playingState by mutableStateOf(false)
+    private var progressState by mutableStateOf(0f)
     private val glideImageGetter by lazy {
         initGetter = true
         GlideImageGetter(
@@ -181,12 +206,12 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
                 VideoPlay.upEpisodes()
                 VideoPlay.saveRead(durChapterPos)
                 if (VideoPlay.episodes.isNullOrEmpty()) {
-                    binding.chapters.visibility = View.GONE
-                    binding.emptyEpisode.visibility = View.VISIBLE
+                    chapters.visibility = View.GONE
+                    emptyEpisode.visibility = View.VISIBLE
                 } else {
-                    binding.emptyEpisode.visibility = View.GONE
-                    binding.chapters.visibility = View.VISIBLE
-                    val adapter = binding.chapters.adapter as? ChapterAdapter
+                    emptyEpisode.visibility = View.GONE
+                    chapters.visibility = View.VISIBLE
+                    val adapter = chapters.adapter as? ChapterAdapter
                     adapter?.updateData(VideoPlay.episodes)
                 }
                 upView()
@@ -220,7 +245,7 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
                 VideoPlay.singleUrl = true
             }
             intent.getStringExtra("videoTitle")?.let {
-                binding.titleBar.title = it
+                titleBar.title = it
                 VideoPlay.videoTitle = it
                 pageTitle = it
             }
@@ -239,7 +264,7 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
             VideoPlay.clonePlayState(playerView)
             playerView.setSurfaceToPlay()
             playerView.startAfterPrepared()
-            binding.titleBar.title = VideoPlay.videoTitle
+            titleBar.title = VideoPlay.videoTitle
             pageTitle = VideoPlay.videoTitle.orEmpty()
         }
         setupPlayerView()
@@ -254,55 +279,69 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
         }
     }
 
+    /** 装配 Compose 墨壳：旧 XML 骨架整体挂入 AndroidView 正文槽，顶栏 / 播控条 / 三档浮层由壳编排。 */
+    override fun renderCompose() {
+        legacyHost = LayoutInflater.from(this)
+            .inflate(R.layout.activity_video_player, FrameLayout(this), false) as ViewGroup
+        setContent {
+            VideoPageShell(
+                ui = VideoPageUi(
+                    title = pageTitle,
+                    message = pageMessage,
+                    stage = pageStage,
+                    playing = playingState,
+                    progress = progressState,
+                ),
+                onBack = { onBackPressedDispatcher.onBackPressed() },
+                onPlayPause = { togglePlayPause() },
+                onSeek = { fraction -> seekToFraction(fraction) },
+                onSpeed = { triggerSpeedEntry() },
+                onFullscreen = { toggleFullScreen() },
+                onRetry = { retryPlay() },
+            ) {
+                AndroidView(factory = { legacyHost }, modifier = Modifier.fillMaxSize())
+            }
+        }
+    }
+
     private fun initView() {
         viewModel.upStarMenuData.observe(this) { upStarMenu() }
         // 旧 View 页运行期读不到 CompositionLocal：页面底色回落默认皮肤 paperBase 静态档。
-        binding.root.setBackgroundColor(Color(SkinRegistry.default.palette.paperBase).toArgb())
+        legacyHost.setBackgroundColor(Color(SkinRegistry.default.palette.paperBase).toArgb())
         // 旧标题栏由壳顶栏取代，隐藏避免双栏；正文 playerView（Surface / 解码器）原样保留。
-        binding.titleBar.gone()
-        (binding.root as ViewGroup).attachToolPageShell {
-            ToolPageChrome(
-                title = pageTitle,
-                onBack = { onBackPressedDispatcher.onBackPressed() },
-                state = pageState,
-                message = pageMessage,
-                onRetry = { VideoPlay.startPlay(playerView) },
-            )
-        }
+        titleBar.gone()
         val book = VideoPlay.book
         if (book == null) {
-            binding.data.invisible()
-            binding.chaptersContainer.invisible()
+            dataView.invisible()
+            chaptersContainer.invisible()
             return
         }
         showBook(book)
         if (VideoPlay.episodes.isNullOrEmpty()) {
             // 无剧集 / 无章节兜底态：目录为空时显空态文案，不留白屏；数据回灌后由 upView 分支复位。
-            binding.chapters.gone()
-            binding.emptyEpisode.visible()
-            pageState = ToolPageState.Empty
+            chapters.gone()
+            emptyEpisode.visible()
+            pageStage = VideoPageStage.EMPTY
         } else {
-            binding.emptyEpisode.gone()
-            binding.chapters.visible()
+            emptyEpisode.gone()
+            chapters.visible()
             showToc(VideoPlay.episodes!!)
         }
         if (VideoPlay.volumes.isEmpty()) {
-            binding.volumes.gone()
+            volumes.gone()
         } else {
-            binding.volumes.visible()
+            volumes.visible()
             showVolumes(VideoPlay.volumes)
         }
     }
 
     private fun showBook(book: Book) {
-        binding.run {
-            showCover(book)
-            tvName.text = book.name
-            book.getRealAuthor().takeIf { it.isNotEmpty() }?.let {
-                tvAuthor.text = it
-            } ?: tvAuthor.gone()
-            showBookIntro(book)
-        }
+        showCover(book)
+        tvName.text = book.name
+        book.getRealAuthor().takeIf { it.isNotEmpty() }?.let {
+            tvAuthor.text = it
+        } ?: tvAuthor.gone()
+        showBookIntro(book)
     }
 
     inner class CustomWebViewClient : WebViewClient() {
@@ -323,7 +362,7 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
                     }
 
                     is WebViewSecurityBaseline.SchemeDecision.ExternalConfirm -> {
-                        binding.root.longSnackbar(R.string.jump_to_another_app, R.string.confirm) {
+                        legacyHost.longSnackbar(R.string.jump_to_another_app, R.string.confirm) {
                             openUrl(decision.uri)
                         }
                         true
@@ -339,7 +378,7 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
         override fun onPageFinished(view: WebView?, url: String?) {
             super.onPageFinished(view, url)
             view?.post {
-                binding.tvIntroContainer.requestLayout()
+                tvIntroContainer.requestLayout()
             }
         }
     }
@@ -348,12 +387,12 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
         val intro = book.getDisplayIntro()
         if (intro.isNullOrBlank()) {
             destroyWeb()
-            binding.tvIntroContainer.removeAllViews()
+            tvIntroContainer.removeAllViews()
             isIntroTextViewAttached = false
-            binding.tvIntroContainer.gone()
+            tvIntroContainer.gone()
             return
         }
-        binding.tvIntroContainer.visible()
+        tvIntroContainer.visible()
         if (intro.startsWith("<useweb>")) {
             val lastIndex = intro.lastIndexOf("<")
             if (lastIndex < 8) {
@@ -367,9 +406,9 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
         val tvIntro = introTextView
         if (!isIntroTextViewAttached || pooledWebView != null) {
             destroyWeb()
-            binding.tvIntroContainer.removeAllViews()
+            tvIntroContainer.removeAllViews()
             tvIntro.text = null
-            binding.tvIntroContainer.addView(tvIntro)
+            tvIntroContainer.addView(tvIntro)
             isIntroTextViewAttached = true
         }
         if (intro.startsWith("<usehtml>")) {
@@ -471,8 +510,8 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
         val webView = pooled.realWebView
         if (isIntroTextViewAttached || pooledWebView == null) {
             isIntroTextViewAttached = false
-            binding.tvIntroContainer.removeAllViews()
-            binding.tvIntroContainer.addView(webView)
+            tvIntroContainer.removeAllViews()
+            tvIntroContainer.addView(webView)
         }
         val bookUrl = VideoPlay.book?.bookUrl
             ?.takeIf { it.startsWith("http", true) }
@@ -481,16 +520,16 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
     }
 
     private fun showCover(book: Book) {
-        binding.ivCover.load(book, false)
+        ivCover.load(book, false)
     }
 
     private fun showToc(toc: List<BookChapter>) {
-        binding.ivChapter.setOnClickListener {
+        ivChapter.setOnClickListener {
             VideoPlay.book?.bookUrl?.let {
                 tocActivityResult.launch(it)
             }
         }
-        val recyclerView = binding.chapters
+        val recyclerView = chapters
         val layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         recyclerView.layoutManager = layoutManager
         val adapter = ChapterAdapter(toc,VideoPlay.chapterInVolumeIndex, false) { chapter, index ->
@@ -505,22 +544,22 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
         scrollToDurChapter(recyclerView, VideoPlay.chapterInVolumeIndex)
     }
 
-    private fun showVolumes(volumes: List<BookChapter>) {
-        val recyclerView = binding.volumes
+    private fun showVolumes(volumeList: List<BookChapter>) {
+        val recyclerView = volumes
         val layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         recyclerView.layoutManager = layoutManager
-        val adapter = ChapterAdapter(volumes,VideoPlay.durVolumeIndex, true) { chapter, index ->
+        val adapter = ChapterAdapter(volumeList,VideoPlay.durVolumeIndex, true) { chapter, index ->
             if (index != VideoPlay.durVolumeIndex) {
                 VideoPlay.durVolumeIndex = index
                 VideoPlay.chapterInVolumeIndex = 0
                 VideoPlay.upEpisodes()
                 if (VideoPlay.episodes.isNullOrEmpty()) {
-                    binding.chapters.visibility = View.GONE
-                    binding.emptyEpisode.visibility = View.VISIBLE
+                    chapters.visibility = View.GONE
+                    emptyEpisode.visibility = View.VISIBLE
                 } else {
-                    binding.emptyEpisode.visibility = View.GONE
-                    binding.chapters.visibility = View.VISIBLE
-                    val adapter = binding.chapters.adapter as? ChapterAdapter
+                    emptyEpisode.visibility = View.GONE
+                    chapters.visibility = View.VISIBLE
+                    val adapter = chapters.adapter as? ChapterAdapter
                     adapter?.updateData(VideoPlay.episodes)
                 }
                 VideoPlay.saveRead(0)
@@ -556,13 +595,13 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
 
     private fun upEpisodesView() {
         if (!VideoPlay.episodes.isNullOrEmpty()) {
-            scrollToDurChapter(binding.chapters, VideoPlay.chapterInVolumeIndex)
+            scrollToDurChapter(chapters, VideoPlay.chapterInVolumeIndex)
         }
     }
 
     private fun upVolumesView() {
         if (!VideoPlay.volumes.isEmpty()) {
-            scrollToDurChapter(binding.volumes, VideoPlay.durVolumeIndex)
+            scrollToDurChapter(volumes, VideoPlay.durVolumeIndex)
         }
     }
 
@@ -577,21 +616,47 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
                 ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE //横屏
             }
             supportActionBar?.hide()
-            binding.chaptersContainer.gone()
-            binding.data.gone()
+            chaptersContainer.gone()
+            dataView.gone()
             playerView.startWindowFullscreen(this, false, false)
         } else {
             requestedOrientation = orientation
             supportActionBar?.show()
             if (VideoPlay.book != null) {
-                binding.chaptersContainer.visible()
-                binding.data.visible()
+                chaptersContainer.visible()
+                dataView.visible()
             }
             playerView.postDelayed({
                 playerView.backFromFull(this)
             }, if (VideoPlay.isPortraitVideo) 300 else 0)
             upView()
         }
+    }
+
+    /** 播放 / 暂停：回灌 GSY 既有 clickStartIcon 链路，壳内只翻本地图标态。 */
+    private fun togglePlayPause() {
+        playingState = !playingState
+        playerView.clickStartIcon()
+    }
+
+    /** 进度跳转：按已夹取比例换算毫秒后 seekTo；不另立缓冲 / 进度状态机。 */
+    private fun seekToFraction(fraction: Float) {
+        val duration = playerView.getDuration()
+        if (duration > 0) {
+            playerView.seekTo((fraction * duration).toLong())
+        }
+    }
+
+    /** 倍速入口：触发 GSY 控制器内部 playback_speed 条目，复用既有倍速面板链路。 */
+    private fun triggerSpeedEntry() {
+        playerView.findViewById<View>(R.id.playback_speed)?.performClick()
+    }
+
+    /** 失败重试：收回旧覆层与失败档，回灌既有 startPlay 解码链路，解码器 / Surface 不动。 */
+    private fun retryPlay() {
+        stateError.gone()
+        pageStage = VideoPageStage.LOADING
+        VideoPlay.startPlay(playerView)
     }
 
 
@@ -654,26 +719,24 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
         // 失败态视觉挂接：回调只驱动空态显隐；重试回灌既有 startPlay 解码链路，不改解码策略 / 缓冲参数。
         playerView.onErrorOverlay = {
             val lastError = CodecMonitor.snapshot().lastError
-            binding.errorMessage.text = lastError?.takeIf { it.isNotBlank() }
+            errorMessage.text = lastError?.takeIf { it.isNotBlank() }
                 ?: getString(R.string.read_record_no_chapter)
-            binding.stateError.visible()
+            stateError.visible()
             // 壳失败浮层：回调只回灌既有 startPlay；解码器 / Surface / 全屏切换链路不动。
-            pageMessage = binding.errorMessage.text.toString()
-            pageState = ToolPageState.Error
+            pageMessage = errorMessage.text.toString()
+            pageStage = VideoPageStage.ERROR
         }
-        binding.btnRetry.setOnClickListener {
-            binding.stateError.gone()
-            VideoPlay.startPlay(playerView)
-        }
+        btnRetry.setOnClickListener { retryPlay() }
         playerView.setVideoAllCallBack(object : GSYSampleCallBack() {
             @SuppressLint("SourceLockedOrientationActivity")
             override fun onPrepared(url: String?, vararg objects: Any?) {
                 super.onPrepared(url, *objects)
                 playerView.post {
                     // 起播成功即收回失败空态；分辨率烙印按真实解码尺寸刷新，未知尺寸隐藏。
-                    binding.stateError.gone()
+                    stateError.gone()
                     // 起播成功收回加载 / 失败浮层；目录为空仍显空态。
-                    pageState = if (VideoPlay.episodes.isNullOrEmpty()) ToolPageState.Empty else ToolPageState.Ready
+                    pageStage = if (VideoPlay.episodes.isNullOrEmpty()) VideoPageStage.EMPTY else VideoPageStage.READY
+                    playingState = true
                     refreshResolutionBadge()
                     val player = playerView.getCurrentPlayer()
                     if (VideoPlay.lockCurScreen &&  !player.getLockCurScreen()) {
@@ -841,7 +904,8 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
     override fun observeLiveBus() {
 
         observeEventSticky<String>(EventBus.VIDEO_SUB_TITLE) {
-            binding.titleBar.title = it
+            titleBar.title = it
+            pageTitle = it
         }
 
         observeEvent<ArrayList<Int>>(EventBus.UP_VIDEO_INFO) {
