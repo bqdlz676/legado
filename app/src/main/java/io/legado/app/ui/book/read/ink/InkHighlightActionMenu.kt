@@ -3,7 +3,8 @@ package io.legado.app.ui.book.read.ink
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.ClickableText
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -28,9 +29,11 @@ fun InkHighlightActionMenu(
     Column(modifier = modifier.padding(8.dp)) {
         InkHighlightAction.entries.forEach { action ->
             Row(modifier = Modifier.padding(vertical = 6.dp)) {
-                ClickableText(
-                    text = androidx.compose.ui.text.AnnotatedString(action.label()),
-                    onClick = { onAction(action) },
+                // ClickableText 已被 Compose 标为废弃（改用 Text + LinkAnnotation）；此处只需整行点击，
+                // 用 Text + clickable 更轻且不掉语义，避免 warnings-as-errors 打断 screenshot 单测编译。
+                Text(
+                    text = action.label(),
+                    modifier = Modifier.clickable { onAction(action) },
                 )
             }
         }
