@@ -20,6 +20,9 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import androidx.activity.addCallback
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.annotation.RequiresApi
@@ -55,6 +58,9 @@ import io.legado.app.ui.code.config.SettingsDialog
 import io.legado.app.ui.widget.code.EditSafety
 import io.legado.app.ui.widget.keyboard.KeyboardToolPop
 import io.legado.app.ui2.skin.spec.SkinRegistry
+import io.legado.app.ui2.toolpage.ToolPageChrome
+import io.legado.app.ui2.toolpage.ToolPageState
+import io.legado.app.ui2.toolpage.attachToolPageShell
 import io.legado.app.utils.ColorUtils
 import io.legado.app.utils.imeHeight
 import io.legado.app.utils.putPrefBoolean
@@ -105,6 +111,12 @@ class CodeEditActivity :
     private var editorReady = false
     private var textActions: CodeTextActions? = null
 
+    // 壳编排状态：正文 editor（旧 CodeEditor）/ safeEditor（旧 WebView）原样保留，这里只驱动顶栏与三档浮层。
+    private var pageTitle by mutableStateOf("")
+    private var pageState by mutableStateOf(ToolPageState.Loading)
+    private var pageMessage by mutableStateOf("")
+    private var currentText: String = ""
+
     private enum class SafeEditorStatus {
         IDLE,
         LOADING,
@@ -127,13 +139,26 @@ class CodeEditActivity :
             if (textActions?.dismiss() != true) finish()
         }
         softKeyboardTool.attachToWindow(window)
+        // 旧标题栏由壳顶栏取代，隐藏避免双栏；正文 editor / safeEditor 原样保留在 editorContainer。
+        binding.titleBar.visibility = View.GONE
+        (binding.root as ViewGroup).attachToolPageShell {
+            ToolPageChrome(
+                title = pageTitle,
+                onBack = { onBackPressedDispatcher.onBackPressed() },
+                state = pageState,
+                message = pageMessage,
+                onRetry = { retryLoadEditor() },
+            )
+        }
         editor.colorScheme = TextMateColorScheme2.create(ThemeRegistry.getInstance()) //先设置颜色,避免一开始的白屏
         viewModel.initData(intent) {
             if (isDestroyed) return@initData
             viewModel.title?.let {
                 binding.titleBar.title = it
+                pageTitle = it
             }
             val text = viewModel.editorDraft?.text ?: viewModel.initialText
+            currentText = text
             viewModel.editorDraft?.let { viewModel.cursorPosition = it.cursorPosition }
             useSafeEditor = EditSafety.requiresSafeEditor(text)
             if (useSafeEditor) {
@@ -142,9 +167,31 @@ class CodeEditActivity :
                 setupCodeEditor(text)
             }
             editorReady = true
+            syncPageState()
             invalidateOptionsMenu()
         }
         initView()
+    }
+
+    /** 由安全编辑状态 / 编辑器就绪信号分类壳档位；编辑器生命周期、光标与输入法一律不动。 */
+    private fun syncPageState() {
+        pageState = when {
+            safeEditorStatus == SafeEditorStatus.FAILED -> ToolPageState.Error
+            safeEditorStatus == SafeEditorStatus.LOADING || !editorReady -> ToolPageState.Loading
+            currentText.isBlank() -> ToolPageState.Empty
+            else -> ToolPageState.Ready
+        }
+        pageMessage = getString(R.string.safe_code_editor_load_failed)
+    }
+
+    /** 失败重试：回灌既有初始化链路重建正文；不新开解码 / 编辑器实例。 */
+    private fun retryLoadEditor() {
+        if (useSafeEditor) {
+            setupSafeEditor(currentText)
+        } else {
+            setupCodeEditor(currentText)
+        }
+        syncPageState()
     }
 
     private fun initView() {
@@ -247,6 +294,7 @@ class CodeEditActivity :
                     safeEditorLoadTimeout = null
                     safeEditorStatus = SafeEditorStatus.READY
                     updateSafeEditorActionButtons()
+                    syncPageState()
                     view.requestFocus()
                 }
 
@@ -301,6 +349,7 @@ class CodeEditActivity :
             if (safeEditor === webView && safeEditorStatus == SafeEditorStatus.LOADING) {
                 safeEditorStatus = SafeEditorStatus.FAILED
                 updateSafeEditorActionButtons()
+                syncPageState()
                 toastOnUi(R.string.safe_code_editor_load_failed)
             }
         }.also {
@@ -314,6 +363,7 @@ class CodeEditActivity :
         safeEditorLoadTimeout = null
         safeEditorStatus = SafeEditorStatus.FAILED
         updateSafeEditorActionButtons()
+        syncPageState()
         toastOnUi(R.string.safe_code_editor_load_failed)
     }
 
@@ -326,6 +376,7 @@ class CodeEditActivity :
         safeEditor = null
         webView.destroy()
         updateSafeEditorActionButtons()
+        syncPageState()
         toastOnUi(R.string.safe_code_editor_load_failed)
     }
 

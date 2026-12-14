@@ -833,7 +833,7 @@ class BookInfoActivity :
             name = book.name,
             author = book.getRealAuthor().orEmpty(),
             origin = book.originName,
-            lasted = book.latestChapterTitle,
+            lasted = book.latestChapterTitle.orEmpty(),
             introPresent = !book.getDisplayIntro().isNullOrBlank(),
             bookMissing = false,
             inShelf = viewModel.inBookshelf,

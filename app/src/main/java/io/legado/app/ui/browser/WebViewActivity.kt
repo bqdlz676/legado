@@ -9,15 +9,20 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
 import android.webkit.ConsoleMessage
 import android.webkit.CookieManager
 import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.addCallback
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowInsetsCompat
@@ -37,6 +42,9 @@ import io.legado.app.lib.dialogs.selector
 import io.legado.app.ui.association.OnLineImportActivity
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.ui2.skin.spec.SkinRegistry
+import io.legado.app.ui2.toolpage.ToolPageChrome
+import io.legado.app.ui2.toolpage.ToolPageState
+import io.legado.app.ui2.toolpage.attachToolPageShell
 import io.legado.app.utils.ACache
 import io.legado.app.utils.gone
 import io.legado.app.utils.invisible
@@ -101,6 +109,11 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
     private var pendingWebOrientation: Int? = null
     private var wasScreenOff = false
     private var needClearHistory = true
+
+    // 壳编排状态：正文 currentWebView 仍是旧 View，这里只驱动顶栏与三档浮层。
+    private var pageTitle by mutableStateOf("")
+    private var pageState by mutableStateOf(ToolPageState.Loading)
+    private var pageMessage by mutableStateOf("")
     private val saveImage = registerForActivityResult(HandleFileContract()) {
         it.uri?.let { uri ->
             ACache.get().put(imagePathKey, uri.toString())
@@ -147,6 +160,20 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
         }
         binding.titleBar.title = intent.getStringExtra("title") ?: getString(R.string.loading)
         binding.titleBar.subtitle = intent.getStringExtra("sourceName")
+        pageTitle = binding.titleBar.title?.toString().orEmpty()
+        // 旧标题栏由壳顶栏取代，隐藏避免双栏；正文 currentWebView 原样保留在 webViewContainer。
+        binding.titleBar.gone()
+        // 纸底防白闪：本轮唯一允许的画面色改动；JS 桥 / 证书 / 白名单 / UA 链路一律不动。
+        binding.root.setBackgroundColor(Color(SkinRegistry.default.palette.paperBase).toArgb())
+        (binding.root as ViewGroup).attachToolPageShell {
+            ToolPageChrome(
+                title = pageTitle,
+                onBack = { onBackPressedDispatcher.onBackPressed() },
+                state = pageState,
+                message = pageMessage,
+                onRetry = { refresh() },
+            )
+        }
         viewModel.initData(intent) {
             val url = viewModel.baseUrl
             val headerMap = viewModel.headerMap
@@ -549,6 +576,7 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
         override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
             hideCustomView()
             pendingWebOrientation = null
+            pageState = ToolPageState.Loading
             if (needClearHistory) {
                 needClearHistory = false
                 currentWebView.clearHistory() //清除历史
@@ -571,6 +599,15 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
                 } else {
                     binding.titleBar.title = intent.getStringExtra("title")
                 }
+                pageTitle = binding.titleBar.title?.toString().orEmpty()
+                // 失败态粘住不被完成回调覆盖；无正文则显空态，否则收浮层进就绪。
+                if (pageState != ToolPageState.Error) {
+                    pageState = if (view.url.isNullOrBlank()) {
+                        ToolPageState.Empty
+                    } else {
+                        ToolPageState.Ready
+                    }
+                }
                 view.evaluateJavascript("!!window._cf_chl_opt") {
                     if (it == "true") {
                         isCloudflareChallenge = true
@@ -581,6 +618,20 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
                     }
                 }
             }
+        }
+
+        @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION", "KotlinRedundantDiagnosticSuppress")
+        override fun onReceivedError(
+            view: WebView?,
+            request: WebResourceRequest?,
+            error: WebResourceError?
+        ) {
+            // 失败浮层：回调只回灌既有 reload；不改动证书 / 白名单 / UA / JS 桥链路。
+            pageMessage = (
+                error?.description?.takeIf { it.isNotBlank() }
+                    ?: getString(R.string.draw)
+                ).toString()
+            pageState = ToolPageState.Error
         }
 
         private fun shouldOverrideUrlLoading(url: Uri): Boolean {

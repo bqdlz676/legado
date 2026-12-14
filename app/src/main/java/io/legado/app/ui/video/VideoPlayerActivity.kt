@@ -11,6 +11,7 @@ import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.TextView
 import android.view.textclassifier.TextClassifier
@@ -19,6 +20,9 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.addCallback
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.annotation.OptIn
@@ -73,6 +77,9 @@ import io.legado.app.ui.video.config.SettingsDialog
 import io.legado.app.ui.widget.dialog.PhotoDialog
 import io.legado.app.ui.widget.text.ScrollTextView
 import io.legado.app.ui2.skin.spec.SkinRegistry
+import io.legado.app.ui2.toolpage.ToolPageChrome
+import io.legado.app.ui2.toolpage.ToolPageState
+import io.legado.app.ui2.toolpage.attachToolPageShell
 import io.legado.app.utils.StartActivityContract
 import io.legado.app.utils.dpToPx
 import io.legado.app.utils.gone
@@ -123,6 +130,10 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
         textView.width - textView.paddingLeft - textView.paddingRight - 8.dpToPx()
     }
     private var initGetter = false
+    // 壳编排状态：正文 playerView（旧 VideoPlayer）原样保留，这里只驱动顶栏与三档浮层。
+    private var pageTitle by mutableStateOf("")
+    private var pageState by mutableStateOf(ToolPageState.Loading)
+    private var pageMessage by mutableStateOf("")
     private val glideImageGetter by lazy {
         initGetter = true
         GlideImageGetter(
@@ -211,6 +222,7 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
             intent.getStringExtra("videoTitle")?.let {
                 binding.titleBar.title = it
                 VideoPlay.videoTitle = it
+                pageTitle = it
             }
             val sourceKey = intent.getStringExtra("sourceKey")
             val sourceType = intent.getIntExtra("sourceType", 0)
@@ -228,6 +240,7 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
             playerView.setSurfaceToPlay()
             playerView.startAfterPrepared()
             binding.titleBar.title = VideoPlay.videoTitle
+            pageTitle = VideoPlay.videoTitle.orEmpty()
         }
         setupPlayerView()
         initView()
@@ -245,6 +258,17 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
         viewModel.upStarMenuData.observe(this) { upStarMenu() }
         // 旧 View 页运行期读不到 CompositionLocal：页面底色回落默认皮肤 paperBase 静态档。
         binding.root.setBackgroundColor(Color(SkinRegistry.default.palette.paperBase).toArgb())
+        // 旧标题栏由壳顶栏取代，隐藏避免双栏；正文 playerView（Surface / 解码器）原样保留。
+        binding.titleBar.gone()
+        (binding.root as ViewGroup).attachToolPageShell {
+            ToolPageChrome(
+                title = pageTitle,
+                onBack = { onBackPressedDispatcher.onBackPressed() },
+                state = pageState,
+                message = pageMessage,
+                onRetry = { VideoPlay.startPlay(playerView) },
+            )
+        }
         val book = VideoPlay.book
         if (book == null) {
             binding.data.invisible()
@@ -256,6 +280,7 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
             // 无剧集 / 无章节兜底态：目录为空时显空态文案，不留白屏；数据回灌后由 upView 分支复位。
             binding.chapters.gone()
             binding.emptyEpisode.visible()
+            pageState = ToolPageState.Empty
         } else {
             binding.emptyEpisode.gone()
             binding.chapters.visible()
@@ -632,6 +657,9 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
             binding.errorMessage.text = lastError?.takeIf { it.isNotBlank() }
                 ?: getString(R.string.read_record_no_chapter)
             binding.stateError.visible()
+            // 壳失败浮层：回调只回灌既有 startPlay；解码器 / Surface / 全屏切换链路不动。
+            pageMessage = binding.errorMessage.text.toString()
+            pageState = ToolPageState.Error
         }
         binding.btnRetry.setOnClickListener {
             binding.stateError.gone()
@@ -644,6 +672,8 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
                 playerView.post {
                     // 起播成功即收回失败空态；分辨率烙印按真实解码尺寸刷新，未知尺寸隐藏。
                     binding.stateError.gone()
+                    // 起播成功收回加载 / 失败浮层；目录为空仍显空态。
+                    pageState = if (VideoPlay.episodes.isNullOrEmpty()) ToolPageState.Empty else ToolPageState.Ready
                     refreshResolutionBadge()
                     val player = playerView.getCurrentPlayer()
                     if (VideoPlay.lockCurScreen &&  !player.getLockCurScreen()) {

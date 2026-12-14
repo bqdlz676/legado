@@ -5,8 +5,12 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.SubMenu
+import android.view.ViewGroup
 import androidx.activity.addCallback
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.view.isGone
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -20,6 +24,9 @@ import io.legado.app.model.remote.RemoteBook
 import io.legado.app.ui.about.AppLogDialog
 import io.legado.app.ui.book.import.BaseImportBookActivity
 import io.legado.app.ui.widget.SelectActionBar
+import io.legado.app.ui2.toolpage.ToolPageChrome
+import io.legado.app.ui2.toolpage.ToolPageState
+import io.legado.app.ui2.toolpage.attachToolPageShell
 import io.legado.app.utils.ArchiveUtils
 import io.legado.app.utils.FileDoc
 import io.legado.app.utils.find
@@ -42,8 +49,14 @@ class RemoteBookActivity : BaseImportBookActivity<RemoteBookViewModel>(),
     private val adapter by lazy { RemoteBookAdapter(this, this) }
     private var groupMenu: SubMenu? = null
 
+    // 壳编排状态：正文 recyclerView（旧导入列表）原样保留，这里只驱动顶栏与三档浮层。
+    private var pageTitle by mutableStateOf("")
+    private var pageState by mutableStateOf(ToolPageState.Loading)
+    private var pageMessage by mutableStateOf("")
+
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         searchView.queryHint = getString(R.string.screen) + " • " + getString(R.string.remote_book)
+        pageTitle = getString(R.string.remote_book)
         onBackPressedDispatcher.addCallback(this) {
             if (!goBackDir()) {
                 finish()
@@ -56,11 +69,29 @@ class RemoteBookActivity : BaseImportBookActivity<RemoteBookViewModel>(),
             }
             initView()
             initEvent()
+            // 壳覆盖层：顶栏 + 三档浮层走 Compose；正文 recyclerView 原样保留，导入队列 / 文件解析不动。
+            (binding.root as ViewGroup).attachToolPageShell {
+                ToolPageChrome(
+                    title = pageTitle,
+                    onBack = { onBackPressedDispatcher.onBackPressed() },
+                    state = pageState,
+                    message = pageMessage,
+                    onRetry = { upPath() },
+                )
+            }
             launch {
                 viewModel.dataFlow.conflate().collect { sortedRemoteBooks ->
                     binding.refreshProgressBar.isAutoLoading = false
                     binding.tvEmptyMsg.isGone = sortedRemoteBooks.isNotEmpty()
                     adapter.setItems(sortedRemoteBooks)
+                    // 失败态粘住不被出流回调覆盖；其余按加载 / 空态 / 就绪显档。
+                    if (pageState != ToolPageState.Error) {
+                        pageState = when {
+                            binding.refreshProgressBar.isAutoLoading -> ToolPageState.Loading
+                            sortedRemoteBooks.isEmpty() -> ToolPageState.Empty
+                            else -> ToolPageState.Ready
+                        }
+                    }
                     delay(500)
                 }
             }
@@ -72,6 +103,9 @@ class RemoteBookActivity : BaseImportBookActivity<RemoteBookViewModel>(),
 
     override fun observeLiveBus() {
         viewModel.permissionDenialLiveData.observe(this) {
+            // 权限 / 目录不可用：壳失败浮层，重试回灌既有 upPath 加载链路；不改导入队列。
+            pageMessage = getString(R.string.select_book_folder)
+            pageState = ToolPageState.Error
             localBookTreeSelect.launch {
                 title = getString(R.string.select_book_folder)
             }

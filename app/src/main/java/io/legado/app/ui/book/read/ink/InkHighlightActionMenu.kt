@@ -3,9 +3,13 @@ package io.legado.app.ui.book.read.ink
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.ClickableText
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.sp
+import io.legado.app.ui.components.ComponentTokens
 import androidx.compose.ui.unit.dp
 import io.legado.app.data.entities.BookHighlight
 
@@ -28,9 +32,12 @@ fun InkHighlightActionMenu(
     Column(modifier = modifier.padding(8.dp)) {
         InkHighlightAction.entries.forEach { action ->
             Row(modifier = Modifier.padding(vertical = 6.dp)) {
-                ClickableText(
-                    text = androidx.compose.ui.text.AnnotatedString(action.label()),
-                    onClick = { onAction(action) },
+                // ClickableText 在 foundation 已升为 ERROR 级废弃；app 模块不带 material3、不用
+                // LinkAnnotation，故改 BasicText + clickable：整行可点语义不变，取色只走 ComponentTokens。
+                BasicText(
+                    text = action.label(),
+                    modifier = Modifier.clickable { onAction(action) },
+                    style = TextStyle(fontSize = 14.sp, color = ComponentTokens.textPrimary),
                 )
             }
         }
