@@ -35,11 +35,11 @@ class AudioLyricChainContractTest {
         // LRC 装载环：解析出时间轴行后必须真正 loadLyric 进视图。
         assertTrue(
             "补喂链路必须调用 feedLyricToView",
-            activity.contains("feedLyricToView(sourceLrc, entries)"),
+            activity.contains("feedLyricToView(sourceLrc, lyricEntries)"),
         )
         assertTrue(
             "歌词必须装载进 LyricViewX",
-            activity.contains("view.loadLyric(entries)"),
+            activity.contains("view.loadLyric(lyricEntries)"),
         )
         // 进度环：播放进度回调必须 updateTime 驱动当前行滚动 / 高亮。
         assertTrue(

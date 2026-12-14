@@ -479,21 +479,21 @@ class AudioPlayActivity :
             }
             if (oldLyric != sourceLrc) return@launch
             // Sources may return only LRC metadata when no subtitles are available.
-            var entries = withContext(Default) {
+            var lyricEntries = withContext(Default) {
                 LyricUtil.parseLrc(arrayOf(resolved.text, null))
             }
             // 本地同名 .lrc 若只有元数据 / 无时间轴行，回退再试书源 LRC，不把有效源歌词 let 掉。
-            if (entries.isNullOrEmpty()) {
-                entries = withContext(Default) {
+            if (lyricEntries.isNullOrEmpty()) {
+                lyricEntries = withContext(Default) {
                     LyricUtil.parseLrc(arrayOf(sourceLrc, null))
                 }
             }
-            if (entries.isNullOrEmpty()) {
+            if (lyricEntries.isNullOrEmpty()) {
                 lyricView?.gone()
                 return@launch
             }
             lyricPresentState = true
-            feedLyricToView(sourceLrc, entries)
+            feedLyricToView(sourceLrc, lyricEntries)
         }
     }
 
@@ -502,17 +502,17 @@ class AudioPlayActivity :
         lyricView = view
         val retained = oldLyric ?: return
         lifecycleScope.launch {
-            val entries = withContext(Default) {
+            val lyricEntries = withContext(Default) {
                 LyricUtil.parseLrc(arrayOf(retained, null))
             }
-            if (oldLyric != retained || entries.isNullOrEmpty()) return@launch
-            feedLyricToView(retained, entries)
+            if (oldLyric != retained || lyricEntries.isNullOrEmpty()) return@launch
+            feedLyricToView(retained, lyricEntries)
         }
     }
 
     private fun feedLyricToView(
         sourceLrc: String,
-        entries: List<LyricEntry>,
+        lyricEntries: List<LyricEntry>,
     ) {
         val view = lyricView ?: return
         if (!lyricOn) {
@@ -540,7 +540,7 @@ class AudioPlayActivity :
             if (target.width <= 32.dpToPx()) {
                 target.doOnNextLayout(::loadLyricWhenWide)
             } else {
-                view.loadLyric(entries)
+                view.loadLyric(lyricEntries)
                 view.visible()
                 upLyricP(AudioPlay.durChapterPos)
             }

@@ -122,12 +122,10 @@ class AudioEpisodeUnitTest {
             .substringBefore("override fun upLyricP(position: Int)")
         val hide = upLyric.indexOf("lyricView?.gone()")
         val background = upLyric.indexOf("withContext(Default)")
-        val parse = upLyric.indexOf("LyricUtil.parseLrc(arrayOf(lyric, null))")
-        val emptyOrStale = upLyric.indexOf(
-            "if (oldLyric != lyric || lyricEntries.isNullOrEmpty()) return@launch"
-        )
+        val parse = upLyric.indexOf("LyricUtil.parseLrc(arrayOf(resolved.text, null))")
+        val emptyOrStale = upLyric.indexOf("if (lyricEntries.isNullOrEmpty())")
         val layout = upLyric.indexOf("fun loadLyricWhenWide(target:")
-        val staleLayout = upLyric.indexOf("if (oldLyric != lyric) return", layout)
+        val staleLayout = upLyric.indexOf("if (oldLyric != sourceLrc) return", layout)
         val load = upLyric.indexOf("view.loadLyric(lyricEntries)")
 
         assertTrue(hide >= 0)
