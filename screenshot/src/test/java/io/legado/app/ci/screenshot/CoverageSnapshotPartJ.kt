@@ -19,13 +19,8 @@ import io.legado.app.data.entities.BookSourcePart
 import io.legado.app.ui.book.audio.AudioPlayStage
 import io.legado.app.ui.book.audio.resolveAudioPlayStage
 import io.legado.app.ui.book.read.ink.InkTokens
-import io.legado.app.ui.book.source.manage.BookSourceSort
-import io.legado.app.ui.book.source.manage.ManageSheet
-import io.legado.app.ui.book.source.manage.SourceManageActions
-import io.legado.app.ui.book.source.manage.SourceManageCallbacks
 import io.legado.app.ui.book.source.manage.SourceManageScreen
 import io.legado.app.ui.book.source.manage.SourceManageUiState
-import io.legado.app.ui.book.source.manage.SourcePreset
 import io.legado.app.ui.book.toc.TocListItem
 import io.legado.app.ui.book.toc.TocListState
 import io.legado.app.ui.main.bookshelf.BooksealBridge
@@ -383,68 +378,4 @@ class CoverageSnapshotPartJ {
             )
         }
     }
-}
-
-// ─────────────────────────── 空回调桩 ───────────────────────────
-// 〔为什么桩实现落本文件〕管理屏 state-only 重载把副作用出口收口到回调接口；帧内不接 VM，
-// 用空实现桩替代真实分支，方法签名与接口逐条对齐，不做任何 mock / 反射 / 私有字段回填。
-
-private object NoopManageCallbacks : SourceManageCallbacks {
-    override fun onQueryChange(text: String) = Unit
-    override fun onOpenSheet(sheet: ManageSheet) = Unit
-    override fun onCloseSheet() = Unit
-    override fun onSelectPreset(preset: SourcePreset, groupName: String?) = Unit
-    override fun onSetCheckStatusFilter(index: Int) = Unit
-    override fun onRetry() = Unit
-    override fun hostLabelOf(sourceUrl: String): String = ""
-    override fun onToggleSelect(sourceUrl: String) = Unit
-    override fun onToggleEnable(enable: Boolean, source: BookSourcePart) = Unit
-    override fun onDismissToast(id: Long) = Unit
-    override fun onSelectAll() = Unit
-    override fun onDeleteSelection() = Unit
-    override fun onSetSort(sort: BookSourceSort) = Unit
-    override fun onToggleAscending() = Unit
-    override fun onToggleGroupByDomain() = Unit
-    override fun onToggleShowCheckStatus() = Unit
-    override fun onToggleShowBookshelfCount() = Unit
-    override fun onToggleBlockSourceNavigation() = Unit
-    override fun onDeleteGroup(group: String) = Unit
-    override fun onRenameGroup(oldGroup: String, newGroup: String?) = Unit
-    override fun onAddGroup(group: String) = Unit
-    override fun cachedImportUrls(): List<String> = emptyList()
-    override fun onRemoveCachedImportUrl(url: String) = Unit
-    override fun onRememberImportUrl(url: String) = Unit
-    override fun onTopSource(sources: List<BookSourcePart>) = Unit
-    override fun onBottomSource(sources: List<BookSourcePart>) = Unit
-    override fun onToggleExplore(enable: Boolean, source: BookSourcePart) = Unit
-    override fun onDeleteSource(source: BookSourcePart) = Unit
-    override fun onEnableSelection() = Unit
-    override fun onDisableSelection() = Unit
-    override fun onRevertSelection() = Unit
-    override fun onEnableSelectExplore() = Unit
-    override fun onDisableSelectExplore() = Unit
-    override fun onAddToGroups(selection: List<BookSourcePart>, group: String) = Unit
-    override fun onRemoveFromGroups(selection: List<BookSourcePart>, group: String) = Unit
-    override fun onSelectCheckedInterval() = Unit
-}
-
-private object NoopManageActions : SourceManageActions {
-    override fun onBack() = Unit
-    override fun onAddSource() = Unit
-    override fun onAddJsSource() = Unit
-    override fun onImportLocal() = Unit
-    override fun onImportOnline(url: String?) = Unit
-    override fun onImportQr() = Unit
-    override fun onEdit(source: BookSourcePart) = Unit
-    override fun onDebug(source: BookSourcePart) = Unit
-    override fun onSearch(source: BookSourcePart) = Unit
-    override fun onLogin(source: BookSourcePart) = Unit
-    override fun onExport(selection: List<BookSourcePart>) = Unit
-    override fun onShare(selection: List<BookSourcePart>) = Unit
-    override fun onCheckSource(keyword: String) = Unit
-    override fun onShowCheckConfig() = Unit
-    override fun onHelp() = Unit
-    override fun onCopyText(text: String) = Unit
-    override fun onPassphraseShare(url: String) = Unit
-    override fun onStopCheck() = Unit
 }

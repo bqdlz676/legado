@@ -21,9 +21,11 @@ REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "$REPO_ROOT" || exit 2
 
 DIFF=""
+SCAN_DIR=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --diff) DIFF="$2"; shift 2 ;;
+    --scan-dir) SCAN_DIR="$2"; shift 2 ;;
     *) echo "presubmit: 未知参数 $1" >&2; exit 2 ;;
   esac
 done
@@ -54,12 +56,21 @@ fi
 # 2. kotlin_sanity：仓库自带，必跑
 run_gate kotlin_sanity python3 docs/tools/kotlin_sanity.py --repo . --diff "$DIFF"
 
-# 3. footgun-scan：装在各机器用户技能目录里，路径不固定，找不到就明确跳过（不假装通过）
+# 3. footgun-scan：必须由「产出这单的那个槽」在它自己的 worktree 里跑（那里 HEAD 就是分支头），
+#    再顺手用 --scan-dir 把路径交回 presubmit 复核。
+#    为什么不在 presubmit 里自动开临时 worktree：本仓 5.5 万个文件，开一次要检出全树（分钟级 + 重 IO），
+#    与「禁高负载」直接冲突；而且 /tmp 上中文 assets 还会检出失败。
 FOOTGUN="$HOME/.doubao/agent_mode/workspace/.user_skills/kotlin-footguns/skills/footgun-scan/scripts/scan.py"
-if [ -f "$FOOTGUN" ]; then
-  # --fail 让任何 likely 命中即退 1；范围与该 diff 同一 BASE
+if [ -f "$FOOTGUN" ] && [ -n "${SCAN_DIR:-}" ]; then
   BASE_SHA="${DIFF%%..*}"
-  run_gate footgun_scan python3 "$FOOTGUN" --base "$BASE_SHA"
+  if ( cd "$SCAN_DIR" && python3 "$FOOTGUN" --base "$BASE_SHA" --fail ); then
+    echo "--- [footgun_scan] OK ($SCAN_DIR)"
+  else
+    echo "--- [footgun_scan] RED ($SCAN_DIR)" >&2
+    FAILED="${FAILED}footgun_scan "
+  fi
+elif [ -f "$FOOTGUN" ]; then
+  echo "--- [footgun_scan] SKIP：未给 --scan-dir（请产出槽在自己 worktree 里跑并回报 RC）"
 else
   echo "--- [footgun_scan] SKIP：未安装 kotlin-footguns 技能（$FOOTGUN 不存在）"
 fi

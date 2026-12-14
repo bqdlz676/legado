@@ -270,8 +270,10 @@ class CoverageSnapshotPartF {
 // ─────────────────────────── 空回调桩 ───────────────────────────
 // 〔为什么桩实现落本文件〕三屏 state-only 重载把副作用出口收口到回调接口；帧内不接 VM，
 // 用空实现桩替代真实分支，方法签名与接口逐条对齐，不做任何 mock / 反射 / 私有字段回填。
+// 〔可见性〕管理屏两个桩被 PartJ 等其他帧文件共用，故用 internal 而非 file-private，
+// 避免跨帧复制第二份同签名对象触发 Redeclaration。
 
-private object NoopManageCallbacks : SourceManageCallbacks {
+internal object NoopManageCallbacks : SourceManageCallbacks {
     override fun onQueryChange(text: String) = Unit
     override fun onOpenSheet(sheet: ManageSheet) = Unit
     override fun onCloseSheet() = Unit
@@ -310,7 +312,7 @@ private object NoopManageCallbacks : SourceManageCallbacks {
     override fun onSelectCheckedInterval() = Unit
 }
 
-private object NoopManageActions : SourceManageActions {
+internal object NoopManageActions : SourceManageActions {
     override fun onBack() = Unit
     override fun onAddSource() = Unit
     override fun onAddJsSource() = Unit

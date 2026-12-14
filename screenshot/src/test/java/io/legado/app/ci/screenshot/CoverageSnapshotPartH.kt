@@ -257,6 +257,7 @@ class CoverageSnapshotPartH {
             deleteAlert = "删除提示",
             clearCache = "清缓存",
             log = "日志",
+            retry = "重试",
         )
 
         // 断言：封面条目在位；派生展示封面空白（素绢兜底）；非书缺失；书名 / 作者非空。
