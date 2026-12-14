@@ -70,15 +70,16 @@ class ToolPageContractTest {
         assertTrue(source.contains("getStringExtra(\"videoTitle\")"))
         // 正文大件保留：GSY 播放器 Surface / 回调留在 Activity，解码器与全屏切换逻辑未动。
         assertTrue(source.contains("playerView"))
-        // 壳已接线：attachToolPageShell 挂载壳；正文 playerView（binding.playerView）仍是旧 View。
-        assertTrue(source.contains("attachToolPageShell"))
-        assertTrue(source.contains("ToolPageShell"))
-        assertTrue(source.contains("binding.playerView"))
+        // 壳已接线：renderCompose 挂 VideoPageShell；旧 XML 骨架经 AndroidView 挂正文槽，playerView 仍是旧 View。
+        assertTrue(source.contains("override fun renderCompose()"))
+        assertTrue(source.contains("VideoPageShell("))
+        assertTrue(source.contains("AndroidView(factory = { legacyHost }"))
+        assertTrue(source.contains("legacyHost.findViewById(R.id.playerView)"))
         // 三档真实可达：加载 / 失败可重试（startPlay 回调）/ 空态均有触发点。
-        assertTrue(source.contains("ToolPageState.Loading"))
-        assertTrue(source.contains("ToolPageState.Error"))
-        assertTrue(source.contains("ToolPageState.Empty"))
-        assertTrue(source.contains("onRetry = { VideoPlay.startPlay(playerView) }"))
+        assertTrue(source.contains("VideoPageStage.LOADING"))
+        assertTrue(source.contains("VideoPageStage.ERROR"))
+        assertTrue(source.contains("VideoPageStage.EMPTY"))
+        assertTrue(source.contains("VideoPlay.startPlay(playerView)"))
         // 失败可重试 / 空态挂钩点：stateError、btnRetry、emptyEpisode 在场。
         assertTrue(source.contains("stateError"))
         assertTrue(source.contains("btnRetry"))
