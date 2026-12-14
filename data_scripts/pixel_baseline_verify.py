@@ -33,7 +33,7 @@ import os
 import sys
 import tempfile
 
-import numpy as np  # 像素差分主路径；runner 预装 numpy（与 check-sky-colors.py 同口径）
+import numpy as np  # 像素差分主路径；由 workflow 的 Install pixel gate deps 步骤安装，runner 不自带
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

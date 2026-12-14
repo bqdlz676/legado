@@ -153,6 +153,14 @@ jobs:
             --no-daemon --build-cache --stacktrace 2>&1 | tee -a gradle-pixel-verify.log
           exit "${PIPESTATUS[0]}"
 
+      # 外置门靠 numpy + pillow 做像素差分；github-hosted runner 并不预装（2026-12-14 实测
+      # ModuleNotFoundError: No module named 'numpy' 直接判红），故显式安装，已装则跳过以免白等。
+      - name: Install pixel gate deps (numpy, pillow)
+        run: |
+          set -euo pipefail
+          python3 -c "import numpy, PIL" 2>/dev/null && { echo "numpy/pillow 已存在，跳过安装"; exit 0; }
+          python3 -m pip install --quiet --disable-pip-version-check numpy pillow
+
       # 外置像素门：单通道容差 8/255、变化像素 ≤1.0%、4×6 网格热区点名；
       # 失败信息逐条指明帧 / 区域 / 差异比例，清单与阈值唯一事实源 screenshot/pixel-baseline.json。
       - name: PixelVerify external threshold gate
