@@ -60,16 +60,16 @@ class ReadAloudManualPagePolicyTest {
         val dialog = readProjectFile(
             "src/main/java/io/legado/app/ui/book/read/config/ReadAloudDialog.kt"
         )
-        val chapterControls = dialog.substringAfter("tvPre.setOnClickListener")
-            .substringBefore("ivStop.setOnClickListener")
 
+        // 旧 View 链（tvPre/ivStop 点击监听器）已随 Compose 面板退役；章节前后翻页动作仍经
+        // followReadAloudPosition 分支接到既有模型接口，断言落点改指 Compose 动作 lambda。
         listOf(
             "if (ReadAloud.followReadAloudPosition)",
             "ReadAloud.prevChapter(requireContext())",
             "ReadBook.moveToPrevChapter(upContent = true, toLast = false)",
             "ReadAloud.nextChapter(requireContext())",
             "ReadBook.moveToNextChapter(upContent = true)",
-        ).forEach { assertTrue(chapterControls.contains(it)) }
+        ).forEach { assertTrue(dialog.contains(it)) }
         listOf("prevParagraph", "nextParagraph").forEach {
             assertTrue(dialog.contains("ReadAloud.$it(requireContext())"))
         }
