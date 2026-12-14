@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -40,9 +41,11 @@ import io.legado.app.R
 import io.legado.app.ui.book.source.SourceSheetExitHost
 import io.legado.app.ui.book.source.rememberSourceSheetExitController
 import io.legado.app.ui.components.InkButton
+import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.InkHalfSheet
 import io.legado.app.ui.components.InkLoadingDots
 import io.legado.app.ui.components.InkToastHost
+import io.legado.app.ui.components.contract.ComponentSystemParams
 import io.legado.app.ui2.emptystate.EmptyStateVariants
 import io.legado.app.ui2.emptystate.EmptyVariant
 import io.legado.app.ui2.skin.compose.LocalSkin
@@ -135,6 +138,7 @@ fun SourceEditScreen(
             EditHeader(
                 onBack = actions::onBack,
                 onSave = actions::onSave,
+                saving = state.saving,
                 onOverflow = {
                     if (overflowExit.canOpen) {
                         overflowOpen = true
@@ -158,7 +162,7 @@ fun SourceEditScreen(
 
                 val fields = state.fields[activeTab].orEmpty()
                 if (fields.isEmpty()) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Box(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.Center) {
                         EmptyStateVariants(
                             variant = EmptyVariant.FirstRun,
                             description = stringResource(R.string.source_empty_filter),
@@ -166,7 +170,7 @@ fun SourceEditScreen(
                     }
                 } else {
                     LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(
                             start = 16.dp, end = 16.dp, top = 10.dp, bottom = 96.dp,
@@ -184,11 +188,20 @@ fun SourceEditScreen(
                     }
                 }
             }
+
+            if (!state.loading) {
+                BottomActionBar(
+                    onDebug = actions::onDebug,
+                    onPaste = actions::onPaste,
+                    onQr = actions::onQr,
+                )
+            }
         }
 
         InkToastHost(
             toasts = state.toasts,
             modifier = Modifier.align(Alignment.BottomCenter),
+            onAction = { actions.onSave() },
             onDismiss = { callbacks.onDismissToast(it.id) },
         )
 
@@ -239,7 +252,7 @@ fun SourceEditScreen(
 // ───────────────────────────── 顶栏 ─────────────────────────────
 
 @Composable
-private fun EditHeader(onBack: () -> Unit, onSave: () -> Unit, onOverflow: () -> Unit) {
+private fun EditHeader(onBack: () -> Unit, onSave: () -> Unit, saving: Boolean, onOverflow: () -> Unit) {
     val palette = LocalSkin.current.palette
     Row(
         modifier = Modifier
@@ -258,7 +271,12 @@ private fun EditHeader(onBack: () -> Unit, onSave: () -> Unit, onOverflow: () ->
             ),
             modifier = Modifier.weight(1f),
         )
-        InkButton(text = stringResource(R.string.action_save), onClick = onSave)
+        InkButton(
+            text = stringResource(R.string.action_save),
+            onClick = onSave,
+            enabled = !saving,
+            loading = saving,
+        )
         HeaderButton(label = "⋯", onClick = onOverflow)
     }
 }
@@ -267,12 +285,55 @@ private fun EditHeader(onBack: () -> Unit, onSave: () -> Unit, onOverflow: () ->
 private fun HeaderButton(label: String, onClick: () -> Unit) {
     val palette = LocalSkin.current.palette
     Box(
-        modifier = Modifier.size(48.dp).clickable(onClick = onClick),
+        modifier = Modifier.size(ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         androidx.compose.foundation.text.BasicText(
             text = label,
             style = TextStyle(color = Color(palette.textPrimary), fontFamily = FontFamily.Serif, fontSize = 20.sp),
+        )
+    }
+}
+
+// ───────────────────────────── 底部动作区 ─────────────────────────────
+
+/**
+ * 底部常驻动作区：调试 / 粘贴导入 / 扫码导入三条主路径；次要动作（登录、搜索、Cookie、
+ * 复制、分享、变量、日志、帮助、插入参数 / 分组 / 文件、教程）仍收在溢出半屏内。
+ */
+@Composable
+private fun BottomActionBar(
+    onDebug: () -> Unit,
+    onPaste: () -> Unit,
+    onQr: () -> Unit,
+) {
+    val palette = LocalSkin.current.palette
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .clip(RoundedCornerShape(ComponentSystemParams.RADIUS_CARD_DP.dp))
+            .background(Color(palette.paperRaised)),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        InkButton(
+            text = stringResource(R.string.debug_source),
+            onClick = onDebug,
+            modifier = Modifier.weight(1f),
+            variant = InkButtonVariant.SECONDARY,
+        )
+        InkButton(
+            text = stringResource(R.string.paste_source),
+            onClick = onPaste,
+            modifier = Modifier.weight(1f),
+            variant = InkButtonVariant.SECONDARY,
+        )
+        InkButton(
+            text = stringResource(R.string.import_by_qr_code),
+            onClick = onQr,
+            modifier = Modifier.weight(1f),
+            variant = InkButtonVariant.SECONDARY,
         )
     }
 }
@@ -375,6 +436,7 @@ private fun TypeChip(label: String, selected: Boolean, onClick: () -> Unit) {
             .clip(RoundedCornerShape(50))
             .background(if (selected) Color(palette.gold1) else Color(palette.paperBase))
             .clickable(onClick = onClick)
+            .heightIn(min = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp)
             .padding(horizontal = 14.dp, vertical = 8.dp),
     ) {
         androidx.compose.foundation.text.BasicText(
@@ -395,6 +457,7 @@ private fun OptionToggle(label: String, checked: Boolean, onChange: (Boolean) ->
         Modifier
             .fillMaxWidth()
             .clickable { onChange(!checked) }
+            .heightIn(min = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -467,7 +530,7 @@ private fun FieldRow(
                 modifier = Modifier.weight(1f),
             )
             Box(
-                Modifier.size(48.dp).clickable(onClick = onFullEdit),
+                Modifier.size(ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp).clickable(onClick = onFullEdit),
                 contentAlignment = Alignment.Center,
             ) {
                 androidx.compose.foundation.text.BasicText(
@@ -557,6 +620,7 @@ private fun SheetAction(
         Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
+            .heightIn(min = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp)
             .padding(horizontal = 8.dp, vertical = 12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
