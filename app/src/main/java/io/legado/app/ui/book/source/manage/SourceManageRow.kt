@@ -35,8 +35,10 @@ import io.legado.app.R
 import io.legado.app.data.entities.BookSourceCheckState
 import io.legado.app.data.entities.BookSourcePart
 import io.legado.app.model.Debug
+import io.legado.app.ui.book.read.ink.InkIconButton
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkSwitch
+import io.legado.app.ui.components.contract.ComponentSystemParams
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.ui2.skin.model.SkinPalette
@@ -109,7 +111,8 @@ fun SourceManageRow(
                     interactionSource = interaction,
                     indication = null,
                     onClick = { if (inSelectionMode) onToggleSelect() else onOpenEdit() },
-                    onLongClick = onMore,
+                    // 空选状态下长按本行即勾选首条并进入多选；选择模式内长按同样走 toggle，与点按口径一致。
+                    onLongClick = onToggleSelect,
                 )
                 .padding(horizontal = ComponentTokens.spaceSm, vertical = ComponentTokens.spaceSm),
             verticalAlignment = Alignment.CenterVertically,
@@ -262,22 +265,14 @@ private fun checkStatusColor(status: String, palette: SkinPalette): Color = when
     else -> Color(palette.textSecondary)
 }
 
-/** 更多操作入口：40dp 触达区，三点石青灰。 */
+/** 更多操作入口：承接原长按弹出的单条操作 Sheet；触达区取最小触控档，三点石青灰。 */
 @Composable
 private fun MoreButton(onClick: () -> Unit) {
     // 三点 glyph 取副文茶褐 textSecondary；组合期读一次色板，不进绘制回调。
     val palette = LocalSkin.current.palette
-    val gesture = remember { MutableInteractionSource() }
-    Box(
-        modifier = Modifier
-            .size(40.dp)
-            .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
-            .combinedClickable(
-                interactionSource = gesture,
-                indication = null,
-                onClick = onClick,
-            ),
-        contentAlignment = Alignment.Center,
+    InkIconButton(
+        onClick = onClick,
+        modifier = Modifier.size(ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             repeat(3) {
