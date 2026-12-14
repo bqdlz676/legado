@@ -251,6 +251,8 @@ private fun RuleList(
             ToolRow(
                 onClick = { if (state.selectionMode) onToggleSelect(rule.name) else onEdit(rule) },
                 selected = selected,
+                // 空选状态下长按本行即勾选首条并进入多选；单条操作仍由行内 上移/下移/编辑/删除 承接，能力不丢。
+                onLongClick = { onToggleSelect(rule.name) },
             ) {
                 Column(Modifier.fillMaxWidth()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
