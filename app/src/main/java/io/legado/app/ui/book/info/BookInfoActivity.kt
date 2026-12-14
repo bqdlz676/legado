@@ -831,7 +831,7 @@ class BookInfoActivity :
         showCover(book)
         uiState = uiState.copy(
             name = book.name,
-            author = book.getRealAuthor(),
+            author = book.getRealAuthor().orEmpty(),
             origin = book.originName,
             lasted = book.latestChapterTitle,
             introPresent = !book.getDisplayIntro().isNullOrBlank(),
