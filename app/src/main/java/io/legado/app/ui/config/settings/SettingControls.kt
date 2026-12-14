@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.rememberSpringEnter
@@ -166,7 +167,8 @@ fun InkSearchField(
             textStyle = TextStyle(
                 color = Color(palette.textPrimary),
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                // 正文回字体系统宋体族槽；注音 / 占位小字维持无衬线，不随正文字体切换。
+                fontFamily = InkFonts.composeFamily,
             ),
             modifier = Modifier.weight(1f),
             decorationBox = { inner ->
@@ -261,7 +263,8 @@ fun GroupHeader(text: String, modifier: Modifier = Modifier) {
         style = TextStyle(
             color = Color(palette.info),
             fontSize = 14.sp,
-            fontFamily = FontFamily.SansSerif,
+            // 分组标题正文回字体系统宋体族槽；不内联字族字面量。
+            fontFamily = InkFonts.composeFamily,
             letterSpacing = 1.5.sp,
         ),
     )

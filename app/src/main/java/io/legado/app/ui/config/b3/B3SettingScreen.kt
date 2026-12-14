@@ -3,6 +3,7 @@ package io.legado.app.ui.config.b3
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -10,8 +11,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.item
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -35,7 +40,9 @@ import io.legado.app.ui.config.diag.DiagnosticPanelRoute
 import io.legado.app.ui.config.readercore.ReaderCorePanelHost
 import io.legado.app.ui.config.readercore.ReaderCorePanelRoute
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.FrostPanel
 import io.legado.app.ui.components.InkEmptyState
+import io.legado.app.ui.components.contract.ComponentSystemParams
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
 import io.legado.app.ui.components.contract.ComponentVisualState
@@ -57,8 +64,8 @@ import io.legado.app.ui2.skin.compose.LocalSkin
  * Context 句柄全部收口到宿主桥接层（[B3SettingHost]），本屏不直挂持久化来源，Paparazzi 离线可渲染。
  *
  * 〔口径〕
- *  - 分组 / 行模型见 [b3SettingGroups]；行视觉一律走 [SettingRowCard] 实例卡，无卡片框、
- *    只靠云灰细线分隔；颜色 / 字号 / 圆角取既有 token，不在本页内联 hex（R1/R4/R5）。
+ *  - 分组 / 行模型见 [b3SettingGroups]；整组承托在组件库 [FrostPanel] 磨砂面板上，暖金 1dp 描边与
+ *    圆角走组件 token 槽；行视觉一律走 [SettingRowCard] 实例卡，行内排版 / 分隔线不在面板层复制。
  *  - 页面底取 LocalSkin 绢帛纸底；可点行按压暖金泛色走 [InkMotion.pressFadeTween]
  *    微过渡，不压尺寸、不挂 Material ripple；进场走 [rememberSpringEnter] / [springEnter]
  *    spring 落定，不另造补间体系。
@@ -188,38 +195,51 @@ fun B3SettingScreen(
             .springEnter(enter),
     ) {
         Column(Modifier.fillMaxSize()) {
-            InkSearchField(
-                query = query,
-                onQueryChange = { next ->
-                    query = next
-                    onAction(B3SettingAction.QueryChange(next))
-                },
-            )
+            when (state.visualState) {
+                // 载入中：落共享空态组件的 Loading 档占位，不另造骨架屏 / 灰块体系（四档齐备，不留白页）。
+                B3VisualState.LOADING -> InkEmptyState(
+                    message = "设置项载入中…",
+                    state = ComponentVisualState.LOADING,
+                    compact = true,
+                )
 
-            if (visibleGroups.isEmpty()) {
-                InkEmptyState(
+                // 读取失败：兜底文案优先取宿主回填的 errorMessage；无文案回落固定提示，不崩、不半屏。
+                B3VisualState.ERROR -> InkEmptyState(
+                    message = state.errorMessage ?: "设置项读取失败，请稍后重试",
+                    state = ComponentVisualState.EMPTY,
+                    compact = true,
+                )
+
+                // 空档：宿主显式置空（无设置项）；搜索无命中的回落分支收口在 READY 档内。
+                B3VisualState.EMPTY -> InkEmptyState(
                     message = if (searching) "未找到匹配的设置项" else "暂无设置项",
                     state = ComponentVisualState.EMPTY,
                     compact = true,
                 )
-                return
-            }
 
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
-                visibleGroups.forEach { group ->
-                    if (!group.title.isNullOrBlank()) {
-                        item(key = "header-${group.title}") {
-                            GroupHeader(text = group.title)
-                        }
-                    }
-                    itemsIndexed(group.rows, key = { index, row -> rowKey(row, index) }) { index, row ->
-                        val showDivider = index < group.rows.lastIndex
-                        B3RowCard(
-                            row = row,
-                            state = state,
-                            onAction = onAction,
-                            showDivider = showDivider,
+                B3VisualState.READY -> {
+                    InkSearchField(
+                        query = query,
+                        onQueryChange = { next ->
+                            query = next
+                            onAction(B3SettingAction.QueryChange(next))
+                        },
+                    )
+
+                    if (visibleGroups.isEmpty()) {
+                        InkEmptyState(
+                            message = if (searching) "未找到匹配的设置项" else "暂无设置项",
+                            state = ComponentVisualState.EMPTY,
+                            compact = true,
                         )
+                    } else {
+                        LazyColumn(modifier = Modifier.fillMaxSize()) {
+                            visibleGroups.forEachIndexed { index, group ->
+                                item(key = "panel-${group.title ?: "group-$index"}") {
+                                    B3GroupPanel(group = group, state = state, onAction = onAction)
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -408,6 +428,46 @@ private fun B3RowCard(
 }
 
 /**
+ * 分组磨砂面板：整组（标题 + 各行）承托在组件库 [FrostPanel] 磨砂面之上。
+ *
+ * 描边取 [ComponentTokens.borderWidth] 暖金 1dp（`palette.gold1`），圆角走 [ComponentTokens.sheetRadius]
+ * 组件槽；页内不内联 hex、不自造圆角 / 线宽值。行视觉仍收口 [SettingRowCard] 实例卡，
+ * 面板只做分组磨砂承托，不复制行内排版 / 阴影 / 骨架屏代码。
+ */
+@Composable
+private fun B3GroupPanel(
+    group: B3SettingGroup,
+    state: B3SettingUiState,
+    onAction: (B3SettingAction) -> Unit,
+) {
+    val palette = LocalSkin.current.palette
+    val shape = RoundedCornerShape(ComponentTokens.sheetRadius)
+    FrostPanel(
+        modifier = Modifier
+            .fillMaxWidth()
+            // 分组间距 16dp 槽：上下各半档；左右 16dp 页边距，与搜索条呼吸一致。
+            .padding(horizontal = ComponentTokens.spaceLg, vertical = ComponentTokens.spaceLg / 2)
+            .clip(shape)
+            .border(ComponentTokens.borderWidth, Color(palette.gold1), shape),
+        shape = shape,
+    ) {
+        Column(Modifier.fillMaxWidth()) {
+            if (!group.title.isNullOrBlank()) {
+                GroupHeader(text = group.title)
+            }
+            group.rows.forEachIndexed { index, row ->
+                B3RowCard(
+                    row = row,
+                    state = state,
+                    onAction = onAction,
+                    showDivider = index < group.rows.lastIndex,
+                )
+            }
+        }
+    }
+}
+
+/**
  * 可点行按压层：整行点击上交 [onClick]，按压暖金泛色走 [InkMotion.pressFadeTween] 微过渡，
  * 不压尺寸、不挂 Material ripple；行本体视觉仍收口 [SettingRowCard]，不复制行内排版。
  *
@@ -428,6 +488,8 @@ private fun PressRow(onClick: () -> Unit, content: @Composable () -> Unit) {
     Box(
         Modifier
             .fillMaxWidth()
+            // 触达区最小高回组件系统参数 48dp 槽，不写裸 dp 字面量。
+            .heightIn(min = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp)
             .semantics { role = Role.Button }
             .clickable(
                 interactionSource = interactionSource,
@@ -448,13 +510,3 @@ private fun PressRow(onClick: () -> Unit, content: @Composable () -> Unit) {
         }
     }
 }
-
-/** 列表项稳定键：分组内按类型 + 标题 / 键名取唯一标识，重组不丢滚动位置。 */
-private fun rowKey(row: B3Row, fallback: Int): String = when (row) {
-    is B3SwitchRow -> "sw-${row.key}"
-    is B3ValueRow -> "val-${row.title}"
-    is B3PanelRow -> "panel-${row.route.id}"
-    is B3BackupToolRow -> "backup-${row.route.id}"
-    is B3DiagPanelRow -> "diag-${row.route.id}"
-    is B3InfoRow -> "info-${row.title}"
-}.takeIf { it.isNotBlank() } ?: "row-$fallback"
