@@ -2,7 +2,7 @@
  "schemaVersion": 1,
  "topic": "cpc",
  "layer": "long_march",
- "note": "中央红军（红一方面军）长征行军节点 1934-10 瑞金出发至 1935-10 到陕北，含 1936 会宁会师；地点为今地名概位，日期取公开大事记口径；兵力无明载写 null。segments 为 D17 壳展示层 17 段箭头数据，nodes 为本轮扩容的可连线节点。",
+ "note": "中央红军（红一方面军）长征行军节点 1934-10 瑞金出发至 1935-10 到陕北，含 1936 会宁会师；地点为今地名概位，日期取公开大事记口径。troops 仅收公开出版物 / 官方媒体明载的人数或建制；无明载者留 null，并以 troopsNote 注明“未查到可靠出处”，不以估算值凑数。segments 为 D17 壳展示层 17 段箭头数据，nodes 为本轮扩容的可连线节点。",
  "segments": [
   {
    "segIndex": 1,
@@ -343,10 +343,11 @@
    "lon": 116.02,
    "lat": 25.88,
    "event": "中央红军从瑞金等地出发，开始长征。",
-   "troops": null,
+   "troops": "中央红军（第一、三、五、八、九军团及中央、军委机关和直属部队）共 8.6 万余人",
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "兵力口径：人民网党史频道《解读长征(10)：中央红军到达陕北后还剩多少兵力》；中国共产党新闻网《一部气壮山河的英雄史诗》"
   },
   {
    "id": "lm-002",
@@ -358,7 +359,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-003",
@@ -370,7 +372,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-004",
@@ -382,7 +385,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "low"
+   "confidence": "low",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-005",
@@ -394,7 +398,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "low"
+   "confidence": "low",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-006",
@@ -406,7 +411,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-007",
@@ -418,7 +424,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "low"
+   "confidence": "low",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-008",
@@ -430,7 +437,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-009",
@@ -442,7 +450,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-010",
@@ -454,7 +463,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-011",
@@ -466,7 +476,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-012",
@@ -478,7 +489,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-013",
@@ -490,7 +502,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-014",
@@ -499,10 +512,11 @@
    "lon": 110.62,
    "lat": 25.62,
    "event": "光华铺阻击桂军，湘江战役损失惨重。",
-   "troops": null,
+   "troops": "湘江战役后中央红军由 8.6 万余人锐减至 3 万多人",
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "兵力口径：共产党员网《遵义会议和红军长征的胜利》（《中国共产党的九十年》摘录）"
   },
   {
    "id": "lm-015",
@@ -514,7 +528,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "low"
+   "confidence": "low",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-016",
@@ -526,7 +541,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-017",
@@ -538,7 +554,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-018",
@@ -550,7 +567,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-019",
@@ -562,7 +580,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-020",
@@ -574,7 +593,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-021",
@@ -586,7 +606,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-022",
@@ -598,7 +619,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-023",
@@ -610,7 +632,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-024",
@@ -622,7 +645,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-025",
@@ -634,7 +658,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-026",
@@ -646,7 +671,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-027",
@@ -658,7 +684,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-028",
@@ -670,7 +697,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "low"
+   "confidence": "low",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-029",
@@ -682,7 +710,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-030",
@@ -694,7 +723,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-031",
@@ -706,7 +736,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-032",
@@ -718,7 +749,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-033",
@@ -730,7 +762,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-034",
@@ -742,7 +775,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-035",
@@ -754,7 +788,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-036",
@@ -766,7 +801,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-037",
@@ -778,7 +814,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-038",
@@ -790,7 +827,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-039",
@@ -802,7 +840,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "low"
+   "confidence": "low",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-040",
@@ -814,7 +853,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "low"
+   "confidence": "low",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-041",
@@ -826,7 +866,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-042",
@@ -838,7 +879,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-043",
@@ -850,7 +892,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "low"
+   "confidence": "low",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-044",
@@ -862,7 +905,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-045",
@@ -874,7 +918,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "low"
+   "confidence": "low",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-046",
@@ -886,7 +931,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-047",
@@ -898,7 +944,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-048",
@@ -910,7 +957,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "low"
+   "confidence": "low",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-049",
@@ -922,7 +970,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-050",
@@ -934,7 +983,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-051",
@@ -946,7 +996,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-052",
@@ -955,10 +1006,11 @@
    "lon": 102.29,
    "lat": 29.28,
    "event": "强渡大渡河，十七勇士抢渡安顺场渡口。",
-   "troops": null,
+   "troops": "红 1 团第 2 连 17 人突击队（强渡大渡河十七勇士）",
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "建制口径：中华人民共和国国防部《大渡河战役：红军的生死存亡之战》"
   },
   {
    "id": "lm-053",
@@ -967,10 +1019,11 @@
    "lon": 102.23,
    "lat": 29.91,
    "event": "飞夺泸定桥，突破大渡河天险。",
-   "troops": null,
+   "troops": "红 4 团 22 名官兵突击队（飞夺泸定桥二十二勇士）",
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "建制口径：中华人民共和国国防部《大渡河战役：红军的生死存亡之战》；中国军网《大渡河战役：攸关中央红军生死之战》"
   },
   {
    "id": "lm-054",
@@ -982,7 +1035,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-055",
@@ -994,7 +1048,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "low"
+   "confidence": "low",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-056",
@@ -1006,7 +1061,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "low"
+   "confidence": "low",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-057",
@@ -1018,7 +1074,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "low"
+   "confidence": "low",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-058",
@@ -1030,7 +1087,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-059",
@@ -1042,7 +1100,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-060",
@@ -1051,10 +1110,11 @@
    "lon": 102.36,
    "lat": 31.0,
    "event": "红一方面军与红四方面军懋功会师。",
-   "troops": null,
+   "troops": "中央红军约 2 万人；红四方面军约 8 万人",
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "兵力口径：共产党员网《长征中的会议·两河口会议》；新华网《翻越夹金山——长征中的军事地理解读之七》"
   },
   {
    "id": "lm-061",
@@ -1066,7 +1126,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-062",
@@ -1078,7 +1139,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "low"
+   "confidence": "low",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-063",
@@ -1090,7 +1152,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-064",
@@ -1102,7 +1165,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-065",
@@ -1114,7 +1178,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-066",
@@ -1126,7 +1191,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-067",
@@ -1138,7 +1204,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-068",
@@ -1150,7 +1217,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-069",
@@ -1162,7 +1230,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "low"
+   "confidence": "low",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-070",
@@ -1174,7 +1243,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-071",
@@ -1183,10 +1253,11 @@
    "lon": 104.35,
    "lat": 33.42,
    "event": "俄界会议确定继续北上，整编北上支队。",
-   "troops": null,
+   "troops": "陕甘支队（红一、红三军）计 1.4 万余人",
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "兵力口径：人民网党史频道《解读长征(10)：中央红军到达陕北后还剩多少兵力》（据《彭德怀自述》）"
   },
   {
    "id": "lm-072",
@@ -1198,7 +1269,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-073",
@@ -1210,7 +1282,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-074",
@@ -1222,7 +1295,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-075",
@@ -1234,7 +1308,8 @@
    "troops": null,
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-076",
@@ -1243,10 +1318,11 @@
    "lon": 108.24,
    "lat": 36.93,
    "event": "中央红军到达吴起镇，红一方面军长征结束。",
-   "troops": null,
+   "troops": "陕甘支队到达陕北吴起镇时约 7000 余人",
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "兵力口径：人民网党史频道《解读长征(10)：中央红军到达陕北后还剩多少兵力》"
   },
   {
    "id": "lm-077",
@@ -1255,10 +1331,11 @@
    "lon": 109.1,
    "lat": 35.95,
    "event": "直罗镇战役歼击来犯东北军，巩固陕北落脚点。",
-   "troops": null,
+   "troops": "红一军团、红十五军团协同作战；战后红一方面军（含红十五军团）共 1 万余人",
    "branch": "central",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "建制与兵力口径：中国军网《直罗镇战役(1935年)》；人民网党史频道《直罗镇大捷：全国革命大本营的“奠基礼”》"
   },
   {
    "id": "lm-078",
@@ -1267,10 +1344,11 @@
    "lon": 100.0,
    "lat": 31.62,
    "event": "红二、红四方面军甘孜会师，共同北上。",
-   "troops": null,
+   "troops": "红二、六军团共 1.45 万人（红二军团 9000 人、红六军团 5300 人）",
    "branch": "second-fourth",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "兵力口径：中国军网《甘孜会师》（任弼时 1936-07-06 向中共中央报告）；甘肃党史网转载"
   },
   {
    "id": "lm-079",
@@ -1282,7 +1360,8 @@
    "troops": null,
    "branch": "second-fourth",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "medium"
+   "confidence": "medium",
+   "troopsNote": "未查到可靠出处"
   },
   {
    "id": "lm-080",
@@ -1291,10 +1370,11 @@
    "lon": 105.06,
    "lat": 35.69,
    "event": "红一、红四方面军会宁会师。",
-   "troops": null,
+   "troops": "红四方面军将近 3.8 万人",
    "branch": "second-fourth",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "兵力口径：中国共产党新闻网《长征是从挫折走向胜利的伟大转折》"
   },
   {
    "id": "lm-081",
@@ -1303,10 +1383,11 @@
    "lon": 105.5,
    "lat": 35.88,
    "event": "红一、红二方面军将台堡会师。",
-   "troops": null,
+   "troops": "红二方面军尚有 1.1 万余人",
    "branch": "second-fourth",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "兵力口径：人民网党史频道《解读长征(16)：红军长征最后保留下多少兵力》；中国共产党新闻网《长征是从挫折走向胜利的伟大转折》"
   },
   {
    "id": "lm-082",
@@ -1318,7 +1399,8 @@
    "troops": null,
    "branch": "second-fourth",
    "source": "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实",
-   "confidence": "high"
+   "confidence": "high",
+   "troopsNote": "未查到可靠出处"
   }
  ]
 }

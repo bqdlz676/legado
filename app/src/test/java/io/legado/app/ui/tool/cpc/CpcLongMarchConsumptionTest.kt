@@ -41,16 +41,16 @@ class CpcLongMarchConsumptionTest {
         }
     }
 
-    /** null troops 全量走「兵力未知」兜底；节点 id 唯一、不丢；伪造兵力数字会让本用例红。 */
+    /** 留空 troops 走「兵力未知」兜底；明载兵力节点回源原文；节点 id 唯一、不丢。 */
     @Test
-    fun `null troops 节点走兜底文案且全量保留`() {
+    fun `留空 troops 节点走兜底文案且全量保留`() {
         val text = loadMarchText()
         val nodes = parseMarchNodes(text)
         assertEquals(82, nodes.size)
         assertEquals(nodes.size, nodes.distinctBy { it.id }.size)
-        nodes.forEach { node ->
-            assertEquals(UNKNOWN_TROOPS_TEXT, node.troopsText)
-        }
+        // 71 个无明载节点走兜底，11 个明载节点展示回源兵力 / 建制文案；两侧条数漂移会红。
+        assertEquals(71, nodes.count { it.troopsText == UNKNOWN_TROOPS_TEXT })
+        assertEquals(11, nodes.count { it.troopsText != UNKNOWN_TROOPS_TEXT })
     }
 
     /** 段挂接节点必须在平表内；摘要清单与节点 event 派生一致。 */
@@ -128,11 +128,11 @@ class CpcLongMarchConsumptionTest {
         assertEquals("该段节点待核", SEGMENT_NODES_PENDING)
     }
 
-    /** 真实资产：全部节点展示名非空；兵力缺考节点仍走兜底文案。 */
+    /** 真实资产：全部节点展示名非空；兵力文案不留空白（兜底或回源原文二选一）。 */
     @Test
-    fun `真实资产节点展示名非空且兵力兜底一致`() {
+    fun `真实资产节点展示名非空且兵力文案闭合`() {
         val nodes = parseMarchNodes(loadMarchText())
         assertTrue(nodes.all { nodeDisplayName(it).isNotBlank() })
-        assertTrue(nodes.all { it.troopsText == UNKNOWN_TROOPS_TEXT })
+        assertTrue(nodes.all { it.troopsText.isNotBlank() })
     }
 }
