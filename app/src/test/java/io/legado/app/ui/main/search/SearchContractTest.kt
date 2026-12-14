@@ -34,6 +34,7 @@ class SearchContractTest {
         "SearchResultList.kt",
         "SearchHistoryPanel.kt",
         "SearchFallback.kt",
+        "SearchPageScreen.kt",
         "InkSearchViewModel.kt",
         "SearchMappers.kt",
     )

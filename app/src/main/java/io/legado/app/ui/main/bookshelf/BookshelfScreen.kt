@@ -11,8 +11,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -84,17 +82,11 @@ import io.legado.app.ui.book.read.sharecard.ShareCardInput
 import io.legado.app.ui.book.read.sharecard.ShareCardPreviewSheet
 import io.legado.app.ui.book.read.sharecard.ShareWatermarkConfig
 import io.legado.app.ui.main.bookshelf.search.SearchOverlayParams
-import io.legado.app.ui.main.search.SearchDebounce
 import io.legado.app.ui.main.search.SearchComposition
-import io.legado.app.ui.main.search.SearchFallbackBody
-import io.legado.app.ui.main.search.SearchHistoryPanel
-import io.legado.app.ui.main.search.SearchLoadState
 import io.legado.app.ui.main.search.SearchMatcher
 import io.legado.app.ui.main.search.SearchQueryCap
-import io.legado.app.ui.main.search.SearchLoadingDots
-import io.legado.app.ui.main.search.SearchPagingState
+import io.legado.app.ui.main.search.SearchPageBody
 import io.legado.app.ui.main.search.SearchResultItem
-import io.legado.app.ui.main.search.SearchResultList
 import io.legado.app.ui.main.search.SourceCompareEntry
 import io.legado.app.ui.main.search.SearchTokens
 import io.legado.app.ui.main.search.SearchUiState
@@ -1858,102 +1850,21 @@ private fun ShelfSearchOverlay(
             )
             Spacer(Modifier.height(10.dp))
             Box(modifier = Modifier.weight(1f, fill = false)) {
-                when (body) {
-                    ShelfSearch.OverlayBody.HISTORY_HOT -> Column(
-                        modifier = Modifier.verticalScroll(rememberScrollState()),
-                    ) {
-                        SearchHistoryPanel(
-                            history = search.history,
-                            hot = search.hot,
-                            hotSource = search.hotSource,
-                            onPick = onPickHistory,
-                            onRemove = onRemoveHistory,
-                            onClearHistory = onClearHistory,
-                        )
-                    }
-
-                    ShelfSearch.OverlayBody.LOADING -> SearchLoadingDots()
-
-                    ShelfSearch.OverlayBody.RESULTS -> SearchResultList(
-                        results = search.visibleResults,
-                        query = query,
-                        blocking = false,
-                        paging = search.paging,
-                        hasMore = search.hasMore,
-                        onItemClick = onOpenItem,
-                        onLoadMore = onLoadMore,
-                        onRetryLoadMore = onRetryLoadMore,
-                    )
-
-                    // 检索无结果：D29 空态卡 NotFound 变体的真实宿主（推荐书单取热门词真实数据，
-                    // 空表由卡内静态兜底），副文案带命中词，用户知道「搜的是什么」没命中。
-                    ShelfSearch.OverlayBody.EMPTY -> Box(
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                        contentAlignment = Alignment.TopCenter,
-                    ) {
-                        EmptyStateCard(
-                            kind = EmptyKind.NotFound,
-                            detailText = SearchTokens.EMPTY_MESSAGE,
-                            recommendations = search.hot,
-                        )
-                    }
-
-                    ShelfSearch.OverlayBody.ERROR -> OverlayFallbackWithCache(
-                        message = (search.loadState as? SearchLoadState.Error)
-                            ?.message?.ifBlank { SearchTokens.ERROR_MESSAGE }
-                            ?: SearchTokens.ERROR_MESSAGE,
-                        offline = false,
-                        cached = search.visibleResults,
-                        onRetry = onRetry,
-                        onOpenItem = onOpenItem,
-                    )
-
-                    ShelfSearch.OverlayBody.OFFLINE -> OverlayFallbackWithCache(
-                        message = SearchTokens.OFFLINE_MESSAGE,
-                        offline = true,
-                        cached = search.visibleResults,
-                        onRetry = onRetry,
-                        onOpenItem = onOpenItem,
-                    )
-
-                    ShelfSearch.OverlayBody.HIDDEN -> Unit
-                }
+                // 四档正文归 SearchPageBody 统一挂载：Ready（空闲/结果）/ Loading / Empty / Error；
+                // 七分区行为规格仍由 ShelfSearch.bodyOf 与 ShelfOverlayBodyBehaviorTest 锁定。
+                SearchPageBody(
+                    state = search,
+                    query = query,
+                    onPickHistory = onPickHistory,
+                    onRemoveHistory = onRemoveHistory,
+                    onClearHistory = onClearHistory,
+                    onOpenItem = onOpenItem,
+                    onRetry = onRetry,
+                    onLoadMore = onLoadMore,
+                    onRetryLoadMore = onRetryLoadMore,
+                    onOpenCompare = {},
+                )
             }
-        }
-    }
-}
-
-/**
- * 离线 / 失败兜底：文案 + 重试；有缓存结果时在下方列出。缓存列表不可翻页——
- * 分页态空闲、收口、到底与重试回调均置空，口径与旧独立搜索页一致。
- */
-@Composable
-private fun OverlayFallbackWithCache(
-    message: String,
-    offline: Boolean,
-    cached: List<SearchResultItem>,
-    onRetry: () -> Unit,
-    onOpenItem: (SearchResultItem) -> Unit,
-) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        SearchFallbackBody(
-            message = message,
-            offline = offline,
-            error = !offline,
-            actionLabel = SearchTokens.RETRY_LABEL,
-            onAction = onRetry,
-        )
-        if (cached.isNotEmpty()) {
-            SearchResultList(
-                results = cached,
-                query = "",
-                blocking = true,
-                paging = SearchPagingState.Idle,
-                hasMore = false,
-                onItemClick = onOpenItem,
-                onLoadMore = {},
-                onRetryLoadMore = {},
-            )
         }
     }
 }
