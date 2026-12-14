@@ -119,6 +119,9 @@ dependencies {
     // 纯 JVM 排版内核（:core 主源零 android / androidx import，由 check-core-purity.py 机械把守）；
     // 引擎快照帧直接消费其合成计划（RenderPlan 逐页 / 行 / 字几何），不经旧引擎 View 链路。
     implementation(project(":core"))
+    // 音频页签名里带 com.dirror.lyricviewx.LyricViewX 形参；:app 对它是 implementation，
+    // 编译期不透传，截图模块直接调 AudioPlayScreen 会报 Cannot access class。这里显式补同一坐标。
+    implementation(libs.lyricViewx)
 
     testImplementation(libs.junit)
     // Paparazzi 截图帧渲染（插件本身也会再补一份同版本依赖，此处显式声明便于版本收口在 catalog）。
