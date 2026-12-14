@@ -209,6 +209,10 @@ class ReadMangaActivity : VMBaseActivity<ViewBinding, ReadMangaViewModel>(),
     /** 空章节兜底态：当前章解析完成但页列表为空（含全书无章节）；壳层绘制空态，不留白屏。 */
     private var emptyChapterVisible by mutableStateOf(false)
 
+    /** 「更多」半屏在场态；书名标题供顶栏 Compose 落点。 */
+    private var moreVisible by mutableStateOf(false)
+    private var bookName by mutableStateOf("")
+
     private val menuState by lazy { MangaMenu(this) }
     private val followState by lazy { FollowUpState() }
 
@@ -292,6 +296,9 @@ class ReadMangaActivity : VMBaseActivity<ViewBinding, ReadMangaViewModel>(),
                 retryButtonVisible = retryButtonVisible,
                 emptyChapterVisible = emptyChapterVisible,
                 burstTick = burstTick,
+                bookName = bookName,
+                moreVisible = moreVisible,
+                moreOptions = mangaOptions(),
                 onRetry = {
                     retryVisible = false
                     emptyChapterVisible = false
@@ -300,6 +307,13 @@ class ReadMangaActivity : VMBaseActivity<ViewBinding, ReadMangaViewModel>(),
                 },
                 onToggleFollow = ::onToggleFollow,
                 onRetryFollow = ::onRetryFollow,
+                onBack = { finish() },
+                onOpenMore = { moreVisible = true },
+                onMoreDismiss = { moreVisible = false },
+                onMoreOption = { optionId ->
+                    dispatchMangaOption(optionId)
+                    moreVisible = false
+                },
             )
         }
     }
@@ -426,6 +440,8 @@ class ReadMangaActivity : VMBaseActivity<ViewBinding, ReadMangaViewModel>(),
         lifecycleScope.launch {
             val updateId = ++contentUpdateId
             setTitle(ReadManga.book?.name)
+            bookName = ReadManga.book?.name.orEmpty()
+            menuState.bookName = bookName
             // This only snapshots the loaded chapters and clamps the reading position.
             // Keep snapshots ordered; an older IO task must not overwrite a newer list.
             val data = ReadManga.mangaContents
@@ -669,7 +685,16 @@ class ReadMangaActivity : VMBaseActivity<ViewBinding, ReadMangaViewModel>(),
      */
     @SuppressLint("StringFormatMatches", "NotifyDataSetChanged")
     override fun onCompatOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
+        dispatchMangaOption(item.itemId)
+        return super.onCompatOptionsItemSelected(item)
+    }
+
+    /**
+     * 漫画菜单动作分发：旧系统溢出菜单与 Compose「更多」半屏共用同一链路，业务动作不重写。
+     * 开关项不再读 MenuItem 勾选态，改由既有 AppConfig / 运行态变量取反，两条入口行为一致。
+     */
+    private fun dispatchMangaOption(itemId: Int) {
+        when (itemId) {
             R.id.menu_change_source -> {
                 menuState.runMenuOut()
                 ReadManga.book?.let {
@@ -703,34 +728,34 @@ class ReadMangaActivity : VMBaseActivity<ViewBinding, ReadMangaViewModel>(),
                     AppConfig.mangaPreDownloadNum
                 ) {
                     AppConfig.mangaPreDownloadNum = it
-                    item.title = getString(R.string.pre_download_m, it)
+                    mMenu?.findItem(R.id.menu_pre_manga_number)?.title =
+                        getString(R.string.pre_download_m, it)
                     setRecyclerViewPreloader(it)
                 }
             }
 
             R.id.menu_disable_manga_scale -> {
-                item.isChecked = !item.isChecked
-                AppConfig.disableMangaScale = item.isChecked
-                setDisableMangaScale(item.isChecked)
+                val next = !AppConfig.disableMangaScale
+                AppConfig.disableMangaScale = next
+                setDisableMangaScale(next)
             }
 
             R.id.menu_manga_long_click_save_image -> {
-                item.isChecked = !item.isChecked
-                AppConfig.mangaLongClickSaveImage = item.isChecked
+                AppConfig.mangaLongClickSaveImage = !AppConfig.mangaLongClickSaveImage
             }
 
             R.id.menu_disable_click_scroll -> {
-                item.isChecked = !item.isChecked
-                AppConfig.disableClickScroll = item.isChecked
-                setDisableClickScroll(item.isChecked)
+                val next = !AppConfig.disableClickScroll
+                AppConfig.disableClickScroll = next
+                setDisableClickScroll(next)
             }
 
             R.id.menu_enable_auto_page -> {
-                item.isChecked = !item.isChecked
+                val next = !enableAutoScrollPage
                 val menuMangaAutoPageSpeed = mMenu?.findItem(R.id.menu_manga_auto_page_speed)
-                mScrollTimer.isEnabledPage = item.isChecked
-                menuMangaAutoPageSpeed?.isVisible = item.isChecked
-                enableAutoScrollPage = item.isChecked
+                mScrollTimer.isEnabledPage = next
+                menuMangaAutoPageSpeed?.isVisible = next
+                enableAutoScrollPage = next
                 enableAutoScroll = false
                 mScrollTimer.isEnabled = false
                 mMenu?.findItem(R.id.menu_enable_auto_scroll)?.isChecked = false
@@ -743,7 +768,8 @@ class ReadMangaActivity : VMBaseActivity<ViewBinding, ReadMangaViewModel>(),
                     AppConfig.mangaAutoPageSpeed
                 ) {
                     AppConfig.mangaAutoPageSpeed = it
-                    item.title = getString(R.string.manga_auto_page_speed, it)
+                    mMenu?.findItem(R.id.menu_manga_auto_page_speed)?.title =
+                        getString(R.string.manga_auto_page_speed, it)
                     mScrollTimer.setSpeed(it)
                     if (enableAutoScrollPage) {
                         mScrollTimer.isEnabledPage = true
@@ -756,18 +782,17 @@ class ReadMangaActivity : VMBaseActivity<ViewBinding, ReadMangaViewModel>(),
             }
 
             R.id.menu_enable_horizontal_scroll -> {
-                item.isChecked = !item.isChecked
-                AppConfig.enableMangaHorizontalScroll = item.isChecked
+                val next = !AppConfig.enableMangaHorizontalScroll
+                AppConfig.enableMangaHorizontalScroll = next
                 mMenu?.findItem(R.id.menu_disable_horizontal_page_snap)?.isVisible =
-                    item.isChecked && !AppConfig.disableMangaPageAnim
-                mMenu?.findItem(R.id.menu_manga_right_to_left)?.isVisible = item.isChecked
-                setHorizontalScroll(item.isChecked)
+                    next && !AppConfig.disableMangaPageAnim
+                mMenu?.findItem(R.id.menu_manga_right_to_left)?.isVisible = next
+                setHorizontalScroll(next)
                 mAdapter.notifyDataSetChanged()
             }
 
             R.id.menu_manga_right_to_left -> {
-                item.isChecked = !item.isChecked
-                AppConfig.mangaRightToLeft = item.isChecked
+                AppConfig.mangaRightToLeft = !AppConfig.mangaRightToLeft
                 setHorizontalScroll(AppConfig.enableMangaHorizontalScroll)
             }
 
@@ -777,29 +802,28 @@ class ReadMangaActivity : VMBaseActivity<ViewBinding, ReadMangaViewModel>(),
             }
 
             R.id.menu_enable_auto_scroll -> {
-                item.isChecked = !item.isChecked
-                mScrollTimer.isEnabled = item.isChecked
+                val next = !enableAutoScroll
+                mScrollTimer.isEnabled = next
                 mMenu?.findItem(R.id.menu_enable_auto_page)?.isChecked = false
-                enableAutoScroll = item.isChecked
+                enableAutoScroll = next
                 enableAutoScrollPage = false
                 mScrollTimer.isEnabledPage = false
-                mMenu?.findItem(R.id.menu_manga_auto_page_speed)?.isVisible = item.isChecked
+                mMenu?.findItem(R.id.menu_manga_auto_page_speed)?.isVisible = next
                 updatePageSnap()
             }
 
             R.id.menu_hide_manga_title -> {
-                item.isChecked = !item.isChecked
-                AppConfig.hideMangaTitle = item.isChecked
+                AppConfig.hideMangaTitle = !AppConfig.hideMangaTitle
                 ReadManga.loadContent()
             }
 
             R.id.menu_epaper_manga -> {
-                item.isChecked = !item.isChecked
-                AppConfig.enableMangaEInk = item.isChecked
+                val next = !AppConfig.enableMangaEInk
+                AppConfig.enableMangaEInk = next
                 mMenu?.findItem(R.id.menu_gray_manga)?.isChecked = false
                 AppConfig.enableMangaGray = false
-                mMenu?.findItem(R.id.menu_epaper_manga_setting)?.isVisible = item.isChecked
-                mAdapter.enableMangaEInk(item.isChecked, AppConfig.mangaEInkThreshold)
+                mMenu?.findItem(R.id.menu_epaper_manga_setting)?.isVisible = next
+                mAdapter.enableMangaEInk(next, AppConfig.mangaEInkThreshold)
             }
 
             R.id.menu_epaper_manga_setting -> {
@@ -807,29 +831,27 @@ class ReadMangaActivity : VMBaseActivity<ViewBinding, ReadMangaViewModel>(),
             }
 
             R.id.menu_disable_horizontal_page_snap -> {
-                item.isChecked = !item.isChecked
-                AppConfig.disableHorizontalPageSnap = item.isChecked
+                AppConfig.disableHorizontalPageSnap = !AppConfig.disableHorizontalPageSnap
                 updatePageSnap()
             }
 
             R.id.menu_disable_manga_page_anim -> {
-                item.isChecked = !item.isChecked
+                val next = !AppConfig.disableMangaPageAnim
                 mMenu?.findItem(R.id.menu_disable_horizontal_page_snap)?.isVisible =
-                    AppConfig.enableMangaHorizontalScroll && !item.isChecked
-                AppConfig.disableMangaPageAnim = item.isChecked
+                    AppConfig.enableMangaHorizontalScroll && !next
+                AppConfig.disableMangaPageAnim = next
                 updatePageSnap()
             }
 
             R.id.menu_gray_manga -> {
-                item.isChecked = !item.isChecked
-                AppConfig.enableMangaGray = item.isChecked
+                val next = !AppConfig.enableMangaGray
+                AppConfig.enableMangaGray = next
                 mMenu?.findItem(R.id.menu_epaper_manga)?.isChecked = false
                 AppConfig.enableMangaEInk = false
                 mMenu?.findItem(R.id.menu_epaper_manga_setting)?.isVisible = false
-                mAdapter.enableGray(item.isChecked)
+                mAdapter.enableGray(next)
             }
         }
-        return super.onCompatOptionsItemSelected(item)
     }
 
     override fun openBookInfoActivity() {
@@ -954,6 +976,53 @@ class ReadMangaActivity : VMBaseActivity<ViewBinding, ReadMangaViewModel>(),
         }
         menu.findItem(R.id.menu_disable_manga_page_anim).isChecked = AppConfig.disableMangaPageAnim
         menu.findItem(R.id.menu_gray_manga).isChecked = AppConfig.enableMangaGray
+    }
+
+    /**
+     * 「更多」半屏条目清单：可见性 / 勾选态逐条对照旧 [upMenu] 规则，条目顺序对照 `book_manga.xml`。
+     * 只读数态，不落库；动作由 [dispatchMangaOption] 收口到既有链路。
+     */
+    private fun mangaOptions(): List<MangaOption> {
+        val horizontal = AppConfig.enableMangaHorizontalScroll
+        val pageAnim = AppConfig.disableMangaPageAnim
+        val autoAny = enableAutoScrollPage || enableAutoScroll
+        return buildList {
+            add(MangaOption(R.id.menu_change_source, R.string.change_origin))
+            add(MangaOption(R.id.menu_refresh, R.string.refresh))
+            add(MangaOption(R.id.menu_download, R.string.offline_cache))
+            add(MangaOption(R.id.menu_catalog, R.string.chapter_list))
+            add(MangaOption(R.id.menu_pre_manga_number, R.string.pre_download))
+            add(MangaOption(R.id.menu_disable_manga_scale, R.string.disable_manga_scale, AppConfig.disableMangaScale))
+            add(MangaOption(R.id.menu_manga_long_click_save_image, R.string.manga_long_click_save_image, AppConfig.mangaLongClickSaveImage))
+            add(MangaOption(R.id.menu_disable_click_scroll, R.string.disable_manga_click_scroll, AppConfig.disableClickScroll))
+            add(MangaOption(R.id.menu_enable_auto_page, R.string.enable_auto_page_scroll, enableAutoScrollPage))
+            add(MangaOption(R.id.menu_enable_auto_scroll, R.string.enable_auto_scroll, enableAutoScroll))
+            if (autoAny) {
+                add(MangaOption(R.id.menu_manga_auto_page_speed, R.string.manga_auto_page_speed))
+            }
+            add(MangaOption(R.id.menu_enable_horizontal_scroll, R.string.enable_manga_horizontal_scroll, horizontal))
+            if (horizontal) {
+                add(MangaOption(R.id.menu_manga_right_to_left, R.string.manga_right_to_left, AppConfig.mangaRightToLeft))
+            }
+            if (horizontal && !pageAnim) {
+                add(
+                    MangaOption(
+                        R.id.menu_disable_horizontal_page_snap,
+                        R.string.disable_horizontal_page_snap,
+                        AppConfig.disableHorizontalPageSnap || pageAnim,
+                    ),
+                )
+            }
+            add(MangaOption(R.id.menu_disable_manga_page_anim, R.string.disable_manga_page_anim, pageAnim))
+            add(MangaOption(R.id.menu_manga_footer_config, R.string.manga_footer_config))
+            add(MangaOption(R.id.menu_manga_color_filter, R.string.manga_color_filter))
+            add(MangaOption(R.id.menu_hide_manga_title, R.string.hide_manga_title, AppConfig.hideMangaTitle))
+            add(MangaOption(R.id.menu_epaper_manga, R.string.manga_epaper, AppConfig.enableMangaEInk))
+            if (AppConfig.enableMangaEInk) {
+                add(MangaOption(R.id.menu_epaper_manga_setting, R.string.manga_epaper_stting))
+            }
+            add(MangaOption(R.id.menu_gray_manga, R.string.enable_manga_gray, AppConfig.enableMangaGray))
+        }
     }
 
     private fun setDisableMangaScale(disable: Boolean) {
@@ -1172,9 +1241,16 @@ private fun MangaReaderShell(
     retryButtonVisible: Boolean,
     emptyChapterVisible: Boolean,
     burstTick: Int,
+    bookName: String,
+    moreVisible: Boolean,
+    moreOptions: List<MangaOption>,
     onRetry: () -> Unit,
     onToggleFollow: (Boolean) -> Unit,
     onRetryFollow: () -> Unit,
+    onBack: () -> Unit,
+    onOpenMore: () -> Unit,
+    onMoreDismiss: () -> Unit,
+    onMoreOption: (Int) -> Unit,
 ) {
     val context = LocalContext.current
     // 当前皮肤色板：只在组合期读 LocalSkin.current；缺省回落绢帛墨金，壳层不硬编码色值。
@@ -1319,8 +1395,18 @@ private fun MangaReaderShell(
                 enter = menuEnter,
                 onToggleFollow = onToggleFollow,
                 onRetry = onRetryFollow,
+                onBack = onBack,
+                onOpenMore = onOpenMore,
                 modifier = Modifier.matchParentSize(),
             )
         }
+
+        // 「更多」半屏：旧系统溢出菜单 21 项动作的 Compose 落点，叠在菜单浮层之上。
+        MangaMoreMenuSheet(
+            visible = moreVisible,
+            options = moreOptions,
+            onDismiss = onMoreDismiss,
+            onOption = onMoreOption,
+        )
     }
 }
