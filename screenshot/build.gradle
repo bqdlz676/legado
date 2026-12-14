@@ -90,6 +90,28 @@ tasks.register("syncAstroAssets", Copy) {
 tasks.matching { it.name in ["mergeDebugAssets", "mergeDebugUnitTestAssets", "preparePaparazziDebugResources"] }
     .configureEach { dependsOn(tasks.named("syncAstroAssets")) }
 
+// ---------- PixelVerify 像素基线门（书架域 + 阅读域各 2 帧，共 4 张 golden） ----------
+// 双模式口径（已核 Paparazzi 2.0.0-alpha05 插件与运行时 API）：
+//   - record 模式：插件任务 recordPaparazziDebug，渲染并落盘 PNG（现有 Screenshot frames 车道，默认不变）；
+//   - verify 模式：插件任务 verifyPaparazziDebug，运行时按系统属性 paparazzi.test.verify=true 切到
+//     SnapshotVerifier，从 golden 目录 `<snapshot.dir>/images/` 读基线 PNG 逐帧比对；
+//     本模块库模块无 flavor，变体名 debug，任务名即 verifyPaparazziDebug。
+// 基线清单（4 帧 / 阈值 / 入库路径）唯一事实源：screenshot/pixel-baseline.json。
+// 阈值双层：Paparazzi 内置 OffByTwo 容差（单通道 ≤2/255 记为相似）+ 本仓
+// data_scripts/pixel_baseline_verify.py 的外置像素门（单通道 ≤8/255、变化像素占比 ≤1.0%，
+// 并按 4×6 网格定位差异区块）。内置只兜底帧存在性与硬像素漂移，外置门负责容差与区域点名。
+// 作用域：只挂书架域（BookshelfSnapshotTest）与阅读域（ReaderSnapshotPartA）各 2 帧；
+// 其它既有帧断言与本门互不影响，record 车道行为不变。
+// 基线 PNG 入库路径：screenshot/src/test/snapshots/images/<包名>_<类名>_<方法名>.png；
+// 本地禁编译禁渲染，首批 golden 由 CI PixelVerify 车道 bootstrap record 落盘后入库（清单内
+// width/height/sha256 留空待回填，口径同 frames-baseline.json）。
+tasks.register("pixelVerifyPaparazziDebug") {
+    group = "paparazzi"
+    description = "PixelVerify 像素基线门：对书架/阅读 4 帧跑 Paparazzi verify 比对（--tests 帧清单见 pixel-baseline.json；外置阈值门见 data_scripts/pixel_baseline_verify.py）"
+    // 懒解析插件已注册的 verifyPaparazziDebug；本任务只做车道聚合入口，不另起渲染链路。
+    dependsOn("verifyPaparazziDebug")
+}
+
 dependencies {
     // 被截图的展示组件 / 模型目前仍在 :app 源码内；编译期只取其 public 签名，
     // 运行时不起 app 的 Application / Room / 网络，夹具见 ScreenshotFixtures。

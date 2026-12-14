@@ -1,0 +1,174 @@
+# ---------- PixelVerify 像素基线门：书架域 + 阅读域各 2 帧（共 4 张 golden） ----------
+# 与现有 Screenshot frames 车道（screenshot.yml）物理拆分：
+#   - screenshot.yml：record 模式，全量出帧 + frames.json 清单，只断言数据/文案，不比对画面；
+#   - 本车道 PixelVerify：verify 模式，只对 pixel-baseline.json 登记的 4 帧做 golden 比对。
+#
+# 双层比对口径（阈值与理由见 screenshot/pixel-baseline.json）：
+#   1. Paparazzi 内置 verify：verifyPaparazziDebug 切 SnapshotVerifier，读入库 golden 逐帧比对；
+#   2. 外置像素门：data_scripts/pixel_baseline_verify.py，单通道 ≤8/255 容差、变化像素 ≤1.0%、
+#      4×6 网格热区点名；失败信息指明哪一帧 / 哪块区域 / 差异比例。
+#
+# 门禁口径（沿用 screenshot.yml）：不用 continue-on-error、不用 if:always()；
+# record / verify / 外置门 / 清单任一环失败都归 FAIL；无产物时 upload 以 if-no-files-found: error 兜底。
+name: PixelVerify (bookshelf + reader golden gate)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 独立并发组：与 screenshot-${{ github.ref }} / verify-${{ github.ref }} 分组隔离，互不 cancel。
+concurrency:
+  group: pixel-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pixel-verify:
+    name: PixelVerify 4-frame golden gate (:screenshot)
+    # 与 screenshot.yml 同口径：默认只在 main 跑；workflow_dispatch 手动取证（分支取证非交付口径）。
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21 (temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install SDK components (skip when image preinstalled)
+        run: |
+          set -e
+          if [ -d "${ANDROID_HOME}/platforms/android-36" ] && [ -d "${ANDROID_HOME}/build-tools/36.0.0" ]; then
+            echo "SDK 组件已预装，跳过 sdkmanager"; exit 0
+          fi
+          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager)"
+          echo "Using sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Compute cache key inputs
+        id: cachekey
+        run: |
+          set -e
+          DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
+          echo "distributionUrl=$DIST"
+          echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Gradle wrapper distribution (wrapper/dists)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/wrapper/dists
+          key: gradle-dist-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}
+          restore-keys: |
+            gradle-dist-${{ runner.os }}-jdk21-
+            gradle-dist-
+
+      - name: Cache Gradle modules-2 (dependency artifacts)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          restore-keys: |
+            gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-mod-${{ runner.os }}-jdk21-
+
+      - name: Cache Gradle build cache (cross-job, build-cache-1)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-bc-${{ runner.os }}-jdk21-
+
+      - name: Grant execute permission to gradlew
+        run: chmod +x gradlew
+
+      # 第一批：record 当前 4 帧到 snapshots/images（record 是出帧手段，不是比对结论）。
+      # --tests 只命中 pixel-baseline.json 登记的书架 2 + 阅读 2；其它域帧本车道不碰。
+      - name: Record current 4 frames (record)
+        run: |
+          set -uo pipefail
+          ./gradlew :screenshot:recordPaparazziDebug \
+            --tests "io.legado.app.ci.screenshot.BookshelfSnapshotTest.bookshelfContent" \
+            --tests "io.legado.app.ci.screenshot.BookshelfSnapshotTest.bookshelfEmpty" \
+            --tests "io.legado.app.ci.screenshot.ReaderSnapshotPartA.readerBodyPage" \
+            --tests "io.legado.app.ci.screenshot.ReaderSnapshotPartA.readerCatalog" \
+            --no-daemon --build-cache --stacktrace 2>&1 | tee gradle-pixel-verify.log
+          exit "${PIPESTATUS[0]}"
+
+      # 收集当前帧到独立产物目录；外置门后续拿它与入库 golden 比对，不复用 record 落盘目录。
+      - name: Collect current frames into pixel-current
+        run: |
+          set -euo pipefail
+          mkdir -p screenshot/build/outputs/pixel-current
+          SNAP=screenshot/src/test/snapshots/images
+          cp "$SNAP"/*_BookshelfSnapshotTest_bookshelfContent.png screenshot/build/outputs/pixel-current/
+          cp "$SNAP"/*_BookshelfSnapshotTest_bookshelfEmpty.png screenshot/build/outputs/pixel-current/
+          cp "$SNAP"/*_ReaderSnapshotPartA_readerBodyPage.png screenshot/build/outputs/pixel-current/
+          cp "$SNAP"/*_ReaderSnapshotPartA_readerCatalog.png screenshot/build/outputs/pixel-current/
+          ls -la screenshot/build/outputs/pixel-current/
+
+      # 归还入库 golden：清掉本轮 record 覆写/未跟踪的帧，恢复 HEAD 提交的基线 PNG；
+      # bootstrap 尚未入库时 images 目录为空，verify 与外置门均 fail-closed（不允许拿本轮帧自比自过）。
+      - name: Restore committed golden baselines
+        run: |
+          set -euo pipefail
+          git restore --source=HEAD --worktree -- screenshot/src/test/snapshots/images/
+          git clean -f screenshot/src/test/snapshots/images/
+
+      # 第二层前置：Paparazzi 内置 verify，对照入库 golden 逐帧比对（失败产物落 build/paparazzi/failures）。
+      - name: Verify against golden (Paparazzi verify)
+        run: |
+          set -uo pipefail
+          ./gradlew :screenshot:verifyPaparazziDebug \
+            --tests "io.legado.app.ci.screenshot.BookshelfSnapshotTest.bookshelfContent" \
+            --tests "io.legado.app.ci.screenshot.BookshelfSnapshotTest.bookshelfEmpty" \
+            --tests "io.legado.app.ci.screenshot.ReaderSnapshotPartA.readerBodyPage" \
+            --tests "io.legado.app.ci.screenshot.ReaderSnapshotPartA.readerCatalog" \
+            --no-daemon --build-cache --stacktrace 2>&1 | tee -a gradle-pixel-verify.log
+          exit "${PIPESTATUS[0]}"
+
+      # 外置像素门：单通道容差 8/255、变化像素 ≤1.0%、4×6 网格热区点名；
+      # 失败信息逐条指明帧 / 区域 / 差异比例，清单与阈值唯一事实源 screenshot/pixel-baseline.json。
+      - name: PixelVerify external threshold gate
+        run: python3 data_scripts/pixel_baseline_verify.py
+
+      # 失败取证：JUnit XML / delta 图 / 当前帧 / Gradle 日志，failure/cancelled 兜底上传。
+      - name: Upload PixelVerify JUnit XML results
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixel-verify-test-results
+          path: screenshot/build/test-results/**/*.xml
+          if-no-files-found: warn
+
+      - name: Upload failed PixelVerify deltas and frames (failure/cancelled-only)
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixel-verify-failed
+          path: |
+            screenshot/build/paparazzi/failures/debug/**
+            screenshot/build/outputs/pixel-current/**
+            screenshot/build/reports/**
+          if-no-files-found: warn
+
+      - name: Upload failed PixelVerify log (failure/cancelled-only)
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixel-verify-log-failed
+          path: gradle-pixel-verify.log
+          if-no-files-found: warn
