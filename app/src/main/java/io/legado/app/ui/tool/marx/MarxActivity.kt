@@ -42,13 +42,52 @@ class MarxActivity : AppCompatActivity() {
     /** 主题快照；加载完成前为 null，空态由界面层兜底。 */
     private var topicData by mutableStateOf<MarxTopicData?>(null)
 
+    /** 章节导航快照；落点 / 已读走纯函数迁移，不经屏内 remember。 */
+    private var chapterState by mutableStateOf<MarxChapterState?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val savedIndex = savedInstanceState?.getInt(KEY_CHAPTER_INDEX, -1)?.takeIf { it >= 0 }
         setContentView(ComposeView(this).apply {
-            setContent { MarxScreen(data = topicData, onBack = { finish() }) }
+            setContent {
+                MarxScreen(
+                    data = topicData, chapterState = chapterState,
+                    onSectionSelect = { i -> chapterState = chapterState?.copy(sectionIndex = i) },
+                    onChapterSelect = ::onChapterSelect, onBack = ::handleBack,
+                )
+            }
         })
-        runCatching { MarxTopicData.load(this@MarxActivity) }
-            .onSuccess { topicData = it }
+        onBackPressedDispatcher.addCallback(this) { handleBack() }
+        runCatching { MarxTopicData.load(this@MarxActivity) }.onSuccess { data ->
+            topicData = data
+            chapterState = restoreMarxChapterState(savedIndex, data.chapters.size)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        chapterState?.let { outState.putInt(KEY_CHAPTER_INDEX, it.currentIndex) }
+    }
+
+    /** 章节选中 / 收口：id 经目录清单映射序号，夹紧口径与纯函数一致。 */
+    private fun onChapterSelect(id: String?) {
+        val state = chapterState ?: return
+        val chapters = topicData?.chapters.orEmpty()
+        chapterState = if (id == null) state.closeSheet() else
+            state.selectChapter(chapters.indexOfFirst { it.id == id }.coerceAtLeast(0)).openChapter(id)
+    }
+
+    /** 返回归约：先关浮层，无浮层才 finish 回入口。 */
+    private fun handleBack() {
+        val state = chapterState ?: run { finish(); return }
+        when (val back = state.onBack()) {
+            is MarxChapterBack.DismissSheet -> chapterState = back.state
+            MarxChapterBack.Exit -> finish()
+        }
+    }
+
+    companion object {
+        private const val KEY_CHAPTER_INDEX = "marx_chapter_index"
     }
 }
 
@@ -59,13 +98,19 @@ class MarxActivity : AppCompatActivity() {
  * @param onBack 顶栏返回回调
  */
 @androidx.compose.runtime.Composable
-private fun MarxScreen(data: MarxTopicData?, onBack: () -> Unit) {
-    var tabIndex by mutableStateOf(0)
+private fun MarxScreen(
+    data: MarxTopicData?,
+    chapterState: MarxChapterState?,
+    onSectionSelect: (Int) -> Unit,
+    onChapterSelect: (String?) -> Unit,
+    onBack: () -> Unit,
+) {
     var person by mutableStateOf("marx")
     var selectedYear by mutableStateOf<Int?>(null)
     var selectedConceptId by mutableStateOf<String?>(null)
     var selectedRouteId by mutableStateOf<String?>(null)
     var selectedWork by mutableStateOf<TimelineEntry?>(null)
+    val sectionIndex = chapterState?.sectionIndex ?: 0
 
     val snapshot = data
     if (snapshot == null) {
@@ -77,9 +122,9 @@ private fun MarxScreen(data: MarxTopicData?, onBack: () -> Unit) {
 
     Column(Modifier.fillMaxSize().background(InkTokens.BG_PAGE)) {
         MarxTopBar(onBack = onBack)
-        MarxTabRow(tabIndex = tabIndex, onSelect = { tabIndex = it })
+        MarxTabRow(tabIndex = sectionIndex, onSelect = onSectionSelect)
 
-        when (tabIndex) {
+        when (sectionIndex) {
             0 -> MarxTimelineTab(
                 data = snapshot,
                 person = person,
@@ -87,6 +132,8 @@ private fun MarxScreen(data: MarxTopicData?, onBack: () -> Unit) {
                 onYearSelect = { selectedYear = it },
                 onTogglePerson = { person = if (person == "marx") "engels" else "marx" },
                 onWorkSelect = { selectedWork = it },
+                selectedChapterId = chapterState?.openChapterId,
+                onChapterSelect = onChapterSelect,
             )
             1 -> MarxConceptTab(
                 data = snapshot,
