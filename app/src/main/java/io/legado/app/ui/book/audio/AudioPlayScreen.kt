@@ -275,7 +275,7 @@ private fun AudioPlayTopBar(
         ) {
             TopBarButton(
                 label = "←",
-                contentDescription = context.getString(R.string.back),
+                desc = context.getString(R.string.back),
                 onClick = onBack,
             )
             BasicText(
@@ -293,7 +293,7 @@ private fun AudioPlayTopBar(
             )
             TopBarButton(
                 label = "⋯",
-                contentDescription = context.getString(R.string.menu),
+                desc = context.getString(R.string.menu),
                 onClick = onToggleMenu,
             )
         }
@@ -355,14 +355,14 @@ private fun AudioPlayTopBar(
 @Composable
 private fun TopBarButton(
     label: String,
-    contentDescription: String,
+    desc: String,
     onClick: () -> Unit,
 ) {
     val palette = LocalSkin.current.palette
     Box(
         modifier = Modifier
             .size(48.dp)
-            .semantics { contentDescription = contentDescription }
+            .semantics { contentDescription = desc }
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
