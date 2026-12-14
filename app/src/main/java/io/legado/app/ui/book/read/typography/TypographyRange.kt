@@ -1,9 +1,9 @@
 package io.legado.app.ui.book.read.typography
 
 /**
- * 阅读页排版面板 · 数值区间 / 步进 / 缩进档位纯规则层。
+ * 阅读页排版面板 · 数值区间 / 缩进档位纯规则层。
  *
- * 为什么单独成件：区间与步进不读 Context / Resources / View，不持配置单例，
+ * 为什么单独成件：区间不读 Context / Resources / View，不持配置单例，
  * 便于在 JVM 层逐值对账；面板 Composable 只负责初值读取、草稿态、回写配置与显示文案。
  *
  * 区间回源（不另造量程）：
@@ -19,7 +19,7 @@ package io.legado.app.ui.book.read.typography
  *  - 首行缩进 0..4 档（全角空格数）：旧样式对话框 `R.array.indent` 五档，
  *    落值 `"　".repeat(level)`；字段 `paragraphIndent` 默认 `"　　"`（2 档）。
  *
- * 越界口径：任何步进结果先 coerceIn 到区间两端；坏值 / 空值不在本层猜测，回落配置层默认值。
+ * 越界口径：任何滑杆取值先 coerceIn 到区间两端；坏值 / 空值不在本层猜测，回落配置层默认值。
  */
 internal object TypographyRange {
 
@@ -49,13 +49,8 @@ internal object TypographyRange {
     const val INDENT_LEVELS = 5
     const val INDENT_FULL_WIDTH_SPACE = "　"
 
-    /** 步进 +1 档；越界夹紧到 [min, max]，不抛异常。 */
-    internal fun stepUp(value: Int, min: Int, max: Int, step: Int): Int =
-        (value + step).coerceIn(min, max)
-
-    /** 步进 -1 档；越界夹紧到 [min, max]，不抛异常。 */
-    internal fun stepDown(value: Int, min: Int, max: Int, step: Int): Int =
-        (value - step).coerceIn(min, max)
+    /** 滑杆取值夹紧到 [min, max]，不抛异常；负区间同样两端收口。 */
+    internal fun clamp(value: Int, min: Int, max: Int): Int = value.coerceIn(min, max)
 
     /** 缩进档位数 → 落盘字符串（N 个全角空格）；档位越界夹紧到 0..4。 */
     fun indentForLevel(level: Int): String =
