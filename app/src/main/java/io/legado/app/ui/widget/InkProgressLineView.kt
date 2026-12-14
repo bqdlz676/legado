@@ -5,6 +5,9 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import io.legado.app.ui2.skin.spec.SkinRegistry
 
 /**
  * 书名右侧的朱砂进度竖线：整条是未读的云灰，已读部分由顶部向下染成朱砂。
@@ -27,11 +30,12 @@ class InkProgressLineView @JvmOverloads constructor(
             }
         }
 
+    // 未读云灰取 tertiary 槽 20% 透明；已读朱砂取 accent 槽；普通 View 回落默认色板 [SkinRegistry.default]。
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0x339B9687
+        color = Color(SkinRegistry.default.palette.textTertiary).copy(alpha = 0.2f).toArgb()
     }
     private val readPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFFC23B2E.toInt()
+        color = Color(SkinRegistry.default.palette.accent).toArgb()
     }
 
     override fun onDraw(canvas: Canvas) {

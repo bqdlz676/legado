@@ -25,7 +25,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
-import io.legado.app.ui.components.ComponentPalette
+import io.legado.app.ui2.skin.compose.LocalSkin
+import io.legado.app.ui2.skin.model.SkinPalette
 import kotlinx.coroutines.isActive
 
 /**
@@ -83,6 +84,8 @@ fun X40SplashScene(
 
     // 读帧节拍注册重绘订阅；快照在组合期取，绘制期不再推进引擎（防同帧多次 draw 重复推进）。
     @Suppress("UNUSED_VARIABLE") val tick = frameTick
+    // 组合期取当前皮肤色板槽，透传给私有绘制扩展；DrawScope 非组合期，自身不读 LocalSkin.current。
+    val palette = LocalSkin.current.palette
     val snap = controller.snapshot()
 
     Box(
@@ -105,7 +108,7 @@ fun X40SplashScene(
             },
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            drawSplash(snap, density)
+            drawSplash(snap, density, palette)
         }
     }
 }
@@ -126,14 +129,15 @@ private class X40FinishGate {
 
 /**
  * 整帧绘制：深墨底 → 绢帛面板中心横向展开 → 墨粒 → 暖金辉光沿右展开边缘扫过。
- * 颜色只取 [ComponentPalette] 语义 token，不在画面里另写色值 / 尺寸副本。
+ * 颜色只取组合期透传的 [SkinPalette] 槽位，不在画面里另写色值 / 尺寸副本。
  */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSplash(
     snap: X40SplashController.Snapshot,
     density: Float,
+    palette: SkinPalette,
 ) {
     // 首帧 / 视口未上报：只画绢底，不出粒子，避免 0 尺寸下除零与错位。
-    drawRect(Color(ComponentPalette.TEXT_PRIMARY))
+    drawRect(Color(palette.textPrimary))
     if (size.width <= 0f || size.height <= 0f) return
 
     val w = size.width
@@ -148,7 +152,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSplash(
     val panelRight = cx + halfWidth
 
     drawRect(
-        color = Color(ComponentPalette.BG_PAGE),
+        color = Color(palette.paperBase),
         topLeft = Offset(panelLeft, panelTop),
         size = Size(halfWidth * 2f, panelHeight),
     )
@@ -156,12 +160,12 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSplash(
     // 帛面两侧暗边：绢帛厚薄感，取 surface 微黄，压在帛面左右窄条。
     val edgeStrip = w * SILK_EDGE_STRIP_FRACTION
     drawRect(
-        color = Color(ComponentPalette.BG_SURFACE).copy(alpha = 0.55f),
+        color = Color(palette.paperRaised).copy(alpha = 0.55f),
         topLeft = Offset(panelLeft, panelTop),
         size = Size(edgeStrip, panelHeight),
     )
     drawRect(
-        color = Color(ComponentPalette.BG_SURFACE).copy(alpha = 0.55f),
+        color = Color(palette.paperRaised).copy(alpha = 0.55f),
         topLeft = Offset(panelRight - edgeStrip, panelTop),
         size = Size(edgeStrip, panelHeight),
     )
@@ -171,7 +175,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSplash(
         if (p.alpha <= 0.01f) continue
         val radius = PARTICLE_BASE_RADIUS_DP * p.size * density
         drawCircle(
-            color = Color(ComponentPalette.TEXT_PRIMARY).copy(alpha = p.alpha * 0.92f),
+            color = Color(palette.textPrimary).copy(alpha = p.alpha * 0.92f),
             radius = radius,
             center = Offset(p.x, p.y),
         )
@@ -185,19 +189,19 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSplash(
 
         val haloPaint = glowPaint.apply {
             clearShadowLayer()
-            color = Color(ComponentPalette.COLOR_GLOW).copy(alpha = glowAlpha * 0.5f).toArgb()
+            color = Color(palette.glowWarm).copy(alpha = glowAlpha * 0.5f).toArgb()
             setShadowLayer(
                 GLOW_RADIUS_DP * density,
                 0f,
                 0f,
-                Color(ComponentPalette.BRAND_GOLD).toArgb(),
+                Color(palette.gold1).toArgb(),
             )
         }
         drawContext.canvas.nativeCanvas.drawCircle(edgeX, edgeY, HALO_CORE_RADIUS_DP * density, haloPaint)
 
         val linePaint = inkPaint.apply {
             clearShadowLayer()
-            color = Color(ComponentPalette.BRAND_GOLD).copy(alpha = 0.9f * glowAlpha).toArgb()
+            color = Color(palette.gold1).copy(alpha = 0.9f * glowAlpha).toArgb()
             style = android.graphics.Paint.Style.STROKE
             strokeWidth = 1.05f * density
             strokeCap = android.graphics.Paint.Cap.ROUND

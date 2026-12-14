@@ -8,6 +8,9 @@ import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import io.legado.app.ui2.skin.spec.SkinRegistry
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -45,10 +48,12 @@ class InkTimelineView @JvmOverloads constructor(
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.SERIF }
     private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
-    private val cGold = 0xFFD4A54A.toInt()
-    private val cInk = 0xFF1A1410.toInt()
-    private val cDim = 0xFF9B9687.toInt()
-    private val cVermilion = 0xFFC23B2E.toInt()
+    // 色槽全部取自默认皮肤色板 [SkinRegistry.default]：金 gold1、墨 textPrimary、淡墨 textTertiary、朱砂 accent；不复制色值常量。
+    private val palette = SkinRegistry.default.palette
+    private val cGold = Color(palette.gold1).toArgb()
+    private val cInk = Color(palette.textPrimary).toArgb()
+    private val cDim = Color(palette.textTertiary).toArgb()
+    private val cVermilion = Color(palette.accent).toArgb()
 
     private var downX = 0f
     private var dragOffset = 0f
@@ -72,8 +77,8 @@ class InkTimelineView @JvmOverloads constructor(
         val axisY = dp(66f)
         val spacing = w / SLOTS
 
-        // 横轴
-        linePaint.color = 0x338B6914
+        // 横轴：铜金 gold3 两成透明，压住墨底不抢金环权重。
+        linePaint.color = Color(palette.gold3).copy(alpha = 0.2f).toArgb()
         linePaint.strokeWidth = d
         canvas.drawLine(dp(14f), axisY, w - dp(14f), axisY, linePaint)
 

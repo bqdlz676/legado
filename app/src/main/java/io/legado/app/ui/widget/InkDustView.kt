@@ -5,6 +5,9 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import io.legado.app.ui2.skin.spec.SkinRegistry
 import java.util.Random
 import kotlin.math.sin
 
@@ -36,8 +39,9 @@ class InkDustView @JvmOverloads constructor(
     private var startMs = 0L
     private var running = false
 
+    // 暖金微粒取 gold1 槽；普通 View 回落默认色板 [SkinRegistry.default]，不复制色值常量。
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFFD4A54A.toInt()
+        color = Color(SkinRegistry.default.palette.gold1).toArgb()
         style = Paint.Style.FILL
     }
 

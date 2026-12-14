@@ -237,15 +237,13 @@ class DesignTokenGuardTest {
             "io/legado/app/ui/map/replay/ClashEffect.kt",
             "io/legado/app/ui/map/replay/PieceVisual.kt",
             "io/legado/app/ui/map/sandbox/CityNode.kt",
-            "io/legado/app/ui/widget/InkDustView.kt",
+            // HEXCUT 批次（2026-12-14）：以下自绘 View 裸色已收口到默认皮肤色板槽，文件内 8 位 hex
+            // 命中归零，按双向对账从基线摘除（unexpected 分支仍拦新增裸色值，断言未放宽）：
+            //   InkDustView / InkPress / InkProgressLineView / InkShelfBar / InkSwitchView /
+            //   InkThinProgress / InkTimelineView。
+            // 仍留基线：InkPaperDrawable（纸纹白/墨/金叠加遮罩，待 D23 纸纹批次）、
+            // anima/RefreshProgressBar（透明黑默认值）、MapSilkWeave（LCG 哈希掩码）。
             "io/legado/app/ui/widget/InkPaperDrawable.kt",
-            "io/legado/app/ui/widget/InkPress.kt",
-            "io/legado/app/ui/widget/InkProgressLineView.kt",
-            // D2 死壳批次：InkReadBar.kt 已随无注册无入口旧壳删除，基线条目同步摘除（双向对账）。
-            "io/legado/app/ui/widget/InkShelfBar.kt",
-            "io/legado/app/ui/widget/InkSwitchView.kt",
-            "io/legado/app/ui/widget/InkThinProgress.kt",
-            "io/legado/app/ui/widget/InkTimelineView.kt",
             "io/legado/app/ui/widget/anima/RefreshProgressBar.kt",
         )
     }

@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.contract.ComponentVisualState
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * Toast 轻提示：成功（暖金）/ 失败（朱砂）/ 提示（石青）三色。
@@ -96,7 +97,14 @@ fun InkToast(
 ) {
     if (!toast.isValid) return
 
-    val accent = ToastPalette.composeColor(toast.kind)
+    // 宿主取色走当前皮肤色板槽：成功暖金 gold1、失败朱砂 accent、提示石青 info；
+    // ToastPalette.colorOf 公开返回契约保留（单测断言源），不在组合期二次取静态档。
+    val palette = LocalSkin.current.palette
+    val accent = when (toast.kind) {
+        ToastKind.SUCCESS -> Color(palette.gold1)
+        ToastKind.FAILURE -> Color(palette.accent)
+        ToastKind.INFO -> Color(palette.info)
+    }
     val enter = animateFloatAsState(
         targetValue = 1f,
         animationSpec = tween(ComponentPalette.DURATION_CARD, easing = ComponentTokens.cardEnterEasing),

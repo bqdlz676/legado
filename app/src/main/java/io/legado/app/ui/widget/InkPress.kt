@@ -8,6 +8,9 @@ import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.view.View
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import io.legado.app.ui2.skin.spec.SkinRegistry
 
 /**
  * 落文 · 墨触（InkButton 基类）
@@ -27,7 +30,10 @@ class InkPressDrawable(
     private val density: Float = 2.75f
 ) : Drawable() {
 
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFC23B2E.toInt() }
+    // 朱砂压反馈取当前皮肤 accent 槽；普通 View 回落默认色板 [SkinRegistry.default]，不复制色值常量。
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color(SkinRegistry.default.palette.accent).toArgb()
+    }
     private val rect = RectF()
     private var alphaLevel = 0f
     private var animator: ValueAnimator? = null
