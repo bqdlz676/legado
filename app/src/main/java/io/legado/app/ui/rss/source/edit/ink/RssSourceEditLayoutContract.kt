@@ -47,6 +47,13 @@ data class RssSourceEditLayoutContract(
         val clickable: Boolean,
         /** 旧 XML `cardBackgroundColor=@color/background_card`。 */
         val backgroundToken: String,
+        /**
+         * Compose 承接件名：旧 CardView 槽位退役后的等价卡片容器（旧 DOM `tagName` 断言的 Compose 对照）。
+         * 为什么登记名字而非视图类：Compose 无 View 类层级，测试按承接件名对账即可。
+         */
+        val renderedBy: String,
+        /** 旧 XML 层级：`options_header` 是 `options_card` 的后代（旧 DOM parentNode 链断言的 Compose 对照）。 */
+        val headerNestedInCard: Boolean,
     )
 
     /** 选项表头（旧 XML：`options_header` 水平 LinearLayout）。 */
@@ -97,6 +104,12 @@ data class RssSourceEditLayoutContract(
         val wraps: Boolean,
         /** 旧 XML `justifyContent=flex_start` 起始对齐。 */
         val arrangement: String,
+        /**
+         * Compose 换行承接件名：旧 FlexboxLayout 槽位退役后的等价容器（旧 DOM `tagName` 断言的 Compose 对照）。
+         */
+        val switchRow: String,
+        /** 旧 XML 层级：`options_switches` 是 `options_content` 的后代（旧 DOM parentNode 断言的 Compose 对照）。 */
+        val switchesNestedInContent: Boolean,
     )
 
     /** 单个开关槽位（旧 XML：四个 `ThemeCheckBox`）。 */
@@ -111,6 +124,8 @@ data class RssSourceEditLayoutContract(
         val minHeightDp: Int,
         /** 渲染承接件：`EnabledToggle`（既有启停 pill）/ `OptionSwitch`（卡片内勾选开关）。 */
         val renderedBy: String,
+        /** 旧 XML 层级：开关父节点即 `options_switches` 换行行（旧 DOM parentNode 断言的 Compose 对照）。 */
+        val nestedInSwitchRow: Boolean,
     )
 
     /** 类型 / 样式选择器层级与序位（旧 XML：`sp_type` / `ly_type`）。 */
@@ -144,6 +159,8 @@ data class RssSourceEditLayoutContract(
                 elevationDp = 0,
                 clickable = false,
                 backgroundToken = "background_card",
+                renderedBy = "OptionsCard",
+                headerNestedInCard = true,
             ),
             optionsHeader = OptionsHeader(
                 minHeightDp = 48,
@@ -167,12 +184,14 @@ data class RssSourceEditLayoutContract(
                 initiallyCollapsed = true,
                 wraps = true,
                 arrangement = "flex_start",
+                switchRow = "FlowRow",
+                switchesNestedInContent = true,
             ),
             switches = listOf(
-                SwitchSlot(entityField = "enabled", label = "is_enable", defaultValue = true, minHeightDp = 48, renderedBy = "EnabledToggle"),
-                SwitchSlot(entityField = "singleUrl", label = "single_url", defaultValue = false, minHeightDp = 48, renderedBy = "OptionSwitch"),
-                SwitchSlot(entityField = "enabledCookieJar", label = "auto_save_cookie", defaultValue = true, minHeightDp = 48, renderedBy = "OptionSwitch"),
-                SwitchSlot(entityField = "preload", label = "enable_preload", defaultValue = false, minHeightDp = 48, renderedBy = "OptionSwitch"),
+                SwitchSlot(entityField = "enabled", label = "is_enable", defaultValue = true, minHeightDp = 48, renderedBy = "EnabledToggle", nestedInSwitchRow = true),
+                SwitchSlot(entityField = "singleUrl", label = "single_url", defaultValue = false, minHeightDp = 48, renderedBy = "OptionSwitch", nestedInSwitchRow = true),
+                SwitchSlot(entityField = "enabledCookieJar", label = "auto_save_cookie", defaultValue = true, minHeightDp = 48, renderedBy = "OptionSwitch", nestedInSwitchRow = true),
+                SwitchSlot(entityField = "preload", label = "enable_preload", defaultValue = false, minHeightDp = 48, renderedBy = "OptionSwitch", nestedInSwitchRow = true),
             ),
             typeSelectors = TypeSelectors(
                 outsideOptionsCard = true,

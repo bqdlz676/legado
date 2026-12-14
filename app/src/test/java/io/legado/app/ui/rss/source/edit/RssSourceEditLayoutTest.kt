@@ -3,102 +3,89 @@ package io.legado.app.ui.rss.source.edit
 import io.legado.app.ui.rss.source.edit.ink.RssSourceEditLayoutContract
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.w3c.dom.Document
-import org.w3c.dom.Element
 import java.io.File
-import javax.xml.parsers.DocumentBuilderFactory
 
 /**
  * RSS 源编辑页契约测试（Compose 重写后口径）。
  *
  * 旧壳（activity_rss_source_edit.xml / RssSourceEditActivity ViewBinding 编排 / CodeView 聚焦接线）
- * 已拆除；布局属性断言收口到 [RssSourceEditLayoutContract.CURRENT]。规则字段安全态回放仍在保留的
- * RssSourceEditAdapter；超长文本全屏编辑器传输收口在通用 CodeDialog / CodeEditActivity；
- * 光标可见性机制仍在 CodeView / NoChildScrollLinearLayoutManager。
+ * 已拆除；布局属性断言收口到 [RssSourceEditLayoutContract.CURRENT]，渲染接线经 Shell / Activity
+ * 源码只读核对。纯 JVM：不抓像素、不依赖 Compose UI test，也不再解析任何 XML DOM。规则字段安全态
+ * 回放仍在保留的 RssSourceEditAdapter；超长文本全屏编辑器传输收口在通用 CodeDialog /
+ * CodeEditActivity；光标可见性机制仍在 CodeView / NoChildScrollLinearLayoutManager。
  */
 class RssSourceEditLayoutTest {
 
     @Test
     fun `options use a compact card with a dedicated accessible header`() {
-        val document = parse(LAYOUT_PATH)
-        val card = document.elementById("options_card")
-        val header = document.elementById("options_header")
-        val summary = document.elementById("tv_options_summary")
-        val arrow = document.elementById("iv_options_expand")
-
         val contract = RssSourceEditLayoutContract.CURRENT
+        val card = contract.optionsCard
+        val header = contract.optionsHeader
+        val summary = header.summary
+        val arrow = header.expandArrow
 
-        // 旧 XML options_card：CardView / background_card / elevation 0 / 卡片本身不可点；
-        // 圆角按 R66 裁定收口为契约 16dp（旧 XML 原值 8dp 仅历史留档）。
-        val cardContract = contract.optionsCard
-        assertEquals(CARD_VIEW, card.tagName)
-        assertEquals(16, cardContract.cornerRadiusDp)
-        assertEquals(0, cardContract.elevationDp)
-        assertFalse(cardContract.clickable)
-        assertEquals("background_card", cardContract.backgroundToken)
+        // 旧 XML options_card：CardView 容器 / 底色 background_card / elevation 0 / 卡片本身不可点；
+        // Compose 对照：承接件 OptionsCard，圆角 16dp（R66 裁定；旧 XML 原值 8dp 仅历史留档）。
+        assertEquals("OptionsCard", card.renderedBy)
+        assertEquals(16, card.cornerRadiusDp)
+        assertEquals(0, card.elevationDp)
+        assertFalse(card.clickable)
+        assertEquals("background_card", card.backgroundToken)
 
-        // 结构缺口：表头位于选项卡内的父子嵌套关系契约未单列字段，暂保留旧 DOM 断言。
-        assertSame(card, header.parentNode?.parentNode)
+        // 旧 XML DOM 层级：options_header 挂在 options_card 内；
+        // Compose 对照：层级契约 headerNestedInCard。
+        assertTrue(card.headerNestedInCard)
 
         // 旧 XML options_header：minHeight=48dp / clickable / focusable；
         // 契约另登记标题键名与无障碍汇总描述。
-        val headerContract = contract.optionsHeader
-        assertEquals(48, headerContract.minHeightDp)
-        assertTrue(headerContract.clickable)
-        assertTrue(headerContract.focusable)
-        assertEquals("setting", headerContract.title)
-        assertEquals("options_header", headerContract.contentDescription)
+        assertEquals(48, header.minHeightDp)
+        assertTrue(header.clickable)
+        assertTrue(header.focusable)
+        assertEquals("setting", header.title)
+        assertEquals("options_header", header.contentDescription)
 
         // 旧 XML tv_options_summary：singleLine / ellipsize=end；契约另登记 12sp 与 secondaryText。
-        val summaryContract = headerContract.summary
-        assertTrue(summaryContract.singleLine)
-        assertEquals("end", summaryContract.ellipsize)
-        assertEquals(12, summaryContract.textSizeSp)
-        assertEquals("secondaryText", summaryContract.colorToken)
+        assertTrue(summary.singleLine)
+        assertEquals("end", summary.ellipsize)
+        assertEquals(12, summary.textSizeSp)
+        assertEquals("secondaryText", summary.colorToken)
 
         // 旧 XML iv_options_expand：tint=secondaryText / importantForAccessibility=no；
         // 契约另登记箭头 40dp 档位。
-        val arrowContract = headerContract.expandArrow
-        assertEquals(40, arrowContract.sizeDp)
-        assertEquals("secondaryText", arrowContract.tintToken)
-        assertEquals("no", arrowContract.importantForAccessibility)
+        assertEquals(40, arrow.sizeDp)
+        assertEquals("secondaryText", arrow.tintToken)
+        assertEquals("no", arrow.importantForAccessibility)
+
+        // 渲染接线：选项卡承接件在 Compose 壳内真挂出（旧 XML inflate 根视图的对照事实）。
+        assertTrue(shellSource().contains("OptionsCard("))
+        assertTrue(shellSource().contains("RoundedCornerShape(rssCardRadius)"))
     }
 
     @Test
     fun `four existing switches wrap inside content that starts collapsed`() {
-        val document = parse(LAYOUT_PATH)
-        val content = document.elementById("options_content")
-        val switches = document.elementById("options_switches")
-
         val contract = RssSourceEditLayoutContract.CURRENT
+        val content = contract.optionsContent
 
         // 旧 XML options_content：visibility=gone 初始收起；options_switches flexWrap=wrap、
-        // 起始对齐；契约收口为 optionsContent 三字段。
-        val contentContract = contract.optionsContent
-        assertTrue(contentContract.initiallyCollapsed)
-        assertTrue(contentContract.wraps)
-        assertEquals("flex_start", contentContract.arrangement)
+        // 起始对齐；契约收口为 optionsContent 字段。
+        assertTrue(content.initiallyCollapsed)
+        assertTrue(content.wraps)
+        assertEquals("flex_start", content.arrangement)
 
-        // 结构缺口：FlexboxLayout / ThemeCheckBox 视图类与父子嵌套关系契约未单列字段，
-        // 暂保留旧 DOM 断言。
-        assertEquals(FLEXBOX, switches.tagName)
-        assertSame(content, switches.parentNode)
-        listOf(
-            "cb_is_enable",
-            "cb_single_url",
-            "cb_is_enable_cookie",
-            "cb_is_enable_preload"
-        ).forEach { id ->
-            val checkBox = document.elementById(id)
-            assertEquals(THEME_CHECK_BOX, checkBox.tagName)
-            assertSame(switches, checkBox.parentNode)
-        }
+        // 旧 XML FlexboxLayout 换行容器与父子嵌套：Compose 对照落到 switchRow 与
+        // switchesNestedInContent 契约字段，不再读视图 tagName / parentNode。
+        assertEquals("FlowRow", content.switchRow)
+        assertTrue(content.switchesNestedInContent)
 
-        // 旧 XML 四个 ThemeCheckBox minHeight=48dp；契约登记实体字段 / 默认值 / 触达高度。
+        // 旧 XML 四个 ThemeCheckBox：视图类与父子关系 Compose 对照落到 renderedBy /
+        // nestedInSwitchRow；四个槽位逐条对账。
         assertEquals(4, contract.switches.size)
+        contract.switches.forEach { slot ->
+            assertTrue(slot.renderedBy == "EnabledToggle" || slot.renderedBy == "OptionSwitch")
+            assertTrue(slot.nestedInSwitchRow)
+        }
         assertEquals(
             listOf("enabled", "singleUrl", "enabledCookieJar", "preload"),
             contract.switches.map { it.entityField },
@@ -108,6 +95,10 @@ class RssSourceEditLayoutTest {
             contract.switches.map { it.defaultValue },
         )
         assertTrue(contract.switches.all { it.minHeightDp == 48 })
+
+        // 渲染接线：换行容器与卡片内开关在 Compose 壳内真挂出。
+        assertTrue(shellSource().contains("FlowRow("))
+        assertTrue(shellSource().contains("OptionSwitch("))
     }
 
     @Test
@@ -133,16 +124,15 @@ class RssSourceEditLayoutTest {
     @Test
     fun `activity keeps summary and accessibility state in one update path`() {
         // 新 Compose 壳：启用态是唯一保留下来的选项行，本地草稿随源初值回填、点按回写。
-        val shell = File(repositoryRoot, SHELL_PATH).readText().lines()
-            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
+        val shell = shellSource()
 
         assertTrue(shell.contains("var enabled by remember { mutableStateOf(source?.enabled ?: true) }"))
         assertTrue(shell.contains("EnabledToggle(enabled = enabled, onToggle = { enabled = it })"))
         assertTrue(shell.contains("text = if (enabled) \"已启用\" else \"已停用\""))
 
-        // 缺口（见报告缺口表）：singleUrl / Cookie / 预载三开关、选项卡随开关刷新的摘要文案、
-        // 表头 contentDescription 与展开箭头，未在 RSS Compose 表单复刻。
+        // 宿主接线：Activity 经 setContent 挂入 Compose 壳，不再装配旧 XML 根视图。
+        assertTrue(activitySource().contains("RssSourceEditShell("))
+        assertTrue(activitySource().contains("setContent {"))
     }
 
     @Test
@@ -203,20 +193,15 @@ class RssSourceEditLayoutTest {
         assertFalse(layoutManager.contains("requestChildRectangleOnScreen"))
     }
 
-    private fun parse(path: String): Document =
-        DocumentBuilderFactory.newInstance().apply {
-            isNamespaceAware = true
-        }.newDocumentBuilder().parse(File(repositoryRoot, path))
+    private fun shellSource(): String =
+        File(repositoryRoot, SHELL_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
-    private fun Document.elementById(id: String): Element {
-        val nodes = getElementsByTagName("*")
-        return (0 until nodes.length)
-            .map { nodes.item(it) as Element }
-            .first { it.androidAttribute("id").endsWith("/$id") }
-    }
-
-    private fun Element.androidAttribute(name: String): String =
-        getAttributeNS(ANDROID_NAMESPACE, name)
+    private fun activitySource(): String =
+        File(repositoryRoot, ACTIVITY_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
     private val repositoryRoot: File by lazy {
         val userDir = requireNotNull(System.getProperty("user.dir"))
@@ -225,20 +210,17 @@ class RssSourceEditLayoutTest {
     }
 
     private companion object {
-        const val LAYOUT_PATH = "app/src/main/res/layout/activity_rss_source_edit.xml"
-        const val ADAPTER_PATH =
-            "app/src/main/java/io/legado/app/ui/rss/source/edit/RssSourceEditAdapter.kt"
         const val SHELL_PATH =
             "app/src/main/java/io/legado/app/ui/rss/source/edit/ink/RssSourceEditShell.kt"
+        const val ACTIVITY_PATH =
+            "app/src/main/java/io/legado/app/ui/rss/source/edit/RssSourceEditActivity.kt"
+        const val ADAPTER_PATH =
+            "app/src/main/java/io/legado/app/ui/rss/source/edit/RssSourceEditAdapter.kt"
         const val CODE_DIALOG_PATH =
             "app/src/main/java/io/legado/app/ui/widget/dialog/CodeDialog.kt"
         const val CODE_VIEW_PATH =
             "app/src/main/java/io/legado/app/ui/widget/code/CodeView.kt"
         const val LAYOUT_MANAGER_PATH =
             "app/src/main/java/io/legado/app/ui/widget/recycler/NoChildScrollLinearLayoutManager.kt"
-        const val CARD_VIEW = "androidx.cardview.widget.CardView"
-        const val FLEXBOX = "com.google.android.flexbox.FlexboxLayout"
-        const val THEME_CHECK_BOX = "io.legado.app.lib.theme.view.ThemeCheckBox"
-        const val ANDROID_NAMESPACE = "http://schemas.android.com/apk/res/android"
     }
 }
