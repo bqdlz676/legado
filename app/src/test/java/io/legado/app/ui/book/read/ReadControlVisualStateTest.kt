@@ -29,8 +29,10 @@ class ReadControlVisualStateTest {
         assertTrue(panels.contains("nextEnabled"))
         assertTrue(panels.contains("R.string.next_chapter"))
         // 闸门求值与旧壳同口径：首章禁用章前、末章禁用章后。
-        assertTrue(activity.contains("prevEnabled = ReadBook.durChapterIndex != 0"))
-        assertTrue(activity.contains("nextEnabled = ReadBook.durChapterIndex != ReadBook.simulatedChapterSize - 1"))
+        // 宿主侧闸门变量名带 chrome 前缀（chromePrevEnabled / chromeNextEnabled），与 Panels 的
+        // 形参 prevEnabled/nextEnabled 是同一口径的两端；断言逐字对齐宿主真实变量名。
+        assertTrue(activity.contains("chromePrevEnabled = ReadBook.durChapterIndex != 0"))
+        assertTrue(activity.contains("chromeNextEnabled = ReadBook.durChapterIndex != ReadBook.simulatedChapterSize - 1"))
         // 标签可读色令牌（旧 chapterTextColor 可用态文字色的承接件）。
         assertTrue(panels.contains("ComponentTokens.textSecondary"))
         // 能力回补：旧 Selector 禁用色 textColor@40% 透明度在 Compose 侧有承担者——
