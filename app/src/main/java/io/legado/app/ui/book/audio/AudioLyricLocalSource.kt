@@ -22,8 +22,8 @@ object AudioLyricLocalSource {
         return runCatching {
             val uri = Uri.parse(mediaUri)
             when {
-                uri.isFileScheme -> readFromFile(uri)
-                uri.isContentScheme -> readFromDocument(uri)
+                uri.isFileScheme() -> readFromFile(uri)
+                uri.isContentScheme() -> readFromDocument(uri)
                 else -> null
             }
         }.getOrNull()
