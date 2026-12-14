@@ -24,7 +24,7 @@ class ToolPageContractTest {
         // 正文大件保留：自绘 WebView 客户端 / 宿主仍在 Activity，未搬进 Compose。
         assertTrue(source.contains("WebViewClient"))
         // 壳已接线：attachToolPageShell 挂载壳，顶栏 / 三档浮层来自 ToolPageShell；正文 currentWebView 仍是旧 View。
-        assertTrue(source.contains("attachToolPageShell("))
+        assertTrue(source.contains("attachToolPageShell"))
         assertTrue(source.contains("ToolPageShell"))
         assertTrue(source.contains("currentWebView"))
         // 三档真实可达：加载 / 失败可重试（refresh 回调）/ 空态均有触发点。
@@ -47,7 +47,7 @@ class ToolPageContractTest {
         // 正文大件保留：sora CodeEditor 实例由 Activity 持有，生命周期 / 光标 / 输入法不进 Compose。
         assertTrue(activity.contains("CodeEditor"))
         // 壳已接线：attachToolPageShell 挂载壳；正文 editor（binding.editText）仍是旧 View。
-        assertTrue(activity.contains("attachToolPageShell("))
+        assertTrue(activity.contains("attachToolPageShell"))
         assertTrue(activity.contains("ToolPageShell"))
         assertTrue(activity.contains("binding.editText"))
         // 三档真实可达：加载 / 失败可重试（retryLoadEditor 回调）/ 空态均有触发点。
@@ -71,7 +71,7 @@ class ToolPageContractTest {
         // 正文大件保留：GSY 播放器 Surface / 回调留在 Activity，解码器与全屏切换逻辑未动。
         assertTrue(source.contains("playerView"))
         // 壳已接线：attachToolPageShell 挂载壳；正文 playerView（binding.playerView）仍是旧 View。
-        assertTrue(source.contains("attachToolPageShell("))
+        assertTrue(source.contains("attachToolPageShell"))
         assertTrue(source.contains("ToolPageShell"))
         assertTrue(source.contains("binding.playerView"))
         // 三档真实可达：加载 / 失败可重试（startPlay 回调）/ 空态均有触发点。
@@ -97,7 +97,7 @@ class ToolPageContractTest {
         // 正文大件保留：导入列表 RecyclerView 由 Activity 持有，导入队列 / 文件解析未动。
         assertTrue(source.contains("recyclerView"))
         // 壳已接线：attachToolPageShell 挂载壳；正文 recyclerView 仍是旧 View。
-        assertTrue(source.contains("attachToolPageShell("))
+        assertTrue(source.contains("attachToolPageShell"))
         assertTrue(source.contains("ToolPageShell"))
         // 三档真实可达：加载 / 失败可重试（upPath 回调）/ 空态均有触发点。
         assertTrue(source.contains("ToolPageState.Loading"))

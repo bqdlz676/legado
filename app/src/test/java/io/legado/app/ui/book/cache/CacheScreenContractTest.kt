@@ -1,5 +1,6 @@
 package io.legado.app.ui.book.cache
 
+import io.legado.app.constant.BookType
 import io.legado.app.data.entities.Book
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -86,12 +87,17 @@ class CacheScreenContractTest {
         ).readText()
         assertTrue("画面色值必须走 ComponentTokens", src.contains("ComponentTokens."))
         assertFalse("禁止内联裸 hex 色值", Regex("#[0-9A-Fa-f]{6,8}").containsMatchIn(src))
-        assertFalse("禁止 MaterialTheme 固定色", src.contains("MaterialTheme"))
+        // 只拦 MaterialTheme 成员访问 / 构造调用；KDoc 里复述禁令的词面不算使用。
+        assertFalse("禁止 MaterialTheme 固定色", Regex("MaterialTheme[.(]").containsMatchIn(src))
     }
 
     @Test
     fun rowStatusResolverCoversLocalCachedAndLoading() {
-        val local = Book(bookUrl = "l1", name = "本地书", origin = "loc_book")
+        // 本地书夹具必须置本地类型位：isLocal 先看 type==0 的 origin 分支，否则走 type and local 位。
+        val local = Book(
+            bookUrl = "l1", name = "本地书", origin = "loc_book",
+            type = BookType.text or BookType.local,
+        )
         val online = Book(
             bookUrl = "n1",
             name = "在线书",
