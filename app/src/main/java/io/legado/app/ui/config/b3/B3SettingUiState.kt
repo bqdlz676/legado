@@ -68,6 +68,16 @@ data class B3SettingUiState(
 
     /** 最近一次试听的降级原因；放行时为 null（正常发声不刷提示）。宿主本地持有，重组进 state。 */
     val sfxHint: String? = null,
+
+    /**
+     * 页面画面档位：[B3VisualState.READY] 正常列表；[B3VisualState.LOADING] 载入占位；
+     * [B3VisualState.EMPTY] 搜索无命中 / 无设置项；[B3VisualState.ERROR] 读取失败兜底。
+     * 宿主当前同步读偏好，缺省 READY；档位槽位预留给后续异步装配 / 失败回退链路，不在页面自存第二份状态。
+     */
+    val visualState: B3VisualState = B3VisualState.READY,
+
+    /** ERROR 档兜底文案；null 时回落页面既有提示，不抛空白态。 */
+    val errorMessage: String? = null,
 ) {
 
     /** 开关取值：state 缺键时回落行内 def；宿主装配侧按各 def 补全，这里只做查表兜底。 */
@@ -94,3 +104,24 @@ internal val b3ThemeValues = listOf("0", "1", "2", "3")
 
 /** 阅读字体三选项（R11）；注音小字维持无衬线，不随正文字体切换。 */
 internal val b3FontEntries = listOf("默认宋体", "外部目录字体", "应用目录字体")
+
+/**
+ * 设置主屏四档画面枚举：就绪 / 载入中 / 空（搜索无命中或无设置项）/ 读取失败。
+ *
+ * 为什么页面自持枚举而不直接复用组件库 [io.legado.app.ui.components.contract.ComponentVisualState]：
+ * 组件库枚举是交互六态（悬停 / 按压 / 选中 / 禁用…），不含本页「失败兜底」档；本枚举只描述
+ * 页面整体画面分派，纯 JVM 零 Compose 依赖，便于单测逐档断言。
+ */
+enum class B3VisualState {
+    /** 就绪：分组列表可浏览、可点按。 */
+    READY,
+
+    /** 载入中：偏好 / 分组装配未完成，落占位骨架提示，不压淡列表、不留白页。 */
+    LOADING,
+
+    /** 空：搜索无命中或当前无设置项，落共享空态组件兜底。 */
+    EMPTY,
+
+    /** 读取失败：偏好 / 底层装配异常，落失败兜底文案，不崩、不半屏。 */
+    ERROR,
+}
