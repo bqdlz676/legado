@@ -394,6 +394,15 @@ fun RssSubscribeScreen(
             RuleSubEntryCard(onClick = ::openRuleSub)
             InkDivider(variant = InkDividerVariant.CLOUD_LINE)
 
+            // 离线但本地订阅源仍在：列表顶部出通栏轻提示条；条身不挂手势，行点击 / 长按入口照常可用。
+            if (RssSubscribeEmptySlotDeriver.shouldShowOfflineBanner(
+                    offline = offline,
+                    listEmpty = workingList.isEmpty(),
+                )
+            ) {
+                RssOfflineCacheBanner()
+            }
+
             Box(Modifier.weight(1f)) {
                 when {
                     workingList.isEmpty() && loading -> Box(
@@ -612,6 +621,44 @@ private fun RuleSubEntryCard(onClick: () -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = rssGap, vertical = 4.dp),
     )
+}
+
+/**
+ * 离线轻提示条：本地已有缓存订阅源时叠在列表顶部，只提示不遮挡、不拦截条目手势。
+ * 文案与 [InkEmptyState] offline 档回落字面量同源（「当前离线，展示缓存内容」），
+ * 不新造 string key；条身不挂 clickable / combinedClickable，行点击与长按入口照常可用。
+ */
+private const val RssOfflineCacheGuide: String = "当前离线，展示缓存内容"
+
+@Composable
+private fun RssOfflineCacheBanner(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = rssGap, vertical = 4.dp)
+            .clip(RoundedCornerShape(rssCardRadius))
+            .background(rssSurface)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            Modifier
+                .size(4.dp)
+                .clip(RoundedCornerShape(50))
+                .background(ComponentTokens.brandCopper),
+        )
+        BasicText(
+            text = RssOfflineCacheGuide,
+            style = TextStyle(
+                fontFamily = rssSerifFamily,
+                fontSize = rssCaptionSize,
+                color = rssTertiary,
+            ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }
 
 /**

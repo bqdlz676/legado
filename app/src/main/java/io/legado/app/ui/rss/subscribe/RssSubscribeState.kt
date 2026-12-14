@@ -43,4 +43,13 @@ object RssSubscribeEmptySlotDeriver {
         query.isNotBlank() -> RssSubscribeEmptySlot.QUERY_EMPTY
         else -> RssSubscribeEmptySlot.ALL_EMPTY
     }
+
+    /**
+     * 列表非空时的离线轻提示条可见性：离线 + 有源才出。
+     * 〔为什么独立于 derive〕离线空库仍走整页 [RssSubscribeEmptySlot.OFFLINE] 兜底；
+     * 本条目只覆盖「列表可浏览、仅提示不阻断」的非空档，避免空态页与横幅重复出现。
+     * 判定只入参既有字段，不碰网络 / 宿主状态，便于 JVM 单测断言。
+     */
+    fun shouldShowOfflineBanner(offline: Boolean, listEmpty: Boolean): Boolean =
+        offline && !listEmpty
 }

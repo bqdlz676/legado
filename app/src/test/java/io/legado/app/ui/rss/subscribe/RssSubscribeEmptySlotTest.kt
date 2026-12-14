@@ -1,6 +1,8 @@
 package io.legado.app.ui.rss.subscribe
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -63,5 +65,24 @@ class RssSubscribeEmptySlotTest {
             listEmpty = false,
         )
         assertEquals(RssSubscribeEmptySlot.CONTENT, slot)
+    }
+
+    @Test
+    fun `离线且有源出离线提示条`() {
+        assertTrue(RssSubscribeEmptySlotDeriver.shouldShowOfflineBanner(offline = true, listEmpty = false))
+    }
+
+    @Test
+    fun `离线但订阅为空不出提示条仍走整页离线档`() {
+        assertFalse(RssSubscribeEmptySlotDeriver.shouldShowOfflineBanner(offline = true, listEmpty = true))
+        assertEquals(
+            RssSubscribeEmptySlot.OFFLINE,
+            RssSubscribeEmptySlotDeriver.derive(errorMessage = null, offline = true, query = "", listEmpty = true),
+        )
+    }
+
+    @Test
+    fun `在线有源不出提示条`() {
+        assertFalse(RssSubscribeEmptySlotDeriver.shouldShowOfflineBanner(offline = false, listEmpty = false))
     }
 }

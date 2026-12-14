@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -196,6 +197,11 @@ fun SourceManageScreen(
 
             if (state.checking) {
                 CheckBanner(message = state.checkMessage, onCancel = actions::onStopCheck)
+            }
+
+            // 离线但本地缓存条目仍在：列表顶部出通栏轻提示条；条身不挂点击 / 长按，行点击与长按入口照常可用。
+            if (state.showOfflineBanner) {
+                OfflineCacheBanner()
             }
 
             Box(Modifier.weight(1f)) {
@@ -482,6 +488,42 @@ private fun CheckBanner(message: String?, onCancel: () -> Unit) {
             modifier = Modifier.weight(1f),
         )
         InkButton(text = stringResource(R.string.cancel), variant = InkButtonVariant.GHOST, onClick = onCancel)
+    }
+}
+
+/**
+ * 离线轻提示条：本地已有缓存条目时叠在列表顶部，只提示不遮挡、不拦截条目手势。
+ * 文案与 [InkEmptyState] offline 档回落字面量同源（「当前离线，展示缓存内容」），
+ * 不新造 string key；条身不挂 clickable / combinedClickable，行点击与长按入口照常可用。
+ */
+private const val OfflineCacheGuide: String = "当前离线，展示缓存内容"
+
+@Composable
+private fun OfflineCacheBanner() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = ComponentTokens.spaceSm, vertical = ComponentTokens.spaceXs)
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(ComponentTokens.bgSurface)
+            .padding(horizontal = ComponentTokens.spaceSm, vertical = ComponentTokens.spaceXs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
+    ) {
+        Box(
+            Modifier
+                .size(4.dp)
+                .clip(RoundedCornerShape(50))
+                .background(ComponentTokens.brandCopper),
+        )
+        androidx.compose.foundation.text.BasicText(
+            text = OfflineCacheGuide,
+            style = TextStyle(
+                color = ComponentTokens.textSecondary,
+                fontFamily = FontFamily.Serif,
+                fontSize = 13.sp,
+            ),
+        )
     }
 }
 

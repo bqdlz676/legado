@@ -1,6 +1,9 @@
 package io.legado.app.ui.book.source.manage
 
+import io.legado.app.data.entities.BookSourcePart
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -38,5 +41,30 @@ class SourceManageEmptySlotTest {
     fun `离线空检索词仍归离线档`() {
         val state = SourceManageUiState(error = null, offline = true, query = "")
         assertEquals(SourceManageEmptySlot.OFFLINE, state.emptySlot)
+    }
+
+    @Test
+    fun `离线且有缓存条目出离线提示条`() {
+        val state = SourceManageUiState(
+            offline = true,
+            items = listOf(BookSourcePart(bookSourceUrl = "s1")),
+        )
+        assertTrue(state.showOfflineBanner)
+    }
+
+    @Test
+    fun `离线但列表为空不出提示条仍走整页离线档`() {
+        val state = SourceManageUiState(offline = true, items = emptyList())
+        assertFalse(state.showOfflineBanner)
+        assertEquals(SourceManageEmptySlot.OFFLINE, state.emptySlot)
+    }
+
+    @Test
+    fun `在线有缓存条目不出提示条`() {
+        val state = SourceManageUiState(
+            offline = false,
+            items = listOf(BookSourcePart(bookSourceUrl = "s1")),
+        )
+        assertFalse(state.showOfflineBanner)
     }
 }

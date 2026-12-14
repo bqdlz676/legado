@@ -152,4 +152,13 @@ data class SourceManageUiState(
             query.isNotBlank() -> SourceManageEmptySlot.QUERY_EMPTY
             else -> SourceManageEmptySlot.ALL_EMPTY
         }
+
+    /**
+     * 列表非空时的离线轻提示条可见性：离线 + 已有缓存条目才出。
+     * 〔为什么独立于 emptySlot〕离线空库仍走整页 [SourceManageEmptySlot.OFFLINE] 兜底；
+     * 本条目只覆盖「列表可浏览、仅提示不阻断」的非空档，避免空态页与横幅重复出现。
+     * 判定只读既有字段，不碰网络 / View，便于 JVM 单测逐档断言。
+     */
+    val showOfflineBanner: Boolean
+        get() = offline && items.isNotEmpty()
 }
