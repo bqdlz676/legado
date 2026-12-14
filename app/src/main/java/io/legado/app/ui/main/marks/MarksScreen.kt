@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -39,12 +40,33 @@ import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.ToolAction
 import io.legado.app.ui.components.ToolPageScaffold
 import io.legado.app.ui.components.ToolRow
+import io.legado.app.ui.components.contract.ComponentSystemParams
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 /** 书目键：同名不同作者区分开，筛选 / 分组都按 书名+作者。 */
 private data class BookKey(val name: String, val author: String)
+
+/**
+ * 书摘列表档位：加载 / 失败可重试 / 空数据 / 筛选无命中 / 就绪。
+ * 纯枚举解析，不引用 Compose / Android 类型，普通 JVM 单测可直调断言。
+ */
+enum class MarkStage { LOADING, FAILED, EMPTY, FILTERED_EMPTY, READY }
+
+/** 书摘档位解析：加载与失败优先于空态；未流出数据不算筛选无命中。 */
+internal fun resolveMarkStage(
+    entries: List<MarkEntry>,
+    loading: Boolean,
+    loadFailed: Boolean,
+    hasFilterHit: Boolean,
+): MarkStage = when {
+    loading -> MarkStage.LOADING
+    loadFailed -> MarkStage.FAILED
+    entries.isEmpty() -> MarkStage.EMPTY
+    hasFilterHit -> MarkStage.READY
+    else -> MarkStage.FILTERED_EMPTY
+}
 
 /**
  * 书摘统一管理屏：书签 + 划线按书分组，可按类型（书签 / 划线）、书目与关键字过滤，
@@ -61,7 +83,8 @@ private data class BookKey(val name: String, val author: String)
 @Composable
 fun MarksScreen(
     entries: List<MarkEntry>,
-    loadFailed: Boolean,
+    loading: Boolean = false,
+    loadFailed: Boolean = false,
     onBack: () -> Unit,
     onOpen: (MarkEntry) -> Unit,
     onDelete: (MarkEntry) -> Unit,
@@ -138,8 +161,10 @@ fun MarksScreen(
         )
     }
 
+    val stage = resolveMarkStage(entries, loading, loadFailed, filtered.isNotEmpty())
+
     ToolPageScaffold(
-        title = "书摘 · 书签与划线",
+        title = "书摘 · 书签与划线（${entries.size}）",
         onBack = onBack,
         actions = actions,
     ) {
@@ -154,20 +179,22 @@ fun MarksScreen(
                 onBookFilter = { bookFilter = it },
             )
 
-            when {
-                loadFailed -> InkEmptyState(
+            when (stage) {
+                MarkStage.LOADING -> LoadingStage("加载中…")
+
+                MarkStage.FAILED -> InkEmptyState(
                     message = "读取书摘失败，请重试",
                     actionLabel = "重试",
                     onAction = onRetry,
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                entries.isEmpty() -> InkEmptyState(
+                MarkStage.EMPTY -> InkEmptyState(
                     message = "暂无书签与划线",
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                filtered.isEmpty() -> InkEmptyState(
+                MarkStage.FILTERED_EMPTY -> InkEmptyState(
                     message = if (query.isNotBlank()) {
                         "未找到包含「${query.trim()}」的书摘"
                     } else {
@@ -176,7 +203,7 @@ fun MarksScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                else -> LazyColumn(Modifier.fillMaxWidth()) {
+                MarkStage.READY -> LazyColumn(Modifier.fillMaxWidth()) {
                     itemsIndexed(filtered, key = { _, entry -> entry.key }) { index, entry ->
                         val previous = filtered.getOrNull(index - 1)
                         val showHeader = previous == null ||
@@ -233,6 +260,20 @@ fun MarksScreen(
                 selectionMode = false
             },
             onDismiss = { pendingBatchDelete = false },
+        )
+    }
+}
+
+/** 加载态：暖金按钮形加载文案，不允许空白。 */
+@Composable
+private fun LoadingStage(label: String) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        InkButton(
+            text = label,
+            variant = InkButtonVariant.SECONDARY,
+            loading = true,
+            enabled = false,
+            onClick = {},
         )
     }
 }
@@ -447,7 +488,9 @@ private fun MarkRow(
         )
         if (selectionMode) {
             Box(
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+                modifier = Modifier
+                    .heightIn(min = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp)
+                    .padding(horizontal = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 BasicText(
@@ -468,7 +511,8 @@ private fun MarkRow(
                         indication = null,
                         onClick = onDelete,
                     )
-                    .padding(horizontal = 8.dp, vertical = 10.dp),
+                    .heightIn(min = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp)
+                    .padding(horizontal = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 BasicText(
