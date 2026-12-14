@@ -333,6 +333,10 @@ class CoverageSnapshotPartM {
                 onToggleGroup = {},
                 onToggleSource = {},
                 onClearFilter = {},
+                // 离线快照关闭自动聚焦：layoutlib 无 IME 线程，落焦会走 setThreadPriority →
+                // 触达 layoutlib 缺失的 ART 方法（VMRuntime.setPosixNicenessInternal）而崩帧；
+                // 真机仍走默认 autoFocus = true 的既有聚焦口径。
+                autoFocus = false,
             )
         }
     }
