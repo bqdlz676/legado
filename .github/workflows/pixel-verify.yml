@@ -121,6 +121,18 @@ jobs:
           cp "$SNAP"/*_ReaderSnapshotPartA_readerCatalog.png screenshot/build/outputs/pixel-current/
           ls -la screenshot/build/outputs/pixel-current/
 
+      # bootstrap 取证：把本轮的 current 帧作为产物带出去。
+      # 为什么必须上传：record 出来的 4 帧在下一步就会被 git restore 清掉，而 golden 目录 bootstrap 前是空的，
+      # 不把本轮帧带出来就没有任何途径把首批 golden 取回本地入库（本地禁编译禁渲染）。
+      # 只在 workflow_dispatch 时上传，避免 main 推送的每轮都多存 4 张图。
+      - name: Upload current frames artifact (bootstrap evidence)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixel-current-${{ github.run_id }}
+          path: screenshot/build/outputs/pixel-current/
+          if-no-files-found: error
+
       # 归还入库 golden：清掉本轮 record 覆写/未跟踪的帧，恢复 HEAD 提交的基线 PNG；
       # bootstrap 尚未入库时 images 目录为空，verify 与外置门均 fail-closed（不允许拿本轮帧自比自过）。
       - name: Restore committed golden baselines
