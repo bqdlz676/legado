@@ -50,8 +50,10 @@ internal data class MangaOption(
  * @param onDismiss 遮罩 / 返回 / 下拉关闭请求。
  * @param onOption 条目点击，回传旧菜单项 id。
  */
+// 内部件：参数类型 MangaOption 为 internal，函数可见性必须同步收窄到 internal，
+// 否则 Kotlin 报「public 函数暴露 internal 参数类型」。
 @Composable
-fun MangaMoreMenuSheet(
+internal fun MangaMoreMenuSheet(
     visible: Boolean,
     options: List<MangaOption>,
     onDismiss: () -> Unit,
