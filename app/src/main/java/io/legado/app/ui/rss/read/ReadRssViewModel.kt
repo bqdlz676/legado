@@ -30,6 +30,7 @@ import io.legado.app.utils.toastOnUi
 import io.legado.app.utils.writeBytes
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.launch
 import splitties.init.appCtx
 import java.util.Date
 
@@ -75,6 +76,8 @@ class ReadRssViewModel(application: Application) : BaseViewModel(application) {
     val upTtsMenuData = MutableLiveData<Boolean>()
     val upStarMenuData = MutableLiveData<Boolean>()
     val upTitleData = MutableLiveData<String>()
+    // 同源自流条目：供阅读页底部「上一篇 / 下一篇」定位邻项；只读 DAO 流，不新增写库业务。
+    val neighborArticlesLiveData = MutableLiveData<List<RssArticle>>(emptyList())
     var headerMap: Map<String, String> = emptyMap()
     var origin: String? = null
     var hasPreloadJs = false
@@ -123,6 +126,7 @@ class ReadRssViewModel(application: Application) : BaseViewModel(application) {
                         loadUrl(target.url, target.baseUrl)
                     }
                 }
+                observeNeighbors()
             } else {
                 val ruleContent = rssSource?.ruleContent
                 val startHtml = intent.getStringExtra("startHtml")
@@ -186,6 +190,20 @@ class ReadRssViewModel(application: Application) : BaseViewModel(application) {
             loadContent(rssArticle, ruleContent)
         } else {
             finish.invoke()
+        }
+    }
+
+    /**
+     * 订阅同源同分组条目流：按 `order desc` 与列表屏同一 DAO 查询；
+     * 阅读页只据此算邻项下标，不写库、不复制条目缓存。条目为空（历史记录 / 单 URL 源）时邻项按钮置灰。
+     */
+    private fun observeNeighbors() {
+        val origin = origin ?: return
+        val sort = rssArticle?.sort ?: return
+        viewModelScope.launch {
+            appDb.rssArticleDao.flowByOriginSort(origin, sort).collect { list ->
+                neighborArticlesLiveData.postValue(list)
+            }
         }
     }
 

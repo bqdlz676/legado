@@ -39,6 +39,7 @@ import com.script.rhino.runScriptWithContext
 import androidx.viewbinding.ViewBinding
 import io.legado.app.R
 import io.legado.app.base.VMBaseActivity
+import io.legado.app.data.entities.RssArticle
 import io.legado.app.constant.AppConst.imagePathKey
 import io.legado.app.constant.AppLog
 import io.legado.app.help.WebCacheManager
@@ -153,10 +154,15 @@ class ReadRssActivity :
     private var webViewRef by mutableStateOf<WebView?>(null)
     private var webContainer: FrameLayout? = null
     private var fullscreenContainer: FrameLayout? = null
-    // 三态快照：正文 / 链接 / 起始 HTML 任一到达即视为已载入；失败走 errorMessage，空正文走 emptyBody。
+    // 五态快照：正文 / 链接 / 起始 HTML 任一到达即视为已载入；失败走 errorMessage，空正文走 emptyBody，断网走 offline。
     private var contentReady by mutableStateOf(false)
     private var errorMessage by mutableStateOf<String?>(null)
     private var emptyBody by mutableStateOf(false)
+    private var offline by mutableStateOf(false)
+    // 字号档：索引进 rssFontZoomSteps，落到 WebView settings.textZoom；会话内闭环，不写全局配置。
+    private var fontZoomIndex by mutableStateOf(0)
+    // 同源同分组条目快照：底部上一篇 / 下一篇按 link + sort 定位邻项。
+    private var neighborArticles by mutableStateOf<List<RssArticle>>(emptyList())
     // 标题区元信息：首图 / 来源 / 时间，随条目快照刷新；WebView 内正文排版不动。
     private var articleHero by mutableStateOf<String?>(null)
     private var articleSource by mutableStateOf<String?>(null)
@@ -180,6 +186,8 @@ class ReadRssActivity :
     }
 
 override fun onActivityCreated(savedInstanceState: Bundle?) {
+        // 离线态首判：断网直接落整页离线兜底；重试时在 refresh() 里复判。
+        offline = !NetworkUtils.isAvailable()
         lifecycleScope.launch {
             // Q-858：前台取池先过独立在飞闸；许可不足 FIFO 排队，不静默丢弃。
             ForegroundWebViewGate.acquire()
@@ -201,12 +209,31 @@ override fun onActivityCreated(savedInstanceState: Bundle?) {
                 heroImage = articleHero,
                 origin = viewModel.rssArticle?.origin ?: viewModel.origin.orEmpty(),
                 loading = !contentReady,
+                offline = offline,
                 errorMessage = errorMessage,
                 emptyBody = emptyBody,
                 actions = topActions(),
                 progress = progressState,
+                fontZoomIndex = fontZoomIndex,
+                canGoPrev = neighborIndex > 0,
+                canGoNext = neighborIndex in 0 until neighborArticles.lastIndex,
                 onBack = { onBackPressedDispatcher.onBackPressed() },
                 onRetry = { refresh() },
+                onFontZoomOut = {
+                    fontZoomIndex = rssFontZoomStepDown(fontZoomIndex).also { applyFontZoom(it) }
+                },
+                onFontZoomIn = {
+                    fontZoomIndex = rssFontZoomStepUp(fontZoomIndex).also { applyFontZoom(it) }
+                },
+                onOpenOrigin = { actionOpenBrowser() },
+                onPrev = {
+                    if (neighborIndex > 0) neighborArticles.getOrNull(neighborIndex - 1)?.let { openNeighbor(it) }
+                },
+                onNext = {
+                    if (neighborIndex in 0 until neighborArticles.lastIndex) {
+                        neighborArticles.getOrNull(neighborIndex + 1)?.let { openNeighbor(it) }
+                    }
+                },
             ) {
                 // WebView 双槽原样保留：正文容器 + 全屏视频容器；内核挂载链路不动。
                 AndroidView(
@@ -236,6 +263,25 @@ override fun onActivityCreated(savedInstanceState: Bundle?) {
         articleHero = article?.image
         articleSource = viewModel.rssSource?.sourceName ?: article?.origin
         articleDate = article?.pubDate
+    }
+
+    /** 当前条目在同源快照流中的下标；找不到返回 -1，上一篇 / 下一篇按钮据此置灰。 */
+    private val neighborIndex: Int
+        get() {
+            val article = viewModel.rssArticle ?: return -1
+            return neighborArticles.indexOfFirst { it.link == article.link && it.sort == article.sort }
+        }
+
+    /** 邻项跳转：复用既有 Activity start 入口与单顶复用协议，不另起路由业务。 */
+    private fun openNeighbor(article: RssArticle) {
+        ReadRssActivity.start(this, article.origin, article.title, article.link, article.sort)
+    }
+
+    /** 字号档落到 WebView `textZoom`；WebView 未取池时守卫跳过，不碰未初始化实例。 */
+    private fun applyFontZoom(index: Int) {
+        if (::currentWebView.isInitialized) {
+            currentWebView.settings.textZoom = rssFontZoomAt(index)
+        }
     }
 
     private fun topActions(): List<io.legado.app.ui.rss.ink.RssTopAction> {
@@ -269,10 +315,12 @@ override fun onActivityCreated(savedInstanceState: Bundle?) {
             )
         )
         webViewRef = currentWebView
+        applyFontZoom(fontZoomIndex)
 
         viewModel.upStarMenuData.observe(this) { upStarMenu() }
         viewModel.upTtsMenuData.observe(this) { upTtsMenu(it) }
         viewModel.upTitleData.observe(this) { titleState = it }
+        viewModel.neighborArticlesLiveData.observe(this) { neighborArticles = it }
 
         initView()
         initWebView()
@@ -328,7 +376,8 @@ override fun onActivityCreated(savedInstanceState: Bundle?) {
     }
 
     private fun refresh() {
-        // 重试 / 刷新先回三态快照：清失败文案与空正文标记，回到加载态再由新数据复位。
+        // 重试 / 刷新先回五态快照：清失败文案与空正文标记，复判离线，回到加载态再由新数据复位。
+        offline = !NetworkUtils.isAvailable()
         errorMessage = null
         emptyBody = false
         contentReady = false
@@ -357,6 +406,7 @@ override fun onActivityCreated(savedInstanceState: Bundle?) {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         progressState = 30
+        offline = !NetworkUtils.isAvailable()
         errorMessage = null
         emptyBody = false
         contentReady = false
