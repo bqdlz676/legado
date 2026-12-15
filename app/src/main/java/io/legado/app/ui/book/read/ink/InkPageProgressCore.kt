@@ -1,7 +1,5 @@
 package io.legado.app.ui.book.read.ink
 
-import kotlin.math.roundToInt
-
 /**
  * 章内页码 / 进度 / 剩余时长纯计算（对账 H03、H02 时长段）。
  *
@@ -41,13 +39,16 @@ object InkPageProgressCore {
      * 章内进度百分比 0..100：
      *  - 无章（总页 0）→ 0；
      *  - 单页 → 100；
-     *  - 多页按页序号 / (总页 - 1) 折算并夹回 0..100。
+     *  - 多页按页序号 / (总页 - 1) 折算。
+     *
+     * 取整规则（NaN 兜底 / 越界夹取 / 四舍五入）收口 [InkProgressFormat.percentOf]，本件不再
+     * 内联第二份 roundToInt，避免 Int 页序路径与 Float 进度路径各写一套口径而分叉。
      */
     fun percent(currentIndex0: Int, totalPages: Int): Int {
         if (totalPages <= 0) return 0
         if (totalPages == 1) return 100
         val frac = currentIndex0.toFloat() / (totalPages - 1)
-        return (frac.coerceIn(0f, 1f) * 100f).roundToInt()
+        return InkProgressFormat.percentOf(frac)
     }
 
     /** 1 基页码；总页 ≤ 0 → 0；越界夹到 [1, totalPages]。 */

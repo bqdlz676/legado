@@ -20,10 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -35,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import kotlinx.coroutines.delay
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.frostGlass
 import io.legado.app.help.bubble.contract.Action
@@ -300,18 +299,26 @@ fun InkReaderShell(
         ReadStatsRecorder.recordTurn(ReadBook.durChapterIndex, statsPageChars)
     }
 
-    // 翻页短播报（无障碍）：pageTick / scrollTick 变化即取当前就绪态页序，经 LiveRegion
-    // Polite 短念一次「第 N 页，共 M 页」；只报页序、不重复章名（连翻不吵，口径见 InkA11y）。
-    // 首帧不播报，避免进书即自念一页；页序 / 页数从宿主 textPageState() 现取，不存第二份镜像。
+    // 翻页短播报（无障碍）：pageTick / scrollTick 变化取当前就绪态页序，经 LiveRegion Polite
+    // 短念「第 N 页，共 M 页」；只报页序、不重复章名（口径见 InkA11y）。
+    // 去抖（验收 P1）：窗口 [InkAnnouncePolicy.DEBOUNCE_MS] 内连翻只留最后一次；本 effect 在
+    // 下次 tick 时被取消、delay 重启计时，静默满窗后落地末页——只防抖、不丢停住的那一页。
+    // 复位（验收 P2）：离开就绪态（非 Ready）时待播与已播一并清空，隐藏节点不残留旧页序。
+    // 决策 / 复位规则收口纯 JVM 状态机 [InkAnnounceDebouncer]，壳层不存第二份页序镜像。
     val announceLabel = remember { mutableStateOf<String?>(null) }
-    var announceInitialSkipped by remember { mutableStateOf(false) }
+    val announceDebouncer = remember { InkAnnounceDebouncer() }
     LaunchedEffect(pageTick, scrollTick) {
-        if (!announceInitialSkipped) {
-            announceInitialSkipped = true
-            return@LaunchedEffect
+        val decision = announceDebouncer.onTick(shellHost.textPageState()) { ready ->
+            InkA11y.announcePage(ready.pageIndex, ready.pageCount)
         }
-        val ready = shellHost.textPageState() as? InkTextPageState.Ready ?: return@LaunchedEffect
-        announceLabel.value = InkA11y.announcePage(ready.pageIndex, ready.pageCount)
+        when (decision) {
+            InkAnnounceDebouncer.Decision.Reset -> announceLabel.value = null
+            InkAnnounceDebouncer.Decision.IgnoredInitial -> Unit
+            InkAnnounceDebouncer.Decision.Pending -> {
+                delay(InkAnnouncePolicy.DEBOUNCE_MS)
+                announceLabel.value = announceDebouncer.settle(System.currentTimeMillis())
+            }
+        }
     }
 
     // 宿主气泡内容被外部关闭（返回键 / 翻页 / 进度跳转 / 章切换）时，同步清掉壳侧镜像状态，
