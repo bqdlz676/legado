@@ -83,6 +83,13 @@
             android:exported="false"
             android:label="马克思研究工具"
             android:theme="@style/AppTheme.Light" />
+        <!-- 相对论实验室：高度滑杆 + 狭义/广义双曲线 + 双钟并排（R2 交接单第二节第 4 条）。 -->
+        <activity
+            android:name=".ui.tool.relativity.RelativityLabActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="相对论实验室"
+            android:theme="@style/AppTheme.Light" />
         <!-- D19 党史研究工具：发现页「党史」标签三 Tab 宿主；目录级进入，无 extra。 -->
         <activity
             android:name=".ui.tool.cpc.CpcActivity"
