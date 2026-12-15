@@ -208,6 +208,8 @@ class VerticalPageView @JvmOverloads constructor(
         val angle: Float,
         val distanceRatio: Float,
         val radiusRatio: Float,
+        /** 暖金粉为 true，墨色点为 false；金粉随辉光一起淡出。 */
+        val gold: Boolean,
     )
 
     /** 引擎翻页 / 重排后回填当前页并触发重绘。 */
@@ -251,6 +253,7 @@ class VerticalPageView @JvmOverloads constructor(
                 angle = rand.nextFloat() * (2f * Math.PI.toFloat()),
                 distanceRatio = 0.03f + rand.nextFloat() * 0.05f,
                 radiusRatio = rand.nextFloat(),
+                gold = rand.nextFloat() < InkTokens.BURST_GOLD_RATIO,
             )
         }
         ensureFrameLoop()
@@ -451,20 +454,42 @@ class VerticalPageView @JvmOverloads constructor(
             return
         }
         val ease = 1f - (1f - t) * (1f - t)
+        val fade = 1f - t
+
+        // 暖金辉光：字心径向金晕，随扩散半径与透明度一起淡出；独立于墨色冲击环。
+        // 辉光半径 / 峰值透明度收口 InkTokens，不取裸色。
+        val glowRadius = InkTokens.BURST_GLOW_RADIUS_DP.value.dpToPx() * ease
+        val glowAlpha = (InkTokens.BURST_GLOW_ALPHA * fade).coerceIn(0f, 1f)
+        if (glowRadius > 0f) {
+            glowPaint.shader = RadialGradient(
+                burstCenterX, burstCenterY, glowRadius,
+                intArrayOf(
+                    InkTokens.BRAND_GOLD.copy(alpha = glowAlpha).toArgb(),
+                    InkTokens.BRAND_GOLD.copy(alpha = 0f).toArgb(),
+                ),
+                null,
+                Shader.TileMode.CLAMP,
+            )
+            canvas.drawCircle(burstCenterX, burstCenterY, glowRadius, glowPaint)
+            glowPaint.shader = null
+        }
+
         val ringRadius = InkTokens.BURST_RING_RADIUS_DP.value.dpToPx() * ease
         burstPaint.color = inkArgb
-        burstPaint.alpha = ((1f - t) * 0.18f * 255).roundToInt().coerceIn(0, 255)
+        burstPaint.alpha = ((fade) * 0.18f * 255).roundToInt().coerceIn(0, 255)
         canvas.drawCircle(burstCenterX, burstCenterY, ringRadius, burstPaint)
 
         val minSide = min(width, height).toFloat()
         val minFleck = InkTokens.BURST_FLECK_MIN_DP.value.dpToPx()
         val maxFleck = InkTokens.BURST_FLECK_MAX_DP.value.dpToPx()
+        val goldArgb = InkTokens.BRAND_GOLD.toArgb()
         for (fleck in burstFlecks) {
             val dist = fleck.distanceRatio * minSide * ease
             val fx = burstCenterX + cos(fleck.angle) * dist
             val fy = burstCenterY + sin(fleck.angle) * dist
             val radius = minFleck + (maxFleck - minFleck) * fleck.radiusRatio
-            burstPaint.alpha = ((1f - t) * 0.22f * 255).roundToInt().coerceIn(0, 255)
+            burstPaint.color = if (fleck.gold) goldArgb else inkArgb
+            burstPaint.alpha = ((fade) * 0.22f * 255).roundToInt().coerceIn(0, 255)
             canvas.drawCircle(fx, fy, radius, burstPaint)
         }
         burstPaint.alpha = 255

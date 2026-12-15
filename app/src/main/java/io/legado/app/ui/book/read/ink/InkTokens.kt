@@ -228,8 +228,20 @@ object InkTokens {
     /** 墨爆冲击环最大半径（dp）。 */
     val BURST_RING_RADIUS_DP: Dp = 28.dp
 
-    /** 墨爆飞散墨点颗数。 */
-    const val BURST_FLECK_COUNT: Int = 6
+    /**
+     * 墨爆飞散粒子总颗数（墨点 + 暖金粉）。规格不削减粒子：性能靠单帧小圆与一次性 100ms
+     * 短爆优化，不靠砍颗数；颗数与章节氛围粒子 [PARTICLE_COUNT] 同档。
+     */
+    const val BURST_FLECK_COUNT: Int = 28
+
+    /** 墨爆粒子中暖金粉占比（其余为墨色点）；金粉随辉光一起淡出。 */
+    const val BURST_GOLD_RATIO: Float = 0.35f
+
+    /** 墨爆暖金辉光最大半径（dp）：字心径向金晕，独立于冲击环。 */
+    val BURST_GLOW_RADIUS_DP: Dp = 40.dp
+
+    /** 墨爆暖金辉光峰值透明度（0~1）；随扩散进度线性衰减到 0。 */
+    const val BURST_GLOW_ALPHA: Float = 0.28f
 
     /** 墨爆飞散墨点半径区间（dp）。 */
     val BURST_FLECK_MIN_DP: Dp = 1.dp
