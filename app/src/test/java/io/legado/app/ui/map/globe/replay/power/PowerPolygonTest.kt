@@ -77,6 +77,39 @@ class PowerPolygonTest {
         val layer = PowerLayer(listOf(square()))
         val quads = layer.shellQuads(32, 64)
         assertTrue(quads.isNotEmpty())
-        quads.forEach { assertEquals(4, it.corners.size) }
+        quads.forEach {
+            assertEquals(4, it.corners.size)
+            assertTrue("色值应为 #RRGGBB", it.colorHex.startsWith("#"))
+            assertTrue("透明度在 0..1", it.alpha in 0.0f..1.0f)
+        }
+    }
+
+    @Test
+    fun `网格命中方向为单位向量`() {
+        val layer = PowerLayer(io.legado.app.ui.map.globe.data.SeedPowers.all)
+        val hits = layer.sampleGrid()
+        assertTrue(hits.isNotEmpty())
+        hits.forEach { assertTrue(it.dir.length in 0.99..1.01) }
+    }
+
+    @Test
+    fun `阵营配色对齐切片 18：罗马暖金 波斯暗铜 蒙古朱砂红`() {
+        assertEquals("#D4A54A", FactionPalette.hexOf("rome"))
+        assertEquals("#8B6914", FactionPalette.hexOf("persia"))
+        assertEquals("#C23B2E", FactionPalette.hexOf("mongol"))
+        assertEquals("#D4A54A", FactionPalette.hexOf("macedon"))
+        // 未知阵营兜底暖金
+        assertEquals("#D4A54A", FactionPalette.hexOf("unknown-faction"))
+    }
+
+    @Test
+    fun `hex 解析到 0 到 1 通道且暗铜分量正确`() {
+        val (r, g, b) = FactionPalette.rgb("#8B6914")
+        assertTrue(r in 0.0f..1.0f)
+        assertTrue(g in 0.0f..1.0f)
+        assertTrue(b in 0.0f..1.0f)
+        assertEquals(139 / 255f, r, 1e-3f)
+        assertEquals(105 / 255f, g, 1e-3f)
+        assertEquals(20 / 255f, b, 1e-3f)
     }
 }

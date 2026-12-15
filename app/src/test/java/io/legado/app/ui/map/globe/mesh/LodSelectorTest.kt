@@ -68,4 +68,22 @@ class LodSelectorTest {
         assertFalse(selector.isMorphing)
         assertEquals(LodLevel.LOD2, selector.current)
     }
+
+    @Test
+    fun `距离阈值边界：1R 与 3R 归 LOD1，0点1R 归 LOD2`() {
+        val selector = LodSelector()
+        assertEquals(LodLevel.LOD1, selector.select(radius * 1.0, radius))
+        assertEquals(LodLevel.LOD1, selector.select(radius * 3.0, radius))
+        assertEquals(LodLevel.LOD2, selector.select(radius * 0.1, radius))
+    }
+
+    @Test
+    fun `各层级段数与纹理档对齐规格`() {
+        assertEquals(128, LodLevel.LOD0.segments)
+        assertEquals(256, LodLevel.LOD1.segments)
+        assertEquals(512, LodLevel.LOD2.segments)
+        assertEquals("2K", LodLevel.LOD0.textureTier)
+        assertEquals("4K", LodLevel.LOD1.textureTier)
+        assertEquals("8K", LodLevel.LOD2.textureTier)
+    }
 }

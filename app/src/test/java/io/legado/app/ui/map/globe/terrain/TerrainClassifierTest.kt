@@ -60,4 +60,44 @@ class TerrainClassifierTest {
         val sample = classifier.classify(GlobeConfig.SNOWLINE_METERS, CoverType.GRASS.hex, 20.0, 100.0)
         assertFalse(sample.isSnow)
     }
+
+    @Test
+    fun `雪线边界之上 3501 米强制积雪`() {
+        val above = classifier.classify(3501.0, CoverType.GRASS.hex, 30.0, 100.0)
+        assertTrue(above.isSnow)
+        assertEquals(CoverType.SNOW, above.cover)
+    }
+
+    @Test
+    fun `低纬冰色覆盖不判冰盖`() {
+        val sample = classifier.classify(800.0, CoverType.ICE.hex, 20.0, 40.0)
+        assertFalse(sample.isIce)
+    }
+
+    @Test
+    fun `覆盖色最近邻归类草地沙漠裸土城市`() {
+        assertEquals(CoverType.GRASS, classifier.classify(300.0, CoverType.GRASS.hex, 30.0, 120.0).cover)
+        assertEquals(CoverType.DESERT, classifier.classify(300.0, CoverType.DESERT.hex, 25.0, 50.0).cover)
+        assertEquals(CoverType.SOIL, classifier.classify(300.0, CoverType.SOIL.hex, 35.0, 110.0).cover)
+        assertEquals(CoverType.URBAN, classifier.classify(300.0, CoverType.URBAN.hex, 39.0, 116.0).cover)
+    }
+
+    @Test
+    fun `七种地形类型齐全（极地冰盖为子型不计入）`() {
+        assertEquals(7, CoverType.TERRAIN_TYPES.size)
+    }
+
+    @Test
+    fun `越界超高海拔判雪且位移有限`() {
+        val sample = classifier.classify(99_999.0, CoverType.FOREST.hex, 30.0, 120.0)
+        assertEquals(CoverType.SNOW, sample.cover)
+        assertTrue(sample.displacementUnits.isFinite())
+    }
+
+    @Test
+    fun `NaN 高程不抛异常且仍可归入覆盖类型`() {
+        // 生产链路高程经 coerceIn 不会出 NaN；此用例兜住上游误传 NaN 时不崩。
+        val sample = classifier.classify(Double.NaN, CoverType.FOREST.hex, 30.0, 120.0)
+        assertTrue(sample.cover in CoverType.entries)
+    }
 }
