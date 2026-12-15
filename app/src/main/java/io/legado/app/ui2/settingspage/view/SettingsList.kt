@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkDivider
 import io.legado.app.ui.components.InkDividerVariant
+import io.legado.app.ui2.settingspage.SettingsRowTokens
 import io.legado.app.ui2.settingspage.state.SettingGroup
 
 /**
@@ -46,7 +47,8 @@ fun SettingsList(
         modifier = modifier
             .fillMaxWidth()
             .background(ComponentTokens.bgPage),
-        verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd),
+        // 分组间隔 16dp（切片-25:56「分组间隔 16dp」），组内行间只走云灰发丝线分隔。
+        verticalArrangement = Arrangement.spacedBy(SettingsRowTokens.GROUP_GAP_DP.dp),
         contentPadding = PaddingValues(
             horizontal = ComponentTokens.spaceMd,
             vertical = ComponentTokens.spaceMd,
