@@ -102,11 +102,12 @@ class RelativityDemoControllerTest {
         controller.togglePause()
         assertTrue(controller.paused)
         controller.tick(1f)
-        assertEquals(0f, controller.progress01, 1e-6)
+        // progress01 是 Float，delta 必须同型 Float：1e-6 是 Double，K2 直接报候选全不匹配。
+        assertEquals(0f, controller.progress01, 1e-6f)
         controller.togglePause()
         assertFalse(controller.paused)
         controller.tick(10f)
-        assertEquals(1f, controller.progress01, 1e-6)
+        assertEquals(1f, controller.progress01, 1e-6f)
     }
 
     @Test
