@@ -109,7 +109,7 @@ class CraftDiffTest {
     }
 
     // ---- 茜素红 ----
-    private class AlizarinAdapter : OldAdapter {
+    private inner class AlizarinAdapter : OldAdapter {
         private val host = InkalizarinHost()
         private var mark: String = "OK"
 
@@ -148,7 +148,7 @@ class CraftDiffTest {
     }
 
     // ---- 锑黄墨 ----
-    private class AntimonyAdapter : OldAdapter {
+    private inner class AntimonyAdapter : OldAdapter {
         private val host = InkantimonyHost()
 
         override fun dispatch(event: Gen) {
@@ -185,7 +185,7 @@ class CraftDiffTest {
     }
 
     // ---- 墨杏 ----
-    private class ApricotAdapter : OldAdapter {
+    private inner class ApricotAdapter : OldAdapter {
         private val host = InkapricotHost()
 
         override fun dispatch(event: Gen) {
@@ -222,7 +222,7 @@ class CraftDiffTest {
     }
 
     // ---- 墨灰 ----
-    private class AshenAdapter : OldAdapter {
+    private inner class AshenAdapter : OldAdapter {
         private val host = InkashenHost()
 
         override fun dispatch(event: Gen) {
@@ -259,7 +259,7 @@ class CraftDiffTest {
     }
 
     // ---- 地沥青 ----
-    private class AsphaltAdapter : OldAdapter {
+    private inner class AsphaltAdapter : OldAdapter {
         private val host = InkasphaltHost()
 
         override fun dispatch(event: Gen) {
@@ -296,7 +296,7 @@ class CraftDiffTest {
     }
 
     // ---- 石青墨 v1 ----
-    private class AzuriteAdapter : OldAdapter {
+    private inner class AzuriteAdapter : OldAdapter {
         private val host = InkazuriteHost()
 
         override fun dispatch(event: Gen) {
