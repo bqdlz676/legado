@@ -169,4 +169,18 @@ object SandboxConfig {
 
     /** 隆起垂直夸张：世界单位高度在屏幕上的抬升倍率；仅展示层拉伸，水平位置与高程取数不变。 */
     const val TERRAIN_LIFT_EXAGGERATION: Double = 1.0
+
+    // ─────────────────────────── 战役 JSON 栅格高程（3D 沙盘接引擎数据）───────────────────────────
+
+    /** 战役资产路径单源（垓下 SRTM 概略栅格，96×96）。 */
+    const val CAMPAIGN_ASSET_PATH: String = "map/campaigns/gaixia.json"
+
+    /** 单格水平宽度系数：满幅隆起高度 = 0.34 × 单格世界宽度（约 6× 垂直夸张）。 */
+    const val CAMPAIGN_CELL_LIFT_RATIO: Double = 0.34
+
+    /** 顶栏标注的垂直夸张倍数（展示口径，与上式同源；不写死实测高程，高程取 JSON minEl/maxEl）。 */
+    const val CAMPAIGN_EXAGGERATION_TAG: Int = 6
+
+    /** 单帧绘制预算（毫秒）：连续超预算时网格档位向下降采样，不削减粒子 / 效果。 */
+    const val FRAME_BUDGET_MS: Long = 18L
 }

@@ -1,13 +1,14 @@
 package io.legado.app.ui.map.sandbox
 
-// F-73 冻结：本模块无具体规格，暂停扩写与新派单；须先出 ≥2 份候选规格→独立选型→再重做（审计 表四#6，U10 沙盘，待 D17 壳吸收后定去留）
-
+import android.graphics.Paint
+import android.graphics.Typeface
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -62,24 +64,31 @@ import io.legado.app.ui2.skin.compose.LocalSkin
  */
 @Composable
 fun SandboxScreenHost(
-    scene: SandboxScene = rememberSandboxScene(),
+    scene: SandboxScene? = null,
     interaction: SandboxInteraction = remember { SandboxInteraction() },
-    rig: CameraRig = remember { CameraRig(focus = LatLng(35.6, 112.0)) },
+    rig: CameraRig = remember { CameraRig(focus = LatLng(33.5, 117.2)) },
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalSkin.current.palette
     var tick by remember { mutableStateOf(0L) }
 
-    // 地形网格装配：纯 JVM 同步函数，只在高程数据 / 焦点 / 档位变化时重建；
-    // yaw / tilt / distance 变化只触发每帧重投影，不重建顶点与索引（性能预算见接线-3D 回执）。
+    val campaign = rememberCampaignTerrain()
+    LaunchedEffect(campaign) { campaign?.let { rig.focus = it.focus } }
+    // 外部注入场景（截图测试灌自定义高程/尾迹）优先；未注入时按战役→DEM→平面内部装配兜底。
+    val fallbackScene = rememberSandboxScene(campaign)
+    val activeScene = scene ?: fallbackScene
+    val labelPaint = remember { Paint().apply { typeface = Typeface.SERIF } }
+
+    // 网格只在高程 / 焦点 / 档位变化时重建；姿态变化只重投影。
     val shortSideDp = minOf(
         LocalConfiguration.current.screenWidthDp,
         LocalConfiguration.current.screenHeightDp,
     ).toFloat()
-    val tier = remember(shortSideDp) { SandboxTerrainMeshBuilder.tierOf(shortSideDp) }
-    val mesh = remember(scene.elevation, rig.focus, tier) {
+    var tier by remember { mutableStateOf(SandboxTerrainMeshBuilder.tierOf(shortSideDp)) }
+    var slowFrames by remember { mutableStateOf(0) }
+    val mesh = remember(activeScene.elevation, rig.focus, tier) {
         SandboxTerrainMeshBuilder.build(
-            elevation = scene.elevation,
+            elevation = activeScene.elevation,
             focus = rig.focus,
             halfSpanDeg = SandboxConfig.TERRAIN_MESH_HALF_SPAN_DEG,
             tier = tier,
@@ -107,37 +116,61 @@ fun SandboxScreenHost(
                     interaction.zoomDuringPlay()
                     tick++
                 }
+            }
+            .pointerInput(Unit) {
+                detectTapGestures(onDoubleTap = { rig.reset(); tick++ })
             },
     ) {
-        // 绢帛暗底 + 河流贴地 pass + 地形隆起网格 + 战役路线叠加；读取 [tick] 作为帧节拍，
-        // 手势 / 模型变更后驱动本层重读状态。
+        // 绢帛暗底 + 势力面 + 河流贴地 + 地形隆起 + 城池光柱 + 战役路线叠加；[tick] 驱动帧节拍。
         Canvas(modifier = Modifier.fillMaxSize()) {
-            // 暗绢底：墨底 + 纸白经纬与暖金细点（MapSilkWeave 程序化生成，不叠大图）。
-            // 成员扩展：分发接收者 MapSilkWeave 隐式化（with），扩展接收者为外层 DrawScope。
-            with(MapSilkWeave) {
-                drawDarkSilkBase()
-            }
-            // 河流贴地 pass：样条逐点取 DEM 高度，流向箭头沿河道落地表（JVM 软渲染自绘）。
-            drawSandboxRivers(scene, rig.focus)
-            // 地形隆起：纯 JVM 网格经相机姿态正交投影，画家算法排序后逐三角 Lambert 填色。
+            val frameStart = System.nanoTime()
+            with(MapSilkWeave) { drawDarkSilkBase() }
+            drawSandboxPowers(activeScene, rig)
+            drawSandboxRivers(activeScene, rig.focus)
             drawSandboxTerrain(mesh, rig)
-            // 战役路线：暖金尾迹折线贴地压在地形晕渲之上。
-            drawSandboxTrails(scene, rig)
+            drawSandboxCities(activeScene, rig, System.currentTimeMillis(), labelPaint)
+            drawSandboxTrails(activeScene, rig)
+
+            val elapsedMs = (System.nanoTime() - frameStart) / 1_000_000.0
+            if (elapsedMs > SandboxConfig.FRAME_BUDGET_MS.toDouble()) {
+                slowFrames += 1
+                if (slowFrames >= SLOW_FRAME_THRESHOLD && tier != SandboxMeshTier.LOW) {
+                    tier = tier.downTier()
+                    slowFrames = 0
+                    tick++
+                }
+            } else {
+                slowFrames = 0
+            }
         }
 
-        // 顶栏：无背景，字浮画面上方（切片-07 同款顶栏口径，沙盘沿用）。
+        // 顶栏：无背景，字浮画面上方；标题取战役 JSON，夸张倍数与实测高程由 minEl/maxEl 读出。
         if (!interaction.theaterMode) {
-            BasicText(
-                text = "春秋沙盘",
-                style = TextStyle(
-                    color = Color(palette.textSecondary),
-                    fontSize = 16.sp,
-                    fontFamily = FontFamily.Serif,
-                ),
+            Column(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(ComponentTokens.spaceXl),
-            )
+            ) {
+                BasicText(
+                    text = campaign?.title ?: "春秋沙盘",
+                    style = TextStyle(
+                        color = Color(palette.textSecondary),
+                        fontSize = 16.sp,
+                        fontFamily = FontFamily.Serif,
+                    ),
+                )
+                campaign?.let { meta ->
+                    BasicText(
+                        text = "垂直夸张 ${SandboxConfig.CAMPAIGN_EXAGGERATION_TAG}× · " +
+                            "实测 ${meta.minEl.toInt()}–${meta.maxEl.toInt()}m",
+                        style = TextStyle(
+                            color = Color(palette.gold1),
+                            fontSize = 12.sp,
+                            fontFamily = FontFamily.Serif,
+                        ),
+                    )
+                }
+            }
         }
 
         // 底部金线时间轴 + 阶段铜点；剧场模式下整层锁定隐藏。
@@ -263,11 +296,12 @@ private fun TimelineLine(turn: Double, campaignRounds: Int) {
     }
 }
 
-/** 默认场景：DEM 栅格订阅单例缓存；首帧 Flat 兜底，后台解码完成重组拿真值。 */
+/** 默认场景：战役 JSON 栅格优先；未读到时回落 DEM 缓存；首帧 Flat 兜底。 */
 @Composable
-private fun rememberSandboxScene(): SandboxScene {
-    val elevation = rememberDemElevation()
-    return remember(elevation) { defaultScene(elevation) }
+private fun rememberSandboxScene(campaign: CampaignTerrain?): SandboxScene {
+    val demElevation = rememberDemElevation()
+    val elevation = campaign?.elevation ?: demElevation
+    return remember(elevation, campaign) { defaultScene(elevation, campaign) }
 }
 
 /**
@@ -288,15 +322,26 @@ private fun rememberDemElevation(): TerrainElevation {
     return state ?: TerrainElevation.Flat
 }
 
-private fun defaultScene(elevation: TerrainElevation): SandboxScene = SandboxScene(
-    powers = PowerLayer(SeedSandbox.powers),
-    cities = SeedSandbox.cities,
-    rivers = SeedSandbox.rivers,
-    sites = SeedSandbox.sites,
-    chokes = SeedSandbox.chokes,
-    trails = emptyList(),
-    elevation = elevation,
-)
+private fun defaultScene(elevation: TerrainElevation, campaign: CampaignTerrain?): SandboxScene =
+    SandboxScene(
+        powers = PowerLayer(SeedSandbox.powers),
+        cities = SeedSandbox.cities,
+        rivers = campaign?.rivers?.takeIf { it.isNotEmpty() } ?: SeedSandbox.rivers,
+        sites = SeedSandbox.sites,
+        chokes = SeedSandbox.chokes,
+        trails = emptyList(),
+        elevation = elevation,
+    )
+
+/** 网格档位向下降采样一步：HIGH → MID → LOW；LOW 不再下探。 */
+private fun SandboxMeshTier.downTier(): SandboxMeshTier = when (this) {
+    SandboxMeshTier.HIGH -> SandboxMeshTier.MID
+    SandboxMeshTier.MID -> SandboxMeshTier.LOW
+    SandboxMeshTier.LOW -> SandboxMeshTier.LOW
+}
 
 private const val ROTATE_SPEED_DEG: Float = 0.2f
 private const val PAN_SPEED_KM: Float = 0.05f
+
+/** 连续超帧预算的帧数阈值：达到才降一档，避免单帧抖动触发网格重建。 */
+private const val SLOW_FRAME_THRESHOLD: Int = 3
