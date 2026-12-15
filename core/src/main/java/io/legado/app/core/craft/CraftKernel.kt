@@ -100,8 +100,11 @@ class CraftKernel(val spec: CraftSpec) {
         val bothKnown = rawA != null && rawB != null
         if (isPrimary && spec.primaryKnownBeforeIdempotent) knownA = true
 
+        // idempotentRequiresSecondaryUnclamped 只约束"第一参数事件"的幂等判定（墨杏 onSetFruits
+// 用 rawDot == dot 判），不能套到第二参数事件上——墨杏 onSetDot 只看 rawDot == d，
+// 连续两次越界墨密（如 1.5、1.5）第二次在旧机算幂等。
         val rawEqual = storedRaw == eff &&
-            (!spec.idempotentRequiresSecondaryUnclamped || (rawB != null && rawB == b))
+            (!isPrimary || !spec.idempotentRequiresSecondaryUnclamped || (rawB != null && rawB == b))
         val idempotent = when {
             spec.requireBothKnownForIdempotent && !bothKnown -> false
             spec.idempotentCompare == CraftIdempotentCompare.Raw -> rawEqual
