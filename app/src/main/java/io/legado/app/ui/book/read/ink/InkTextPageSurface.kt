@@ -37,6 +37,9 @@ import io.legado.app.ui.book.read.page.provider.ChapterProvider
  *
  * @param host 壳 ↔ 宿主桥接实现，出页 / 状态缝唯一入口。
  * @param pageTick 翻页计数：变化即重取出页缝刷新上屏页（与控制器 pageTick 同源）。
+ * @param genericEmptyVisible 通用空态块是否放开；默认 true 保留旧行为。互斥闸下横排正文空 /
+ *        离线无缓存两路胜出时由壳层传 false，压住本层通用文案，避免两层居中叠字；只闸空态块，
+ *        不改动 ContentTextView 上屏排版与内边距。
  * @param aloudSpanStart 朗读字位（页内相对偏移）：非空即按引擎原生口径置 `isReadAloud`，
  *        行 / 列变色由 `TextLine` / `TextColumn` 既有通道自绘；null 表示清标志（非朗读态）。
  */
@@ -45,6 +48,7 @@ fun InkTextPageSurface(
     host: ReaderShellHost,
     pageTick: Int,
     modifier: Modifier = Modifier,
+    genericEmptyVisible: Boolean = true,
     aloudSpanStart: Int? = null,
 ) {
     // 翻页 / 进章后按最新页序重取状态；页对象本身仍在 update 内出页缝现取，不在此缓存文本。
@@ -100,7 +104,9 @@ fun InkTextPageSurface(
                 },
         )
 
-        if (state !is InkTextPageState.Ready) {
+        // 通用空态块受壳层互斥闸控制：胜出方为横排正文空 / 离线无缓存时本块压住；
+        // 未被闸住时仍走既有口径，非就绪态才叠空态文案。
+        if (genericEmptyVisible && state !is InkTextPageState.Ready) {
             // 空态文案唯一出处：InkEmptyStates（标题 + 说明两行），不在此处另写死文案。
             val hint = InkEmptyStates.hintFor(state) ?: InkEmptyStates.fallback(state)
             // 两行分字号：标题略大于说明，说明用纸面次要色；行距放宽，避免两行挤成一块。

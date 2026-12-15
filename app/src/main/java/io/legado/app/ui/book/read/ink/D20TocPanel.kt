@@ -31,8 +31,19 @@ fun D20TocPanel(
 ) {
     D20PanelColumn(modifier) {
         D20SectionTitle(if (state.orientation == ReaderScript.ModernHorizontal) "目录 · 横排" else "目录 · 竖排")
-        if (state.isEmpty()) {
-            InkEmptyState(message = "目录暂无章节", compact = true)
+        // 横排目录空判定走契约口径（可用章节名计数，不认 size==0）；竖排沿用既有 size 判定。
+        val tocEmpty = if (state.orientation == ReaderScript.ModernHorizontal) {
+            HorizontalEmptyStates.isTocEmpty(state.chapters.map { it.title })
+        } else {
+            state.isEmpty()
+        }
+        if (tocEmpty) {
+            if (state.orientation == ReaderScript.ModernHorizontal) {
+                // 横排空态文案取契约唯一出处 hintFor(TOC)，不在面板写死标题 / 说明。
+                HorizontalEmptyHintBlock(HorizontalEmptyStates.hintFor(HorizontalEmptyStates.Slot.TOC))
+            } else {
+                InkEmptyState(message = "目录暂无章节", compact = true)
+            }
             return@D20PanelColumn
         }
         Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.bubbleGap)) {

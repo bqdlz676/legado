@@ -33,6 +33,8 @@ fun InkHighlightNotePanel(
     onSaveNote: (time: Long, note: String) -> Unit,
     onDelete: (HighlightNoteEntry) -> Unit,
     modifier: Modifier = Modifier,
+    // 横排（现代文学）口径：书摘空态走 N-003 契约；竖排沿用既有 size 判定与旧空态文案。
+    horizontal: Boolean = false,
 ) {
     Column(
         modifier = modifier
@@ -47,11 +49,25 @@ fun InkHighlightNotePanel(
             variant = InkButtonVariant.SECONDARY,
         )
 
-        if (state.entries.isEmpty()) {
-            InkEmptyState(
-                message = "本书暂无高亮笔记",
-                modifier = Modifier.fillMaxWidth(),
-            )
+        // 横排书摘空判定按摘录正文可用性计数（空壳条目不算有书摘）；竖排沿用条数判定。
+        val digestEmpty = if (horizontal) {
+            HorizontalEmptyStates.isDigestEmpty(state.entries.map { it.bookText })
+        } else {
+            state.entries.isEmpty()
+        }
+        if (digestEmpty) {
+            if (horizontal) {
+                // 横排空态文案取契约唯一出处 hintFor(DIGEST)，标题 / 说明不在面板写死。
+                HorizontalEmptyHintBlock(
+                    HorizontalEmptyStates.hintFor(HorizontalEmptyStates.Slot.DIGEST),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else {
+                InkEmptyState(
+                    message = "本书暂无高亮笔记",
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         } else {
             state.entries.forEach { entry ->
                 HighlightRow(
