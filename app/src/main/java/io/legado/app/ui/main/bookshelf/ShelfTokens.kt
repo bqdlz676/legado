@@ -28,10 +28,8 @@ object ShelfTokens {
     val textPrimary: Color = Color(ComponentPalette.TEXT_PRIMARY)
     /** --text-secondary 副文 */
     val textSecondary: Color = Color(ComponentPalette.TEXT_SECONDARY)
-    /** --text-tertiary 辅助 / 占位（云灰；裁定 §二.3 书架进度字色） */
+    /** --text-tertiary 辅助 / 占位（云灰；切片-10:9 作者行色 + 裁定 §二.3 进度字色） */
     val textTertiary: Color = Color(ComponentPalette.TEXT_TERTIARY)
-    /** 石青 #3A6B66（裁定 §二.2 书架卡作者行色；转发单源 STONE_BLUE，不另写 hex） */
-    val stoneBlue: Color = Color(ComponentPalette.STONE_BLUE)
 
     /**
      * 可读三级文字色 #6E6555（WCAG 实测：绢帛底 #F7F1E6 上 5.11:1、卡面 #EFE8D8 上 4.71:1）。
@@ -113,7 +111,7 @@ object ShelfTokens {
 
     // —— 卡片几何（切片-10 原文尺寸，dp/sp）——
     // 书名 / 作者 / 进度字号真值源在 components 层 [io.legado.app.ui.components.ShelfParams]：
-    // 书名按列数切档走 bookTitleSp(columns)，作者 11sp 石青、进度 11sp 云灰；本对象不再留第二份 sp 字面量副本。
+    // 书名按列数切档走 bookTitleSp(columns)，作者 11sp 云灰、进度 11sp 云灰；本对象不再留第二份 sp 字面量副本。
 
     /** 卡片圆角 16dp（切片-25:13 通用卡片 Token「圆角 16dp」；变体不得自行改圆角）。 */
     const val CARD_RADIUS_DP: Float = 16f
@@ -124,8 +122,8 @@ object ShelfTokens {
     /** 空闲 / 悬浮 3D 前倾 5°（R-S-934 悬浮档） */
     const val TILT_DEG: Float = 5f
 
-    /** 按下加深前倾 8°（R-S-934「点击加深到 8°」） */
-    const val TILT_PRESSED_DEG: Float = 8f
+    /** 按下前倾 5°（切片-10:22「触摸卡片：卡片微微 3D 前倾旋转 5°」）；与悬浮同档，松开回正。 */
+    const val TILT_PRESSED_DEG: Float = 5f
     /** 书架域口径 2dp，出处 docs/切片-25 第 19 行；阅读页 1dp 属正文细线，不同域不复用。
      *  为什么：切片-10:22 只写「书名右侧一道朱砂竖线，线长 = 阅读进度比例」，未给线宽；
      *  卡片规格切片-25:19 明写「右侧朱砂进度竖线 2dp」；切片-09:7 的 1dp 是阅读页右缘正文细线，
