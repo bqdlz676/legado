@@ -283,6 +283,83 @@
 ### 8.5 push 对账
 
 - 推送前 `git ls-remote origin wip/SPINE`：`6ef2fe9bf9fbe7877cb2f85097b00bb2bd05e2f4 refs/heads/wip/SPINE`，与本地基线 HEAD 一致，无远端漂移。
-- 推送命令：`git push origin HEAD:wip/SPINE`（本单唯一一次 push）。
-- 推送后对账：见本回复与末节补记。
+- 本单 HEAD commit：`f4af503e571f324b1a51fed2a97fbbde38cbbadc`（父提交 `6ef2fe9bf`）。
+- 推送命令：`git push origin HEAD:wip/SPINE`（本单唯一一次 push），远端回执 `6ef2fe9bf..f4af503e5 HEAD -> wip/SPINE`。
+- 推送后 `git ls-remote origin wip/SPINE`：`f4af503e571f324b1a51fed2a97fbbde38cbbadc refs/heads/wip/SPINE`，**远端 sha == 本地 HEAD**，一致。
 - 未执行：`git reset --hard/--mixed`、未动主仓 index、未建 / 删 worktree、未切分支、未碰 `scratch/wt-*` 其他槽位。
+- 说明：提交挂起后按 R10 走 `write-tree → commit-tree -p HEAD → update-ref` 管线落提交；报告对账一节的远端 sha 在推送后回填到工作区文档，未二次提交、未二次 push。
+
+---
+
+## 九、收尾（追加提交）
+
+- 基线 HEAD：`ddafec34833adc97188afcb872686e2ea76f935e`；推送前 `git ls-remote origin wip/SPINE` 与本地一致，无远端漂移。
+- 本地编译 / 单测：**未执行**（R1 禁本地编译；编译与单测只由云端 CI 判，本节不写“编译通过”）。CI 绿红待云端判定。
+
+### 9.1 三件收口各做了什么
+
+#### ① 死字段 `spineWidthDp` 清理（已完成）
+
+- 背景：渲染宽度已由 `ShelfSpineTokens.spineWidthDp(screenWidthDp)` 按屏宽现算（0.28 屏宽 + 24dp 下限兜底），`ShelfBook` / `RawSpineEntry` 上的脊宽字段不再被画面层读取。
+- 删前调用面清单（`git grep -n spineWidthDp HEAD -- app/src/main app/src/test screenshot/src/test`，已剔除 token 函数与其消费者）：
+  - `state/ShelfBook.kt:9,11,20,42,56,64`（KDoc、getter、构造参、后备字段、转发常量）；
+  - `state/ShelfSpineProducer.kt:22,28,44,85`（RawSpineEntry 字段、校验宽度下限、映射传参、KDoc）；
+  - `state/ShelfSpineSource.kt:40`（entry 构造 `spineWidthDp = 0f`）；
+  - `skeleton/ShelfPreview.kt:77,78,79,80`（四条预览样例）；
+  - `test/ShelfBookTest.kt:12,19,69,74`（helper 参 + 两条宽度断言）；
+  - `test/ShelfGroupingTest.kt:18`、`test/ShelfUiStateTest.kt:24`、`test/ShelfSpineTokensTest.kt:192,193,205,213,220`；
+  - `screenshot/.../CoverageSnapshotPartL.kt:303,304,324,325`。
+- 改动落点：
+  - `ShelfBook.kt:20`：删 `rawSpineWidthDp` 后备字段、`spineWidthDp` getter、构造参与 companion `MIN_SPINE_WIDTH_DP` 转发常量；公开构造收口为 6 参（`:40`–`:50`）。
+  - `ShelfSpineProducer.kt:15`：`RawSpineEntry` 删脊宽字段；`isWellFormed`（`:39`）去掉脊宽下限复检；生产者映射（`:76`）去掉宽度传参。
+  - `ShelfSpineSource.kt:33`：`entry` 构造去掉宽度兜底 `0f`。
+  - 预览 / 单测 / 快照构造点同步去掉宽度实参；断言仍真实：进度夹档、未读收敛、身份回环保留；24dp 下限断言改指 token 常量 `ShelfSpineTokens.MIN_SPINE_WIDTH_DP`（`ShelfBookTest.kt:79`）。
+- 保留未动（非死引用）：
+  - token 函数 `ShelfSpineTokens.spineWidthDp(screenWidthDp)`（`ShelfSpineTokens.kt:98`）及其消费者 `ShelfSpine.kt:56,64`；token 下限常量 `:52`；`ShelfSpineTokensTest.kt:52,57,58,63,66,67`。
+  - `core/render/SpineBendGeometry.kt:266,269,338,439,455,456,484,493` 与 `SpineBendGeometryTest.kt:31`：阅读页弯曲几何请求类型自带 `spineWidthDp: Double`，属渲染引擎另一套类型，与书架快照无关，未删。
+
+#### ② `spineGild` 修饰符文件删除（已完成）
+
+- 删前调用面（`git grep -n spineGild HEAD -- app/src/main app/src/test screenshot core`）：仅 `SpineGild.kt:30` 定义、`:64` 同文件私有预览自演示；`:77` / `:81` 两个 `@Preview` 私有件随文件同生共死。外部生产 / 测试调用点为 0。
+- 动作：整文件 `app/src/main/java/io/legado/app/ui2/shelf/spine/SpineGild.kt` 从 index 移除（`git rm --cached`），含修饰符、`DemoSpine` 私有预览、两个 `@Preview`。
+
+#### ③ ui2 ShelfScreen 书脊槽位（槽位侧已就绪；宿主直喂段未闭合）
+
+- ShelfScreen 槽位侧核对（HEAD 已满足验收）：
+  - 状态入参 `state: ShelfUiState`（`ShelfScreen.kt:25`）；Content 分派 `ContentRow`（`:42`）；
+  - 空 Content 整支 early return，不落空 `LazyRow` 吞槽位（`:54`）；
+  - 逐条 `items(state.books)` → `ShelfSpine`（`:59`–`:66`）；点按走 `ShelfEvent.Open(book.id)`（`:62`、`:66`）；长按 `ShelfEvent.LongPress(book.id)`（`:63`）。
+- 三段透传链核对结果：
+  1. **段一（宿主产快照）**：`InkShelfFragment.kt:151` `spineUiState = ShelfSpineProducer.toUiState(filtered.map { it.toRawSpineEntry() })`，`LaunchedEffect`（`:147`–`:152`）随书卷 / 筛选响应式重算。
+  2. **段二（宿主喂屏）**：**未接通**。Fragment `setContent` 主体仍挂旧网格 `BookshelfScreen(`（`InkShelfFragment.kt:153`），`spineUiState` 只写不读；尚未把它作为 `state` 传给 `ShelfScreen`。
+  3. **段三（屏内画书脊）**：见上 `ShelfScreen.kt:42 / :54 / :66`。
+- 未接通原因（本单不半接）：
+  - 契约锁：`HomeFastScrollerContractTest.kt:77` 断言 Fragment 源码含 `BookshelfScreen(`；`ShelfOverlaySearchTest.kt:187` 逐条断言 Fragment 源码残留搜索栈回调标记（attach / submit / 历史增删清 / retry / loadMore 等）。直接换体会使这两条 JVM 契约转红。
+  - 功能缺口：新 ShelfScreen 尚未移植旧屏的本地搜索浮层、换源半屏、书摘卡、分组管理 / 聚合半屏入口、本地筛选 facet、视差开关；直接换主机会在宿主侧切掉这些入口（违反不砍功能）。
+  - 处置：宿主直喂留待书架壳迁移专单；专单需同步：① 换体为 `ShelfScreen(state = spineUiState, onEvent = …)` 并 repoint 上述两条契约断言；② 旧屏入口按需移植到新壳；③ 退役旧 `BookshelfScreen` 及其孤儿回调（参照先例 `30a089e15` 旧壳退役单）。
+
+### 9.2 单测变更
+
+- `ShelfBookTest`：helper 去宽度参；删 `spine width below floor rises to floor` / `spine width above floor is kept` 两条；下限断言改指 token 常量；其余进度 / 未读 / 身份断言不动。
+- `ShelfGroupingTest` / `ShelfUiStateTest` / `ShelfSpineTokensTest`：构造点去宽度实参；TokensTest 去掉产出书脊宽下限断言（字段已不存在）。
+- `CoverageSnapshotPartL`：四条 `ShelfBook` 构造去宽度实参；排序 / 分组纯层断言不动。
+- 未跑：本地未编译、未跑单测（R1）；以上断言均为静态口径核对，绿红待云端 CI。
+
+### 9.3 二阶 / 三阶影响推演
+
+- 对 screenshot 快照：PartL 构造点同步去参，帧内容（排序 / 分组纯层结果、顶栏）不依赖已删字段，出帧口径不变；`BookshelfSnapshotTest` 等直调旧 `BookshelfScreen` 的帧不受本单影响（旧屏文件未删）。
+- 对书架布局：渲染宽度仍由 token 按屏宽现算，数据层少一个死字段，不改变脊宽 / 脊高 / 竖排排布；空 Content 不出 `LazyRow`，槽位不被空列表吞掉。
+- 对宿主 Fragment 生命周期：本单未动订阅句柄（`flowJob` / `groupJob`），未动 `onResume` / `onPause` / `onHiddenChanged` 与陀螺仪桥持牌；`spineUiState` 复用既有 `LaunchedEffect` 重算，未新增协程。宿主换体未做，旧网格路径照常运行。
+- 对维护成本：脊宽归一 / 下限只留 token 单源一处；`RawSpineEntry` / `ShelfBook` 构造参数收窄，后续新增条目类型不再抄宽度副本。
+- 边界：token 屏宽 ≤0 / 负值仍回落 24dp 下限（`ShelfSpineTokens.spineWidthDp` 既有兜底未改）；core 阅读页脊宽几何与本单无关。
+
+### 9.4 未闭合项
+
+1. 宿主直喂 ShelfScreen：Fragment 仍挂旧网格 `BookshelfScreen`；`spineUiState` 待壳迁移专单接入（契约 repoint + 旧屏入口移植 + 旧件退役），锚点见 9.1③。
+2. 新 ShelfScreen 功能移植：搜索浮层 / 换源半屏 / 书摘卡 / 分组管理 / 聚合半屏 / 本地筛选 / 视差开关尚未进新壳。
+3. 长按菜单（置顶 / 导出批注 / 删除）与右滑删除粒子在书脊分支尚未接事件。
+4. CI 结论未知：本地未编译、未跑单测（R1）；云端 CI 绿红与单测全绿待判定，本单不预写“通过”。
+
+### 9.5 push 对账
+
+（推送后回填）

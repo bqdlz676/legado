@@ -189,8 +189,8 @@ class ShelfSpineTokensTest {
     @Test
     fun `blank title entry is dropped by validator and producer`() {
         val raw = listOf(
-            RawSpineEntry(id = "b1", title = "   ", author = "佚名", coverSeed = 1L, progress = 0.3f, unread = 1, spineWidthDp = 28f),
-            RawSpineEntry(id = "b2", title = "史记", author = "司马迁", coverSeed = 2L, progress = 0.4f, unread = 0, spineWidthDp = 30f),
+            RawSpineEntry(id = "b1", title = "   ", author = "佚名", coverSeed = 1L, progress = 0.3f, unread = 1),
+            RawSpineEntry(id = "b2", title = "史记", author = "司马迁", coverSeed = 2L, progress = 0.4f, unread = 0),
         )
         val shelf = ShelfSpineProducer.produce(raw)
         assertEquals(1, shelf.books.size)
@@ -202,7 +202,7 @@ class ShelfSpineTokensTest {
     @Test
     fun `non finite progress entry is rejected`() {
         val raw = listOf(
-            RawSpineEntry(id = "b1", title = "楚辞", author = "屈原", coverSeed = 1L, progress = Float.NaN, unread = 1, spineWidthDp = 28f),
+            RawSpineEntry(id = "b1", title = "楚辞", author = "屈原", coverSeed = 1L, progress = Float.NaN, unread = 1),
         )
         assertTrue(ShelfSpineProducer.produce(raw).isEmpty)
     }
@@ -210,14 +210,13 @@ class ShelfSpineTokensTest {
     @Test
     fun `produced book keeps identity and normalizes progress`() {
         val raw = listOf(
-            RawSpineEntry(id = "b9", title = "春秋左传", author = "杜预", coverSeed = 42L, progress = 1.6f, unread = -3, spineWidthDp = 8f),
+            RawSpineEntry(id = "b9", title = "春秋左传", author = "杜预", coverSeed = 42L, progress = 1.6f, unread = -3),
         )
         val book: ShelfBook = ShelfSpineProducer.produce(raw).books.first()
         assertEquals("b9", book.id)
         assertEquals("春秋左传", book.title)
         assertEquals(1f, book.progress, 1e-6f)
         assertEquals(0, book.unread)
-        assertEquals(ShelfBook.MIN_SPINE_WIDTH_DP, book.spineWidthDp, 1e-6f)
         assertTrue(ShelfSpineValidator.isWellFormed(book))
     }
 }

@@ -37,7 +37,6 @@ object ShelfSpineSource {
             coverSeed = stableSeed(id, record.title),
             progress = progressOf(record.durChapterIndex, record.totalChapterNum),
             unread = record.unread.coerceAtLeast(0),
-            spineWidthDp = 0f,
         )
     }
 

@@ -300,8 +300,8 @@ class CoverageSnapshotPartL {
     @Test
     fun covL_shelfSortPanel() {
         val books = listOf(
-            ShelfBook(id = "b1", title = "洛神赋", author = "曹植", coverSeed = 1L, progress = 0.5f, unread = 3, spineWidthDp = 24f),
-            ShelfBook(id = "b2", title = "春秋", author = "佚名", coverSeed = 2L, progress = 1f, unread = 0, spineWidthDp = 24f),
+            ShelfBook(id = "b1", title = "洛神赋", author = "曹植", coverSeed = 1L, progress = 0.5f, unread = 3),
+            ShelfBook(id = "b2", title = "春秋", author = "佚名", coverSeed = 2L, progress = 1f, unread = 0),
         )
         val titleSorted = sortForShelf(books, SortKey.Title)
         paparazzi.snapshot {
@@ -321,8 +321,8 @@ class CoverageSnapshotPartL {
     @Test
     fun covL_shelfGroupPanel() {
         val books = listOf(
-            ShelfBook(id = "b1", title = "洛神赋", author = "曹植", coverSeed = 1L, progress = 0.5f, unread = 3, spineWidthDp = 24f),
-            ShelfBook(id = "b2", title = "春秋", author = "佚名", coverSeed = 2L, progress = 1f, unread = 0, spineWidthDp = 24f),
+            ShelfBook(id = "b1", title = "洛神赋", author = "曹植", coverSeed = 1L, progress = 0.5f, unread = 3),
+            ShelfBook(id = "b2", title = "春秋", author = "佚名", coverSeed = 2L, progress = 1f, unread = 0),
         )
         val grouped = groupByReading(books)
         val groupFacets = listOf(

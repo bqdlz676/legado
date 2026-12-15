@@ -11,7 +11,7 @@ package io.legado.app.ui2.shelfpage.state
  * 边界兜底：空输入 / 全不合规输入产出空快照，空快照在渲染层不画任何书脊、不吞槽位。
  */
 
-/** 书脊条目原始入参（生产者上游；未做进度 / 宽度归一，归一在 [ShelfBook] 属性读取时完成）。 */
+/** 书脊条目原始入参（生产者上游；进度 / 未读归一在 [ShelfBook] 属性读取时完成，脊宽不带入数据层）。 */
 data class RawSpineEntry(
     val id: String,
     val title: String,
@@ -19,13 +19,12 @@ data class RawSpineEntry(
     val coverSeed: Long,
     val progress: Float,
     val unread: Int,
-    val spineWidthDp: Float,
 )
 
 /**
  * 执行前校验（纯 JVM，不依赖 Compose）。
  *
- * 准入口径：id 非空、书名非空、进度为有限值；宽度下限由 [ShelfBook.spineWidthDp] 读取时兜底。
+ * 准入口径：id 非空、书名非空、进度为有限值。
  * 校验只返回布尔，不落库、不改状态；剔除动作由生产者完成。
  */
 object ShelfSpineValidator {
@@ -36,12 +35,11 @@ object ShelfSpineValidator {
             raw.title.isNotBlank() &&
             raw.progress.isFinite()
 
-    /** 归一后快照条目复检：书名非空、进度有限、脊宽不低于下限。 */
+    /** 归一后快照条目复检：书名非空、进度有限。 */
     fun isWellFormed(book: ShelfBook): Boolean =
         book.id.isNotBlank() &&
             book.title.isNotBlank() &&
-            book.progress.isFinite() &&
-            book.spineWidthDp >= ShelfBook.MIN_SPINE_WIDTH_DP
+            book.progress.isFinite()
 }
 
 /**
@@ -64,7 +62,7 @@ data class ShelfSpineShelf(val books: List<ShelfBook>) {
  * 生产者：原始条目 → 校验准入 → 归一快照（四段链第一段）。
  *
  * 流程：先按 [ShelfSpineValidator.rawWellFormed] 过滤不合规入参，映射为 [ShelfBook]
- * （进度 / 未读 / 脊宽归一在 ShelfBook 属性读取时完成），再复检 [ShelfSpineValidator.isWellFormed]
+ * （进度 / 未读归一在 ShelfBook 属性读取时完成），再复检 [ShelfSpineValidator.isWellFormed]
  * 兜底。原列表不改；返回新快照。
  */
 object ShelfSpineProducer {
@@ -82,7 +80,6 @@ object ShelfSpineProducer {
                     coverSeed = r.coverSeed,
                     progress = r.progress,
                     unread = r.unread,
-                    spineWidthDp = r.spineWidthDp,
                 )
             }
             .filter(ShelfSpineValidator::isWellFormed)

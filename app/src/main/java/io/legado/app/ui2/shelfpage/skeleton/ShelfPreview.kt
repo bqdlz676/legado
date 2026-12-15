@@ -74,8 +74,8 @@ private fun PreviewErrorOffline() {
 
 /** 预览样例：原始条目经生产者校验准入后落快照，走与生产路径同一的四段链。 */
 private fun sampleRaw(): List<RawSpineEntry> = listOf(
-    RawSpineEntry(id = "b1", title = "诗经", author = "佚名", coverSeed = 11L, progress = 0.62f, unread = 3, spineWidthDp = 28f),
-    RawSpineEntry(id = "b2", title = "楚辞", author = "屈原", coverSeed = 22L, progress = 0.18f, unread = 1, spineWidthDp = 30f),
-    RawSpineEntry(id = "b3", title = "古文观止", author = "吴楚材", coverSeed = 33L, progress = 1f, unread = 0, spineWidthDp = 26f),
-    RawSpineEntry(id = "b4", title = "史记", author = "司马迁", coverSeed = 44L, progress = 0.4f, unread = 0, spineWidthDp = 32f),
+    RawSpineEntry(id = "b1", title = "诗经", author = "佚名", coverSeed = 11L, progress = 0.62f, unread = 3),
+    RawSpineEntry(id = "b2", title = "楚辞", author = "屈原", coverSeed = 22L, progress = 0.18f, unread = 1),
+    RawSpineEntry(id = "b3", title = "古文观止", author = "吴楚材", coverSeed = 33L, progress = 1f, unread = 0),
+    RawSpineEntry(id = "b4", title = "史记", author = "司马迁", coverSeed = 44L, progress = 0.4f, unread = 0),
 )
