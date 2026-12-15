@@ -2,6 +2,7 @@ package io.legado.app.ui.map.globe.host
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +27,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.map.globe.GlobeTokens
 
 /**
  * 图层开关 chips 陈列（契约 211 / F-12 的可见入口，D45 之后从 [GlobeScreenHost] 下沉）。
