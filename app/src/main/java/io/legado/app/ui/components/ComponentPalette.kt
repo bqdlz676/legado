@@ -71,6 +71,13 @@ object ComponentPalette {
      */
     const val TEXT_PRIMARY_DARK: Long = 0xFFE8E2D6
 
+    /**
+     * 启动动画纯黑底 #0A0C14（切片-01:16 写死）。
+     * 12 色语义 token 之外的规格例外增补：不进 [mainTokens] / [auxTokens] / [contrastVariants]，
+     * 仅供启动页黑底取用；其余 UI 仍只走语义 token，不在组件内另写裸色值。
+     */
+    const val SPLASH_BLACK: Long = 0xFF0A0C14L
+
     // ─────────────────────────── R60 对比度审计变体（主 token 冻结，仅加深 / 提亮派生档，不改原值） ───────────────────────────
 
     /**
