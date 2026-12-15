@@ -84,14 +84,14 @@ class NightPaperTest {
         // X63 预设注册表：纸 / 墨 / 金 / 次阶与 derive 输出逐值相等。
         assertEquals(derived.paper, x63.paper)
         assertEquals(derived.ink, x63.ink)
-        assertEquals(derived.gold, x63.gold)
-        assertEquals(derived.muted, x63.muted)
+        assertEquals(derived.accent, x63.gold)
+        assertEquals(derived.secondary, x63.muted)
 
         // X81 组件层 token：同一套派生值，无第二份手挑夜色。
         assertEquals(derived.paper, x81.paper)
         assertEquals(derived.ink, x81.ink)
-        assertEquals(derived.gold, x81.gold)
-        assertEquals(derived.muted, x81.muted)
+        assertEquals(derived.accent, x81.gold)
+        assertEquals(derived.secondary, x81.muted)
 
         // 高亮带 DARK 混色基准与旧壳 DARK 档也转发 derive：夜纸/夜墨四处入口同一真源。
         assertEquals(derived.paper, ComponentPalette.BG_PAGE_DARK)
