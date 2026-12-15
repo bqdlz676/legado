@@ -971,6 +971,19 @@ class InkReadController(
 
     override fun isPageAnimating(): Boolean = pageView.isTurnAnimating()
 
+    /**
+     * 重试当前文字面（ReaderShellHost 空态入口）：走既有进章通道，按当前章序号 + 章内进度重载本章；
+     * 正文就绪由 ReadBook 既有回调（upContent / pageChanged / contentLoadFinish）回灌，宿主再
+     * [syncChapterFromReadBook] 同步壳视图。不另造第三条载入路径，不存章 / 页 / 进度镜像。
+     *
+     * 边界兜底：书未打开（NoBook，本就不可重试）时静默返回；章序号越界由 [ReadBook.openChapter]
+     * 内部 `index < chapterSize` 闸拦住，不抛、不崩。
+     */
+    override fun retryTextPage() {
+        ReadBook.book ?: return
+        openChapter(ReadBook.durChapterIndex, ReadBook.durChapterPos)
+    }
+
     // ---------- 返回统一出口（硬件键 / 手势返回 / Activity 分发器共用，禁止另写一套） ----------
 
     /**

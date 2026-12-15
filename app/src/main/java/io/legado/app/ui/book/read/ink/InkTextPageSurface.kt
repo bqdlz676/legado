@@ -1,23 +1,35 @@
 package io.legado.app.ui.book.read.ink
 
 import android.view.ViewGroup
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import io.legado.app.ui.book.read.page.ContentTextView
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
+import kotlinx.coroutines.delay
+
+/** 重试在途宽限（ms）：超时后入口自动复位，防止失败重试把按钮永久卡死在「重试中」。 */
+private const val RETRY_GRACE_MS = 2_000L
 
 /**
  * 引擎文字面（B4-07，路线 C：引擎层原生 View + 特效层 Compose）。
@@ -109,6 +121,17 @@ fun InkTextPageSurface(
         if (genericEmptyVisible && state !is InkTextPageState.Ready) {
             // 空态文案唯一出处：InkEmptyStates（标题 + 说明两行），不在此处另写死文案。
             val hint = InkEmptyStates.hintFor(state) ?: InkEmptyStates.fallback(state)
+            // 重试闸：在途期间拦截重复点击；空态 / 页序回源后复位，允许下一次重试。
+            val retryGate = remember(state) { InkRetryGate() }
+            LaunchedEffect(state, pageTick) { retryGate.reset() }
+            // 兜底闸：在途若迟迟没有状态 / 页序回源信号（重试仍失败、归类未变），宽限到期后复位，
+            // 避免入口永久卡在「重试中」不可再点；宽限内的连点仍由节流闸拦下。
+            LaunchedEffect(retryGate.isPending) {
+                if (retryGate.isPending) {
+                    delay(RETRY_GRACE_MS)
+                    retryGate.reset()
+                }
+            }
             // 两行分字号：标题略大于说明，说明用纸面次要色；行距放宽，避免两行挤成一块。
             Column(
                 modifier = Modifier.align(Alignment.Center),
@@ -131,7 +154,48 @@ fun InkTextPageSurface(
                         color = palette.muted,
                     ),
                 )
+                // 仅 retryable=true 出可点入口；false 三态绝不渲染（可见性裁决在 InkEmptyRetryPolicy）。
+                if (InkEmptyRetryPolicy.visible(hint)) {
+                    RetryEntry(
+                        pending = retryGate.isPending,
+                        onClick = {
+                            // 闸在回调路径上先拦一道：在途重复点击不放行，不重复触发载入。
+                            if (retryGate.tryFire()) host.retryTextPage()
+                        },
+                    )
+                }
             }
         }
     }
+}
+
+/**
+ * 空态重试入口：D20 暖金描边、≥48dp 热区；在途时禁用并显示进行中文案。
+ *
+ * 无障碍：Role.Button + 固定播报文案，TalkBack 可聚焦朗读；在途文案只改视觉，不改播报。
+ */
+@Composable
+private fun RetryEntry(
+    pending: Boolean,
+    onClick: () -> Unit,
+) {
+    val palette = LocalD20Palette.current
+    BasicText(
+        text = if (pending) "重试中…" else "重试一次",
+        modifier = Modifier
+            // 热区不小于 48dp（对齐 ComponentSystemParams.MIN_TOUCH_TARGET_DP），描边取 D20 金饰色。
+            .heightIn(min = 48.dp)
+            .semantics {
+                role = Role.Button
+                contentDescription = InkEmptyRetryPolicy.RETRY_CONTENT_DESC
+            }
+            .clickable(enabled = !pending, onClick = onClick)
+            .border(1.dp, palette.gold, RoundedCornerShape(12.dp))
+            .padding(horizontal = 18.dp, vertical = 12.dp),
+        style = TextStyle(
+            fontFamily = InkFonts.composeFamily,
+            fontSize = 14.sp,
+            color = if (pending) palette.muted else palette.gold,
+        ),
+    )
 }
