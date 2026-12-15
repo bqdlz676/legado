@@ -30,12 +30,12 @@
       "method": "bookshelfContent",
       "frameName": "io.legado.app.ci.screenshot_BookshelfSnapshotTest_bookshelfContent.png",
       "goldenPath": "screenshot/src/test/snapshots/images/io.legado.app.ci.screenshot_BookshelfSnapshotTest_bookshelfContent.png",
-      "status": "bootstrapped-2026-12-14",
+      "status": "rerecorded-2026-12-15",
       "width": 562,
       "height": 1000,
-      "sha256": "7e1509fa558497a192ac3d23a275218d52f535d3a48e77608b6a894c47fd707c",
-      "bytes": 56519,
-      "bootstrappedFrom": "workflow_dispatch run 49303058736 (pixel-current artifact)"
+      "sha256": "e40380da0442f75f194056e7a62029d0d771f6da718f1eb4585fa9afbab7cd9e",
+      "bytes": 56423,
+      "bootstrappedFrom": "workflow_dispatch run 49581957501 (pixel-current artifact)"
     },
     {
       "domain": "bookshelf",
@@ -43,12 +43,12 @@
       "method": "bookshelfEmpty",
       "frameName": "io.legado.app.ci.screenshot_BookshelfSnapshotTest_bookshelfEmpty.png",
       "goldenPath": "screenshot/src/test/snapshots/images/io.legado.app.ci.screenshot_BookshelfSnapshotTest_bookshelfEmpty.png",
-      "status": "bootstrapped-2026-12-14",
+      "status": "rerecorded-2026-12-15",
       "width": 562,
       "height": 1000,
-      "sha256": "22f65a8b67007b427a7e9bde740ab84ab1f29a93d6a03cf9531be15d114fdba1",
-      "bytes": 66999,
-      "bootstrappedFrom": "workflow_dispatch run 49303058736 (pixel-current artifact)"
+      "sha256": "57adc67f6fbcc742ecf08c4a49497ebbd3679d1d42ba0c9925df90851f6df94d",
+      "bytes": 67651,
+      "bootstrappedFrom": "workflow_dispatch run 49581957501 (pixel-current artifact)"
     },
     {
       "domain": "reader",
