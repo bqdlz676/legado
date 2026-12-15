@@ -12,8 +12,9 @@ import io.legado.app.core.host.inkasphalt.InkasphaltEvent
 import io.legado.app.core.host.inkasphalt.InkasphaltHost
 import io.legado.app.core.host.inkazurite.InkazuriteEvent
 import io.legado.app.core.host.inkazurite.InkazuriteHost
-import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
 import kotlin.random.Random
 
 /**
@@ -52,6 +53,8 @@ class CraftDiffTest {
         const val LEN = 50
         const val SEED = 20261216L
         const val FLOAT_DELTA = 1e-6f
+        /** 单次运行最多上报多少条差异：够定位，又不把日志刷爆。 */
+        const val MAX_REPORT = 6
 
         val CANON_KEYS = listOf(
             "events", "clamped", "flag", "idempotent", "success", "rejected", "failed",
@@ -60,13 +63,20 @@ class CraftDiffTest {
 
     @Test
     fun `折叠规格与旧机逐事件等价`() {
+        // 为什么不在循环里直接 assert：一处不等就抛会把"还有哪些物料不等"藏起来。
+        // 这里改成先收集差异、一次断言，报告带 物料#序号 与 字段/旧值/新值，直接可定位。
+        val report = StringBuilder()
+        var total = 0
         for (spec in CraftSpecs.all) {
             val rng = Random(SEED + spec.material.hashCode().toLong())
-            repeat(SEQUENCES) { seq ->
+            var diffs = 0
+            for (seq in 0 until SEQUENCES) {
+                if (total >= MAX_REPORT) break
                 val adapter = buildAdapter(spec)
                 val kernel = CraftKernel(spec)
                 var last: Gen? = null
-                repeat(LEN) { index ->
+                for (i in 0 until LEN) {
+                    if (total >= MAX_REPORT) break
                     val event = nextEvent(rng, last, spec)
                     last = event
                     adapter.dispatch(event)
@@ -77,19 +87,32 @@ class CraftDiffTest {
                     }
                     val view = adapter.view()
                     val snapshot = kernel.snapshot()
-                    val tag = "${spec.material}#${seq * LEN + index}"
-                    assertEquals("stage $tag", view.stage, kernel.stage.name)
-                    assertEquals("mark $tag", view.mark, kernel.lastMark.name)
-                    for (key in CANON_KEYS) {
-                        assertEquals("count $tag $key", view.counts[key] ?: 0L, kernel.countValue(key))
+                    val tag = "${spec.material}#${seq * LEN + i}"
+
+                    fun hit(field: String, old: Any?, now: Any?) {
+                        diffs++
+                        total++
+                        if (total <= MAX_REPORT) {
+                            report.append(tag).append(' ').append(field)
+                                .append(" 旧=").append(old).append(" 新=").append(now).append('\n')
+                        }
                     }
-                    assertEquals("a $tag", view.a, snapshot.a, FLOAT_DELTA)
-                    assertEquals("b $tag", view.b, snapshot.b, FLOAT_DELTA)
-                    assertEquals("metric $tag", view.metric, snapshot.metric, FLOAT_DELTA)
-                    assertEquals("flag $tag", view.flag, snapshot.flagActive)
+
+                    if (view.stage != kernel.stage.name) hit("stage", view.stage, kernel.stage.name)
+                    if (view.mark != kernel.lastMark.name) hit("mark", view.mark, kernel.lastMark.name)
+                    for (key in CANON_KEYS) {
+                        val old = view.counts[key] ?: 0L
+                        val now = kernel.countValue(key)
+                        if (old != now) hit("count.$key", old, now)
+                    }
+                    if (abs(view.a - snapshot.a) > FLOAT_DELTA) hit("a", view.a, snapshot.a)
+                    if (abs(view.b - snapshot.b) > FLOAT_DELTA) hit("b", view.b, snapshot.b)
+                    if (abs(view.metric - snapshot.metric) > FLOAT_DELTA) hit("metric", view.metric, snapshot.metric)
+                    if (view.flag != snapshot.flagActive) hit("flag", view.flag, snapshot.flagActive)
                 }
             }
         }
+        assertTrue("折叠后与旧机不等价（前 $MAX_REPORT 条）：\n$report", report.isEmpty())
     }
 
     /** 旧机适配器：按规格构造旧 Host、投递事件、回读视图。 */
