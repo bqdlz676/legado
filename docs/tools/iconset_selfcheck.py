@@ -55,7 +55,8 @@ FILL_WHITELIST = {
     "ic_color_stone_blue.xml",
     "ic_map_2d.xml",            # 地名标记小圆点 r=1.5
     "ic_sim_play.xml",         # 暖金实心三角
-    "ic_cat_daoist.xml",       # 太极左半实心小点
+    "ic_sim_next.xml",         # 下一回合两枚闭合三角（描边三角过小易糊，按实心填充表达）
+    "ic_cat_daoist.xml",       # 太极右半实心 + 两侧鱼眼（含 @color/ink_bg_page 反白点）
     "ic_cat_star.xml",         # 星座实心圆点
     "ic_topic_battle.xml",      # 交叉点上方小五星
     "ic_state_empty.xml",       # 落文金点 r=4
@@ -63,11 +64,31 @@ FILL_WHITELIST = {
     "ic_type_pdf.xml",          # 框内小圆点 r=3
 }
 
-FORBIDDEN_TAGS = {"gradient", "group", "shadow", "clip-path", "aapt:attr"}
+# 禁用节点：渐变 / 阴影 / 裁剪 / aapt 内联属性一律不允许；
+# <group> 不在此列——橡皮按规格倾斜 15° 用 group rotation 施加，本地坐标保留原文数值。
+FORBIDDEN_TAGS = {"gradient", "shadow", "clip-path", "aapt:attr"}
+
+# 允许出现的非 path 节点：group（旋转变换）/ selector + item（main 既有三 Tab 状态包装）。
+ALLOWED_EXTRA_TAGS = {"group", "selector", "item"}
 
 
 def attr(el, name: str) -> str | None:
     return el.attrib.get(f"{{{ANDROID}}}{name}")
+
+
+def color_ok(value: str | None) -> bool:
+    """颜色合规：调色板 hex（6 位）/ 8 位 ARGB（RGB 尾落在调色板）/ @color 资源引用。"""
+    if value is None:
+        return True
+    v = value.strip()
+    if v.startswith("@color/"):
+        return True
+    if not v.startswith("#"):
+        return False
+    hexc = v[1:].upper()
+    if len(hexc) == 8:  # #AARRGGBB：只校验 RGB 尾
+        hexc = hexc[2:]
+    return len(hexc) == 6 and f"#{hexc}" in ALLOWED_COLORS
 
 
 def expected_names(repo: str) -> list[str]:
@@ -88,8 +109,15 @@ def check_icon(repo: str, name: str, errors: list[str], notes: list[str]) -> Non
         errors.append(f"{name}: XML 良构失败 {exc}")
         return
     root = tree.getroot()
-    if root.tag != "vector":
-        errors.append(f"{name}: 根节点应为 <vector>，实为 <{root.tag}>")
+    root_tag = root.tag.split("}")[-1]
+    if root_tag == "selector":
+        # main 既有三 Tab 的状态包装（_e 暗铜 / _s 暖金两枚 vector 分列 item），属受保护不改写文件；
+        # 包装层本身不画图形，此处只记录，不做 vector 几何 / 描边校验。
+        notes.append(f"{name}: selector 状态包装（main 既有，未改写）")
+        return
+    if root_tag != "vector":
+        errors.append(f"{name}: 根节点应为 <vector>，实为 <{root_tag}>")
+        return
 
     vp_w = attr(root, "viewportWidth")
     vp_h = attr(root, "viewportHeight")
@@ -101,18 +129,18 @@ def check_icon(repo: str, name: str, errors: list[str], notes: list[str]) -> Non
         tag = el.tag.split("}")[-1]
         if tag in FORBIDDEN_TAGS:
             errors.append(f"{name}: 出现禁用节点 <{tag}>")
-        if tag not in ("vector", "path"):
-            errors.append(f"{name}: 可疑节点 <{tag}>（只允许 vector/path）")
+        if tag not in ("vector", "path") and tag not in ALLOWED_EXTRA_TAGS:
+            errors.append(f"{name}: 可疑节点 <{tag}>（只允许 vector/path/group）")
         if tag != "path":
             continue
         stroke = attr(el, "strokeColor")
         fill = attr(el, "fillColor")
         dash = attr(el, "strokeDasharray")
-        if stroke is not None and stroke.upper() not in ALLOWED_COLORS:
+        if stroke is not None and not color_ok(stroke):
             errors.append(f"{name}: 描边色超标 {stroke}")
         if fill is not None:
             has_fill = True
-            if fill.upper() not in ALLOWED_COLORS:
+            if not color_ok(fill):
                 errors.append(f"{name}: 填充色超标 {fill}")
             if name not in FILL_WHITELIST:
                 errors.append(f"{name}: 非白名单图标出现 fillColor（{fill}）")
