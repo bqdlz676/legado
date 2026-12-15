@@ -400,3 +400,10 @@ python3 -m py_compile data_scripts/build-allusion.py data_scripts/data-manifest.
 - 未执行：`data-manifest.py --check/--update`、两件改动脚本的 `--check`、refresh-data.sh 实跑；受部分检出工作树限制，读盘对账留全量树 / CI。
 - 未闭合：8.5 三个 events 脚本残留扁平路径常量、两处索引归属存疑；体检层接线（8.4）属另一单。
 - 本单未动 app 产品代码、未动 apk-budget 闸、未删既有测试。
+
+### 8.7 推送对账
+
+- 基线：推送前本地 `git rev-parse HEAD` 与 `git ls-remote origin wip/SLIMGATE2` 均为 `a0d07d7e02b08cdd2879dd1dcadef30566bbaa22`。
+- 提交：`ddc88758977e692ec1d51b35e6651bb962ffef74`（父提交 `a0d07d7e0`），树 `c5c125da0758a3fbaf271d36da7b179caf228d27`，`diff-tree` 核对仅三件改动：`data_scripts/build-allusion.py`、`data_scripts/data-manifest.py`、本报告。
+- 推送：`git push origin HEAD:wip/SLIMGATE2`，结果 `a0d07d7e0..ddc887589` 一次推送成功；推送后 `git ls-remote origin wip/SLIMGATE2` = 本地 `git rev-parse HEAD` = `ddc88758977e692ec1d51b35e6651bb962ffef74`。
+- CI：本单仅改 `data_scripts/` 与报告，无 app 产品代码 / 清单 / 闸文件改动；CI 红绿未在本单内复核（未触发等待），以远端 workflow 实况为准。
