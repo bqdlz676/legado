@@ -1,6 +1,7 @@
 package io.legado.app.ui.components.dialog
 
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -19,21 +20,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui.components.ComponentTokens
 
 /**
  * 等待遮罩（旧 `dialog_wait` / `WaitDialog` 重写）。
  *
- * 视觉口径：茶玻磨砂遮罩压暗背景，居中一枚暖金环形进度——轨道取细分隔线，主动弧取暖金
- * `brandGold`，外圈叠一层 30% 暖金辉光 `colorGlow` 做光晕；不直接套默认 CircularProgressIndicator。
- * 〔规格依据〕视觉验收清单「暖金辉光族」：暖金只做填充 / 描边 / 辉光 / 进度环，不承载文字。
+ * 视觉口径：茶玻磨砂遮罩压暗背景；居中是三个竖排云灰小点依次亮灭，600ms 一整圈循环，
+ * 不放菊花 / 环形进度（切片-15「加载指示器：三个竖排云灰小点依次亮灭 600ms 循环，不放菊花」）。
+ * 点数、循环时长均取自全局 [ComponentPalette]，不在组件内另造数值。
  *
  * 形参纪律：只收提示文案；不接 Context / ViewModel / SP / DAO / 位图。
  *
@@ -51,7 +50,7 @@ fun WaitOverlay(
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            GoldRingProgress(Modifier.size(44.dp))
+            DotsLoader(Modifier.size(44.dp))
             Spacer(Modifier.height(16.dp))
             BasicText(
                 message,
@@ -67,58 +66,64 @@ fun WaitOverlay(
 }
 
 /**
- * 暖金环形进度：轨道整圆 + 240° 主动弧，匀速旋转一圈 1000ms；辉光弧在外圈低透明度叠加。
- * 弧长 / 转速取自组件时长档，不另造曲线。
+ * 三点竖排依次亮灭：云灰圆点，单点相位 = 整圈时长 ÷ 点数；第 i 点延迟 i · 相位起亮，
+ * Restart 循环铺满 [ComponentPalette.LOADER_DOT_CYCLE_MS] 一整圈。
+ * 点数固定取 [ComponentPalette.LOADER_DOT_COUNT]（3），逐点挂动画委托，不在循环内调 Composable。
  */
 @Composable
-private fun GoldRingProgress(modifier: Modifier) {
-    val transition = rememberInfiniteTransition(label = "waitRing")
-    val angle by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
+private fun DotsLoader(modifier: Modifier) {
+    val phaseMs = ComponentPalette.LOADER_DOT_CYCLE_MS / ComponentPalette.LOADER_DOT_COUNT
+    val transition = rememberInfiniteTransition(label = "waitDots")
+    val alpha0 by transition.animateFloat(
+        initialValue = IDLE_ALPHA,
+        targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1000, easing = LinearEasing),
+            animation = tween(durationMillis = phaseMs, delayMillis = 0, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
         ),
-        label = "waitRingAngle",
+        label = "waitDot0",
     )
-    Canvas(modifier = modifier) {
-        val trackStroke = 3.dp.toPx()
-        val glowStroke = 7.dp.toPx()
-        val inset = glowStroke / 2f
-        val diameter = size.minDimension - glowStroke
-        val topLeft = Offset(inset, inset)
-        val arcSize = Size(diameter, diameter)
+    val alpha1 by transition.animateFloat(
+        initialValue = IDLE_ALPHA,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = phaseMs, delayMillis = phaseMs, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "waitDot1",
+    )
+    val alpha2 by transition.animateFloat(
+        initialValue = IDLE_ALPHA,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = phaseMs, delayMillis = 2 * phaseMs, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "waitDot2",
+    )
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        DotDot(alpha0)
+        Spacer(Modifier.height(10.dp))
+        DotDot(alpha1)
+        Spacer(Modifier.height(10.dp))
+        DotDot(alpha2)
+    }
+}
 
-        // 辉光外圈：暖金 30%，先于主动弧绘制垫底
-        drawArc(
-            color = ComponentTokens.colorGlow,
-            startAngle = angle,
-            sweepAngle = 240f,
-            useCenter = false,
-            topLeft = topLeft,
-            size = arcSize,
-            style = Stroke(
-                width = glowStroke,
-                cap = StrokeCap.Round,
-            ),
-        )
-        // 轨道：细分隔线整圆
+/** 单粒云灰圆点；透明度由序列相位传入。 */
+@Composable
+private fun DotDot(alpha: Float) {
+    Canvas(Modifier.size(6.dp)) {
         drawCircle(
-            color = ComponentTokens.colorDivider,
-            style = Stroke(width = trackStroke),
-        )
-        // 主动弧：暖金
-        drawArc(
-            color = ComponentTokens.brandGold,
-            startAngle = angle,
-            sweepAngle = 240f,
-            useCenter = false,
-            topLeft = topLeft,
-            size = arcSize,
-            style = Stroke(
-                width = trackStroke,
-                cap = StrokeCap.Round,
-            ),
+            color = ComponentTokens.colorDivider.copy(alpha = alpha),
+            radius = 3.dp.toPx(),
+            center = Offset(size.width / 2f, size.height / 2f),
         )
     }
 }
+
+/** 未亮时点的常驻透明度，避免三点全灭时出现空白。 */
+private const val IDLE_ALPHA: Float = 0.25f

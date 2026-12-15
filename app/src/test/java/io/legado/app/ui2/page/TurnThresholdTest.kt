@@ -1,5 +1,6 @@
 package io.legado.app.ui2.page
 
+import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui2.page.curl.Corner
 import io.legado.app.ui2.page.curl.CurlGeometry
 import io.legado.app.ui2.page.curl.TurnThreshold
@@ -86,10 +87,11 @@ class TurnThresholdTest {
     }
 
     @Test
-    fun `normal motion animates with medium duration`() {
+    fun `normal motion animates with turn duration 400ms`() {
         val geo = CurlGeometry(Corner.TopLeft, 0f, 0f, 40f, 0.2f)
         val anim = turnAnimFor(geo, motion(reduced = false))
-        assertEquals(260, anim.durationMs)
+        assertEquals(ComponentPalette.DURATION_TURN, anim.durationMs)
+        assertEquals(ComponentPalette.PAGE_TURN_EASING, anim.easing)
     }
 
     @Test

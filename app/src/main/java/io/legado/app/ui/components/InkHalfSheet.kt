@@ -69,7 +69,7 @@ import kotlinx.coroutines.launch
  * - Sheet 背景 = 纸白 [HalfSheetParams.sheetBackground] + 金色 1px 边框，顶部圆角；
  * - 顶部 4dp 金色横杠拖拽指示器（**不是圆角条**），两端各一粒金点，Canvas 自绘；
  * - Sheet 最大高度 = 屏幕 × 60%；跟手下拉关闭，Sheet 下降的同时阅读页上升恢复亮度；
- * - 弹起 250ms ease-out（[ComponentTokens.cardEnterEasing]），遮罩 200ms
+ * - 弹起 250ms ease-out（[ComponentTokens.sheetEasing]），遮罩 200ms
  *   cubic-bezier(0.4,0,0.6,1)（[ComponentTokens.maskEasing]）；禁线性缓动、禁菊花、
  *   禁 Material 默认组件与 elevation。
  *
@@ -116,7 +116,7 @@ fun InkHalfSheet(
             // Sheet 弹起 250ms ease-out；遮罩独立走 200ms cubic-bezier(0.4,0,0.6,1)。
             progress.animateTo(
                 1f,
-                tween(HalfSheetAnchors.RISE_DURATION_MS, easing = ComponentTokens.cardEnterEasing),
+                tween(HalfSheetAnchors.RISE_DURATION_MS, easing = ComponentTokens.sheetEasing),
             )
             maskProgress.animateTo(
                 1f,

@@ -1,5 +1,6 @@
 package io.legado.app.ui.motion.contract
 
+import io.legado.app.ui.components.ComponentPalette
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -71,7 +72,7 @@ class MotionSpecTest {
         assertEquals(120, motionDurationMs("PRESS", reduceMotion = false))
         assertEquals(250, motionDurationMs("SHEET", reduceMotion = false))
         assertEquals(250, motionDurationMs("BUBBLE", reduceMotion = false))
-        assertEquals(350, motionDurationMs("PAGE", reduceMotion = false))
+        assertEquals(ComponentPalette.DURATION_TURN, motionDurationMs("PAGE", reduceMotion = false))
         assertEquals(350, motionDurationMs("PANEL", reduceMotion = false))
         assertEquals(350, motionDurationMs("MAP_RISE", reduceMotion = false))
     }

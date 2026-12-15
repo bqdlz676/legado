@@ -1,5 +1,6 @@
 package io.legado.app.ui2.reader.turn
 
+import io.legado.app.ui.components.ComponentPalette
 import kotlin.math.abs
 
 /**
@@ -15,6 +16,7 @@ class TurnScheduler {
      *
      * - 页号越界一律夹回 [0, total-1]；[total] ≤0 时两号都落 0，不抛异常。
      * - 仅相邻页（页号差 ≤1）且真的换页才播过渡；跳章 / 原地翻页 [animated]=false、时长 0。
+     * - 方向由页号差派生 [TurnDirection]；请求瞬间进度记 0f（起手），渲染层推进后回填。
      */
     fun request(to: Int, current: Int, total: Int): TurnRequest {
         val lastIndex = (total - 1).coerceAtLeast(0)
@@ -22,11 +24,14 @@ class TurnScheduler {
         val safeTo = to.coerceIn(0, lastIndex)
         val adjacent = abs(safeTo - safeFrom) <= 1
         val animated = adjacent && safeTo != safeFrom
+        val direction = TurnDirection.of(safeTo - safeFrom)
         return TurnRequest(
             from = safeFrom,
             to = safeTo,
             animated = animated,
             durationMs = if (animated) TURN_DURATION_MS else 0,
+            direction = direction,
+            progress = 0f,
         )
     }
 
@@ -41,7 +46,7 @@ class TurnScheduler {
 
     companion object {
 
-        /** 相邻翻页过渡时长（ms）；跳章瞬时切换，不取此值。 */
-        const val TURN_DURATION_MS = 220
+        /** 相邻翻页过渡时长（ms）；跳章瞬时切换，不取此值。单源 [ComponentPalette.DURATION_TURN]（400ms）。 */
+        const val TURN_DURATION_MS: Int = ComponentPalette.DURATION_TURN
     }
 }
