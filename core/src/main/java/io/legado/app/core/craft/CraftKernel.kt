@@ -1,0 +1,214 @@
+package io.legado.app.core.craft
+
+/**
+ * 通用工艺状态机内核。
+ *
+ * 与旧机对齐的四条主干：
+ * 1. 两侧参数各自钳制到声明区间，越界记 clamped；
+ * 2. 指标值 = 两侧归一分量按权重加权，再钳到 [0, 1]；
+ * 3. 阈值闸门按声明的来源 / 侧别 / 触发口径落标记与计数；
+ * 4. 四态迁移：Empty → Ready → Degraded；非有限输入落 Failed，Reset 清累计标记但不清统计。
+ *
+ * 本类不包含任何物料专属分支；所有差异由 [CraftSpec] 参数表达。
+ */
+
+/** 通用宿主显式四态，与旧机 Ready / Degraded / Empty / Failed 对齐。 */
+enum class CraftStage { Empty, Ready, Degraded, Failed }
+
+/** 通用回执标记。 */
+enum class CraftMark { Plain, Clamped, Flag, Idempotent, Rejected, Invalid }
+
+/** 累计计数，键位与旧机统计快照一一对应。 */
+data class CraftCounts(
+    var events: Long = 0,
+    var clamped: Long = 0,
+    var flag: Long = 0,
+    var idempotent: Long = 0,
+    var success: Long = 0,
+    var rejected: Long = 0,
+    var failed: Long = 0,
+)
+
+/** 只读快照。 */
+data class CraftSnapshot(
+    val a: Float,
+    val b: Float,
+    val metric: Float,
+    val flagActive: Boolean,
+)
+
+/** 通用工艺内核实例；一个实例对应一条状态机。 */
+class CraftKernel(val spec: CraftSpec) {
+
+    var stage: CraftStage = CraftStage.Empty
+        private set
+
+    var lastMark: CraftMark = CraftMark.Plain
+        private set
+
+    val counts: CraftCounts = CraftCounts()
+
+    private var a: Float? = null
+    private var b: Float? = null
+    private var rawA: Float? = null
+    private var rawB: Float? = null
+    private var knownA = false
+    private var everClamped = false
+    private var everFlag = false
+    private var failed = false
+    private var flagActive = false
+    private var metric = 0f
+
+    /** 投递第一参数事件。 */
+    fun primary(raw: Float): CraftSnapshot = dispatch(isPrimary = true, raw = raw)
+
+    /** 投递第二参数事件。 */
+    fun secondary(raw: Float): CraftSnapshot = dispatch(isPrimary = false, raw = raw)
+
+    /** 复位：回到未设第一参数的初始态；累计统计不清零。 */
+    fun reset() {
+        a = null
+        b = null
+        rawA = null
+        rawB = null
+        knownA = false
+        everClamped = false
+        everFlag = false
+        failed = false
+        flagActive = false
+        metric = 0f
+        lastMark = CraftMark.Plain
+        refreshStage()
+    }
+
+    private fun dispatch(isPrimary: Boolean, raw: Float): CraftSnapshot {
+        counts.events++
+
+        if (failed && spec.rejectAfterFailed) return reject()
+        if (!knownA && !isPrimary && spec.rejectSecondBeforeFirst) return reject()
+
+        val finiteCheck = if (isPrimary) spec.finiteCheckPrimary else spec.finiteCheckSecondary
+        if (finiteCheck && !raw.isFinite()) return fail()
+
+        val side = if (isPrimary) spec.primary else spec.secondary
+        val storedRaw = if (isPrimary) rawA else rawB
+        val storedClamped = if (isPrimary) a else b
+        val bothKnown = rawA != null && rawB != null
+        if (isPrimary && spec.primaryKnownBeforeIdempotent) knownA = true
+
+        val idempotent = when {
+            spec.requireBothKnownForIdempotent && !bothKnown -> false
+            spec.idempotentCompare == CraftIdempotentCompare.Raw -> storedRaw == raw
+            else -> storedClamped == side.clamp(raw)
+        }
+        if (idempotent) {
+            counts.idempotent++
+            lastMark = CraftMark.Idempotent
+            return snapshot()
+        }
+
+        val clamped = raw < side.min || raw > side.max
+        val newVal = side.clamp(raw)
+        if (isPrimary) {
+            a = newVal
+            rawA = raw
+            knownA = true
+        } else {
+            b = newVal
+            rawB = raw
+        }
+
+        metric = recompute()
+        flagActive = evalGate()
+
+        if (clamped) {
+            everClamped = true
+            counts.clamped++
+        }
+
+        val countOnThisSide = when (spec.countSide) {
+            CraftCountSide.Both -> true
+            CraftCountSide.PrimaryOnly -> isPrimary
+            CraftCountSide.SecondaryOnly -> !isPrimary
+        }
+        if (flagActive && countOnThisSide) {
+            if (spec.trigger == CraftTrigger.Repeated || !everFlag) {
+                counts.flag++
+            }
+        }
+        if (flagActive) everFlag = true
+
+        lastMark = when {
+            spec.markOrder == CraftMarkOrder.FlagFirst && flagActive -> CraftMark.Flag
+            clamped -> CraftMark.Clamped
+            flagActive -> CraftMark.Flag
+            else -> CraftMark.Plain
+        }
+        counts.success++
+        refreshStage()
+        return snapshot()
+    }
+
+    private fun recompute(): Float {
+        val av = a ?: 0f
+        val bv = b ?: 0f
+        val raw = spec.primary.normalize(av) * spec.primary.weight +
+            spec.secondary.normalize(bv) * spec.secondary.weight
+        return raw.coerceIn(0f, 1f)
+    }
+
+    private fun evalGate(): Boolean {
+        val av = a ?: 0f
+        val bv = b ?: 0f
+        val gateOnA = when (spec.gateSource) {
+            CraftGateSource.Metric -> metric
+            else -> av
+        }
+        val okA = spec.checkA == null || spec.checkA.test(gateOnA)
+        val okB = spec.checkB == null || spec.checkB.test(bv)
+        return okA && okB
+    }
+
+    private fun reject(): CraftSnapshot {
+        counts.rejected++
+        lastMark = CraftMark.Rejected
+        return snapshot()
+    }
+
+    private fun fail(): CraftSnapshot {
+        counts.failed++
+        failed = true
+        lastMark = CraftMark.Invalid
+        refreshStage()
+        return snapshot()
+    }
+
+    private fun refreshStage() {
+        stage = when {
+            failed -> CraftStage.Failed
+            !knownA -> CraftStage.Empty
+            everClamped || everFlag -> CraftStage.Degraded
+            else -> CraftStage.Ready
+        }
+    }
+
+    /** 当前只读快照。 */
+    fun snapshot(): CraftSnapshot = CraftSnapshot(
+        a = a ?: 0f,
+        b = b ?: 0f,
+        metric = metric,
+        flagActive = flagActive,
+    )
+
+    /** 按通用键名读取累计计数；未知键返回 0。 */
+    fun countValue(key: String): Long = when (key) {
+        "events" -> counts.events
+        "clamped" -> counts.clamped
+        "flag" -> counts.flag
+        "idempotent" -> counts.idempotent
+        "success" -> counts.success
+        "rejected" -> counts.rejected
+        "failed" -> counts.failed
+        else -> 0L
+    }
+}
