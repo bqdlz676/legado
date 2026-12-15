@@ -151,6 +151,9 @@ class VerticalPageView @JvmOverloads constructor(
     /** 氛围粒子（归一化坐标 + 漂移速度比 + 明灭相位），种子固定。 */
     private var particles: List<Particle> = emptyList()
 
+    /** 章节氛围轮廓粒子层（§3.2）：按章节主题勾勒水墨轮廓；无主题数据时空层静默。 */
+    private val atmosphereLayer = ChapterAtmosphereLayer(ATMOSPHERE_SEED)
+
     // ── 掀角 spring 翻页状态 ──────────────────────────────────────────
 
     private var peelSpring = PeelSpring(
@@ -219,6 +222,17 @@ class VerticalPageView @JvmOverloads constructor(
     }
 
     /**
+     * 绑定章节标题 → 解析章节氛围主题（§3.2）。
+     *
+     * 无主题数据（标题为空 / 未收录）时解析为 null，氛围层清空点云、静默不显示；
+     * 接口保留：后续主题档扩列只需改 [ChapterAtmosphereResolver]。
+     */
+    fun bindChapter(title: String?) {
+        atmosphereLayer.bind(ChapterAtmosphereResolver.resolve(title))
+        invalidate()
+    }
+
+    /**
      * 触发翻页；弹簧积分在帧回调里推进，整定后复位屏蔽位。
      *
      * @param direction 翻页方向；[style] 决定掀角还是滑动：竖排 [PageTurnStyle.PeelCorner]
@@ -273,6 +287,7 @@ class VerticalPageView @JvmOverloads constructor(
         if (w > 0 && h > 0) {
             rebuildNoiseTile(w, h)
             rebuildParticles()
+            atmosphereLayer.onSizeChanged(w, h)
             onSizeChanged?.invoke(w, h)
         }
     }
@@ -291,6 +306,16 @@ class VerticalPageView @JvmOverloads constructor(
         if (viewCandlelight) drawCandlelight(canvas, w, h)
         if (!degraded) drawNoise(canvas, w, h)
         drawParticles(canvas, w, h)
+        // §3.2 章节氛围轮廓粒子层：无主题数据时为空层，不产生绘制。
+        val atmosphereNow = nowMillis()
+        atmosphereLayer.draw(
+            canvas = canvas,
+            widthPx = w,
+            heightPx = h,
+            nowMs = atmosphereNow,
+            motionActive = ambientMotionActive(atmosphereNow),
+            paint = particlePaint,
+        )
 
         val current = page
         // 横排滑动：当前页整页随进度横向滑出；掀角形态不做整页平移，纸角掀起在下方 peel 层。
@@ -371,10 +396,11 @@ class VerticalPageView @JvmOverloads constructor(
         val grid = InkTokens.NOISE_GRID_DP.dpToPx().toInt().coerceAtLeast(1)
         for (y in 0 until tilePx step grid) {
             for (x in 0 until tilePx step grid) {
-                // 每格约三成概率落一颗 2px 级颗粒，alpha 按噪点阈值抖动。
+                // 每格约三成概率落一颗 2px 见方颗粒，alpha 按噪点阈值抖动。
                 if (rand.nextFloat() < 0.3f) {
                     val v = (rand.nextFloat() * 255 * InkTokens.NOISE_ALPHA / NOISE_ALPHA_MAX).roundToInt()
                     tile.setPixel(x, y, v)
+                    if (x + 1 < tilePx) tile.setPixel(x + 1, y, v)
                 }
             }
         }
@@ -517,7 +543,7 @@ class VerticalPageView @JvmOverloads constructor(
         val progress = peelProgress.coerceIn(0f, 1f)
         if (progress <= 0f) return
         val corner = w * InkTokens.PEEL_CORNER_FRACTION
-        // 折起量：角点沿对角线缩回；背面透印 15% 墨色。
+        // 折起量：角点沿对角线缩回；背面透印 15% 墨色（§3.3）。
         val peel = corner * progress
         val backPath = Path().apply {
             moveTo(w.toFloat(), h.toFloat())
@@ -531,11 +557,20 @@ class VerticalPageView @JvmOverloads constructor(
             .toArgb()
         canvas.drawPath(backPath, peelPaint)
 
-        // 翻角物理阴影：折痕线另一侧的柔影，随掀角幅度增强。
+        // 翻角物理阴影：掀起的纸角在静止纸面上投下柔影，沿折痕由深到浅两层叠画；
+        // 宽层淡、窄层深，模拟软边投影，随掀角幅度增强。
+        shadowPaint.style = Paint.Style.FILL
+        shadowPaint.color = Color(inkArgb)
+            .copy(alpha = InkTokens.PEEL_SHADOW_ALPHA * 0.6f * progress)
+            .toArgb()
+        canvas.drawPath(backPath, shadowPaint)
+
+        // 折痕发丝线：标出纸角折起的棱边。
+        shadowPaint.style = Paint.Style.STROKE
+        shadowPaint.strokeWidth = 2f.dpToPx()
         shadowPaint.color = Color(inkArgb)
             .copy(alpha = InkTokens.PEEL_SHADOW_ALPHA * progress)
             .toArgb()
-        shadowPaint.strokeWidth = 2f.dpToPx()
         canvas.drawLine(
             w - peel, h.toFloat(),
             w.toFloat(), h - peel,
@@ -667,6 +702,7 @@ class VerticalPageView @JvmOverloads constructor(
         const val NOISE_SEED = 20261123L
         const val PARTICLE_SEED = 77440101L
         const val BURST_SEED = 51502027L
+        const val ATMOSPHERE_SEED = 90210317L
         const val NOISE_ALPHA_MAX = 255f
         const val PARTICLE_EPOCH = 0L
     }

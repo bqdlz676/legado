@@ -412,6 +412,8 @@ class InkReadController(
         val chapter = ReadBook.curTextChapter
         val body = chapter?.verticalBodyText().orEmpty()
         val title = chapter?.verticalTitle()
+        // §3.2 章节氛围主题随章节标题解析；无主题数据时氛围层静默空转。
+        pageView.bindChapter(title)
         val page = renderBranchPage(e, body, title, widthPx, heightPx)
         publishPage(page)
     }
