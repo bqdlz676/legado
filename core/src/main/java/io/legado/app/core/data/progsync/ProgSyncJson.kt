@@ -71,7 +71,7 @@ internal object ProgSyncJson {
                 '\r' -> append("\\r")
                 '\t' -> append("\\t")
                 '\b' -> append("\\b")
-                '\f' -> append("\\f")
+                '\u000C' -> append("\\f")
                 else -> if (ch.code < 0x20) append("\\u%04x".format(ch.code)) else append(ch)
             }
         }
@@ -152,7 +152,7 @@ internal object ProgSyncJson {
                             'r' -> sb.append('\r')
                             't' -> sb.append('\t')
                             'b' -> sb.append('\b')
-                            'f' -> sb.append('\f')
+                            'f' -> sb.append('\u000C')
                             'u' -> {
                                 if (pos + 4 > text.length) error("\\u 转义不足")
                                 val hex = text.substring(pos, pos + 4)
@@ -181,7 +181,7 @@ internal object ProgSyncJson {
 
         private fun peek(): Char = if (pos < text.length) text[pos] else '\u0000'
 
-        private fun expected(c: Char) = error("期望 '$c'，实际 '${peek()}'")
+        private fun expected(c: Char): Nothing = error("期望 '$c'，实际 '${peek()}'")
         private fun expect(c: Char) { if (peek() != c) expected(c); pos++ }
 
         private fun error(msg: String): Nothing =
