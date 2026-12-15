@@ -233,7 +233,7 @@ private fun DrawScope.drawPlanarStage(controller: RelativityDemoController) {
 
     if (points.isEmpty()) {
         // 无轨迹兜底：不空白，画平面坐标系框 + 中心点。
-        drawRectFrame(tertiary)
+        drawRectFrame(ComponentTokens.textTertiary)
         return
     }
 
