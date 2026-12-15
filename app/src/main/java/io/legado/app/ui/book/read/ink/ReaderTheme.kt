@@ -3,6 +3,19 @@ package io.legado.app.ui.book.read.ink
 import io.legado.app.ui.components.ComponentPalette
 
 /**
+ * 夜纸 / 夜墨的顶层派生单例。
+ *
+ * 为什么放顶层：枚举常量初值在 enum 类初始化阶段求值，而 companion object 要等常量全部建好才初始化，
+ * 因此 DARK 常量不能直接读 companion 里的 nightPalette（K2 报 "Companion object ... is uninitialized here"）。
+ * 放顶层后文件类初始化先于枚举常量求值，语义与原先完全一致（同一 derive 入参）。
+ */
+private val nightPaletteTop = NightPaper.derive(
+    ComponentPalette.BG_PAGE,
+    ComponentPalette.TEXT_PRIMARY,
+    ComponentPalette.BRAND_GOLD,
+)
+
+/**
  * D20 ② 五套阅读主题（古 / 今通用；问题清单.md:154 第二项，P-13 规矩总纲:264，路线-D20 §3.2）。
  *
  * 烛光圈开关映射：
@@ -43,7 +56,7 @@ enum class ReaderTheme(
     EYE_CARE("护眼", 0xFFEBE6D0L, ComponentPalette.TEXT_PRIMARY, true, true, true),
 
     /** 暗色：夜纸 / 夜墨转发 derive 真源（companion [nightPalette]），烛光 / 暗角 OFF；仅面板预览取色，阅读纸色不读本档。 */
-    DARK("暗色", nightPalette.paper, nightPalette.ink, false, false, true),
+    DARK("暗色", nightPaletteTop.paper, nightPaletteTop.ink, false, false, true),
 
     /** 纯黑：#000000 底 + 高对比白正文，烛光 / 暗角 OFF，颗粒反相为深色底白噪。 */
     PURE_BLACK("纯黑", 0xFF000000L, 0xFFFFFFFFL, false, false, true),
@@ -60,11 +73,8 @@ enum class ReaderTheme(
          * 派生夜纸：DARK 档纸 / 墨转发此结果。入参同日纸主 token（纸底 / 正文墨 / 暖金），
          * 与 D20 预设夜档、组件层夜档同一 derive 算式同一组入参，三处输出逐值一致。
          */
-        internal val nightPalette = NightPaper.derive(
-            ComponentPalette.BG_PAGE,
-            ComponentPalette.TEXT_PRIMARY,
-            ComponentPalette.BRAND_GOLD,
-        )
+        /** 对外沿用旧名，转发顶层单例，保证全仓只有一份夜纸 derive。 */
+        internal val nightPalette: NightPalette get() = nightPaletteTop
 
         /** 默认主题：纸白（既有宣纸基线）。 */
         val DEFAULT: ReaderTheme = PAPER_WHITE
