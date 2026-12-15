@@ -123,6 +123,9 @@ private fun SearchResultRow(
     modifier: Modifier = Modifier,
 ) {
     val annotatedTitle = remember(item.title, query) { highlightedTitle(item.title, query) }
+    val annotatedSecondary = remember(item.author, item.snippet, query) {
+        annotatedSecondaryLine(item.author, item.snippet, query)
+    }
     val titleSegments = remember(item.title, query) { SearchHighlight.split(item.title, query) }
     var titleLayout: TextLayoutResult? by remember { mutableStateOf(null) }
 
@@ -189,8 +192,7 @@ private fun SearchResultRow(
         if (author.isNotEmpty() || snippet.isNotEmpty()) {
             Spacer(Modifier.height(4.dp))
             androidx.compose.foundation.text.BasicText(
-                text = listOf(author, snippet).filter { it.isNotEmpty() }
-                    .joinToString(" · "),
+                text = annotatedSecondary,
                 style = androidx.compose.ui.text.TextStyle(
                     color = SearchTokens.TEXT_SECONDARY,
                     fontFamily = FontFamily.Serif,
@@ -224,6 +226,31 @@ private fun highlightedTitle(title: String, query: String): AnnotatedString =
                 withStyle(SpanStyle(color = SearchTokens.TEXT_ACCENT)) { append(seg.text) }
             } else {
                 withStyle(SpanStyle(color = SearchTokens.TEXT_PRIMARY)) { append(seg.text) }
+            }
+        }
+    }
+
+/**
+ * 副行（作者 · 正文片段）注解串：普通段茶褐，命中片段朱砂，分隔符云灰。
+ *
+ * 切片-13：匹配文字片段用朱砂高亮——正文片段里的命中句同样截出来着色，
+ * 不只书名行高亮；查询为空时整段普通茶褐。分段口径复用 [SearchHighlight.split]，
+ * 不自造匹配算法。
+ */
+private fun annotatedSecondaryLine(author: String, snippet: String, query: String): AnnotatedString =
+    buildAnnotatedString {
+        val parts = listOf(author.trim(), snippet.trim()).filter { it.isNotEmpty() }
+        parts.forEachIndexed { index, part ->
+            if (index > 0) {
+                withStyle(SpanStyle(color = SearchTokens.TEXT_TERTIARY)) { append(" · ") }
+            }
+            SearchHighlight.split(part, query).forEach { seg ->
+                val color = if (seg.highlighted) {
+                    SearchTokens.TEXT_ACCENT
+                } else {
+                    SearchTokens.TEXT_SECONDARY
+                }
+                withStyle(SpanStyle(color = color)) { append(seg.text) }
             }
         }
     }
