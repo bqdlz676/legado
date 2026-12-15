@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -34,8 +35,9 @@ import io.legado.app.ui2.skin.compose.LocalSkin
  * 竖排书脊（书架视图书籍呈现的书脊分支）。
  *
  * 视觉口径（全部数值取 [ShelfSpineTokens] 单源，组件内不内联 hex / dp / sp）：
- *  - 书名竖排 22sp 墨色 Bold，逐字堆叠；超长书名末位省略号截断，不溢出、不重叠；
+ *  - 书名竖排 22sp 墨色 Bold，逐字堆叠；字数按脊高预算动态收口，超长末位省略号截断，不溢出、不重叠；
  *  - 书脊高度 = 屏高 × 0.42（[ShelfSpineTokens.spineHeightDp] 取整）；
+ *  - 书脊宽度 = 屏宽 × 0.28（[ShelfSpineTokens.spineWidthDp] 取整，24dp 下限兜底）；
  *  - 书脊上下各一枚暖金点；
  *  - 书脊内缘一道朱砂进度竖线：云灰轨道打底，已读段按阅读进度填充；
  *  - 点按书脊回调 [onClick] 进书；触控命中区按 48dp 最小目标保底。
@@ -50,14 +52,17 @@ fun ShelfSpine(
     modifier: Modifier = Modifier,
 ) {
     val spec = LocalSkin.current
-    val screenHeightDp = LocalConfiguration.current.screenHeightDp
-    val spineHeightDp = ShelfSpineTokens.spineHeightDp(screenHeightDp)
-    val title = ShelfSpineTokens.truncateTitle(book.title)
+    val configuration = LocalConfiguration.current
+    val spineHeightDp = ShelfSpineTokens.spineHeightDp(configuration.screenHeightDp)
+    val spineWidthDp = ShelfSpineTokens.spineWidthDp(configuration.screenWidthDp)
+    val fontScale = LocalDensity.current.fontScale
+    val maxTitleChars = ShelfSpineTokens.maxTitleChars(spineHeightDp, fontScale)
+    val title = ShelfSpineTokens.truncateTitle(book.title, maxTitleChars)
     val progress = book.progress.coerceIn(0f, 1f)
 
     Box(
         modifier
-            .width(book.spineWidthDp.dp)
+            .width(spineWidthDp.dp)
             .height(spineHeightDp.dp)
             .background(Color(spec.palette.paperRaised))
             .spineShadow()

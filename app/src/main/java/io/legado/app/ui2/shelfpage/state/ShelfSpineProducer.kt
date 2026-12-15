@@ -88,4 +88,13 @@ object ShelfSpineProducer {
             .filter(ShelfSpineValidator::isWellFormed)
         return ShelfSpineShelf(books)
     }
+
+    /**
+     * 宿主接线段唯一入口：原始条目 → 校验 / 归一快照 → [ShelfUiState.Content]。
+     * 视图只读本态；空快照即空 Content，渲染层不补占位书脊、不吞槽位。
+     */
+    fun toUiState(
+        raw: List<RawSpineEntry>,
+        selectedId: String? = null,
+    ): ShelfUiState.Content = ShelfUiState.fromSpine(produce(raw), selectedId)
 }

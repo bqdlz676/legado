@@ -35,6 +35,8 @@ import io.legado.app.ui.main.search.InkSearchViewModel
 import io.legado.app.ui.main.search.SearchIntent
 import io.legado.app.ui.main.search.SearchResultItem
 import io.legado.app.ui.main.search.SourceCompareEntry
+import io.legado.app.ui2.shelfpage.state.ShelfSpineProducer
+import io.legado.app.ui2.shelfpage.state.ShelfUiState
 import io.legado.app.utils.flowWithLifecycleAndDatabaseChangeFirst
 import io.legado.app.utils.sendToClip
 import io.legado.app.utils.startActivity
@@ -73,6 +75,15 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
     private var books by mutableStateOf(emptyList<Book>())
     private var state by mutableStateOf(ShelfState.INIT_LOADING)
     private var uiBooks by mutableStateOf(emptyList<ShelfBookUi>())
+
+    /**
+     * 书脊分支数据快照：真实书卷流经 [Book.toRawSpineEntry] 适配 → [ShelfSpineProducer.toUiState]
+     * 归一为四态 Content。待 ui2 书脊槽位在本 Fragment 接入时，本态直喂 [ShelfScreen]；
+     * 当前网格屏不消费它，快照随书卷 / 筛选响应式重算，不留空实现、不补占位书脊。
+     */
+    private var spineUiState by mutableStateOf<ShelfUiState>(
+        ShelfUiState.Loading(progress = 0f, step = "整理书架"),
+    )
 
     /**
      * X101 / R41：本地搜索 / 筛选态（会话内内存持有，不落盘）。
@@ -134,7 +145,10 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
             // R41 响应式收窄：books 或 filterState 任一变化即重算展示模型；芯片翻转 / 清筛选即时生效，
             // 不必等书卷流下一次发射。未命中书卷不进卡片列表。
             LaunchedEffect(books, filterState) {
-                uiBooks = ShelfLocalFilter.apply(books, filterState).map { it.toShelfBookUi() }
+                val filtered = ShelfLocalFilter.apply(books, filterState)
+                uiBooks = filtered.map { it.toShelfBookUi() }
+                // 书脊链同源于收窄后的书卷：适配 → 生产者 → 四态快照；空架产出空 Content，不出书脊槽位。
+                spineUiState = ShelfSpineProducer.toUiState(filtered.map { it.toRawSpineEntry() })
             }
             BookshelfScreen(
                 state = state,

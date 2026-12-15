@@ -5,7 +5,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import io.legado.app.ui2.shelfpage.state.RawSpineEntry
 import io.legado.app.ui2.shelfpage.state.ShelfEmptyReason
 import io.legado.app.ui2.shelfpage.state.ShelfSpineProducer
-import io.legado.app.ui2.shelfpage.state.ShelfSpineShelf
 import io.legado.app.ui2.shelfpage.state.ShelfUiState
 import io.legado.app.ui2.shelfpage.view.ShelfScreen
 import io.legado.app.ui2.skin.compose.SkinProvider
@@ -19,7 +18,7 @@ import io.legado.app.ui2.skin.spec.BuiltinSkins
 @Composable
 private fun PreviewContentSilk() {
     SkinProvider(skin = BuiltinSkins.silkInkGold) {
-        ShelfScreen(state = ShelfUiState.fromSpine(sampleShelf()), onEvent = {})
+        ShelfScreen(state = ShelfSpineProducer.toUiState(sampleRaw()), onEvent = {})
     }
 }
 
@@ -27,7 +26,7 @@ private fun PreviewContentSilk() {
 @Composable
 private fun PreviewContentCeladon() {
     SkinProvider(skin = BuiltinSkins.celadonNightRain) {
-        ShelfScreen(state = ShelfUiState.fromSpine(sampleShelf()), onEvent = {})
+        ShelfScreen(state = ShelfSpineProducer.toUiState(sampleRaw()), onEvent = {})
     }
 }
 
@@ -35,7 +34,7 @@ private fun PreviewContentCeladon() {
 @Composable
 private fun PreviewContentRice() {
     SkinProvider(skin = BuiltinSkins.ricePaperPure) {
-        ShelfScreen(state = ShelfUiState.fromSpine(sampleShelf()), onEvent = {})
+        ShelfScreen(state = ShelfSpineProducer.toUiState(sampleRaw()), onEvent = {})
     }
 }
 
@@ -74,11 +73,9 @@ private fun PreviewErrorOffline() {
 }
 
 /** 预览样例：原始条目经生产者校验准入后落快照，走与生产路径同一的四段链。 */
-private fun sampleShelf(): ShelfSpineShelf = ShelfSpineProducer.produce(
-    listOf(
-        RawSpineEntry(id = "b1", title = "诗经", author = "佚名", coverSeed = 11L, progress = 0.62f, unread = 3, spineWidthDp = 28f),
-        RawSpineEntry(id = "b2", title = "楚辞", author = "屈原", coverSeed = 22L, progress = 0.18f, unread = 1, spineWidthDp = 30f),
-        RawSpineEntry(id = "b3", title = "古文观止", author = "吴楚材", coverSeed = 33L, progress = 1f, unread = 0, spineWidthDp = 26f),
-        RawSpineEntry(id = "b4", title = "史记", author = "司马迁", coverSeed = 44L, progress = 0.4f, unread = 0, spineWidthDp = 32f),
-    ),
+private fun sampleRaw(): List<RawSpineEntry> = listOf(
+    RawSpineEntry(id = "b1", title = "诗经", author = "佚名", coverSeed = 11L, progress = 0.62f, unread = 3, spineWidthDp = 28f),
+    RawSpineEntry(id = "b2", title = "楚辞", author = "屈原", coverSeed = 22L, progress = 0.18f, unread = 1, spineWidthDp = 30f),
+    RawSpineEntry(id = "b3", title = "古文观止", author = "吴楚材", coverSeed = 33L, progress = 1f, unread = 0, spineWidthDp = 26f),
+    RawSpineEntry(id = "b4", title = "史记", author = "司马迁", coverSeed = 44L, progress = 0.4f, unread = 0, spineWidthDp = 32f),
 )

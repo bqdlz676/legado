@@ -39,6 +39,36 @@ class ShelfSpineTokensTest {
         assertEquals(0, ShelfSpineTokens.spineHeightDp(-10))
     }
 
+    // ── 书脊宽度 = 屏宽 × 0.28（取整，24dp 下限兜底，上限夹到屏宽） ──
+
+    @Test
+    fun `width ratio is twenty eight percent of screen`() {
+        assertEquals(0.28f, ShelfSpineTokens.SPINE_WIDTH_SCREEN_RATIO, 1e-6f)
+    }
+
+    @Test
+    fun `width rounds twenty eight percent of seven hundred twenty dp screen`() {
+        // 0.28 × 720 = 201.6，四舍五入取整 202。
+        assertEquals(202, ShelfSpineTokens.spineWidthDp(720))
+    }
+
+    @Test
+    fun `width falls back to floor on missing or negative screen width`() {
+        assertEquals(ShelfSpineTokens.MIN_SPINE_WIDTH_DP.toInt(), ShelfSpineTokens.spineWidthDp(0))
+        assertEquals(ShelfSpineTokens.MIN_SPINE_WIDTH_DP.toInt(), ShelfSpineTokens.spineWidthDp(-10))
+    }
+
+    @Test
+    fun `width stays within floor and screen bounds`() {
+        val narrow = ShelfSpineTokens.spineWidthDp(10)
+        assertEquals(ShelfSpineTokens.MIN_SPINE_WIDTH_DP.toInt(), narrow)
+        for (w in listOf(320, 360, 720)) {
+            val width = ShelfSpineTokens.spineWidthDp(w)
+            assertTrue(width >= ShelfSpineTokens.MIN_SPINE_WIDTH_DP.toInt())
+            assertTrue(width <= w)
+        }
+    }
+
     // ── 进度竖线已读段长度（进度 0 / 0.5 / 1） ──
 
     @Test
@@ -85,6 +115,49 @@ class ShelfSpineTokensTest {
         val exact = "一二三四五六七八九十十二" // 12 字 = TITLE_MAX_CHARS
         assertEquals(ShelfSpineTokens.TITLE_MAX_CHARS, exact.length)
         assertEquals(exact, ShelfSpineTokens.truncateTitle(exact))
+    }
+
+    // ── 字数按脊高预算动态收口 ──
+
+    @Test
+    fun `title budget keeps at least one char on very short spine height`() {
+        val budget = ShelfSpineTokens.maxTitleChars(200)
+        assertTrue(budget >= 1)
+        val longTitle = "一二三四五六七八九十十一三"
+        val truncated = ShelfSpineTokens.truncateTitle(longTitle, budget)
+        assertTrue(truncated.isNotEmpty())
+        assertEquals(longTitle.first(), truncated.first())
+        assertEquals("…", truncated.last().toString())
+    }
+
+    @Test
+    fun `title budget is monotonic non decreasing with taller spine`() {
+        assertTrue(
+            ShelfSpineTokens.maxTitleChars(720) >= ShelfSpineTokens.maxTitleChars(200),
+        )
+    }
+
+    @Test
+    fun `title budget caps at max chars on very tall spine`() {
+        assertEquals(ShelfSpineTokens.TITLE_MAX_CHARS, ShelfSpineTokens.maxTitleChars(20000))
+    }
+
+    @Test
+    fun `title budget guards non positive or nan font scale`() {
+        assertEquals(
+            ShelfSpineTokens.maxTitleChars(720, 1f),
+            ShelfSpineTokens.maxTitleChars(720, 0f),
+        )
+        assertEquals(
+            ShelfSpineTokens.maxTitleChars(720, 1f),
+            ShelfSpineTokens.maxTitleChars(720, Float.NaN),
+        )
+    }
+
+    @Test
+    fun `one char budget keeps first char and ellipsis`() {
+        val truncated = ShelfSpineTokens.truncateTitle("春秋左传", 1)
+        assertEquals("春…", truncated)
     }
 
     // ── 转发档位不抄第二份字面量 ──

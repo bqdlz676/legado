@@ -8,6 +8,9 @@ package io.legado.app.ui2.shelfpage.state
  *  - [unread] 负数收敛为 0；
  *  - [spineWidthDp] 不低于 [MIN_SPINE_WIDTH_DP]，避免书脊渲染成一条线。
  *
+ * 注：书脊渲染宽度已改由 [ShelfSpineTokens.spineWidthDp] 按屏宽现算（0.28 屏宽 + 下限兜底），
+ * 本字段仅为构造兼容保留，画面层不再读取它；后续清构造参数时一并移除。
+ *
  * @param id 稳定书籍 id，选中态与开书事件都以它为准。
  * @param title 书名，竖排书脊逐字渲染。
  * @param author 作者，书脊副信息，后续详情层消费。
@@ -39,8 +42,8 @@ data class ShelfBook private constructor(
     val spineWidthDp: Float get() = rawSpineWidthDp.coerceAtLeast(MIN_SPINE_WIDTH_DP)
 
     companion object {
-        /** 书脊宽度下限（dp）：低于这个值竖排书名不可读。 */
-        const val MIN_SPINE_WIDTH_DP = 24f
+        /** 书脊宽度下限（dp）：转发 [ShelfSpineTokens.MIN_SPINE_WIDTH_DP]，不抄第二份字面量。 */
+        const val MIN_SPINE_WIDTH_DP: Float = ShelfSpineTokens.MIN_SPINE_WIDTH_DP
 
         /** 公开构造入口：入参原样存档，归一在属性读取时完成；命名 / 位置参数与既有调用点兼容。 */
         operator fun invoke(
