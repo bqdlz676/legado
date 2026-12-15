@@ -8,6 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -56,7 +57,9 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
@@ -259,6 +262,8 @@ fun BookshelfScreen(
     onOpenGallery: () -> Unit = {},
     // R35 分组管理半屏入口：页眉「组」印拉起分组 CRUD / 移书面板；纯跳转回调，屏内不碰分组数据。
     onOpenGroups: () -> Unit = {},
+    // 同步入口：页眉同步环；云端同步链路未落地前，宿主回调只弹未开启提示（见 ShelfSyncGate）。
+    onSync: () -> Unit = {},
     scrollTopSignal: Int = 0,
     // Q441 陀螺仪视差开关由宿主供给（偏好读写在 InkShelfFragment，本屏零 AppConfig 依赖：
     // 快照测试无 Application 初始化，本屏直接读偏好会连带整类静态初始化失败）。
@@ -509,6 +514,7 @@ fun BookshelfScreen(
                 onOpenGallery = onOpenGallery,
                 onOpenGroups = onOpenGroups,
                 onOpenSeal = { sealSheetOpen = true },
+                onSync = onSync,
                 // R41 本地筛选面板开合与条件回调，直透宿主持有态。
                 filterPanelOpen = filterPanelOpen,
                 onToggleFilterPanel = { filterPanelOpen = !filterPanelOpen },
@@ -553,6 +559,7 @@ fun BookshelfScreen(
                 onOpenGallery = onOpenGallery,
                 onOpenGroups = onOpenGroups,
                 onOpenSeal = { sealSheetOpen = true },
+                onSync = onSync,
                 // R41 本地筛选面板开合与条件回调，直透宿主持有态。
                 filterPanelOpen = filterPanelOpen,
                 onToggleFilterPanel = { filterPanelOpen = !filterPanelOpen },
@@ -705,6 +712,7 @@ private fun ShelfGrid(
     onOpenGallery: () -> Unit = {},
     onOpenGroups: () -> Unit = {},
     onOpenSeal: () -> Unit = {},
+    onSync: () -> Unit = {},
     modifier: Modifier = Modifier,
     networkAvailable: Boolean = true,
     // R41 本地筛选：开合态 + 筛选态 + 三类 facet + 条件回调，由主屏透传。
@@ -760,6 +768,7 @@ private fun ShelfGrid(
                 onOpenGallery = onOpenGallery,
                 onOpenGroups = onOpenGroups,
                 onOpenSeal = onOpenSeal,
+                onSync = onSync,
                 filterActive = filterState.active,
                 onToggleFilter = onToggleFilterPanel,
                 modifier = Modifier.padding(bottom = 4.dp),
@@ -879,6 +888,7 @@ private fun ShelfHeader(
     onOpenGallery: () -> Unit,
     onOpenGroups: () -> Unit,
     onOpenSeal: () -> Unit = {},
+    onSync: () -> Unit = {},
     filterActive: Boolean = false,
     onToggleFilter: () -> Unit = {},
     modifier: Modifier = Modifier,
@@ -940,6 +950,8 @@ private fun ShelfHeader(
             GroupManageGlyphButton(onOpenGroups)
             // 藏书印：页眉「印」印拉起藏书印半屏；印面 / 泥色 / 落印状态由 Sheet 内桥自持。
             SealGlyphButton(onOpenSeal)
+            // 同步入口：同步环矢量图标；云端同步链路未落地前点击只弹未开启提示（ShelfSyncGate），不做假按钮。
+            SyncGlyphButton(onSync)
             // Y-04 复习微标：开关关闭时组件自隐；无记录显示待复习 0，不崩。
             ReviewBadge()
             BasicText(
@@ -1179,6 +1191,49 @@ private fun SealGlyphButton(onOpenSeal: () -> Unit, modifier: Modifier = Modifie
 }
 
 /**
+ * 书架同步入口：同步环矢量图标（`ShelfActionIcons.sync`）。
+ *
+ * 为什么是图标而不是汉字印：同步环是切片-24 登记矢量件，与四枚汉字印信分列槽位；
+ * 48dp 触控热区，图标 18dp 取古铜色档。云端同步链路未落地（见 [ShelfSyncGate.enabled]），
+ * 点击由宿主回调弹未开启提示，本件不读同步状态、不做假接通。
+ */
+@Composable
+private fun SyncGlyphButton(onSync: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            // 48dp 触控目标：与其余页眉印信同一热区下限；可视面 20dp 不变。
+            .size(48.dp)
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = { onSync() })
+            }
+            .semantics {
+                contentDescription = "书架同步"
+                role = Role.Button
+                onClick(label = "触发书架同步") {
+                    onSync()
+                    true
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(20.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(ShelfTokens.bgSurface),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(
+                painter = painterResource(ShelfActionIcons.sync),
+                colorFilter = ColorFilter.tint(ShelfTokens.brandCopper),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+/**
  * Q441 视差开关按钮：右上角小「📱」两态——暖金=开启，云灰=关闭 / 无传感器置灰。
  * 为什么用 BasicText 字形：规格指定 📱 图标；配色只取书架 token，不用 Material 蓝紫。
  * @param enabled false（无传感器）时点击不响应，保持卡片静止，不报错。
@@ -1395,6 +1450,7 @@ private fun OfflineShelf(
     onOpenGallery: () -> Unit = {},
     onOpenGroups: () -> Unit = {},
     onOpenSeal: () -> Unit = {},
+    onSync: () -> Unit = {},
     // R41 本地筛选：与主屏 / ShelfGrid 同一套透传参数；离线缓存书卷同样可按条件收窄。
     filterPanelOpen: Boolean = false,
     onToggleFilterPanel: () -> Unit = {},
@@ -1471,6 +1527,7 @@ private fun OfflineShelf(
                 onOpenGallery = onOpenGallery,
                 onOpenGroups = onOpenGroups,
                 onOpenSeal = onOpenSeal,
+                onSync = onSync,
                 filterPanelOpen = filterPanelOpen,
                 onToggleFilterPanel = onToggleFilterPanel,
                 filterState = filterState,

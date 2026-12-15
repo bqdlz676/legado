@@ -61,6 +61,7 @@ import io.legado.app.ui.book.searchContent.SearchContentActivity
 import io.legado.app.ui.book.searchContent.SearchResult
 import io.legado.app.ui.book.toc.TocActivityResult
 import io.legado.app.ui.dict.DictDialog
+import io.legado.app.ui.main.PaintActivity
 import io.legado.app.ui.widget.DialogHosts
 import io.legado.app.ui.widget.NoopReaderPanelHost
 import io.legado.app.ui.widget.ReaderPanelHost
@@ -566,6 +567,7 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
                     InkReaderMenuBridge.closeMoreMenu()
                     openHeaderFooterPanel()
                 },
+                onOpenPaint = { openPaintSlate() },
             )
 
             // X4 正文样式半屏：在场真值在 [panelMutex]，与内容编辑 / 排版面板互斥；滑杆回写配置后经
@@ -963,6 +965,21 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
         panelMutex.closeStyle()
         panelMutex.closeTypo()
         headerFooterState.open()
+    }
+
+    /**
+     * 画板总入口：拉起既有墨板宿主 [PaintActivity]，不在阅读壳内新造画板界面。
+     * 为什么带书名 / 章节名：PaintActivity 批注模式按这两个 extras 装配批注元信息；
+     * 正文纯文本与页截图 extras 待批注截图链路落地后再补（无 extras 时宿主回落自由画板，不崩）。
+     */
+    private fun openPaintSlate() {
+        InkReaderMenuBridge.closeMoreMenu()
+        val intent = Intent(this, PaintActivity::class.java).apply {
+            putExtra(PaintActivity.EXTRA_BOOK_NAME, ReadBook.book?.name.orEmpty())
+            putExtra(PaintActivity.EXTRA_CHAPTER_NAME, ReadBook.curTextChapter?.title.orEmpty())
+        }
+        runCatching { startActivity(intent) }
+            .onFailure { toastOnUi("画板暂时打不开，请稍后再试") }
     }
 
     /**

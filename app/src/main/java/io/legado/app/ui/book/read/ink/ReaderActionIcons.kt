@@ -17,6 +17,9 @@ enum class ReaderAction {
 
     /** 古/今排版切换（竖线 + 横线段）。 */
     TOGGLE_LAYOUT,
+
+    /** 画板总入口（铅笔意象，拉起既有墨板宿主 PaintActivity）。 */
+    PAINT,
 }
 
 /**
@@ -25,17 +28,19 @@ enum class ReaderAction {
  * 语义对应（切片-24 阅读页工具栏单件）：
  *  - [ReaderAction.ANNOTATE] 批注 → [InkIconSet.ANNOTATE]；
  *  - [ReaderAction.THEME_SWATCH] 主题色块 → [InkIconSet.THEME_SWATCH]；
- *  - [ReaderAction.TOGGLE_LAYOUT] 古今切换 → [InkIconSet.TOGGLE_LAYOUT]。
+ *  - [ReaderAction.TOGGLE_LAYOUT] 古今切换 → [InkIconSet.TOGGLE_LAYOUT]；
+ *  - [ReaderAction.PAINT] 画板总入口 → [InkIconSet.PAINT]。
  */
 object ReaderActionIcons {
 
-    /** 槽位 → 图标；枚举封闭，三枚一一对应，不收尾兜底。 */
+    /** 槽位 → 图标；枚举封闭，四枚一一对应，不收尾兜底。 */
     fun iconFor(action: ReaderAction): Int = when (action) {
         ReaderAction.ANNOTATE -> InkIconSet.ANNOTATE
         ReaderAction.THEME_SWATCH -> InkIconSet.THEME_SWATCH
         ReaderAction.TOGGLE_LAYOUT -> InkIconSet.TOGGLE_LAYOUT
+        ReaderAction.PAINT -> InkIconSet.PAINT
     }
 
-    /** 三槽位按枚举顺序陈列的图标清单，供单测断言枚数、去重。 */
+    /** 四槽位按枚举顺序陈列的图标清单，供单测断言枚数、去重。 */
     val ordered: List<Int> = ReaderAction.entries.map { iconFor(it) }
 }

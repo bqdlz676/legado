@@ -176,6 +176,8 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
                 onOpenGallery = { galleryVisible = true },
                 // R35 分组管理：页眉「组」印翻开分组半屏；分组读写归半屏件既有 DAO 链。
                 onOpenGroups = { groupManageVisible = true },
+                // 同步入口：云端同步链路未落地（ShelfSyncGate.enabled=false），点击只弹未开启提示，不做假接通。
+                onSync = { toastOnUi(ShelfSyncGate.HINT) },
                 scrollTopSignal = scrollTopSignal,
                 // Q441：视差开关偏好归宿主（Fragment 侧 appCtx 已初始化；Compose 屏自身不碰 AppConfig）。
                 parallaxEnabled = AppConfig.shelfParallaxEnabled,
