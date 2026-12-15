@@ -17,6 +17,10 @@ dataOff；数据区 UTF-8 ``key\\trest\\n``）；:96-99 读头并校验；:75-79
 用法（仓库根）：
   python3 data_scripts/build-en-dict.py            # 解码落表
   python3 data_scripts/build-en-dict.py --check    # 重算比对 + 偏移回查 + 抽样自检
+
+2026-12-15 SLIMGATE 口径：运行期只读 assets/en_dict.bin；dict/en_dict.tsv 是 bin 的全量
+解码派生件，已移出随包目录（archive/assets-held-20261215/），本脚本落表仅作审计 / 回填
+参考，不进 APK；若重新落表到 assets/dict/，出包前需再次移出。
 """
 
 from __future__ import annotations

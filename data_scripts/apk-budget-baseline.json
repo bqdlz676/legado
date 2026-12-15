@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "updated_at": "2026-12-15",
+  "baseline_commit": "43ebc9abd",
+  "spec": "切片-21 §5：内置 ≤25MB 为目标硬上限；内置真正降到 25 MiB 以内前不切硬闸。本文件是棘轮快照（只许降不许升），不是 25 MiB 硬闸门。",
+  "target_budget_bytes": 26214400,
+  "target_budget_note": "25 MiB = 25*1024*1024 B；门禁只打印与目标的差距，当前阶段不按此值判失败。",
+  "ratchet_epsilon_bytes": 65536,
+  "ratchet_epsilon_note": "Zip 对齐 / 签名时间戳等元数据漂移容差；实测字节在基线 ±64 KiB 内判持平，超出才记回涨。",
+  "apk": {
+    "debug": 169687505,
+    "debug_note": "2026-12-15 实测 debug APK 169,687,505 B（161.83 MiB）；本单减重前快照，下一轮更小的绿灯包出齐后应把基线更新为新实测值。"
+  },
+  "built_in": {
+    "bytes_approx": 91016354,
+    "approx_note": "86.8 MiB（dex+so+assets+res 内置部分），2026-12-15 实测口径，MiB 四舍五入后反算字节，仅作跟踪参考。",
+    "assets_bytes_approx": 88812830,
+    "res_bytes_approx": 2202010,
+    "breakdown_note": "assets 84.7 MiB、res 2.1 MiB；books/map/people/_unresolved 已由 externalizeAssets 摘出，不计入此内置口径。"
+  },
+  "post_change_estimate": {
+    "removed_assets_bytes": 44549188,
+    "removed_assets_mib": 42.49,
+    "note": "本单从随包目录移出的 7 个零读取台账/派生件合计 44,549,188 B（42.49 MiB）；内置估算 ≈ 86.8 − 42.49 ≈ 44.31 MiB，仍高于 25 MiB 目标，APK 压缩后实际降幅以 CI 实测为准。"
+  }
+}
