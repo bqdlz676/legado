@@ -28,7 +28,7 @@
 17. 静态门状态词补齐 `fcccda9aa`：两份并入报告问题条目补处置状态词（见 7.5）。
 18. 结构断言去脆 `ae9d7252a`：MapLayerVisibilityTest 改按字段类型钉单源不变式（见 7.5）。
 
-代码收尾 HEAD（settings 修复后）：`4b41470a4973edea80cc06c794265ce37cf1d064`；台账报告提交后 `c2d04fc271599dde102844ffb2100b542c23fa6f`；第五轮推送前集成分支 HEAD：`ae9d7252ad785c22e7629b3c5ccefc5ee82d4a63`。
+代码收尾 HEAD（settings 修复后）：`4b41470a4973edea80cc06c794265ce37cf1d064`；台账报告提交后 `c2d04fc271599dde102844ffb2100b542c23fa6f`；代码全绿 HEAD：`ae9d7252ad785c22e7629b3c5ccefc5ee82d4a63`；最终 HEAD（台账 docs-only）：`94d1e8169955d82cb72bbea8cca7ebeed7c61e71`。
 12 个目标真头均已被 HEAD 包含（逐个 `git merge-base --is-ancestor` 核验通过）；被包含祖先 `zr-icons`/`zr-night`/`zr-budget`/`zr-fallback`/`zr-a11y`/`zr-a11y2` 未单独合并。
 
 ## 二、中间态推送记录
@@ -160,4 +160,10 @@
 
 - Compile gate `49554252236`：success。Verify `49554252348`：conclusion=success，core 12 分片 + app 10 分片 + 静态门全部通过，无失败作业。
 - 上一轮红的 app shard 8/10（MapLayerVisibilityTest）本轮随断言去脆后通过；上一轮红的 OpenBudgetConvergeTest 保持通过；静态门状态词补齐后保持通过；core 分片未再撞 429。
-- 至此集成分支 `wip/integ-zr` HEAD `ae9d7252ad785c22e7629b3c5ccefc5ee82d4a63`，编译门与单测门云端 CI 均绿。
+- 代码 HEAD `ae9d7252ad785c22e7629b3c5ccefc5ee82d4a63`，编译门与单测门云端 CI 均绿。
+
+### 7.7 台账提交（`94d1e8169`）：docs-only，编译门绿，未新起 Verify
+
+- 台账回填提交 `94d1e8169955d82cb72bbea8cca7ebeed7c61e71` 只改本报告，相对 `ae9d7252a` 无代码 / 测试改动。
+- 编译门 `49565570568`：success；本轮未新起 Verify 分片（单测结论沿用第五轮 `49554252348` 全绿）。
+- 集成分支 `wip/integ-zr` 最终 HEAD：`94d1e8169955d82cb72bbea8cca7ebeed7c61e71`。
