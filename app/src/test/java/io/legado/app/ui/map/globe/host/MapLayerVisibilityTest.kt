@@ -100,9 +100,12 @@ class MapLayerVisibilityTest {
     @Test
     fun `单源结构断言：可见性布尔只存开关一份，scene 门面渲染门各就各位`() {
         // 开关类：唯一可变持有是 states 映射，不另存 Boolean 字段。
+        // 只按字段类型钉不变式：Kotlin 编译器会为默认构造参数合成内部字段，不按 declaredFields 总数断言，
+        // 避免把合成字段误判成第二份业务状态；映射持有位必须恰好一个，布尔字段必须为零。
         val toggleFields = MapLayerToggles::class.java.declaredFields
-        assertEquals(1, toggleFields.size)
-        assertTrue(MutableMap::class.java.isAssignableFrom(toggleFields[0].type))
+        val stateHolders = toggleFields.filter { MutableMap::class.java.isAssignableFrom(it.type) }
+        assertEquals(1, stateHolders.size)
+        assertFalse(toggleFields.any { isBoolean(it) })
 
         // scene：只持有规格对象（AtmosphereSpec / CloudSpec），不持有可见性 Boolean。
         val sceneFields = GlobeScene::class.java.declaredFields
