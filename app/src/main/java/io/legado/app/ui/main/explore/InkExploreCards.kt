@@ -1,7 +1,9 @@
 package io.legado.app.ui.main.explore
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,12 +11,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.painterResource
+import io.legado.app.ui.card.TopicIcons
+import io.legado.app.ui.card.TopicSlot
 import io.legado.app.ui.components.frostGlass
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -298,7 +305,18 @@ fun TopicBannerCard(
             .alpha(if (interaction.disabled) 0.45f else 1f)
     ) {
         Column(Modifier.padding(InkExploreTokens.BannerPadding)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                // 典故专题入口图标（切片-24 CAT_ALLUSION：毛笔 + 墨迹）前置，主字墨色；
+                // 图标 contentDescription 置 null，标题文字承担读屏语义。
+                Image(
+                    painter = painterResource(TopicIcons.iconFor(TopicSlot.ALLUSION)),
+                    colorFilter = ColorFilter.tint(InkExploreTokens.TextPrimary),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
                 InkText(
                     text = topic.title.ifBlank { "未命名专题" },
                     fontSize = 14.sp,

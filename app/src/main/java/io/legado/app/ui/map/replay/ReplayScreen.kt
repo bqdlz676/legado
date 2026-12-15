@@ -7,6 +7,7 @@ import android.content.res.Configuration
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -38,8 +39,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -61,6 +64,8 @@ import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
+import io.legado.app.ui.map.SimControl
+import io.legado.app.ui.map.SimControlIcons
 import io.legado.app.ui.map.sandbox.DemTerrainCache
 import io.legado.app.ui.map.sandbox.DemTerrainLoader
 import io.legado.app.ui.map.sandbox.TerrainElevation
@@ -479,10 +484,6 @@ private fun CollapsedBar(onTap: () -> Unit) {
 @Composable
 private fun PlayPauseButton(director: ReplayDirector) {
     val palette = LocalSkin.current.palette
-    val label = when {
-        director.playing -> "⏸"
-        else -> "▶"
-    }
     val playSource = remember { MutableInteractionSource() }
     val playPressed by playSource.collectIsPressedAsState()
     val playScale by animateFloatAsState(
@@ -491,22 +492,25 @@ private fun PlayPauseButton(director: ReplayDirector) {
         label = "replay-play-press",
     )
     Row(verticalAlignment = Alignment.CenterVertically) {
-        BasicText(
-            text = label,
-            style = TextStyle(
-                color = Color(palette.gold1),
-                fontSize = 16.sp,
+        // 播放/暂停首槽：推演控制条图标随运行态取 PLAY/PAUSE；读屏名由 semantics 承担。
+        Image(
+            painter = painterResource(
+                SimControlIcons.iconFor(if (director.playing) SimControl.PAUSE else SimControl.PLAY)
             ),
+            colorFilter = ColorFilter.tint(Color(palette.gold1)),
+            contentDescription = null,
             modifier = Modifier
+                .semantics { contentDescription = if (director.playing) "暂停回放" else "播放回放" }
                 .graphicsLayer(scaleX = playScale, scaleY = playScale)
                 .clickable(
                     interactionSource = playSource,
                     indication = null,
                 ) {
                     if (director.playing) director.pause() else director.play()
-                },
+                }
+                .size(20.dp),
         )
-        // 暂停态单步前进。
+        // 暂停态单步前进：下一回合槽位取 SIM_NEXT 图标。
         if (!director.playing) {
             Spacer(Modifier.width(ComponentTokens.spaceLg))
             val stepSource = remember { MutableInteractionSource() }
@@ -516,20 +520,20 @@ private fun PlayPauseButton(director: ReplayDirector) {
                 animationSpec = InkMotion.pressSpring(),
                 label = "replay-step-press",
             )
-            BasicText(
-                text = "▸▸",
-                style = TextStyle(
-                    color = Color(palette.textTertiary),
-                    fontSize = 14.sp,
-                ),
+            Image(
+                painter = painterResource(SimControlIcons.iconFor(SimControl.NEXT)),
+                colorFilter = ColorFilter.tint(Color(palette.textTertiary)),
+                contentDescription = null,
                 modifier = Modifier
+                    .semantics { contentDescription = "下一回合" }
                     .graphicsLayer(scaleX = stepScale, scaleY = stepScale)
                     .clickable(
                         interactionSource = stepSource,
                         indication = null,
                     ) {
                         director.stepForward()
-                    },
+                    }
+                    .size(18.dp),
             )
         }
     }

@@ -1,6 +1,7 @@
 package io.legado.app.ui.card
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -35,6 +37,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.painterResource
 
 /**
  * 落文 · 发现页「战役精选横卡」（切片-25「二、发现页 · 战役精选横卡」逐字落地）。
@@ -177,8 +181,18 @@ fun BattleCard(
                 // 四行信息 8dp 槽距：间距下限 8dp（原 6dp 低于下限）；高度已改 heightIn(min=96dp) 消化增量。
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                // 标题行：标题横排 16sp 墨色 Bold + 右箭头；箭头与标题同色同级，表达可点进详情。
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                // 标题行：战役专题图标（切片-24 TOPIC_BATTLE：交叉双剑 + 描边五星）前置，墨色同标题；
+                // 图标 contentDescription 置 null，标题文字承担读屏语义，不重复播报。
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Image(
+                        painter = painterResource(TopicIcons.iconFor(TopicSlot.BATTLE)),
+                        colorFilter = ColorFilter.tint(CardTokens.ink),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
                     BasicText(
                         // 标题空时兜底「未命名战役」：空白标题栏只剩一个右箭头，读者会以为卡出错了。
                         text = data.title.ifBlank { "未命名战役" },

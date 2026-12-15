@@ -849,6 +849,9 @@ class BookInfoActivity :
             splitLongChecked = book.getSplitLongChapter(),
             deleteAlertChecked = LocalConfig.bookInfoDeleteAlert,
             coverBook = book,
+            // 本地书按 originName 后缀折算类型徽章（epub/pdf/txt）；联网书后缀为空，徽章不出现。
+            fileType = book.originName.substringAfterLast('.', missingDelimiterValue = "")
+                .takeIf { it.isNotBlank() },
         )
         showBookIntro(book)
         upTvBookshelf()
