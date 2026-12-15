@@ -1,6 +1,7 @@
 package io.legado.app.ui.card
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +22,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -28,6 +30,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import io.legado.app.R
+import io.legado.app.ui.components.InkIconSet
 import io.legado.app.ui.components.rememberInkGesture
 import io.legado.app.ui.components.contract.ComponentVisualState
 
@@ -143,10 +147,8 @@ fun EmptyStateCard(
                 }
 
                 EmptyKind.NotFound -> {
-                    // 32dp 淡暖金金点：规格「金点淡暖金」；alpha 0.55 为实心暖金在纸白上的降淡档，
-                    // 介于实心与纸白之间，表达「无结果但非错误」，不抢推荐书名层级；适用：未找到变体。
-                    // F-73 待规格化：淡金 alpha 档位 0.55 无规格出处，为写码自拟降淡档（审计 表三#3，待重做后回填规格出处）
-                    GoldDot(fillColor = CardTokens.warmGold.copy(alpha = 0.55f))
+                    // 32dp 淡暖金金点：0.55 不透明度已内绘进 ic_state_notfound；适用：未找到变体。
+                    GoldDot()
                     // 副文案：宿主注入无结果说明（命中词未找到等）；未注入回落静态兜底句，保证读屏 / 空数据时不空槽。
                     BasicText(
                         text = detailText ?: "没有找到相关内容，换个说法试试",
@@ -280,48 +282,29 @@ private fun SpineArt() {
 }
 
 /**
- * 金点：32dp [Canvas] 实心圆，颜色由调用方按变体传入（实心暖金 / 淡暖金）。
- * 为什么用 Canvas 而非圆形 Box：规格图标统一走自绘口径，便于后续在点上叠加辉光而不改外层布局。
+ * 搜索无结果徽记：0.55 不透明度金点已内绘进 ic_state_notfound，槽位 32dp 不变。
+ * 为什么换 vector 而非 Canvas：状态徽记单源收口到切片-24 图标集，避免卡片侧自绘第二套金点几何。
  */
 @Composable
-private fun GoldDot(fillColor: Color) {
-    Canvas(modifier = Modifier.size(32.dp)) {
-        drawCircle(
-            color = fillColor,
-            radius = size.minDimension / 2f,
-            center = Offset(size.width / 2f, size.height / 2f),
-        )
-    }
+private fun GoldDot() {
+    Image(
+        painter = painterResource(InkIconSet.STATE_NOTFOUND),
+        contentDescription = null,
+        modifier = Modifier.size(32.dp),
+    )
 }
 
 /**
- * 极淡朱砂断环：32dp [Canvas] 描边圆环，顶部居中 6° 断口，不闭合、不填充。
- * 断口口径对齐 `ic_state_offline.xml`：缺口位于正上方（θ=270°）半宽 3°，
- * 即起角 273°、扫过 354°，余 6° 留空；stroke 1.5dp、圆头端点，朱砂全色，极淡观感由细描边几何承担。
+ * 离线徽记：朱砂断环 ic_state_offline，槽位 32dp 不变。
+ * 断口口径对齐 `ic_state_offline.xml`：正上方 6° 断口、1.5dp 描边、圆头端点；几何与配色以 vector 为准。
  */
 @Composable
 private fun BrokenRingIcon() {
-    Canvas(modifier = Modifier.size(32.dp)) {
-        val stroke = Stroke(
-            // 1.5dp 线宽：与 ic_state_offline 描边同口径；适用：32dp 小环轮廓不糊成块、也不过细断线。
-            // F-73 待规格化：断环 stroke 宽度 1.5dp 无规格出处，为写码自拟（审计 表三#3，待重做后回填规格出处）
-            width = 1.5.dp.toPx(),
-            cap = StrokeCap.Round,
-        )
-        val w = size.width
-        val h = size.height
-        drawArc(
-            color = CardTokens.cinnabar,
-            // B18：断环不再另压 0.35f；6° 缺口几何（273°/354°）为写码自拟兜底（F-73 待规格化）。
-            // 起角 273°：断口右缘；顺时针扫 354°，到 267° 左缘收口，正上方留 6° 缺口。
-            startAngle = 273f,
-            sweepAngle = 354f,
-            useCenter = false,
-            topLeft = Offset(w * 0.2f, h * 0.2f),
-            size = Size(w * 0.6f, h * 0.6f),
-            style = stroke,
-        )
-    }
+    Image(
+        painter = painterResource(R.drawable.ic_state_offline),
+        contentDescription = null,
+        modifier = Modifier.size(32.dp),
+    )
 }
 
 /**

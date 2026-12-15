@@ -1,6 +1,6 @@
 package io.legado.app.ui.components
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,11 +16,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.ui.components.contract.ComponentVisualState
 
 /**
@@ -79,6 +80,9 @@ fun InkEmptyState(
 @Composable
 private fun EmptyIcon(offline: Boolean, compact: Boolean) {
     val iconSize = if (compact) 44.dp else 64.dp
+    // 状态徽记单源归 vector：离线断环 ic_state_offline，其余空态落文金点 ic_state_empty；
+    // 旧 Canvas 金点 / 朱砂落款点 / 古铜小环退役，几何与配色以切片-24 图标为准。
+    val iconRes = if (offline) R.drawable.ic_state_offline else InkIconSet.STATE_EMPTY
     Box(
         Modifier
             .size(iconSize)
@@ -86,30 +90,10 @@ private fun EmptyIcon(offline: Boolean, compact: Boolean) {
             .background(ComponentTokens.bgPage),
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(iconSize)) {
-            val cx = size.width / 2f
-            val cy = size.height / 2f
-            // 暖金点（落文视觉签名，8dp 等比缩放）
-            drawCircle(
-                color = ComponentTokens.brandGold,
-                radius = if (compact) 5f else 7f,
-                center = Offset(cx, cy - 4f),
-            )
-            // 朱砂落款红点
-            drawCircle(
-                color = ComponentTokens.textAccent,
-                radius = if (compact) 2.5f else 3.5f,
-                center = Offset(cx + 10f, cy + 8f),
-            )
-            if (offline) {
-                // 离线：古铜小环
-                drawCircle(
-                    color = ComponentTokens.brandCopper,
-                    radius = if (compact) 12f else 16f,
-                    center = Offset(cx, cy),
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5f),
-                )
-            }
-        }
+        Image(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            modifier = Modifier.size(iconSize),
+        )
     }
 }
