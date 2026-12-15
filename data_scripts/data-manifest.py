@@ -122,12 +122,12 @@ PATH_GENERATOR = {
     "map/modern/modern_unresolved.tsv": "build-place-modern.py",
     "map/water/_index.json": "build-water-layers.py",
     # ---- 2026-12-03 波次新表：按产物落盘路径精确归属（脚本随数据入库，可回源重跑）----
-    # 词典：英文字库解码落地 / 字头扩容追加档 / 旧库迁入派生表 / 典故抽取待办。
-    "dict/en_dict.tsv": "build-en-dict.py",
+    # 词典：字头扩容追加档 / 旧库迁入派生表。
+    # 为什么不登记 en_dict.tsv / allusion_full.tsv / allusion_delta.tsv：三件已随
+    # SLIMGATE 移出随包目录（archive/assets-held-20261215/），不进 APK，清单也不再
+    # 收录，生成器映射留着会被 --check 当成在包件反查，故同步摘掉。
     "dict/char_dict_cn.tsv": "build-char-cn-expand-20261202.py",
     "dict/char_dict_gap.tsv": "build-char-cn-expand-20261202.py",
-    "dict/allusion_full.tsv": "import-legacy-luowen.py",
-    "dict/allusion_delta.tsv": "import-legacy-luowen.py",
     "dict/char_dict_cn_short.tsv": "import-legacy-luowen.py",
     # 典故词条层：交叉派生正向/反向表与索引统计表。
     "lexicon/allusion/allusion_lemma.tsv": "build-allusion-lemma.py",
