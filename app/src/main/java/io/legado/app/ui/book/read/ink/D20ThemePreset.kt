@@ -9,10 +9,12 @@ import io.legado.app.ui2.skin.spec.SkinSpec
  *
  * 〔契约关系〕亮档预设四值不抄旧卡片契约 / 旧 ink token 的裸色值，统一从固定内置皮肤
  * [BuiltinSkins] 的色板槽位派生：纸色取 [SkinPalette.paperBase]、墨色取 [SkinPalette.textPrimary]、
- * 金饰取 [SkinPalette.gold1]、次阶取 [SkinPalette.textSecondary]；纸面颗粒强度取绑定皮肤
- * [SkinMaterial.paperGrain]。夜档预设不走暗皮肤槽位：四值由 [NightPaper.derive] 从日纸纸底 / 墨色
- * 按同色相压明度算式派生（见下 [nightPreset]），不手挑暗底 hex。本件不另立第二套色值源，
- * 色值全部为 0xAARRGGBB Long（纯 JVM 可算对比度，不碰 Compose）。
+ * 金饰取 [SkinPalette.gold1]、次阶取 [SkinPalette.textSecondary]。夜档预设不走暗皮肤槽位：
+ * 四值由 [NightPaper.derive] 从日纸纸底 / 墨色按同色相压明度算式派生（见下 [nightPreset]），
+ * 不手挑暗底 hex。本件不另立第二套色值源，色值全部为 0xAARRGGBB Long（纯 JVM 可算对比度，不碰 Compose）。
+ *
+ * 〔颗粒口径〕颗粒强度不在预设注册表落字段：derive 核心 [NightPalette.grainAlpha] 仍是夜纸颗粒
+ * 真源值；预设侧旧镜像字段零消费，已删除，避免留一个没人读的字段。将来接颗粒层时从 derive 取值。
  *
  * 〔分层约束〕本件是纯数据注册表，不持 Context / View，也不读 `LocalSkin.current`：
  * CompositionLocal 只允许在 @Composable / 组合期由调用方求值；纯数据件取固定内置皮肤色板，
@@ -39,10 +41,8 @@ data class D20ThemePreset(
     val gold: Long,
     /** 次阶（次级文字 / 说明，0xAARRGGBB）。 */
     val muted: Long,
-    /** 是否深色档：决定表面色派生方向与颗粒强度。 */
+    /** 是否深色档：决定表面色派生方向。 */
     val isDark: Boolean,
-    /** 纸面颗粒强度（夜档更低，避免颗粒在深底上显脏）。 */
-    val grainAlpha: Float,
 ) {
 
     /** 墨色 / 纸底对比度（WCAG，1..21）。 */
@@ -62,7 +62,7 @@ data class D20ThemePreset(
 object D20ThemePresets {
 
     /**
-     * 由固定内置皮肤色板装配一套预设：四值与颗粒全部取自绑定皮肤槽位，本件不内联裸 hex。
+     * 由固定内置皮肤色板装配一套预设：纸 / 墨 / 金 / 次阶取自绑定皮肤槽位，本件不内联裸 hex。
      * 为什么走内置皮肤而不是写死色值：换肤只改皮肤色板一处，预设跟随，避免同一纸面出现两套值。
      */
     private fun preset(
@@ -81,8 +81,6 @@ object D20ThemePresets {
             gold = p.gold1,
             muted = p.textSecondary,
             isDark = isDark,
-            // 颗粒强度取皮肤材质档；夜档更低的旧口径由绑定暗皮肤的 paperGrain 承接。
-            grainAlpha = skin.material.paperGrain,
         )
     }
 
@@ -109,11 +107,10 @@ object D20ThemePresets {
             gold = derived.accent,
             muted = derived.secondary,
             isDark = true,
-            grainAlpha = derived.grainAlpha,
         )
     }
 
-    /** 绢帛暖白：亮档基线，绑定宣纸素白内置皮肤；烛光 / 暗角 ON，颗粒日纸档。 */
+    /** 绢帛暖白：亮档基线，绑定宣纸素白内置皮肤；烛光 / 暗角 ON。 */
     val SILK_WARM_WHITE: D20ThemePreset = preset(
         skin = BuiltinSkins.ricePaperPure,
         id = "silk_warm_white",
@@ -121,13 +118,13 @@ object D20ThemePresets {
         isDark = false,
     )
 
-    /** 夜读墨黑：日纸同色相派生夜纸；烛光 / 暗角 OFF，颗粒夜档（派生 0.03）。 */
+    /** 夜读墨黑：日纸同色相派生夜纸；烛光 / 暗角 OFF。 */
     val NIGHT_INK_BLACK: D20ThemePreset = nightPreset(
         id = "night_ink_black",
         label = "夜读墨黑",
     )
 
-    /** 青灯石青：浅青灰纸 + 深石青墨；绑定青瓷夜雨内置皮肤取青灰金 / 次阶；烛光 / 暗角 ON，颗粒日纸档。 */
+    /** 青灯石青：浅青灰纸 + 深石青墨；绑定青瓷夜雨内置皮肤取青灰金 / 次阶；烛光 / 暗角 ON。 */
     val LAMP_STONE_BLUE: D20ThemePreset = preset(
         skin = BuiltinSkins.celadonNightRain,
         id = "lamp_stone_blue",

@@ -68,10 +68,12 @@ class InkBandColorTest {
     }
 
     @Test
-    fun `现状黄带叠暗底对浅字对比为 3 08 基线`() {
-        // W4-A §2.4 基线：黄 #FFF176 @0x80 叠 #12100E，浅字 #E8E2D6 = 3.08:1（<4.5）。
+    fun `黄带叠夜纸复合底对浅字仍不达正文 4 5`() {
+        // 黄带 0x80 叠 derive 夜纸（BG_PAGE_DARK），浅字取 derive 夜墨；黄带不承担正文，
+        // 复合底浅字对比仍低于正文 AA 4.5（旧手挑底基线 3.08，换 derive 夜纸后基线随真源复算）。
         val composite = compositeOverInt(0x80FFF176.toInt(), BG_PAGE_DARK)
-        assertEquals(3.08, contrastRatioInt(composite, TEXT_PRIMARY_DARK), 0.05)
+        val ratio = contrastRatioInt(composite, TEXT_PRIMARY_DARK)
+        assertTrue("黄带复合底浅字对比=$ratio 应 <4.5", ratio < 4.5)
     }
 
     // ───────────────────── LIGHT 分支 ─────────────────────
@@ -107,10 +109,11 @@ class InkBandColorTest {
 
     @Test
     fun `DARK 三个填充带的输出色与真值表一致`() {
+        // 混色目标底为 derive 夜纸（BG_PAGE_DARK）；m=0.25、alpha=0x66，逐通道 (1−m)·fill + m·bg。
         val expected = mapOf(
-            0x80FFF176.toInt() to 0x66C4B95C,
-            0x804FC3F7.toInt() to 0x664096BD,
-            0x8069F0AE.toInt() to 0x6653B886,
+            0x80FFF176.toInt() to 0x66C6BA5B,
+            0x804FC3F7.toInt() to 0x664297BB,
+            0x8069F0AE.toInt() to 0x66569585,
         )
         expected.forEach { (fill, out) ->
             assertEquals(out, bandColorOnInt(PageTone.DARK, fill))

@@ -54,16 +54,29 @@ class ReaderThemeTest {
     }
 
     @Test
-    fun `护眼暗色色板已按 D23 回填且不再是 null`() {
-        // 原断言是 assertNull 四条（"待回填不臆造底色"）。烛光观感线要在这两档上出光/判对比度，
-        // 底色为 null 就没法算；本线按可复算的提案回填，故把契约从"必须为 null"改为"必须是这组值"。
+    fun `护眼暗色色板已按 D23 回填且暗色转发 derive 夜纸`() {
+        // 护眼底色为 D23 回填值；DARK 不再手挑夜纸/夜墨，转发 NightPaper.derive 真源。
         // 判定依据（WCAG 2.1，文字与底同被叠层压暗的真实口径）：
         //   护眼 #EBE6D0 × 墨 #1A1410 → 14.56:1（叠最浓暖光后 11.77:1）
-        //   暗色 #1A1814 × 亮墨 #D9D3C6 → 11.89:1（低于纯黑 21:1，符合"低对比"口径）
         assertEquals(0xFFEBE6D0L, ReaderTheme.EYE_CARE.backgroundArgb)
         assertEquals(ComponentPalette.TEXT_PRIMARY, ReaderTheme.EYE_CARE.foregroundArgb)
-        assertEquals(0xFF1A1814L, ReaderTheme.DARK.backgroundArgb)
-        assertEquals(0xFFD9D3C6L, ReaderTheme.DARK.foregroundArgb)
+        assertEquals(ReaderTheme.nightPalette.paper, ReaderTheme.DARK.backgroundArgb)
+        assertEquals(ReaderTheme.nightPalette.ink, ReaderTheme.DARK.foregroundArgb)
+    }
+
+    @Test
+    fun `暗色纸墨与阅读夜档 derive 逐值一致`() {
+        // 唯一真源：derive 夜纸/夜墨同时落到 ReaderTheme.DARK、X63 预设、X81 组件 token，
+        // 三处不得分叉；阅读渲染不读本枚举色值，这里只钉预览取色同源。
+        val derived = NightPaper.derive(
+            ComponentPalette.BG_PAGE,
+            ComponentPalette.TEXT_PRIMARY,
+            ComponentPalette.BRAND_GOLD,
+        )
+        assertEquals(derived.paper, ReaderTheme.DARK.backgroundArgb)
+        assertEquals(derived.ink, ReaderTheme.DARK.foregroundArgb)
+        assertEquals(derived.paper, D20ThemePresets.NIGHT_INK_BLACK.paper)
+        assertEquals(derived.ink, D20ThemePresets.NIGHT_INK_BLACK.ink)
     }
 
     @Test

@@ -32,7 +32,7 @@ data class NightPalette(
 
 object NightPaper {
 
-    /** 夜纸目标明度：0.07（近黑但留一点纸的呼吸），对应 #12100E 量级。 */
+    /** 夜纸目标明度：0.07（近黑但留一点纸的呼吸），派生结果落在近黑暖色量级。 */
     const val NIGHT_PAPER_LIGHTNESS = 0.07f
 
     /** 夜纸颗粒强度上限：日纸 0.05 的六成。 */

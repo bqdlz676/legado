@@ -1,5 +1,7 @@
 package io.legado.app.ui.components
 
+import io.legado.app.ui.book.read.ink.NightPaper
+
 /**
  * 落文组件库 · 纯数值调色板（平台无关层）
  *
@@ -59,17 +61,23 @@ object ComponentPalette {
     const val STONE_BLUE: Long = 0xFF3A6B66
 
     /**
-     * 夜读参考页底（暗色档混色目标底色）#12100E。
-     * 12 色主 token 之外的辅助增补：仅用于高亮带 DARK 档向暗底混色与亮度对账，
-     * 不进 [mainTokens]；真机皮肤底色接入后随 D23 颜色单源回填复算。
+     * 夜读派生夜纸：与阅读页夜档同走 [NightPaper.derive]（日纸纸底 / 墨 / 暖金主 token 入参），
+     * 只算一次供下面两个暗档 token 转发；改日纸真源时两侧跟随复算，不在本件手挑暗 hex。
      */
-    const val BG_PAGE_DARK: Long = 0xFF12100E
+    private val nightPalette = NightPaper.derive(BG_PAGE, TEXT_PRIMARY, BRAND_GOLD)
 
     /**
-     * 夜读参考正文浅墨（暗色档浅字对账色）#E8E2D6。
+     * 夜读参考页底：转发 derive 夜纸（同色相同压明度）。
+     * 12 色主 token 之外的辅助增补：仅用于高亮带 DARK 档向夜纸混色与亮度对账，不进 [mainTokens]；
+     * 旧手挑值 #12100E 已废止，避免与 derive 夜纸成两套夜色。
+     */
+    val BG_PAGE_DARK: Long = nightPalette.paper
+
+    /**
+     * 夜读参考正文浅墨：转发 derive 夜墨。
      * 12 色主 token 之外的辅助增补；与 [BG_PAGE_DARK] 成对，不进 [mainTokens]。
      */
-    const val TEXT_PRIMARY_DARK: Long = 0xFFE8E2D6
+    val TEXT_PRIMARY_DARK: Long = nightPalette.ink
 
     /**
      * 启动动画纯黑底 #0A0C14（切片-01:16 写死）。
