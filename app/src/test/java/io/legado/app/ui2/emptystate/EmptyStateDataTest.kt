@@ -2,6 +2,7 @@ package io.legado.app.ui2.emptystate
 
 import io.legado.app.ui.components.EmptyAction
 import io.legado.app.ui.components.EmptyActionChannel
+import io.legado.app.ui.components.channel
 import io.legado.app.ui.components.EMPTY_RECOMMENDATION_LIMIT
 import io.legado.app.ui.components.emptyActionVisible
 import io.legado.app.ui.components.offlineBookCountText
