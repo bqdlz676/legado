@@ -11,7 +11,14 @@ import io.legado.app.ui2.skin.model.SkinPalette
  */
 object BuiltinSkins {
 
-    /** 绢帛墨金：暗底绢帛，暖金描边，墨色五阶由沉到浮。 */
+    /**
+     * 绢帛墨金：暗底绢帛，暖金描边，墨色五阶由沉到浮。
+     *
+     * 〔边界 · 不是阅读夜纸真源〕本皮肤是皮肤系统（26 槽）的默认暗皮肤，槽位服务皮肤层自身表面
+     * （书架 / 面板 / 材质预览）与预设缺省回落；阅读页夜纸 / 夜墨唯一真源是 NightPaper.derive 经
+     * D20 预设注册表下发，禁止把本槽位的 paperBase / textPrimary 当第二套阅读夜色取用。
+     * 皮肤系统整体保留，不为夜纸统一裁掉。
+     */
     val silkInkGold: SkinSpec = SkinSpec(
         id = SkinId("silk-ink-gold"),
         name = "绢帛墨金",

@@ -18,14 +18,13 @@ enum class PageTone { LIGHT, DARK }
 
 // ─────────────────────────── 参考色（转发 ComponentPalette 单源） ───────────────────────────
 //
-// 取证说明：夜读页底 / 夜态浅字在 [ComponentPalette] 已有辅助增补 Long 常量；纸面 / 墨色 / 暖金
-// 取 12 色主 token。下列 Int 仅作 ARGB 位运算入口转发，不在本件另抄裸 hex；真机皮肤底色接入后，
-// 对比度仍按真实 bg / text 复算。
+// 取证说明：夜读页底 / 夜态浅字在 [ComponentPalette] 已转发 derive 夜纸 / 夜墨（NightPaper.derive
+// 同一入参）；纸面 / 墨色 / 暖金取 12 色主 token。下列 Int 仅作 ARGB 位运算入口转发，不在本件另抄裸 hex。
 
-/** 夜读参考页底 `#12100E`（R18 G16 B14）。 */
+/** 夜读参考页底（derive 夜纸，转发 [ComponentPalette.BG_PAGE_DARK]）。 */
 val BG_PAGE_DARK: Int = ComponentPalette.BG_PAGE_DARK.toInt()
 
-/** 夜读参考正文墨（浅字）`#E8E2D6`（R232 G226 B214）。 */
+/** 夜读参考正文墨（derive 夜墨，转发 [ComponentPalette.TEXT_PRIMARY_DARK]）。 */
 val TEXT_PRIMARY_DARK: Int = ComponentPalette.TEXT_PRIMARY_DARK.toInt()
 
 /** 纸面参考页底 `#F7F1E6`，转发 [ComponentPalette.BG_PAGE]。 */
@@ -42,10 +41,9 @@ val BRAND_GOLD_REF: Int = ComponentPalette.BRAND_GOLD.toInt()
 /**
  * DARK 档向暗底混色比例 `m = 0.25`：带色 RGB = (1−m)·原色 + m·暗底。
  *
- * 依据（方案.md §3 真值表，暗底 #12100E / 浅字 #E8E2D6）：
- *  - 带对暗底（实色）≥ 1.4:1 可见：黄 9.44 / 蓝 5.71 / 绿 7.75；
- *  - 浅字对「带叠暗底复合色」≥ 4.5:1 不糊字：黄 5.96 / 蓝 7.83 / 绿 6.74；
- *  - m 再大（≥0.35）带色贴进暗底，可见度跌破 1.4；m 再小（≤0.20）浅色通道过亮，夜读刺眼。
+ * 依据（方案.md §3 真值表）：混色目标底取 derive 夜纸（[BG_PAGE_DARK] 转发 NightPaper.derive），
+ * 带对暗底保持可见、浅字叠复合底仍不糊；m 再大（≥0.35）带色贴进暗底，可见度跌破 1.4；
+ * m 再小（≤0.20）浅色通道过亮，夜读刺眼。混色比例与 alpha 口径不变，只换底为真源夜纸。
  */
 const val DARK_MIX_TO_BG: Double = 0.25
 

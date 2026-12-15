@@ -1,15 +1,20 @@
 package io.legado.app.ui.components
 
+import io.legado.app.ui.book.read.ink.NightPaper
 import kotlin.math.pow
 
 /**
  * 阅读底色预设 · 组件层颜色 token 映射（X81）。
  *
- * 〔单源口径〕四套预设的纸 / 墨 / 金饰 / 次阶四值逐字回源 X63 注册表
- * `ui/book/read/ink/D20ThemePreset.kt`（`D20ThemePresets`）；本件不另造色值、不立第二套
- * 主题体系，只把既有预设翻译成组件层可消费的纯 JVM token（Long / Int，不引用 Compose 与
- * Android 类型，可进普通单测）。页层正文渲染（`page/provider/` 等）从这里取色，未设预设或
- * 字段坏值时回落调用方原有常量。
+ * 〔单源口径〕亮档四值逐字回源 X63 注册表
+ * `ui/book/read/ink/D20ThemePreset.kt`（`D20ThemePresets`）；夜档四值不在此手挑暗 hex，
+ * 与 X63 夜档同走 `NightPaper.derive`（日纸纸底 / 墨色同色相压明度派生），两侧入参与算式一致、
+ * 输出逐值对账。本件不另造第二套主题体系，只把既有预设翻译成组件层可消费的纯 JVM token
+ *（Long / Int，不引用 Compose 与 Android 类型，可进普通单测）。页层正文渲染（`page/provider/`
+ * 等）从这里取色，未设预设或字段坏值时回落调用方原有常量。
+ *
+ * 〔反向依赖说明〕本层常规不反向依赖 ink；唯一例外是 `NightPaper` 纯 JVM 派生算式核心
+ *（无 Android / Compose / 状态依赖），夜档纸墨次金四值由它算出，不在本件复制第二份公式。
  *
  * 〔四值语义〕
  *  - [ReaderColorPresetToken.paper] 页面底色（纸面）；
@@ -61,6 +66,16 @@ data class ReaderColorPresetToken(
 /** 四套底色预设注册表：组件层唯一取用处；色值与 X63 `D20ThemePresets` 逐值对账。 */
 object ReaderColorPresets {
 
+    /**
+     * 夜纸派生结果：入参为日纸真源纸底 / 正文墨 / 暖金（[ComponentPalette] 主 token），
+     * 与 ink 层 X63 夜档同一算式同一入参；两套注册表夜档值必须逐值一致，改日纸真源时两侧跟随复算。
+     */
+    private val nightPalette = NightPaper.derive(
+        ComponentPalette.BG_PAGE,
+        ComponentPalette.TEXT_PRIMARY,
+        ComponentPalette.BRAND_GOLD,
+    )
+
     /** 绢帛暖白（默认）：契约四色基线 #F7F1E3 / #2B2620 / #B8893B / #6E6355。 */
     val SILK_WARM_WHITE: ReaderColorPresetToken = ReaderColorPresetToken(
         id = "silk_warm_white",
@@ -73,16 +88,16 @@ object ReaderColorPresets {
         goldDeep = 0xFF7A5E1EL,
     )
 
-    /** 夜读墨黑：暖近黑底 + 暖白正文；金饰抬亮 #D9B86A，次阶提暖灰 #B0A592。 */
+    /** 夜读墨黑：日纸同色相派生夜纸；金饰随日金，次阶派生；无独立浅金变体（派生金饰已达 ≥3:1）。 */
     val NIGHT_INK_BLACK: ReaderColorPresetToken = ReaderColorPresetToken(
         id = "night_ink_black",
         label = "夜读墨黑",
-        paper = 0xFF161310L,
-        ink = 0xFFF3ECDDL,
-        gold = 0xFFD9B86AL,
-        muted = 0xFFB0A592L,
+        paper = nightPalette.paper,
+        ink = nightPalette.ink,
+        gold = nightPalette.accent,
+        muted = nightPalette.secondary,
         isDark = true,
-        goldLight = 0xFFE8C77AL,
+        goldLight = null,
     )
 
     /** 青灯石青：浅青灰纸 + 深石青墨；金饰压深 #8A6A28，次阶青灰 #4F6B63。 */

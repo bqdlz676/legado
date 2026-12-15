@@ -45,8 +45,10 @@ data class D20Palette(
 fun D20ThemePreset.toPalette(): D20Palette {
     val paperColor = Color(paper)
     val inkColor = Color(ink)
+    // 暗档表面朝本预设夜墨（暖白）提亮 6%；亮档朝墨压暗 8%。提亮目标取预设墨色本身，
+    // 不再手挑夜读浅字 hex，避免表面色与正文墨色分成两套夜色。
     val surfaceLong = if (isDark) {
-        blendLong(paper, 0xFFF3ECDDL, 0.06f)
+        blendLong(paper, ink, 0.06f)
     } else {
         blendLong(paper, ink, 0.08f)
     }
