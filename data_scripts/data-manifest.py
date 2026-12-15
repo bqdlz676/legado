@@ -168,7 +168,9 @@ PATH_GENERATOR = {
     "map/water/lake_polygon.tsv": "build-water-polygon.py",
     "map/water/water_unresolved.tsv": "build-water-polygon.py",
     # 人物层：事件扩量 / 职官 / 交游关系。
-    "people/person_events.json": "build-person-events-expand.py",
+    # 为什么不登记 people/person_events.json：扁平事件大表已按书拆片落到
+    # people/events/*.json（见 DIR_GENERATOR 的 "people/events/" 前缀归属），
+    # 该扁平路径在 HEAD 与 packs 清单均已不存在，旧映射留着是死键，故摘除。
     "people/person_events_unresolved.tsv": "build-person-events-expand.py",
     "people/person_office.tsv": "build-person-office.py",
     "people/office_holders.tsv": "build-person-office.py",

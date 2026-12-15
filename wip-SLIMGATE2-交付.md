@@ -309,3 +309,94 @@ held 目录内的 tsv 仍在基线树中；本单未删除、未移动任何数�
 - 代码 + 首版报告提交 HEAD sha：`7acf974f6b0c54c02435a9164b42ff0073eabe10`
 - 远端 ref 核对：`git ls-remote origin wip/SLIMGATE2` 与本地 `git rev-parse HEAD` 一致。
 - 本回填说明随 docs 后续提交落同分支；最终 HEAD 以 `refs/heads/wip/SLIMGATE2` 远端值为准。
+
+## 八、SLIMGATE3 数据脚本清尾
+
+基线：本地与远端 `wip/SLIMGATE2` 对账一致，均为 `a0d07d7e02b08cdd2879dd1dcadef30566bbaa22`。核对口径：`git ls-tree -r HEAD` 树内实况、`data_packs/manifest.json` 成员命中、`data_manifest.json` entries 登记、`data_scripts/` 全量 grep 引用；工作树为部分检出，assets/held 件未全量物化到磁盘，凡需读盘实跑的检查均标「未执行」。
+
+### 8.1 交接项 1：`build-allusion.py` 两件 todo 清单写出车道改指 held
+
+改前先列 `app/src/main/assets` 全部命中并区分「读输入 / 写目标」（基线 `a0d07d7e0`）：
+
+- 读输入（本单未动，仍走 `ASSETS`）：`SRC_PATH = ASSETS/allusion.txt`（旧 :51）、`BOOKS_DIR = ASSETS/books`（旧 :54）、`LANG_TSV`（旧 :55）、`CATALOG_TSV`（旧 :56）、`ZH_CI_BIN`（旧 :57）、`CI_PINYIN_BIN`（旧 :58）、`SEED_KT`（旧 :59）。
+- 写目标（本单改指 held）：`TODO_TSV`、`TODO_TONE_TSV`。
+
+改前 → 改后（行号：基线旧 / 工作树新）：
+
+| 位置 | 改前 | 改后 |
+| --- | --- | --- |
+| docstring 第三条（旧 :11） | ``dict/_todo_allusion_source.tsv`` | ``archive/assets-held-20261215/dict/_todo_allusion_source.tsv`` |
+| docstring 产物 source 行（旧 :35） | `app/src/main/assets/dict/_todo_allusion_source.tsv` | `archive/assets-held-20261215/dict/_todo_allusion_source.tsv`（新 :37） |
+| docstring 产物 tone 行（旧 :37） | `app/src/main/assets/dict/_todo_allusion_tone.tsv` | `archive/assets-held-20261215/dict/_todo_allusion_tone.tsv`（新 :39） |
+| 常量区（旧 :52） | `TODO_TSV = ASSETS / "dict" / "_todo_allusion_source.tsv"` | `TODO_TSV = HELD / "dict" / "_todo_allusion_source.tsv"`（新 :56） |
+| 常量区（旧 :53） | `TODO_TONE_TSV = ASSETS / "dict" / "_todo_allusion_tone.tsv"` | `TODO_TONE_TSV = HELD / "dict" / "_todo_allusion_tone.tsv"`（新 :57） |
+| 新增常量（新 :54） | — | `HELD = ROOT / "archive" / "assets-held-20261215"`，口径与 `build-en-dict.py:40` 的 `OUT_TSV` 同一车道 |
+
+held 实况（HEAD 树）：`archive/assets-held-20261215/dict/_todo_allusion_source.tsv`、`archive/assets-held-20261215/dict/_todo_allusion_tone.tsv` 均在库；同层另有 `_todo_supplement_cn.tsv`、`en_dict.tsv`。两件 todo 表的 `parent.mkdir(parents=True, exist_ok=True)` 沿用既有写盘段，held/dict 缺目录时按需创建。
+
+调度链核对：`refresh-data.sh` 内无 `build-allusion.py` 步骤；链内典故步为 :162 `build-allusion-lemma.py`。本脚本不在刷新链上，本次改车道不影响本轮 refresh 重跑；仅在人工 `--update` / `--check` 时生效。
+
+### 8.2 交接项 2：`data-manifest.py` `PATH_GENERATOR` 七条逐条核对处理表
+
+处置口径：held 件改映射、仓内在役且归属一致则保留、树内已不存在则删映射；删前全 `data_scripts` grep 引用。树内实况以 `git ls-tree HEAD` 为准，packs 命中以 `data_packs/manifest.json` 为准，登记情况以 `data_manifest.json` entries 为准。
+
+| # | 映射键（旧归属脚本） | HEAD 树 | packs 清单 | data_manifest 登记 | 其他引用（grep 全 data_scripts） | 处置 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `map/modern/_index.json` → `build-place-modern.py` | 在仓 | 在册 | 未登记（`_` 前缀被 `iter_assets` 跳过） | 仅本映射键；写出点 `build-place-modern.py:928` | **保留**：归属与写出脚本一致；映射当前为惰性登记，扫描口径放开后仍可反查 |
+| 2 | `map/water/_index.json` → `build-water-layers.py` | 在仓 | 在册 | 未登记（同上跳过） | `build-water-derivatives.py:769` 注释声明 derivatives 单一拥有共享索引 | **保留但挂观察项**：归属存疑——`build-water-derivatives.py:760` 装配共享索引 schema v3，`build-water-layers.py:514-528` 自认只读登记自身四件；本单不静默改派，留下一轮归属核定 |
+| 3 | `lexicon/dianzhang/_unresolved.tsv` → `build-dianzhang-index.py` | 在仓 | 在册 | 未登记（同上跳过） | `collect-unresolved.py:121` 台账扫描独立引用，与映射无关；写出点 `build-dianzhang-index.py:61` | **保留**：归属一致 |
+| 4 | `lexicon/leishu/_unresolved.tsv` → `build-leishu-index.py` | 在仓 | 在册 | 未登记（同上跳过） | `collect-unresolved.py:122` 台账扫描独立引用；写出点 `build-leishu-index.py:48` | **保留**：归属一致 |
+| 5 | `map/modern/world_shards/_index.tsv` → `build-world-layer2.py` | 在仓 | 在册 | 未登记（同上跳过） | 双写：`fetch-world-geonames.py:304` 与 `build-world-layer2.py:89`；对账 `verify-world-geonames.py:38` | **保留并挂观察项**：双生产者归属，下一轮核定主写方 |
+| 6 | `map/modern/world_shards/_pending.tsv` → `build-world-layer2.py` | 在仓 | 在册 | 未登记（同上跳过） | 仅本映射键；唯一写出点 `build-world-layer2.py:90` | **保留**：归属一致 |
+| 7 | `people/person_events.json` → `build-person-events-expand.py` | **不存在**（tree=0） | 不在册（packs=0） | 未登记 | 映射键仅 `data-manifest.py` 一处；另有四个生产者脚本残留扁平路径常量，见 8.5 观察项 | **删映射**：扁平大表已按书拆片到 `people/events/*.json`（776 片，`DIR_GENERATOR` 前缀 `"people/events/"` 归属 `build-person-events.py`），旧键是死映射 |
+
+第 7 条删除落点：`data-manifest.py` 旧 :171 整行映射摘除，上方补注释说明拆片去向；相邻的 `person_events_unresolved.tsv` / `person_events_new.tsv` 归属 `build-person-events-expand.py` 保持不动。
+
+### 8.3 交接项 3：py 语法检查
+
+改动涉及脚本：`data_scripts/build-allusion.py`、`data_scripts/data-manifest.py`。
+
+```bash
+python3 -c "import ast;ast.parse(open('data_scripts/build-allusion.py').read())"
+python3 -c "import ast;ast.parse(open('data_scripts/data-manifest.py').read())"
+python3 -m py_compile data_scripts/build-allusion.py data_scripts/data-manifest.py
+```
+
+结果：两条 `ast.parse` 退出码 0（`OK build-allusion.py` / `OK data-manifest.py`）；`py_compile` 退出码 0。未跑 `data-manifest.py --check/--update`、未跑两件脚本的 `--check`：部分检出工作树磁盘资产不全，读盘对账会误报，留全量树 / CI 复核。`refresh-data.sh` 本单未改，未重复 `bash -n`。
+
+### 8.4 交接项 4：体检层（`DataHealthProbe` / `AssetResolver`）接线现状（本单不改代码）
+
+**现状**
+
+- core 层器官已入库：`core/src/main/java/io/legado/app/core/data/source/AssetResolver.kt`（构造 `source: AssetSource, catalog: ManifestCatalog, degradationLog: DegradationLog`，四级分级 Healthy / Unlisted / Drifted / Missing）、`core/data/health/DataHealthProbe.kt`（构造 `AssetResolver + AssetSource`，单域 2 秒预算护栏）、`HealthBootstrap.boot(probe)` / `HealthEntry`；对应单测齐备（`AssetResolverTest`、`DataHealthProbeTest` 等）。
+- app 接线层未装配：`app/src/main/java/io/legado/app/help/data/DataAssets.kt` 只装了 `PackWired`（`PackAssetResolver` / `PackAssetSource` / `DegradationLog` / `PackManifest`），没有构造 core 的 `AssetResolver`，也没有新建 `DataHealthProbe`。全 `app/` grep 不到 `HealthBootstrap`、`DataHealthProbe`、`core.data.source.AssetResolver` 的任何引用；`App.kt` onCreate 引导序列（`AudioBootstrap.init()` / `GateRuleBootstrap.install()` / `BundledBooksBootstrap` 旁）未调体检 bootstrap。
+- 现状兜底：`DataAssets.missSnapshot()/hasMiss()` 只记进程内 open 失败路径，没有清单对账分级；数据馆页只能看到「缺过哪些路径」，看不到 Healthy / Drifted / Unlisted 分级结论。
+
+**接线需要改的文件（预估，另一单实施）**
+
+1. `app/src/main/java/io/legado/app/help/data/DataAssets.kt`：在 `wired` 装配段补 `ManifestCatalog.load(source)`（读 `data_manifest.json`，与 packs 清单 `data_packs/manifest.json` 是两份）与 `AssetResolver(source, catalog, DegradationLog)`，对外暴露 resolver / 体检入口；复用既有 `PackAssetSource`，不另起一套源。
+2. `app/src/main/java/io/legado/app/App.kt`：onCreate 引导序列内异步调 `HealthBootstrap.boot(DataHealthProbe(resolver, source))`；首轮体检不阻塞启动，异常由 bootstrap 内部收口。
+3. 消费方（存储 / 数据馆页，如 `ui/main/storage` 路径）：改读 `HealthBootstrap.entry()` 的报告；entry 为 null 时降级到既有 `missSnapshot` 空态，不许假定入口在场。
+4. 清单适配：核对 `data_manifest.json` 条目字段能否喂给 `ManifestCatalog.entryOf(name)`；字段缺口在适配层补，不改 core 契约。
+
+**风险**
+
+- 首轮体检遍历全清单，大表只取字节数 / 登记行数、不展开正文（探针流式口径），但装配时机必须异步，避免拖慢 onCreate；单域预算到点收口标 timeout。
+- 分级口径回算：已移出 held 的件不在 `data_manifest.json` 登记，不会被探针摊平成假 Missing；`_` 前缀索引 / 未解表不在登记口径内，会落 Unlisted 桶，属预期而非缺陷。
+- 并存两套解析：既有 `PackAssetResolver`（包优先 / 内置回落）与新 core `AssetResolver`（清单对账分级）需明确委托关系，降级日志只写一套，避免双记 issue。
+- 时钟与源接缝生产实现未注入时走默认值；测试口径保持注入桩不变。
+
+### 8.5 二阶 / 三阶影响
+
+- **refresh-data.sh 重跑链**：`build-allusion.py` 不在调度链上，本次车道改动不触发本轮 refresh 写回；两件 todo 表仅人工重算时落 held，不再回写 `app/src/main/assets/dict/`。`data-manifest.py` 扫描根限定 `ASSETS_DIR`，held 目录不在遍历范围，归档件不会被 `--update` 摊平进清单。
+- **数据体检**：接线前不影响现有 `missSnapshot` 兜底；接线后 held 件与下划线件的分级口径见 8.4 风险段。
+- **归档目录结构**：`archive/assets-held-20261215/dict/` 现含 `en_dict.tsv`、`_todo_supplement_cn.tsv`、`_todo_allusion_source.tsv`、`_todo_allusion_tone.tsv` 四件；allusion 两件与 en_dict 同层，后续字典脚本落位统一走此口径。
+- **删映射第 7 条的回退面**：`people/events/` 分片由 `DIR_GENERATOR` 前缀兜底归属；扁平 JSON 路径若未来复活才会再缺 generator 登记——分片架构下不会回退到单文件大表。
+- **三阶观察项（本单不修，登记后续单）**：`build-person-events.py:51`、`build-person-events-expand.py:59`、`build-person-history-events.py:59` 的 `OUT_JSON` 与 `shard-person-events.py:22` 的 `SRC` 仍指向已删的扁平 `people/person_events.json`；`refresh-data.sh:171` 仍调度 `build-person-events-expand.py`。这些脚本常量是否已随分片流程退役、重跑会否复活扁平件，需全量工作树 / CI 实跑复核，不在本单映射清理范围内。
+- **归属观察项**：`map/water/_index.json` 主写方（derivatives vs layers）、`world_shards/_index.tsv` 双写主写方，下一轮字典 / 地图脚本归属核定时一并收口。
+
+### 8.6 未执行 / 未闭合项
+
+- 未执行：`data-manifest.py --check/--update`、两件改动脚本的 `--check`、refresh-data.sh 实跑；受部分检出工作树限制，读盘对账留全量树 / CI。
+- 未闭合：8.5 三个 events 脚本残留扁平路径常量、两处索引归属存疑；体检层接线（8.4）属另一单。
+- 本单未动 app 产品代码、未动 apk-budget 闸、未删既有测试。

@@ -8,7 +8,7 @@
     1. 只读体检：列数 / 拼音合法性 / 出处空值与待考 / confidence 三档 / 重复与同名异义；
     2. 复现性判定：对照仓内 ``zh_ci.bin`` / ``ci_pinyin.bin`` / ``books/`` 原文 /
        ``AllusionSeed.kt`` 种子，逐字段给出可推导规则与覆盖实数；推不出的明确标「无源」；
-    3. 派生补源清单 ``dict/_todo_allusion_source.tsv``：只收出处缺失或释义待考条目。
+    3. 派生补源清单 ``archive/assets-held-20261215/dict/_todo_allusion_source.tsv``：只收出处缺失或释义待考条目。
 
 口径（结论全部由实数计算，不写死、不估）
   - 源表五列：词条 / 拼音 / 释义 / source / confidence（high|medium|low）。
@@ -20,6 +20,8 @@
     每个音节须含带调元音，轻声字按 ``NEUTRAL`` 表豁免，表外未标调记入「未标调」桶。
   - 复现性：出处列在仓内无任何承载典籍元数据的基线；``books/`` 原文只能见用例，
     不能反推篇目出处。源表整体判 ``NOT-REPRODUCIBLE``，本脚本永不重建 ``allusion.txt``。
+  - 两件派生补源清单已随 SLIMGATE 移出随包目录，落 ``archive/assets-held-20261215/dict/``，
+    仅作审计 / 回填参考，不进 APK；默认产出即落 held，重跑不会回写 assets/dict/。
   - 补源建议 ``suggest_source`` 只允许写仓内已有古籍 / 小说的书目名或仓内种子出处，
     不写站外 URL；仓内无文本依据时写固定标记，不凭印象补书名。篇目名不在此轮
     机械抽取（卷首提要 / 目录行与正文行难以区分），留人工回填时核。
@@ -32,9 +34,9 @@
   python3 data_scripts/build-allusion.py --fix-pinyin --apply  # 写盘修复；写前打印将改行号
 
 产物
-  app/src/main/assets/dict/_todo_allusion_source.tsv
+  archive/assets-held-20261215/dict/_todo_allusion_source.tsv
     列：term / pinyin / missing（出处|释义|二者）/ suggest_source / priority（high|medium|low）
-  app/src/main/assets/dict/_todo_allusion_tone.tsv
+  archive/assets-held-20261215/dict/_todo_allusion_tone.tsv
     列：term / pinyin / class（neutral|missing）/ reason / priority（high|medium|low）
 """
 
@@ -48,9 +50,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "app" / "src" / "main" / "assets"
+# 已移出随包目录的派生 tsv 落位（SLIMGATE 口径）：刷新链重跑也只写 held，不回写 assets。
+HELD = ROOT / "archive" / "assets-held-20261215"
 SRC_PATH = ASSETS / "allusion.txt"
-TODO_TSV = ASSETS / "dict" / "_todo_allusion_source.tsv"
-TODO_TONE_TSV = ASSETS / "dict" / "_todo_allusion_tone.tsv"
+TODO_TSV = HELD / "dict" / "_todo_allusion_source.tsv"
+TODO_TONE_TSV = HELD / "dict" / "_todo_allusion_tone.tsv"
 BOOKS_DIR = ASSETS / "books"
 LANG_TSV = BOOKS_DIR / "_language.tsv"
 CATALOG_TSV = BOOKS_DIR / "_catalog.tsv"
