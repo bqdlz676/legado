@@ -8,6 +8,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -92,8 +93,8 @@ fun ReaderSheetOverlay(
  * 展示文本，故按主键回查档案取名；档案查不到时按 [DefaultPersonSheetResolver.displayNameOf]
  * 同口径兜底「人物#」+ 主键尾 6 位，不凭姓名猜身份。`bookId` / `chapterId` / `source`
  * 沿用当前请求；`excerpt` / `detail` 显式置空：①段「本段行为」采集自点字当下段落，
- * 就地切人未重采摘录，不沿用前任摘录（避免拿 A 的证据讲 B），新人无采集数据时①段按既有
- * 空段省略口径自然消失；非 OPEN 态下 [ReaderSheetState.switchPerson] 内部直接 return，本层不另判。
+ * 就地切人未重采摘录，不沿用前任摘录（避免拿 A 的证据讲 B），新人无采集数据时①段落
+ * 「无载」兜底行；非 OPEN 态下 [ReaderSheetState.switchPerson] 内部直接 return，本层不另判。
  */
 private fun handleSheetLink(
     link: String,
@@ -122,7 +123,7 @@ private fun handleSheetLink(
         bookId = request.bookId,
         chapterId = request.chapterId,
         source = request.source,
-        // 切人不沿用前任本段摘录 / 小传：双字段显式置空，①段按新人物无采集数据自然省略；
+        // 切人不沿用前任本段摘录 / 小传：双字段显式置空，①段按新人物无采集数据落兜底行；
         // 采集链路未随就地切人接通，不拿前任证据讲新人，也不凑出场表文本充本段行为。
         excerpt = "",
         detail = "",
@@ -183,7 +184,7 @@ private fun YearSheetBody(
     )
 }
 
-/** 字词 / 典故 Sheet 调用点（切片-11 §5.3）：拼音义项、说文、用例、词组正文落自定义槽。 */
+/** 字词 / 典故 Sheet 调用点（切片-11 §5.3 四段固定顺序；装配走纯函数 [buildCharSheetSections]，渲染层只列表）。 */
 @Composable
 private fun CharSheetBody(
     request: ReaderDetailRequest,
@@ -191,6 +192,9 @@ private fun CharSheetBody(
     onDismiss: () -> Unit,
     onLinkSelected: (String) -> Unit,
 ) {
+    // 装配在非 Composable 纯函数内完成（可补 JVM 单测）；此处只持有分区列表喂给渲染层。
+    val resolver = DefaultCharSheetResolver(LocalContext.current)
+    val sections = buildCharSheetSections(request, resolver)
     InkHalfSheet(
         visible = visible,
         onDismiss = onDismiss,
@@ -198,7 +202,7 @@ private fun CharSheetBody(
         title = request.token,
         source = request.source,
         onLinkSelected = onLinkSelected,
-        content = { DetailBodyLines(request) },
+        content = { CharSheetSectionList(sections) },
     )
 }
 

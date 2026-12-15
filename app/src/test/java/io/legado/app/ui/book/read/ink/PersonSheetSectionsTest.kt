@@ -5,6 +5,7 @@ import io.legado.app.help.person.PersonProfile
 import io.legado.app.help.person.PersonSource
 import io.legado.app.ui.book.read.page.ReaderDetailKind
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
+import io.legado.app.ui.components.HalfSheetFallback
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -205,10 +206,10 @@ class PersonSheetSectionsTest {
         assertEquals(listOf("刘季（异代）", "沛公（唐末）"), sections[4].lines)
     }
 
-    // ---------- ① 空段省略 ----------
+    // ---------- ① 空段兜底（段不消失，落「无载」） ----------
 
     @Test
-    fun `excerpt 与 detail 皆空 无 ACTION 段 其余段按序`() {
+    fun `excerpt 与 detail 皆空 ACTION 段落无载 其余段按序`() {
         val resolver = StubResolver(
             profile = prof("p-self", "刘邦", event = "约法三章"),
             appearances = listOf(
@@ -223,9 +224,13 @@ class PersonSheetSectionsTest {
             resolver,
         )
 
-        assertFalse(sections.any { it.kind == PersonSectionKind.ACTION })
+        // ① 段保留，无摘录落兜底文案；五段顺序仍固定。
+        val action = sections.first { it.kind == PersonSectionKind.ACTION }
+        assertEquals(listOf(HalfSheetFallback.MISSING_TEXT), action.lines)
+        assertTrue(action.boldFirst)
         assertEquals(
             listOf(
+                PersonSectionKind.ACTION,
                 PersonSectionKind.CAST,
                 PersonSectionKind.TIMELINE,
                 PersonSectionKind.ARCHIVE,
@@ -283,7 +288,7 @@ class PersonSheetSectionsTest {
     // ---------- ③ 空段兜底 ----------
 
     @Test
-    fun `appearancesOf 返回空 TIMELINE 段按源码口径省略`() {
+    fun `appearancesOf 返回空 TIMELINE 段落无载 段不省略`() {
         val resolver = StubResolver(
             profile = prof("p-self", "刘邦", event = "约法三章"),
             appearances = emptyList(),
@@ -294,9 +299,9 @@ class PersonSheetSectionsTest {
             resolver,
         )
 
-        // 源码 timelineSection 空列表返空段（PersonSheetSections.kt:215-217），
-        // 装配层空段不入列（:156-158）；故结果中无 TIMELINE 段。
-        assertFalse(sections.any { it.kind == PersonSectionKind.TIMELINE })
+        // 无出场记录：段保留并落兜底文案，不塞假事迹。
+        val timeline = sections.first { it.kind == PersonSectionKind.TIMELINE }
+        assertEquals(listOf(HalfSheetFallback.MISSING_TEXT), timeline.lines)
     }
 
     // ---------- ④ 档案全空兜底 ----------
@@ -348,9 +353,11 @@ class PersonSheetSectionsTest {
         val sections = buildPersonSheetSections(req("刘邦", excerpt = "行为。"), resolver)
 
         assertTrue(sections.isNotEmpty())
-        assertTrue(sections.size >= 1)
-        assertFalse(sections.any { it.kind == PersonSectionKind.CAST })
-        assertFalse(sections.any { it.kind == PersonSectionKind.TIMELINE })
+        // 共现 / 出场失败落兜底行，段保留；⑤ 无主键 / 无候选仍整段省略。
+        val cast = sections.first { it.kind == PersonSectionKind.CAST }
+        val timeline = sections.first { it.kind == PersonSectionKind.TIMELINE }
+        assertEquals(listOf(HalfSheetFallback.MISSING_TEXT), cast.lines)
+        assertEquals(listOf(HalfSheetFallback.MISSING_TEXT), timeline.lines)
         assertFalse(sections.any { it.kind == PersonSectionKind.DOUBLETS })
     }
 
@@ -411,10 +418,10 @@ class PersonSheetSectionsTest {
         assertEquals(listOf(PERSON_LINK_PREFIX + "p-other"), doublets.links)
     }
 
-    // ---------- Q-835 切人重采摘录：新请求 excerpt/detail 双空，①段省略 ----------
+    // ---------- Q-835 切人重采摘录：新请求 excerpt/detail 双空，①段落兜底行 ----------
 
     @Test
-    fun `切人后请求双空 无 ACTION 段 前任摘录不入任何段`() {
+    fun `切人后请求双空 ACTION 段落无载 前任摘录不入任何段`() {
         // 模拟 handleSheetLink 就地切人构造的新请求：只带新 token/personId，
         // excerpt/detail 显式置空（方案 A）；前任摘录串只留在断言里，不进请求。
         val formerExcerpt = "沛公拔剑斩蛇起义。"
@@ -433,9 +440,9 @@ class PersonSheetSectionsTest {
             resolver,
         )
 
-        // ① 段按既有空段省略口径整段不入列。
-        assertFalse(sections.any { it.kind == PersonSectionKind.ACTION })
-        // 前任摘录串不出现在任何段的展示行里（拿 A 的证据讲 B 的路径在装配层不可达）。
+        // ① 段保留并落兜底文案；前任摘录串不出现在任何段的展示行里（拿 A 的证据讲 B 的路径在装配层不可达）。
+        val action = sections.first { it.kind == PersonSectionKind.ACTION }
+        assertEquals(listOf(HalfSheetFallback.MISSING_TEXT), action.lines)
         assertTrue(sections.none { section -> section.lines.any { it.contains(formerExcerpt) } })
         // 其余段按新人物重算：档案本名张良、时间轴取新人出场章、同场为新人共现者。
         val archive = sections.first { it.kind == PersonSectionKind.ARCHIVE }
@@ -447,9 +454,8 @@ class PersonSheetSectionsTest {
     }
 
     @Test
-    fun `切人后新人无出场记录 ①段省略 时间轴按空段省略不塞假数据`() {
-        // 边界：新人物出场表为空（档案可命中），双空请求下①段省略；
-        // 时间轴按既有口径空段省略，不补任何编造文本。
+    fun `切人后新人无出场记录 ①③段落无载 不塞假数据`() {
+        // 边界：新人物出场表为空（档案可命中），双空请求下①③段保留并落兜底文案，不补编造文本。
         val resolver = StubResolver(
             profile = prof("p-new", "张良"),
             appearances = emptyList(),
@@ -460,8 +466,10 @@ class PersonSheetSectionsTest {
             resolver,
         )
 
-        assertFalse(sections.any { it.kind == PersonSectionKind.ACTION })
-        assertFalse(sections.any { it.kind == PersonSectionKind.TIMELINE })
+        val action = sections.first { it.kind == PersonSectionKind.ACTION }
+        val timeline = sections.first { it.kind == PersonSectionKind.TIMELINE }
+        assertEquals(listOf(HalfSheetFallback.MISSING_TEXT), action.lines)
+        assertEquals(listOf(HalfSheetFallback.MISSING_TEXT), timeline.lines)
         assertTrue(sections.none { section -> section.lines.any { it.isBlank() } })
     }
 

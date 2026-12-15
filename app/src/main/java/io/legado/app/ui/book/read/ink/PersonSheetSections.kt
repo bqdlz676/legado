@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
@@ -24,14 +25,16 @@ import io.legado.app.model.ReadBook
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.HalfSheetFallback
+import io.legado.app.ui.components.contract.ComponentSystemParams
 import io.legado.app.ui.components.rememberInkGesture
 
 /**
  * 人物 Sheet 五段固定顺序（切片-11 §5.2，顺序铁律不可调换）。
  *
  * ① [ACTION] 本段行为（一句加粗）；② [CAST] 本段同场人物；③ [TIMELINE] 本书时间轴；
- * ④ [ARCHIVE] 档案；⑤ [DOUBLETS] 同名的其他 N 人。任一段无数据即省略，顺序不变；
- * 五段全空时由调用方落 [HalfSheetFallback.MISSING_TEXT]，不留空白态。
+ * ④ [ARCHIVE] 档案；⑤ [DOUBLETS] 同名的其他 N 人。①~④ 无数据时该段保留标题并落
+ * [HalfSheetFallback.MISSING_TEXT] 兜底行，不整段消失；⑤ 无候选 / 无主键时整段省略
+ * （Q-828 自指防护，冻结模型 HalfSheetMapper 同口径）。
  */
 internal enum class PersonSectionKind {
     ACTION,
@@ -125,7 +128,7 @@ private fun personLinkOrEmpty(personId: String): String =
  * 装配人物 Sheet 五段（非 Composable 纯函数，可补 JVM 单测）。
  *
  * 容错口径（任务约束 4）：档案 / 出场 / 共现 / 候选每一路取值都包 [runCatching]，
- * 失败按空段处理，不把异常抛进渲染层；缺字段按规格省略对应段，不塞假数据。
+ * 失败按空数据处理，不把异常抛进渲染层；①~④ 缺字段落兜底文案，不塞假数据。
  *
  * @param request 点字详情请求；[request.personId] / [request.bookId] 可为 null 回退称呼与当前书。
  * @param resolver 数据出口；生产传 [DefaultPersonSheetResolver]，测试传桩实现。
@@ -140,31 +143,33 @@ internal fun buildPersonSheetSections(
 
     val sections = mutableListOf<PersonSheetSection>()
 
-    // ① 本段行为：excerpt 首句 → detail 首行；再无则整段省略。
-    actionLine(request)?.let {
-        sections += PersonSheetSection(
-            kind = PersonSectionKind.ACTION,
-            title = "本段行为",
-            lines = listOf(it),
-            boldFirst = true,
-        )
-    }
+    // ① 本段行为：excerpt 首句 → detail 首行；再无则落「无载」兜底行，段不消失。
+    sections += actionSection(request)
 
-    // ② 本段同场人物：共现前 8 人，纯文本每人一行，点击回传名字交宿主切换。
-    castSection(resolver, selfId, name).let { if (it.lines.isNotEmpty()) sections += it }
+    // ② 本段同场人物：共现前 8 人，纯文本每人一行，点击回传名字交宿主切换；空共现落兜底行。
+    sections += castSection(resolver, selfId, name)
 
-    // ③ 本书时间轴：首次出场 → 关键事迹 → 末次出场；按 order 升序，事迹置于首末之间。
-    timelineSection(request, resolver, profile, name).let {
-        if (it.lines.isNotEmpty()) sections += it
-    }
+    // ③ 本书时间轴：首次出场 → 关键事迹 → 末次出场；按 order 升序，事迹置于首末之间；空出场落兜底行。
+    sections += timelineSection(request, resolver, profile, name)
 
-    // ④ 档案：六行左标签右值；值缺失显「—」，整段无任何字段才省略。
-    archiveSection(request, profile).let { if (it.lines.isNotEmpty()) sections += it }
+    // ④ 档案：六行左标签右值；值缺失显「无载」，整段无任何字段落兜底行。
+    sections += archiveSection(request, profile)
 
-    // ⑤ 同名的其他 N 人：同组仅本人时整段省略。
+    // ⑤ 同名的其他 N 人：无候选 / 无主键时整段省略（Q-828 自指防护）。
     doubletSection(resolver, name, selfId).let { if (it.lines.isNotEmpty()) sections += it }
 
     return sections
+}
+
+/** ① 本段行为段：首句加粗；无摘录 / 无小传时落「无载」兜底行，段不整段消失。 */
+private fun actionSection(request: ReaderDetailRequest): PersonSheetSection {
+    val line = actionLine(request)
+    return PersonSheetSection(
+        kind = PersonSectionKind.ACTION,
+        title = "本段行为",
+        lines = listOf(line ?: HalfSheetFallback.MISSING_TEXT),
+        boldFirst = true,
+    )
 }
 
 /** ① 取首句：excerpt 优先；为空回退 detail 首行；按句读标点截首句，无句读取整行。 */
@@ -179,7 +184,7 @@ private fun actionLine(request: ReaderDetailRequest): String? {
 }
 
 /**
- * ② 同场人物段；查询失败 / 零共现返回空段。
+ * ② 同场人物段；查询失败 / 零共现落兜底行，段保留不消失。
  *
  * 空主键口径（Q-828 复核）：[selfId] 为空时回退称呼 [name] 作查询键，不做候选剔除；
  * 己方排除由出场表 `AppearanceTable.aggregateCoAppeared` 在成员层按解析出的己方 id
@@ -200,6 +205,14 @@ private fun castSection(
     }
     // 链接只编码主键，与 [lines] 逐行对齐；展示文案不在链接载荷里。
     val links = co.map { (pid, _) -> personLinkOrEmpty(pid) }
+    if (lines.isEmpty()) {
+        // 无共现人物：段保留，落兜底行，不留空白态。
+        return PersonSheetSection(
+            kind = PersonSectionKind.CAST,
+            title = "本段同场人物",
+            lines = listOf(HalfSheetFallback.MISSING_TEXT),
+        )
+    }
     return PersonSheetSection(
         kind = PersonSectionKind.CAST,
         title = "本段同场人物",
@@ -221,7 +234,12 @@ private fun timelineSection(
     val inBook = records.filter { bookId.isEmpty() || it.bookId == bookId }
     val sorted = inBook.sortedBy { it.order }
     if (sorted.isEmpty()) {
-        return PersonSheetSection(PersonSectionKind.TIMELINE, "本书时间轴", emptyList())
+        // 无出场记录：段保留，落兜底行，不塞假事迹。
+        return PersonSheetSection(
+            PersonSectionKind.TIMELINE,
+            "本书时间轴",
+            listOf(HalfSheetFallback.MISSING_TEXT),
+        )
     }
 
     val lines = mutableListOf<String>()
@@ -249,7 +267,7 @@ private fun appearLabel(record: AppearanceRecord): String {
     return if (trimmed.isBlank()) title else "$title　$trimmed"
 }
 
-/** ④ 档案段：本名 / 字 / 号 / 封号 / 生卒 / 谱系六行；全空才省略。 */
+/** ④ 档案段：本名 / 字 / 号 / 封号 / 生卒 / 谱系六行；全空降兜底行，段不省略。 */
 private fun archiveSection(
     request: ReaderDetailRequest,
     profile: PersonProfile?,
@@ -268,7 +286,12 @@ private fun archiveSection(
         "谱系" to profile?.lineage?.let { NameVariantKey.joinVariants(it) },
     )
     if (rows.all { it.second.isNullOrBlank() }) {
-        return PersonSheetSection(PersonSectionKind.ARCHIVE, "档案", emptyList())
+        // 档案六字段全空：段保留，落兜底行；标签列随空段收拢，不摆空标签。
+        return PersonSheetSection(
+            PersonSectionKind.ARCHIVE,
+            "档案",
+            listOf(HalfSheetFallback.MISSING_TEXT),
+        )
     }
     val values = rows.map { (_, value) ->
         value?.takeIf { it.isNotBlank() } ?: HalfSheetFallback.MISSING_TEXT
@@ -367,10 +390,12 @@ internal fun PersonSheetSectionList(
                     val label = section.labels.getOrNull(lineIndex)
                     val link = section.links.getOrNull(lineIndex).orEmpty()
                     val rowModifier = if (link.isNotEmpty()) {
-                        Modifier.then(
-                            rememberInkGesture(enabled = true) { onLinkSelected(link) }
-                                .gestureModifier,
-                        )
+                        // 可点行触达区外扩到无障碍下限 48dp（MIN_TOUCH_TARGET_DP），不按可视文字收窄。
+                        Modifier.heightIn(min = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp)
+                            .then(
+                                rememberInkGesture(enabled = true) { onLinkSelected(link) }
+                                    .gestureModifier,
+                            )
                     } else {
                         Modifier
                     }
@@ -378,11 +403,15 @@ internal fun PersonSheetSectionList(
                         ArchiveRow(label = label, value = line, modifier = rowModifier)
                     } else {
                         val bold = section.boldFirst && lineIndex == 0
+                        val fallbackLine = line == HalfSheetFallback.MISSING_TEXT
                         BasicText(
                             text = line,
                             style = TextStyle(
-                                color = if (link.isNotEmpty()) ComponentTokens.colorLink
-                                else ComponentTokens.textPrimary,
+                                color = when {
+                                    link.isNotEmpty() -> ComponentTokens.colorLink
+                                    fallbackLine -> ComponentTokens.textTertiary
+                                    else -> ComponentTokens.textPrimary
+                                },
                                 fontSize = 16.sp,
                                 fontFamily = FontFamily.Serif,
                                 fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal,
