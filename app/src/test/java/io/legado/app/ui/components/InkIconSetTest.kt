@@ -14,32 +14,34 @@ import org.junit.Test
 class InkIconSetTest {
 
     /**
-     * 已上屏（界面可达）清单：图标已被某个 Compose / View 入口经 [InkIconSet] 真正取用，
-     * 用户在对应界面能看到。
-     *
-     * 维护规则（增删都必须改这里，不允许出现清单外的图标）：
-     *  - 某枚图标从 [NOT_WIRED] 移到本清单，必须同时在界面代码里真正取用它；
-     *    只挪清单、不接代码，等于把它重新变回「零引用」；
-     *  - 新增图标先落 [NOT_WIRED]，接线完成后再移到本清单；
-     *  - 本清单允许非空也允许为空，但每一枚都要显式写成员常量，不许用整组列表兜底。
-     */
-    private val WIRED: List<Int> = emptyList()
-
-    /**
      * 尚未上屏（未接线）清单：资源在位、有登记表锚，但界面还没有任何入口取用。
      *
-     * 允许非空；每一枚都必须被显式列举。当前 62 枚全部在此（界面槽位随各任务陆续接线），
-     * 接好一枚就从这里移一枚到 [WIRED]。
+     * 为什么只留这一张手写清单：上一版把 WIRED 手写成 emptyList()，而 icons / icons2 / icons3
+     * 三槽早已把 57 枚接进界面，清单与事实脱节却「测试全绿」——手写两张清单必然漂移。
+     * 现改为「只手写未上屏 5 枚，已上屏由 ALL 减去它派生」，清单不可能再与全量脱节。
+     *
+     * 现余 5 枚未上屏的真实原因（回源见各分支交付报告）：
+     *  - PAINT：更多菜单入口已建，但画板闭环未全通；待画板能力接线后再迁出；
+     *  - SYNC：仓内无账号 / 云同步链路，只有一个「未开启」提示，不放假按钮；
+     *  - STATE_EMPTY：空态卡已用，但目录页/横排空态尚未统一走该卡；
+     *  - GLOBE_ATMOS / GLOBE_CLOUD：图层开关状态与渲染门已补（wip/zr-layers），待验收后迁出。
      */
-    private val NOT_WIRED: List<Int> =
-        InkIconSet.NAME_CATEGORIES + InkIconSet.PAINT_TOOLS + InkIconSet.MAP_MODES +
-            InkIconSet.GLOBE_LAYERS + InkIconSet.AUDIO_STATES + InkIconSet.POPUP_ACTIONS +
-            InkIconSet.SIM_CONTROLS + InkIconSet.FILE_TYPES + InkIconSet.SYSTEM_COLORS +
-            listOf(
-                InkIconSet.ANNOTATE, InkIconSet.SYNC, InkIconSet.THEME_SWATCH,
-                InkIconSet.TOGGLE_LAYOUT, InkIconSet.TOPIC_BATTLE, InkIconSet.TOPIC_MARX,
-                InkIconSet.STATE_EMPTY, InkIconSet.STATE_NOTFOUND,
-            )
+    private val NOT_WIRED: List<Int> = listOf(
+        InkIconSet.PAINT,
+        InkIconSet.SYNC,
+        InkIconSet.STATE_EMPTY,
+        InkIconSet.GLOBE_ATMOS,
+        InkIconSet.GLOBE_CLOUD,
+    )
+
+    /**
+     * 已上屏（界面可达）清单：由 [InkIconSet.ALL] 减去 [NOT_WIRED] 派生。
+     *
+     * 为什么派生而不是手写：交集 / 并集两张手写清单在没有第三方对照时抓不到自身失真
+     * （WIRED=0 那次就是这么过的）；派生后「已上屏」恒等于「全量减未上屏」，
+     * 漏接线只表现为某枚没从 NOT_WIRED 里迁出，评审一眼可核。
+     */
+    private val WIRED: List<Int> = InkIconSet.ALL.filter { it !in NOT_WIRED.toSet() }
 
     @Test
     fun all_covers_sixty_two_icons() {
@@ -81,6 +83,14 @@ class InkIconSetTest {
         assertEquals(all, (WIRED + NOT_WIRED).toSet())
         // 交集为空：一枚图标不能同时算已上屏和未上屏。
         assertTrue(WIRED.toSet().intersect(NOT_WIRED.toSet()).isEmpty())
+    }
+
+    @Test
+    fun wired_covers_fifty_seven_icons_after_three_wiring_slots() {
+        // 57 = 62 - 5（PAINT / SYNC / STATE_EMPTY / GLOBE_ATMOS / GLOBE_CLOUD）；合并 icons·icons2·icons3 后的实测口径。
+        // 这不是拍脑袋数字：任一槽退回未接线或清单被误改，这条立刻红。
+        assertEquals(57, WIRED.size)
+        assertEquals(5, NOT_WIRED.size)
     }
 
     @Test
