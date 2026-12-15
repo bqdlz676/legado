@@ -146,11 +146,11 @@ fun EmptyStateCard(
                     // 按钮文案取宿主注入的 [actionLabel]；未注入才回落默认引导语。
                     // 槽位闸（self-hiding-child）：onAction 为 null 时整键不落；宿主若给按钮另包容器 / 权重 /
                     // 分隔线，必须用同一个 emptyActionVisible 槽位闸把外层槽位一起 gate，不许留空格或多余分隔线。
-                    if (emptyActionVisible(onAction)) {
+                    onAction?.takeIf { emptyActionVisible(it) }?.let { action ->
                         EmptyActionButton(
                             label = actionLabel ?: EmptyAction.GoDiscover.label,
                             visual = visual,
-                            onClick = onAction,
+                            onClick = action,
                         )
                     }
                 }
@@ -193,12 +193,12 @@ fun EmptyStateCard(
                         }
                     }
                     // 未找到出口键：回书架翻本机已藏书目；回调由宿主接到书架导航入口，onAction 为空不落键。
-                    if (emptyActionVisible(onAction)) {
+                    onAction?.takeIf { emptyActionVisible(it) }?.let { action ->
                         EmptyActionButton(
                             label = actionLabel ?: EmptyAction.GoShelf.label,
                             visual = visual,
                             standaloneInteractive = false,
-                            onClick = onAction,
+                            onClick = action,
                         )
                     }
                 }
@@ -225,12 +225,12 @@ fun EmptyStateCard(
                     )
                     // 离线重试是独立恢复入口：B17 分闸 standaloneInteractive 放行自身点击，不改动 OFFLINE 容器本体禁点语义；
                     // 回调即宿主重试入口（重走加载 / 连通性检查），onAction 为空不落键。
-                    if (emptyActionVisible(onAction)) {
+                    onAction?.takeIf { emptyActionVisible(it) }?.let { action ->
                         EmptyActionButton(
                             label = actionLabel ?: EmptyAction.Retry.label,
                             visual = visual,
                             standaloneInteractive = true,
-                            onClick = onAction,
+                            onClick = action,
                         )
                     }
                 }

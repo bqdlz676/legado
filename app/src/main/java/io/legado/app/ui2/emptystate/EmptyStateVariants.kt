@@ -245,11 +245,11 @@ fun EmptyStateVariants(
 
         // 槽位闸（self-hiding-child）：onAction 为 null 时整键不落；宿主另包容器 / 权重 / 分隔线时，
         // 必须用同一个 emptyActionVisible 槽位闸 gate 外层槽位，不留空格或多余分隔线。
-        if (!resolvedAction.isNullOrBlank() && emptyActionVisible(onAction)) {
+        onAction?.takeIf { !resolvedAction.isNullOrBlank() && emptyActionVisible(it) }?.let { action ->
             VariantActionButton(
                 variant = variant,
                 label = resolvedAction,
-                onAction = onAction,
+                onAction = action,
             )
         }
     }
