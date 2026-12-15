@@ -108,4 +108,30 @@ class GreatCircleRouteTest {
         val empty = GlobeRoute("e", "x", FactionPalette.hexOf(""), emptyList(), GlobeConfig.DAILY_LI_MARCH)
         assertTrue(empty.particles(100.0).isEmpty())
     }
+
+    @Test
+    fun `日程按日行里数三档向上取整且 0 公里为 0 日`() {
+        assertEquals(4, GlobeRoute.daysForKm(100.0, GlobeConfig.DAILY_LI_MARCH))
+        assertEquals(7, GlobeRoute.daysForKm(100.0, GlobeConfig.DAILY_LI_SLOW))
+        assertEquals(3, GlobeRoute.daysForKm(100.0, GlobeConfig.DAILY_LI_FAST))
+        assertEquals(0, GlobeRoute.daysForKm(0.0, GlobeConfig.DAILY_LI_MARCH))
+    }
+
+    @Test
+    fun `途经点串联成 n 减一段大圆`() {
+        val route = sampleRoute()
+        assertEquals(route.waypoints.size - 1, route.segmentCount())
+        assertEquals(route.waypoints.size - 1, route.segments().size)
+        assertTrue(route.totalKm() > 0.0)
+    }
+
+    @Test
+    fun `弧上切向单位化且与径向近似垂直`() {
+        val route = sampleRoute()
+        val tangent = route.sampleTangent(0.5)
+        assertTrue("切向长度应接近 1", Math.abs(tangent.length - 1.0) < 1e-3)
+        val mid = route.sample(0.5, GlobeConfig.RADIUS.toDouble())
+        val radial = mid.normalize()
+        assertTrue("切向与径向近似垂直", Math.abs(tangent.dot(radial)) < 0.1)
+    }
 }
