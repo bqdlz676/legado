@@ -76,6 +76,14 @@ interface ReaderShellHost {
      * 供 Compose 文字面判定就绪态或展示明确空态文案；不持有第二份章 / 页文本。
      */
     fun textPageState(): InkTextPageState
+
+    /**
+     * 重试当前文字面：空态层「可重试」边界（排版失败 / 未来状态兜底）下，用户点重试入口时回源一次。
+     *
+     * 实现侧只接既有进章 / 重排通道（控制器 `openChapter` → ReadBook 既有载入回调链），
+     * 不另造第三条载入路径；契约不变式不变：不带 Context / Activity / View，不自存章 / 页 / 进度镜像。
+     */
+    fun retryTextPage()
 }
 
 /**

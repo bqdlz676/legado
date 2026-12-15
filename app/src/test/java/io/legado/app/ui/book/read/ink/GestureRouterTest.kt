@@ -72,6 +72,8 @@ class GestureRouterTest {
         override fun currentTextPage(): TextPage? = null
 
         override fun textPageState(): InkTextPageState = InkTextPageState.NoChapter
+
+        override fun retryTextPage() {}
     }
 
     private fun newHit(): CharHit {
