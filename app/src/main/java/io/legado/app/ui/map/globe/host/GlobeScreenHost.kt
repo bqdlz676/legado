@@ -256,7 +256,7 @@ fun GlobeScreenHost(
     ) {
         GlobeCanvas(host, snapshot, viewport, labelPaint, starStore, density)
 
-        // 图层开关八项（契约 211 / F-12）：一行 chips，已接线层关掉立即生效；大气 / 云层禁用待接线。
+        // 图层开关八项（契约 211 / F-12）：一行 chips，已接线层（含大气 / 云层）关掉下一帧即生效。
         // 壳内改挂底部，非壳仍挂顶部，但两处的让位量都按「签那一排的真实高度」算：
         // 签排 = 48dp 热区 + 上下各 16dp 内距 = 80dp，再留 16dp 缝 → 让位 96dp。
         // 原来写 72dp（壳内）与 56dp（非壳）都会压进签排下沿 8dp / 24dp——不是留白多寡问题，
@@ -657,10 +657,10 @@ private fun Modifier.onSizeChangedCompat(onSize: (Float, Float) -> Unit): Modifi
  * 适用条件：[MapLayer.CONTOUR] / [MapLayer.SATELLITE] / [MapLayer.RIVER] 三层的像素归零要等
  * 快照 layerMask 字段（已登记共享层请求）；在那之前这三条 chip 仍可翻，状态与快照一致，
  * 只是画面差异要等 field 落地才可见——不做假接线（点了什么都不变比没有开关更糟，所以 chip 文字
- * 明确带「待接线」语义）。
+ * 明确带「未接线」语义）。
  *
- * 〔大气 / 云层〕scene 与快照尚无可见性状态位，两枚 chip 只做入口 + 禁用态：不翻开关、不碰快照，
- * 图标取 [GlobeLayerIcons] 映射，语义标注「待接线」；状态位落地后再放开点击与 apply 归零。
+ * 〔大气 / 云层〕可见性门已进快照（atmosVisible / cloudVisible），两枚 chip 可点：点击翻同一开关真源，
+ * 下一帧 apply 投影进快照，EarthGlobePass 渲染门读到；图标取 [GlobeLayerIcons] 映射。
  */
 @Composable
 private fun LayerChipRow(
@@ -674,22 +674,18 @@ private fun LayerChipRow(
     ) {
         MapLayer.entries.forEach { layer ->
             val on = toggles.isOn(layer)
-            val wired = layer == MapLayer.POWER || layer == MapLayer.CITY || layer == MapLayer.ROUTE
-            // 大气 / 云层：无可见性状态位，禁用陈列，点击不响应、不翻状态。
-            val disabled = layer == MapLayer.ATMOSPHERE || layer == MapLayer.CLOUD
+            // 已接像素归零 / 可见性门的层：疆域 / 城池 / 行军路线 / 大气 / 云层；河流 / 等高线 / 卫星底图仍待快照 layerMask。
+            val wired = layer == MapLayer.POWER || layer == MapLayer.CITY || layer == MapLayer.ROUTE ||
+                layer == MapLayer.ATMOSPHERE || layer == MapLayer.CLOUD
             val iconRes = GlobeLayerIcons.iconFor(layer)
             Box(
                 modifier = Modifier
                     // 同壳顶栏口径：热区只设下限，字号放大时让它长高而不是裁字。
                     .heightIn(min = 48.dp)
-                    .then(
-                        if (disabled) Modifier
-                        else Modifier.pointerInput(layer, on) { detectTapGestures { toggles.toggle(layer) } }
-                    )
+                    .pointerInput(layer, on) { detectTapGestures { toggles.toggle(layer) } }
                     .semantics {
                         contentDescription = "图层${layer.label}·${if (on) "开" else "关"}" +
                             when {
-                                disabled -> "·待接线"
                                 wired -> ""
                                 else -> "·未接线"
                             }

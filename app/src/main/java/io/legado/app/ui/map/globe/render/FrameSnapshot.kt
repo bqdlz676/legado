@@ -42,6 +42,15 @@ data class FrameSnapshot(
     val atmosphere: AtmosphereSpec,
     val clouds: CloudSpec,
     val ocean: OceanSpec,
+    /**
+     * 大气可见性门（纯布尔，不含散射参数）：true = 画外圈辉光壳；false = 整层跳过。
+     * 为什么放快照：快照是渲染侧每帧唯一读取的不可变帧描述，渲染门只读本字段，不必再摸开关；
+     * 真源在图层开关 [io.legado.app.ui.map.globe.host.MapLayerToggles]，本字段只是每帧投影，不可变、不回写。
+     * 谁读：EarthGlobePass 大气辉光壳绘制前的门。
+     */
+    val atmosVisible: Boolean = true,
+    /** 云层可见性门：true = 画云壳环；false = 整层跳过。真源 / 读取口径同 [atmosVisible]。 */
+    val cloudVisible: Boolean = true,
     val route: GlobeRoute?,
     val routeProgress: Double,
     val markers: List<GlobeMarker>,
@@ -56,6 +65,7 @@ data class FrameSnapshot(
     companion object {
 
         fun from(scene: GlobeScene): FrameSnapshot {
+            // 全量快照：大气 / 云层默认都在（字段默认 true）；关掉的投影由图层开关 apply 改写，本处不判开关。
             val replay = scene.replay
             val route = replay.route()
             val resolutions = scene.fallback.resolveAll()

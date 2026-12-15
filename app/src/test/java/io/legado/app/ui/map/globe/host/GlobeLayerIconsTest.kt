@@ -47,14 +47,14 @@ class GlobeLayerIconsTest {
     }
 
     @Test
-    fun atmos_and_cloud_default_off_and_registered_in_toggles() {
+    fun `大气云层默认开且登记在开关清单`() {
         val toggles = MapLayerToggles()
-        // 大气 / 云层默认关：状态位尚未进 scene/snapshot，禁用陈列，不参与默认开启层。
-        assertFalse(toggles.isOn(MapLayer.ATMOSPHERE))
-        assertFalse(toggles.isOn(MapLayer.CLOUD))
-        assertTrue(toggles.disabled().contains(MapLayer.ATMOSPHERE))
-        assertTrue(toggles.disabled().contains(MapLayer.CLOUD))
-        assertFalse(toggles.enabled().contains(MapLayer.ATMOSPHERE))
-        assertFalse(toggles.enabled().contains(MapLayer.CLOUD))
+        // 大气 / 云层默认开：辉光是球壳与暗底之间的边缘分界基线，云壳薄环不压地表（理由见 MapLayerToggles 类注）。
+        assertTrue(toggles.isOn(MapLayer.ATMOSPHERE))
+        assertTrue(toggles.isOn(MapLayer.CLOUD))
+        assertTrue(toggles.enabled().contains(MapLayer.ATMOSPHERE))
+        assertTrue(toggles.enabled().contains(MapLayer.CLOUD))
+        assertFalse(toggles.disabled().contains(MapLayer.ATMOSPHERE))
+        assertFalse(toggles.disabled().contains(MapLayer.CLOUD))
     }
 }
