@@ -94,7 +94,8 @@ object InkIconSet {
     @DrawableRes val COLOR_VINE_YELLOW = R.drawable.ic_color_vine_yellow
 
     // ── 推演别名（切片-24:79/:80 注明与既有文件同图：图层同画板图层、BGM 同音乐图标；
-    // 物理 XML 按规格文件名各落一份副本，此处登记锚住，避免再被零引用清理删掉） ──
+    // 别名 R 条目由 `values/drawables.xml` 的官方 resource alias 指向源图，不落物理副本；
+    // 此处登记锚住别名条目，避免再被零引用清理删掉） ──
     @DrawableRes val SIM_LAYERS = R.drawable.ic_sim_layers
     @DrawableRes val SIM_BGM = R.drawable.ic_sim_bgm
 
@@ -142,6 +143,6 @@ object InkIconSet {
         listOf(ANNOTATE, SYNC, THEME_SWATCH, TOGGLE_LAYOUT, TOPIC_BATTLE, TOPIC_MARX,
             STATE_EMPTY, STATE_NOTFOUND)
 
-    /** 别名文件锚点：不计入 [ALL]（图形与既有文件重复，去重断言不纳入），仅保证物理 XML 有代码引用。 */
+    /** 别名锚点：不计入 [ALL]（图形与既有文件重复，去重断言不纳入），仅保证别名 R 条目有代码引用。 */
     val ALIAS_REFS: List<Int> = listOf(SIM_LAYERS, SIM_BGM)
 }
