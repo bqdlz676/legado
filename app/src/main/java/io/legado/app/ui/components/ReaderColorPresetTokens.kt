@@ -1,5 +1,6 @@
 package io.legado.app.ui.components
 
+import io.legado.app.ui.book.read.ink.D20ThemePresets
 import io.legado.app.ui.book.read.ink.NightPaper
 import kotlin.math.pow
 
@@ -7,14 +8,16 @@ import kotlin.math.pow
  * 阅读底色预设 · 组件层颜色 token 映射（X81）。
  *
  * 〔单源口径〕亮档四值逐字回源 X63 注册表
- * `ui/book/read/ink/D20ThemePreset.kt`（`D20ThemePresets`）；夜档四值不在此手挑暗 hex，
+ * `ui/book/read/ink/D20ThemePreset.kt`（`D20ThemePresets`）：本件只按 id 把注册表纸 / 墨 / 金 /
+ * 次阶四值转发成组件层 token，不在此内联手挑亮档 hex；夜档四值不在此手挑暗 hex，
  * 与 X63 夜档同走 `NightPaper.derive`（日纸纸底 / 墨色同色相压明度派生），两侧入参与算式一致、
  * 输出逐值对账。本件不另造第二套主题体系，只把既有预设翻译成组件层可消费的纯 JVM token
  *（Long / Int，不引用 Compose 与 Android 类型，可进普通单测）。页层正文渲染（`page/provider/`
  * 等）从这里取色，未设预设或字段坏值时回落调用方原有常量。
  *
- * 〔反向依赖说明〕本层常规不反向依赖 ink；唯一例外是 `NightPaper` 纯 JVM 派生算式核心
- *（无 Android / Compose / 状态依赖），夜档纸墨次金四值由它算出，不在本件复制第二份公式。
+ * 〔反向依赖说明〕本层常规不反向依赖 ink；例外是两个纯 JVM 件：`NightPaper` 派生算式核心，
+ * 以及 `D20ThemePresets` 预设注册表（纯 Long / Boolean 数据，无 Android / Compose / 状态依赖）。
+ * 夜档纸墨次金由 NightPaper 算出，亮档四值由注册表转发，本件不复制第二份公式或色值。
  *
  * 〔四值语义〕
  *  - [ReaderColorPresetToken.paper] 页面底色（纸面）；
@@ -100,16 +103,19 @@ object ReaderColorPresets {
         goldLight = null,
     )
 
-    /** 青灯石青：浅青灰纸 + 深石青墨；金饰压深 #8A6A28，次阶青灰 #4F6B63。 */
+    /**
+     * 青灯石青：四值转发 X63 注册表 [D20ThemePresets.LAMP_STONE_BLUE]（注册表绑定青瓷夜雨皮肤槽位），
+     * 本件不内联手挑亮档 hex；深金变体沿用组件层共享深金 [ComponentPalette.BRAND_GOLD_DEEP]。
+     */
     val LAMP_STONE_BLUE: ReaderColorPresetToken = ReaderColorPresetToken(
         id = "lamp_stone_blue",
-        label = "青灯石青",
-        paper = 0xFFDDE8E3L,
-        ink = 0xFF1E3A35L,
-        gold = 0xFF8A6A28L,
-        muted = 0xFF4F6B63L,
-        isDark = false,
-        goldDeep = 0xFF7A5E1EL,
+        label = D20ThemePresets.LAMP_STONE_BLUE.label,
+        paper = D20ThemePresets.LAMP_STONE_BLUE.paper,
+        ink = D20ThemePresets.LAMP_STONE_BLUE.ink,
+        gold = D20ThemePresets.LAMP_STONE_BLUE.gold,
+        muted = D20ThemePresets.LAMP_STONE_BLUE.muted,
+        isDark = D20ThemePresets.LAMP_STONE_BLUE.isDark,
+        goldDeep = ComponentPalette.BRAND_GOLD_DEEP,
     )
 
     /** 宣纸旧黄：旧纸黄底 + 深褐墨；金饰压深 #9A7428，次阶棕褐 #6B5836。 */
