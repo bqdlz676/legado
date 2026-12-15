@@ -391,6 +391,16 @@ fun InkReaderBook(
         }
     }
 
+    // 三路空态互斥裁决：离线无缓存 > 横排正文空 > 通用边界 > 就绪；纯函数收口，
+    // 壳层只渲染胜出的一路，不在壳内各写一份判空叠层。
+    val emptySlot = remember(controller.pageTick, controller.chromeSegments, offlineOutcome, bodyEmptyHint) {
+        InkEmptySlotArbitrator.decide(
+            offlineOutcome = offlineOutcome,
+            bodyHint = bodyEmptyHint,
+            pageState = controller.textPageState(),
+        )
+    }
+
     // 离线重试：走控制器既有进章通道重载当前章 / 章内位置，不另造重载回路。
     val onOfflineRetry: () -> Unit = {
         controller.openChapter(ReadBook.durChapterIndex, ReadBook.durChapterPos)
@@ -415,7 +425,7 @@ fun InkReaderBook(
         candlelight = controller.themeState.theme.toCandlelightParams(),
         offlineOutcome = offlineOutcome,
         onOfflineRetry = onOfflineRetry,
-        bodyEmptyHint = bodyEmptyHint,
+        emptySlot = emptySlot,
     )
 
     // 脚注正文浮层宿主（X43 接线二）：点上标后在正文页直接可见，不依赖阅读设置半屏；

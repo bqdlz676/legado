@@ -134,8 +134,9 @@ fun InkReaderShell(
     offlineOutcome: InkOfflinePolicy.Outcome = InkOfflinePolicy.Outcome.None,
     // 离线失败 / 无缓存态的重试入口：交控制器走既有进章通道重载本章；缺省空操作。
     onOfflineRetry: () -> Unit = {},
-    // N-003 横排正文空态文案；null = 正文就绪或竖排，不叠空态层。
-    bodyEmptyHint: HorizontalEmptyStates.HorizontalEmptyHint? = null,
+    // 整页空态唯一出口：由 [InkEmptySlotArbitrator] 三路互斥裁决后传入；壳层只渲染胜出的一路，
+    // 其余两路居中文案在裁决侧已被压住，本层不再各自判空叠层。
+    emptySlot: InkEmptySlot = InkEmptySlot.Ready,
 ) {
     val density = LocalDensity.current
     val bottomBarPx = with(density) { InkTokens.BOTTOM_BAR_HEIGHT.toPx() }
@@ -431,21 +432,24 @@ fun InkReaderShell(
 
         // 1b) 引擎文字面：ContentTextView AndroidView，吃控制器出页缝 currentTextPage()；
         // 透明背景只画字，空态文案由本层兜底（R6 图层顺序，B4-07）。
+        // 通用空态块只在裁决胜出方为 Generic 时放开：横排正文空 / 离线无缓存两路胜出时，
+        // 本层通用文案由互斥闸压住，避免两层居中叠字。
         InkTextPageSurface(
             host = shellHost,
             pageTick = pageTick,
+            genericEmptyVisible = emptySlot is InkEmptySlot.Generic,
         )
 
-        // N-003 横排正文空态：仅横排 + 当前章正文确为空白时叠居中两行文案；竖排与就绪态不进入本层，
-        // 避免与文字面既有空态层双写。文案唯一出处 HorizontalEmptyStates.hintFor(BODY)。
-        if (bodyEmptyHint != null) {
+        // N-003 横排正文空态：仅裁决胜出方为 HorizontalBody 时叠居中两行文案；竖排 / 就绪 /
+        // 离线无缓存 / 通用边界均由互斥闸归到别的出口，本层不双写。文案唯一出处 HorizontalEmptyStates。
+        (emptySlot as? InkEmptySlot.HorizontalBody)?.let { bodySlot ->
             Column(
                 modifier = Modifier.align(Alignment.Center).fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 BasicText(
-                    text = bodyEmptyHint.title,
+                    text = bodySlot.hint.title,
                     style = TextStyle(
                         fontFamily = InkFonts.composeFamily,
                         fontSize = 15.sp,
@@ -453,7 +457,7 @@ fun InkReaderShell(
                     ),
                 )
                 BasicText(
-                    text = bodyEmptyHint.detail,
+                    text = bodySlot.hint.detail,
                     style = TextStyle(
                         fontFamily = InkFonts.composeFamily,
                         fontSize = 12.5.sp,
@@ -608,9 +612,10 @@ fun InkReaderShell(
             }
         }
 
-        // N-022 NoCache 整页空态：策略 hintOf 非空（仅离线无缓存）时铺居中两行 + 重试；
-        // 其余分支 hintOf 为 null，不与正文 / 横幅同屏抢注意力。
-        InkOfflinePolicy.hintOf(offlineOutcome)?.let { offlineHint ->
+        // N-022 NoCache 整页空态：仅裁决胜出方为 OfflineNoCache（离线无缓存）时铺居中两行 + 重试；
+        // 横排正文空 / 通用边界在互斥闸下归各自出口，本块不与正文 / 横幅同屏叠字抢注意力。
+        (emptySlot as? InkEmptySlot.OfflineNoCache)?.let { offlineSlot ->
+            val offlineHint = offlineSlot.hint
             Column(
                 modifier = Modifier.align(Alignment.Center).fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
