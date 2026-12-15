@@ -2,6 +2,7 @@ package io.legado.app.ui.card
 
 import android.os.Build
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,7 +24,10 @@ import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
+import io.legado.app.R
+import io.legado.app.ui.components.InkIconSet
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -77,6 +81,11 @@ fun TopicHeroCard(
         HeroKind.Marx -> MarxBorder
         HeroKind.Cpc -> CpcBorder
     }
+    // 专题徽记按 kind 取登记表：Marx 变体 M、Cpc 描边五星；两 kind 共用同一标题行槽位。
+    val iconRes = when (kind) {
+        HeroKind.Marx -> InkIconSet.TOPIC_MARX
+        HeroKind.Cpc -> R.drawable.ic_topic_cpc
+    }
 
     CardBase(
         state = state,
@@ -99,16 +108,24 @@ fun TopicHeroCard(
                     // 内边距 12dp：取基座卡片间距 token，保证文字不贴 1px 边框。
                     .padding(CardTokens.cardGap),
             ) {
-                // 竖排标题：18sp 暖金 Bold（规格五）；竖排由逐字换行实现，字体 Serif 兜底。
-                BasicText(
-                    text = verticalTitle(title),
-                    style = TextStyle(
-                        fontFamily = HeroFont,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp,
-                        color = CardTokens.warmGold,
-                    ),
-                )
+                // 标题行：专题徽记 24×24dp（Marx 变体 M / Cpc 描边五星），右侧竖排标题；槽位两类 kind 一致。
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Image(
+                        painter = painterResource(iconRes),
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp),
+                    )
+                    // 竖排标题：18sp 暖金 Bold（规格五）；竖排由逐字换行实现，字体 Serif 兜底。
+                    BasicText(
+                        text = verticalTitle(title),
+                        style = TextStyle(
+                            fontFamily = HeroFont,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 18.sp,
+                            color = CardTokens.warmGold,
+                        ),
+                    )
+                }
                 // 副标题：12sp 石青（规格五次级标注口径同基座 text12 / stoneBlue）。
                 BasicText(
                     text = subtitle,
