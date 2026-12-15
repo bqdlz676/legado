@@ -48,6 +48,12 @@ internal object AppearanceTable {
      */
     private val byPerson: MutableMap<String, MutableSet<Pair<String, String>>> = mutableMapOf()
 
+    init {
+        // 种子回填：三条可回源公版典籍出场记录（见 AppearanceSeed）；不挂当前阅读会话，
+        // trackActive=false 避免把种子书当成活动阅读册触发跨书裁剪。阅读登记仍走 recordAppearance。
+        AppearanceSeed.records.forEach { seed -> insertRecord(seed.record, trackActive = false) }
+    }
+
     /** 日志 tag：索引一致性自检异常只记日志，不在线上抛崩（与本对象容错口径一致）。 */
     private const val TAG = "AppearanceTable"
 
