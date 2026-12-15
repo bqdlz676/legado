@@ -9,22 +9,18 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -66,10 +62,6 @@ import io.legado.app.ui.map.globe.astro.ui.cosmo.CalendarPlate
 import io.legado.app.ui.map.globe.astro.ui.cosmo.GuaStrip
 import io.legado.app.ui.map.globe.astro.ui.cosmo.JieqiDial
 import io.legado.app.ui.map.globe.offline.DegradationLevel
-import io.legado.app.ui.map.globe.relativity.RelativityAssets
-import io.legado.app.ui.map.globe.relativity.RelativityDataset
-import io.legado.app.ui.map.globe.relativity.RelativityDemoController
-import io.legado.app.ui.map.globe.relativity.RelativityDemoOverlay
 import io.legado.app.ui.map.globe.render.FrameSnapshot
 import io.legado.app.ui.map.replay.ReplayActivity
 import java.io.File
@@ -146,15 +138,8 @@ fun GlobeScreenHost(
         }
     }
     var starStore by remember { mutableStateOf(StarStoreProvider.get(context.assets)) }
-    // 相对论专题演示（R2）：数据集装配走 DataAssets 包优先 / 内置回落，缺件落 EMPTY 兜底；
-    // 控制器自持选中星 / 段序 / 暂停态，3D 球面与 2D 平面两处共用同一实例，不出现两套数。
-    var relativityOpen by remember { mutableStateOf(false) }
-    val relativityDataset = remember {
-        runCatching { RelativityAssets.load() }.getOrNull() ?: RelativityDataset.EMPTY
-    }
-    val relativityController = remember(relativityDataset) {
-        RelativityDemoController(relativityDataset)
-    }
+    // 相对论专题演示（R2）：状态 / 控制器 / 覆盖层已下沉 RelativityStageMount，宿主只持一个舞台句柄。
+    val relativityStage = rememberRelativityStage()
     val scope = rememberCoroutineScope()
     val skyHandler = remember {
         SkyInputHandler(
@@ -459,23 +444,8 @@ fun GlobeScreenHost(
                         }
                     },
             )
-            // R2 相对论四段序列入口：与星图 / 回放 / 国学同排；点开本壳内覆盖层，不起 Activity。
-            BasicText(
-                text = "相对论",
-                style = TextStyle(
-                    color = Color(GlobeTokens.brandGold),
-                    fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
-                ),
-                // 热区口径同其余顶栏签：48dp 下限 + 读屏名；内距留给 padding，纵向热区交给 heightIn。
-                modifier = Modifier
-                    .padding(start = 16.dp)
-                    .heightIn(min = 48.dp)
-                    .semantics { contentDescription = "相对论四段序列演示" }
-                    .pointerInput(Unit) {
-                        detectTapGestures { relativityOpen = true }
-                    },
-            )
+            // R2 相对论四段序列入口：签与覆盖层已下沉 RelativityStageMount，宿主只挂一行入口。
+            RelativityStageTab(relativityStage)
             // 道相降档的可见交代：L1 起画面会少画图元，用户不知道就是「卡了」，只会觉得画面坏了。
             // 只在档位非 L0 时出现，平时不占位；文案与档位一一对应，禁止出现空档。
             // 位置从「读数段」提到「签段」：壳内这排是横滑容器，降档徽记必须落在首屏可见区，
@@ -642,14 +612,8 @@ fun GlobeScreenHost(
             )
         }
 
-        // R2 相对论覆盖层：本壳内全屏信息层；返回键先收层再退页，与星卡 / 月令卡同一分层口径。
-        BackHandler(enabled = relativityOpen) { relativityOpen = false }
-        if (relativityOpen) {
-            RelativityDemoOverlay(
-                controller = relativityController,
-                onDismiss = { relativityOpen = false },
-            )
-        }
+        // R2 相对论覆盖层：下沉 RelativityStageOverlay，返回键先收层口径不变。
+        RelativityStageOverlay(relativityStage)
     }
 }
 
@@ -679,74 +643,6 @@ private fun Modifier.onSizeChangedCompat(onSize: (Float, Float) -> Unit): Modifi
             onSize(size.width.toFloat(), size.height.toFloat())
         },
     )
-
-/**
- * 图层开关六项 chips（契约 211 / F-12 的可见入口）。
- *
- * 〔为什么在这层〕开关状态由 [GlobeHostController.layerToggles] 持有，chips 只读它、只翻它；
- * 不把状态复制进壳内 remember，切视图 / 重组都不会出现「chip 说开着、快照里已经关掉」的双真值。
- *
- * 〔视觉口径〕开：brandGold 字；关：textTertiary 再乘 0.38（与挂件禁用态同档，不新增色号）。
- * 每条热区高 48dp（§4.7.5 下限），间距 8dp；点击立即翻层，无二次确认——图层是可视化开关，不该有确认弹窗。
- *
- * 适用条件：[MapLayer.CONTOUR] / [MapLayer.SATELLITE] / [MapLayer.RIVER] 三层的像素归零要等
- * 快照 layerMask 字段（已登记共享层请求）；在那之前这三条 chip 仍可翻，状态与快照一致，
- * 只是画面差异要等 field 落地才可见——不做假接线（点了什么都不变比没有开关更糟，所以 chip 文字
- * 明确带「待接线」语义）。
- */
-@Composable
-private fun LayerChipRow(
-    toggles: MapLayerToggles,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        MapLayer.entries.forEach { layer ->
-            val on = toggles.isOn(layer)
-            val wired = layer == MapLayer.POWER || layer == MapLayer.CITY || layer == MapLayer.ROUTE
-            Box(
-                modifier = Modifier
-                    // 同壳顶栏口径：热区只设下限，字号放大时让它长高而不是裁字。
-                    .heightIn(min = 48.dp)
-                    .pointerInput(layer, on) { detectTapGestures { toggles.toggle(layer) } }
-                    .semantics {
-                        contentDescription = "图层${layer.label}·${if (on) "开" else "关"}" +
-                            if (wired) "" else "·未接线"
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                // 色弱可辨：开态额外压一条 2dp 暖金下划线（形状线索），关态无线；
-                // 只靠 brandGold / textTertiary 两种色相区分，红绿色弱用户看不出差别。
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    BasicText(
-                        text = layer.label,
-                        style = TextStyle(
-                            color = if (on) {
-                                Color(GlobeTokens.brandGold)
-                            } else {
-                                Color(GlobeTokens.textTertiary).copy(alpha = DISABLED_CHIP_ALPHA)
-                            },
-                            fontSize = 14.sp,
-                            fontFamily = FontFamily.Serif,
-                        ),
-                    )
-                    Box(
-                        Modifier
-                            .width(if (on) 16.dp else 0.dp)
-                            .height(2.dp)
-                            .background(if (on) Color(GlobeTokens.brandGold) else Color.Transparent),
-                    )
-                }
-            }
-        }
-    }
-}
-
-/** 关态 chip 的 alpha：与挂件禁用态同一档（0.38），二十处开关看起来才是一套东西。 */
-private const val DISABLED_CHIP_ALPHA: Float = 0.38f
 
 /** 隐藏槽位的空转周期：250ms 足够快地在切回瞬间接上，又不会让隐藏槽参与每帧竞争。 */
 private const val HIDDEN_SLOT_IDLE_MS: Long = 250L
