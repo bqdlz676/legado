@@ -9,9 +9,10 @@ import org.junit.Test
  * 落文 · 首屏预算与降级阶梯单测：阶梯单调只升不降、三装饰开关矩阵、翻页时长冻结。
  * 纯 JVM 断言，不触 Android / Compose。
  *
- * 覆盖口径（对应 N-049 接线验收）：
+ * 覆盖口径（对应 N-049 接线验收 + budget2 收敛）：
  *  - 阶梯 Full → NoParticles → NoGrain → NoCandle → PlainText 单向推进，到 PlainText 停住；
  *  - 粒子 / 颗粒 / 烛光三开关在五档下的取值与阶梯语义逐格对齐；
+ *  - 连续超预算帧数（streak）达到阈值才推进一档，单帧尖刺不剥层；
  *  - 翻页时长冻结常量不被降级路径读取或改写。
  */
 class OpenBudgetTest {
@@ -62,34 +63,69 @@ class OpenBudgetTest {
     }
 
     @Test
-    fun `预算内不降级超预算降一档`() {
-        // 稳态帧 16ms 预算：10ms 守住满配，20ms 剥掉最贵的粒子层。
-        assertEquals(OpenBudget.Stage.Full, OpenBudget.decide(OpenBudget.Stage.Full, 10.0, 16.0))
-        assertEquals(
-            OpenBudget.Stage.NoParticles,
-            OpenBudget.decide(OpenBudget.Stage.Full, 20.0, 16.0),
+    fun `预算内帧守住满配不累计降级`() {
+        // 稳态帧 16ms 预算：10ms 守住满配，streak 归零。
+        val decision = OpenBudget.decide(
+            stage = OpenBudget.Stage.Full,
+            streak = 2,
+            elapsedMs = 10.0,
+            budgetMs = 16.0,
+            threshold = InkTokens.OVER_BUDGET_STREAK,
         )
+        assertEquals(OpenBudget.Stage.Full, decision.stage)
+        assertEquals(0, decision.streak)
+    }
+
+    @Test
+    fun `单帧超预算不剥层只记一笔 streak 防抖`() {
+        // 单帧尖刺（GC / 着色器首编）不该立刻剥装饰：阶梯只升不降，误降回不来；
+        // 第一帧超预算 streak=1，未达阈值 3，档位原样 Full。
+        val decision = OpenBudget.decide(
+            stage = OpenBudget.Stage.Full,
+            streak = 0,
+            elapsedMs = 20.0,
+            budgetMs = 16.0,
+            threshold = InkTokens.OVER_BUDGET_STREAK,
+        )
+        assertEquals(OpenBudget.Stage.Full, decision.stage)
+        assertEquals(1, decision.streak)
     }
 
     @Test
     fun `纯文字档再超预算也停在原地`() {
-        assertEquals(
-            OpenBudget.Stage.PlainText,
-            OpenBudget.decide(OpenBudget.Stage.PlainText, 100.0, 16.0),
+        val decision = OpenBudget.decide(
+            stage = OpenBudget.Stage.PlainText,
+            streak = 2,
+            elapsedMs = 100.0,
+            budgetMs = 16.0,
+            threshold = InkTokens.OVER_BUDGET_STREAK,
         )
+        assertEquals(OpenBudget.Stage.PlainText, decision.stage)
     }
 
     @Test
     fun `预算写坏按首屏宽容预算兜底而不是永不降级`() {
-        // 非正 / 非有限预算回落 FIRST_SCREEN_BUDGET_MS=300ms：500ms 超兜底预算仍降一档，
-        // 10ms 在兜底预算内守住满配；预算写错不能变成「永不降级」。
+        // 非正 / 非有限预算回落 FIRST_SCREEN_BUDGET_MS=300ms：预存 streak=2，再来一帧 500ms
+        // 超兜底预算且达阈值，降一档；10ms 在兜底预算内守住满配。预算写错不能变成「永不降级」。
         assertEquals(
             OpenBudget.Stage.NoParticles,
-            OpenBudget.decide(OpenBudget.Stage.Full, 500.0, -1.0),
+            OpenBudget.decide(
+                stage = OpenBudget.Stage.Full,
+                streak = 2,
+                elapsedMs = 500.0,
+                budgetMs = -1.0,
+                threshold = InkTokens.OVER_BUDGET_STREAK,
+            ).stage,
         )
         assertEquals(
             OpenBudget.Stage.Full,
-            OpenBudget.decide(OpenBudget.Stage.Full, 10.0, Double.NaN),
+            OpenBudget.decide(
+                stage = OpenBudget.Stage.Full,
+                streak = 0,
+                elapsedMs = 10.0,
+                budgetMs = Double.NaN,
+                threshold = InkTokens.OVER_BUDGET_STREAK,
+            ).stage,
         )
     }
 
@@ -98,7 +134,13 @@ class OpenBudgetTest {
         // NaN / 无穷耗时视作刚好贴预算：不主动降级，避免脏数据把档位打到底。
         assertEquals(
             OpenBudget.Stage.Full,
-            OpenBudget.decide(OpenBudget.Stage.Full, Double.NaN, 16.0),
+            OpenBudget.decide(
+                stage = OpenBudget.Stage.Full,
+                streak = 0,
+                elapsedMs = Double.NaN,
+                budgetMs = 16.0,
+                threshold = InkTokens.OVER_BUDGET_STREAK,
+            ).stage,
         )
     }
 
@@ -121,7 +163,13 @@ class OpenBudgetTest {
             OpenBudget.showParticles(stage)
             OpenBudget.showGrain(stage)
             OpenBudget.showCandlelight(stage)
-            OpenBudget.decide(stage, 100.0, 16.0)
+            OpenBudget.decide(
+                stage = stage,
+                streak = 2,
+                elapsedMs = 100.0,
+                budgetMs = 16.0,
+                threshold = InkTokens.OVER_BUDGET_STREAK,
+            )
             assertEquals(400, OpenBudget.TURN_DURATION_MS_FROZEN)
         }
     }

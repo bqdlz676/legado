@@ -275,7 +275,7 @@ object InkTokens {
     /** 气泡热路径预算（ms，规格：冷启 ≤300ms、之后 ≤80ms）。 */
     const val BUBBLE_HOT_BUDGET_MS: Double = 80.0
 
-    /** 连续超预算帧数阈值：达到即触发低端降级（粒子减半、跳过噪点叠层）。 */
+    /** 连续超预算帧数阈值：达到才让 [OpenBudget] 阶梯推进一档（防抖用，单帧尖刺不剥装饰）。 */
     const val OVER_BUDGET_STREAK: Int = 3
 
     /** 冷启动 → 书架可交互红线 ≤1.8s（切片-08 启动速度；bench 写死断言）。 */
