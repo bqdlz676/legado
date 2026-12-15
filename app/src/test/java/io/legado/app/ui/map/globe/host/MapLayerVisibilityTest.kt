@@ -11,11 +11,12 @@ import org.junit.Test
 import java.io.File
 
 /**
- * 大气 / 云层可见性门单测（纯 JVM，不引 Android / Compose）。
+ * 大气 / 云层 / 河流 / 等高线 / 卫星底图可见性门单测（纯 JVM，不引 Android / Compose）。
  *
  * 覆盖：默认值、toggle 往返、关闭后快照对应字段为关、另一层不受牵连、重开恢复、
  * apply 不改入参、渲染门读快照字段、以及「可见性布尔只存一份」的结构断言。
- * 口径：渲染侧 EarthGlobePass 只读 FrameSnapshot.atmosVisible / cloudVisible；
+ * 口径：渲染侧 EarthGlobePass 只读 FrameSnapshot.atmosVisible / cloudVisible /
+ * riverVisible / contourVisible / satelliteVisible；
  * 真源唯一在 MapLayerToggles.states，scene / 门面不存第二份布尔。
  */
 class MapLayerVisibilityTest {
@@ -86,6 +87,66 @@ class MapLayerVisibilityTest {
     }
 
     @Test
+    fun `默认河流开、等高线卫星关，首帧快照三门按默认取值`() {
+        val host = newHost()
+        val snapshot = host.frame(0.016, System.currentTimeMillis())
+        assertTrue(snapshot.riverVisible)
+        assertFalse(snapshot.contourVisible)
+        assertFalse(snapshot.satelliteVisible)
+    }
+
+    @Test
+    fun `toggle 河流开关往返翻转`() {
+        val toggles = MapLayerToggles()
+        assertTrue(toggles.isOn(MapLayer.RIVER))
+        assertFalse(toggles.toggle(MapLayer.RIVER))
+        assertTrue(toggles.toggle(MapLayer.RIVER))
+    }
+
+    @Test
+    fun `toggle 等高线卫星开关往返翻转`() {
+        val toggles = MapLayerToggles()
+        assertTrue(toggles.toggle(MapLayer.CONTOUR))
+        assertFalse(toggles.toggle(MapLayer.CONTOUR))
+        assertTrue(toggles.toggle(MapLayer.SATELLITE))
+        assertFalse(toggles.toggle(MapLayer.SATELLITE))
+    }
+
+    @Test
+    fun `关闭河流只翻 riverVisible，不牵连等高线卫星门`() {
+        val host = newHost()
+        host.layerToggles.setOn(MapLayer.CONTOUR, true)
+        host.layerToggles.setOn(MapLayer.SATELLITE, true)
+        host.layerToggles.setOn(MapLayer.RIVER, false)
+        val snapshot = host.frame(0.016, System.currentTimeMillis())
+        assertFalse(snapshot.riverVisible)
+        assertTrue(snapshot.contourVisible)
+        assertTrue(snapshot.satelliteVisible)
+    }
+
+    @Test
+    fun `等高线开关往返：开 contourVisible 为真、关为假，卫星门不动`() {
+        val host = newHost()
+        host.layerToggles.setOn(MapLayer.CONTOUR, true)
+        assertTrue(host.frame(0.016, System.currentTimeMillis()).contourVisible)
+        host.layerToggles.setOn(MapLayer.CONTOUR, false)
+        val snapshot = host.frame(0.016, System.currentTimeMillis())
+        assertFalse(snapshot.contourVisible)
+        assertFalse(snapshot.satelliteVisible)
+    }
+
+    @Test
+    fun `卫星开关往返：开 satelliteVisible 为真、关为假，等高线门不动`() {
+        val host = newHost()
+        host.layerToggles.setOn(MapLayer.SATELLITE, true)
+        assertTrue(host.frame(0.016, System.currentTimeMillis()).satelliteVisible)
+        host.layerToggles.setOn(MapLayer.SATELLITE, false)
+        val snapshot = host.frame(0.016, System.currentTimeMillis())
+        assertFalse(snapshot.satelliteVisible)
+        assertFalse(snapshot.contourVisible)
+    }
+
+    @Test
     fun `apply 投影不改入参快照`() {
         val toggles = MapLayerToggles()
         val host = newHost()
@@ -113,25 +174,35 @@ class MapLayerVisibilityTest {
         val cloudField = sceneFields.first { it.name == "clouds" }
         assertEquals(AtmosphereSpec::class.java, atmosField.type)
         assertEquals(CloudSpec::class.java, cloudField.type)
-        assertFalse(sceneFields.any { isBoolean(it) && it.name.contains("atmos", true) })
-        assertFalse(sceneFields.any { isBoolean(it) && it.name.contains("cloud", true) })
+        // 可见性门名片段：大气 / 云层 / 河流 / 等高线 / 卫星；scene 内不允许出现同名布尔。
+        val gateNameFragments = listOf("atmos", "cloud", "river", "contour", "satellite")
+        assertFalse(sceneFields.any { isBoolean(it) && gateNameFragments.any { f -> it.name.contains(f, true) } })
 
-        // 门面：不另存大气 / 云层可见性布尔。
+        // 门面：不另存各图层可见性布尔。
         val controllerFields = GlobeController::class.java.declaredFields
-        assertFalse(controllerFields.any { isBoolean(it) && it.name.contains("atmos", true) })
-        assertFalse(controllerFields.any { isBoolean(it) && it.name.contains("cloud", true) })
+        assertFalse(controllerFields.any { isBoolean(it) && gateNameFragments.any { f -> it.name.contains(f, true) } })
 
-        // 快照：两门是不可变 val，不存在 var 第二份可写状态。
+        // 快照：各门是不可变 val，不存在 var 第二份可写状态。默认值与开关默认口径一致：
+        // 大气 / 云层 / 河流默认 true，等高线 / 卫星默认 false。
         val snapshotSrc = read("io/legado/app/ui/map/globe/render/FrameSnapshot.kt")
         assertTrue(snapshotSrc.contains("val atmosVisible: Boolean = true"))
         assertTrue(snapshotSrc.contains("val cloudVisible: Boolean = true"))
+        assertTrue(snapshotSrc.contains("val riverVisible: Boolean = true"))
+        assertTrue(snapshotSrc.contains("val contourVisible: Boolean = false"))
+        assertTrue(snapshotSrc.contains("val satelliteVisible: Boolean = false"))
         assertFalse(snapshotSrc.contains("var atmosVisible"))
         assertFalse(snapshotSrc.contains("var cloudVisible"))
+        assertFalse(snapshotSrc.contains("var riverVisible"))
+        assertFalse(snapshotSrc.contains("var contourVisible"))
+        assertFalse(snapshotSrc.contains("var satelliteVisible"))
 
-        // 渲染门：EarthGlobePass 确实读快照两门（防「开关翻了布尔没人读」的假接线）。
+        // 渲染门：EarthGlobePass 确实读快照各门（防「开关翻了布尔没人读」的假接线）。
         val passSrc = read("io/legado/app/ui/map/globe/host/EarthGlobePass.kt")
         assertTrue(passSrc.contains("snapshot.atmosVisible"))
         assertTrue(passSrc.contains("snapshot.cloudVisible"))
+        assertTrue(passSrc.contains("snapshot.riverVisible"))
+        assertTrue(passSrc.contains("snapshot.contourVisible"))
+        assertTrue(passSrc.contains("snapshot.satelliteVisible"))
     }
 
     /** 反射字段是否布尔（含基本类型 boolean 与装箱 Boolean 两种字段形态）。 */

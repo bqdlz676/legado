@@ -51,6 +51,15 @@ data class FrameSnapshot(
     val atmosVisible: Boolean = true,
     /** 云层可见性门：true = 画云壳环；false = 整层跳过。真源 / 读取口径同 [atmosVisible]。 */
     val cloudVisible: Boolean = true,
+    /**
+     * 河流水系可见性门：true = 画球面河流折线；false = 整层跳过。
+     * 默认 true：与开关默认值一致（F-12 默认开河流）。真源 / 读取口径同 [atmosVisible]。
+     */
+    val riverVisible: Boolean = true,
+    /** 等高线晕渲可见性门：默认 false（专业层，用户显式打开才出现）；口径同 [atmosVisible]。 */
+    val contourVisible: Boolean = false,
+    /** 卫星底图可见性门：默认 false（专业层；与等高线同属基底互斥组，规则见 core MapLayerContract）；口径同 [atmosVisible]。 */
+    val satelliteVisible: Boolean = false,
     val route: GlobeRoute?,
     val routeProgress: Double,
     val markers: List<GlobeMarker>,
@@ -65,7 +74,8 @@ data class FrameSnapshot(
     companion object {
 
         fun from(scene: GlobeScene): FrameSnapshot {
-            // 全量快照：大气 / 云层默认都在（字段默认 true）；关掉的投影由图层开关 apply 改写，本处不判开关。
+            // 全量快照：大气 / 云层 / 河流默认都在（字段默认 true），等高线 / 卫星默认关；
+            // 开关投影由图层开关 apply 改写，本处不判开关。
             val replay = scene.replay
             val route = replay.route()
             val resolutions = scene.fallback.resolveAll()

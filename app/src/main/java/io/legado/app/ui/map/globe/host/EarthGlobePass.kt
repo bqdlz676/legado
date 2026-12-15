@@ -79,6 +79,19 @@ internal fun EarthGlobePass(
         center = center,
     )
 
+    // 卫星底图层：可见性门读快照 satelliteVisible（真源在图层开关，apply 投影进快照）。
+    // 现状缺口：球面尚无卫星纹理 pass——DAY_SATELLITE 仅登记在离线素材台账（TextureKind），
+    // 未进快照装配 / 本 pass；纹理块就位后挂进本 if 体内，门位不再回摸开关。
+    if (snapshot.satelliteVisible) {
+        // 预留：卫星底图绘制块落点；当前无图元可画，空体仅把门位钉在 pass 编排里。
+    }
+
+    // 等高线晕渲层：可见性门读快照 contourVisible。现状缺口：球面无高程晕渲 / 等高线 pass
+    // （globe/terrain 仅出覆盖分类色与高程采样，未接进本 pass）；晕渲块就位后挂进本 if 体内。
+    if (snapshot.contourVisible) {
+        // 预留：等高线晕渲绘制块落点。
+    }
+
     // 势力色块：贴球壳半透明多边形（己方金 / 敌方石青 / 盟友铜 / 中立灰褐）。
     snapshot.powerLayer.powers.forEach { power ->
         val corners = power.pts.map { (lat, lng) -> proj.project(Geo.direction(lat, lng)) }
@@ -135,6 +148,12 @@ internal fun EarthGlobePass(
                 )
             }
         }
+    }
+
+    // 河流水系层：可见性门读快照 riverVisible。现状缺口：球面河流折线未进 ReplayState / 快照装配
+    // （GlobeRiver 模型在 replay/route，无种子水系）；河流折线段就位后挂进本 if 体内。
+    if (snapshot.riverVisible) {
+        // 预留：球面河流折线绘制块落点。
     }
 
     // 城池光针：沿法线穿出球面 + 顶部金点（切片 18）。

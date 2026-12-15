@@ -11,17 +11,18 @@ import io.legado.app.ui.map.globe.replay.power.PowerLayer
  *
  * 〔默认值口径〕疆域 / 城池 / 河流 / 行军路线默认开：前三层是「读图即懂」的底图信息，
  * 行军路线是回放兜底快照的必带项（首帧兜底不空白判据：快照必须带齐路线 / 光针 / 标签）；
- * 等高线 / 卫星底图默认关：专业层，像素归零待快照 layerMask 落地，用户显式打开才出现。
+ * 等高线 / 卫星底图默认关：专业层，用户显式打开才出现。
  * 大气 / 云层默认开：外圈辉光是球壳与绢帛暗底之间的边缘分界（视觉基线，关掉后球缘像硬切剪纸），
  * 云壳薄环 opacity 0.3 不压地表信息；规格未写默认值，按「首帧既有像素不改动」取开。
  *
  * 〔消费口径〕[apply] 在宿主取回快照后做一次不可变改写：关掉的行军路线置 null、城池（光针 + 城邑标签）清空、
- * 疆域换空层；大气 / 云层把可见性门投影成关（快照 atmosVisible / cloudVisible），
- * 渲染门在 EarthGlobePass 读这两个字段。河流 / 等高线 / 卫星底图目前在 pass 内直接取场景字段、不经过快照，
- * 这三层的归零要等快照加 layerMask 字段（已登记共享层请求），本类先把开关状态与判定备齐。
+ * 疆域换空层；大气 / 云层 / 河流 / 等高线 / 卫星底图把可见性门投影进快照
+ * （atmosVisible / cloudVisible / riverVisible / contourVisible / satelliteVisible），
+ * 渲染门在 EarthGlobePass 读这些字段。注：等高线 / 卫星的球面绘制块尚未接线（无晕渲层 / 卫星纹理 pass），
+ * 门先按单源→快照→渲染门口径就位，图元落位后直接挂进门内，不再回摸开关。
  *
  * 〔单源边界〕本类是八项图层唯一可变真源（states 一份 mutableMap）；快照字段只是每帧不可变投影，
- * scene / 门面不另存大气 / 云层可见性布尔，避免两处漂移。
+ * scene / 门面不另存任何图层可见性布尔，避免两处漂移。
  *
  * 适用条件：开关是进程内 UI 状态，不落盘——舆图每进一次回到 F-12 默认值，避免用户上次关掉的层
  * 变成下次「以为图坏了」的隐性问题。
@@ -70,8 +71,8 @@ class MapLayerToggles(
 
     /**
      * 把开关落到一帧快照上；返回新快照，**不改入参**（快照不可变是渲染层的前提）。
-     * 只动本开关能负责的五层：行军路线、城池、疆域、大气、云层。其余字段原样带过去——
-     * 尤其 cosmo / sky 两个可空域必须等价，否则关一个图层会把道相一起关掉。
+     * 只动本开关能负责的八层：行军路线、城池、疆域、大气、云层、河流、等高线、卫星底图。
+     * 其余字段原样带过去——尤其 cosmo / sky 两个可空域必须等价，否则关一个图层会把道相一起关掉。
      */
     fun apply(snapshot: FrameSnapshot): FrameSnapshot {
         var out = snapshot
@@ -97,6 +98,15 @@ class MapLayerToggles(
             // 渲染门：EarthGlobePass 读 snapshot.cloudVisible。
             out = out.copy(cloudVisible = false)
         }
+        // 河流 / 等高线 / 卫星底图可见性门：与大气 / 云层同口径，快照只存投影布尔、不回写开关。
+        // 为什么双向写（开→true、关→false）：等高线 / 卫星默认关，而快照每帧由 scene 全新装配，
+        // 字段默认值只是缺省兜底；用户打开后必须靠本处把 true 投影进快照，只在关时写 false 永远开不回来。
+        // 渲染门：EarthGlobePass 读 snapshot.riverVisible / contourVisible / satelliteVisible。
+        out = out.copy(
+            riverVisible = isOn(MapLayer.RIVER),
+            contourVisible = isOn(MapLayer.CONTOUR),
+            satelliteVisible = isOn(MapLayer.SATELLITE),
+        )
         return out
     }
 }
