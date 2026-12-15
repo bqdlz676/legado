@@ -1,5 +1,7 @@
 package io.legado.app.ui.tool.relativity
 
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -165,12 +167,12 @@ private fun LabHeightSlider(
                 .heightIn(min = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp)
                 .onSizeChanged { trackWidth = it.width }
                 .pointerInput(min, max) {
-                    androidx.compose.ui.input.pointer.detectTapGestures { offset ->
+                    detectTapGestures { offset ->
                         onAltitude(altitudeFromX(offset.x))
                     }
                 }
                 .pointerInput(min, max) {
-                    androidx.compose.ui.input.pointer.detectHorizontalDragGestures { change, _ ->
+                    detectHorizontalDragGestures { change, _ ->
                         onAltitude(altitudeFromX(change.position.x))
                     }
                 },

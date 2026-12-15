@@ -133,7 +133,7 @@ data class RelativityLabSnapshot(
             val metaRange = lab.obj("meta")?.arr("altitudeRangeKm")
             val critical = lab.obj("criticalPoint")
             val anchors = lab.obj("anchors")?.entrySet()?.mapNotNull { (id, el) ->
-                el.asJsonObjectOrNull()?.let { LabAnchorView(id, it.double("altitudeKm"), it.double("netUsPerDay"), it.double("srUsPerDay"), it.double("grUsPerDay"))) }
+                el.asJsonObjectOrNull()?.let { LabAnchorView(id, it.double("altitudeKm"), it.double("netUsPerDay"), it.double("srUsPerDay"), it.double("grUsPerDay")) }
             }.orEmpty()
 
             val stages = derivation?.arr("stages").orEmpty().mapNotNull { el ->
