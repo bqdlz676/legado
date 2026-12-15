@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
@@ -19,11 +20,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -292,6 +300,20 @@ fun InkReaderShell(
         ReadStatsRecorder.recordTurn(ReadBook.durChapterIndex, statsPageChars)
     }
 
+    // 翻页短播报（无障碍）：pageTick / scrollTick 变化即取当前就绪态页序，经 LiveRegion
+    // Polite 短念一次「第 N 页，共 M 页」；只报页序、不重复章名（连翻不吵，口径见 InkA11y）。
+    // 首帧不播报，避免进书即自念一页；页序 / 页数从宿主 textPageState() 现取，不存第二份镜像。
+    val announceLabel = remember { mutableStateOf<String?>(null) }
+    var announceInitialSkipped by remember { mutableStateOf(false) }
+    LaunchedEffect(pageTick, scrollTick) {
+        if (!announceInitialSkipped) {
+            announceInitialSkipped = true
+            return@LaunchedEffect
+        }
+        val ready = shellHost.textPageState() as? InkTextPageState.Ready ?: return@LaunchedEffect
+        announceLabel.value = InkA11y.announcePage(ready.pageIndex, ready.pageCount)
+    }
+
     // 宿主气泡内容被外部关闭（返回键 / 翻页 / 进度跳转 / 章切换）时，同步清掉壳侧镜像状态，
     // 避免 state 残留 Visible 锚点；内容非空时不动，展示状态仍由宿主灌入。
     LaunchedEffect(bubbleContent) {
@@ -420,6 +442,17 @@ fun InkReaderShell(
         InkTextPageSurface(
             host = shellHost,
             pageTick = pageTick,
+        )
+
+        // 无障碍翻页播报节点：LiveRegion Polite 承载短播报；纯语义节点，不画视觉内容、不抢手势。
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .size(1.dp)
+                .semantics {
+                    announceLabel.value?.let { contentDescription = it }
+                    liveRegion = LiveRegionMode.Polite
+                },
         )
 
         // 1c) 页眉页脚六槽对位浮层（patch233：六槽 + 占位符真替换；patch235：样式 / 边距接线）；

@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -234,6 +236,11 @@ private fun ProgressTrack(
     Box(
         modifier = modifier
             .height(24.dp)
+            // 进度条语义收口到 InkA11y.progressDescription：读法「已读 N%」，
+            // 不在本层另写百分比格式化；NaN / 越界由描述函数夹取兜底。
+            .semantics {
+                contentDescription = InkA11y.progressDescription(progress)
+            }
             .pointerInput(Unit) {
                 detectTapGestures { offset ->
                     val fraction = if (trackWidth > 0f) {

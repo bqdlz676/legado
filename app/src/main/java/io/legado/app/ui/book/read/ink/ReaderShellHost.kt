@@ -76,6 +76,13 @@ interface ReaderShellHost {
      * 供 Compose 文字面判定就绪态或展示明确空态文案；不持有第二份章 / 页文本。
      */
     fun textPageState(): InkTextPageState
+
+    /**
+     * 当前章标题回源读取（R5 只读不存镜像）：取 `ReadBook.curTextChapter?.title`；
+     * 章未就绪返回 null。供文字面就绪态语义组装「《章名》第 N 页，共 M 页」读法；
+     * 实现侧不自存第二份标题字段，标题真值仍归 ReadBook。
+     */
+    fun chapterTitle(): String?
 }
 
 /**

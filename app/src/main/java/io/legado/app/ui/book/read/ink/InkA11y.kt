@@ -13,8 +13,6 @@ package io.legado.app.ui.book.read.ink
  */
 object InkA11y {
 
-    const val A11Y_RETRY = "重试载入这一章"
-
     /** 页签读法：`《章名》第 3 页，共 12 页`。 */
     fun pageDescription(chapterTitle: String?, pageIndex: Int, pageCount: Int): String {
         val count = pageCount.coerceAtLeast(0)
