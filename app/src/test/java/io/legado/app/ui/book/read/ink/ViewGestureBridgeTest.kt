@@ -68,6 +68,8 @@ class ViewGestureBridgeTest {
 
         override fun currentTextPage(): TextPage? = null
 
+        override fun chapterTitle(): String? = null
+
         override fun textPageState(): InkTextPageState = InkTextPageState.NoChapter
 
         override fun retryTextPage() {}

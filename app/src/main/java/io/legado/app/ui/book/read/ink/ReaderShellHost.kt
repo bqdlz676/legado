@@ -84,6 +84,13 @@ interface ReaderShellHost {
      * 不另造第三条载入路径；契约不变式不变：不带 Context / Activity / View，不自存章 / 页 / 进度镜像。
      */
     fun retryTextPage()
+
+    /**
+     * 当前章标题回源读取（R5 只读不存镜像）：取 `ReadBook.curTextChapter?.title`；
+     * 章未就绪返回 null。供文字面就绪态语义组装「《章名》第 N 页，共 M 页」读法；
+     * 实现侧不自存第二份标题字段，标题真值仍归 ReadBook。
+     */
+    fun chapterTitle(): String?
 }
 
 /**

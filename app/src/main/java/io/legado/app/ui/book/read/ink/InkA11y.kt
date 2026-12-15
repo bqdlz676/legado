@@ -13,8 +13,6 @@ package io.legado.app.ui.book.read.ink
  */
 object InkA11y {
 
-    const val A11Y_RETRY = "重试载入这一章"
-
     /** 页签读法：`《章名》第 3 页，共 12 页`。 */
     fun pageDescription(chapterTitle: String?, pageIndex: Int, pageCount: Int): String {
         val count = pageCount.coerceAtLeast(0)
@@ -34,9 +32,6 @@ object InkA11y {
         return "第 ${pageIndex.coerceIn(0, count - 1) + 1} 页，共 $count 页"
     }
 
-    /** 进度读法：`已读 42%`；入参按 0f..1f，越界与 NaN 夹取。 */
-    fun progressDescription(progress: Float): String {
-        val safe = if (progress.isNaN()) 0f else progress.coerceIn(0f, 1f)
-        return "已读 ${(safe * 100).toInt()}%"
-    }
+    /** 进度读法：`已读 42%`；入参按 0f..1f，越界与 NaN 夹取；数值口径收口 [InkProgressFormat]。 */
+    fun progressDescription(progress: Float): String = InkProgressFormat.a11yDescription(progress)
 }

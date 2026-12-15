@@ -25,11 +25,12 @@ object InkChromeCore {
         return "$current / $totalPages"
     }
 
-    /** 进度百分比标签：0..100 夹取，恒出 `nn%`。 */
-    fun progressLabel(percent: Int): String {
-        val p = percent.coerceIn(0, 100)
-        return "$p%"
-    }
+    /**
+     * 进度百分比标签：入参已是 [InkPageProgressCore.percent] 经 [InkProgressFormat.percentOf]
+     * 收口后的 0..100 整数，这里只做边界夹取与模板包装，不再回走 Float（Int→Float→Int
+     * 二次穿越会多出一条取整缝）；数值口径仍归 [InkProgressFormat]。
+     */
+    fun progressLabel(percent: Int): String = "${percent.coerceIn(0, 100)}%"
 
     /** 剩余时长标签：分钟 ≤ 0 落空串；出 `剩 N 分钟`。 */
     fun remainLabel(remainMinutes: Int): String {

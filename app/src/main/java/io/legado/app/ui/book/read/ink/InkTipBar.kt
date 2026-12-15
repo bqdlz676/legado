@@ -27,7 +27,6 @@ import io.legado.app.help.config.ReaderInfoValues
 import io.legado.app.model.ReadBook
 import io.legado.app.utils.sysBattery
 import kotlinx.coroutines.delay
-import kotlin.math.roundToInt
 import java.util.Date
 
 /**
@@ -142,7 +141,7 @@ private fun rememberTipValues(progress: Float): ReaderInfoValues {
             battery = context.sysBattery,
             page = (ReadBook.durPageIndex + 1).toString(),
             totalPages = totalPages,
-            readProgress = "${(progress * 100).roundToInt()}%",
+            readProgress = InkProgressFormat.visibleLabel(progress),
             chapter = (ReadBook.durChapterIndex + 1).toString(),
             totalChapters = ReadBook.chapterSize.coerceAtLeast(1).toString(),
         )

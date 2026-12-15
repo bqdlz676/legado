@@ -21,6 +21,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -105,15 +106,22 @@ fun InkTextPageSurface(
             },
             modifier = Modifier
                 .fillMaxSize()
-                // 无障碍读法收口到 InkA11y：页序 1 起、章名缺失退化为纯页序，与底部进度同口径。
-                .semantics {
-                    val ready = state as? InkTextPageState.Ready
-                    contentDescription = InkA11y.pageDescription(
-                        chapterTitle = null,
-                        pageIndex = ready?.pageIndex ?: 0,
-                        pageCount = ready?.pageCount ?: 0,
-                    )
-                },
+                // 无障碍读法收口到 InkA11y。就绪态：页序 1 起、章名缺失退化为纯页序，与底部进度同口径。
+                // 非就绪态：底层文字面整体清出语义树（clearAndSetSemantics 连子节点一并摘除），
+                // 空态叠层（标题 + 说明）是唯一朗读来源，避免底层空态描述与叠层文案被念两遍。
+                .then(
+                    if (state is InkTextPageState.Ready) {
+                        Modifier.semantics {
+                            contentDescription = InkA11y.pageDescription(
+                                chapterTitle = host.chapterTitle(),
+                                pageIndex = state.pageIndex,
+                                pageCount = state.pageCount,
+                            )
+                        }
+                    } else {
+                        Modifier.clearAndSetSemantics {}
+                    }
+                ),
         )
 
         // 通用空态块受壳层互斥闸控制：胜出方为横排正文空 / 离线无缓存时本块压住；

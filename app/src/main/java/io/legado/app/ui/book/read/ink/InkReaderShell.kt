@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -27,14 +28,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import kotlinx.coroutines.delay
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.frostGlass
 import io.legado.app.help.bubble.contract.Action
@@ -307,6 +314,28 @@ fun InkReaderShell(
         ReadStatsRecorder.recordTurn(ReadBook.durChapterIndex, statsPageChars)
     }
 
+    // 翻页短播报（无障碍）：pageTick / scrollTick 变化取当前就绪态页序，经 LiveRegion Polite
+    // 短念「第 N 页，共 M 页」；只报页序、不重复章名（口径见 InkA11y）。
+    // 去抖（验收 P1）：窗口 [InkAnnouncePolicy.DEBOUNCE_MS] 内连翻只留最后一次；本 effect 在
+    // 下次 tick 时被取消、delay 重启计时，静默满窗后落地末页——只防抖、不丢停住的那一页。
+    // 复位（验收 P2）：离开就绪态（非 Ready）时待播与已播一并清空，隐藏节点不残留旧页序。
+    // 决策 / 复位规则收口纯 JVM 状态机 [InkAnnounceDebouncer]，壳层不存第二份页序镜像。
+    val announceLabel = remember { mutableStateOf<String?>(null) }
+    val announceDebouncer = remember { InkAnnounceDebouncer() }
+    LaunchedEffect(pageTick, scrollTick) {
+        val decision = announceDebouncer.onTick(shellHost.textPageState()) { ready ->
+            InkA11y.announcePage(ready.pageIndex, ready.pageCount)
+        }
+        when (decision) {
+            InkAnnounceDebouncer.Decision.Reset -> announceLabel.value = null
+            InkAnnounceDebouncer.Decision.IgnoredInitial -> Unit
+            InkAnnounceDebouncer.Decision.Pending -> {
+                delay(InkAnnouncePolicy.DEBOUNCE_MS)
+                announceLabel.value = announceDebouncer.settle(System.currentTimeMillis())
+            }
+        }
+    }
+
     // 宿主气泡内容被外部关闭（返回键 / 翻页 / 进度跳转 / 章切换）时，同步清掉壳侧镜像状态，
     // 避免 state 残留 Visible 锚点；内容非空时不动，展示状态仍由宿主灌入。
     LaunchedEffect(bubbleContent) {
@@ -438,6 +467,17 @@ fun InkReaderShell(
             host = shellHost,
             pageTick = pageTick,
             genericEmptyVisible = emptySlot is InkEmptySlot.Generic,
+        )
+
+        // 无障碍翻页播报节点：LiveRegion Polite 承载短播报；纯语义节点，不画视觉内容、不抢手势。
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .size(1.dp)
+                .semantics {
+                    announceLabel.value?.let { contentDescription = it }
+                    liveRegion = LiveRegionMode.Polite
+                },
         )
 
         // N-003 横排正文空态：仅裁决胜出方为 HorizontalBody 时叠居中两行文案；竖排 / 就绪 /

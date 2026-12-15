@@ -277,6 +277,9 @@ class InkReadController(
     override fun currentTextPage(): TextPage? =
         ReadBook.curTextChapter?.getPage(ReadBook.durPageIndex)
 
+    /** 章名回源缝：直读 [ReadBook.curTextChapter]?.title，不在控制器内缓存第二份标题镜像。 */
+    override fun chapterTitle(): String? = ReadBook.curTextChapter?.title
+
     /**
      * 文字面状态归类（B4-07）：书 / 章 / 页就绪度全部从 [ReadBook] 现取，交
      * [InkTextPageResolver] 归类为就绪态或四类空态之一；不存第二份页文本 / 进度镜像。
