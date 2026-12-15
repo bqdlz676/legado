@@ -119,3 +119,75 @@
 - 本地未跑 gradlew / gradle / javac / kotlinc（按禁令，编译结论只认云端 CI）；本单测均为纯 JVM 断言，不触 Android 动画类。
 - `LIST_RUBBER_BAND_ENABLED` 为规则槽位（false）；现有列表组件未开启自定义 overscroll / 橡皮筋拉伸，未引入实验性 overscroll API。
 - 弹簧刚度 / 阻尼比规格原文未给数值，沿用既有冻结档 220f / 0.75f 作为单源；SLIDE 档 300f / 0.80f 为横排滑动专属，未在切片-15 数值表内。
+
+## 七、验收返修（独立验收 FAIL 8 条逐条闭环）
+
+- 返修基线：`02d48b430`（wip/MOTION400）；规格原文仍为 `docs/落文-规格切片/切片-15-全局动效铁律.md`。
+- 共享件：`app/src/main/java/io/legado/app/ui/components/LoaderDots.kt`（顶层 `LoaderDots`，点数 / 600ms 周期 / 1/3 相位 / 默认云灰 / 竖排布局全部收口于此）。
+
+### 1. Sheet 曲线自造 bezier（改规范 ease-out）
+
+- 改前：`ComponentPalette.kt:183` `SHEET_EASING = [0f, 0f, 0.2f, 1f]`（自造曲线，规格原文只写「默认 ease-out」）。
+- 改后：`ComponentPalette.kt:183` `SHEET_EASING = [0f, 0f, 0.58f, 1f]`，与 Compose `EaseOut` 同值。
+- 新增断言：`GlobalMotionTokensTest.kt:97` `sheet easing is Compose ease-out 0 0 0_58 1`（`assertArrayEquals` 钉住四个控制点）。
+
+### 2. WaitOverlay 三点取色（分隔线 → 云灰）
+
+- 改前：`WaitOverlay.kt:121` 点色 `ComponentTokens.colorDivider`（8% 墨褐分隔线，遮罩上几乎不可见）。
+- 改后：`WaitOverlay.kt:44-48` 改调共享 `LoaderDots`；点色走 `LoaderDots.kt:38` 默认 `ComponentTokens.textTertiary`（#9B9687 云灰）。
+
+### 3. WaitOverlay 三点脱拍（delayMillis 塞进 repeatable）
+
+- 改前：`WaitOverlay.kt:77-103` 三点各自 `infiniteRepeatable(tween(phaseMs, delayMillis = 0/phase/2·phase))`，重复周期被 delay 拉成 200/400/600ms 长期脱拍。
+- 改后：`WaitOverlay.kt:44` 委托 `LoaderDots`；`LoaderDots.kt:43-54` 单一 600ms sweep；`LoaderDots.kt:61` 相位 `(sweep + index / LOADER_DOT_COUNT) % 1f`，三点相差 1/3 周期。
+
+### 4. InkButton.InkLoadingDots（约 30 处调用）+ ViewLayerVideo 点色
+
+- 改前：`InkButton.kt:50-80` 默认色 `ComponentTokens.brandGold`、`Row` 横排、keyframes 周期 `DURATION_CARD*2`（500ms）、`index*60` 错峰。
+- 改后：`InkButton.kt:43-50` 薄委托 `LoaderDots`；默认色 `InkButton.kt:45` `ComponentTokens.textTertiary`；竖排 / 600ms / 1/3 相位分别见 `LoaderDots.kt:55` / `:48` / `:61`。
+- `ViewLayerVideo.kt:451`：改前 `InkLoadingDots(dotColor = ComponentTokens.brandGold)` → 改后 `dotColor = ComponentTokens.textTertiary`。
+
+### 5. InkHalfSheet.HalfSheetLoadingDots（:312 现役调用）
+
+- 改前：`InkHalfSheet.kt:424-451` `Row` 横排、`brandGold`、硬编码 600ms 与 `100 + index*80` 错峰。
+- 改后：`InkHalfSheet.kt:417-419` `LoaderDots()`，色 / 周期 / 相位 / 竖排全部走共享件。
+
+### 6. BookshelfScreen.RefreshingIndicator
+
+- 改前：`BookshelfScreen.kt:1309` 硬编码 `tween(600)`；`:1327` 点色 `ShelfTokens.brandGold`；本就 `Column` 竖排；相位 `index*0.33f`。
+- 改后：`BookshelfScreen.kt:1305-1313` `LoaderDots`，`dotColor = ShelfTokens.textTertiary`；周期走 `LoaderDots.kt:48` `LOADER_DOT_CYCLE_MS`；相位 `LoaderDots.kt:61` 1/3 周期。
+
+### 7. SearchFallback.SearchLoadingDots
+
+- 改前：`SearchFallback.kt:47` `Row` 横排；`:67` 硬编码 600；`index*150` 错峰（色已合规 `SearchTokens.TEXT_TERTIARY`，未动）。
+- 改后：`SearchFallback.kt:41-47` `LoaderDots`，`dotColor = SearchTokens.TEXT_TERTIARY`；竖排 / 600ms / 1/3 相位走共享件。
+
+### 8. 测试补强（Sheet 曲线 + Peel 弹簧字面量锚点）
+
+- 新增断言：`GlobalMotionTokensTest.kt:101` `sheet easing is Compose ease-out 0 0 0_58 1`。
+- 新增断言：`GlobalMotionTokensTest.kt:135` `peel spring anchor values are 220 stiffness and 0_75 damping`（直接钉 `InkTokens.PEEL_SPRING_STIFFNESS = 220f`、`PEEL_SPRING_DAMPING_RATIO = 0.75f`；两端转发全等抓不到 InkTokens 自身漂移）。
+- 既有断言保留：`GlobalMotionTokensTest.kt:127` `peel spring spec delegates to single InkTokens source`（`InkTurnMotion.PEEL_SPEC` 与 InkTokens 转发全等）；`:119` `loader uses three vertical dots on 600ms cycle`（点数 3 / 周期 600）。
+
+### 9. CI 返修：float[] assertArrayEquals 补 delta 重载
+
+- CI 回执（@02d48b430）：`GlobalMotionTokensTest.kt:66/74/82/90` 报「None of the following candidates is applicable」。根因：JUnit4 `org.junit.Assert` 对 `float[]` 只有 `assertArrayEquals(float[], float[], float delta)` 重载，两参版本只对 `Object[]` 存在。
+- 改后：五条曲线断言全部补 `1e-6f` delta —— `GlobalMotionTokensTest.kt:66-70`（气泡）、`:75-79`（卡片）、`:84-88`（翻页）、`:93-97`（遮罩）、`:104-108`（Sheet）。
+- 证据口径：本地未跑编译，签名适配依据为 JUnit4 `Assert` API；最终编译 / 单测结论以云端 CI 为准，本报告不写「编译通过」。
+
+### 共享实现抽取结论
+
+- 已抽：`LoaderDots.kt` 为唯一加载点核心。四族 + 等待遮罩原本在周期、相位、点色三处各自分叉，本轮再不抽就会出现第五种写法；共享核心收口点数 / 周期 / 相位 / 默认云灰色 / 竖排布局，宿主仅传 `dotSize` / `spacing` / 必要覆写色。
+- 风险控制：旧四族 composable 名与签名保留为薄委托，全站约 30 处 `InkLoadingDots` 调用点零改动；抽取范围只限加载指示，未连带改动画曲线或尺寸体系。
+
+### 三条返修硬约束核验
+
+1. 错峰脱拍：五族代码内已无 `delayMillis`（grep 核验）；单一 600ms sweep，相位差 1/3 周期。
+2. 同名遮蔽：`LoaderDots` / `InkLoadingDots` / `SearchLoadingDots` / `RefreshingIndicator` / `HalfSheetLoadingDots` 全仓各仅定义一次，无布局作用域内同名扩展；调用点均显式 import 顶层件，未出现 scope 同名静默胜出。
+3. 一次性效果：本轮未新增 `LaunchedEffect` 或状态布尔边沿触发；加载点为常驻无限动画，不涉及 one-shot 事件补发。
+
+### 边界
+
+- 未跑 gradlew / gradle / javac / kotlinc（按禁令，编译结论只认云端 CI）。
+- 书架旧三角波 alpha 改为共享窗口三角脉冲（前半程升 1、后半程回落常驻），视觉口径以规格「依次亮灭」为准。
+- 本轮返修入库文件：`ComponentPalette.kt`、`LoaderDots.kt`（新增）、`InkButton.kt`、`InkHalfSheet.kt`、`dialog/WaitOverlay.kt`、`viewlayer/ViewLayerVideo.kt`、`BookshelfScreen.kt`、`SearchFallback.kt`、`GlobalMotionTokensTest.kt` + 本报告。
+- 返修代码提交 HEAD：`ca28a7b326cd2509e499ccee3d055f171f0f6292`（9 个主代码 / 测试文件 + 新增 `LoaderDots.kt`）；本报告紧随其后提交，分支最终 HEAD 以远端 `wip/MOTION400` 推送后 `git ls-remote` 对账为准。
