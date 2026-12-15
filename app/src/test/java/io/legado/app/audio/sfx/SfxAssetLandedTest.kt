@@ -23,7 +23,7 @@ import java.io.File
 class SfxAssetLandedTest {
 
     @Test
-    fun `十二可播条目对应的 wav 资产在 assets/sfx 下真实落档且互不重复`() {
+    fun `十二可播条目对应的 wav 资产在 assets_sfx 下真实落档且互不重复`() {
         val root = repositoryRoot()
         val assetsDir = File(root, "app/src/main/assets")
         val resolved = SfxAssetKeys.PLAYABLE.map { key ->
@@ -63,7 +63,7 @@ class SfxAssetLandedTest {
     }
 
     @Test
-    fun `res/raw 下不再有 ink 前缀的 ogg 休眠轨`() {
+    fun `res_raw 下不再有 ink 前缀的 ogg 休眠轨`() {
         val root = repositoryRoot()
         val rawDir = File(root, "app/src/main/res/raw")
         assertTrue("raw 目录必须可读: ${rawDir.absolutePath}", rawDir.isDirectory)
