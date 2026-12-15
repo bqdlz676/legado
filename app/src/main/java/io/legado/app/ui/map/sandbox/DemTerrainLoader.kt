@@ -121,7 +121,12 @@ object DemTerrainLoader {
         if (callbacksRegistered) return
         synchronized(this) {
             if (callbacksRegistered) return
-            appCtx.registerComponentCallbacks(object : ComponentCallbacks2 {
+            // 为什么兜 runCatching：截图帧 / 纯 JVM 单测没有 Application 进程，splitties appCtx
+            // 未初始化，访问其 getter 会在 getProcessName() 处抛 NPE；该订阅只负责低内存清缓存，
+            // 缺宿主时跳过注册即可，不阻塞 DEM 装载与首帧渲染。真机 Application 初始化后 appCtx
+            // 恒可得，进程级回调照常注册生效（口径对照 audio/SfxModePrefStore 的 appCtx 兜底）。
+            val host = runCatching { appCtx }.getOrNull() ?: return
+            host.registerComponentCallbacks(object : ComponentCallbacks2 {
                 override fun onTrimMemory(level: Int) {
                     if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) {
                         DemTerrainCache.clear()
