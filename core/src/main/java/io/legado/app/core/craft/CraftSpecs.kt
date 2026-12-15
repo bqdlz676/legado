@@ -155,6 +155,9 @@ object CraftSpecs {
         finiteCheckSecondary = false,
         primaryKnownBeforeIdempotent = true,
         flagCountWhenClamped = false,
+        // 地沥青 onSetPurity 同样带墨杏式小口径：rawMesh == mesh 才算幂等、成功后 rawMesh = mesh。
+        idempotentRequiresSecondaryUnclamped = true,
+        resyncSecondaryRawOnPrimarySuccess = true,
     )
 
     /**
