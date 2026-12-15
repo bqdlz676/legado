@@ -65,7 +65,9 @@ class VerticalTextLayoutTest {
         val terms = listOf("鲁隐公元年", "郑伯克段于鄢", "晋")
         assertEquals("鲁隐公元年", VerticalTextPages.termCovering(flat, 2, terms))
         assertEquals("郑伯克段于鄢", VerticalTextPages.termCovering(flat, 6, terms))
-        assertEquals("晋", VerticalTextPages.termCovering(flat, 12, terms))
+        // 「鲁隐公元年郑伯克段于鄢晋侯」下标：0-4 鲁隐公元年 / 5-10 郑伯克段于鄢 / 11 晋 / 12 侯
+        assertEquals("晋", VerticalTextPages.termCovering(flat, 11, terms))
+        assertNull(VerticalTextPages.termCovering(flat, 12, terms))
         assertNull(VerticalTextPages.termCovering("ABC", 1, terms))
         assertNull(VerticalTextPages.termCovering(flat, 999, terms))
     }
