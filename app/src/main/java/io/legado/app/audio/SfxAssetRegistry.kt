@@ -19,7 +19,7 @@ package io.legado.app.audio
  * 本就没有音频，不是缺资产。
  *
  * 状态位仍为 [SfxAssetStatus.PLACEHOLDER]：合成音是「能出声、时长对齐」的占位素材，
- * 不是 CC0 成品，不计入授权台账；成品素材入库时同名覆盖 `assets/sfx/*.wav` 即可，
+ * 不是 CC0 成品，不计入授权台账；成品素材入库时同名覆盖 `assets/sfx/{suffix}.wav` 即可，
  * 代码零改动。
  */
 object SfxAssetRegistry {

@@ -177,7 +177,7 @@ object InkSoundPool {
 
     /**
      * 预加载：逐条登记占位 / 缺失告警；可播条目按 [SfxAssetRegistry.assetPath] 解析到
-     * `assets/sfx/*.wav` 后在此逐条 `load` 并回填 [soundIds]（docs/落文-规格切片/切片-23-全App音效.md:44）。
+     * `assets/sfx/{suffix}.wav` 后在此逐条 `load` 并回填 [soundIds]（docs/落文-规格切片/切片-23-全App音效.md:44）。
      */
     fun preload() {
         runCatching {

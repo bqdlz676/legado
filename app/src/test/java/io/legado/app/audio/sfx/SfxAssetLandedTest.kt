@@ -13,7 +13,7 @@ import java.io.File
  * D27 音效资产落档守护（纯 JVM，读源盘目录）。
  *
  * 单轨收口后把守口径：
- * ① 12 个可播键逐条经 [SfxAssetRegistry.assetPath] 解析到 `assets/sfx/*.wav`，
+ * ① 12 个可播键逐条经 [SfxAssetRegistry.assetPath] 解析到 `assets/sfx/{suffix}.wav`，
  *    文件真实存在、非空，且 12 条路径互不重复；
  * ② 两项静音条目按规格本就没有音频，对应 wav 不得随包落档；
  * ③ `app/src/main/res/raw/` 下不得再有 `ink_*.ogg` 旧休眠轨（谁误加回 ogg 轨，这里直接红）。
