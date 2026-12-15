@@ -1,18 +1,21 @@
 package io.legado.app.ui.book.read.ink
 
 import android.view.ViewGroup
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import io.legado.app.R
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import io.legado.app.ui.book.read.page.ContentTextView
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
 
@@ -84,28 +87,45 @@ fun InkTextPageSurface(
                     view.setContent(page)
                 }
             },
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                // 无障碍读法收口到 InkA11y：页序 1 起、章名缺失退化为纯页序，与底部进度同口径。
+                .semantics {
+                    val ready = state as? InkTextPageState.Ready
+                    contentDescription = InkA11y.pageDescription(
+                        chapterTitle = null,
+                        pageIndex = ready?.pageIndex ?: 0,
+                        pageCount = ready?.pageCount ?: 0,
+                    )
+                },
         )
 
         if (state !is InkTextPageState.Ready) {
-            BasicText(
-                text = stringResource(emptyMessageRes(state)),
+            // 空态文案唯一出处：InkEmptyStates（标题 + 说明两行），不在此处另写死文案。
+            val hint = InkEmptyStates.hintFor(state) ?: InkEmptyStates.fallback(state)
+            // 两行分字号：标题略大于说明，说明用纸面次要色；行距放宽，避免两行挤成一块。
+            Column(
                 modifier = Modifier.align(Alignment.Center),
-                style = TextStyle(
-                    fontFamily = InkFonts.composeFamily,
-                    fontSize = 14.sp,
-                    color = palette.muted,
-                ),
-            )
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                BasicText(
+                    text = hint.title,
+                    style = TextStyle(
+                        fontFamily = InkFonts.composeFamily,
+                        fontSize = 15.sp,
+                        color = palette.ink,
+                    ),
+                )
+                BasicText(
+                    text = hint.detail,
+                    style = TextStyle(
+                        fontFamily = InkFonts.composeFamily,
+                        fontSize = 12.5.sp,
+                        color = palette.muted,
+                    ),
+                )
+            }
         }
     }
-}
-
-/** 四类空态 → 文案资源映射；就绪态不调用本映射。 */
-private fun emptyMessageRes(state: InkTextPageState): Int = when (state) {
-    is InkTextPageState.NoBook -> R.string.book_not_exist
-    is InkTextPageState.NoChapter -> R.string.content_empty
-    is InkTextPageState.EmptyContent -> R.string.content_empty
-    is InkTextPageState.LayoutFailed -> R.string.unknown_error
-    is InkTextPageState.Ready -> R.string.data_loading
 }

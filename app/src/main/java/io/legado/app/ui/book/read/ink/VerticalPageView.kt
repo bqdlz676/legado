@@ -191,6 +191,12 @@ class VerticalPageView @JvmOverloads constructor(
     private var frameCallback: Choreographer.FrameCallback? = null
     private var lastFrameMs = 0L
     private var overBudgetStreak = 0
+
+    /**
+     * 首屏/稳态降级档位（OpenBudget 单源）：只升不降，且永不改翻页时长。
+     * 与 overBudgetStreak 并存：streak 管连续超预算的次数，档位管「已经剥到第几层装饰」。
+     */
+    private var openStage = OpenBudget.Stage.Full
     private var degraded = false
 
     /** 最近一次用户交互（点字 / 翻页）时间戳；静置超时后氛围粒子暂停。 */
@@ -673,12 +679,14 @@ class VerticalPageView @JvmOverloads constructor(
      * 超时后粒子停在当前位置，不再漂移 / 明灭，避免读古书盯页五分钟白烧 GPU。
      */
     private fun ambientMotionActive(nowMs: Long): Boolean =
-        !InkSpec.isLowSpec() && !degraded &&
+        !InkSpec.isLowSpec() && !degraded && OpenBudget.showParticles(openStage) &&
             nowMs - lastInteractionMs <= InkTokens.PARTICLE_IDLE_PAUSE_MS &&
             particles.any { it.vxRatioPerSec != 0f || it.vyRatioPerSec != 0f }
 
     private fun noteFrameBudget(drawStartNanos: Long) {
         val elapsedMs = (System.nanoTime() - drawStartNanos) / 1_000_000.0
+        // 帧耗时超过预算即按阶梯剥一层装饰（Full→无粒子→无颗粒→无烛光→纯文字），只升不降。
+        openStage = OpenBudget.decide(openStage, elapsedMs, InkTokens.FRAME_BUDGET_MS)
         overBudgetStreak = InkSpec.recordFrame(
             streak = overBudgetStreak,
             elapsedMs = elapsedMs,
