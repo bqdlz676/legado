@@ -8,6 +8,7 @@ import io.legado.app.base.adapter.ItemViewHolder
 import io.legado.app.base.adapter.RecyclerAdapter
 import io.legado.app.constant.AppConst
 import io.legado.app.databinding.ItemImportBookBinding
+import io.legado.app.ui.components.InkIconSet
 import io.legado.app.utils.ConvertUtils
 import io.legado.app.utils.FileDoc
 import io.legado.app.utils.gone
@@ -48,7 +49,19 @@ class ImportBookAdapter(context: Context, val callBack: CallBack) :
                         ivIcon.visible()
                         cbSelect.invisible()
                     } else {
-                        ivIcon.invisible()
+                        // 未上架册按扩展名落文件类型图标（epub/txt/pdf）；其余扩展名仍留空位，不假造类型徽记。
+                        val typeRes = when (item.name.substringAfterLast(".").lowercase()) {
+                            "epub" -> InkIconSet.TYPE_EPUB
+                            "txt" -> InkIconSet.TYPE_TXT
+                            "pdf" -> InkIconSet.TYPE_PDF
+                            else -> 0
+                        }
+                        if (typeRes != 0) {
+                            ivIcon.setImageResource(typeRes)
+                            ivIcon.visible()
+                        } else {
+                            ivIcon.invisible()
+                        }
                         cbSelect.visible()
                     }
                     llBrief.visible()
