@@ -14,24 +14,29 @@ import org.junit.Test
 class InkIconSetTest {
 
     /**
-     * 尚未上屏（未接线）清单：资源在位、有登记表锚，但界面还没有任何入口取用。
+     * 尚未上屏（未接线）清单：资源在位、有登记表锚，但界面还没有任何可见入口取用。
      *
      * 为什么只留这一张手写清单：上一版把 WIRED 手写成 emptyList()，而 icons / icons2 / icons3
-     * 三槽早已把 57 枚接进界面，清单与事实脱节却「测试全绿」——手写两张清单必然漂移。
-     * 现改为「只手写未上屏 5 枚，已上屏由 ALL 减去它派生」，清单不可能再与全量脱节。
+     * 三槽早已把多数图标接进界面，清单与事实脱节却「测试全绿」——手写两张清单必然漂移。
+     * 现改为「只手写未上屏清单，已上屏由 ALL 减去它派生」，清单不可能再与全量脱节。
      *
-     * 现余 5 枚未上屏的真实原因（回源见各分支交付报告）：
-     *  - PAINT：更多菜单入口已建，但画板闭环未全通；待画板能力接线后再迁出；
-     *  - SYNC：仓内无账号 / 云同步链路，只有一个「未开启」提示，不放假按钮；
-     *  - STATE_EMPTY：空态卡已用，但目录页/横排空态尚未统一走该卡；
-     *  - GLOBE_ATMOS / GLOBE_CLOUD：图层开关状态与渲染门已补（wip/zr-layers），待验收后迁出。
+     * 口径对账（2026-12-15，独立验收对集成分支 `wip/integ-zr` 逐枚回源后复核）：
+     *  - 早先误挂在未上屏的 PAINT / STATE_EMPTY / GLOBE_ATMOS / GLOBE_CLOUD 四枚，
+     *    验收确认早已上屏，已迁出本清单：
+     *    · PAINT：阅读更多菜单 → 墨板入口（`ReaderActionIcons` → `ReaderAction.PAINT`，
+     *      宿主 `InkMoreMenuSheet`）；
+     *    · STATE_EMPTY：空书架 / 空态卡（`StateIcons` 空态映射）；
+     *    · GLOBE_ATMOS / GLOBE_CLOUD：地球仪图层开关（`GlobeLayerIcons` 大气 / 云层映射）。
+     *  - 其余 60 枚已上屏锚点按域分组登记在各适配器（`PaintToolIcons` / `SystemColorIcons` /
+     *    `InkSfxIcons` / `PopupActionIcons` / `ReaderActionIcons` / `StateIcons` /
+     *    `TopicIcons` / `ArtifactAtlasIcons` / `MapModeIcons` / `SimControlIcons` /
+     *    `FileTypeIcons` / `GlobeLayerIcons`），逐枚 file:line 见
+     *    `docs/交付-ICONSET-图标集收口-20261215.md` §6.1。
+     *  - 现唯一真正无宿主的是 [SYNC]：仓内无账号 / 云同步链路，页眉仅有「未开启」提示
+     *    （`ShelfSyncGate.enabled = false`），不放假按钮；同步动作链路落地后再从本清单迁出。
      */
     private val NOT_WIRED: List<Int> = listOf(
-        InkIconSet.PAINT,
         InkIconSet.SYNC,
-        InkIconSet.STATE_EMPTY,
-        InkIconSet.GLOBE_ATMOS,
-        InkIconSet.GLOBE_CLOUD,
     )
 
     /**
@@ -86,11 +91,11 @@ class InkIconSetTest {
     }
 
     @Test
-    fun wired_covers_fifty_seven_icons_after_three_wiring_slots() {
-        // 57 = 62 - 5（PAINT / SYNC / STATE_EMPTY / GLOBE_ATMOS / GLOBE_CLOUD）；合并 icons·icons2·icons3 后的实测口径。
+    fun wired_covers_sixty_one_icons_after_reconciliation() {
+        // 61 = 62 - 1（仅 SYNC 无宿主）；早先误挂的 PAINT / STATE_EMPTY / ATMOS / CLOUD 已迁出。
         // 这不是拍脑袋数字：任一槽退回未接线或清单被误改，这条立刻红。
-        assertEquals(57, WIRED.size)
-        assertEquals(5, NOT_WIRED.size)
+        assertEquals(61, WIRED.size)
+        assertEquals(1, NOT_WIRED.size)
     }
 
     @Test

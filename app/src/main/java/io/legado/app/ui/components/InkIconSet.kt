@@ -16,12 +16,10 @@ import io.legado.app.R
  *  - 只登记 `R.drawable.*`，不在这里画图、不在这里定尺寸；线宽 1.5px、暗铜 #8B6914、
  *    选中暖金 #D4A54A、24×24dp 这些口径在 VectorDrawable 文件本体里。
  *
- * 待接线槽位（按优先级，接完即可从本表取用）：
- *  1. 导航 3 Tab（书架/发现/设置）——规格 N-014 只要 3 个导航位，`ic_nav_*` 本轮未画；
- *  2. 名物 17 类入口（气泡 Sheet / 名物列表）——用 [NAME_CATEGORIES]；
- *  3. 地图三态（2D / 3D / 地球仪）——用 [MAP_MODES]；
- *  4. 阅读页底栏音频三态——用 [AUDIO_STATES]；
- *  5. 画板工具栏——用 [PAINT_TOOLS]。
+ * 接线口径：各域分组（[NAME_CATEGORIES] / [PAINT_TOOLS] / [MAP_MODES] / [AUDIO_STATES] /
+ * [SYSTEM_COLORS] 等）由对应界面适配器取用；「已上屏 / 未上屏」的唯一对账清单在
+ * `InkIconSetTest` 的 `NOT_WIRED`（已上屏由 `ALL - NOT_WIRED` 派生），本表不另写会漂移的待接线清单。
+ * 导航 3 Tab 走 main 既有 `ic_tab_*` 资源，不在本表 62 枚内。
  */
 object InkIconSet {
 
@@ -95,6 +93,11 @@ object InkIconSet {
     @DrawableRes val COLOR_FLOWER_BLUE = R.drawable.ic_color_flower_blue
     @DrawableRes val COLOR_VINE_YELLOW = R.drawable.ic_color_vine_yellow
 
+    // ── 推演别名（切片-24:79/:80 注明与既有文件同图：图层同画板图层、BGM 同音乐图标；
+    // 物理 XML 按规格文件名各落一份副本，此处登记锚住，避免再被零引用清理删掉） ──
+    @DrawableRes val SIM_LAYERS = R.drawable.ic_sim_layers
+    @DrawableRes val SIM_BGM = R.drawable.ic_sim_bgm
+
     // ── 单件 ──
     @DrawableRes val ANNOTATE = R.drawable.ic_annotate
     @DrawableRes val SYNC = R.drawable.ic_sync
@@ -138,4 +141,7 @@ object InkIconSet {
         AUDIO_STATES + POPUP_ACTIONS + SIM_CONTROLS + FILE_TYPES + SYSTEM_COLORS +
         listOf(ANNOTATE, SYNC, THEME_SWATCH, TOGGLE_LAYOUT, TOPIC_BATTLE, TOPIC_MARX,
             STATE_EMPTY, STATE_NOTFOUND)
+
+    /** 别名文件锚点：不计入 [ALL]（图形与既有文件重复，去重断言不纳入），仅保证物理 XML 有代码引用。 */
+    val ALIAS_REFS: List<Int> = listOf(SIM_LAYERS, SIM_BGM)
 }
