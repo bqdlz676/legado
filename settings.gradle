@@ -45,11 +45,11 @@ dependencyResolutionManagement {
                 includeModule("org.htmlunit", "htmlunit-core-js")
             }
         }
-        // 国内镜像优先（仅模块依赖解析；pluginManagement 不动，插件仍走基线 google/portal/central）。
-        // public 代理 Maven Central，承接 Central-only 构件绕开 429；官方源保留兜底，缺包自动回退。
-        maven {
-            url = uri("https://maven.aliyun.com/repository/public")
-        }
+        // 官方源优先（2026-12-15 改序）：原先 aliyun 置顶，aliyun 一 502 就被 Gradle 判「仓库已禁用」，
+        // 整条 appDebugCompileClasspath 解析随之失败——实测 wip/zr-icons2、zr-icons3、zr-fb2、zr-night2、zr-layers
+        // 五支分支连跑多轮全红在 `Could not GET ...aliyun... 502`，代码一行没错。Central 放首位后，
+        // aliyun 只作 429 兜底：它挂了也只是 fallback 少一条，不会把整个解析带崩。
+        mavenCentral()
         //原仓库
         google {
             content {
@@ -64,7 +64,10 @@ dependencyResolutionManagement {
                 includeGroupByRegex("com\\.github.*")
             }
         }
-        mavenCentral()
+        // 兜底：Central 429 / 限流时改走国内代理（顺序已在上面说明，别再置顶）。
+        maven {
+            url = uri("https://maven.aliyun.com/repository/public")
+        }
 
         //镜像仓库,无法连接源仓库自行启用镜像仓库,不要提交修改
         //maven { url "https://maven-central-asia.storage-download.googleapis.com/maven2/" }
