@@ -4,6 +4,7 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
+  <!-- 飞鸟翅膀弧线：起(6,12) 贝塞尔控制点(12,6) 收(18,12)，翅膀向上 -->
   <path
       android:pathData="M6,12 Q12,6 18,12"
       android:strokeWidth="1.5"
