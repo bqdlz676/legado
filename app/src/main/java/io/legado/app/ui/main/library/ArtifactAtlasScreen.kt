@@ -1,6 +1,7 @@
 package io.legado.app.ui.main.library
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,8 +34,10 @@ import android.content.Intent
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -295,10 +298,13 @@ private fun CategoryChips(
             )
         }
         items(categories, key = { it.registrationId }) { category ->
+            // 为什么接这里：类目横排是名物 17 类在图鉴页的唯一入口，按 ArtifactAtlasIcons
+            // 落 NAME_CATEGORIES 矢量图；无图标的两类保持纯文字 chip，计数与可点区域不变。
             Chip(
                 title = category.displayName,
                 count = category.count,
                 selected = selectedKey == category.registrationId,
+                iconRes = ArtifactAtlasIcons.iconFor(category),
                 onClick = { onSelect(category.registrationId) },
             )
         }
@@ -311,6 +317,8 @@ private fun Chip(
     count: Int,
     selected: Boolean,
     onClick: () -> Unit,
+    // 可选前置类目图标；null 时保持原纯文字 chip，文字与计数口径不变。
+    iconRes: Int? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -344,6 +352,18 @@ private fun Chip(
             .semantics { contentDescription = "$title，$count 条" },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            if (iconRes != null) {
+                Image(
+                    painter = painterResource(iconRes),
+                    // 图标随选中态取金饰 / 正文墨色，与标题同一档位，不另立色值。
+                    colorFilter = ColorFilter.tint(
+                        if (selected) ComponentTokens.brandGoldDeep else ComponentTokens.textPrimary
+                    ),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(ComponentTokens.spaceSm))
+            }
             BasicText(
                 text = title,
                 style = TextStyle(
