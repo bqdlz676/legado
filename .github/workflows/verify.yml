@@ -189,11 +189,15 @@ jobs:
           # 这里补上 docs；并把闸口抬到 30 分钟。
           # 2026-12-09 追加 app/src：astro_check_pyramid.py 的契约校验要读
           # app/src/main/java/.../astro/contract/SkyParams.kt，sparse 缺 app/src 会 FileNotFoundError。
+          # 2026-12-16 追加 core/src、screenshot/src、modules：测试方法名守门要扫各模块 src/test。
           sparse-checkout: |
             data
             data_scripts
             docs
             app/src
+            core/src
+            screenshot/src
+            modules
             .github
             gradle.properties
 
@@ -253,6 +257,13 @@ jobs:
         run: |
           python3 data_scripts/check-gpu-contention.py
           python3 data_scripts/check-gpu-contention.py --selftest
+
+      # 测试反引号方法名 JVM 非法字符守门：. : ; [ ] / \ < > 在编译前文本扫描，
+      # 不装 JDK/Gradle；历史 4 次返工都等到云端编译才炸，此闸把发现者前移。自测双跑同口径。
+      - name: Guard · test backtick method names
+        run: |
+          python3 data_scripts/check-test-method-name.py
+          python3 data_scripts/check-test-method-name.py --selftest
 
   # ---------- 分片 0：源码扫描枚举测试类并切成 10 份确定性清单（2026-12-09 patch133）----------
   # 旧 discover 先跑一次 :app:compileAppDebugUnitTestKotlin/Javac（配置 → KSP → 编 main debug

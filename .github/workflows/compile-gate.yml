@@ -41,6 +41,12 @@ jobs:
           ref: ${{ inputs.ref || github.ref }}
           fetch-depth: 1
 
+      # 编译前纯文本静态闸：反引号测试方法名里的 JVM 非法字符（. : ; [ ] / \ < >）
+      # 不装 JDK/Gradle，秒级给出 file:line 清单；历史 4 次返工（.. / assets/sfx /
+      # drawables.xml / 切片08:9）都等到云端编译才炸，这道闸把发现者前移到编译器之前。
+      - name: Guard · test backtick method names (pre-compile, no JDK)
+        run: python3 data_scripts/check-test-method-name.py
+
       - name: Set up JDK 21 (preinstalled, download fallback)
         run: |
           # 为什么不再硬退：ubuntu-latest 镜像偶尔不带 JAVA_HOME_21_X64（实测 RELA3D/RELALAB
