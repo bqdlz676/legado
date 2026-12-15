@@ -66,9 +66,23 @@ object InkOfflinePolicy {
         Outcome.NoCache -> null
     }
 
-    /** 整页空态文案（只有 [Outcome.NoCache] 需要；其余返回 null，避免与正文同屏抢注意力）。 */
+    /**
+     * 整页空态文案（只有 [Outcome.NoCache] 需要；其余返回 null，避免与正文同屏抢注意力）。
+     *
+     * 关于借用态：离线无缓存本质是「断网且本章没下过」，并不是「章节未载入」，
+     * 但 [InkTextPageState] 是只有 NoBook/NoChapter/EmptyContent/LayoutFailed/Ready
+     * 五种的 sealed 契约，没有「离线无缓存」这个成员，这里只能借用 [InkTextPageState.NoChapter]
+     * 作占位。当前界面（InkTextPageSurface）只取 title/detail，不读 kind，借用不产生实际偏差；
+     * 重试是否出现以 [retryable] 与 [retryVisible] 为准，不能用 kind==NoChapter 去推断「不给重试」。
+     *
+     * 将来界面真的按 kind 分流图标 / 动作时，正确分流做法二选一：
+     *  1. 给 [InkTextPageState] 增补一个独立的离线无缓存成员（动 sealed 契约，连同解析器与全部分支一起改）；
+     *  2. 另立一套与文字面状态解耦的空态分类（如离线 / 在线失败 / 数据缺 / 排版坏），hint 直接挂它。
+     *  在那之前不要把 NoCache 的 kind 当真态使用。
+     */
     fun hintOf(outcome: Outcome): InkEmptyStates.InkEmptyHint? = when (outcome) {
         Outcome.NoCache -> InkEmptyStates.InkEmptyHint(
+            // 占位借用 NoChapter：见上方 KDoc，勿据此判「章未载入、不给重试」。
             kind = InkTextPageState.NoChapter,
             title = TITLE_NO_CACHE,
             detail = DETAIL_NO_CACHE,
