@@ -4,19 +4,22 @@ import io.legado.app.ui.map.globe.render.FrameSnapshot
 import io.legado.app.ui.map.globe.replay.power.PowerLayer
 
 /**
- * 图层开关六项（契约 211 D17 / F-12）：疆域 / 城池 / 河流 / 行军路线 / 等高线 / 卫星底图。
+ * 图层开关八项（契约 211 D17 / F-12）：疆域 / 城池 / 河流 / 行军路线 / 等高线 / 卫星底图 / 大气 / 云层。
  *
  * 〔为什么纯 JVM〕验收判据是「关一项该层图元归零、其余层一字不差、切视图后开关保持」，
  * 这三条都必须能在单测里断言；把开关塞进 Compose 状态就只能靠肉眼看，二十条线各写一遍必然各不相同。
  *
  * 〔默认值口径〕疆域 / 城池 / 河流 / 行军路线默认开：前三层是「读图即懂」的底图信息，
  * 行军路线是回放兜底快照的必带项（首帧兜底不空白判据：快照必须带齐路线 / 光针 / 标签）；
- * 等高线 / 卫星底图属专业层，默认关，用户显式打开才出现。
+ * 等高线 / 卫星底图 / 大气 / 云层属专业层，默认关，用户显式打开才出现。
  *
  * 〔消费口径〕[apply] 在宿主取回快照后做一次不可变改写：关掉的行军路线置 null、城池（光针 + 城邑标签）清空、
  * 疆域换空层。河流 / 等高线 / 卫星底图目前在 pass 内直接取场景字段、不经过快照，
  * 这三层的归零要等快照加 layerMask 字段（已登记共享层请求），本类先把开关状态与判定备齐，
  * 等字段落地只改 [apply] 一处，不返工调用点。
+ *
+ * 〔大气 / 云层待接线〕scene 与快照目前都没有大气 / 云层可见性状态位（只有渲染规格参数），
+ * 这两枚 chip 入口保留但置禁用态，不翻开关、不碰快照；状态位落地后再接入 [apply] 归零。
  *
  * 适用条件：开关是进程内 UI 状态，不落盘——舆图每进一次回到 F-12 默认值，避免用户上次关掉的层
  * 变成下次「以为图坏了」的隐性问题。
@@ -28,6 +31,8 @@ class MapLayerToggles(
     routeOn: Boolean = true,
     contourOn: Boolean = false,
     satelliteOn: Boolean = false,
+    atmosOn: Boolean = false,
+    cloudOn: Boolean = false,
 ) {
 
     private val states: MutableMap<MapLayer, Boolean> = mutableMapOf(
@@ -37,6 +42,8 @@ class MapLayerToggles(
         MapLayer.ROUTE to routeOn,
         MapLayer.CONTOUR to contourOn,
         MapLayer.SATELLITE to satelliteOn,
+        MapLayer.ATMOSPHERE to atmosOn,
+        MapLayer.CLOUD to cloudOn,
     )
 
     /** 某层当前是否开着；未登记的层按关处理，不抛、不猜。 */
@@ -82,7 +89,7 @@ class MapLayerToggles(
 }
 
 /**
- * 六项图层的枚举；[label] 是顶栏中文短签，顺序即陈列顺序，壳层与单测同源取，不另造一份标签表。
+ * 八项图层的枚举；[label] 是顶栏中文短签，顺序即陈列顺序，壳层与单测同源取，不另造一份标签表。
  * 追加新层只在本枚举加一行 + 在 [MapLayerToggles] 加一个默认值，别处不动。
  */
 enum class MapLayer(val label: String) {
@@ -92,4 +99,7 @@ enum class MapLayer(val label: String) {
     ROUTE("行军路线"),
     CONTOUR("等高线"),
     SATELLITE("卫星底图"),
+    // 大气 / 云层：可见性状态位尚未进 scene/snapshot，chip 入口保留但禁用（见 MapLayerToggles 类注）。
+    ATMOSPHERE("大气"),
+    CLOUD("云层"),
 }

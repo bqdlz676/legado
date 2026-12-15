@@ -9,6 +9,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -40,10 +42,12 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -252,7 +256,7 @@ fun GlobeScreenHost(
     ) {
         GlobeCanvas(host, snapshot, viewport, labelPaint, starStore, density)
 
-        // 图层开关六项（契约 211 / F-12）：一行 chips，关掉的层置灰且点击立即生效。
+        // 图层开关八项（契约 211 / F-12）：一行 chips，已接线层关掉立即生效；大气 / 云层禁用待接线。
         // 壳内改挂底部，非壳仍挂顶部，但两处的让位量都按「签那一排的真实高度」算：
         // 签排 = 48dp 热区 + 上下各 16dp 内距 = 80dp，再留 16dp 缝 → 让位 96dp。
         // 原来写 72dp（壳内）与 56dp（非壳）都会压进签排下沿 8dp / 24dp——不是留白多寡问题，
@@ -642,7 +646,7 @@ private fun Modifier.onSizeChangedCompat(onSize: (Float, Float) -> Unit): Modifi
     )
 
 /**
- * 图层开关六项 chips（契约 211 / F-12 的可见入口）。
+ * 图层开关 chips（契约 211 / F-12 的可见入口）。
  *
  * 〔为什么在这层〕开关状态由 [GlobeHostController.layerToggles] 持有，chips 只读它、只翻它；
  * 不把状态复制进壳内 remember，切视图 / 重组都不会出现「chip 说开着、快照里已经关掉」的双真值。
@@ -654,6 +658,9 @@ private fun Modifier.onSizeChangedCompat(onSize: (Float, Float) -> Unit): Modifi
  * 快照 layerMask 字段（已登记共享层请求）；在那之前这三条 chip 仍可翻，状态与快照一致，
  * 只是画面差异要等 field 落地才可见——不做假接线（点了什么都不变比没有开关更糟，所以 chip 文字
  * 明确带「待接线」语义）。
+ *
+ * 〔大气 / 云层〕scene 与快照尚无可见性状态位，两枚 chip 只做入口 + 禁用态：不翻开关、不碰快照，
+ * 图标取 [GlobeLayerIcons] 映射，语义标注「待接线」；状态位落地后再放开点击与 apply 归零。
  */
 @Composable
 private fun LayerChipRow(
@@ -661,27 +668,47 @@ private fun LayerChipRow(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier,
+        modifier = modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MapLayer.entries.forEach { layer ->
             val on = toggles.isOn(layer)
             val wired = layer == MapLayer.POWER || layer == MapLayer.CITY || layer == MapLayer.ROUTE
+            // 大气 / 云层：无可见性状态位，禁用陈列，点击不响应、不翻状态。
+            val disabled = layer == MapLayer.ATMOSPHERE || layer == MapLayer.CLOUD
+            val iconRes = GlobeLayerIcons.iconFor(layer)
             Box(
                 modifier = Modifier
                     // 同壳顶栏口径：热区只设下限，字号放大时让它长高而不是裁字。
                     .heightIn(min = 48.dp)
-                    .pointerInput(layer, on) { detectTapGestures { toggles.toggle(layer) } }
+                    .then(
+                        if (disabled) Modifier
+                        else Modifier.pointerInput(layer, on) { detectTapGestures { toggles.toggle(layer) } }
+                    )
                     .semantics {
                         contentDescription = "图层${layer.label}·${if (on) "开" else "关"}" +
-                            if (wired) "" else "·未接线"
+                            when {
+                                disabled -> "·待接线"
+                                wired -> ""
+                                else -> "·未接线"
+                            }
                     },
                 contentAlignment = Alignment.Center,
             ) {
                 // 色弱可辨：开态额外压一条 2dp 暖金下划线（形状线索），关态无线；
                 // 只靠 brandGold / textTertiary 两种色相区分，红绿色弱用户看不出差别。
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (iconRes != null) {
+                        Image(
+                            painter = painterResource(iconRes),
+                            colorFilter = ColorFilter.tint(
+                                Color(if (on) GlobeTokens.brandGold else GlobeTokens.textTertiary)
+                            ),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
                     BasicText(
                         text = layer.label,
                         style = TextStyle(

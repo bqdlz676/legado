@@ -1,14 +1,19 @@
 package io.legado.app.ui.book.read.ink
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,6 +42,8 @@ import io.legado.app.ui.components.InkHalfSheet
  * @param onOpenStyle 点击「正文样式」。
  * @param onOpenTypography 点击「排版」。
  * @param onOpenHeaderFooter 点击「页眉页脚」。
+ * @param onOpenPaint 点击「画板」：拉起既有墨板宿主 [io.legado.app.ui.main.PaintActivity]；
+ *   不传回调时该行不进入组合树，既有条目行为不变。
  */
 @Composable
 fun InkMoreMenuSheet(
@@ -47,6 +54,7 @@ fun InkMoreMenuSheet(
     onOpenTypography: () -> Unit,
     onOpenHeaderFooter: () -> Unit,
     onOpenPageTurn: (() -> Unit)? = null,
+    onOpenPaint: (() -> Unit)? = null,
 ) {
     if (!visible) return
 
@@ -75,6 +83,15 @@ fun InkMoreMenuSheet(
                     if (onOpenPageTurn != null) {
                         MenuRow(label = "翻页方式", onClick = onOpenPageTurn)
                     }
+                    // 画板总入口：可选条目；回调拉起既有墨板宿主，图标取 ReaderAction.PAINT 映射。
+                    // 为什么挂这里：阅读壳顶/底栏本轮无画板槽位，更多菜单是壳内既有条目陈列层，不新造画板界面。
+                    if (onOpenPaint != null) {
+                        MenuRow(
+                            label = "画板",
+                            iconRes = ReaderActionIcons.iconFor(ReaderAction.PAINT),
+                            onClick = onOpenPaint,
+                        )
+                    }
                 }
             }
         },
@@ -83,21 +100,40 @@ fun InkMoreMenuSheet(
 
 /** 菜单条目行：墨触基类 [InkIconButton] 全宽铺满，文案口径同底栏 BarAction。 */
 @Composable
-private fun MenuRow(label: String, onClick: () -> Unit) {
+private fun MenuRow(
+    label: String,
+    onClick: () -> Unit,
+    iconRes: Int? = null,
+) {
     InkIconButton(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
     ) {
-        BasicText(
-            text = label,
-            style = TextStyle(
-                fontFamily = InkFonts.composeFamily,
-                fontSize = 15.sp,
-                color = InkTokens.textPrimary,
-            ),
+        Row(
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 10.dp),
-        )
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            // 可选前置图标：内容编辑 / 样式等纯文字行 iconRes=null，行为与既有口径一致；
+            // 画板行挂 PAINT 铅笔图标，tint 取文字主色档，不另立色值。
+            if (iconRes != null) {
+                Image(
+                    painter = painterResource(iconRes),
+                    colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(InkTokens.textPrimary),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            BasicText(
+                text = label,
+                style = TextStyle(
+                    fontFamily = InkFonts.composeFamily,
+                    fontSize = 15.sp,
+                    color = InkTokens.textPrimary,
+                ),
+            )
+        }
     }
 }

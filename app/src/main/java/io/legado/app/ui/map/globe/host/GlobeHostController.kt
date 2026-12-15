@@ -26,7 +26,7 @@ import java.util.TimeZone
 class GlobeHostController(
     val controller: GlobeController = GlobeController(),
     /**
-     * 六项图层开关；默认自建一份。五槽壳里球面与星空两个槽位要传**同一份**，
+     * 八项图层开关；默认自建一份。五槽壳里球面与星空两个槽位要传**同一份**，
      * 否则用户在球面关掉城池、切到星空又看见城池，会以为开关没生效。
      */
     val layerToggles: MapLayerToggles = MapLayerToggles(),

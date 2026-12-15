@@ -114,7 +114,18 @@ fun EmptyStateCard(
                 EmptyKind.EmptyShelf -> {
                     // 书脊线稿（R-V-1390 / R-V-1325）：96dp 高书脊轮廓，1.5px 暖金 60% 透明、圆头端点；
                     // 不是文字提示，是线稿主视觉标识。
-                    SpineArt()
+                    Box(contentAlignment = Alignment.BottomEnd) {
+                        SpineArt()
+                        // 空态主视觉叠加：STATE_EMPTY「空」字图标 24dp 压在书脊右下角，线稿构图不拆；
+                        // 图标内嵌暖金原色不 tint，contentDescription=null，竖排主标题承担读屏语义。
+                        StateIcons.iconFor(EmptyKind.EmptyShelf)?.let { emptyIcon ->
+                            Image(
+                                painter = painterResource(emptyIcon),
+                                contentDescription = null,
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
+                    }
                     // 「还没有书」竖排 18sp 墨色：规格指定主文案；逐字正立堆叠，不旋转整体文本。
                     VerticalText(
                         text = "还没有书",
