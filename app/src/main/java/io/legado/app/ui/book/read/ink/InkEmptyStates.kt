@@ -15,7 +15,16 @@ package io.legado.app.ui.book.read.ink
  */
 object InkEmptyStates {
 
-    /** 空态文案包：标题一行 + 说明一行 + 是否可重试。 */
+    /**
+     * 空态文案包：标题一行 + 说明一行 + 是否可重试。
+     *
+     * @property kind 回指它所属的文字面状态，供将来按态分流图标 / 动作使用。
+     *   注意：本字段只承接 [InkTextPageState] 五种原生态；离线无缓存这类「非排版态」
+     *   会借用一个占位态（见 [InkOfflinePolicy]）。在界面真的按 [kind] 分流之前，
+     *   消费方一律只看 [title] / [detail] / [retryable]，不要读 [kind] 判动作；
+     *   将来分流时若要区分离线无缓存，应给 sealed 状态集补一个独立成员，或另立一套
+     *   与文字面状态解耦的空态分类，而不是继续把它压进 [NoChapter]。
+     */
     data class InkEmptyHint(
         val kind: InkTextPageState,
         val title: String,

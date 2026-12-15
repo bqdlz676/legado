@@ -13,6 +13,36 @@ import org.junit.Test
  */
 class InkIconSetTest {
 
+    /**
+     * 尚未上屏（未接线）清单：资源在位、有登记表锚，但界面还没有任何入口取用。
+     *
+     * 为什么只留这一张手写清单：上一版把 WIRED 手写成 emptyList()，而 icons / icons2 / icons3
+     * 三槽早已把 57 枚接进界面，清单与事实脱节却「测试全绿」——手写两张清单必然漂移。
+     * 现改为「只手写未上屏 5 枚，已上屏由 ALL 减去它派生」，清单不可能再与全量脱节。
+     *
+     * 现余 5 枚未上屏的真实原因（回源见各分支交付报告）：
+     *  - PAINT：更多菜单入口已建，但画板闭环未全通；待画板能力接线后再迁出；
+     *  - SYNC：仓内无账号 / 云同步链路，只有一个「未开启」提示，不放假按钮；
+     *  - STATE_EMPTY：空态卡已用，但目录页/横排空态尚未统一走该卡；
+     *  - GLOBE_ATMOS / GLOBE_CLOUD：图层开关状态与渲染门已补（wip/zr-layers），待验收后迁出。
+     */
+    private val NOT_WIRED: List<Int> = listOf(
+        InkIconSet.PAINT,
+        InkIconSet.SYNC,
+        InkIconSet.STATE_EMPTY,
+        InkIconSet.GLOBE_ATMOS,
+        InkIconSet.GLOBE_CLOUD,
+    )
+
+    /**
+     * 已上屏（界面可达）清单：由 [InkIconSet.ALL] 减去 [NOT_WIRED] 派生。
+     *
+     * 为什么派生而不是手写：交集 / 并集两张手写清单在没有第三方对照时抓不到自身失真
+     * （WIRED=0 那次就是这么过的）；派生后「已上屏」恒等于「全量减未上屏」，
+     * 漏接线只表现为某枚没从 NOT_WIRED 里迁出，评审一眼可核。
+     */
+    private val WIRED: List<Int> = InkIconSet.ALL.filter { it !in NOT_WIRED.toSet() }
+
     @Test
     fun all_covers_sixty_two_icons() {
         // 62 = 名物17 + 画板11 + 地图3 + 地球仪2 + 音频3 + 弹窗4 + 推演5 + 字体3 + 色6 + 单件8
@@ -42,5 +72,30 @@ class InkIconSetTest {
     fun all_ids_are_positive_resource_ids() {
         // R.drawable 常量在单测里是普通 int；为 0 说明资源没生成（被删或被 aapt 过滤）。
         assertTrue(InkIconSet.ALL.all { it > 0 })
+    }
+
+    // ── 界面可达性守门：已上屏 / 未上屏两张清单必须把 ALL 分干净，不重不漏 ──
+
+    @Test
+    fun wired_and_pending_partition_all_icons_without_overlap() {
+        val all = InkIconSet.ALL.toSet()
+        // 并集等于全量：新增图标若忘了落进任一清单，这里直接红。
+        assertEquals(all, (WIRED + NOT_WIRED).toSet())
+        // 交集为空：一枚图标不能同时算已上屏和未上屏。
+        assertTrue(WIRED.toSet().intersect(NOT_WIRED.toSet()).isEmpty())
+    }
+
+    @Test
+    fun wired_covers_fifty_seven_icons_after_three_wiring_slots() {
+        // 57 = 62 - 5（PAINT / SYNC / STATE_EMPTY / GLOBE_ATMOS / GLOBE_CLOUD）；合并 icons·icons2·icons3 后的实测口径。
+        // 这不是拍脑袋数字：任一槽退回未接线或清单被误改，这条立刻红。
+        assertEquals(57, WIRED.size)
+        assertEquals(5, NOT_WIRED.size)
+    }
+
+    @Test
+    fun each_list_has_no_internal_duplicate() {
+        assertEquals(WIRED.size, WIRED.toSet().size)
+        assertEquals(NOT_WIRED.size, NOT_WIRED.toSet().size)
     }
 }

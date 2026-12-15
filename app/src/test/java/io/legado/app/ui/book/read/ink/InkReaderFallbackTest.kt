@@ -106,6 +106,18 @@ class InkReaderFallbackTest {
     }
 
     @Test
+    fun offline_no_cache_borrows_no_chapter_as_placeholder_kind() {
+        // 锁定「借用」这件事是显式决定、不是误写：sealed 状态集暂无离线无缓存成员，
+        // NoCache 借用 NoChapter 占位；将来若补独立态 / 解耦分类，本断言必须随之一并改。
+        val outcome = InkOfflinePolicy.decide(online = false, cachedPageCount = 0, failed = true)
+        val hint = InkOfflinePolicy.hintOf(outcome)
+        assertNotNull(hint)
+        assertEquals(InkTextPageState.NoChapter, hint!!.kind)
+        // 重试口径以 retryable 为准，不能被借用态 NoChapter 带偏成「不可重试」。
+        assertTrue(hint.retryable)
+    }
+
+    @Test
     fun negative_cache_count_is_clamped() {
         val outcome = InkOfflinePolicy.decide(online = false, cachedPageCount = -3, failed = true)
         assertTrue(outcome is InkOfflinePolicy.Outcome.NoCache)
