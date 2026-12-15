@@ -1,7 +1,10 @@
 package io.legado.app.ui.book.read.ink
 
+import io.legado.app.ui.components.ComponentPalette
+import io.legado.app.ui.components.ReaderColorPresets
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.pow
@@ -63,6 +66,61 @@ class NightPaperTest {
     fun missing_accent_hint_falls_back_to_default_not_zero() {
         val p = NightPaper.derive(dayPaper, dayInk)
         assertNotEquals("accentHint=0 时应回落默认朱砂，不是 0", 0L, p.accent)
+    }
+
+    // ── 接入点对账：夜档预设由同一 derive 入参产出，两套注册表逐值一致 ──
+
+    @Test
+    fun `wired night preset matches derive from day source tokens`() {
+        // 接入点入参就是日纸真源（组件层主 token：纸底 / 正文墨 / 暖金）。
+        val derived = NightPaper.derive(
+            dayPaper = ComponentPalette.BG_PAGE,
+            dayInk = ComponentPalette.TEXT_PRIMARY,
+            accentHint = ComponentPalette.BRAND_GOLD,
+        )
+        val x63 = D20ThemePresets.NIGHT_INK_BLACK
+        val x81 = ReaderColorPresets.NIGHT_INK_BLACK
+
+        // X63 预设注册表：纸 / 墨 / 金 / 次阶与 derive 输出逐值相等。
+        assertEquals(derived.paper, x63.paper)
+        assertEquals(derived.ink, x63.ink)
+        assertEquals(derived.gold, x63.gold)
+        assertEquals(derived.muted, x63.muted)
+        assertEquals(derived.grainAlpha, x63.grainAlpha, 0.0f)
+
+        // X81 组件层 token：同一套派生值，无第二份手挑夜色。
+        assertEquals(derived.paper, x81.paper)
+        assertEquals(derived.ink, x81.ink)
+        assertEquals(derived.gold, x81.gold)
+        assertEquals(derived.muted, x81.muted)
+
+        // 两套注册表夜档不得分叉：壳背景 / 引擎自绘 / 文字面同一套夜色。
+        assertEquals(x63.paper, x81.paper)
+        assertEquals(x63.ink, x81.ink)
+        assertEquals(x63.gold, x81.gold)
+        assertEquals(x63.muted, x81.muted)
+        // 派生金饰对夜纸已达 ≥3:1，不需要独立浅金变体。
+        assertNull(x81.goldLight)
+    }
+
+    @Test
+    fun `wired night paper and ink keep day hue`() {
+        val derived = NightPaper.derive(
+            dayPaper = ComponentPalette.BG_PAGE,
+            dayInk = ComponentPalette.TEXT_PRIMARY,
+            accentHint = ComponentPalette.BRAND_GOLD,
+        )
+        // 纸底 / 墨色同色相：夜纸与日纸是同一张纸，不会夜读时换一种纸感。
+        assertTrue(NightPaper.hueDistance(derived.paper, ComponentPalette.BG_PAGE) < 0.02f)
+        assertTrue(NightPaper.hueDistance(derived.ink, ComponentPalette.TEXT_PRIMARY) < 0.02f)
+    }
+
+    @Test
+    fun `wired night preset meets contrast thresholds`() {
+        val night = ReaderColorPresets.NIGHT_INK_BLACK
+        assertTrue(contrast(night.ink, night.paper) >= 7.0)
+        assertTrue(contrast(night.muted, night.paper) >= 4.5)
+        assertTrue(contrast(night.gold, night.paper) >= 3.0)
     }
 
     // ── 测试内自带的 WCAG 参考实现：不引用被测类的私有函数，避免「用被测代码验证被测代码」 ──

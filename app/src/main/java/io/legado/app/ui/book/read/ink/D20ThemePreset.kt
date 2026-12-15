@@ -1,15 +1,18 @@
 package io.legado.app.ui.book.read.ink
 
+import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui2.skin.spec.BuiltinSkins
 import io.legado.app.ui2.skin.spec.SkinSpec
 
 /**
  * D20 阅读底色预设（X63）：四套成体系东方阅读底色，每套四值——纸色 / 墨色 / 金饰 / 次阶。
  *
- * 〔契约关系〕预设四值不抄旧卡片契约 / 旧 ink token 的裸色值，统一从固定内置皮肤
+ * 〔契约关系〕亮档预设四值不抄旧卡片契约 / 旧 ink token 的裸色值，统一从固定内置皮肤
  * [BuiltinSkins] 的色板槽位派生：纸色取 [SkinPalette.paperBase]、墨色取 [SkinPalette.textPrimary]、
  * 金饰取 [SkinPalette.gold1]、次阶取 [SkinPalette.textSecondary]；纸面颗粒强度取绑定皮肤
- * [SkinMaterial.paperGrain]。本件不另立第二套色值源，色值全部为 0xAARRGGBB Long（纯 JVM 可算对比度，不碰 Compose）。
+ * [SkinMaterial.paperGrain]。夜档预设不走暗皮肤槽位：四值由 [NightPaper.derive] 从日纸纸底 / 墨色
+ * 按同色相压明度算式派生（见下 [nightPreset]），不手挑暗底 hex。本件不另立第二套色值源，
+ * 色值全部为 0xAARRGGBB Long（纯 JVM 可算对比度，不碰 Compose）。
  *
  * 〔分层约束〕本件是纯数据注册表，不持 Context / View，也不读 `LocalSkin.current`：
  * CompositionLocal 只允许在 @Composable / 组合期由调用方求值；纯数据件取固定内置皮肤色板，
@@ -83,6 +86,33 @@ object D20ThemePresets {
         )
     }
 
+    /**
+     * 夜档预设工厂：夜纸四色不由暗皮肤手挑，而由日纸纸底 / 墨色按 [NightPaper] 算式派生。
+     * 为什么这样派生：同色相压明度能保证夜纸与日纸是同一张纸，不会夜读时换一种纸感；
+     * 正文 / 次阶 / 金饰的对比度由算式按 WCAG 反解到门槛，不再靠手挑 hex 对账。
+     */
+    private fun nightPreset(
+        id: String,
+        label: String,
+    ): D20ThemePreset {
+        // 入参取日纸真源（纸底 / 正文墨 / 暖金）；金饰槽随日金色相，只抬到 ≥3:1。
+        val derived = NightPaper.derive(
+            dayPaper = ComponentPalette.BG_PAGE,
+            dayInk = ComponentPalette.TEXT_PRIMARY,
+            accentHint = ComponentPalette.BRAND_GOLD,
+        )
+        return D20ThemePreset(
+            id = id,
+            label = label,
+            paper = derived.paper,
+            ink = derived.ink,
+            gold = derived.accent,
+            muted = derived.secondary,
+            isDark = true,
+            grainAlpha = derived.grainAlpha,
+        )
+    }
+
     /** 绢帛暖白：亮档基线，绑定宣纸素白内置皮肤；烛光 / 暗角 ON，颗粒日纸档。 */
     val SILK_WARM_WHITE: D20ThemePreset = preset(
         skin = BuiltinSkins.ricePaperPure,
@@ -91,12 +121,10 @@ object D20ThemePresets {
         isDark = false,
     )
 
-    /** 夜读墨黑：暖调近黑底 + 暖白正文；绑定绢帛墨金内置皮肤；烛光 / 暗角 OFF，颗粒夜档。 */
-    val NIGHT_INK_BLACK: D20ThemePreset = preset(
-        skin = BuiltinSkins.silkInkGold,
+    /** 夜读墨黑：日纸同色相派生夜纸；烛光 / 暗角 OFF，颗粒夜档（派生 0.03）。 */
+    val NIGHT_INK_BLACK: D20ThemePreset = nightPreset(
         id = "night_ink_black",
         label = "夜读墨黑",
-        isDark = true,
     )
 
     /** 青灯石青：浅青灰纸 + 深石青墨；绑定青瓷夜雨内置皮肤取青灰金 / 次阶；烛光 / 暗角 ON，颗粒日纸档。 */
