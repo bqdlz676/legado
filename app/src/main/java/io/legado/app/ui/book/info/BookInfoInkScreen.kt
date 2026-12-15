@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -88,6 +90,8 @@ data class BookInfoInkUi(
     val splitLongChecked: Boolean,
     val deleteAlertChecked: Boolean,
     val coverBook: Book?,
+    /** 本地书文件类型后缀（epub/pdf/txt），用于详情页类型徽章；联网书为空。带默认值不破坏既有构造。 */
+    val fileType: String? = null,
 )
 
 /** 页面文案收口：Activity 用 getString 取既有资源串后传入，Screen 不直接引用 R.string。 */
@@ -438,6 +442,28 @@ private fun MetaBlock(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OriginTag(text = ui.origin.ifBlank { labels.origin }, onClick = onOriginClick)
+            // 文件类型徽章：本地书按后缀取 epub/pdf/txt 图标，与来源签同排；未知格式不画图标，不拿 txt 顶替。
+            FileTypeIcons.iconFor(ui.fileType)?.let { typeIcon ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Image(
+                        painter = painterResource(typeIcon),
+                        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(ComponentTokens.textSecondary),
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    BasicText(
+                        text = ui.fileType?.trim()?.lowercase() ?: "",
+                        style = TextStyle(
+                            color = ComponentTokens.textSecondary,
+                            fontSize = 11.sp,
+                            fontFamily = FontFamily.Serif,
+                        ),
+                    )
+                }
+            }
             if (!ui.isLocal) {
                 TrailChip(text = labels.changeSource, onClick = onChangeSource)
             }

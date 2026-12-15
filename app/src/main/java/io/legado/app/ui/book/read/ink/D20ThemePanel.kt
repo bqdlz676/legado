@@ -1,5 +1,6 @@
 package io.legado.app.ui.book.read.ink
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
@@ -47,11 +50,13 @@ fun D20ThemePanel(
                     modifier = Modifier.weight(1f),
                     variant = if (selected) InkButtonVariant.PRIMARY else InkButtonVariant.SECONDARY,
                     leading = {
-                        Box(
-                            modifier = Modifier
-                                .size(18.dp)
-                                .clip(RoundedCornerShape(ComponentTokens.cardRadius))
-                                .background(themeDotColor(theme)),
+                        // 主题色块图标（切片-24 THEME_SWATCH）：环 + 实心圆，tint 取该主题真实底色，
+                        // 保证图标色值与所选皮肤一一对应，不另立裸色 hex。
+                        Image(
+                            painter = painterResource(ReaderActionIcons.iconFor(ReaderAction.THEME_SWATCH)),
+                            colorFilter = ColorFilter.tint(themeDotColor(theme)),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
                         )
                     },
                 )

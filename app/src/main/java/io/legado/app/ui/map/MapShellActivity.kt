@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,8 +43,10 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -314,6 +317,9 @@ private fun MapShellScreen(
                         ShellChip(
                             label = mode.label,
                             active = mode == current,
+                            // 为什么接这里：顶栏五槽切换是地图 2D/3D/地球仪三态的唯一落点，
+                            // 按 MapModeIcons 落 MAP_MODES 三枚矢量图；穿越/星空无图回落纯文字。
+                            iconRes = MapModeIcons.iconFor(mode),
                             onClick = {
                                 // 已是当前槽且上一次装配失败：这一下就是「重试」——清掉失败态、
                                 // 计数 +1 让 key 变，旧树被丢弃后重新装配一次；不许让它永久坏着。
@@ -405,6 +411,7 @@ private fun MapShellScreen(
                         ShellChip(
                             label = mode.label,
                             active = false,
+                            iconRes = MapModeIcons.iconFor(mode),
                             onClick = {
                                 controller.select(mode)
                                 current = mode
@@ -732,6 +739,8 @@ private fun ShellChip(
     // 读屏前缀：同一个 chip 组件既用于「视图」也用于「中国/世界区」，
     // 若都念成「视图中国」，视障用户会以为存在一个叫「中国」的视图。
     prefix: String = "视图",
+    // 可选前置图标：仅 2D/3D/地球仪三枚 MAP_MODES 传入；null 时保持原纯文字 chip，可点区域与字号不变。
+    iconRes: Int? = null,
 ) {
     val palette = LocalSkin.current.palette
     val reduced = LocalSkin.current.motion.reduced
@@ -780,15 +789,31 @@ private fun ShellChip(
             .padding(horizontal = ComponentTokens.spaceLg),
         contentAlignment = Alignment.Center,
     ) {
-        BasicText(
-            text = label,
-            style = TextStyle(
-                color = if (active) Color(palette.gold1) else Color(palette.textSecondary),
-                // 13sp 破 14sp 字号下限（§4.2.4）：顶栏 chip 也是正文级信息，弱化靠颜色。
-                fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
-            ),
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
+        ) {
+            if (iconRes != null) {
+                Image(
+                    painter = painterResource(iconRes),
+                    // 图标随选中态取金饰 / 次级墨色，与文字同一档位，不另立色值。
+                    colorFilter = ColorFilter.tint(
+                        if (active) Color(palette.gold1) else Color(palette.textSecondary)
+                    ),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            BasicText(
+                text = label,
+                style = TextStyle(
+                    color = if (active) Color(palette.gold1) else Color(palette.textSecondary),
+                    // 13sp 破 14sp 字号下限（§4.2.4）：顶栏 chip 也是正文级信息，弱化靠颜色。
+                    fontSize = 14.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+            )
+        }
         if (overlayAlpha > 0f) {
             Box(
                 Modifier.matchParentSize()

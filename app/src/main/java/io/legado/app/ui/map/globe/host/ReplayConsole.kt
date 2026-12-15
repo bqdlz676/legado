@@ -1,9 +1,11 @@
 package io.legado.app.ui.map.globe.host
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
@@ -19,13 +22,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.map.SimControl
+import io.legado.app.ui.map.SimControlIcons
 import io.legado.app.ui.map.globe.GlobeTokens
 import io.legado.app.ui.map.globe.render.FrameSnapshot
 
@@ -236,15 +243,10 @@ private fun TimelineRow(host: GlobeHostController, snapshot: FrameSnapshot) {
 @Composable
 private fun ControlRow(host: GlobeHostController, snapshot: FrameSnapshot) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        BasicText(
-            text = if (host.playing) "⏸" else "▶",
-            style = TextStyle(
-                color = Color(GlobeTokens.brandGold),
-                fontSize = 16.sp,
-            ),
+        // 播放/暂停：推演控制条首槽位，图标随运行态取播放/暂停两枚；读屏名由 semantics 承担。
+        // 外层 Box 保 48dp 可点区（基线触控口径），内层图标 20dp 居中，避免固定尺寸把触控面压到字形大小。
+        Box(
             modifier = Modifier
-                // 读屏对「⏸ / ▶ / ↺」只会念符号或干脆不念；这三个是回放的唯一入口，必须给名字。
-                // heightIn 在 pointerInput 之前才会把 48dp 算进可点区（padding 写在后面则只有字形可点）。
                 .semantics { contentDescription = if (host.playing) "暂停回放" else "播放回放" }
                 .heightIn(min = 48.dp)
                 .pointerInput(Unit) {
@@ -252,7 +254,17 @@ private fun ControlRow(host: GlobeHostController, snapshot: FrameSnapshot) {
                         if (host.playing) host.pause() else host.play()
                     }
                 },
-        )
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(
+                painter = painterResource(
+                    SimControlIcons.iconFor(if (host.playing) SimControl.PAUSE else SimControl.PLAY)
+                ),
+                colorFilter = ColorFilter.tint(Color(GlobeTokens.brandGold)),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+        }
         Spacer(Modifier.width(16.dp))
         BasicText(
             text = "↺",
@@ -268,13 +280,10 @@ private fun ControlRow(host: GlobeHostController, snapshot: FrameSnapshot) {
                 },
         )
         Spacer(Modifier.width(16.dp))
-        BasicText(
-            text = if (host.autoRotate) "自转·开" else "自转·关",
-            style = TextStyle(
-                color = Color(if (host.autoRotate) GlobeTokens.brandGold else GlobeTokens.textTertiary),
-                fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
-            ),
+        // 自转开关：前置自动旋转图标，文案随开关态取金饰 / 云灰。
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier
                 .semantics {
                     contentDescription = if (host.autoRotate) "自转开关·开，点击关闭" else "自转开关·关，点击开启"
@@ -283,15 +292,44 @@ private fun ControlRow(host: GlobeHostController, snapshot: FrameSnapshot) {
                 .pointerInput(Unit) {
                     detectTapGestures { host.toggleAutoRotate() }
                 },
-        )
+        ) {
+            Image(
+                painter = painterResource(SimControlIcons.iconFor(SimControl.AUTOROT)),
+                colorFilter = ColorFilter.tint(
+                    Color(if (host.autoRotate) GlobeTokens.brandGold else GlobeTokens.textTertiary)
+                ),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            BasicText(
+                text = if (host.autoRotate) "自转·开" else "自转·关",
+                style = TextStyle(
+                    color = Color(if (host.autoRotate) GlobeTokens.brandGold else GlobeTokens.textTertiary),
+                    fontSize = 14.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+            )
+        }
         Spacer(Modifier.weight(1f))
-        BasicText(
-            text = host.routeSummary(snapshot),
-            style = TextStyle(
-                color = Color(GlobeTokens.textTertiary),
-                fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
-            ),
-        )
+        // 路线汇总：前置行军路线图标，与汇总文案同档云灰。
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Image(
+                painter = painterResource(SimControlIcons.iconFor(SimControl.ROUTE)),
+                colorFilter = ColorFilter.tint(Color(GlobeTokens.textTertiary)),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            BasicText(
+                text = host.routeSummary(snapshot),
+                style = TextStyle(
+                    color = Color(GlobeTokens.textTertiary),
+                    fontSize = 14.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+            )
+        }
     }
 }

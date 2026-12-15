@@ -1,6 +1,7 @@
 package io.legado.app.ui.book.read.ink
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -23,8 +25,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
@@ -202,20 +206,21 @@ private fun BarAction(
 /**
  * D27 三态扬声器按钮（底栏最右端）。符号随 [mode] 切换；点击经同源状态位循环切态，
  * 不持有本地开关布尔。视觉与 [BarAction] 同口径，走 [InkIconButton] 墨触，不写 ripple。
+ *
+ * 为什么接这里：底栏最右端是 D27 全 App 音效三态的唯一可见入口，原先占位 emoji 字形
+ * 表意不稳；切片-24 的 `AUDIO_STATES` 三枚矢量图正好对应全响 / 仅音效 /
+ * 已静音三态，按 [InkSfxIcons.iconFor] 落位，读屏播报沿用三态 toast 文案。
  */
 @Composable
 private fun SfxToggleButton(mode: SfxMode, onClick: () -> Unit) {
-    val palette = LocalSkin.current.palette
     InkIconButton(onClick = onClick, modifier = Modifier.padding(horizontal = 10.dp)) {
         Box(modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)) {
-            BasicText(
-                text = mode.glyph,
-                style = TextStyle(
-                    fontFamily = InkFonts.composeFamily,
-                    fontSize = 13.sp,
-                    // 扬声器字形与工具文案同级，同取 textSecondary 次级文字档。
-                    color = ComponentTokens.textSecondary,
-                ),
+            Image(
+                painter = painterResource(InkSfxIcons.iconFor(mode)),
+                // 图标与工具文案同级，同取 textSecondary 次级文字档；线色走 token 不写裸 hex。
+                colorFilter = ColorFilter.tint(ComponentTokens.textSecondary),
+                contentDescription = mode.toastLabel,
+                modifier = Modifier.size(20.dp),
             )
         }
     }

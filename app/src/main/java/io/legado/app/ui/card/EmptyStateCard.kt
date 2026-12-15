@@ -1,6 +1,7 @@
 package io.legado.app.ui.card
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +22,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -143,10 +145,13 @@ fun EmptyStateCard(
                 }
 
                 EmptyKind.NotFound -> {
-                    // 32dp 淡暖金金点：规格「金点淡暖金」；alpha 0.55 为实心暖金在纸白上的降淡档，
-                    // 介于实心与纸白之间，表达「无结果但非错误」，不抢推荐书名层级；适用：未找到变体。
-                    // F-73 待规格化：淡金 alpha 档位 0.55 无规格出处，为写码自拟降淡档（审计 表三#3，待重做后回填规格出处）
-                    GoldDot(fillColor = CardTokens.warmGold.copy(alpha = 0.55f))
+                    // 未找到变体主视觉（切片-24 STATE_NOTFOUND）：淡金点 + 「无」字描边图标，内嵌规格原色不 tint；
+                    // 图标 contentDescription 置 null，下方副文案承担读屏语义，避免重复播报。
+                    Image(
+                        painter = painterResource(StateIcons.iconFor(EmptyKind.NotFound)!!),
+                        contentDescription = null,
+                        modifier = Modifier.size(32.dp),
+                    )
                     // 副文案：宿主注入无结果说明（命中词未找到等）；未注入回落静态兜底句，保证读屏 / 空数据时不空槽。
                     BasicText(
                         text = detailText ?: "没有找到相关内容，换个说法试试",
@@ -275,21 +280,6 @@ private fun SpineArt() {
             size = Size(size.width - inset * 2, size.height - inset * 2),
             cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
             style = stroke,
-        )
-    }
-}
-
-/**
- * 金点：32dp [Canvas] 实心圆，颜色由调用方按变体传入（实心暖金 / 淡暖金）。
- * 为什么用 Canvas 而非圆形 Box：规格图标统一走自绘口径，便于后续在点上叠加辉光而不改外层布局。
- */
-@Composable
-private fun GoldDot(fillColor: Color) {
-    Canvas(modifier = Modifier.size(32.dp)) {
-        drawCircle(
-            color = fillColor,
-            radius = size.minDimension / 2f,
-            center = Offset(size.width / 2f, size.height / 2f),
         )
     }
 }

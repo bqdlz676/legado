@@ -2,6 +2,7 @@ package io.legado.app.ui.card
 
 import android.os.Build
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -21,8 +23,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -99,6 +103,17 @@ fun TopicHeroCard(
                     // 内边距 12dp：取基座卡片间距 token，保证文字不贴 1px 边框。
                     .padding(CardTokens.cardGap),
             ) {
+                // 马克思人物卡前置专题图标（切片-24 TOPIC_MARX）：双竖线 + 中间双尖角，随暖金边框同色；
+                // 党史卡无登记图标，不占位不塞色。图标 contentDescription 置 null，标题文字已承担读屏语义。
+                if (kind == HeroKind.Marx) {
+                    Image(
+                        painter = painterResource(TopicIcons.iconFor(TopicSlot.MARX)),
+                        colorFilter = ColorFilter.tint(CardTokens.warmGold),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.height(4.dp))
+                }
                 // 竖排标题：18sp 暖金 Bold（规格五）；竖排由逐字换行实现，字体 Serif 兜底。
                 BasicText(
                     text = verticalTitle(title),

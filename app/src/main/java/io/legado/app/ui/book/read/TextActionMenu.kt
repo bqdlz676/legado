@@ -13,19 +13,24 @@ import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupWindow
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
@@ -61,6 +66,8 @@ class TextActionMenu(private val context: Context, private val callBack: CallBac
         val itemId: Int,
         val title: String,
         val intent: Intent? = null,
+        /** 条目前置图标；无对应登记图标的条目为 null，只画文字。 */
+        val iconRes: Int? = null,
     )
 
     private var barItems: List<ActionDescriptor> = emptyList()
@@ -85,6 +92,8 @@ class TextActionMenu(private val context: Context, private val callBack: CallBac
             item.key to ActionDescriptor(
                 itemId = item.menuId ?: Menu.NONE,
                 title = context.getString(item.titleRes),
+                // 弹窗四件（复制/高亮/搜索/分享）取 PopupActionIcons 映射；其余条目回落 null。
+                iconRes = PopupActionIcons.iconFor(item),
             )
         }
         val processTextItems = queryProcessTextActivities()
@@ -242,7 +251,19 @@ class TextActionMenu(private val context: Context, private val callBack: CallBac
                         onClick = { onItemClick(descriptor) },
                         onLongClick = { onItemLongClick() },
                     ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    // 弹窗动作图标（复制/高亮/搜索/分享）：图标与文字同色，外层行已有读屏语义，
+                    // 图标 contentDescription 置 null，避免 TalkBack 把同一动作念两遍。
+                    descriptor.iconRes?.let { iconRes ->
+                        Image(
+                            painter = painterResource(iconRes),
+                            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(InkTokens.textPrimary),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
                     BasicText(
                         text = descriptor.title,
                         style = TextStyle(

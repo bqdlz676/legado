@@ -1,5 +1,6 @@
 package io.legado.app.ui.book.read.ink
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +16,8 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.contentDescription
@@ -51,17 +54,40 @@ fun D20ModePanel(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(D20PanelSpacing.ROW_GAP_DP.dp),
         ) {
+            // 排版方向切换（切片-24 TOGGLE_LAYOUT）：竖线 + 横线段标记古今版式；图标随选中档取金饰 / 云灰。
             InkButton(
                 text = "古籍竖排",
                 onClick = { if (state.isHorizontal) onToggle() },
                 modifier = Modifier.weight(1f),
                 variant = if (state.isHorizontal) InkButtonVariant.SECONDARY else InkButtonVariant.PRIMARY,
+                leading = {
+                    Image(
+                        painter = painterResource(ReaderActionIcons.iconFor(ReaderAction.TOGGLE_LAYOUT)),
+                        colorFilter = ColorFilter.tint(
+                            if (state.isHorizontal) ComponentTokens.textSecondary
+                            else ComponentTokens.brandGold
+                        ),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                },
             )
             InkButton(
                 text = "现代横排",
                 onClick = { if (!state.isHorizontal) onToggle() },
                 modifier = Modifier.weight(1f),
                 variant = if (state.isHorizontal) InkButtonVariant.PRIMARY else InkButtonVariant.SECONDARY,
+                leading = {
+                    Image(
+                        painter = painterResource(ReaderActionIcons.iconFor(ReaderAction.TOGGLE_LAYOUT)),
+                        colorFilter = ColorFilter.tint(
+                            if (state.isHorizontal) ComponentTokens.brandGold
+                            else ComponentTokens.textSecondary
+                        ),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                },
             )
         }
         VerticalSwitchRow(
