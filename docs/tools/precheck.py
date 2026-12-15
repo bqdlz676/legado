@@ -248,7 +248,7 @@ def main():
             # 全限定调用（androidx.compose.foundation.lazy.LazyColumn(...)）不需要 import，跳过
             if 'androidx.' in code[max(0, m.start() - 48):m.start()] or 'io.legado.' in code[max(0, m.start() - 48):m.start()]:
                 continue
-            # 同文件自己声明了同名函数/属性 → 这是本地件不是 Compose API（实测 SettingRowCard 有 fun clip(text, keep)）。
+            # 同文件自己声明了同名函数/属性 → 这是本地件不是 Compose API（实测 CardTextFit 有 fun clip(text, keep)）。
             # 为什么按声明判而不是扔白名单：clip/border/background 在业务里真会自定义，但别处仍需它们抓缺 import。
             if any(re.search(r'(fun|val|var)\\s+' + re.escape(sn) + r'\\b', ln2) for ln2 in code.splitlines()):
                 reported.add(sn)
