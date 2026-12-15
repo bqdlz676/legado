@@ -304,7 +304,8 @@ held 目录内的 tsv 仍在基线树中；本单未删除、未移动任何数�
 
 ## 七、推送记录
 
-- 分支：`wip/SLIMGATE2`
+- 分支：`wip/SLIMGATE2`（远端新建）
 - 推送命令：`git push origin HEAD:wip/SLIMGATE2`
-- 代码提交 HEAD sha：push 后回填
-- 报告随附提交 HEAD sha：push 后回填
+- 代码 + 首版报告提交 HEAD sha：`7acf974f6b0c54c02435a9164b42ff0073eabe10`
+- 远端 ref 核对：`git ls-remote origin wip/SLIMGATE2` 与本地 `git rev-parse HEAD` 一致。
+- 本回填说明随 docs 后续提交落同分支；最终 HEAD 以 `refs/heads/wip/SLIMGATE2` 远端值为准。
