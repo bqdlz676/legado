@@ -39,7 +39,9 @@ class GlobeSceneTest {
         val scene = GlobeScene()
         scene.zoom(10f) // 拉近
         assertTrue(scene.distanceRatio <= GlobeConfig.CAMERA_MIN_DISTANCE_RATIO + 1e-3f)
-        scene.zoom(0.1f) // 拉远
+        // 拉远要一次够到上限：zoom(0.1f) 只能把 0.6R 放大到 6R，而上限是 10R，到不了上限。
+        // 因此这里用 0.01f（0.6R → 60R 再被钳到 10R）验证真钳制，而不是验证「放大十倍」。
+        scene.zoom(0.01f) // 拉远
         assertTrue(scene.distanceRatio >= GlobeConfig.CAMERA_MAX_DISTANCE_RATIO - 1e-3f)
     }
 
