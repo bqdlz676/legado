@@ -100,7 +100,9 @@ class CraftDiffTest {
 
                     if (view.stage != kernel.stage.name) hit("stage", view.stage, kernel.stage.name)
                     if (view.mark != kernel.lastMark.name) hit("mark", view.mark, kernel.lastMark.name)
-                    for (key in CANON_KEYS) {
+                    // 只比对旧机真正汇报的计数键：不同物料旧统计表的键集不同（如茜素红无 success），
+                    // 拿不存在的键去比 0 会把"旧机没这个字段"误判成"行为不等"。
+                    for (key in view.counts.keys) {
                         val old = view.counts[key] ?: 0L
                         val now = kernel.countValue(key)
                         if (old != now) hit("count.$key", old, now)
@@ -154,9 +156,6 @@ class CraftDiffTest {
                 "clamped" to (stats["clamped"] ?: 0).toLong(),
                 "flag" to (stats["purpling"] ?: 0).toLong(),
                 "idempotent" to (stats["idempotent"] ?: 0).toLong(),
-                "success" to 0L,
-                "rejected" to 0L,
-                "failed" to 0L,
             )
             return OldView(
                 stage = host.stage().name,
@@ -230,7 +229,6 @@ class CraftDiffTest {
                 "idempotent" to (stats["idempotentCount"] ?: 0).toLong(),
                 "success" to (stats["successCount"] ?: 0).toLong(),
                 "rejected" to (stats["rejectedCount"] ?: 0).toLong(),
-                "failed" to 0L,
             )
             return OldView(
                 stage = host.stage.name,
@@ -267,7 +265,6 @@ class CraftDiffTest {
                 "idempotent" to (stats["idempotentCount"] ?: 0).toLong(),
                 "success" to (stats["successCount"] ?: 0).toLong(),
                 "rejected" to (stats["rejectedCount"] ?: 0).toLong(),
-                "failed" to 0L,
             )
             return OldView(
                 stage = host.stage.name,
@@ -304,7 +301,6 @@ class CraftDiffTest {
                 "idempotent" to (stats["idempotentCount"] ?: 0).toLong(),
                 "success" to (stats["successCount"] ?: 0).toLong(),
                 "rejected" to (stats["rejectedCount"] ?: 0).toLong(),
-                "failed" to 0L,
             )
             return OldView(
                 stage = host.stage.name,
@@ -341,7 +337,6 @@ class CraftDiffTest {
                 "idempotent" to (stats["idempotentCount"] ?: 0).toLong(),
                 "success" to (stats["successCount"] ?: 0).toLong(),
                 "rejected" to (stats["rejectedCount"] ?: 0).toLong(),
-                "failed" to 0L,
             )
             return OldView(
                 stage = host.stage.name,

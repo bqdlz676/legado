@@ -24,6 +24,9 @@ enum class CraftNorm {
 
     /** v / base：比率类归一。 */
     Ratio,
+
+    /** 1 - v：反向补数归一（墨杏旧机墨密项 (1f - dot) × 0.4）。 */
+    Complement,
 }
 
 /** 阈值闸门取值来源。 */
@@ -93,6 +96,7 @@ data class CraftParamSpec(
         CraftNorm.InverseSpan -> (max - v) / (max - min)
         CraftNorm.IdealGap -> 1f - abs(v - ideal) / spread
         CraftNorm.Ratio -> v / base
+        CraftNorm.Complement -> 1f - v
     }
 
     /** 钳到本侧区间。 */
@@ -138,4 +142,33 @@ data class CraftSpec(
     val finiteCheckSecondary: Boolean = true,
     /** 第一参数事件是否在幂等判定前置位 known 标记（对齐各旧机 fruitKnown / coverKnown 顺序）。 */
     val primaryKnownBeforeIdempotent: Boolean = false,
+    /**
+     * 幂等命中后是否早退（不累计 clamped / flag / 计数）。
+     * 为什么要有：茜素红旧机命中幂等后仍走完钳制与泛紫计数，只把标记改成 IDEMPOTENT；
+     * 其余五台旧机命中即早退——这是行为差异，不是实现细节，必须由数据表声明。
+     */
+    val idempotentEarlyReturn: Boolean = true,
+    /**
+     * 钳制命中时还计不计阈值标记计数。
+     * 为什么要有：墨杏 / 地沥青 / 石青旧机用 `when { clamped -> ...; flag -> ... }` 互斥记数，
+     * 同事件既钳制又命中闸门时只记 clamped；锑黄墨 / 茜素红 / 墨灰用独立 if，两者都记。
+     */
+    val flagCountWhenClamped: Boolean = true,
+    /**
+     * 闸门是否要求第二参数已设置过。
+     * 为什么要有：石青旧机 `efflorescent = washKnown && wash <= 2 && powder > 40`，
+     * 漂洗未设置时即使 powder > 40 也不得判返碱。
+     */
+    val gateRequiresSecondaryKnown: Boolean = false,
+    /**
+     * 第一参数幂等判定是否额外要求第二参数原始值未被钳过（raw == clamped）。
+     * 为什么要有：墨杏旧机 `rawDot == dot` 拿上一次墨密的原始入参比当前钳制值，
+     * 越界的一次墨密会让随后的同果数事件不再算幂等——这是旧机既有口径，须逐事件保留。
+     */
+    val idempotentRequiresSecondaryUnclamped: Boolean = false,
+    /**
+     * 第一参数成功时是否把第二参数原始值同步回当前钳制值（rawB = b）。
+     * 为什么要有：墨杏旧机 onSetFruits 末尾 `rawDot = dot`，会让下一次墨密比较的基准变成钳制值。
+     */
+    val resyncSecondaryRawOnPrimarySuccess: Boolean = false,
 )

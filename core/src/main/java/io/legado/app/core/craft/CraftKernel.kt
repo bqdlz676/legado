@@ -67,6 +67,8 @@ class CraftKernel(val spec: CraftSpec) {
 
     /** 复位：回到未设第一参数的初始态；累计统计不清零。 */
     fun reset() {
+        // 旧机每条事件（含 Reset）都先计入事件总数：Reset 也是被投递的事件。
+        counts.events++
         a = null
         b = null
         rawA = null
@@ -91,33 +93,42 @@ class CraftKernel(val spec: CraftSpec) {
         if (finiteCheck && !raw.isFinite()) return fail()
 
         val side = if (isPrimary) spec.primary else spec.secondary
+        // 对齐旧机整型事件入参（SetTemp(Int) 等）：先截断再加钳，否则 200.6 这类值归一会分叉。
+        val eff = if (side.isInteger) raw.toInt().toFloat() else raw
         val storedRaw = if (isPrimary) rawA else rawB
         val storedClamped = if (isPrimary) a else b
         val bothKnown = rawA != null && rawB != null
         if (isPrimary && spec.primaryKnownBeforeIdempotent) knownA = true
 
+        val rawEqual = storedRaw == eff &&
+            (!spec.idempotentRequiresSecondaryUnclamped || (rawB != null && rawB == b))
         val idempotent = when {
             spec.requireBothKnownForIdempotent && !bothKnown -> false
-            spec.idempotentCompare == CraftIdempotentCompare.Raw -> storedRaw == raw
-            else -> storedClamped == side.clamp(raw)
+            spec.idempotentCompare == CraftIdempotentCompare.Raw -> rawEqual
+            else -> storedClamped == side.clamp(eff)
         }
         if (idempotent) {
             counts.idempotent++
-            lastMark = CraftMark.Idempotent
-            return snapshot()
+            if (spec.idempotentEarlyReturn) {
+                lastMark = CraftMark.Idempotent
+                return snapshot()
+            }
         }
 
-        val clamped = raw < side.min || raw > side.max
-        val newVal = side.clamp(raw)
+        val clamped = eff < side.min || eff > side.max
+        val newVal = side.clamp(eff)
         if (isPrimary) {
             a = newVal
-            rawA = raw
+            rawA = eff
+            // 墨杏旧机 onSetFruits 末尾 rawDot = dot：第一参数成功会把第二参数原始值同步回钳制值。
+            if (spec.resyncSecondaryRawOnPrimarySuccess) rawB = b ?: 0f
             knownA = true
         } else {
             b = newVal
-            rawB = raw
+            rawB = eff
         }
 
+        val prevFlag = flagActive
         metric = recompute()
         flagActive = evalGate()
 
@@ -132,16 +143,18 @@ class CraftKernel(val spec: CraftSpec) {
             CraftCountSide.SecondaryOnly -> !isPrimary
         }
         if (flagActive && countOnThisSide) {
-            if (spec.trigger == CraftTrigger.Repeated || !everFlag) {
-                counts.flag++
-            }
+            val edgeOk = spec.trigger == CraftTrigger.Repeated || !prevFlag
+            if (edgeOk && (!clamped || spec.flagCountWhenClamped)) counts.flag++
+            everFlag = true
         }
-        if (flagActive) everFlag = true
 
         lastMark = when {
-            spec.markOrder == CraftMarkOrder.FlagFirst && flagActive -> CraftMark.Flag
+            // 幂等命中但旧机不早退（茜素红）：标记仍是 IDEMPOTENT，优先于其它一切。
+            idempotent -> CraftMark.Idempotent
+            spec.markOrder == CraftMarkOrder.FlagFirst && flagActive && countOnThisSide -> CraftMark.Flag
+            spec.markOrder == CraftMarkOrder.FlagFirst && clamped -> CraftMark.Clamped
             clamped -> CraftMark.Clamped
-            flagActive -> CraftMark.Flag
+            flagActive && countOnThisSide -> CraftMark.Flag
             else -> CraftMark.Plain
         }
         counts.success++
@@ -165,7 +178,12 @@ class CraftKernel(val spec: CraftSpec) {
             else -> av
         }
         val okA = spec.checkA == null || spec.checkA.test(gateOnA)
-        val okB = spec.checkB == null || spec.checkB.test(bv)
+        // 第二参数未设置过时，若规格要求双参数已知（石青返碱），闸门直接不成立。
+        val okB = when {
+            spec.gateRequiresSecondaryKnown && b == null -> false
+            spec.checkB == null -> true
+            else -> spec.checkB.test(bv)
+        }
         return okA && okB
     }
 

@@ -31,6 +31,7 @@ object CraftSpecs {
         idempotentCompare = CraftIdempotentCompare.Clamped,
         rejectAfterFailed = false,
         rejectSecondBeforeFirst = false,
+        idempotentEarlyReturn = false,
     )
 
     /**
@@ -60,6 +61,7 @@ object CraftSpecs {
         finiteCheckPrimary = true,
         finiteCheckSecondary = false,
         primaryKnownBeforeIdempotent = false,
+        requireBothKnownForIdempotent = false,
     )
 
     /**
@@ -78,7 +80,7 @@ object CraftSpecs {
             ideal = 5f, spread = 7f, isInteger = true,
         ),
         secondary = CraftParamSpec(
-            min = 0f, max = 1f, norm = CraftNorm.Identity, weight = 0.4f,
+            min = 0f, max = 1f, norm = CraftNorm.Complement, weight = 0.4f,
         ),
         gateSource = CraftGateSource.ParamB,
         checkB = CraftGateCheck(threshold = 0.85f, cmp = CraftCmp.GT),
@@ -89,6 +91,9 @@ object CraftSpecs {
         finiteCheckPrimary = false,
         finiteCheckSecondary = true,
         primaryKnownBeforeIdempotent = true,
+        flagCountWhenClamped = false,
+        idempotentRequiresSecondaryUnclamped = true,
+        resyncSecondaryRawOnPrimarySuccess = true,
     )
 
     /**
@@ -149,6 +154,7 @@ object CraftSpecs {
         finiteCheckPrimary = true,
         finiteCheckSecondary = false,
         primaryKnownBeforeIdempotent = true,
+        flagCountWhenClamped = false,
     )
 
     /**
@@ -181,6 +187,8 @@ object CraftSpecs {
         finiteCheckPrimary = true,
         finiteCheckSecondary = false,
         primaryKnownBeforeIdempotent = true,
+        flagCountWhenClamped = false,
+        gateRequiresSecondaryKnown = true,
     )
 
     /** 本表收录的全部可折叠规格。 */
