@@ -135,16 +135,16 @@ private class X40FinishGate {
 
 /**
  * 整帧绘制：纯黑底 → 远山雾气（底）→ 墨屑 / 墨滴 → 竖排双字 → 金粉 → 暖金线 / 金点 → 落款。
- * 颜色只取组合期透传的 [SkinPalette] 槽位或契约 token；唯一裸 hex 是规格写死的黑底
- * [SplashParams.SPLASH_BG_HEX]，其余不在画面里另写色值 / 尺寸副本。
+ * 颜色只取组合期透传的 [SkinPalette] 槽位或契约 token；规格写死黑底转发自
+ * [SplashParams.splashBg]，其余不在画面里另写色值 / 尺寸副本。
  */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSplash(
     snap: X40SplashController.Snapshot,
     density: Float,
     palette: SkinPalette,
 ) {
-    // 规格写死的纯黑底（切片-01:16）：例外色，不经 12 色 token。
-    drawRect(Color(SplashParams.SPLASH_BG_HEX))
+    // 规格写死的纯黑底（切片-01:16）：例外色，真值源在 ComponentPalette.SPLASH_BLACK。
+    drawRect(Color(SplashParams.splashBg))
     if (size.width <= 0f || size.height <= 0f) return
 
     val w = size.width

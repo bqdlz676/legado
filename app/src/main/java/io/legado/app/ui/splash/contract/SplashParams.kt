@@ -22,10 +22,9 @@ import io.legado.app.ui.components.ComponentPalette
  * 避免渲染层、既有 token 副本、单测三处口径漂移。
  *
  * 〔颜色口径〕
- * 常规颜色只引用既有单源 [ComponentPalette]：绢帛底 BG_PAGE、暖金 BRAND_GOLD、
- * 墨色 TEXT_PRIMARY、茶褐 TEXT_SECONDARY（远山轮廓）、云灰 TEXT_TERTIARY（标语落款）；
- * 唯一例外是 [SPLASH_BG_HEX]——切片-01:16 写死的纯黑 #0A0C14，规格特批的裸 hex，除此之外
- * 本文件不写任何十六进制色值（锚点卡判据 4）。
+ * 全部颜色只转发既有单源 [ComponentPalette]：绢帛底 BG_PAGE、暖金 BRAND_GOLD、
+ * 墨色 TEXT_PRIMARY、茶褐 TEXT_SECONDARY（远山轮廓）、云灰 TEXT_TERTIARY（标语落款）、
+ * 规格写死黑底 SPLASH_BLACK；本文件不写任何十六进制色值（锚点卡判据 4）。
  *
  * 〔本单边界〕
  * 本对象只管外观与时序参数；三点依次亮灭的透明度序列由 [goldDotAlpha] 纯函数收口；
@@ -115,10 +114,10 @@ object SplashParams {
     const val BURST_RADIUS_DP: Float = 60f
 
     /**
-     * 启动页纯黑底 #0A0C14。规格切片-01:16 写死的唯二例外色值之一，
-     * 不经过 12 色语义 token；其余颜色仍只取 [ComponentPalette] / 皮肤槽位。
+     * 启动页纯黑底 #0A0C14。规格切片-01:16 写死的唯一例外色值，真值源在
+     * [ComponentPalette.SPLASH_BLACK]（token 单源文件内声明）；本对象只转发，不在契约层写裸 hex。
      */
-    const val SPLASH_BG_HEX: Long = 0xFF0A0C14
+    val splashBg: Long get() = ComponentPalette.SPLASH_BLACK
 
     // ── 字号 ──
 

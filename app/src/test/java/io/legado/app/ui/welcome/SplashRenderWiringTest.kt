@@ -75,7 +75,7 @@ class SplashRenderWiringTest {
     @Test
     fun `scene marks splash first frame and paints spec-fixed black base`() {
         assertTrue("场景必须打启动首帧点 SPLASH_FIRST_FRAME", scene.contains("SPLASH_FIRST_FRAME"))
-        assertTrue("场景必须用契约黑底例外色 SPLASH_BG_HEX", scene.contains("SPLASH_BG_HEX"))
+        assertTrue("场景必须用契约黑底例外色 splashBg", scene.contains("splashBg"))
         assertTrue("场景必须画竖排「落 / 文」双字", scene.contains(GLYPH_LUO))
         assertTrue("场景必须画竖排「落 / 文」双字", scene.contains(GLYPH_WEN))
         assertTrue("场景必须画落款小字", scene.contains(SLOGAN_TEXT))
