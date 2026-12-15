@@ -13,10 +13,12 @@ import io.legado.app.ui.map.globe.replay.power.PowerLayer
  * 行军路线是回放兜底快照的必带项（首帧兜底不空白判据：快照必须带齐路线 / 光针 / 标签）；
  * 等高线 / 卫星底图属专业层，默认关，用户显式打开才出现。
  *
- * 〔消费口径〕[apply] 在宿主取回快照后做一次不可变改写：关掉的行军路线置 null、城池（光针 + 城邑标签）清空、
- * 疆域换空层。河流 / 等高线 / 卫星底图目前在 pass 内直接取场景字段、不经过快照，
- * 这三层的归零要等快照加 layerMask 字段（已登记共享层请求），本类先把开关状态与判定备齐，
- * 等字段落地只改 [apply] 一处，不返工调用点。
+ * 〔开关收口口径〕[apply] 在宿主取回快照后做一次不可变改写：
+ *  - 行军路线置 null、城池（光针 + 城邑标签）清空、疆域换空层；
+ *  - 六层状态折成 [FrameSnapshot.layerMask] 位掩码写回快照；渲染层逐位判定，关闭的层整段
+ *    跳过绘制，零 draw call（不是画透明填充）。
+ * 河流 / 等高线 / 卫星底图的数据兜底当前为空（矢量 / 纹理插口见 FrameSnapshot 字段注释），
+ * 开关位已接线：关闭即零绘制；插口就位后图元自动出现，本类不返工。
  *
  * 适用条件：开关是进程内 UI 状态，不落盘——舆图每进一次回到 F-12 默认值，避免用户上次关掉的层
  * 变成下次「以为图坏了」的隐性问题。
@@ -58,13 +60,16 @@ class MapLayerToggles(
     fun enabled(): Set<MapLayer> = states.filterValues { it }.keys
     fun disabled(): Set<MapLayer> = states.filterValues { !it }.keys
 
+    /** 六层开关折成位掩码：第 i 位 = [MapLayer.ordinal]，与 [FrameSnapshot.layerMask] 同口径。 */
+    fun mask(): Int = states.filterValues { it }.keys.fold(0) { acc, layer -> acc or layer.bit }
+
     /**
      * 把开关落到一帧快照上；返回新快照，**不改入参**（快照不可变是渲染层的前提）。
-     * 只动本开关能负责的三层：行军路线、城池、疆域。其余字段原样带过去——
-     * 尤其 cosmo / sky 两个可空域必须等价，否则关一个图层会把道相一起关掉。
+     * 路线 / 城池 / 疆域三层直接清数据；其余层靠 [layerMask] 位关闭。
+     * 尤其 cosmo / sky 两个可空域必须等价原样带过去，否则关一个图层会把道相一起关掉。
      */
     fun apply(snapshot: FrameSnapshot): FrameSnapshot {
-        var out = snapshot
+        var out = snapshot.copy(layerMask = mask())
         if (!isOn(MapLayer.ROUTE)) {
             out = out.copy(route = null, routeProgress = 0.0)
         }
@@ -81,6 +86,10 @@ class MapLayerToggles(
     }
 }
 
+/** 快照层位判定：第 [MapLayer.ordinal] 位为 1 即该层开。渲染层入口先判位再取数据。 */
+fun FrameSnapshot.layerOn(layer: MapLayer): Boolean =
+    (layerMask ushr layer.ordinal) and 1 == 1
+
 /**
  * 六项图层的枚举；[label] 是顶栏中文短签，顺序即陈列顺序，壳层与单测同源取，不另造一份标签表。
  * 追加新层只在本枚举加一行 + 在 [MapLayerToggles] 加一个默认值，别处不动。
@@ -92,4 +101,8 @@ enum class MapLayer(val label: String) {
     ROUTE("行军路线"),
     CONTOUR("等高线"),
     SATELLITE("卫星底图"),
+    ;
+
+    /** 位掩码位：1 shl ordinal；与 [FrameSnapshot.layerMask] 一一对应，禁另造偏移表。 */
+    val bit: Int get() = 1 shl ordinal
 }

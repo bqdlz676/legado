@@ -11,7 +11,9 @@ import io.legado.app.ui.map.globe.offline.OfflineFallback
 import io.legado.app.ui.map.globe.replay.marker.GlobeMarker
 import io.legado.app.ui.map.globe.replay.marker.GlobePlace
 import io.legado.app.ui.map.globe.replay.power.PowerLayer
+import io.legado.app.ui.map.globe.replay.route.GlobeRiver
 import io.legado.app.ui.map.globe.replay.route.GlobeRoute
+import io.legado.app.ui.map.globe.terrain.GlobeContour
 import io.legado.app.ui.map.globe.scene.AtmosphereSpec
 import io.legado.app.ui.map.globe.scene.CloudSpec
 import io.legado.app.ui.map.globe.scene.GlobeScene
@@ -48,12 +50,32 @@ data class FrameSnapshot(
     val visibleLabels: List<Pair<GlobePlace, Float>>,
     val powerLayer: PowerLayer,
     val fallbackResolutions: List<OfflineFallback.Resolution>,
+    /**
+     * 图层开关位掩码：第 i 位对应 MapLayer.entries[i].ordinal（1 = 开，0 = 关）。
+     * 快照不可变，开关在 [io.legado.app.ui.map.globe.host.MapLayerToggles.apply] 收口写入；
+     * 渲染层逐位判定，关闭的层整段跳过绘制（零 draw call，不画透明填充）。
+     */
+    val layerMask: Int = ALL_LAYERS_ON,
+    /**
+     * 河流折线兜底列表。兜底源：Natural Earth 河流矢量未就位时空列表（TextureKind.RIVER_VECTOR
+     * → FallbackKind.SEED_VECTOR_NONE：不画河流 pass）。插口：矢量加载后由场景层注入本字段，
+     * pass 无需改动。
+     */
+    val rivers: List<GlobeRiver> = emptyList(),
+    /**
+     * 等高线兜底列表。兜底源：无 SRTM 高程 PNG 时由 TerrainSource 程序化高程派生，当前装配
+     * 先置空（见 [GlobeContour] 注释）。插口：高程 PNG / 等值线矢量就位后注入本字段。
+     */
+    val contours: List<GlobeContour> = emptyList(),
     val sky: SkyFrame? = null,
     /** 道相国学帧状态（N-020）；null = 未入道相，国学图元零残留（冲突 13）。只增字段，既有字段顺序与默认值不动。 */
     val cosmo: CosmoState? = null,
 ) {
 
     companion object {
+
+        /** 六层全开的掩码初值（-1 = 全 1 位）；未经过开关收口的快照（如测试直构）按全开处理，不丢既有图元。 */
+        const val ALL_LAYERS_ON: Int = -1
 
         fun from(scene: GlobeScene): FrameSnapshot {
             val replay = scene.replay

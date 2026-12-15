@@ -166,20 +166,25 @@ object FrameBudgetLedger {
     fun allocationsForReader(cells: Int): Int = 3 + cells * 2
 
     /**
-     * 地球仪 + 宇宙观一帧（`ui/map/globe/host/EarthGlobePass.kt:26-204` 逐段数出来的）。
+     * 地球仪 + 宇宙观一帧（`ui/map/globe/host/EarthGlobePass.kt` 逐段数出来的）。
      *
      * 关键事实：`render/DrawBudget.kt` 按「pass 条数」计预算（LOD0 ≤10），而本 pass 实际按
-     * 「图元」逐个画——900 颗星 900 次 drawCircle、道相 3 条线各切 32 段。两者相差两个数量级：
-     * 预算说 10 ≤ 15 合格，真实原语数约 1174。这不是谁写错，是**预算口径与实现口径不一致**，
-     * 账本必须按图元计数，否则预算永远绿、帧率永远靠运气。
+     * 「图元」逐个画——900 颗星 900 次 drawCircle、昼夜球壳 18×18 栅格逐格着色、道相 3 条线
+     * 各切 32 段。两者相差两个数量级：预算说 10 ≤ 15 合格，真实原语数约 1400。这不是谁写错，
+     * 是**预算口径与实现口径不一致**，账本必须按图元计数，否则预算永远绿、帧率永远靠运气。
      *
      * 数量来源：星场 `GlobeConfig.STAR_COUNT=900`（:61）；势力 `data/SeedPowers.kt` 12 条；
      * 城池 `data/SeedAtlas.kt` 46 条；路线粒子 `GlobeConfig.PARTICLES_PER_ROUTE=12`（:161）；
      * 道相采样步数 `host/CosmoLayerMount.kt:22` LINE_STEPS=33（每线 32 段）；
-     * 五方锚点 5 个（`astro/cosmo/CosmoLayer.kt` 五方）、直射点 1 个 + 光晕 1 层。
+     * 五方锚点 5 个（`astro/cosmo/CosmoLayer.kt` 五方）、直射点 1 个 + 光晕 1 层；
+     * 昼夜栅格 `DAY_NIGHT_GRID=18`，圆盘内单元 ≈ π/4 × 18² ≈ 254。
+     *
+     * 图层开关：RIVER / CONTOUR / SATELLITE 默认关，layerMask 位关闭时整段零绘制，不计入本账；
+     * 三层数据兜底为空，矢量 / 纹理插口就位后再按实测补账。
      *
      * @param stars 星场总数（上限，实际按 depth>0 只画前半球，约一半）
      * @param cosmoVisible cosmo 是否为非 null（null 时必须零图元，与 24 棒「零残留」同向）
+     * @param dayNightCells 昼夜球壳圆盘内栅格单元数（18×18 内接圆 ≈ 254）
      */
     fun globeCosmo(
         stars: Int = 900,
@@ -188,23 +193,29 @@ object FrameBudgetLedger {
         labels: Int = 46,
         routeParticles: Int = 12,
         cosmoVisible: Boolean = true,
+        dayNightCells: Int = 254,
     ): ScreenFrame {
         val lineSegments = 3 * 32 // 回归线 2 条 + 物候线 1 条，各 33 点 → 32 段
         val anchorDots = 5
         val subsolar = 2 // 本体 + 光晕
-        val ops = ArrayList<Op>(12)
-        ops += Op(OpClass.FILL, 1, "绢帛暗底 drawRect", "EarthGlobePass.kt:39")
+        val ops = ArrayList<Op>(13)
+        ops += Op(OpClass.FILL, 1, "绢帛暗底 drawRect", "EarthGlobePass.kt:绢帛暗底")
+        ops += Op(
+            OpClass.FILL, dayNightCells,
+            "昼夜球壳 18×18 栅格圆盘内单元各一次 drawRect（夜侧 0.15 亮度 + 晨昏 5° 过渡）",
+            "EarthGlobePass.kt:drawDayNightShell",
+        )
         ops += Op(
             OpClass.CIRCLE, stars,
             "$stars 颗程序化星各一次 drawCircle（深度>0 才画，实际约半）",
-            "EarthGlobePass.kt:42-57（星数 GlobeConfig.kt:61）",
+            "EarthGlobePass.kt:星场（星数 GlobeConfig.kt:61）",
         )
-        ops += Op(OpClass.CIRCLE, 2, "大气外圈辉光 + 海洋球壳", "EarthGlobePass.kt:62-73")
-        ops += Op(OpClass.PATH, powers, "$powers 个势力多边形各一条 Path", "EarthGlobePass.kt:76-90")
-        ops += Op(OpClass.PATH, 1, "大圆路线描边 Path（每帧重新采样 + 新建 Path）", "EarthGlobePass.kt:94-113")
-        ops += Op(OpClass.CIRCLE, 1 + routeParticles, "锋芒 1 + 流动金粒子 $routeParticles", "EarthGlobePass.kt:115-131")
-        ops += Op(OpClass.LINE, markers, "$markers 根城池光针", "EarthGlobePass.kt:134-152")
-        ops += Op(OpClass.CIRCLE, markers, "$markers 个光针顶端金点", "EarthGlobePass.kt:146-150")
+        ops += Op(OpClass.CIRCLE, 1, "大气外圈辉光（球壳底色由昼夜栅格逐格着色）", "EarthGlobePass.kt:辉光圈")
+        ops += Op(OpClass.PATH, powers, "$powers 个势力多边形各一条 Path", "EarthGlobePass.kt:势力色块")
+        ops += Op(OpClass.PATH, 1, "大圆路线描边 Path（每帧重新采样 + 新建 Path）", "EarthGlobePass.kt:路线描边")
+        ops += Op(OpClass.CIRCLE, 1 + routeParticles, "锋芒 1 + 流动金粒子 $routeParticles", "EarthGlobePass.kt:路线粒子")
+        ops += Op(OpClass.LINE, markers, "$markers 根城池光针", "EarthGlobePass.kt:城池光针")
+        ops += Op(OpClass.CIRCLE, markers, "$markers 个光针顶端金点", "EarthGlobePass.kt:光针顶金点")
         ops += Op(
             OpClass.LINE, if (cosmoVisible) lineSegments else 0,
             "道相 3 条线 × 32 段 = $lineSegments 次 drawLine（cosmo=null 时恒 0）",
@@ -215,9 +226,9 @@ object FrameBudgetLedger {
             "五方锚点 5（当令再叠 1 实心）+ 直射点本体 + 光晕",
             "host/CosmoLayerMount.kt:92-118",
         )
-        ops += Op(OpClass.TEXT, labels, "$labels 条地名标签各一次 drawText", "EarthGlobePass.kt:161-173")
-        ops += Op(OpClass.CIRCLE, 2, "云层壳描边 + 日盘", "EarthGlobePass.kt:176-191")
-        ops += Op(OpClass.PATH, 1, "分野脉冲 overlay（一行调用，内部一条 Path）", "EarthGlobePass.kt:194-203")
+        ops += Op(OpClass.TEXT, labels, "$labels 条地名标签各一次 drawText", "EarthGlobePass.kt:地名标签")
+        ops += Op(OpClass.CIRCLE, 2, "云层壳描边 + 日盘", "EarthGlobePass.kt:云层壳 + 日盘")
+        ops += Op(OpClass.PATH, 1, "分野脉冲 overlay（一行调用，内部一条 Path）", "EarthGlobePass.kt:分野脉冲")
 
         return ScreenFrame(
             screen = "地球仪 + 宇宙观（参考视口 1080×2400）",
@@ -226,7 +237,8 @@ object FrameBudgetLedger {
                 labels * 2 + 3 * 33 * 2,
             allocationNote = "每帧分配：每颗星 2 个 Color（本体 + copy(alpha)）→ ${stars * 2}；" +
                 "势力每个 Path + Color；路线每帧重新采样 List + map 副本 + Path；" +
-                "道相每条线 33 点 × Pair ≈ 198 个 -> 合计约 ${stars * 2 + 200} 个/帧",
+                "道相每条线 33 点 × Pair ≈ 198 个；昼夜栅格 Color 为值类不堆 Heap " +
+                "-> 合计约 ${stars * 2 + 200} 个/帧",
         )
     }
 

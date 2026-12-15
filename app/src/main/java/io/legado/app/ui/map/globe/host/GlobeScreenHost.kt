@@ -650,10 +650,9 @@ private fun Modifier.onSizeChangedCompat(onSize: (Float, Float) -> Unit): Modifi
  * 〔视觉口径〕开：brandGold 字；关：textTertiary 再乘 0.38（与挂件禁用态同档，不新增色号）。
  * 每条热区高 48dp（§4.7.5 下限），间距 8dp；点击立即翻层，无二次确认——图层是可视化开关，不该有确认弹窗。
  *
- * 适用条件：[MapLayer.CONTOUR] / [MapLayer.SATELLITE] / [MapLayer.RIVER] 三层的像素归零要等
- * 快照 layerMask 字段（已登记共享层请求）；在那之前这三条 chip 仍可翻，状态与快照一致，
- * 只是画面差异要等 field 落地才可见——不做假接线（点了什么都不变比没有开关更糟，所以 chip 文字
- * 明确带「待接线」语义）。
+ * 〔接线口径〕六层状态都折进 [FrameSnapshot.layerMask]，关闭即整段零绘制。河流 / 等高线 /
+ * 卫星底图的数据兜底当前为空（矢量 / 纹理插口见快照字段注释）：开关位已生效，插口就位前
+ * 这三层没有图元可画，不画透明填充凑画面。
  */
 @Composable
 private fun LayerChipRow(
@@ -667,15 +666,13 @@ private fun LayerChipRow(
     ) {
         MapLayer.entries.forEach { layer ->
             val on = toggles.isOn(layer)
-            val wired = layer == MapLayer.POWER || layer == MapLayer.CITY || layer == MapLayer.ROUTE
             Box(
                 modifier = Modifier
                     // 同壳顶栏口径：热区只设下限，字号放大时让它长高而不是裁字。
                     .heightIn(min = 48.dp)
                     .pointerInput(layer, on) { detectTapGestures { toggles.toggle(layer) } }
                     .semantics {
-                        contentDescription = "图层${layer.label}·${if (on) "开" else "关"}" +
-                            if (wired) "" else "·未接线"
+                        contentDescription = "图层${layer.label}·${if (on) "开" else "关"}"
                     },
                 contentAlignment = Alignment.Center,
             ) {
