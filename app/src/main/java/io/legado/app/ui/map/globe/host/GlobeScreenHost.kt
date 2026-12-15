@@ -66,6 +66,10 @@ import io.legado.app.ui.map.globe.astro.ui.cosmo.CalendarPlate
 import io.legado.app.ui.map.globe.astro.ui.cosmo.GuaStrip
 import io.legado.app.ui.map.globe.astro.ui.cosmo.JieqiDial
 import io.legado.app.ui.map.globe.offline.DegradationLevel
+import io.legado.app.ui.map.globe.relativity.RelativityAssets
+import io.legado.app.ui.map.globe.relativity.RelativityDataset
+import io.legado.app.ui.map.globe.relativity.RelativityDemoController
+import io.legado.app.ui.map.globe.relativity.RelativityDemoOverlay
 import io.legado.app.ui.map.globe.render.FrameSnapshot
 import io.legado.app.ui.map.replay.ReplayActivity
 import java.io.File
@@ -142,6 +146,15 @@ fun GlobeScreenHost(
         }
     }
     var starStore by remember { mutableStateOf(StarStoreProvider.get(context.assets)) }
+    // 相对论专题演示（R2）：数据集装配走 DataAssets 包优先 / 内置回落，缺件落 EMPTY 兜底；
+    // 控制器自持选中星 / 段序 / 暂停态，3D 球面与 2D 平面两处共用同一实例，不出现两套数。
+    var relativityOpen by remember { mutableStateOf(false) }
+    val relativityDataset = remember {
+        runCatching { RelativityAssets.load() }.getOrNull() ?: RelativityDataset.EMPTY
+    }
+    val relativityController = remember(relativityDataset) {
+        RelativityDemoController(relativityDataset)
+    }
     val scope = rememberCoroutineScope()
     val skyHandler = remember {
         SkyInputHandler(
@@ -446,6 +459,23 @@ fun GlobeScreenHost(
                         }
                     },
             )
+            // R2 相对论四段序列入口：与星图 / 回放 / 国学同排；点开本壳内覆盖层，不起 Activity。
+            BasicText(
+                text = "相对论",
+                style = TextStyle(
+                    color = Color(GlobeTokens.brandGold),
+                    fontSize = 14.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+                // 热区口径同其余顶栏签：48dp 下限 + 读屏名；内距留给 padding，纵向热区交给 heightIn。
+                modifier = Modifier
+                    .padding(start = 16.dp)
+                    .heightIn(min = 48.dp)
+                    .semantics { contentDescription = "相对论四段序列演示" }
+                    .pointerInput(Unit) {
+                        detectTapGestures { relativityOpen = true }
+                    },
+            )
             // 道相降档的可见交代：L1 起画面会少画图元，用户不知道就是「卡了」，只会觉得画面坏了。
             // 只在档位非 L0 时出现，平时不占位；文案与档位一一对应，禁止出现空档。
             // 位置从「读数段」提到「签段」：壳内这排是横滑容器，降档徽记必须落在首屏可见区，
@@ -609,6 +639,15 @@ fun GlobeScreenHost(
                     host.controller.selectStar(null)
                     sheetHidden = true
                 },
+            )
+        }
+
+        // R2 相对论覆盖层：本壳内全屏信息层；返回键先收层再退页，与星卡 / 月令卡同一分层口径。
+        BackHandler(enabled = relativityOpen) { relativityOpen = false }
+        if (relativityOpen) {
+            RelativityDemoOverlay(
+                controller = relativityController,
+                onDismiss = { relativityOpen = false },
             )
         }
     }
