@@ -120,6 +120,8 @@ fun GlobeScreenHost(
         }
     }
     var starStore by remember { mutableStateOf(StarStoreProvider.get(context.assets)) }
+    // 相对论专题演示（R2）：状态 / 控制器 / 覆盖层下沉 RelativityStageMount，宿主只持一个舞台句柄。
+    val relativityStage = rememberRelativityStage()
     val scope = rememberCoroutineScope()
     val skyHandler = remember {
         SkyInputHandler(
@@ -262,6 +264,7 @@ fun GlobeScreenHost(
             onOpenSky = onOpenSky,
             onOpenReplay = onOpenReplay,
             hostedInShell = hostedInShell,
+            relativityStage = relativityStage,
             modifier = Modifier.align(if (hostedInShell) Alignment.BottomStart else Alignment.TopStart),
         )
 
@@ -335,6 +338,9 @@ fun GlobeScreenHost(
                 },
             )
         }
+
+        // R2 相对论覆盖层：下沉 RelativityStageOverlay，返回键先收层，与星卡 / 月令卡同一分层口径。
+        RelativityStageOverlay(relativityStage)
     }
 }
 

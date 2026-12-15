@@ -58,6 +58,7 @@ internal fun GlobeTopBar(
     onOpenSky: (() -> Unit)?,
     onOpenReplay: (() -> Unit)?,
     hostedInShell: Boolean,
+    relativityStage: RelativityStageState? = null,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -227,6 +228,9 @@ internal fun GlobeTopBar(
                     }
                 },
         )
+        // R2 相对论四段序列入口：签与覆盖层下沉 RelativityStageMount，壳内覆盖层不起 Activity
+        // （与星图 / 回放 / 国学同排闭环口径）；未传舞台句柄时不占签位。
+        relativityStage?.let { RelativityStageTab(it) }
         // 道相降档的可见交代：L1 起画面会少画图元，用户不知道就是「卡了」，只会觉得画面坏了。
         // 只在档位非 L0 时出现，平时不占位；文案与档位一一对应，禁止出现空档。
         // 位置从「读数段」提到「签段」：壳内这排是横滑容器，降档徽记必须落在首屏可见区，
