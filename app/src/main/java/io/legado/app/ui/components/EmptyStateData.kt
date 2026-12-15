@@ -26,6 +26,46 @@ enum class EmptyAction(
     Retry("重试"),
 }
 
+/**
+ * 空态动作挂到的宿主回调通道（纯映射，单测逐键断言）。
+ *
+ * 为什么单独立通道枚举：动作键是呈现层语义（去发现 / 换词 / 回架 / 重试），回调名是宿主实现层；
+ * 映射表收口在这里，页面不许把动作键对到字面 lambda；新增出口只补枚举与映射各一行。
+ */
+enum class EmptyActionChannel {
+
+    /** 去发现页导航：首启空架。 */
+    Discover,
+
+    /** 回搜索框换词 / 清空筛选：检索无果。 */
+    SearchRefocus,
+
+    /** 回书架翻本机书目 / 退出搜索浮层：未找到。 */
+    Shelf,
+
+    /** 就地重试：离线 / 失败。 */
+    Retry,
+}
+
+/**
+ * 动作键 → 宿主回调通道的唯一映射（纯 JVM，可单测）。
+ * 键与通道一一对应；新增动作键必须在此补映射，否则编译期遗漏可被单测兜住。
+ */
+val EmptyAction.channel: EmptyActionChannel
+    get() = when (this) {
+        EmptyAction.GoDiscover -> EmptyActionChannel.Discover
+        EmptyAction.GoSearch -> EmptyActionChannel.SearchRefocus
+        EmptyAction.GoShelf -> EmptyActionChannel.Shelf
+        EmptyAction.Retry -> EmptyActionChannel.Retry
+    }
+
+/**
+ * 出口键槽位闸（纯 JVM，可单测）：宿主未注入回调（[onAction] 为 null）时整键不落，
+ * 不留空格 / 多余分隔线；回调非空才渲染按钮。卡片与 variants 两侧都用本函数判闸，
+ * 不许各写一份 `!= null` 造成口径漂移。
+ */
+fun emptyActionVisible(onAction: (() -> Unit)?): Boolean = onAction != null
+
 /** 推荐词条上限：规格「三行随机推荐书名」，超过三行截断，不破坏三行节奏。 */
 const val EMPTY_RECOMMENDATION_LIMIT: Int = 3
 

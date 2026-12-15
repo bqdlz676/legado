@@ -1016,6 +1016,10 @@ private fun ShelfFilterEmpty(
         EmptyStateCard(
             kind = EmptyKind.NotFound,
             detailText = "全架 $rawCount 卷中，没有符合当前搜索 / 筛选条件的书卷",
+            // 卡内出口键接既有 onClear（同卡外「清除筛选」按钮一条真实复位链 onClearShelfFilter）；
+            // 回调非空才落键，onAction 为空时卡片自隐藏不吞槽位。
+            onAction = onClear,
+            actionLabel = "清除筛选",
         )
         ShelfInkButton(text = "清除筛选", accent = true, onClick = onClear)
     }
@@ -1868,6 +1872,8 @@ private fun ShelfSearchOverlay(
                     onLoadMore = onLoadMore,
                     onRetryLoadMore = onRetryLoadMore,
                     onOpenCompare = {},
+                    // 空态出口键复用浮层 onClose：与返回键 / 遮罩收起同一条「关浮层 + 清关键词」链路。
+                    onClose = onClose,
                 )
             }
         }

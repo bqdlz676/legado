@@ -114,3 +114,62 @@ grep -n "onAction != null" \
 - 交付报告提交 sha（HEAD，push 后远端同名）：本提交；以 `git rev-parse HEAD` 为准。
 - 推送：`git push origin HEAD:wip/EMPTYACT`，单次推送。
 - CI 状态：待云端流水线执行（含单测全绿判定）；本地未编译、未跑测试。
+
+---
+
+## 七、验收返修（2026-12-16，独立验收 FAIL 两处死键收口）
+
+### 7.1 返修点 1：检索无果空态没有退出 / 返回入口
+
+- 文件：`app/src/main/java/io/legado/app/ui/main/search/SearchPageScreen.kt`
+- 改前（验收 D-1.1，`SearchPageScreen.kt:124`）：`SearchPageStage.Empty -> EmptyStateCard(kind = EmptyKind.NotFound, ...)` 未传 `onAction`，空态卡无任何退出 / 重搜入口，动作键成死键。
+- 改后：
+  1. `SearchPageBody` 新增形参 `onClose: () -> Unit`（`SearchPageScreen.kt:91`），注释标明与返回键 / 遮罩收起同一条「关浮层 + 清关键词」链路。
+  2. Empty 档卡片接线 `onAction = onClose`（`SearchPageScreen.kt:133`），不空 lambda、不新造导航；键文案回落默认 `GoShelf`「去书架翻翻」= 退回书架。
+- 动作 → 回调 → 入口三段链路：
+  1. 动作键：NotFound 卡默认 `EmptyAction.GoShelf`（`EmptyStateCard.kt:198` 文案回落）。
+  2. 宿主注入：`SearchPageBody.onClose`（`SearchPageScreen.kt:91`）← 浮层实参 `onClose = onClose`（`BookshelfScreen.kt:1876`）← `ShelfSearchOverlay.onClose` 形参（`BookshelfScreen.kt:1731`）。
+  3. 真实入口：浮层 `onClose` 闭包（`BookshelfScreen.kt:587-590`）——`searchState = ShelfSearch.close(searchState)` 后 `onClearQuery()`；系统返回键 `BackHandler`（`BookshelfScreen.kt:434-436`）走同一等价链路（`ShelfSearch.close` + `onClearQuery`）。点动作键与按返回键收口到同一条退出路径。
+- 调用面核验：`SearchPageBody` 全仓唯一调用点为 `BookshelfScreen.kt:1864`，签名新增形参已同步透传；无第二处宿主调用。
+
+### 7.2 返修点 2：书架筛选零命中卡内 `onAction` 未传
+
+- 文件：`app/src/main/java/io/legado/app/ui/main/bookshelf/BookshelfScreen.kt`
+- 改前（验收 D-1.2，`BookshelfScreen.kt:1016`）：`ShelfFilterEmpty` 内 `EmptyStateCard(kind = EmptyKind.NotFound, ...)` 未传 `onAction`，卡内 `GoShelf` 键死键；退出动作只挂在卡外独立 `ShelfInkButton`。
+- 改后：卡内补 `onAction = onClear`（`BookshelfScreen.kt:1021`），`actionLabel = "清除筛选"`（`BookshelfScreen.kt:1022`）；回调非空才落键，`onAction` 为空时卡片自隐藏不吞槽位。
+- 动作 → 回调 → 入口三段链路：
+  1. 动作键：NotFound 卡默认 `GoShelf`，文案覆盖为「清除筛选」（`BookshelfScreen.kt:1022`）。
+  2. 宿主注入：`ShelfFilterEmpty.onClear` 形参（`BookshelfScreen.kt:1006`）← 调用点 `onClear = onClearShelfFilter`（`BookshelfScreen.kt:832`）。
+  3. 真实入口：`InkShelfFragment.kt:194` `onClearShelfFilter = { filterState = filterState.reset() }`，复位筛选态回到全架；卡外 `ShelfInkButton(text = "清除筛选", onClick = onClear)`（`BookshelfScreen.kt:1023`）走同一 `onClear`。
+
+### 7.3 纯函数映射与执行前校验（单测）
+
+- `app/src/main/java/io/legado/app/ui/components/EmptyStateData.kt`：
+  - `EmptyActionChannel` 枚举（`Discover / SearchRefocus / Shelf / Retry`），动作键 → 回调通道唯一映射 `EmptyAction.channel`；
+  - 槽位闸纯函数 `emptyActionVisible(onAction: (() -> Unit)?): Boolean`，卡片三档与 variants 一档统一调用它判闸，不再各写一份 `!= null`。
+- 单测（`app/src/test/java/io/legado/app/ui2/emptystate/EmptyStateDataTest.kt`，纯 JVM / JUnit4，不拉起 Compose）：
+  - `动作键到宿主回调通道映射逐键钉死`：四键逐键断言通道（GoDiscover→Discover、GoSearch→SearchRefocus、GoShelf→Shelf、Retry→Retry）。
+  - `动作键与回调通道一一对应不漏键`：动作键集合与通道集合等势，新增键未补映射即红。
+  - `空回调不落出口按钮有回调才落键`：`emptyActionVisible(null)` 为 false，`emptyActionVisible {}` 为 true；空键不出按钮、非空才落键。
+- 编译 / 测试执行状态：本地未跑 gradlew / gradle / javac / kotlinc，未执行单测；结果待云端 CI。
+
+### 7.4 二阶 / 三阶影响（如实记录）
+
+1. 返回栈行为：搜索空态出口键复用浮层 `onClose`，不新增导航栈帧；退出链路与返回键、遮罩点按、下滑收起一致，不改变返回栈层级，不引入第二套返回决策。
+2. 重复按钮：书架筛选零命中现在卡内出口键与卡外「清除筛选」按钮并存，两者同挂 `onClear`；与既有离线空架「卡内重试键 + 宿主层次按钮」并存同类，本单未收口其一，留待宿主接线轮次统一。
+3. 书架 host 生命周期：`onClearShelfFilter` 默认空 lambda；卡内键恒落（注入的 `onAction` 非空），不新增生命周期订阅、不订阅数据库；筛选复位仍在 Fragment 层 `filterState.reset()` 触发。
+4. 槽位闸单源化：卡片 `EmptyShelf / NotFound / Offline` 三档与 `EmptyStateVariants` 一档统一走 `emptyActionVisible`；回调为 null 时整键不落、不留空格 / 多余分隔线，自隐藏子件不吞槽位。
+5. 映射表收口：动作键语义（呈现层）与回调通道（实现层）映射集中在 `EmptyStateData.kt`，页面不再对字面 lambda；新增出口只补枚举与映射各一行。
+
+### 7.5 未闭合项
+
+1. 「回搜索框换词」聚焦输入框的回调未透传到 `SearchPageBody`：`GoSearch → SearchRefocus` 通道已映射，但搜索空态卡实际出口挂 `onClose`（Shelf 通道）；聚焦换词入口待后续轮次把 `FocusRequester` 向下透传后再接。
+2. 搜索空态推荐候选行（`state.hot`）为纯展示行，点词重搜入口未做；候选行不可点。
+3. `DataStoreScreen` / `InkExploreScreen` 既有 `onAction` 接线点本单未逐点复核，沿用基线。
+4. 离线空架卡内重试键与宿主层次按钮并存的重复按钮，未在本单收口。
+
+### 7.6 推送对账
+
+- 修前远端基线：`git ls-remote origin wip/EMPTYACT` = `f655e7999e3869357b982b9012f622019b8fe0f2`（与本地 HEAD 一致）。
+- 推送：单次 `git push origin HEAD:wip/EMPTYACT`；推送后以 `git ls-remote origin wip/EMPTYACT` 核验远端 HEAD 与本提交 sha 一致（核验结果见最终回复）。
+- CI 状态：待云端流水线（含单测全绿判定）；本地未编译、未跑测试。

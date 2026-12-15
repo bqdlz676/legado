@@ -1,7 +1,9 @@
 package io.legado.app.ui2.emptystate
 
 import io.legado.app.ui.components.EmptyAction
+import io.legado.app.ui.components.EmptyActionChannel
 import io.legado.app.ui.components.EMPTY_RECOMMENDATION_LIMIT
+import io.legado.app.ui.components.emptyActionVisible
 import io.legado.app.ui.components.offlineBookCountText
 import io.legado.app.ui.components.resolveEmptyRecommendations
 import org.junit.Assert.assertEquals
@@ -65,6 +67,31 @@ class EmptyStateDataTest {
             setOf(EmptyAction.GoDiscover, EmptyAction.GoSearch, EmptyAction.GoShelf, EmptyAction.Retry),
             EmptyAction.values().toSet(),
         )
+    }
+
+    @Test
+    fun `动作键到宿主回调通道映射逐键钉死`() {
+        // 红点：动作键对到错误通道（如重试键挂到发现导航），空态出口跳到错误入口，本用例红。
+        assertEquals(EmptyActionChannel.Discover, EmptyAction.GoDiscover.channel)
+        assertEquals(EmptyActionChannel.SearchRefocus, EmptyAction.GoSearch.channel)
+        assertEquals(EmptyActionChannel.Shelf, EmptyAction.GoShelf.channel)
+        assertEquals(EmptyActionChannel.Retry, EmptyAction.Retry.channel)
+    }
+
+    @Test
+    fun `动作键与回调通道一一对应不漏键`() {
+        // 红点：新增动作键未补通道映射，channel 落到未覆盖分支或两个键挤同一通道，本用例红。
+        assertEquals(
+            EmptyActionChannel.values().toSet(),
+            EmptyAction.values().map { it.channel }.toSet(),
+        )
+    }
+
+    @Test
+    fun `空回调不落出口按钮有回调才落键`() {
+        // 红点：回调为 null 仍渲染按钮（死键 / 空格吞槽位），或非空回调被闸掉，本用例红。
+        assertFalse(emptyActionVisible(null))
+        assertTrue(emptyActionVisible {})
     }
 
     // ── 二、推荐候选解析 ──────────────────────────────────────────

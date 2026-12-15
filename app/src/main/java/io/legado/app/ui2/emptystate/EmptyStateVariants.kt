@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.EmptyAction
 import io.legado.app.ui.components.EMPTY_RECOMMENDATION_LIMIT
+import io.legado.app.ui.components.emptyActionVisible
 import io.legado.app.ui.components.offlineBookCountText
 import io.legado.app.ui.components.resolveEmptyRecommendations
 import io.legado.app.ui.card.CardTokens
@@ -243,8 +244,8 @@ fun EmptyStateVariants(
         }
 
         // 槽位闸（self-hiding-child）：onAction 为 null 时整键不落；宿主另包容器 / 权重 / 分隔线时，
-        // 必须用同一个 onAction != null 判定 gate 外层槽位，不留空格或多余分隔线。
-        if (!resolvedAction.isNullOrBlank() && onAction != null) {
+        // 必须用同一个 emptyActionVisible 槽位闸 gate 外层槽位，不留空格或多余分隔线。
+        if (!resolvedAction.isNullOrBlank() && emptyActionVisible(onAction)) {
             VariantActionButton(
                 variant = variant,
                 label = resolvedAction,
