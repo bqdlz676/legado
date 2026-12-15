@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -153,7 +152,7 @@ private fun ListChapterRow(
                             style = TextStyle(
                                 color = ComponentTokens.textSecondary,
                                 fontSize = 12.sp,
-                                fontFamily = FontFamily.SansSerif,
+                                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
                             ),
                             maxLines = 1,
                         )
@@ -164,7 +163,7 @@ private fun ListChapterRow(
                             style = TextStyle(
                                 color = ComponentTokens.textSecondary,
                                 fontSize = 12.sp,
-                                fontFamily = FontFamily.SansSerif,
+                                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
                             ),
                             maxLines = 1,
                         )
@@ -217,7 +216,7 @@ private fun VideoChip(
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = fontSize,
-                fontFamily = FontFamily.Serif,
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.TITLE),
                 fontWeight = FontWeight.Bold,
             ),
             maxLines = 1,

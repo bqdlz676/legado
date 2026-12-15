@@ -296,7 +296,7 @@ fun ReaderStateOverlay(
             ReaderChromeLoadState.LOADING -> BasicText(
                 text = LocalContext.current.getString(R.string.loading),
                 style = TextStyle(
-                    fontFamily = InkFonts.composeFamily,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                     fontSize = 14.sp,
                     color = ComponentTokens.textTertiary,
                 ),
@@ -335,7 +335,7 @@ private fun BarLabel(
             BasicText(
                 text = text,
                 style = TextStyle(
-                    fontFamily = InkFonts.composeFamily,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                     fontSize = 13.sp,
                     color = color,
                 ),
@@ -422,7 +422,7 @@ private fun TopActionLabel(text: String, color: Color, fontSize: TextUnit) {
     BasicText(
         text = text,
         style = TextStyle(
-            fontFamily = InkFonts.composeFamily,
+            fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             fontSize = fontSize,
             color = color,
         ),

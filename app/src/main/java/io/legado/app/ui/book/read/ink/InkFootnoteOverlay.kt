@@ -16,10 +16,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.InkButton
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 import io.legado.app.ui.components.InkButtonVariant
 
 /**
@@ -75,7 +75,7 @@ fun InkFootnoteOverlay(
                 style = TextStyle(
                     color = palette.muted,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
             Column(
@@ -91,7 +91,7 @@ fun InkFootnoteOverlay(
                         style = TextStyle(
                             color = palette.ink,
                             fontSize = 14.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                         ),
                     )
                 }

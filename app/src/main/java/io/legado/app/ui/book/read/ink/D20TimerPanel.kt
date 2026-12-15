@@ -13,10 +13,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 
@@ -55,7 +55,7 @@ fun D20TimerPanel(
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
             BasicText(
@@ -64,7 +64,7 @@ fun D20TimerPanel(
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
         }
@@ -93,7 +93,7 @@ fun D20TimerPanel(
                 style = TextStyle(
                     color = ComponentTokens.textAccent,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
         }
@@ -124,7 +124,7 @@ private fun GoalField(
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )
         BasicTextField(
@@ -135,7 +135,7 @@ private fun GoalField(
             textStyle = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )
     }

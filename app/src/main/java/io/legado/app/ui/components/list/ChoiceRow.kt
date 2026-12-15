@@ -24,12 +24,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
  * 可选态单行族列表项。
@@ -127,7 +126,7 @@ fun ChoiceRow(
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -145,7 +144,7 @@ fun ChoiceRow(
                     style = TextStyle(
                         color = ComponentTokens.textSecondary,
                         fontSize = 14.sp,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
                     ),
                     maxLines = 1,
                 )
@@ -176,7 +175,7 @@ fun ChoiceRow(
                 style = TextStyle(
                     color = ComponentTokens.textAccent,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
                 ),
                 modifier = Modifier.clickable(enabled = onAction != null) { onAction?.invoke() },
                 maxLines = 1,
@@ -275,7 +274,7 @@ private fun ChoiceChevron() {
         style = TextStyle(
             color = ComponentTokens.textSecondary,
             fontSize = 16.sp,
-            fontFamily = FontFamily.SansSerif,
+            fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
         ),
     )
 }

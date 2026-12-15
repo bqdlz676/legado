@@ -75,4 +75,43 @@ class TypographyTokensTest {
     fun `subset budget forwards ink token`() {
         assertEquals(InkTokens.FONT_SUBSET_MAX_KB, TypographyTokens.SUBSET_MAX_KB, 1e-6)
     }
+
+    /**
+     * 守护测试：五角色字号 / 族档 / 字重两两不冲突且落在合理区间。
+     *
+     * 区间阈值为守卫边界（写在测试内）；角色取值一律绑真实 token 常量，不写字面量副本。
+     * 正文 14–24sp、标题 16–34sp、注音 =10sp、数字 10–20sp、等宽 10–20sp；
+     * 族档与角色键两两不得重复；字重落在 100..900。
+     */
+    @Test
+    fun `roles satisfy size family weight invariants`() {
+        val sizeRanges: Map<TypeRole, ClosedFloatingPointRange<Float>> = mapOf(
+            TypeRole.BODY to 14f..24f,
+            TypeRole.TITLE to 16f..34f,
+            TypeRole.NUMBER to 10f..20f,
+            TypeRole.MONO to 10f..20f,
+        )
+        TypographyTokens.all.forEach { token ->
+            assertNotNull(token.weight)
+            assertTrue("字重落在 100..900: ${token.role}", token.weight.weight in 100..900)
+            when (token.role) {
+                TypeRole.BODY, TypeRole.TITLE, TypeRole.NUMBER, TypeRole.MONO -> {
+                    val range = sizeRanges.getValue(token.role)
+                    assertTrue("${token.role} 字号越界: ${token.designSizeSp}", token.designSizeSp in range)
+                }
+                TypeRole.LABEL -> {
+                    // 注音固定 10sp，绑 FontRole 常量，不写 10 字面量副本。
+                    assertEquals(
+                        FontRole.LABEL_SANS_SIZE_SP.toFloat(),
+                        token.designSizeSp,
+                        1e-4f,
+                    )
+                }
+            }
+        }
+        // 族兜底档两两不冲突：五角色各占一个槽位，不得重复。
+        assertEquals(5, TypographyTokens.all.map { it.familyHint }.distinct().size)
+        // 角色键两两不冲突。
+        assertEquals(5, TypographyTokens.all.map { it.role }.distinct().size)
+    }
 }

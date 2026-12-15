@@ -32,7 +32,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,6 +39,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.legado.app.R
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 import io.legado.app.ui.components.HalfSheetAnchors
 import io.legado.app.ui.components.HalfSheetParams
 import io.legado.app.ui.components.InkButton
@@ -254,7 +254,7 @@ private fun EditMessageBar(message: EditMessage) {
     }
     BasicText(
         text = message.text,
-        style = TextStyle(color = color, fontSize = 13.sp, fontFamily = FontFamily.Serif),
+        style = TextStyle(color = color, fontSize = 13.sp, fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY)),
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
     )
 }
@@ -283,7 +283,7 @@ private fun DiscardConfirm(onKeep: () -> Unit, onDiscard: () -> Unit) {
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 15.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.TITLE),
                     lineHeight = 24.sp,
                 ),
             )

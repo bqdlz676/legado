@@ -9,11 +9,11 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
  * D20 选项面板共用排版件（交付 1–6 壳层接线的公共槽）。
@@ -46,7 +46,7 @@ internal fun D20SectionTitle(
         style = TextStyle(
             color = ComponentTokens.textSecondary,
             fontSize = 14.sp,
-            fontFamily = FontFamily.Serif,
+            fontFamily = TypographyTokens.resolveFamily(TypographyTokens.TITLE),
             fontWeight = FontWeight.Medium,
         ),
         modifier = modifier,

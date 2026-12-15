@@ -122,4 +122,91 @@ HEAD 树内 `app/src/main/assets/fonts/` 已随包打包五个子集（口径见
   - `app/src/main/java/io/legado/app/ui/components/list/SourceEditRow.kt`（改）
   - `app/src/main/java/io/legado/app/ui2/typo/render/BodyText.kt`（改）
   - `app/src/main/java/io/legado/app/ui2/typo/render/RubyText.kt`（改）
-- push：仅一次 `git push origin HEAD:wip/FONT`；push 前先 `git ls-remote origin wip/FONT` 对账。
+- HEAD commit：`bcec1d3362e439f55cbd04baec2dc83be88b25a5`（父提交 `43ebc9abd`）。
+- push 对账：push 前 `git ls-remote origin wip/FONT` 为空（远端无此分支）；`git push origin HEAD:wip/FONT` 一次成功，新建分支；push 后复查远端 `refs/heads/wip/FONT` = `bcec1d3362e439f55cbd04baec2dc83be88b25a5`，与本地 HEAD 一致。
+- 提交路径：普通 commit 挂起（遗留 0 字节 index.lock），按 R10 走 `write-tree → commit-tree → update-ref`；diff-tree 核对仅含上述 9 个文件，无删除、无越界改动。
+- CI：本地编译 / 单测**未执行**（R1）；CI 绿红以云端为准，推送前结果未知。
+
+## 10. 收口（对 bcec1d336 的追加提交，wip/FONT 第二笔）
+
+### 10.1 注音小字固定 10sp（任务一）
+
+- `app/src/main/java/io/legado/app/ui2/typo/render/RubyText.kt`
+  - 改前：`rubySizeSp = body.fontSizeSp * RUBY_SCALE`（正文 0.5 倍随正文缩放，`RUBY_SCALE = 0.5f`）。
+  - 改后：`val rubySizeSp = resolveRubySizeSp(body.fontSizeSp, TypographyTokens.LABEL.designSizeSp)`，注音取 LABEL 角色设计字号（绑 `FontRole.LABEL_SANS_SIZE_SP`，=10sp，独立角色）；删除 `RUBY_SCALE` 常量。
+  - 新增 internal 纯函数 `resolveRubySizeSp(bodySizeSp: Float, labelSizeSp: Float): Float`：`labelSizeSp.coerceAtMost(bodySizeSp)` 兜底不放大到超过正文，再 `coerceAtLeast(8f)` 托底可读性下限 8sp。
+- 单测（新增 `app/src/test/java/io/legado/app/ui2/typo/render/RubyTextTest.kt`）：
+  - `ruby keeps label ten sp when body is twenty sp`：正文 20sp → 注音 = LABEL 角色字号（不随正文放大）。
+  - `ruby does not exceed body and stays above floor at twelve sp`：正文 12sp → 注音 ≤ 12sp 且 ≥ 8sp，仍取角色字号。
+  - `ruby capped to body when body extremely small`：正文 9sp → 注音封顶 9sp，不超过正文，≥ 8sp 下限。
+
+### 10.2 散落字面量收口（任务二，仅限已接线五角色近邻目录）
+
+映射规则（族只换族，站点既有字号 / 字重 / 颜色 / 行高全部保留，不做整样式替换）：
+- `FontFamily.Serif` 正文 / 选项 / 条目 → `TypographyTokens.resolveFamily(TypographyTokens.BODY)`；标题 / 分区名 / 封面名 / 章节名 → `TITLE`。
+- `FontFamily.SansSerif` 副题 / 标签 / 芯片 / 动作 / 箭头 → `TypographyTokens.resolveFamily(TypographyTokens.LABEL)`。
+- `FontFamily.Monospace` → `TypographyTokens.resolveFamily(TypographyTokens.MONO)`。
+- 每个改动件补 `import io.legado.app.ui2.typo.typeface.TypographyTokens`，并移除已不再使用的 `androidx.compose.ui.text.font.FontFamily` 导入；`InkFonts.kt` 为族槽位生产者门面，其系统族回落字面量保留不动（R7 生产者侧）。
+
+逐处 file:line（改前 → 改后）：
+
+- `ui/components/list/ChapterRow.kt`：155 `SansSerif`→LABEL；166 `SansSerif`→LABEL；219 `Serif`→TITLE（视频章节卡标题）。
+- `ui/components/list/ChipRow.kt`：55 `SansSerif`→LABEL。
+- `ui/components/list/ChoiceRow.kt`：129 `Serif`→BODY；147 `SansSerif`→LABEL；178 `SansSerif`→LABEL；277 `SansSerif`→LABEL（箭头）。
+- `ui/components/list/CoverCell.kt`：91 `Serif`→TITLE（封面名）。
+- `ui/components/list/GroupHeaderRow.kt`：84 `Serif`→TITLE（分组头）；111 `SansSerif`→LABEL；147 `SansSerif`→LABEL；165 `SansSerif`→LABEL。
+- `ui/components/list/InfoRow.kt`：125 `Serif`→BODY；138 `SansSerif`→LABEL；161 `SansSerif`→LABEL；176 `SansSerif`→LABEL；315 `SansSerif`→LABEL。
+- `ui/components/list/MangaPageRow.kt`：215 `SansSerif`→LABEL；230 `SansSerif`→LABEL；253 `Serif`→TITLE（页边标题）。
+- `ui/components/list/PlainTextRow.kt`：86 `Serif`→BODY。
+- `ui/components/list/RssArticleRow.kt`：113 `Serif`→TITLE（文章标题）；125 `SansSerif`→LABEL；190 `Serif`→TITLE（次图标题）；204 `SansSerif`→LABEL。
+- `ui/components/list/TextCard.kt`：69 `Serif`→BODY；82 `SansSerif`→LABEL。
+- `ui/book/read/ink/InkReaderChrome.kt`：299 `InkFonts.composeFamily`→BODY；338 `InkFonts.composeFamily`→BODY；425 `InkFonts.composeFamily`→BODY（改走 token 解析，不再直连门面）。
+- `ui/book/read/ink/D20PanelCommon.kt`：49 `Serif`→TITLE（区块小标题）。
+- `ui/book/read/ink/CharSheetSections.kt`：223 `Serif`→TITLE（分区名）；237 `Serif`→BODY（释义正文）。
+- `ui/book/read/ink/D20CandlePanel.kt`：242 / 278 / 305 / 414 / 491 `Serif`→BODY。
+- `ui/book/read/ink/D20CompareEntryPanel.kt`：40 `Serif`→BODY。
+- `ui/book/read/ink/D20ModePanel.kt`：78 / 116 / 125 `Serif`→BODY。
+- `ui/book/read/ink/D20SharePanel.kt`：55 / 63 / 73 `Serif`→BODY。
+- `ui/book/read/ink/D20TimerPanel.kt`：58 / 67 / 96 / 127 / 138 `Serif`→BODY。
+- `ui/book/read/ink/D20TocPanel.kt`：56 `Serif`→BODY（已读标记）。
+- `ui/book/read/ink/InkBookSearchPanel.kt`：65 / 86 / 95 / 130 `Serif`→BODY。
+- `ui/book/read/ink/InkContentEditEditor.kt`：114 `Serif`→BODY。
+- `ui/book/read/ink/InkContentEditFooter.kt`：100 `Serif`→BODY。
+- `ui/book/read/ink/InkContentEditSheet.kt`：257 `Serif`→BODY；286 `Serif`→TITLE（放弃确认卡标题）。
+- `ui/book/read/ink/InkContentEditInputs.kt`：71 `Serif`→TITLE（标题输入）；101 `Serif`→TITLE（标题输入）；89 / 137 / 184 / 212 / 223 / 247 / 269 `Serif`→BODY。
+- `ui/book/read/ink/InkFootnoteOverlay.kt`：78 / 94 `Serif`→BODY。
+- `ui/book/read/ink/InkFootnotePanel.kt`：43 / 53 `Serif`→BODY。
+- `ui/book/read/ink/InkHighlightNotePanel.kt`：94 / 102 / 115 / 137 `Serif`→BODY。
+- `ui/book/read/ink/PersonSheetSections.kt`：384 `Serif`→TITLE（分区名）；416 / 442 / 452 `Serif`→BODY。
+- `ui/book/read/ink/ReaderSheetOverlay.kt`：157 / 248 / 258 / 271 `Serif`→BODY。
+- `ui/components/dialog/DialogScaffold.kt`：122 `SansSerif`→LABEL；189 / 222 / 252 / 304 / 349 / 359 / 389 / 501 `Serif`→BODY；398 `SansSerif`→LABEL；523 `Monospace`→MONO、否则 `Serif`→BODY；534 `Monospace`→MONO、否则 `Serif`→BODY；560 `SansSerif`→LABEL。
+
+sp 字面量：本轮未新增任何内联角色字号 sp；既有场景字号覆盖（15/13/12sp 等）按上一笔交付口径保留在站点，角色设计字号单源仍在 `TypographyTokens`。
+
+### 10.3 守护测试（任务三）
+
+- `app/src/test/java/io/legado/app/ui2/typo/typeface/TypographyTokensTest.kt` 新增 `roles satisfy size family weight invariants`：
+  - 区间守卫：BODY 14–24sp、TITLE 16–34sp、LABEL = `FontRole.LABEL_SANS_SIZE_SP`（=10sp，不写 10 字面量副本）、NUMBER 10–20sp、MONO 10–20sp，越界即失败。
+  - 两两不冲突：五角色 `familyHint` 互异、`role` 键互异；字重均落在 100..900。
+  - 断言全部绑真实 token 常量（`TypographyTokens.BODY` 等），区间阈值为测试内守卫边界。
+
+### 10.4 二阶 / 三阶影响推演
+
+- 阅读页排版：族解析经 `InkFonts` 已缓存槽位，组合期不触发资产 IO / 磁盘读取；站点字号、行高、字距、字重未改，段落度量与翻页行为不变。
+- 注音可读性：注音固定 10sp，不再随正文缩到 5 倍以下；正文极小时封顶兜底，避免注音字压过正文；8sp 下限保证极小档仍可读。
+- 既有 TypeScale 调用方：`TypeScale` 签名 / 取值 / 皮肤阶梯零改动；`BodyText` 仅族来源走 token，字号 / 行高 / 字距仍由皮肤 `typeFor` 决定，既有缩放与缩进行为不变；旧 `TypeScaleTest` 继续适用。
+- 通用组件复用面：本次标题族（TITLE / SemiBold 槽）只接到显式标题 / 分区名 / 封面名 / 章节名；功能型条目正文一律落 BODY，避免把列表行误抬成粗标题。若后续把 BODY 槽文字误挂 TITLE，视觉会偏粗，需在接线点复核。
+- 包体 / 依赖：本轮未新增字体二进制、未新增第三方依赖；五子集沿用 HEAD 既有 assets。
+
+### 10.5 未闭合项
+
+- 其余仍内联 `FontFamily.*` 的通用组件 / 对话框 / viewlayer / inkslate 未迁到 token（本单只收五角色近邻目录）：`ui/components/` 根下 `HandleFileSheet、InkBottomSheet、InkButton、InkCard、InkEmptyState、InkHalfSheet、InkToast、SelectionActionBar、Timeline、ToolScaffold`；`ui/components/dialog/` 下 `BookMemoDialog、BookmarkDialog、ChangeBookSourceDialog、ChangeChapterSourceDialog、ChangeCoverDialog、ClickActionConfigDialog、ContentEditDialog、CustomGroupDialog、DownloadChoiceDialog、EditSettingsDialog、EditTextDialog、GroupEditDialog、RuleSubEditDialog、ServerConfigDialog、SleepTimerDialog、SourcePickerDialog、TextContainerDialog、TocRulePickerDialog、VariableDialog、VideoSettingsDialog、WaitOverlay、WebViewContainer`；`ui/components/inkslate/InkSlateCanvas、InkSlateToolbar`；`ui/components/viewlayer/ViewLayerBars、ViewLayerChoice、ViewLayerControls、ViewLayerScreens、ViewLayerVideo`。
+- 可下载字体 provider（`FontRequest` / res/font XML）仍未接入；当前五字体随包打包。
+- 本地编译 / 单测执行：**未执行**（R1，编译与单测只由云端 CI 判定）。
+- CI 结果：推送前未知；以云端 CI 绿红为准。
+
+### 10.6 提交与 push 对账
+
+- HEAD commit：待 push 后回填。
+- push 对账：待 push 后回填（`git ls-remote origin wip/FONT` 前后核对）。
+- CI：本地编译 / 单测**未执行**；绿红以云端为准。

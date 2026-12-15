@@ -9,12 +9,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.page.ReaderDetailKind
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 import io.legado.app.ui.components.HalfSheetAnchors
 import io.legado.app.ui.components.HalfSheetFallback
 import io.legado.app.ui.components.InkHalfSheet
@@ -154,7 +154,7 @@ private fun PersonSheetBody(
                     style = TextStyle(
                         color = ComponentTokens.textTertiary,
                         fontSize = 14.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                     ),
                 )
             } else {
@@ -245,7 +245,7 @@ private fun DetailBodyLines(request: ReaderDetailRequest) {
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
         } else {
@@ -255,7 +255,7 @@ private fun DetailBodyLines(request: ReaderDetailRequest) {
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 16.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                         lineHeight = 26.sp,
                     ),
                 )
@@ -268,7 +268,7 @@ private fun DetailBodyLines(request: ReaderDetailRequest) {
                     style = TextStyle(
                         color = ComponentTokens.textSecondary,
                         fontSize = 14.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                         lineHeight = 22.sp,
                     ),
                 )

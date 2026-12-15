@@ -38,7 +38,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
@@ -120,7 +119,7 @@ fun DialogHeader(
                     style = TextStyle(
                         color = Color(palette.textSecondary),
                         fontSize = 12.sp,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
                     ),
                 )
             }
@@ -187,7 +186,7 @@ fun DialogPrimaryButton(
                 // R78：金底 sanctioned 前景为深墨（R60 第 9 项 8.06 达标）；禁用态保留纸白豁免档。
                 color = if (enabled) Color(palette.textPrimary) else Color(palette.paperBase),
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 fontWeight = FontWeight.Medium,
             ),
         )
@@ -220,7 +219,7 @@ fun DialogGhostButton(
             style = TextStyle(
                 color = if (danger) Color(palette.accent) else Color(palette.textSecondary),
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )
     }
@@ -250,7 +249,7 @@ fun DialogIconButton(
             style = TextStyle(
                 color = Color(palette.textSecondary),
                 fontSize = 16.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )
     }
@@ -302,7 +301,7 @@ fun DialogRadioOption(
             style = TextStyle(
                 color = Color(palette.textPrimary),
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )
     }
@@ -347,7 +346,7 @@ fun DialogCheckRow(
                         // R78：金底对勾取深墨前景（金底 8.06），不再压纸白（金底 2.01 不达标）。
                         color = Color(palette.textPrimary),
                         fontSize = 13.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                     ),
                 )
             }
@@ -357,7 +356,7 @@ fun DialogCheckRow(
             style = TextStyle(
                 color = Color(palette.textPrimary),
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )
     }
@@ -387,7 +386,7 @@ fun DialogSliderRow(
                 style = TextStyle(
                     color = Color(palette.textPrimary),
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
             if (!valueLabel.isNullOrBlank()) {
@@ -396,7 +395,7 @@ fun DialogSliderRow(
                     style = TextStyle(
                         color = Color(palette.textSecondary),
                         fontSize = 12.sp,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
                     ),
                 )
             }
@@ -499,7 +498,7 @@ fun DialogTextField(
                 style = TextStyle(
                     color = Color(palette.textSecondary),
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
         }
@@ -521,7 +520,7 @@ fun DialogTextField(
                     textStyle = TextStyle(
                         color = if (enabled) Color(palette.textPrimary) else Color(palette.textTertiary),
                         fontSize = 15.sp,
-                        fontFamily = if (monospace) FontFamily.Monospace else FontFamily.Serif,
+                        fontFamily = if (monospace) TypographyTokens.resolveFamily(TypographyTokens.MONO) else TypographyTokens.resolveFamily(TypographyTokens.BODY),
                     ),
                     cursorBrush = androidx.compose.ui.graphics.SolidColor(Color(palette.accent)),
                     keyboardOptions = keyboardOptions,
@@ -532,7 +531,7 @@ fun DialogTextField(
                                 style = TextStyle(
                                     color = Color(palette.textTertiary),
                                     fontSize = 15.sp,
-                                    fontFamily = if (monospace) FontFamily.Monospace else FontFamily.Serif,
+                                    fontFamily = if (monospace) TypographyTokens.resolveFamily(TypographyTokens.MONO) else TypographyTokens.resolveFamily(TypographyTokens.BODY),
                                 ),
                             )
                         }
@@ -558,7 +557,7 @@ fun DialogSectionLabel(text: String, modifier: Modifier = Modifier) {
         style = TextStyle(
             color = Color(palette.info),
             fontSize = 14.sp,
-            fontFamily = FontFamily.SansSerif,
+            fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
             fontWeight = FontWeight.Medium,
         ),
     )
