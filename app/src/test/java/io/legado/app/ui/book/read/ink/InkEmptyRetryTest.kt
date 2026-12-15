@@ -118,6 +118,8 @@ class InkEmptyRetryTest {
 
         override fun currentTextPage(): TextPage? = null
 
+        override fun chapterTitle(): String? = null
+
         override fun textPageState(): InkTextPageState = InkTextPageState.LayoutFailed
     }
 }
