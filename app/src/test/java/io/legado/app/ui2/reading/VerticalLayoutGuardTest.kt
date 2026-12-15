@@ -90,6 +90,7 @@ class VerticalLayoutGuardTest {
         assertArrayEquals(
             floatArrayOf(0.4f, 0f, 0.2f, 1f), // 切片-15:7「翻页掀角400ms cubic-bezier(0.4,0,0.2,1)」
             ComponentPalette.PAGE_TURN_EASING,
+            1e-6f,
         )
     }
 
