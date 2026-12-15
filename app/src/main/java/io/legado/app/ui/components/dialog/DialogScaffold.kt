@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.FrostPanel
 import io.legado.app.ui.components.motion.InkMotion
@@ -106,11 +107,10 @@ fun DialogHeader(
         Column(Modifier.weight(1f)) {
             BasicDialogText(
                 title,
-                style = TextStyle(
-                    color = Color(palette.textPrimary),
-                    fontSize = 18.sp,
-                    fontFamily = FontFamily.Serif,
-                    fontWeight = FontWeight.SemiBold,
+                // 标题角色：思源宋体 SemiBold，族 / 字重 / 字距取自五角色 token。
+                style = TypographyTokens.toTextStyle(
+                    TypographyTokens.TITLE,
+                    Color(palette.textPrimary),
                 ),
             )
             if (!subtitle.isNullOrBlank()) {

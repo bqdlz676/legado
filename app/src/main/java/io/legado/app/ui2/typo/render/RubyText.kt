@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.ui2.typo.metric.TypeKind
 import io.legado.app.ui2.typo.metric.typeFor
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
  * 注音上标：[ruby] 居上、字号为正文 0.5 倍、`textTertiary`；[base] 居下。
@@ -36,9 +37,12 @@ fun RubyText(
         if (ruby.isNotBlank()) {
             BasicText(
                 text = ruby,
-                style = TextStyle(
-                    color = Color(spec.palette.textTertiary),
-                    fontSize = rubySizeSp.sp,
+                // 注音小字角色：sans Light 族 / 字重取自 LABEL token（设计字号 10sp）。
+                style = TypographyTokens.toTextStyle(
+                    TypographyTokens.LABEL,
+                    Color(spec.palette.textTertiary),
+                    sizeSp = rubySizeSp,
+                ).copy(
                     // 注音行高留 1.2 倍余量，防止上标与正文互相压字。
                     lineHeight = (rubySizeSp * RUBY_LINE_HEIGHT).sp,
                 ),

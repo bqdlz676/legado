@@ -13,6 +13,7 @@ import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.ui2.typo.metric.firstLineIndent
 import io.legado.app.ui2.typo.metric.TypeKind
 import io.legado.app.ui2.typo.metric.typeFor
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
  * 排印正文：层级字号 / 行高倍率 / 字距全部来自皮肤阶梯 [typeFor]，组件内不写死行高与字距。
@@ -44,6 +45,12 @@ fun BodyText(
     } else {
         FontWeight(spec.type.bodyWeight)
     }
+    // 族走五角色 token：标题 / 正文分别取 TITLE / BODY 槽位，其余层级沿用默认族。
+    val family = when (kind) {
+        TypeKind.Title -> TypographyTokens.resolveFamily(TypographyTokens.TITLE)
+        TypeKind.Body -> TypographyTokens.resolveFamily(TypographyTokens.BODY)
+        else -> null
+    }
 
     BasicText(
         text = text,
@@ -54,6 +61,7 @@ fun BodyText(
             lineHeight = (metrics.fontSizeSp * metrics.lineHeightMultiplier).sp,
             letterSpacing = (metrics.fontSizeSp * metrics.letterSpacingEm).sp,
             fontWeight = weight,
+            fontFamily = family,
         ),
     )
 }

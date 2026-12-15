@@ -9,10 +9,10 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
  * 规则编辑行族列表项。
@@ -46,7 +46,8 @@ fun SourceEditRow(
             textStyle = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Monospace,
+                // 等宽编号角色：族取自 MONO token（缺失回落系统 monospace）。
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.MONO),
             ),
             minLines = 3,
             maxLines = Int.MAX_VALUE,
@@ -57,7 +58,7 @@ fun SourceEditRow(
                         style = TextStyle(
                             color = ComponentTokens.textTertiary,
                             fontSize = 14.sp,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = TypographyTokens.resolveFamily(TypographyTokens.MONO),
                         ),
                     )
                 }

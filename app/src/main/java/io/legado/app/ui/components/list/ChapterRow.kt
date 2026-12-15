@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
  * 章节目录族列表项。
@@ -134,10 +135,11 @@ private fun ListChapterRow(
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             BasicText(
                 text = title,
-                style = TextStyle(
-                    color = ComponentTokens.textPrimary,
-                    fontSize = 15.sp,
-                    fontFamily = FontFamily.Serif,
+                // 章节标题走 TITLE 角色；15sp 为列表行既有字号覆盖。
+                style = TypographyTokens.toTextStyle(
+                    TypographyTokens.TITLE,
+                    ComponentTokens.textPrimary,
+                    sizeSp = 15f,
                 ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
