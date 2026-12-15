@@ -1,9 +1,6 @@
 package io.legado.app.ui.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -14,16 +11,12 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -418,36 +411,11 @@ fun HalfSheetDivider(modifier: Modifier = Modifier) {
 }
 
 /**
- * 加载态：三金点 600ms 依次亮灭（落文金点签名；不用菊花 / 不引 Material 进度条）。
+ * 加载态：三个云灰小点竖排依次亮灭（切片-15 口径；不用菊花 / 不引 Material 进度条）。
  */
 @Composable
 private fun HalfSheetLoadingDots() {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        repeat(3) { index ->
-            val anim = remember(index) { Animatable(0.25f) }
-            LaunchedEffect(Unit) {
-                anim.animateTo(
-                    targetValue = 1f,
-                    animationSpec = infiniteRepeatable(
-                        animation = keyframes {
-                            durationMillis = 600
-                            0.25f at 0
-                            1f at 100 + index * 80
-                            0.25f at 600
-                        },
-                        repeatMode = RepeatMode.Restart,
-                    ),
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(ComponentTokens.brandGold.copy(alpha = anim.value)),
-            )
-            if (index < 2) Spacer(Modifier.width(6.dp))
-        }
-    }
+    LoaderDots()
 }
 
 /**

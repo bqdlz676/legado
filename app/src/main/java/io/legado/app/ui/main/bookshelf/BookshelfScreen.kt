@@ -70,6 +70,7 @@ import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.LoaderDots
 import io.legado.app.ui.components.shelfColumnCount
 import io.legado.app.ui.card.EmptyKind
 import io.legado.app.ui.card.EmptyStateCard
@@ -1302,34 +1303,13 @@ private fun NewBookBanner(
  */
 @Composable
 private fun RefreshingIndicator(modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition(label = "shelf-refresh")
-    val sweep by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(600), RepeatMode.Restart),
-        label = "shelf-refresh-dots",
-    )
-    Column(
+    LoaderDots(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        repeat(3) { index ->
-            val phase = (sweep + index * 0.33f) % 1f
-            val alpha = 0.25f + 0.75f * (1f - kotlin.math.abs(phase - 0.5f) * 2f)
-            Box(
-                modifier = Modifier
-                    .size(6.dp)
-                    .padding(vertical = 3.dp)
-                    .background(
-                        ShelfTokens.brandGold.copy(alpha = alpha),
-                        RoundedCornerShape(50),
-                    ),
-            )
-        }
-    }
+        dotSize = 6.dp,
+        dotColor = ShelfTokens.textTertiary,
+    )
 }
 
 /**

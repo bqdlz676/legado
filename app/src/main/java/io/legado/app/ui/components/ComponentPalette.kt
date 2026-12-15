@@ -179,8 +179,8 @@ object ComponentPalette {
     /** 遮罩淡入淡出 cubic-bezier(0.4, 0, 0.6, 1) 对称，不抢 */
     val MASK_EASING: FloatArray = floatArrayOf(0.4f, 0f, 0.6f, 1f)
 
-    /** Sheet 弹起默认 ease-out：cubic-bezier(0, 0, 0.2, 1)，起手快、落尾减速。 */
-    val SHEET_EASING: FloatArray = floatArrayOf(0f, 0f, 0.2f, 1f)
+    /** Sheet 弹起默认 ease-out：cubic-bezier(0, 0, 0.58, 1)，与 Compose `EaseOut` 同值，起手快、落尾减速。 */
+    val SHEET_EASING: FloatArray = floatArrayOf(0f, 0f, 0.58f, 1f)
 
     // ─────────────────────────── 列表滚动 / 加载指示（切片-15） ───────────────────────────
 

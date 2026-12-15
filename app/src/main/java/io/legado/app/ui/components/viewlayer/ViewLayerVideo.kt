@@ -448,7 +448,7 @@ private fun VideoLoadingOverlay(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        InkLoadingDots(dotColor = ComponentTokens.brandGold)
+        InkLoadingDots(dotColor = ComponentTokens.textTertiary)
         Spacer(Modifier.height(ComponentTokens.spaceMd))
         BasicText(
             text = "缓冲中",

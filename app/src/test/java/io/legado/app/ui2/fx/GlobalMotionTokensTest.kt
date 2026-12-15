@@ -66,6 +66,7 @@ class GlobalMotionTokensTest {
         assertArrayEquals(
             floatArrayOf(0.34f, 1.56f, 0.64f, 1f),
             ComponentPalette.BUBBLE_EASING,
+            1e-6f,
         )
     }
 
@@ -74,6 +75,7 @@ class GlobalMotionTokensTest {
         assertArrayEquals(
             floatArrayOf(0.22f, 0.61f, 0.36f, 1f),
             ComponentPalette.CARD_ENTER_EASING,
+            1e-6f,
         )
     }
 
@@ -82,6 +84,7 @@ class GlobalMotionTokensTest {
         assertArrayEquals(
             floatArrayOf(0.4f, 0f, 0.2f, 1f),
             ComponentPalette.PAGE_TURN_EASING,
+            1e-6f,
         )
     }
 
@@ -90,6 +93,18 @@ class GlobalMotionTokensTest {
         assertArrayEquals(
             floatArrayOf(0.4f, 0f, 0.6f, 1f),
             ComponentPalette.MASK_EASING,
+            1e-6f,
+        )
+    }
+
+    @Test
+    fun `sheet easing is Compose ease-out 0 0 0_58 1`() {
+        // 切片-15「Sheet 弹起 250ms 默认 ease-out」；Compose `EaseOut` 同值 (0, 0, 0.58, 1)，
+        // 非自造 bezier。assertArrayEquals 钉住控制点，防止再漂回 (0, 0, 0.2, 1)。
+        assertArrayEquals(
+            floatArrayOf(0f, 0f, 0.58f, 1f),
+            ComponentPalette.SHEET_EASING,
+            1e-6f,
         )
     }
 
@@ -114,5 +129,13 @@ class GlobalMotionTokensTest {
         // 两端全等证明不是各写一套默认值。
         assertEquals(InkTokens.PEEL_SPRING_STIFFNESS, InkTurnMotion.PEEL_SPEC.stiffness, 1e-6f)
         assertEquals(InkTokens.PEEL_SPRING_DAMPING_RATIO, InkTurnMotion.PEEL_SPEC.dampingRatio, 1e-6f)
+    }
+
+    @Test
+    fun `peel spring anchor values are 220 stiffness and 0_75 damping`() {
+        // 字面量锚点：两端转发全等只能证明没各写一套，抓不到 InkTokens 自身漂移；
+        // 这里直接钉死 220f / 0.75f 冻结档。
+        assertEquals(220f, InkTokens.PEEL_SPRING_STIFFNESS, 1e-6f)
+        assertEquals(0.75f, InkTokens.PEEL_SPRING_DAMPING_RATIO, 1e-6f)
     }
 }
