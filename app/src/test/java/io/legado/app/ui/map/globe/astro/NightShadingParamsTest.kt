@@ -50,7 +50,9 @@ class NightShadingParamsTest {
     fun `过渡系数随点积单调不减`() {
         val sun = Vec3.UNIT_Z
         var prev = 0f
-        for (dot in -1.0..1.0 step 0.1) {
+        // ClosedFloatingPointRange 没有 step 扩展，改用整数步进换算成点积，步长 0.1 语义不变。
+        for (i in 0..20) {
+            val dot = -1.0 + i * 0.1
             val f = Sun.dayFactor(modelNormal(dot), sun)
             assertTrue("dayFactor 应单调不减，dot=$dot f=$f", f >= prev - 1e-6f)
             prev = f
