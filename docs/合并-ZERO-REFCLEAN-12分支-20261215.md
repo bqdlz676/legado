@@ -22,8 +22,13 @@
 11. `wip/zr-layers` 目标 `cbc6acd37` → 合并提交 `d96ad0936`，自动合并（大气/云层可见性门 + 快照投影）。
 12. `wip/zr-hosts` 目标 `0573a73e9` → 合并提交 `b4030af9d`，自动合并（宿主外壳拆出顶栏/chips/道相挂件）。
 13. 追加修复提交 `4b41470a4`：`settings.gradle` 依赖源改官方优先、aliyun 降为兜底（见第四节）。
+14. 台账 docs 提交 `c2d04fc27`：本合并台账与冲突解法记录。
+15. 桩缺口修补 `e1e71b4e8`：`InkEmptyRetryTest.CountingHost` 补 `chapterTitle()` override（见 7.3）。
+16. 测试写回修补 `0c269b71c`：OpenBudgetConvergeTest 采纳复位帧决策（见 7.4）。
+17. 静态门状态词补齐 `fcccda9aa`：两份并入报告问题条目补处置状态词（见 7.5）。
+18. 结构断言去脆 `ae9d7252a`：MapLayerVisibilityTest 改按字段类型钉单源不变式（见 7.5）。
 
-收尾 HEAD：`4b41470a4973edea80cc06c794265ce37cf1d064`。
+代码收尾 HEAD（settings 修复后）：`4b41470a4973edea80cc06c794265ce37cf1d064`；台账报告提交后 `c2d04fc271599dde102844ffb2100b542c23fa6f`；第五轮推送前集成分支 HEAD：`ae9d7252ad785c22e7629b3c5ccefc5ee82d4a63`。
 12 个目标真头均已被 HEAD 包含（逐个 `git merge-base --is-ancestor` 核验通过）；被包含祖先 `zr-icons`/`zr-night`/`zr-budget`/`zr-fallback`/`zr-a11y`/`zr-a11y2` 未单独合并。
 
 ## 二、中间态推送记录
@@ -93,4 +98,66 @@
 
 ## 七、CI 首轮结果
 
-（推送 `HEAD:wip/integ-zr` 后轮询回填：Compile gate · wip 与 Verify (unit tests) 的绿/红；红则贴前几条报错原文。）
+推送 `c2d04fc27` 后触发两条流水线（run 49533019344 Compile gate · wip；run 49533019419 Verify (unit tests)）。
+
+### 7.1 Compile gate · wip：首轮红（判定为插件仓库瞬时不可达，非代码错）
+
+- 作业 152502162949，`BUILD FAILED in 23s`，失败点在插件解析阶段，Kotlin 编译任务尚未开跑。
+- 报错原文（前几条）：
+  - `Build file '/home/runner/work/legado/legado/build.gradle' line: 17`
+  - `Plugin [id: 'com.google.devtools.ksp', version: '2.3.12', apply: false] was not found in any of the following sources:`
+  - `- Plugin Repositories (could not resolve plugin artifact 'com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin:2.3.12')`
+  - `Searched in the following repositories: Google / Gradle Central Plugin Repository / MavenRepo`
+  - `org.gradle.api.plugins.UnknownPluginException: Plugin [id: 'com.google.devtools.ksp', version: '2.3.12', apply: false] was not found ...`
+- 假红判定依据：
+  - 同目录 catalog（`gradle/libs.versions.toml`：kotlin 2.4.20 / ksp 2.3.12）在 `wip/zr-fb2`、`zr-night2`、`zr-icons3`、`zr-icons2` 近期编译均 `BUILD SUCCESSFUL`，KSP 任务正常执行，构件本身可解析。
+  - 从本环境直连 Maven Central 取插件标记 `com.google.devtools.ksp.gradle.plugin:2.3.12.pom` 返回 HTTP 200，Gradle Plugin Portal 返回 303（正常跳转），构件在位。
+  - 仅改 `settings.gradle` 模块依赖顺序的 `wip/ci-repo-order`（`0f4ed3889`）首轮撞出逐字相同的 KSP 插件解析红；其 `pluginManagement` 段与基线逐字节一致，模块仓改序不参与插件标记解析。
+  - 失败前无 502/429 明文日志（gate 未开 `--info`），18s 静默后判 not found，符合 runner 出口到插件仓瞬时不通的表现。
+- 处置：已对失败作业发起 rerun（attempt 2，新作业 152512484389），未改任何代码；重跑结论见 7.3。
+
+### 7.2 Verify (unit tests)：首轮未出代码结论
+
+- run 49533019419：`Classify changed paths (lane)` 成功；编译覆盖率 / 慢 bench / Rhino 等作业按 lane 跳过；分片发现与静态门作业排队等 runner。单测结论待编译门通过后随重跑一并回填。
+
+### 7.3 第二轮（attempt 2）：越过插件解析，撞出 1 处合并缺口真编译错
+
+- 作业 152512484389，`BUILD FAILED in 9m 14s`；插件 / 依赖解析这一轮通过，Kotlin 编到 `:app:compileAppDebugUnitTestKotlin` 才红。
+- 报错原文（唯一一条 `e:`）：
+  - `e: .../app/src/test/java/io/legado/app/ui/book/read/ink/InkEmptyRetryTest.kt:94:13 Class 'InkEmptyRetryTest.CountingHost' is not abstract and does not implement abstract member:`
+  - `fun chapterTitle(): String?`
+- 根因：`chapterTitle()` 是 a11y3 给接口新增的方法；retry 分支自带的测试桩 `CountingHost` 早于该改动，合并时另外两个桩（GestureRouterTest / ViewGestureBridgeTest）随 a11y3 补上了 override，这第三个桩漏网。
+- 处置（最小改动，非新功能）：`InkEmptyRetryTest.kt` 的 `CountingHost` 补 `override fun chapterTitle(): String? = null`（提交 `e1e71b4e8`）。全测试树穷举 Host 实现点：三个测试桩 + 控制器 + Shell 委托包装，其余无遗漏实现。
+- 第三轮（`e1e71b4e8`）运行：compile `49543058955` success；verify `49543058985` failure，明细见 7.4。
+
+### 7.4 第三轮（`e1e71b4e8`）：编译门绿；Verify 一处真测试错 + 一处静态门真红 + 两处 core 限流假红
+
+- Compile gate `49543058955`：success（桩缺口已补，Kotlin 编过）。
+- Verify `49543058985` conclusion=failure，失败分三类：
+  1. 静态门真红（作业 152540152920）：两份并入报告的「新发现问题」条目缺合法处置状态词。合法词仅六种：已修 / 已入队 / 判废 / 待裁 / 已闭环 / 已处置。
+     - `docs/修复-空态重试闭环-zr-retry.md`：3/3 条缺词（`:77`、`:80`、`:82`）。
+     - `docs/修复-空态kind借用与图标可达守门-20261215.md`：2/3 条缺词（`:108`、`:111`；`:104` 已含「已修」）。
+  2. core 分片 2/12（作业 152540309572，artifact 16880644819）、7/12（作业 152540309950，artifact 16880859896）：Maven Central 429 限流假红，未跑到测试。原文特征：
+     - `Repository MavenRepo is disabled due to earlier error`
+     - `Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.4.20`
+     - `Could not HEAD 'https://repo.maven.apache.org/maven2/.../kotlin-stdlib-2.4.20.pom'. Received status code 429 from server: Too Many Requests`
+  3. app 分片 2/10（作业 152540370037）真测试错：`OpenBudgetConvergeTest > 预算内帧清零 streak 中断的连续卡顿不累计 FAILED`，`AssertionError at OpenBudgetConvergeTest.kt:113`。
+     - 根因：复位帧决策结果没写回演进变量——`val reset = step(...)` 断言后，后续 `repeat(threshold)` 循环仍喂复位前的旧 `stage/streak`（streak=2），首帧即攒到阈值连跳一档，终档落到 NoCandle 而非期望 NoParticles。生产 `OpenBudget.decide` 口径与其余通过用例一致，缺陷在测试未采纳复位决策。
+     - 处置（提交 `0c269b71c`）：断言后补 `stage = reset.stage; streak = reset.streak`，让后续循环吃复位后的档 / streak。
+- 其余 app / core 分片本轮到绿。
+
+### 7.5 第四轮（`fcccda9aa`）：编译门绿；静态门、core 全绿；app 8/10 一处真测试错
+
+- 两笔修复随 `fcccda9aa` 推送：`0c269b71c`（OpenBudget 写回）+ `fcccda9aa`（两份报告补处置状态词，本地经 `check-problem-finding.py` 纯文本判据复核两份均 PASS）。
+- Compile gate `49549355590`：success。Verify `49549355417` conclusion=failure。
+- 静态门本轮通过（状态词补齐生效）；core 12 分片全绿（429 限流本轮未复现）；除 shard 8 外 app 分片全绿，含上一轮红的 OpenBudgetConvergeTest。
+- 唯一真错：app 分片 8/10（作业 152561502815，日志 artifact 16885587516，JUnit XML artifact 16884403225）：
+  - `MapLayerVisibilityTest > 单源结构断言：可见性布尔只存开关一份，scene 门面渲染门各就各位 FAILED`，`AssertionError: expected:<1> but was:<2> at MapLayerVisibilityTest.kt:104`。
+  - 根因：该断言用 `declaredFields.size == 1` 钉「开关类只有 states 一份持有」；Kotlin 编译器会为默认构造参数等合成内部字段，反射字段总数不等于业务字段数，总数断言过脆。生产侧 `MapLayerToggles` 仅 `states` 一个业务持有位（与 layers 源分支 `cbc6acd37`、基线逐字一致，合并未改动该文件），无第二份布尔业务状态。
+  - 处置（提交 `ae9d7252a`）：去掉字段总数断言，改按类型钉不变式——映射持有位恰好一个（`MutableMap` 可赋值），布尔字段数为零；scene / 门面侧布尔可见性字段断言与快照源码串、渲染门读取串在树内已逐条核对成立。
+
+### 7.6 第五轮（`ae9d7252a`）：编译门绿，Verify 全绿
+
+- Compile gate `49554252236`：success。Verify `49554252348`：conclusion=success，core 12 分片 + app 10 分片 + 静态门全部通过，无失败作业。
+- 上一轮红的 app shard 8/10（MapLayerVisibilityTest）本轮随断言去脆后通过；上一轮红的 OpenBudgetConvergeTest 保持通过；静态门状态词补齐后保持通过；core 分片未再撞 429。
+- 至此集成分支 `wip/integ-zr` HEAD `ae9d7252ad785c22e7629b3c5ccefc5ee82d4a63`，编译门与单测门云端 CI 均绿。
