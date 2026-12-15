@@ -58,9 +58,11 @@ class GlobalMotionTokensTest {
     }
 
     // ── 四条 cubic-bezier 控制点 ──
+    // JVM 方法名禁含 '.'，故名字里用 '_' 代小数点；原文值依次为
+    // 气泡 0.34/1.56/0.64/1、卡片 0.22/0.61/0.36/1、翻页 0.4/0/0.2/1、遮罩 0.4/0/0.6/1。
 
     @Test
-    fun `bubble easing is cubic-bezier 0.34 1.56 0.64 1`() {
+    fun `bubble easing is cubic-bezier 0_34 1_56 0_64 1`() {
         assertArrayEquals(
             floatArrayOf(0.34f, 1.56f, 0.64f, 1f),
             ComponentPalette.BUBBLE_EASING,
@@ -68,7 +70,7 @@ class GlobalMotionTokensTest {
     }
 
     @Test
-    fun `card easing is cubic-bezier 0.22 0.61 0.36 1`() {
+    fun `card easing is cubic-bezier 0_22 0_61 0_36 1`() {
         assertArrayEquals(
             floatArrayOf(0.22f, 0.61f, 0.36f, 1f),
             ComponentPalette.CARD_ENTER_EASING,
@@ -76,7 +78,7 @@ class GlobalMotionTokensTest {
     }
 
     @Test
-    fun `turn easing is cubic-bezier 0.4 0 0.2 1`() {
+    fun `turn easing is cubic-bezier 0_4 0 0_2 1`() {
         assertArrayEquals(
             floatArrayOf(0.4f, 0f, 0.2f, 1f),
             ComponentPalette.PAGE_TURN_EASING,
@@ -84,7 +86,7 @@ class GlobalMotionTokensTest {
     }
 
     @Test
-    fun `mask easing is cubic-bezier 0.4 0 0.6 1`() {
+    fun `mask easing is cubic-bezier 0_4 0 0_6 1`() {
         assertArrayEquals(
             floatArrayOf(0.4f, 0f, 0.6f, 1f),
             ComponentPalette.MASK_EASING,
