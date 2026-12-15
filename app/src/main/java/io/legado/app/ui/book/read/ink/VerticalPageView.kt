@@ -199,6 +199,16 @@ class VerticalPageView @JvmOverloads constructor(
     private var openStage = OpenBudget.Stage.Full
     private var degraded = false
 
+    /**
+     * 首屏宽容预算剩余帧数。
+     *
+     * 两段帧预算口径：首帧（含紧随的暖机帧）要付类加载、着色器初始化、噪点瓦片 / 粒子表
+     * 重建、字体暖机等一次性成本，单帧天然偏高；这几帧用 [OpenBudget.FIRST_SCREEN_BUDGET_MS]
+     * （300ms）作宽容预算。暖机完成后的稳态帧才回到 [InkTokens.FRAME_BUDGET_MS]（16ms）。
+     * 若首屏就按 16ms 判，类加载那一帧必超时，一进阅读就误降到底、且阶梯只升不降回不来。
+     */
+    private var firstScreenFramesLeft = FIRST_SCREEN_FRAMES
+
     /** 最近一次用户交互（点字 / 翻页）时间戳；静置超时后氛围粒子暂停。 */
     private var lastInteractionMs: Long = System.currentTimeMillis()
 
@@ -288,6 +298,15 @@ class VerticalPageView @JvmOverloads constructor(
         ensureFrameLoop()
     }
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // 新阅读会话复位档位：上一会话卡顿不该把低档带进本会话；首屏宽容帧计数一并重新给足，
+        // 跨会话不继承上一段的「只升不降」。streak 守卫与 degraded 属另一套机制，本次不动。
+        openStage = OpenBudget.Stage.Full
+        firstScreenFramesLeft = FIRST_SCREEN_FRAMES
+        OpenBudgetStage.reset()
+    }
+
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         if (w > 0 && h > 0) {
@@ -308,9 +327,11 @@ class VerticalPageView @JvmOverloads constructor(
         // §3.2 纸面底：按主题走（缺省仍为宣纸底，与改前一致）
         canvas.drawColor(paperArgb)
 
-        // 烛光已由 Compose 层接管，默认不在这里再画一遍（详见 viewCandlelight 注释）
-        if (viewCandlelight) drawCandlelight(canvas, w, h)
-        if (!degraded) drawNoise(canvas, w, h)
+        // 烛光已由 Compose 层接管，默认不在这里再画一遍（详见 viewCandlelight 注释）；
+        // 兜底自绘再叠加一道降级门禁：NoCandle 档及以后本路径也不画烛光 / 暗角。
+        if (viewCandlelight && OpenBudget.showCandlelight(openStage)) drawCandlelight(canvas, w, h)
+        // 颗粒瓦片：streak 守卫 degraded 与档位 showGrain 双门禁；NoGrain 档及以后不铺噪点。
+        if (!degraded && OpenBudget.showGrain(openStage)) drawNoise(canvas, w, h)
         drawParticles(canvas, w, h)
         // §3.2 章节氛围轮廓粒子层：无主题数据时为空层，不产生绘制。
         val atmosphereNow = nowMillis()
@@ -454,6 +475,9 @@ class VerticalPageView @JvmOverloads constructor(
     }
 
     private fun drawParticles(canvas: Canvas, w: Int, h: Int) {
+        // NoParticles 档及以后粒子整层不画：运动门禁在 ambientMotionActive，这里是绘制层早退，
+        // 避免静止粒子点仍铺在纸上（只关运动、不关点，等于最贵的一层没剥掉）。
+        if (!OpenBudget.showParticles(openStage)) return
         if (particles.isEmpty()) return
         val minRadius = InkTokens.PARTICLE_RADIUS_MIN_DP.value.dpToPx()
         val maxRadius = InkTokens.PARTICLE_RADIUS_MAX_DP.value.dpToPx()
@@ -685,8 +709,17 @@ class VerticalPageView @JvmOverloads constructor(
 
     private fun noteFrameBudget(drawStartNanos: Long) {
         val elapsedMs = (System.nanoTime() - drawStartNanos) / 1_000_000.0
+        // 两段帧预算：首屏暖机帧用 300ms 宽容预算，稳态帧才用 16ms 单帧预算（理由见字段注释）。
+        val budgetMs = if (firstScreenFramesLeft > 0) {
+            firstScreenFramesLeft--
+            OpenBudget.FIRST_SCREEN_BUDGET_MS
+        } else {
+            InkTokens.FRAME_BUDGET_MS
+        }
         // 帧耗时超过预算即按阶梯剥一层装饰（Full→无粒子→无颗粒→无烛光→纯文字），只升不降。
-        openStage = OpenBudget.decide(openStage, elapsedMs, InkTokens.FRAME_BUDGET_MS)
+        openStage = OpenBudget.decide(openStage, elapsedMs, budgetMs)
+        // 档位镜像回写给 Compose 叠层（颗粒 / 烛光层）；判定单源仍在本 View，holder 只做单向通道。
+        OpenBudgetStage.current = openStage
         overBudgetStreak = InkSpec.recordFrame(
             streak = overBudgetStreak,
             elapsedMs = elapsedMs,
@@ -713,5 +746,8 @@ class VerticalPageView @JvmOverloads constructor(
         const val ATMOSPHERE_SEED = 90210317L
         const val NOISE_ALPHA_MAX = 255f
         const val PARTICLE_EPOCH = 0L
+
+        /** 首屏宽容预算帧数：前几帧暖机期用 FIRST_SCREEN_BUDGET_MS，之后回到稳态帧预算。 */
+        const val FIRST_SCREEN_FRAMES = 3
     }
 }
