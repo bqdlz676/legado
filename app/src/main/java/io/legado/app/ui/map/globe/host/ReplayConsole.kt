@@ -1,6 +1,7 @@
 package io.legado.app.ui.map.globe.host
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
@@ -19,13 +21,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.components.InkIconSet
 import io.legado.app.ui.map.globe.GlobeTokens
 import io.legado.app.ui.map.globe.render.FrameSnapshot
 
@@ -236,15 +241,15 @@ private fun TimelineRow(host: GlobeHostController, snapshot: FrameSnapshot) {
 @Composable
 private fun ControlRow(host: GlobeHostController, snapshot: FrameSnapshot) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        BasicText(
-            text = if (host.playing) "⏸" else "▶",
-            style = TextStyle(
-                color = Color(GlobeTokens.brandGold),
-                fontSize = 16.sp,
+        // 播放 / 暂停：图标取登记表 SIM_PLAY / SIM_PAUSE；占位期文本 emoji 退役，描金套品牌暖金。
+        Image(
+            painter = painterResource(
+                if (host.playing) InkIconSet.SIM_PAUSE else InkIconSet.SIM_PLAY,
             ),
+            contentDescription = if (host.playing) "暂停回放" else "播放回放",
+            colorFilter = ColorFilter.tint(Color(GlobeTokens.brandGold)),
             modifier = Modifier
-                // 读屏对「⏸ / ▶ / ↺」只会念符号或干脆不念；这三个是回放的唯一入口，必须给名字。
-                // heightIn 在 pointerInput 之前才会把 48dp 算进可点区（padding 写在后面则只有字形可点）。
+                .size(20.dp)
                 .semantics { contentDescription = if (host.playing) "暂停回放" else "播放回放" }
                 .heightIn(min = 48.dp)
                 .pointerInput(Unit) {
@@ -268,13 +273,9 @@ private fun ControlRow(host: GlobeHostController, snapshot: FrameSnapshot) {
                 },
         )
         Spacer(Modifier.width(16.dp))
-        BasicText(
-            text = if (host.autoRotate) "自转·开" else "自转·关",
-            style = TextStyle(
-                color = Color(if (host.autoRotate) GlobeTokens.brandGold else GlobeTokens.textTertiary),
-                fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
-            ),
+        // 自动旋转：SIM_AUTOROT 弧线箭头；选中暖金、未选云灰，与文案同色档。
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .semantics {
                     contentDescription = if (host.autoRotate) "自转开关·开，点击关闭" else "自转开关·关，点击开启"
@@ -283,15 +284,43 @@ private fun ControlRow(host: GlobeHostController, snapshot: FrameSnapshot) {
                 .pointerInput(Unit) {
                     detectTapGestures { host.toggleAutoRotate() }
                 },
-        )
+        ) {
+            Image(
+                painter = painterResource(InkIconSet.SIM_AUTOROT),
+                contentDescription = null,
+                colorFilter = ColorFilter.tint(
+                    Color(if (host.autoRotate) GlobeTokens.brandGold else GlobeTokens.textTertiary),
+                ),
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+            BasicText(
+                text = if (host.autoRotate) "自转·开" else "自转·关",
+                style = TextStyle(
+                    color = Color(if (host.autoRotate) GlobeTokens.brandGold else GlobeTokens.textTertiary),
+                    fontSize = 14.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+            )
+        }
         Spacer(Modifier.weight(1f))
-        BasicText(
-            text = host.routeSummary(snapshot),
-            style = TextStyle(
-                color = Color(GlobeTokens.textTertiary),
-                fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
-            ),
-        )
+        // 行军路线汇总：SIM_ROUTE 虚线路线图标压在汇总文案前，槽位复用既有右侧读数行。
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Image(
+                painter = painterResource(InkIconSet.SIM_ROUTE),
+                contentDescription = null,
+                colorFilter = ColorFilter.tint(Color(GlobeTokens.textTertiary)),
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+            BasicText(
+                text = host.routeSummary(snapshot),
+                style = TextStyle(
+                    color = Color(GlobeTokens.textTertiary),
+                    fontSize = 14.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+            )
+        }
     }
 }

@@ -7,6 +7,7 @@ import android.content.res.Configuration
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -35,11 +36,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -50,6 +54,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
+import io.legado.app.ui.components.InkIconSet
 import io.legado.app.help.audio.bgm.BgmController
 import io.legado.app.help.audio.bgm.BgmSwitch
 import io.legado.app.help.sim.CombatResolver
@@ -479,10 +484,6 @@ private fun CollapsedBar(onTap: () -> Unit) {
 @Composable
 private fun PlayPauseButton(director: ReplayDirector) {
     val palette = LocalSkin.current.palette
-    val label = when {
-        director.playing -> "⏸"
-        else -> "▶"
-    }
     val playSource = remember { MutableInteractionSource() }
     val playPressed by playSource.collectIsPressedAsState()
     val playScale by animateFloatAsState(
@@ -491,13 +492,15 @@ private fun PlayPauseButton(director: ReplayDirector) {
         label = "replay-play-press",
     )
     Row(verticalAlignment = Alignment.CenterVertically) {
-        BasicText(
-            text = label,
-            style = TextStyle(
-                color = Color(palette.gold1),
-                fontSize = 16.sp,
+        // 播放 / 暂停：SIM_PLAY 暖金实心三角、SIM_PAUSE 双竖线；占位期文本 emoji 退役。
+        Image(
+            painter = painterResource(
+                if (director.playing) InkIconSet.SIM_PAUSE else InkIconSet.SIM_PLAY,
             ),
+            contentDescription = if (director.playing) "暂停回放" else "播放回放",
+            colorFilter = ColorFilter.tint(Color(palette.gold1)),
             modifier = Modifier
+                .size(20.dp)
                 .graphicsLayer(scaleX = playScale, scaleY = playScale)
                 .clickable(
                     interactionSource = playSource,
@@ -516,13 +519,13 @@ private fun PlayPauseButton(director: ReplayDirector) {
                 animationSpec = InkMotion.pressSpring(),
                 label = "replay-step-press",
             )
-            BasicText(
-                text = "▸▸",
-                style = TextStyle(
-                    color = Color(palette.textTertiary),
-                    fontSize = 14.sp,
-                ),
+            // 下一回合：SIM_NEXT 双三角（闭合三角过小易糊，规格按实心填充表达）。
+            Image(
+                painter = painterResource(InkIconSet.SIM_NEXT),
+                contentDescription = "下一回合",
+                colorFilter = ColorFilter.tint(Color(palette.textTertiary)),
                 modifier = Modifier
+                    .size(18.dp)
                     .graphicsLayer(scaleX = stepScale, scaleY = stepScale)
                     .clickable(
                         interactionSource = stepSource,
@@ -567,10 +570,11 @@ private fun BgmSpeakerButton(modifier: Modifier = Modifier) {
     var switch by remember { mutableStateOf(BgmController.currentSwitch) }
     // 用户音乐优先闸：落文播放器在播时 BGM 池不启新轨；每帧重组时重读，状态变化即刷新提示。
     val userMusicPlaying = AudioPlayService.isPlaying
-    val icon = when (switch) {
-        BgmSwitch.ON -> "🔊"
-        BgmSwitch.LOW -> "🔈"
-        BgmSwitch.OFF -> "🔇"
+    // BGM 档位图标：SIM_BGM 八分音符（同音乐图），三态以不透明度区分——全开实色、低音量 0.55、关 0.38。
+    val bgmAlpha = when (switch) {
+        BgmSwitch.ON -> 1f
+        BgmSwitch.LOW -> 0.55f
+        BgmSwitch.OFF -> 0.38f
     }
     val stateLabel = when {
         userMusicPlaying -> "已让位给你的音乐"
@@ -615,9 +619,13 @@ private fun BgmSpeakerButton(modifier: Modifier = Modifier) {
             ),
         )
         Spacer(Modifier.width(ComponentTokens.spaceSm))
-        BasicText(
-            text = icon,
-            style = TextStyle(color = Color(palette.gold1), fontSize = 16.sp),
+        Image(
+            painter = painterResource(InkIconSet.SIM_BGM),
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(Color(palette.gold1)),
+            modifier = Modifier
+                .size(18.dp)
+                .alpha(bgmAlpha),
         )
     }
 }
