@@ -11,15 +11,17 @@ import io.legado.app.ui.map.globe.replay.power.PowerLayer
  *
  * 〔默认值口径〕疆域 / 城池 / 河流 / 行军路线默认开：前三层是「读图即懂」的底图信息，
  * 行军路线是回放兜底快照的必带项（首帧兜底不空白判据：快照必须带齐路线 / 光针 / 标签）；
- * 等高线 / 卫星底图 / 大气 / 云层属专业层，默认关，用户显式打开才出现。
+ * 等高线 / 卫星底图默认关：专业层，像素归零待快照 layerMask 落地，用户显式打开才出现。
+ * 大气 / 云层默认开：外圈辉光是球壳与绢帛暗底之间的边缘分界（视觉基线，关掉后球缘像硬切剪纸），
+ * 云壳薄环 opacity 0.3 不压地表信息；规格未写默认值，按「首帧既有像素不改动」取开。
  *
  * 〔消费口径〕[apply] 在宿主取回快照后做一次不可变改写：关掉的行军路线置 null、城池（光针 + 城邑标签）清空、
- * 疆域换空层。河流 / 等高线 / 卫星底图目前在 pass 内直接取场景字段、不经过快照，
- * 这三层的归零要等快照加 layerMask 字段（已登记共享层请求），本类先把开关状态与判定备齐，
- * 等字段落地只改 [apply] 一处，不返工调用点。
+ * 疆域换空层；大气 / 云层把可见性门投影成关（快照 atmosVisible / cloudVisible），
+ * 渲染门在 EarthGlobePass 读这两个字段。河流 / 等高线 / 卫星底图目前在 pass 内直接取场景字段、不经过快照，
+ * 这三层的归零要等快照加 layerMask 字段（已登记共享层请求），本类先把开关状态与判定备齐。
  *
- * 〔大气 / 云层待接线〕scene 与快照目前都没有大气 / 云层可见性状态位（只有渲染规格参数），
- * 这两枚 chip 入口保留但置禁用态，不翻开关、不碰快照；状态位落地后再接入 [apply] 归零。
+ * 〔单源边界〕本类是八项图层唯一可变真源（states 一份 mutableMap）；快照字段只是每帧不可变投影，
+ * scene / 门面不另存大气 / 云层可见性布尔，避免两处漂移。
  *
  * 适用条件：开关是进程内 UI 状态，不落盘——舆图每进一次回到 F-12 默认值，避免用户上次关掉的层
  * 变成下次「以为图坏了」的隐性问题。
@@ -31,8 +33,9 @@ class MapLayerToggles(
     routeOn: Boolean = true,
     contourOn: Boolean = false,
     satelliteOn: Boolean = false,
-    atmosOn: Boolean = false,
-    cloudOn: Boolean = false,
+    // 默认开：理由见类注「默认值口径」；可见性与散射参数分离，关掉只跳过辉光壳绘制。
+    atmosOn: Boolean = true,
+    cloudOn: Boolean = true,
 ) {
 
     private val states: MutableMap<MapLayer, Boolean> = mutableMapOf(
@@ -67,7 +70,7 @@ class MapLayerToggles(
 
     /**
      * 把开关落到一帧快照上；返回新快照，**不改入参**（快照不可变是渲染层的前提）。
-     * 只动本开关能负责的三层：行军路线、城池、疆域。其余字段原样带过去——
+     * 只动本开关能负责的五层：行军路线、城池、疆域、大气、云层。其余字段原样带过去——
      * 尤其 cosmo / sky 两个可空域必须等价，否则关一个图层会把道相一起关掉。
      */
     fun apply(snapshot: FrameSnapshot): FrameSnapshot {
@@ -84,6 +87,16 @@ class MapLayerToggles(
         if (!isOn(MapLayer.POWER)) {
             out = out.copy(powerLayer = PowerLayer(emptyList()))
         }
+        if (!isOn(MapLayer.ATMOSPHERE)) {
+            // 投影大气可见性门：关 = 辉光壳整层跳过；AtmosphereSpec 的半径 / 散射 alpha 不动
+            // （可见性与散射两件事分开），重新打开后参数逐位恢复。渲染门：EarthGlobePass 读 snapshot.atmosVisible。
+            out = out.copy(atmosVisible = false)
+        }
+        if (!isOn(MapLayer.CLOUD)) {
+            // 投影云层可见性门：关 = 云壳环整层跳过；云层自转推进仍在 scene.update 继续，重新打开不从头转。
+            // 渲染门：EarthGlobePass 读 snapshot.cloudVisible。
+            out = out.copy(cloudVisible = false)
+        }
         return out
     }
 }
@@ -99,7 +112,7 @@ enum class MapLayer(val label: String) {
     ROUTE("行军路线"),
     CONTOUR("等高线"),
     SATELLITE("卫星底图"),
-    // 大气 / 云层：可见性状态位尚未进 scene/snapshot，chip 入口保留但禁用（见 MapLayerToggles 类注）。
+    // 大气 / 云层：可见性门已进快照（atmosVisible / cloudVisible），chip 可点、apply 投影归零。
     ATMOSPHERE("大气"),
     CLOUD("云层"),
 }

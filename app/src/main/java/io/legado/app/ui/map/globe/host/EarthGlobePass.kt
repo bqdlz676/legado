@@ -62,13 +62,16 @@ internal fun EarthGlobePass(
 
     val center = Offset(w / 2f, h / 2f)
 
-    // 外圈极淡辉光（大气外圈，透明度 0.08 口径）。
-    drawCircle(
-        color = Color(GlobeTokens.colorGlow),
-        radius = radiusPx * 1.06f,
-        center = center,
-        alpha = GlobeConfig.ATMOS_GLOW_ALPHA,
-    )
+    // 大气外圈辉光：可见性门读快照 atmosVisible（真源在图层开关，apply 投影进快照）；关时整层跳过、不画晕。
+    // 边界：本块是大气层，与末尾分野脉冲 overlay（FieldGlowOverlay）互不相干，关大气不影响战役脉冲。
+    if (snapshot.atmosVisible) {
+        drawCircle(
+            color = Color(GlobeTokens.colorGlow),
+            radius = radiusPx * 1.06f,
+            center = center,
+            alpha = GlobeConfig.ATMOS_GLOW_ALPHA,
+        )
+    }
     // 海洋球壳：深蓝底色。
     drawCircle(
         color = surfaceColor(GlobeSpecSurface.OCEAN_DEEP),
@@ -176,13 +179,15 @@ internal fun EarthGlobePass(
         }
     }
 
-    // 云层壳：极淡白环，独立 0.9 倍速旋转由门面状态推进，这里只画兜底薄壳。
-    drawCircle(
-        Color(GlobeTokens.bgPage).copy(alpha = GlobeConfig.CLOUD_OPACITY * 0.25f),
-        radius = radiusPx * 1.012f,
-        center = center,
-        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 6f),
-    )
+    // 云层壳：可见性门读快照 cloudVisible；关时薄环整层跳过。独立 0.9 倍速自转由 scene 状态推进，不随画不画停。
+    if (snapshot.cloudVisible) {
+        drawCircle(
+            Color(GlobeTokens.bgPage).copy(alpha = GlobeConfig.CLOUD_OPACITY * 0.25f),
+            radius = radiusPx * 1.012f,
+            center = center,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 6f),
+        )
+    }
 
     // 太阳方向指示：金盘方位随 UTC 走，画在投影方向边缘。
     val sunP = proj.project(snapshot.sunDir)
