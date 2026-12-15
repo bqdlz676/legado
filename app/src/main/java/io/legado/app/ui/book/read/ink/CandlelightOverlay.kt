@@ -59,6 +59,12 @@ fun CandlelightOverlay(
     // 适用条件：主题门禁（暗色 / 纯黑）或参数自身带 disabled() 走到这里，整层不产生任何绘制负担。
     if (!params.enabled) return
 
+    // 降级档位镜像（判定单源在 VerticalPageView，本叠层不自己判预算）：按档裁剪颗粒与烛光两层。
+    // 组合期读取 state 即订阅：档位变化触发重组 → 重建 modifier → drawWithCache 缓存随之重建。
+    val stage = OpenBudgetStage.current
+    val grainOn = OpenBudget.showGrain(stage)
+    val candleOn = OpenBudget.showCandlelight(stage)
+
     // 密度在组合期取一次并参与闭包捕获：CacheDrawScope 的失效键只有 size，
     // 若在缓存段里裸读 `density.density`，改「显示大小 / 字体缩放」时尺寸不变就会沿用旧密度
     // 折算颗粒网格（W16 发现的唯一漏读）。组合期读 → 密度变即重组 → 新 modifier → 缓存重建。
@@ -90,7 +96,8 @@ fun CandlelightOverlay(
                 val warmColor = lerp(Color(palette.gold1), Color(palette.gold3), plan.warmth)
 
                 // 左上烛光：暖金辉光自左上角径向淡出，峰值透明度取 plan.glowAlpha；为 0 不建 Brush（零开销护栏）。
-                val glowBrush = if (plan.glowAlpha > 0f) {
+                // candleOn=false（NoCandle 档及以后）整层暖光归零，不建 Brush。
+                val glowBrush = if (candleOn && plan.glowAlpha > 0f) {
                     Brush.radialGradient(
                         colors = listOf(
                             warmColor.copy(alpha = plan.glowAlpha),
@@ -106,7 +113,8 @@ fun CandlelightOverlay(
                 // 右下暗角：浮层叠色（surfaceOverlay）自右下角径向压暗，强度取 plan.vignetteAlpha；为 0 不建 Brush。
                 // 为什么不用 scrim：scrim 是模态全屏遮罩（自带高 alpha），压到边角过重；为什么不用正文色：
                 // 暗底正文反白，撒成薄纱会提亮而非压暗。surfaceOverlay 语义即「浮层中性叠色」，峰值 alpha 仍由 plan 折算。
-                val vignetteBrush = if (plan.vignetteAlpha > 0f) {
+                // candleOn=false（NoCandle 档及以后）暗角一并归零：烛光与暗角同属一层氛围光，阶梯上同进同出。
+                val vignetteBrush = if (candleOn && plan.vignetteAlpha > 0f) {
                     Brush.radialGradient(
                         colors = listOf(
                             Color(palette.surfaceOverlay).copy(alpha = plan.vignetteAlpha),
@@ -128,7 +136,8 @@ fun CandlelightOverlay(
                 // 但 drawWithCache 的缓存块是整体的：用户拖亮度时 params 每变一次就整块重跑，
                 // 若每次都重建 12000 点点表，拖滑杆时每帧多出十几毫秒 → 直接卡。
                 // 故再用 grainCache 按内容键复用：只有尺寸 / 颗粒真的变了才重撒点。
-                val grainBuckets = if (plan.grainPoints > 0) {
+                // grainOn=false（NoGrain 档及以后）连桶都不建：颗粒整层跳过，不再撒点 / 分桶。
+                val grainBuckets = if (grainOn && plan.grainPoints > 0) {
                     grainCache.obtain(plan, size.width, size.height) {
                         val rand = Random(CANDLELIGHT_GRAIN_SEED)
                         val step = plan.grainStepPx.coerceAtLeast(1f)
