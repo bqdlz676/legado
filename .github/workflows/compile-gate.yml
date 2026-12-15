@@ -41,17 +41,36 @@ jobs:
           ref: ${{ inputs.ref || github.ref }}
           fetch-depth: 1
 
-      - name: Set up JDK 21 (preinstalled, no network)
+      - name: Set up JDK 21 (preinstalled, download fallback)
         run: |
+          # 为什么不再硬退：ubuntu-latest 镜像偶尔不带 JAVA_HOME_21_X64（实测 RELA3D/RELALAB
+          # 两次 Compile gate 都是"runner 未预装 JDK21"直接红，编译根本没跑，代码好坏无从判定）。
+          # 口径与 verify.yml 一致：先取预装；缺失才回落下拉 temurin 三次，三路都不可用才红——
+          # 这样红灯只代表"真的没有 JDK"，不再把镜像抖动算成代码回归。
           set -euo pipefail
           for H in "${JAVA_HOME_21_X64:-}" "${JAVA_HOME_21_ARM64:-}"; do
             if [ -n "$H" ] && [ -x "$H/bin/java" ]; then
               echo "JAVA_HOME=$H" >> "$GITHUB_ENV"
               echo "$H/bin" >> "$GITHUB_PATH"
+              "$H/bin/java" -version 2>&1 | head -3
+              echo "using preinstalled JDK21 at $H"
               exit 0
             fi
           done
-          echo "::error::runner 未预装 JDK21"; exit 1
+          echo "::warning::runner 未预装 JDK21，回落下拉 temurin"
+          for i in 1 2 3; do
+            if curl -fsSL -o /tmp/jdk21.tar.gz \
+              "https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jdk/hotspot/normal/eclipse"; then
+              mkdir -p /opt/jdk21
+              tar -xzf /tmp/jdk21.tar.gz -C /opt/jdk21 --strip-components=1
+              echo "JAVA_HOME=/opt/jdk21" >> "$GITHUB_ENV"
+              echo "/opt/jdk21/bin" >> "$GITHUB_PATH"
+              /opt/jdk21/bin/java -version 2>&1 | head -3
+              exit 0
+            fi
+            echo "::warning::jdk download attempt $i failed"; sleep 15
+          done
+          echo "::error::JDK21 三条路径都不可用（预装缺失 + 下载三次失败）"; exit 1
 
       - name: Install SDK components (skip when image preinstalled)
         run: |
