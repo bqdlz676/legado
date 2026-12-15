@@ -12,7 +12,7 @@ import org.junit.Test
  * 覆盖口径（对应 N-049 接线验收 + budget2 收敛）：
  *  - 阶梯 Full → NoParticles → NoGrain → NoCandle → PlainText 单向推进，到 PlainText 停住；
  *  - 粒子 / 颗粒 / 烛光三开关在五档下的取值与阶梯语义逐格对齐；
- *  - 连续超预算帧数（streak）达到阈值才推进一档，单帧尖刺不剥层；
+ *  - 连续超预算帧数（streak）达到阈值才推进一档，单帧尖刺不剥层；负 streak 夹零不累加成负；
  *  - 翻页时长冻结常量不被降级路径读取或改写。
  */
 class OpenBudgetTest {
@@ -89,6 +89,14 @@ class OpenBudgetTest {
         )
         assertEquals(OpenBudget.Stage.Full, decision.stage)
         assertEquals(1, decision.streak)
+    }
+
+    @Test
+    fun `负 streak 夹零不累加成负`() {
+        // 旧 InkSpec.recordFrame 同口径边界并入 OpenBudget.recordStreak：负 streak 先夹到 0，
+        // 超预算只从 0 起 +1，不会累加成负；预算内帧归零。
+        assertEquals(1, OpenBudget.recordStreak(streak = -2, elapsedMs = 20.0, budgetMs = 16.0))
+        assertEquals(0, OpenBudget.recordStreak(streak = -2, elapsedMs = 12.0, budgetMs = 16.0))
     }
 
     @Test

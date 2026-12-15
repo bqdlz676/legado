@@ -104,7 +104,8 @@ class OpenBudgetConvergeTest {
         assertEquals(0, reset.streak)
         assertEquals(OpenBudget.Stage.Full, reset.stage)
         repeat(threshold) {
-            // 必须喂演进态的 stage/streak：拿复位时的冻结值等于把 streak 永远当 0，攒不满阈值就永远不剥档（CI 就是这么红的）。
+            // 必须喂「当前档 / 当前 streak」，不能每帧都拿复位时那一对冻结值：冻结值等价于把 streak 永远当 0，
+            // 攒不到阈值就永远不剥档，断言会假红（本次 CI 就是这么红的）。
             val d = step(stage, streak, 20.0, InkTokens.FRAME_BUDGET_MS)
             stage = d.stage; streak = d.streak
         }
