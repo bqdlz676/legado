@@ -32,7 +32,7 @@ class RelativityLabActivity : AppCompatActivity() {
                 }
             }
         })
-        runCatching { RelativityLabData.load(this@RelativityLabActivity) }
+        runCatching { RelativityLabSnapshot.load(this@RelativityLabActivity) }
             .onSuccess { snapshot = it }
     }
 }
