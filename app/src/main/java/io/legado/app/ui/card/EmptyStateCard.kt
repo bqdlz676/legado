@@ -28,15 +28,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.EmptyAction
+import io.legado.app.ui.components.offlineBookCountText
 import io.legado.app.ui.components.rememberInkGesture
+import io.legado.app.ui.components.resolveEmptyRecommendations
 import io.legado.app.ui.components.contract.ComponentVisualState
 
 /**
  * 空状态卡变体（切片-25「十一、空状态卡」三分支逐字落地，口径已按规格原文纠正）。
  *
  * - [EmptyShelf]：书脊线稿 96dp 居中（R-V-1390）+ 「还没有书」竖排 18sp 墨色 + 12sp 云灰引导 + 暖金按钮「去发现页看看」圆角 20。
- * - [NotFound]：淡暖金金点 + 三行随机推荐书名；适用：检索无结果时给替代出口。
- * - [Offline]：朱砂断环（顶部 6° 断口，描边不闭合）+ 「本地已有 xx 本书可离线阅读」；适用：断网但本地有缓存。
+ * - [NotFound]：淡暖金金点 + 三行真实推荐书名（候选为空回落搜索引导语，不伪造书名）+ 「去书架翻翻」出口键；适用：检索无结果时给替代出口。
+ * - [Offline]：朱砂断环（顶部 6° 断口，描边不闭合）+ 「本地已有 N 本书可离线阅读」（N 为宿主实时统计值）+ 独立重试键；适用：断网但本地有缓存。
  *
  * 外形 / 阴影 / 圆角 / 颗粒全部走 [CardBase] 基座，色值只取 [CardTokens]；
  * 图标为 [Canvas] 自绘线稿 / 金点 / 断环，不引位图资源。
@@ -75,12 +79,15 @@ internal fun emptyCardVisualState(
  * 空状态卡：三变体共用同一居中竖向排版，线稿 / 金点 / 断环槽位 32dp，元素间距 16dp。
  *
  * @param kind 变体；内部 `when` 分派图标 / 文案 / 是否渲染行动按钮。
- * @param onAction 行动按钮回调；仅 [EmptyKind.EmptyShelf] 渲染按钮，其余变体传 null 即可。
+ * @param onAction 行动按钮回调；三变体各有一个出口键，回调由宿主接到对应导航 / 重试入口；
+ *   传 null 时不渲染按钮，避免「看起来能点、点不动」。
  * @param state 基座五态；Loading 态由 [CardBase] 自绘骨架灰块 + 暖金斜光带。
  * @param modifier 外部对齐 / 边距；卡片宽度由宿主约束，本组件内只铺内容槽。
- * @param detailText 宿主注入的副文案（离线册数 / 无结果说明）；null 时回落组件静态兜底文案。
+ * @param detailText 宿主注入的副文案（离线册数 / 无结果说明）；null 时回落组件兜底文案。
  *   为什么留注入位：册数与命中词只有宿主拿得到，写死在卡里就只能显示「xx 本」占位。
- * @param recommendations 宿主注入的推荐词 / 热门词列表（未找到变体三行）；空表回落组件静态兜底。
+ * @param recommendations 宿主注入的真实推荐（书架书名 / 最近阅读 / 搜索候选）；空表回落既定搜索引导语。
+ * @param localBookCount 宿主从书架数据源实时统计的本机可读册数；仅 [EmptyKind.Offline] 使用，
+ *   null 表示统计尚未取到，回落无册数引导句；组件内不写死册数常量。
  * @param actionLabel 行动按钮文案覆盖（如书架空态要「导入书卷」而不是「去发现页看看」）。
  */
 @Composable
@@ -91,6 +98,7 @@ fun EmptyStateCard(
     modifier: Modifier = Modifier,
     detailText: String? = null,
     recommendations: List<String> = emptyList(),
+    localBookCount: Int? = null,
     actionLabel: String? = null,
 ) {
     // B18：唯一事件许可来源——legacy 基座态 + 变体映射到契约六态，卡片内不再另立「能不能点」布尔。
@@ -135,11 +143,15 @@ fun EmptyStateCard(
                     )
                     // 暖金按钮「去发现页看看」圆角 20；适用：唯一可点的空态出口，回调由 [onAction] 注入。
                     // 按钮文案取宿主注入的 [actionLabel]；未注入才回落默认引导语。
-                    EmptyActionButton(
-                        label = actionLabel ?: "去发现页看看",
-                        visual = visual,
-                        onClick = { onAction?.invoke() },
-                    )
+                    // 槽位闸（self-hiding-child）：onAction 为 null 时整键不落；宿主若给按钮另包容器 / 权重 /
+                    // 分隔线，必须用同一个 onAction != null 判定把外层槽位一起 gate，不许留空格或多余分隔线。
+                    if (onAction != null) {
+                        EmptyActionButton(
+                            label = actionLabel ?: EmptyAction.GoDiscover.label,
+                            visual = visual,
+                            onClick = onAction,
+                        )
+                    }
                 }
 
                 EmptyKind.NotFound -> {
@@ -160,12 +172,11 @@ fun EmptyStateCard(
                             textAlign = TextAlign.Center,
                         ),
                     )
-                    // 三行推荐词 / 热门词：规格未给字号，对齐搜索结果卡书名档取 14sp 墨色；
-                    // 候选池优先取宿主注入的真实推荐（热门词 / 相近书单），空表才回落静态兜底；最多取三行。
-                    // 推荐词三行 8dp 槽距：间距下限 8dp（原 6dp 低于下限）；适用：三行词条之间最小气口。
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val titles = recommendations.ifEmpty { fallbackRecommendations }.take(3)
-                        titles.forEach { title ->
+                    // 三行推荐词：规格未给字号，对齐搜索结果卡书名档取 14sp 墨色；
+                    // 候选优先取宿主注入的真实推荐（书架书名 / 最近阅读 / 搜索候选），空表由解析器回落
+                    // 既定搜索引导语，不伪造书名；最多三行。三行槽距取组件间距阶梯 8dp 档。
+                    Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd)) {
+                        resolveEmptyRecommendations(recommendations).forEach { title ->
                             BasicText(
                                 text = title,
                                 // 词名单行省略：三行推荐必须等高，长词占两行会破坏三行节奏。
@@ -180,6 +191,15 @@ fun EmptyStateCard(
                             )
                         }
                     }
+                    // 未找到出口键：回书架翻本机已藏书目；回调由宿主接到书架导航入口，onAction 为空不落键。
+                    if (onAction != null) {
+                        EmptyActionButton(
+                            label = actionLabel ?: EmptyAction.GoShelf.label,
+                            visual = visual,
+                            standaloneInteractive = false,
+                            onClick = onAction,
+                        )
+                    }
                 }
 
                 EmptyKind.Offline -> {
@@ -187,30 +207,36 @@ fun EmptyStateCard(
                     // 极淡观感由 1.5dp 细描边 + 小环几何承担；断口 6° 对齐 ic_state_offline 口径。
                     BrokenRingIcon()
                     BasicText(
-                        // 册数只有宿主拿得到：宿主注入「本地已有 N 本书可离线阅读」；未注入才用占位文案。
-                        text = detailText ?: "本地已有 xx 本书可离线阅读",
+                        // 册数由宿主从书架数据源实时统计注入（[localBookCount]）或整句拼接（[detailText]）；
+                        // 两者都缺时回落无册数引导句，不出现占位「xx」或假册数。
+                        text = offlineBookCountText(localBookCount, detailText),
                         // 三行省略：册数文案由宿主拼接（可能带书单摘要），超长时截断不撑破空态居中版式。
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                         style = TextStyle(
                             // B18：离线文字不再局部压淡；整组件透明度统一读契约 OFFLINE.contentAlpha=1f。
                             color = CardTokens.cinnabar,
-                            // 12sp：离线提示取次级字号档；「xx」为册数占位，由宿主数据注入替换。
+                            // 12sp：离线提示取次级字号档。
                             fontSize = CardTokens.text12,
                             fontFamily = FontFamily.Serif,
                             textAlign = TextAlign.Center,
                         ),
                     )
+                    // 离线重试是独立恢复入口：B17 分闸 standaloneInteractive 放行自身点击，不改动 OFFLINE 容器本体禁点语义；
+                    // 回调即宿主重试入口（重走加载 / 连通性检查），onAction 为空不落键。
+                    if (onAction != null) {
+                        EmptyActionButton(
+                            label = actionLabel ?: EmptyAction.Retry.label,
+                            visual = visual,
+                            standaloneInteractive = true,
+                            onClick = onAction,
+                        )
+                    }
                 }
             }
         }
     }
 }
-
-/** 未找到变体的兜底推荐书单；适用：宿主未注入真实推荐时占位，三行刚好对应规格「三行随机推荐书名」。 */
-// F-73 待规格化：兜底推荐书单来源规则无规格，当前为静态占位列表（审计 表三#3，待重做后回填规格出处）
-// ① 优先用宿主注入的真实推荐（热门词 / 相近书单）；② 宿主未注入时回落本列表，不渲染空白行。
-private val fallbackRecommendations = listOf("诗经·周南", "史记·项羽本纪", "陶渊明集")
 
 /**
  * 暖金行动按钮：圆角 20dp，纸白字压暖金底。
@@ -220,15 +246,23 @@ private val fallbackRecommendations = listOf("诗经·周南", "史记·项羽�
  * B18：点击一律走 [rememberInkGesture] 墨触闸，许可来自契约 [visual]；
  * 不可点时底 / 字切云灰档并按 [ComponentVisualState.contentAlpha] 压淡，
  * 不允许「看起来能点、点不动」的静默失效。
+ *
+ * @param standaloneInteractive B17 分闸：仅离线重试这类独立恢复入口置 true，在 OFFLINE 容器禁点闸之外
+ *   放行自身点击；不改契约 OFFLINE.eventsAllowed=false 的全局语义。
  */
 @Composable
 private fun EmptyActionButton(
     label: String,
     visual: ComponentVisualState,
     onClick: () -> Unit,
+    standaloneInteractive: Boolean = false,
 ) {
-    val eventsAllowed = visual.eventsAllowed
-    val gesture = rememberInkGesture(enabled = eventsAllowed, onClick = onClick)
+    val eventsAllowed = visual.eventsAllowed || standaloneInteractive
+    val gesture = rememberInkGesture(
+        enabled = visual.eventsAllowed,
+        standaloneInteractive = standaloneInteractive,
+        onClick = onClick,
+    )
     val background = if (eventsAllowed) CardTokens.warmGold else CardTokens.cloudGray
     val foreground = if (eventsAllowed) CardTokens.cardPaper else CardTokens.ink
     Box(
