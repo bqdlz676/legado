@@ -113,7 +113,7 @@ class InkBandColorTest {
         val expected = mapOf(
             0x80FFF176.toInt() to 0x66C6BA5B,
             0x804FC3F7.toInt() to 0x664297BB,
-            0x8069F0AE.toInt() to 0x66569585,
+            0x8069F0AE.toInt() to 0x6656B985, // G 通道按 0.75·240+0.25·20=185=0xB9（原写 0x95 手算错）
         )
         expected.forEach { (fill, out) ->
             assertEquals(out, bandColorOnInt(PageTone.DARK, fill))
