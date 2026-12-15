@@ -58,6 +58,17 @@ object ShelfTokens {
     /** 朱砂按下泛色：0 → 8%（切片-04 InkButton 基类），120ms 回落 */
     const val PRESS_ALPHA: Float = 0.08f
 
+    // —— 辉光呼吸 / 微缩放（切片-10「每张卡都在发光」；曲线收口 InkMotion.glowBreathTween）——
+    /** 呼吸辉光透明度下限 / 上限：常态慢入慢出，氛围层不抢交互。 */
+    const val BREATH_ALPHA_LOW: Float = 0.62f
+    const val BREATH_ALPHA_HIGH: Float = 1f
+    /** 悬浮 / 按下微缩放倍率：spring 回弹；幅度克制，避免字面抖动。 */
+    const val SCALE_IDLE: Float = 1f
+    const val SCALE_HOVER: Float = 1.02f
+    const val SCALE_PRESSED: Float = 0.97f
+    /** 纸毛边描边透明度：在宣纸颗粒之上叠一档，表达裁切不齐的纸边。 */
+    const val EDGE_DECKLE_ALPHA: Float = 0.10f
+
     // —— 时长（切片-15，ms，值不可变）——
     /** 点触反馈回落 120ms */
     val MICRO_MS: Long = ComponentPalette.DURATION_MICRO.toLong()

@@ -1,344 +1,391 @@
 package io.legado.app.ui.main.splash
 
-import io.legado.app.core.inkburst.emit.Emitter
-import io.legado.app.core.inkburst.emit.EmitterSpec
-import io.legado.app.core.inkburst.field.FieldHost
-import io.legado.app.core.inkburst.field.RectBounds
-import io.legado.app.core.inkburst.field.WindField
-import io.legado.app.core.inkburst.step.BurstParticle
-import io.legado.app.core.inkburst.step.EulerIntegrator
-import io.legado.app.core.inkburst.step.Recycler
-import io.legado.app.core.inkburst.step.StepSpec
-import io.legado.app.core.motion.spring.RestThresholds
-import io.legado.app.core.motion.spring.SpringPreset
-import io.legado.app.core.motion.spring.SpringRest
-import io.legado.app.core.motion.spring.SpringSolver
-import io.legado.app.core.motion.spring.SpringSpec
-import io.legado.app.core.motion.spring.SpringState
-import io.legado.app.ui.main.ParticleBudget
-import io.legado.app.ui.main.TerrainDeviceTier
-import io.legado.app.ui.main.TerrainDemSource
-import kotlin.math.min
+import io.legado.app.ui.splash.contract.SplashParams
+import kotlin.math.cos
+import kotlin.math.sin
 
 /**
- * X40 开场动画 · 物理与桥接控制器（纯 JVM；不持协程作用域、不注册任何监听 / 生命周期回调）。
+ * X40 开场动画 · 固定时间线编排控制器（纯 JVM；不持协程作用域、不注册监听 / 生命周期回调）。
  *
- * 〔物理口径 · 两套真实积分，不写第二套粒子〕
- *  - 绢帛展开、辉光扫掠、墨爆释放三股位移由 core `SpringSolver` 半隐式欧拉弹簧积分驱动：
- *    方程 a = -(k·x + c·v)/m，先更新速度再用新速度更新位移；质量 / 刚度 / 阻尼取 [SpringPreset]
- *    预设，参数可调；积分只认渲染层传入的 dt（秒），不读系统墙钟，帧率解耦。
- *  - 墨粒受力 / 位移 / 寿命全部走 core/inkburst 内核：[FieldHost] 风场 + 近邻互斥 + 边界软回弹 →
- *    [EulerIntegrator] 显式欧拉 + 阻力闭式指数衰减 + 重力仅叠垂直向 → [Recycler] 按剩余寿命分拣回收；
- *    本层不抄第二份积分 / 阻尼公式，只持有在场表、批次序号与已播时长。
+ * 〔口径 · 固定 2.8s 时间线，不用弹簧静止推进〕
+ * 阶段边界全部来自契约单源 [SplashParams]（切片-01 逐字）：
+ *  DROP(0–400 墨滴坠落) → BURST(400–700 炸裂 40–50 粒 / 半径 60dp) →
+ *  HOVER(700–850 悬停 0.3s) → GATHER(850–1000 加速回聚成竖排「落 / 文」) →
+ *  GOLD(1000–1500 金粉 60–80 粒飘 0.5s) → HILL(1200–1600 远山) →
+ *  SWEEP(1400–1800 暖金线扫过) → FADE(2200–2800 整体淡出 600ms)。
+ *  2.8s 到点必进书架，不等待后台引擎初始化（切片-01:89）。
  *
- * 〔阶段口径 · 弹簧静止推进，不用固定时长补间〕
- *  INK（墨爆）→ SILK（绢帛横向展开，辉光沿展开边缘扫过）→ REVEAL（双弹簧静止、粒子排空收口）。
- *  阶段迁移只看弹簧静止结论（双阈值入阈 / 帧数兜底），不按毫秒时间线切段。
+ * 〔确定性〕粒子方向 / 粒幅 / 形态 / 吸附槽位全部由固定种子 LCG 在构造期生成，
+ *  同规格同 dt 序列两次推进可逐粒复算；不读设备熵、不读系统墙钟之外的任何 IO。
  *
- * 〔低配降级口径〕档位只定单批粒数与并发上限（[ParticleBudget]，复用地图页同一双闸），
- *  INK / SILK / REVEAL 三阶段一律保留；寿命、阻力、重力、初速锥角、墨色 / 金辉画法高低档逐位一致。
- *
- * 〔纯度承诺〕无 IO、无 clock、无随机源（种子固定，批次序号混入 LCG）；同规格同 dt 序列两次推进可逐粒复算。
+ * 〔坏帧兜底〕dt ≤0 / NaN / 负值视为坏帧：时钟不倒扣、位置不回跳，原样保留上一帧快照。
  */
 class X40SplashController(
-    /** 发射种子：固定值保证同规格两批爆发可逐粒复算，不读设备熵。 */
+    /** 发射种子：固定值保证两批粒子可逐粒复算，不读设备熵。 */
     private val seed: Int = DEFAULT_SEED,
 ) {
 
-    /** 编排阶段：墨爆 → 绢帛展开 → 收口揭示。 */
-    enum class Stage { INK, SILK, REVEAL }
+    /** 编排阶段（按 elapsedMs 落档；供单测与调试回查，渲染层只取快照数值）。 */
+    enum class Stage { DROP, BURST, HOVER, GATHER, GOLD, HILL, SWEEP, FADE }
 
-    /** 单粒桥接态：core 步进快照 + 发射活力（活力决定寿长与初速分化，由 core 确定性序列产出）。 */
-    private data class Slot(val particle: BurstParticle, val energy: Double)
-
-    private var bounds: RectBounds = RectBounds(0.0, 0.0, 1.0, 1.0)
-    private var tier: TerrainDeviceTier = TerrainDeviceTier.MID
-    private var budget: ParticleBudget = ParticleBudget.forTier(tier)
-
-    private val emitter = Emitter(
-        EmitterSpec(
-            // 屏幕 y 向下为正；基准角 -90° 即向上爆散，锥角向上半张。
-            baseAngle = -Math.PI / 2.0,
-            spread = Math.PI * 0.85,
-            baseSpeed = BASE_SPEED_PX_PER_S,
-            maxCount = budget.maxConcurrent,
-            seed = seed,
-        ),
-    )
-
-    private val stepSpec = StepSpec(
-        drag = DRAG_COEFFICIENT,
-        gravity = GRAVITY_PX_PER_S2,
-        minLifeMs = MIN_LIFE_MS,
-        maxLifeMs = MAX_LIFE_MS,
-    )
-
-    private val wind = WindField(
-        baseWx = WIND_BASE_WX,
-        baseWy = WIND_BASE_WY,
-        gustAmp = WIND_GUST_AMP,
-        gustFreq = WIND_GUST_FREQ,
-        phase = WIND_PHASE,
-    )
-
-    private var field: FieldHost = FieldHost(
-        bounds = bounds,
-        wind = wind,
-        repelRadius = REPEL_RADIUS_PX,
-        repelStrength = REPEL_STRENGTH,
-        restitution = BOUNCE_RESTITUTION,
-    )
-
-    /** 在场粒子（保序）；到期回收后槽位复用，不跨批保留悬空态。 */
-    private var alive: List<Slot> = emptyList()
-    private var batchSeq = 0
-    private var elapsedMs = 0L
-    private var burstSpawned = false
-    private var frames = 0
-
-    // 弹簧口径：offset = value - target（target 恒 1），平衡位置 0；value = 1 + offset。
-    // 初值取 -1：value 从 0 起振，弹簧把 offset 拉回 0，value 归 1，欠阻尼档允许轻微过冲。
-    private var burstSpring = SpringState(BURST_START_OFFSET, 0.0)
-    private var silkSpring = SpringState(SILK_START_OFFSET, 0.0)
-    private var glowSpring = SpringState(GLOW_START_OFFSET, 0.0)
-
-    private val burstRest = SpringRest(REST_THRESHOLDS)
-    private val silkRest = SpringRest(REST_THRESHOLDS)
-    private val glowRest = SpringRest(REST_THRESHOLDS)
-
-    private var stage: Stage = Stage.INK
-    private var finished = false
-    private var finishRequested = false
-
-    /**
-     * 视口尺寸变更（px）：边界重建、档位按短边 dp 重算、场组合器随边界重建。
-     * 非法尺寸（≤0 / 非有限密度）沿用旧边界，不构成可回弹区域，不抛穿透。
-     */
-    fun resize(width: Int, height: Int, density: Float) {
-        if (width <= 0 || height <= 0) return
-        if (!density.isFinite() || density <= 0f) return
-        bounds = RectBounds(0.0, 0.0, width.toDouble(), height.toDouble())
-        val shortSideDp = minOf(width, height) / density
-        tier = TerrainDemSource.deviceTier(shortSideDp)
-        budget = ParticleBudget.forTier(tier)
-        field = FieldHost(
-            bounds = bounds,
-            wind = wind,
-            repelRadius = REPEL_RADIUS_PX,
-            repelStrength = REPEL_STRENGTH,
-            restitution = BOUNCE_RESTITUTION,
-        )
-    }
-
-    /** 用户点击 / 滑动打断：立即收口直进主界面，不等弹簧静止、不等粒子排空。 */
-    fun requestFinish() {
-        finishRequested = true
-    }
-
-    /** 是否可收口：打断请求优先；否则 REVEAL 且粒子排空；全局帧数兜底强制收口。 */
-    val isDone: Boolean
-        get() = finished || finishRequested ||
-            (stage == Stage.REVEAL && alive.isEmpty()) || frames >= MAX_FRAMES
-
-    /**
-     * 推进一帧。
-     *
-     * @param dtSec 步长（秒）；≤0 / 非有限视为坏帧，弹簧与粒子都不推进，寿命不倒扣、位置不回跳。
-     */
-    fun step(dtSec: Double) {
-        if (finished) return
-        val dt = if (dtSec.isFinite() && dtSec > 0.0) dtSec.coerceAtMost(MAX_DT_SEC) else 0.0
-        lastDtSec = dt
-        frames += 1
-
-        advanceSprings()
-
-        // 首批墨爆：首个有效帧在视口中心出生一批；之后不再连续补粒（开场只爆一次）。
-        if (!burstSpawned && bounds.maxX > 0.0 && bounds.maxY > 0.0) {
-            spawnBurst()
-            burstSpawned = true
-        }
-
-        if (alive.isNotEmpty() && dt > 0.0) {
-            stepParticles((dt * 1000.0).toLong())
-        }
-    }
-
-    /** 弹簧推进与阶段迁移：INK 只看墨爆弹簧；进入 SILK 后绢帛 / 辉光双弹簧并行。 */
-    private fun advanceSprings() {
-        if (stage == Stage.INK) {
-            burstSpring = SpringSolver.step(burstSpring, BURST_SPEC, lastDtSec)
-            val verdict = burstRest.observe(burstSpring)
-            if (verdict == RestThresholds.Verdict.RESTED ||
-                verdict == RestThresholds.Verdict.CAPPED_REST
-            ) {
-                stage = Stage.SILK
-            }
-            return
-        }
-        silkSpring = SpringSolver.step(silkSpring, SILK_SPEC, lastDtSec)
-        glowSpring = SpringSolver.step(glowSpring, GLOW_SPEC, lastDtSec)
-        val silkVerdict = silkRest.observe(silkSpring)
-        val glowVerdict = glowRest.observe(glowSpring)
-        val silkDone = silkVerdict == RestThresholds.Verdict.RESTED ||
-            silkVerdict == RestThresholds.Verdict.CAPPED_REST
-        val glowDone = glowVerdict == RestThresholds.Verdict.RESTED ||
-            glowVerdict == RestThresholds.Verdict.CAPPED_REST
-        if (silkDone && glowDone) stage = Stage.REVEAL
-    }
-
-    /** 本帧步长（秒）：step() 入参钳零后透传弹簧；坏帧 ≤0 由积分器原样返回。 */
-    private var lastDtSec: Double = 0.0
-
-    /** 一批爆发：出生点视口中心；发射器按并发上限截断并留痕，寿命按活力确定性分化。 */
-    private fun spawnBurst() {
-        val want = min(budget.perBurst, budget.maxConcurrent)
-        if (want == 0) return
-        val cx = bounds.maxX / 2.0
-        val cy = bounds.maxY / 2.0
-        val result = emitter.emit(cx, cy, want, batchSeq++, FRAME_STEP_MS)
-        val span = (stepSpec.maxLifeMs - stepSpec.minLifeMs).coerceAtLeast(0L)
-        alive = result.particles.map { e ->
-            val life = stepSpec.minLifeMs + (span * e.energy).toLong().coerceAtLeast(0L)
-            Slot(
-                particle = BurstParticle(
-                    id = e.id,
-                    x = e.x,
-                    y = e.y,
-                    vx = e.vx,
-                    vy = e.vy,
-                    lifeMs = life,
-                    ageMs = 0L,
-                ),
-                energy = e.energy,
-            )
-        }
-    }
-
-    /** 粒子步进：场（风 / 互斥 / 回弹）→ 欧拉积分位移与寿命 → 回收到期粒；顺序固定便于回放。 */
-    private fun stepParticles(dtMs: Long) {
-        val dt = dtMs.coerceIn(1L, MAX_FRAME_MS)
-        elapsedMs += dt
-        val bare = alive.map { it.particle }
-        val forced = field.apply(bare, elapsedMs, dt)
-        val integrated = forced.map { EulerIntegrator.integrate(it, stepSpec, dt) }
-        val recycled = Recycler.recycle(integrated)
-        val byId = recycled.alive.associateBy { it.id }
-        alive = alive.mapNotNull { slot ->
-            byId[slot.particle.id]?.let { slot.copy(particle = it) }
-        }
-    }
-
-    /** 渲染快照（只读；不暴露可变内部表）。 */
-    fun snapshot(): Snapshot {
-        val unfold = (1.0 + silkSpring.x).coerceIn(0.0, 1.0).toFloat()
-        val glow = (1.0 + glowSpring.x).coerceIn(0.0, 1.0).toFloat()
-        val burst = (1.0 + burstSpring.x).coerceIn(0.0, 1.0).toFloat()
-        val span = (stepSpec.maxLifeMs - stepSpec.minLifeMs).coerceAtLeast(1L)
-        val slots = alive.map { slot ->
-            val p = slot.particle
-            val life01 = (p.lifeMs.toDouble() / span).coerceIn(0.0, 1.0)
-            ParticleSlot(
-                x = p.x.toFloat(),
-                y = p.y.toFloat(),
-                alpha = life01.toFloat(),
-                size = slot.energy.toFloat(),
-                energy = slot.energy,
-            )
-        }
-        return Snapshot(stage = stage, unfold = unfold, glow = glow, burst = burst, particles = slots)
-    }
-
-    /** 退出清理：在场表清空；本控制器本就不持监听 / 作用域，无其余常驻项可卸。 */
-    fun dispose() {
-        alive = emptyList()
-        finished = true
-    }
-
-    /** 渲染层单粒快照：位置 px、寿命归一 alpha、活力分化的粒幅系数、活力原值。 */
-    data class ParticleSlot(
+    /** 单粒快照：位置 px、归一 alpha、粒幅系数、形态（0 圆粒 / 1 飞白细丝 / 2 大块溅墨）、旋转弧度。 */
+    data class Particle(
         val x: Float,
         val y: Float,
         val alpha: Float,
         val size: Float,
-        val energy: Double,
+        val kind: Int,
+        val rotation: Float,
     )
 
-    /** 渲染层整帧快照。 */
+    /** 渲染层整帧快照（只读；不暴露可变内部表）。 */
     data class Snapshot(
-        val stage: Stage,
-        val unfold: Float,
-        val glow: Float,
-        val burst: Float,
-        val particles: List<ParticleSlot>,
+        val elapsedMs: Long,
+        val dropVisible: Boolean,
+        val dropY: Float,
+        val ink: List<Particle>,
+        val gold: List<Particle>,
+        val luoAlpha: Float,
+        val wenAlpha: Float,
+        val glyphInk: Float,
+        val hillAlpha: Float,
+        val mistShift: Float,
+        val sweep: Float,
+        val goldDot: Boolean,
+        val sloganAlpha: Float,
+        val fade: Float,
     )
+
+    private var boundsW: Float = 0f
+    private var boundsH: Float = 0f
+    private var density: Float = 1f
+
+    private var elapsedMs: Long = 0L
+    private var finished: Boolean = false
+    private var finishRequested: Boolean = false
+
+    private val rng = SeededSplashRng(seed.toLong())
+
+    /** 墨屑描述子：方向角 / 粒幅 / 形态 / 自旋 / 吸附槽位（0 落、1 文）/ 悬停漂移相位。 */
+    private class InkSpec(
+        val angle: Float,
+        val energy: Float,
+        val kind: Int,
+        val spin: Float,
+        val slot: Int,
+        val driftPhase: Float,
+    )
+
+    /** 金粉描述子：方向角 / 速率系数 / 粒幅 / 漂移相位。 */
+    private class GoldSpec(
+        val angle: Float,
+        val speed: Float,
+        val size: Float,
+        val driftPhase: Float,
+    )
+
+    private val inkSpecs: List<InkSpec> = buildInkSpecs()
+    private val goldSpecs: List<GoldSpec> = buildGoldSpecs()
+
+    /**
+     * 视口尺寸变更（px）：边界落档；非法尺寸（≤0 / 非有限密度）沿用旧边界，不抛穿透。
+     */
+    fun resize(width: Int, height: Int, density: Float) {
+        if (width <= 0 || height <= 0) return
+        if (!density.isFinite() || density <= 0f) return
+        boundsW = width.toFloat()
+        boundsH = height.toFloat()
+        this.density = density
+    }
+
+    /** 用户点击 / 滑动打断：立即收口直进主界面，不等时间线走完、不等粒子排空。 */
+    fun requestFinish() {
+        finishRequested = true
+    }
+
+    /** 是否可收口：打断请求优先；否则时钟走完 [SplashParams.TOTAL_MS] 强制收口。 */
+    val isDone: Boolean
+        get() = finished || finishRequested || elapsedMs >= SplashParams.TOTAL_MS
+
+    /**
+     * 推进一帧。
+     *
+     * @param dtSec 步长（秒）；≤0 / 非有限视为坏帧，时钟不倒扣、粒子不倒退。
+     */
+    fun step(dtSec: Double) {
+        if (finished) return
+        val dt = if (dtSec.isFinite() && dtSec > 0.0) dtSec.coerceAtMost(MAX_DT_SEC) else 0.0
+        if (dt <= 0.0) return
+        elapsedMs = (elapsedMs + (dt * 1000.0).toLong()).coerceAtMost(SplashParams.TOTAL_MS.toLong())
+    }
+
+    /** 退出清理：在场表随快照自然弃置；控制器不持监听 / 作用域，无常驻开销可卸。 */
+    fun dispose() {
+        finished = true
+        finishRequested = true
+    }
+
+    /** 当前阶段（供单测 / 调试回查；渲染层不依赖阶段分支）。 */
+    val stage: Stage
+        get() = when {
+            elapsedMs >= SplashParams.FADE_START_MS -> Stage.FADE
+            elapsedMs >= SplashParams.SWEEP_START_MS -> Stage.SWEEP
+            elapsedMs >= SplashParams.HILL_START_MS -> Stage.HILL
+            elapsedMs >= SplashParams.GATHER_END_MS -> Stage.GOLD
+            elapsedMs >= SplashParams.HOVER_END_MS -> Stage.GATHER
+            elapsedMs >= SplashParams.BURST_END_MS -> Stage.HOVER
+            elapsedMs >= SplashParams.DROP_END_MS -> Stage.BURST
+            else -> Stage.DROP
+        }
+
+    /** 渲染快照：所有位置由 elapsedMs 闭式推导，不做跨帧累加，坏帧可复算。 */
+    fun snapshot(): Snapshot {
+        val w = boundsW
+        val h = boundsH
+        val t = elapsedMs
+        val cx = w / 2f
+        val cy = h / 2f
+
+        // —— 墨滴坠落（0–400ms）：重力加速，先慢后快 ——
+        val dropVisible = t < SplashParams.DROP_END_MS && w > 0f
+        val dropProgress = if (dropVisible) {
+            (t.toFloat() / SplashParams.DROP_END_MS).coerceIn(0f, 1f)
+        } else 0f
+        // 起手在画面上方 -12% 屏高，触底落视口中心；位移按平方增长 = 重力加速感。
+        val dropY = if (dropVisible) {
+            val startY = -h * 0.12f
+            startY + (cy - startY) * dropProgress * dropProgress
+        } else 0f
+
+        // —— 墨屑：炸裂 → 悬停 → 回聚 ——
+        val ink = inkSpecs.map { spec -> inkParticle(spec, t, cx, cy, h) }
+
+        // —— 金粉：1000ms 炸开，飘 0.5s 衰减到 0 ——
+        val gold = goldSpecs.map { spec -> goldParticle(spec, t, cx, cy, w) }
+
+        // —— 字面渗出：落先出、文后凝；0.4s 内由水渍凝成浓墨 ——
+        val luoReveal = progress(SplashParams.HOVER_END_MS, SplashParams.GATHER_END_MS, t)
+        val wenReveal = progress(900L, SplashParams.GATHER_END_MS, t)
+        // 山最先淡出；落次之；文捺最后消失（切片-01:65）。
+        val hillFade = 1f - progress(SplashParams.FADE_START_MS, SplashParams.FADE_START_MS + 300L, t)
+        val luoFade = 1f - progress(2300L, SplashParams.TOTAL_MS.toLong(), t)
+        val wenFade = 1f - progress(2400L, SplashParams.TOTAL_MS.toLong(), t)
+
+        val hillAlpha = hillLevel(t) * hillFade
+        val luoAlpha = luoReveal * luoFade
+        val wenAlpha = wenReveal * wenFade
+        val glyphInk = maxOf(luoAlpha, wenAlpha)
+
+        // 山腰雾气：半透明白带左右缓慢飘动。
+        val mistShift = if (w > 0f) {
+            sin(t / MIST_DRIFT_PERIOD_MS.toDouble()).toFloat() * w * 0.03f
+        } else 0f
+
+        // —— 暖金线扫过：1400–1800ms，带轻微顿挫；到位后收成一粒金点 ——
+        val sweep = progress(SplashParams.SWEEP_START_MS, SplashParams.SWEEP_END_MS, t)
+        val goldDot = sweep >= 1f
+
+        // —— 落款：1800ms 起淡入 400ms ——
+        val sloganAlpha = progress(SplashParams.SLOGAN_MS, SplashParams.SLOGAN_MS + 400L, t) *
+            (1f - progress(2300L, SplashParams.TOTAL_MS.toLong(), t))
+
+        return Snapshot(
+            elapsedMs = t,
+            dropVisible = dropVisible,
+            dropY = dropY,
+            ink = ink,
+            gold = gold,
+            luoAlpha = luoAlpha,
+            wenAlpha = wenAlpha,
+            glyphInk = glyphInk,
+            hillAlpha = hillAlpha,
+            mistShift = mistShift,
+            sweep = sweep,
+            goldDot = goldDot,
+            sloganAlpha = sloganAlpha,
+            fade = 1f - progress(SplashParams.FADE_START_MS, SplashParams.TOTAL_MS.toLong(), t),
+        )
+    }
+
+    // —— 墨屑单粒闭式推导 ——
+
+    private fun inkParticle(spec: InkSpec, t: Long, cx: Float, cy: Float, h: Float): Particle {
+        if (t < SplashParams.DROP_END_MS) {
+            return Particle(0f, 0f, 0f, spec.energy, spec.kind, spec.spin)
+        }
+        val maxRadius = SplashParams.BURST_RADIUS_DP * density
+        val cosA = cos(spec.angle)
+        val sinA = sin(spec.angle)
+
+        // 炸裂段 400–700：半径 easeOut 外扩到 60dp 上限；粒幅只走能量系数，不放大径向半径。
+        if (t < SplashParams.BURST_END_MS) {
+            val p = progress(SplashParams.DROP_END_MS, SplashParams.BURST_END_MS, t)
+            val r = maxRadius * easeOut(p)
+            return Particle(
+                x = cx + cosA * r,
+                y = cy + sinA * r,
+                alpha = 1f,
+                size = spec.energy,
+                kind = spec.kind,
+                rotation = spec.spin * p,
+            )
+        }
+
+        // 悬停段 700–850：末端位置上下左右轻飘，不继续外扩。
+        val endR = maxRadius
+        val hoverX = cx + cosA * endR
+        val hoverY = cy + sinA * endR
+        if (t < SplashParams.HOVER_END_MS) {
+            val drift = sin((t + spec.driftPhase * 300L) / 180.0).toFloat() * HOVER_DRIFT_PX
+            return Particle(
+                x = hoverX + drift * cosA,
+                y = hoverY + drift * sinA,
+                alpha = 0.9f,
+                size = spec.energy,
+                kind = spec.kind,
+                rotation = spec.spin,
+            )
+        }
+
+        // 回聚段 850–1000：加速吸入两字槽位，边吸边融合。
+        if (t < SplashParams.GATHER_END_MS) {
+            val q = progress(SplashParams.HOVER_END_MS, SplashParams.GATHER_END_MS, t)
+            val anchor = gatherAnchor(spec.slot, cx, h)
+            val suction = easeIn(q)
+            return Particle(
+                x = lerp(hoverX, anchor.first, suction),
+                y = lerp(hoverY, anchor.second, suction),
+                alpha = 1f - 0.6f * q,
+                size = spec.energy,
+                kind = spec.kind,
+                rotation = spec.spin * (1f + q),
+            )
+        }
+
+        // 成字后墨屑被字面吸收，淡出在场表。
+        return Particle(anchorX(spec.slot, cx), anchorY(spec.slot, h), 0f, spec.energy, spec.kind, spec.spin)
+    }
+
+    /** 吸附槽位：0 → 「落」（上），1 → 「文」（下），竖排居中。 */
+    private fun gatherAnchor(slot: Int, cx: Float, h: Float): Pair<Float, Float> =
+        anchorX(slot, cx) to anchorY(slot, h)
+
+    private fun anchorX(slot: Int, cx: Float): Float = cx
+
+    private fun anchorY(slot: Int, h: Float): Float =
+        if (slot == 0) h * LUO_Y_FRACTION else h * WEN_Y_FRACTION
+
+    // —— 金粉单粒闭式推导 ——
+
+    private fun goldParticle(spec: GoldSpec, t: Long, cx: Float, cy: Float, w: Float): Particle {
+        if (t < SplashParams.GATHER_END_MS || t >= SplashParams.GOLD_END_MS) {
+            return Particle(0f, 0f, 0f, spec.size, KIND_DOT, spec.angle)
+        }
+        val p = progress(SplashParams.GATHER_END_MS, SplashParams.GOLD_END_MS, t)
+        val maxR = minOf(w, boundsH) * GOLD_RADIUS_FRACTION * spec.speed
+        val r = maxR * easeOut(p)
+        val drift = sin((t + spec.driftPhase * 400L) / 220.0).toFloat() * GOLD_DRIFT_PX
+        return Particle(
+            x = cx + cos(spec.angle) * r + drift,
+            y = cy + sin(spec.angle) * r * 0.8f - p * GOLD_RISE_PX,
+            alpha = 1f - p,
+            size = spec.size,
+            kind = KIND_DOT,
+            rotation = spec.angle,
+        )
+    }
+
+    // —— 远山浓度 ——
+
+    private fun hillLevel(t: Long): Float {
+        if (t < SplashParams.HILL_START_MS) return 0f
+        val p = progress(SplashParams.HILL_START_MS, SplashParams.HILL_END_MS, t)
+        return SplashParams.HILL_MAX_ALPHA * easeInOut(p)
+    }
+
+    // —— 描述子生成（固定种子 LCG）——
+
+    private fun buildInkSpecs(): List<InkSpec> {
+        val count = SplashParams.INK_PARTICLES_DEFAULT
+        return List(count) {
+            val angle = rng.next() * (Math.PI * 2).toFloat()
+            val energy = 0.5f + rng.next() * 0.5f
+            val kind = when ((rng.next() * 3).toInt()) {
+                1 -> KIND_THREAD
+                2 -> KIND_SPLAT
+                else -> KIND_DOT
+            }
+            val spin = (rng.next() - 0.5f) * SPIN_RANGE
+            val slot = if (rng.next() < 0.5f) 0 else 1
+            InkSpec(angle, energy, kind, spin, slot, rng.next())
+        }
+    }
+
+    private fun buildGoldSpecs(): List<GoldSpec> {
+        val count = SplashParams.GOLD_PARTICLES_DEFAULT
+        return List(count) {
+            GoldSpec(
+                angle = rng.next() * (Math.PI * 2).toFloat(),
+                speed = 0.7f + rng.next() * 0.3f,
+                size = 0.5f + rng.next() * 0.5f,
+                driftPhase = rng.next(),
+            )
+        }
+    }
+
+    // —— 纯函数工具 ——
+
+    private fun progress(start: Long, end: Long, t: Long): Float {
+        if (t <= start) return 0f
+        if (t >= end) return 1f
+        return ((t - start).toFloat() / (end - start).toFloat()).coerceIn(0f, 1f)
+    }
+
+    private fun easeIn(t: Float): Float = t * t
+
+    private fun easeOut(t: Float): Float = 1f - (1f - t) * (1f - t)
+
+    private fun easeInOut(t: Float): Float = t * t * (3f - 2f * t)
+
+    private fun lerp(a: Float, b: Float, t: Float): Float = a + (b - a) * t
 
     private companion object {
-        /** 固定种子：同规格两批爆发可逐粒复算；不读设备熵。 */
         const val DEFAULT_SEED: Int = 0x13579
 
-        /** 名义帧步长（ms）：发射批不入积分，仅保留帧节奏口径（对齐地图页内核桥接）。 */
-        const val FRAME_STEP_MS: Long = 16L
-
-        /** 单帧步长上限（ms）：坏帧 / 掉帧步长钳到 50ms，寿命不被一帧倒扣光。 */
-        const val MAX_FRAME_MS: Long = 50L
-
-        /** 单帧步长上限（秒）：与 MAX_FRAME_MS 同一口径，供弹簧 dt 钳制。 */
+        /** 单帧步长上限（秒）：坏帧 / 掉帧步长钳到 50ms，时钟不被一帧扣光。 */
         const val MAX_DT_SEC: Double = 0.05
 
-        /** 全局帧数兜底：超过强制收口，防欠阻尼长尾永不静止（约 6s @60fps）。 */
-        const val MAX_FRAMES: Int = 360
+        /** 墨屑形态：圆粒 / 飞白细丝 / 大块溅墨。 */
+        const val KIND_DOT: Int = 0
+        const val KIND_THREAD: Int = 1
+        const val KIND_SPLAT: Int = 2
 
-        /** 基准初速（px/秒）：墨爆外扩底速，活力在 [0.5,1.0] 分化速率。 */
-        const val BASE_SPEED_PX_PER_S: Double = 150.0
+        /** 「落」「文」竖排锚点相对屏高的位置（上 / 下）。 */
+        const val LUO_Y_FRACTION: Float = 0.42f
+        const val WEN_Y_FRACTION: Float = 0.58f
 
-        /** 阻力系数：指数衰减 exp(-k·dt) 的 k，闭式连续阻尼。 */
-        const val DRAG_COEFFICIENT: Double = 1.9
+        /** 悬停漂移幅度 px；回聚后金粉上升 / 漂移幅度 px。 */
+        const val HOVER_DRIFT_PX: Float = 6f
+        const val GOLD_DRIFT_PX: Float = 5f
+        const val GOLD_RISE_PX: Float = 14f
 
-        /** 重力加速度（px/秒²）：只叠加垂直向（屏幕 y 向下为正）。 */
-        const val GRAVITY_PX_PER_S2: Double = 26.0
+        /** 金粉最大半径相对短边的比例。 */
+        const val GOLD_RADIUS_FRACTION: Float = 0.35f
 
-        /** 寿命区间（ms）：最短 / 最长，活力高者寿长。 */
-        const val MIN_LIFE_MS: Long = 420L
-        const val MAX_LIFE_MS: Long = 900L
+        /** 自旋幅度弧度。 */
+        const val SPIN_RANGE: Float = 1.2f
 
-        /** 风场基准分量（px/秒）与阵风幅值 / 频率 / 相位。 */
-        const val WIND_BASE_WX: Double = 6.0
-        const val WIND_BASE_WY: Double = -4.0
-        const val WIND_GUST_AMP: Double = 9.0
-        const val WIND_GUST_FREQ: Double = 1.7
-        const val WIND_PHASE: Double = 0.0
+        /** 雾气左右飘动周期 ms。 */
+        const val MIST_DRIFT_PERIOD_MS: Long = 1400L
+    }
+}
 
-        /** 近邻互斥半径（px）与强度（0..1）；重叠越深推得越猛。 */
-        const val REPEL_RADIUS_PX: Double = 14.0
-        const val REPEL_STRENGTH: Double = 0.55
+/** 种子化 LCG：固定序列，单测可复算，重组不抖动（与书架 SeededRng 同口径，不跨域依赖）。 */
+private class SeededSplashRng(seed: Long) {
+    private var state = seed and Long.MAX_VALUE
 
-        /** 边界回弹恢复系数 [0,1]：<1 每次反弹耗能，避免贴墙永久振荡。 */
-        const val BOUNCE_RESTITUTION: Double = 0.42
-
-        // —— 弹簧三参数（质量 / 刚度 / 阻尼），取 core 预设，可调 ——
-        /** 墨爆释放：涟漪档，低刚度欠阻尼，活力荡开。 */
-        val BURST_SPEC: SpringSpec = SpringPreset.RIPPLE.spec
-
-        /** 绢帛展开：清墨档，轻度欠阻尼，极轻微过冲后归位，不飘不抖。 */
-        val SILK_SPEC: SpringSpec = SpringPreset.INK_SETTLE.spec
-
-        /** 辉光扫掠：涟漪档，随绢帛边缘一起荡开后落定。 */
-        val GLOW_SPEC: SpringSpec = SpringPreset.RIPPLE.spec
-
-        /**
-         * 静止判定阈值：位移 0.004（归一值）、速度 0.02（归一/秒）、最长 300 帧兜底。
-         * 为什么不用 core 默认：默认 0.5px / 2px/s 是 px 口径，本层位移是归一 0..1，阈值需按同量级收紧。
-         */
-        val REST_THRESHOLDS: RestThresholds = RestThresholds(
-            dispThreshold = 0.004,
-            velThreshold = 0.02,
-            maxFrames = 300,
-        )
-
-        /** 弹簧初值 offset：value 从 0 起振（target 恒 1）。 */
-        const val BURST_START_OFFSET: Double = -1.0
-        const val SILK_START_OFFSET: Double = -1.0
-        const val GLOW_START_OFFSET: Double = -1.0
+    fun next(): Float {
+        state = (state * 6364136223846793005L + 1442695040888963407L) and Long.MAX_VALUE
+        return (state ushr 33).toFloat() / Long.MAX_VALUE.toFloat()
     }
 }

@@ -1,7 +1,11 @@
 package io.legado.app.ui.main.bookshelf
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -115,6 +119,28 @@ fun ShelfBookCard(
         label = "shelf-card-press",
     )
 
+    // 辉光呼吸：无限慢入慢出，暖金微光在低 / 高之间起伏（动画驱动，不是画死的静态渐变）；
+    // reduce-motion 下冻结在高档，不循环。曲线收口 InkMotion.glowBreathTween（1800ms 慢入慢出）。
+    val breathTransition = rememberInfiniteTransition(label = "shelf-card-breath")
+    val breathFactor by breathTransition.animateFloat(
+        initialValue = ShelfTokens.BREATH_ALPHA_LOW,
+        targetValue = ShelfTokens.BREATH_ALPHA_HIGH,
+        animationSpec = infiniteRepeatable(InkMotion.glowBreathTween(), RepeatMode.Reverse),
+        label = "shelf-card-breath-factor",
+    )
+    val glowFactor = if (reduceMotion) ShelfTokens.BREATH_ALPHA_HIGH else breathFactor
+
+    // 微缩放：悬浮轻抬放大、按下轻压收回，pressSpring 临界阻尼回弹；幅度克制不抖字。
+    val pressScale by animateFloatAsState(
+        targetValue = when {
+            pressed -> ShelfTokens.SCALE_PRESSED
+            hoverActive -> ShelfTokens.SCALE_HOVER
+            else -> ShelfTokens.SCALE_IDLE
+        },
+        animationSpec = InkMotion.pressSpring(reduceMotion),
+        label = "shelf-card-scale",
+    )
+
     // —— 前倾：spring 带回弹；按下加深 8°，悬浮 5°，松开回正 ——
     val tiltY by animateFloatAsState(
         targetValue = when {
@@ -130,7 +156,8 @@ fun ShelfBookCard(
         animationSpec = InkMotion.pressSpring(),
         label = "shelf-card-tilt-x",
     )
-    // R-V-032：按下不加缩放（缩放会让文字抖动）；只换阴影档位，卡片不压尺寸。点进放大仍由 openProgress 驱动。
+    // R-V-032 收口：交互缩放只走 [pressScale] 克制档（悬浮 1.02 / 按下 0.97），不做大幅压尺寸；
+    // 点进满屏放大仍由 openProgress 驱动，两路倍率在 graphicsLayer 相乘叠加。
 
     // S-10 滚动速度前倾：归一化倾角 × 最大角度；弹簧参数回 MotionSpec 单源（PANEL 档），
     // reduce-motion 下目标恒 0、弹簧走瞬时档。倾角只作用于 graphicsLayer 渲染层，
@@ -237,7 +264,10 @@ fun ShelfBookCard(
                         ),
                     )
                     repeat(3) { layer ->
-                        val expand = glowPad * (1f + layer * 0.5f)
+                        // 呼吸因子同时抬透明度与外扩半径：低伏时收一点、高伏时漾开一点，
+                        // 辉光是活的氛围层；常态三档阴影色 / 半径仍按 按下 > 悬浮 > 常态 落档。
+                        val breathe = 0.85f + 0.15f * glowFactor
+                        val expand = glowPad * (1f + layer * 0.5f) * breathe
                         drawRoundRect(
                             color = glowColor,
                             topLeft = Offset(-expand, -expand + ShelfTokens.GLOW_OVERFLOW_DP.dp.toPx()),
@@ -248,7 +278,7 @@ fun ShelfBookCard(
                             cornerRadius = androidx.compose.ui.geometry.CornerRadius(
                                 ShelfTokens.CARD_RADIUS_DP.dp.toPx() + inset,
                             ),
-                            alpha = 0.34f - layer * 0.1f,
+                            alpha = (0.34f - layer * 0.1f) * glowFactor,
                         )
                     }
                 },
@@ -262,9 +292,10 @@ fun ShelfBookCard(
                     .graphicsLayer(
                         rotationY = tiltY + scrollTiltYDeg,
                         rotationX = tiltX + scrollTiltXDeg,
-                        // R-S-520 点进飞来：倍率随 openProgress 抬到满屏档（flyInScale 纯函数）。
-                        scaleX = flyInScale(openProgress.value),
-                        scaleY = flyInScale(openProgress.value),
+                        // R-S-520 点进飞来：倍率随 openProgress 抬到满屏档（flyInScale 纯函数）；
+                        // 与交互微缩放 pressScale 相乘，悬浮 / 按下的克制起伏不压满屏飞行动线。
+                        scaleX = flyInScale(openProgress.value) * pressScale,
+                        scaleY = flyInScale(openProgress.value) * pressScale,
                         alpha = reveal.value * (1f - shatter.value),
                         // Q441 视差 2D 位移：roll→dx、pitch→dy；与入场浮入 / 悬浮抬升叠加，不做 3D 旋转。
                         translationX = parallaxState.translationX,
@@ -316,7 +347,7 @@ fun ShelfBookCard(
                         .background(ShelfTokens.textAccent.copy(alpha = pressAlpha)),
                 )
 
-                // 书名爆开的字粒层
+                // 书名爆开的字粒层 + 掀角折痕阴影（纸感来自阴影与折痕渐变，接既有点进手势，不换 slide）
                 if (opening) {
                     Canvas(modifier = Modifier.fillMaxSize()) {
                         titleMotes.forEach { mote ->
@@ -330,6 +361,27 @@ fun ShelfBookCard(
                                 alpha = (1f - openProgress.value).coerceIn(0f, 1f),
                             )
                         }
+                        // 右上掀角：三角折面 + 折痕斜线，墨色半透随开启进度加深，表达纸面被掀起的厚度。
+                        val crease = openProgress.value.coerceIn(0f, 1f)
+                        val corner = size.minDimension * 0.22f * crease
+                        val foldPath = androidx.compose.ui.graphics.Path().apply {
+                            moveTo(size.width, 0f)
+                            lineTo(size.width - corner, 0f)
+                            lineTo(size.width, corner)
+                            close()
+                        }
+                        drawPath(
+                            path = foldPath,
+                            color = ShelfTokens.textPrimary,
+                            alpha = 0.12f * crease,
+                        )
+                        drawLine(
+                            color = ShelfTokens.textPrimary,
+                            alpha = 0.18f * crease,
+                            start = Offset(size.width - corner, 0f),
+                            end = Offset(size.width, corner),
+                            strokeWidth = 1f,
+                        )
                     }
                 }
 
@@ -542,5 +594,32 @@ private fun Modifier.drawPaperGrain(seed: Int): Modifier = this.drawBehind {
         center = Offset(size.width / 2f, size.height * 0.42f),
         alpha = 0.10f,
         style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2f),
+    )
+
+    // 纸毛边：沿四边走种子化齿口点 + 一圈淡墨细线，表达宣纸裁切不齐的外缘；
+    // 透明度取 EDGE_DECKLE_ALPHA 档位，不压字面与辉光。
+    val edgeRng = SeededRng((seed + 7L) and Long.MAX_VALUE)
+    repeat(20) {
+        val side = it % 4
+        val t = edgeRng.next()
+        val inset = edgeRng.next() * 2.6f
+        val center = when (side) {
+            0 -> Offset(t * size.width, inset)
+            1 -> Offset(t * size.width, size.height - inset)
+            2 -> Offset(inset, t * size.height)
+            else -> Offset(size.width - inset, t * size.height)
+        }
+        drawCircle(
+            color = ShelfTokens.textPrimary,
+            radius = 0.7f + edgeRng.next() * 0.6f,
+            center = center,
+            alpha = ShelfTokens.EDGE_DECKLE_ALPHA,
+        )
+    }
+    drawRoundRect(
+        color = ShelfTokens.textPrimary,
+        alpha = ShelfTokens.EDGE_DECKLE_ALPHA * 0.6f,
+        cornerRadius = androidx.compose.ui.geometry.CornerRadius(ShelfTokens.CARD_RADIUS_DP.dp.toPx()),
+        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1f),
     )
 }

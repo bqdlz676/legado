@@ -22,9 +22,9 @@ import io.legado.app.ui.components.ComponentPalette
  * 避免渲染层、既有 token 副本、单测三处口径漂移。
  *
  * 〔颜色口径〕
- * 全部颜色只引用既有单源 [ComponentPalette]：绢帛底 BG_PAGE、暖金 BRAND_GOLD、
- * 墨色 TEXT_PRIMARY、茶褐 TEXT_SECONDARY（远山轮廓）、云灰 TEXT_TERTIARY（标语落款）；
- * 本文件不写任何十六进制色值（锚点卡判据 4）。
+ * 全部颜色只转发既有单源 [ComponentPalette]：绢帛底 BG_PAGE、暖金 BRAND_GOLD、
+ * 墨色 TEXT_PRIMARY、茶褐 TEXT_SECONDARY（远山轮廓）、云灰 TEXT_TERTIARY（标语落款）、
+ * 规格写死黑底 SPLASH_BLACK；本文件不写任何十六进制色值（锚点卡判据 4）。
  *
  * 〔本单边界〕
  * 本对象只管外观与时序参数；三点依次亮灭的透明度序列由 [goldDotAlpha] 纯函数收口；
@@ -66,6 +66,58 @@ object SplashParams {
 
     /** 整体动画总时长 ms：固定 2.8s，转发全局启动档 [ComponentPalette.DURATION_BOOT]（2800）。 */
     val TOTAL_MS: Int = ComponentPalette.DURATION_BOOT
+
+    // ── 时间线分段（切片-01 逐字；段界相加必须对上 [TOTAL_MS]）──
+
+    /** 墨滴坠落结束 ms：0–400ms 浓墨自画面外坠入（切片-01:19）。 */
+    const val DROP_END_MS: Long = 400L
+
+    /** 炸裂结束 ms：400–700ms 触底炸开墨屑（切片-01:24）。 */
+    const val BURST_END_MS: Long = 700L
+
+    /** 悬停结束 ms：700–850ms 粒子悬停半空 0.3s（切片-01:27）。 */
+    const val HOVER_END_MS: Long = 850L
+
+    /** 回聚成字结束 ms：850–1000ms 加速吸入、融合成竖排「落 / 文」（切片-01:27）。 */
+    const val GATHER_END_MS: Long = 1000L
+
+    /** 金粉散尽 ms：1000ms 炸开，空中飘 0.5s 亮度衰减到 0（切片-01:41）。 */
+    const val GOLD_END_MS: Long = 1500L
+
+    /** 远山浮现起 / 止 ms：1200–1600ms，山脊线淡入 400ms（切片-01:44）。 */
+    const val HILL_START_MS: Long = 1200L
+    const val HILL_END_MS: Long = 1600L
+
+    /** 暖金线扫过起 / 止 ms：1400–1800ms，线到「文」字末捺收束成金点（切片-01:48）。 */
+    const val SWEEP_START_MS: Long = 1400L
+    const val SWEEP_END_MS: Long = 1800L
+
+    /** 落款浮现 ms：1800ms 起淡入 400ms（切片-01:52）。 */
+    const val SLOGAN_MS: Long = 1800L
+
+    /** 整体淡出起 ms：2200–2800ms 淡出 600ms，山最先消失、「文」捺最后消失（切片-01:65）。 */
+    const val FADE_START_MS: Long = 2200L
+
+    // ── 粒子预算（拍板 T3：墨 50 + 金 80；两批互斥不同时压满，在场总量 ≤130）──
+
+    /** 墨屑粒数区间 [40,50]（切片-01:24）；默认落区间中位。 */
+    const val INK_PARTICLES_MIN: Int = 40
+    const val INK_PARTICLES_MAX: Int = 50
+    const val INK_PARTICLES_DEFAULT: Int = 46
+
+    /** 金粉粒数区间 [60,80]（切片-01:41）；默认落区间中位。 */
+    const val GOLD_PARTICLES_MIN: Int = 60
+    const val GOLD_PARTICLES_MAX: Int = 80
+    const val GOLD_PARTICLES_DEFAULT: Int = 72
+
+    /** 墨屑飞散最大半径 dp：60dp（切片-01:24）。 */
+    const val BURST_RADIUS_DP: Float = 60f
+
+    /**
+     * 启动页纯黑底 #0A0C14。规格切片-01:16 写死的唯一例外色值，真值源在
+     * [ComponentPalette.SPLASH_BLACK]（token 单源文件内声明）；本对象只转发，不在契约层写裸 hex。
+     */
+    val splashBg: Long get() = ComponentPalette.SPLASH_BLACK
 
     // ── 字号 ──
 
