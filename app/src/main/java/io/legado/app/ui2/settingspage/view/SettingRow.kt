@@ -217,7 +217,7 @@ private fun ChoiceControl(kind: SettingKind.Choice, onChange: () -> Unit) {
                 text = current,
                 style = TextStyle(
                     color = Color(spec.palette.textSecondary),
-                    fontSize = 13.sp,
+                    fontSize = SettingsRowTokens.VALUE_FONT_SP.sp,
                 ),
             )
         }
@@ -241,7 +241,7 @@ private fun ChoiceControl(kind: SettingKind.Choice, onChange: () -> Unit) {
                         style = TextStyle(
                             color = if (selected) Color(spec.palette.gold1)
                             else Color(spec.palette.textSecondary),
-                            fontSize = 13.sp,
+                            fontSize = SettingsRowTokens.VALUE_FONT_SP.sp,
                         ),
                     )
                 }
@@ -259,7 +259,7 @@ private fun PlainValue(value: String) {
         text = value,
         style = TextStyle(
             color = Color(spec.palette.textSecondary),
-            fontSize = 13.sp,
+            fontSize = SettingsRowTokens.VALUE_FONT_SP.sp,
         ),
     )
 }
