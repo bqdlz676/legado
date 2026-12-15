@@ -2,9 +2,11 @@ package io.legado.app.ui.book.read.ink
 
 import android.view.View
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.WindowInsets
@@ -13,8 +15,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.sp
+import io.legado.app.ui.components.InkButton
+import io.legado.app.ui.components.InkButtonVariant
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -122,6 +130,12 @@ fun InkReaderShell(
     topSafePx: Dp = 0.dp,
     bottomSafePx: Dp = 0.dp,
     autoCollapse: Boolean = false,
+    // N-022 离线兜底裁决结果：由装配层从 ReadBook / 网络单源派生后传入，壳内不另存第二份状态镜像。
+    offlineOutcome: InkOfflinePolicy.Outcome = InkOfflinePolicy.Outcome.None,
+    // 离线失败 / 无缓存态的重试入口：交控制器走既有进章通道重载本章；缺省空操作。
+    onOfflineRetry: () -> Unit = {},
+    // N-003 横排正文空态文案；null = 正文就绪或竖排，不叠空态层。
+    bodyEmptyHint: HorizontalEmptyStates.HorizontalEmptyHint? = null,
 ) {
     val density = LocalDensity.current
     val bottomBarPx = with(density) { InkTokens.BOTTOM_BAR_HEIGHT.toPx() }
@@ -422,6 +436,33 @@ fun InkReaderShell(
             pageTick = pageTick,
         )
 
+        // N-003 横排正文空态：仅横排 + 当前章正文确为空白时叠居中两行文案；竖排与就绪态不进入本层，
+        // 避免与文字面既有空态层双写。文案唯一出处 HorizontalEmptyStates.hintFor(BODY)。
+        if (bodyEmptyHint != null) {
+            Column(
+                modifier = Modifier.align(Alignment.Center).fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                BasicText(
+                    text = bodyEmptyHint.title,
+                    style = TextStyle(
+                        fontFamily = InkFonts.composeFamily,
+                        fontSize = 15.sp,
+                        color = palette.ink,
+                    ),
+                )
+                BasicText(
+                    text = bodyEmptyHint.detail,
+                    style = TextStyle(
+                        fontFamily = InkFonts.composeFamily,
+                        fontSize = 12.5.sp,
+                        color = palette.muted,
+                    ),
+                )
+            }
+        }
+
         // 1c) 页眉页脚六槽对位浮层（patch233：六槽 + 占位符真替换；patch235：样式 / 边距接线）；
         // 空白段不落字，不遮翻页手势区。未给六槽快照时回落旧四段口径（patch210 视觉不回退）。
         // 六槽快照：collapsePlan 只收不放——档位隐藏行时与既有模式门禁 headerVisible /
@@ -530,6 +571,75 @@ fun InkReaderShell(
                 onDismiss = { shellHost.dismissBubble() },
                 onFallback = onFallback,
             )
+        }
+
+        // N-022 离线横幅位：文案取策略 bannerOf（None / NoCache 返回 null，不建横幅节点）；
+        // 位置在六槽浮层之上、手势层之上，避免横幅被正文手势吃掉。取色沿用本壳 D20 色板，
+        // 磨砂 + 暖金描边口径与顶栏磨砂带一致，不另立色值。
+        InkOfflinePolicy.bannerOf(offlineOutcome)?.let { bannerText ->
+            Row(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                    .frostGlass(shape = RoundedCornerShape(ComponentTokens.sheetRadius))
+                    .background(palette.surface.copy(alpha = 0.82f), RoundedCornerShape(ComponentTokens.sheetRadius))
+                    .border(ComponentTokens.borderWidth, palette.gold, RoundedCornerShape(ComponentTokens.sheetRadius))
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                BasicText(
+                    text = bannerText,
+                    style = TextStyle(
+                        fontFamily = InkFonts.composeFamily,
+                        fontSize = 13.sp,
+                        color = palette.ink,
+                    ),
+                )
+                // 重试入口按 retryVisible 裁决：在线失败 / 离线无缓存给；读缓存态不给，点了也没用。
+                if (InkOfflinePolicy.retryVisible(offlineOutcome)) {
+                    InkButton(
+                        text = "重试",
+                        onClick = onOfflineRetry,
+                        variant = InkButtonVariant.SECONDARY,
+                    )
+                }
+            }
+        }
+
+        // N-022 NoCache 整页空态：策略 hintOf 非空（仅离线无缓存）时铺居中两行 + 重试；
+        // 其余分支 hintOf 为 null，不与正文 / 横幅同屏抢注意力。
+        InkOfflinePolicy.hintOf(offlineOutcome)?.let { offlineHint ->
+            Column(
+                modifier = Modifier.align(Alignment.Center).fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                BasicText(
+                    text = offlineHint.title,
+                    style = TextStyle(
+                        fontFamily = InkFonts.composeFamily,
+                        fontSize = 15.sp,
+                        color = palette.ink,
+                    ),
+                )
+                BasicText(
+                    text = offlineHint.detail,
+                    style = TextStyle(
+                        fontFamily = InkFonts.composeFamily,
+                        fontSize = 12.5.sp,
+                        color = palette.muted,
+                    ),
+                )
+                if (InkOfflinePolicy.retryVisible(offlineOutcome)) {
+                    InkButton(
+                        text = "重试",
+                        onClick = onOfflineRetry,
+                        variant = InkButtonVariant.PRIMARY,
+                    )
+                }
+            }
         }
 
         // 4) 底栏（最顶层，Compose 全吃）

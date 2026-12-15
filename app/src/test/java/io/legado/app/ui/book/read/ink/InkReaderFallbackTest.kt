@@ -111,6 +111,71 @@ class InkReaderFallbackTest {
         assertTrue(outcome is InkOfflinePolicy.Outcome.NoCache)
     }
 
+    // ────────────────────── InkOfflineFallback（三输入派生） ──────────────────────
+
+    @Test
+    fun offline_fallback_null_chapter_has_zero_cached_pages() {
+        // 章未就绪按 0 缓存计，不许把 null 当成有缓存。
+        assertEquals(0, InkOfflineFallback.cachedPageCount(null))
+    }
+
+    @Test
+    fun offline_fallback_loading_status_is_not_a_failure() {
+        // 加载中 / 自动换源等状态文案混在 msg 通道里，不得误判成载章失败（否则正常阅读被报离线）。
+        assertFalse(InkOfflineFallback.chapterFailed(msg = "加载中…", failCount = 0))
+        assertFalse(InkOfflineFallback.chapterFailed(msg = "正在自动换源", failCount = 0))
+        assertFalse(InkOfflineFallback.chapterFailed(msg = null, failCount = 0))
+    }
+
+    @Test
+    fun offline_fallback_recognizes_concrete_error_signals() {
+        // 失败计数 > 0、失败占位文案、目录失败前缀三条既有信号都算失败。
+        assertTrue(InkOfflineFallback.chapterFailed(msg = null, failCount = 1))
+        assertTrue(InkOfflineFallback.chapterFailed(msg = "加载正文失败\n没有书源", failCount = 0))
+        assertTrue(InkOfflineFallback.chapterFailed(msg = "LoadTocError:boom", failCount = 0))
+    }
+
+    @Test
+    fun offline_fallback_online_error_yields_retry() {
+        // 在线 + 失败信号：出 Retry 横幅，不给整页空态。
+        val outcome = InkOfflineFallback.evaluate(
+            online = true,
+            chapter = null,
+            failCount = 0,
+            msg = "加载正文失败\n超时",
+        )
+        assertTrue(outcome is InkOfflinePolicy.Outcome.Retry)
+        assertNotNull(InkOfflinePolicy.bannerOf(outcome))
+        assertNull(InkOfflinePolicy.hintOf(outcome))
+        assertTrue(InkOfflinePolicy.retryVisible(outcome))
+    }
+
+    @Test
+    fun offline_fallback_offline_no_cache_yields_nocache() {
+        // 离线 + 无章无缓存 + 失败信号：整页空态 + 重试。
+        val outcome = InkOfflineFallback.evaluate(
+            online = false,
+            chapter = null,
+            failCount = 0,
+            msg = "加载正文失败\n没有书源",
+        )
+        assertTrue(outcome is InkOfflinePolicy.Outcome.NoCache)
+        assertNotNull(InkOfflinePolicy.hintOf(outcome))
+        assertTrue(InkOfflinePolicy.retryVisible(outcome))
+    }
+
+    @Test
+    fun offline_fallback_no_failure_signal_is_none_offline() {
+        // 离线但没有任何失败信号（本章已在手）：不出横幅、不给重试。
+        val outcome = InkOfflineFallback.evaluate(
+            online = false,
+            chapter = null,
+            failCount = 0,
+            msg = null,
+        )
+        assertTrue(outcome is InkOfflinePolicy.Outcome.None)
+    }
+
     // ────────────────────────── HorizontalEmptyStates ──────────────────────────
 
     @Test

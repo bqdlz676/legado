@@ -37,6 +37,8 @@ fun InkReaderBatchPanels(
         onSaveNote = { time, note -> controller.saveHighlightNote(time, note) },
         onDelete = { entry -> controller.deleteHighlightNote(entry) },
         modifier = modifier,
+        // 方向真值随 modeState 预设；书摘空态口径随之在横排契约 / 竖排旧口径间切换。
+        horizontal = controller.modeState.isHorizontal,
     )
 
     InkFootnotePanel(

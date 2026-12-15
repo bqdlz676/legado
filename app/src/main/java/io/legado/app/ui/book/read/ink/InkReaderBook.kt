@@ -19,6 +19,8 @@ import io.legado.app.ui.association.OpenUrlConfirmActivity
 import io.legado.app.ui.book.read.page.entities.column.ImageColumn
 import io.legado.app.ui.book.read.page.entities.column.TextHtmlColumn
 import io.legado.app.ui.book.read.page.provider.ChapterNoteBridge
+import io.legado.app.ui.book.read.vertical.verticalBodyText
+import io.legado.app.utils.NetworkUtils
 
 /**
  * 阅读页闭环入口（U5-A 对外 Compose 面）。
@@ -362,6 +364,38 @@ fun InkReaderBook(
     }
 
 
+    // N-022：离线三输入从既有单源现读——在线态取 NetworkUtils，缓存页数 / 失败信号取 ReadBook，
+    // 纯裁决交 InkOfflineFallback；本层不存第二份章 / 页 / 错误状态镜像。
+    val offlineOutcome = remember(controller.pageTick, controller.chromeSegments) {
+        val online = runCatching { NetworkUtils.isAvailable() }.getOrDefault(true)
+        InkOfflineFallback.evaluate(
+            online = online,
+            chapter = ReadBook.curTextChapter,
+            failCount = ReadBook.downloadFailChapters[ReadBook.durChapterIndex] ?: 0,
+            msg = ReadBook.msg,
+        )
+    }
+
+    // N-003：横排正文空态——竖排不进本层；章已就绪但正文全空白才出 BODY 文案，章未就绪留给文字面等待态。
+    val bodyEmptyHint = remember(
+        controller.pageTick,
+        controller.chromeSegments,
+        controller.modeState.isHorizontal,
+    ) {
+        if (!controller.modeState.isHorizontal) return@remember null
+        val chapter = ReadBook.curTextChapter ?: return@remember null
+        if (chapter.verticalBodyText().isBlank()) {
+            HorizontalEmptyStates.hintFor(HorizontalEmptyStates.Slot.BODY)
+        } else {
+            null
+        }
+    }
+
+    // 离线重试：走控制器既有进章通道重载当前章 / 章内位置，不另造重载回路。
+    val onOfflineRetry: () -> Unit = {
+        controller.openChapter(ReadBook.durChapterIndex, ReadBook.durChapterPos)
+    }
+
     InkReaderShell(
         engineView = controller.pageView,
         host = controller,
@@ -379,6 +413,9 @@ fun InkReaderBook(
         modifier = modifier,
         chromeSegments = controller.chromeSegments,
         candlelight = controller.themeState.theme.toCandlelightParams(),
+        offlineOutcome = offlineOutcome,
+        onOfflineRetry = onOfflineRetry,
+        bodyEmptyHint = bodyEmptyHint,
     )
 
     // 脚注正文浮层宿主（X43 接线二）：点上标后在正文页直接可见，不依赖阅读设置半屏；

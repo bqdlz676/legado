@@ -67,3 +67,38 @@ internal fun D20PanelColumn(
         content = content,
     )
 }
+
+/**
+ * 横排列表型空态两行文案块（N-003）：标题 + 说明，供目录 / 书摘面板空态复用。
+ *
+ * 为什么抽成共用件：三处横排空态文案同字号 / 同色阶节奏，写死在各面板必然漂移；
+ * 文案唯一出处仍是 [HorizontalEmptyStates.hintFor]，本件只负责排版，不另造文案。
+ */
+@Composable
+internal fun HorizontalEmptyHintBlock(
+    hint: HorizontalEmptyStates.HorizontalEmptyHint,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        BasicText(
+            text = hint.title,
+            style = TextStyle(
+                color = ComponentTokens.textPrimary,
+                fontSize = 14.sp,
+                fontFamily = FontFamily.Serif,
+                fontWeight = FontWeight.Medium,
+            ),
+        )
+        BasicText(
+            text = hint.detail,
+            style = TextStyle(
+                color = ComponentTokens.textTertiary,
+                fontSize = 12.sp,
+                fontFamily = FontFamily.Serif,
+            ),
+        )
+    }
+}
