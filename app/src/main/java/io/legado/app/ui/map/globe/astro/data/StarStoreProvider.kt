@@ -1,6 +1,7 @@
 package io.legado.app.ui.map.globe.astro.data
 
 import android.content.res.AssetManager
+import io.legado.app.data.entities.ConstellationLineEntity
 import io.legado.app.ui.map.globe.astro.layer.FieldEntry
 import java.io.File
 
@@ -57,7 +58,8 @@ object StarStoreProvider {
             catalog.pyramidRemoteBase = pyramidRemoteBase
             val entries = loadFieldEntries(assets)
             val members = loadMemberMap(assets)
-            val store = StarStore(catalog, null, null, null, entries, members)
+            val lines = loadConstellationLines(assets)
+            val store = StarStore(catalog, null, null, null, entries, members, emptyList(), lines)
             attempted = true
             cached = store
             return store
@@ -132,6 +134,38 @@ object StarStoreProvider {
             map
         } catch (_: Exception) {
             emptyMap()
+        }
+    }
+
+    /**
+     * 解析西方 88 星座参考连线：`astro/constellation_lines.csv`（fromStarId / toStarId /
+     * constellationId / style）。读不出 / 缺列回落空表，不抛；线端星主键查不到目录时由线框
+     * 层 `findPos` 跳过，不在解析期丢弃。
+     */
+    private fun loadConstellationLines(assets: AssetManager?): List<ConstellationLineEntity> {
+        if (assets == null) return emptyList()
+        return try {
+            assets.open("astro/constellation_lines.csv").bufferedReader().useLines { lines ->
+                val out = ArrayList<ConstellationLineEntity>()
+                var headerSkipped = false
+                for (line in lines) {
+                    if (!headerSkipped) { headerSkipped = true; continue }
+                    if (line.isBlank()) continue
+                    val f = line.split(',')
+                    if (f.size < 3) continue
+                    val from = f[0].toLongOrNull() ?: continue
+                    val to = f[1].toLongOrNull() ?: continue
+                    out += ConstellationLineEntity(
+                        fromStarId = from,
+                        toStarId = to,
+                        constellationId = f[2],
+                        style = f.getOrElse(3) { "constellation" },
+                    )
+                }
+                out
+            }
+        } catch (_: Exception) {
+            emptyList()
         }
     }
 

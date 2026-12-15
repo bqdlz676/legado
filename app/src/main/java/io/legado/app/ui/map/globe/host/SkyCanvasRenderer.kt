@@ -112,6 +112,8 @@ object SkyCanvasRenderer {
                 fieldLayer.loadMembers(store.memberIdsByAsterism)
                 // N1 正向链第一跳：星官组连同成员反查索引一次装载；点星后由 [selectAsterismForStar] 解析所属宿。
                 asterismLayer.loadGroups(store.asterismGroups)
+                // 西方星座参考连线同批装载；空表则参考层零线段，不崩、不留双份。
+                constellationLayer.loadLines(store.constellationLines)
                 layersLoaded = true
             }
             projectStars(sky, store, placeholder, widthPx, heightPx, magLimit, projected)
