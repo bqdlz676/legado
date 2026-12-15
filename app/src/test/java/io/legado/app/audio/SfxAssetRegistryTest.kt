@@ -11,32 +11,18 @@ import org.junit.Test
 /**
  * [SfxAssetRegistry] 纯 JVM 单测（T-07）。
  *
- * 把守口径：
+ * 把守口径（单轨收口后）：
  * ① `entryFor` 命中登记键时返回 `ALL` 里的同一实例（派生缓存不是第二份数据）；
- * ② 未知键返回 null；
+ * ② 未知键 / 空键返回 null；
  * ③ `ALL` 键位互不重复（重复键会让 `associateBy` 静默塌成一条，属索引改造引入的真实风险）；
- * ④ 两项静音键 `silent == true`，且不出现在可播集；
- * ⑤ 可播条目数与 `res/raw/` 下随包 `ink_*.ogg` 实计个数一致（12 段）。
+ * ④ 项数钉死：`PLAYABLE` 12 个、`SILENT` 2 个、注册表 `ALL` 14 行 = 12 可播 + 2 无声；
+ * ⑤ 可播条目 `silent == false`、静音条目 `silent == true`，且不出现在可播集；
+ * ⑥ 每条可播键经 [SfxAssetRegistry.assetPath] 解析出 `sfx/<suffix>.wav` 形态路径；
+ * ⑦ 条目文案里不再残留旧 ogg 轨的文件名 / 槽位名第二套元数据。
  *
- * 不依赖 Android、不读文件系统、不 sleep；条目数与文件名单均由源码与 res/raw/ 实计得出。
+ * 不依赖 Android、不读文件系统；磁盘资产存在性由 `SfxAssetLandedTest` 守。
  */
 class SfxAssetRegistryTest {
-
-    /** res/raw/ 下 `ls ink_*.ogg` 实计的 12 个随包资产（清点于 2026-12-10）。 */
-    private val expectedRawFiles = setOf(
-        "ink_battle.ogg",
-        "ink_bubble.ogg",
-        "ink_delete.ogg",
-        "ink_error.ogg",
-        "ink_magnifier.ogg",
-        "ink_page_turn.ogg",
-        "ink_river.ogg",
-        "ink_sheet_close.ogg",
-        "ink_sheet_open.ogg",
-        "ink_success.ogg",
-        "ink_tab.ogg",
-        "ink_tap.ogg",
-    )
 
     @Test
     fun `entryFor 命中登记键返回 ALL 中的同一实例，索引是派生缓存不复制数据`() {
@@ -61,15 +47,29 @@ class SfxAssetRegistryTest {
     }
 
     @Test
+    fun `项数钉死：12 可播 + 2 无声 = 注册表 14 行`() {
+        assertEquals("可播键必须为 12 个", 12, SfxAssetKeys.PLAYABLE.size)
+        assertEquals("无声键必须为 2 个", 2, SfxAssetKeys.SILENT.size)
+        assertEquals("注册表登记行必须为 14 行", 14, SfxAssetRegistry.ALL.size)
+        assertEquals(
+            "PLAYABLE + SILENT 必须与注册表全表键位一致",
+            SfxAssetKeys.PLAYABLE + SfxAssetKeys.SILENT,
+            SfxAssetRegistry.ALL.map { it.assetKey },
+        )
+    }
+
+    @Test
     fun `两项静音键 silent 为真且不进入可播集`() {
         val silentEntries = SfxAssetRegistry.ALL.filter { it.silent }
         assertEquals(SfxAssetKeys.SILENT, silentEntries.map { it.assetKey })
 
         val playableKeys = SfxAssetRegistry.ALL.filterNot { it.silent }.map { it.assetKey }
+        assertEquals("可播集必须为 12 个", 12, playableKeys.size)
+        assertEquals(SfxAssetKeys.PLAYABLE, playableKeys)
+
         silentEntries.forEach { entry ->
             assertTrue("静音键必须标记 silent: ${entry.assetKey}", entry.silent)
             assertFalse("静音键不得出现在可播集: ${entry.assetKey}", entry.assetKey in playableKeys)
-            assertNull("静音键按规格不挂音频资产: ${entry.assetKey}", entry.fileName)
         }
 
         SfxAssetKeys.SILENT.forEach { key ->
@@ -80,21 +80,23 @@ class SfxAssetRegistryTest {
     }
 
     @Test
-    fun `可播条目数与随包 ink 资产一一对应共十二段`() {
-        val playable = SfxAssetRegistry.ALL.filterNot { it.silent }
-        assertEquals("res/raw/ 实计 12 个 ink_*.ogg", expectedRawFiles.size, playable.size)
-
-        playable.forEach { entry ->
-            val name = entry.fileName
-            assertNotNull("可播条目必须落档文件名: ${entry.assetKey}", name)
-            assertTrue(
-                "落档文件名必须为 ink_*.ogg: $name",
-                name != null && name.startsWith("ink_") && name.endsWith(".ogg"),
-            )
+    fun `可播键 assetPath 解析为 sfx 下的 wav 相对路径`() {
+        SfxAssetKeys.PLAYABLE.forEach { key ->
+            val path = SfxAssetRegistry.assetPath(key)
+            assertNotNull("可播键必须解析出资产路径: $key", path)
+            assertTrue("路径必须挂在 sfx/ 分量下: $path", path!!.startsWith("sfx/"))
+            assertTrue("音效短轨必须走 wav: $path", path.endsWith(".wav"))
+            assertFalse("路径不得回退到旧 ogg 轨: $path", path.endsWith(".ogg"))
         }
+    }
 
-        val names = playable.mapNotNull { it.fileName }
-        assertEquals("12 个落档文件名不得重复", playable.size, names.toSet().size)
-        assertEquals("落档文件名集合必须与 res/raw/ 实计资产一致", expectedRawFiles, names.toSet())
+    @Test
+    fun `条目不再残留旧 ogg 轨文件名或 raw 槽位名`() {
+        SfxAssetRegistry.ALL.forEach { entry ->
+            val blob = listOf(entry.triggerPoint, entry.soundLabel, entry.durationLabel)
+                .joinToString("|")
+            assertFalse("条目文案不得出现 ink_ 槽位名: ${entry.assetKey}", blob.contains("ink_"))
+            assertFalse("条目文案不得出现 .ogg 旧轨后缀: ${entry.assetKey}", blob.contains(".ogg"))
+        }
     }
 }

@@ -1,46 +1,82 @@
 package io.legado.app.audio.sfx
 
+import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.audio.SfxAssetRegistry
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /**
- * D27 音效资产落档守护（纯 JVM）。
+ * D27 音效资产落档守护（纯 JVM，读源盘目录）。
  *
- * 把守口径：12 个可播条目必须真有随包资产（fileName 落档成 `ink_*.ogg`，与
- * `SfxAssetMapping` 槽位名一一对应，且 12 个文件名互不重复）；两项静音条目
- * 按规格本就没有音频，fileName 必须为 null —— 这不是"缺资产"。
+ * 单轨收口后把守口径：
+ * ① 12 个可播键逐条经 [SfxAssetRegistry.assetPath] 解析到 `assets/sfx/*.wav`，
+ *    文件真实存在、非空，且 12 条路径互不重复；
+ * ② 两项静音条目按规格本就没有音频，对应 wav 不得随包落档；
+ * ③ `app/src/main/res/raw/` 下不得再有 `ink_*.ogg` 旧休眠轨（谁误加回 ogg 轨，这里直接红）。
  *
- * 对应资产文件：`app/src/main/res/raw/ink_*.ogg`（12 段，合计 45.5 KiB，
- * 生成脚本 `patch2xx-音效可听/repro/gen_sfx.py`）。
+ * 路径全部由注册表 / 键位常量派生，不在本测试另写一份 wav 文件名字面量副本。
  */
 class SfxAssetLandedTest {
 
     @Test
-    fun `十二可播条目均落档，文件名与槽位名一一对应`() {
-        val playable = SfxAssetRegistry.ALL.filterNot { it.silent }
-        assertEquals(12, playable.size)
-
-        playable.forEach { entry ->
-            val slot = SfxAssetMapping.descriptorFor(entry.assetKey)?.rawSlotName
-            assertTrue("槽位名未登记: ${entry.assetKey}", slot != null)
-            assertEquals("落档文件名必须与槽位同名: ${entry.assetKey}", "$slot.ogg", entry.fileName)
-            assertTrue("落档条目必须 bound: ${entry.assetKey}", SfxAssetMapping.descriptorFor(entry.assetKey)?.bound == true)
+    fun `十二可播条目对应的 wav 资产在 assets/sfx 下真实落档且互不重复`() {
+        val root = repositoryRoot()
+        val assetsDir = File(root, "app/src/main/assets")
+        val resolved = SfxAssetKeys.PLAYABLE.map { key ->
+            val path = SfxAssetRegistry.assetPath(key)
+            assertNotNull("可播键必须解析出资产路径: $key", path)
+            key to path!!
         }
 
-        val names = playable.map { it.fileName }
-        assertEquals("12 个落档文件名不得重复", 12, names.toSet().size)
+        resolved.forEach { (key, path) ->
+            val file = File(assetsDir, path)
+            assertTrue("随包 wav 缺失：${file.relativeTo(root).invariantSeparatorsPath}", file.isFile)
+            assertTrue("随包 wav 为空: $path", file.length() > 0L)
+            assertTrue("音效短轨必须走 wav: $path", path.endsWith(".wav"))
+        }
+
+        val paths = resolved.map { it.second }
+        assertEquals("12 条资产路径不得重复", 12, paths.toSet().size)
+
+        val onDiskWav = File(assetsDir, "sfx")
+            .listFiles { f -> f.isFile && f.name.endsWith(".wav") }
+            .orEmpty()
+        assertEquals("assets/sfx 随包 wav 必须为 12 段", 12, onDiskWav.size)
     }
 
     @Test
-    fun `两项静音条目按规格不挂资产`() {
-        val silent = SfxAssetRegistry.ALL.filter { it.silent }
-        assertEquals(2, silent.size)
-        silent.forEach { entry ->
-            assertNull("静音项不得挂音频: ${entry.assetKey}", entry.fileName)
-            assertNull("静音项不入槽位表: ${entry.assetKey}", SfxAssetMapping.descriptorFor(entry.assetKey)?.rawSlotName)
+    fun `两项静音条目按规格不挂随包 wav 资产`() {
+        val root = repositoryRoot()
+        val assetsDir = File(root, "app/src/main/assets")
+        SfxAssetKeys.SILENT.forEach { key ->
+            val path = SfxAssetRegistry.assetPath(key)
+            assertNotNull("静音键也应能做路径形态解析: $key", path)
+            assertFalse(
+                "静音条目不得随包落档 wav: $key -> $path",
+                File(assetsDir, path!!).exists(),
+            )
         }
+    }
+
+    @Test
+    fun `res/raw 下不再有 ink 前缀的 ogg 休眠轨`() {
+        val root = repositoryRoot()
+        val rawDir = File(root, "app/src/main/res/raw")
+        assertTrue("raw 目录必须可读: ${rawDir.absolutePath}", rawDir.isDirectory)
+        val dormantOgg = rawDir.listFiles { f ->
+            f.isFile && f.name.startsWith("ink_") && f.name.endsWith(".ogg")
+        }.orEmpty()
+        assertEquals("旧 ogg 休眠轨必须已整体移除", emptyList<File>(), dormantOgg.toList())
+    }
+
+    /** 从测试工作目录向上走到含 `app/src/main` 的仓库根；与既有打包守护测试同族。 */
+    private fun repositoryRoot(): File {
+        val userDirectory = File(requireNotNull(System.getProperty("user.dir"))).absoluteFile
+        return generateSequence(userDirectory) { it.parentFile }
+            .first { File(it, "app/src/main").isDirectory }
     }
 }

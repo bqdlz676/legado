@@ -164,7 +164,7 @@ class InkSoundPoolTest {
 
         InkSoundPool.preload()
 
-        // 12 段随包资产（res/raw/ink_*.ogg）已落档：占位期"跳过解码"的口径到此结束。
+        // 12 段随包资产（assets/sfx/*.wav）已落档：占位期"跳过解码"的口径到此结束。
         assertEquals("十二条可播资产逐条 load", 12, factory.pools.first().loadCount)
         assertEquals(SfxAssetKeys.PLAYABLE, factory.pools.first().loadedKeys)
         assertTrue("落档资产不产生降级告警", sink.messages.isEmpty())
