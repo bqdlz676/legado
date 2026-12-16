@@ -61,6 +61,13 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize" />
+        <!-- 首启三步速览：由 MainActivity 首启入口按偏好判定跳转，不对外导出 -->
+        <activity
+            android:name=".ui.onboarding.OnboardingActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="引导"
+            android:theme="@style/AppTheme.Light" />
         <!-- 人物详情：singleTop 栈顶复用，自指跳转不再逐层叠加回退栈（Q-795 N3） -->
         <activity
             android:name=".ui.main.PersonDetailActivity"
