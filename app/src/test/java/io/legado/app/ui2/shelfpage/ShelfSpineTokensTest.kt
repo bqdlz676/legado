@@ -11,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /**
  * 书脊 token 单源与四段链纯函数单测。
@@ -219,4 +220,90 @@ class ShelfSpineTokensTest {
         assertEquals(0, book.unread)
         assertTrue(ShelfSpineValidator.isWellFormed(book))
     }
+
+    // ── 规格字面量冻结守卫（切片-10:8、切片-25:19/20） ──
+
+    @Test
+    fun `spine title spec is twenty two sp bold`() {
+        // 切片-10:8「竖排书名 22sp 墨色加粗」、切片-25:19「书名竖排 22sp 墨色 Bold」。
+        assertEquals(22.0, ShelfSpineTokens.TITLE_SP, 1e-9)
+        assertTrue(ShelfSpineTokens.TITLE_BOLD)
+    }
+
+    @Test
+    fun `spine geometry spec matches screen ratios and gold dot`() {
+        // 切片-25:20「宽=屏宽×0.28，高=屏高×0.42」；切片-25:19「进度竖线 2dp」「金点 6dp」。
+        assertEquals(0.42f, ShelfSpineTokens.SPINE_HEIGHT_SCREEN_RATIO, 1e-6f)
+        assertEquals(0.28f, ShelfSpineTokens.SPINE_WIDTH_SCREEN_RATIO, 1e-6f)
+        assertEquals(2.0, ShelfSpineTokens.PROGRESS_LINE_WIDTH_DP, 1e-9)
+        assertEquals(6f, ShelfSpineTokens.GOLD_DOT_DIAMETER_DP, 1e-6f)
+        assertEquals(4f, ShelfSpineTokens.GOLD_DOT_MARGIN_DP, 1e-6f)
+    }
+
+    // ── 源码守卫：书脊渲染层必须引用金点 / 进度竖线 / 书名 token，不内联色值与字面量 ──
+
+    @Test
+    fun `spine view references gold dot and progress line tokens`() {
+        val spine = spineViewSource
+        listOf(
+            "ShelfSpineTokens.goldDotColor",
+            "ShelfSpineTokens.GOLD_DOT_DIAMETER_DP",
+            "ShelfSpineTokens.progressColor",
+            "ShelfSpineTokens.trackColor",
+            "ShelfSpineTokens.PROGRESS_LINE_WIDTH_DP",
+            "ShelfSpineTokens.TITLE_SP",
+            "ShelfSpineTokens.TITLE_BOLD",
+        ).forEach { ref ->
+            assertTrue("ShelfSpine.kt 缺少 token 引用 $ref", spine.contains(ref))
+        }
+    }
+
+    @Test
+    fun `spine view has no inline color hex or fixed dimension literals`() {
+        val code = stripComments(spineViewSource)
+        assertFalse("书脊视图不得内联颜色 hex", code.contains(Regex("0x[0-9A-Fa-f]{6,8}")))
+        assertFalse("书脊视图不得内联固定 dp 字面量", code.contains(Regex("\\b\\d+(\\.\\d+)?\\.dp\\b")))
+        assertFalse("书脊视图不得内联固定 sp 字面量", code.contains(Regex("\\b\\d+(\\.\\d+)?\\.sp\\b")))
+        assertFalse("书脊高度不得写死 140dp", code.contains("140"))
+    }
+
+    @Test
+    fun `height ratio zero forty two is single sourced in tokens`() {
+        // 0.42 高度系数只许出现在 token 单源；视图层只调 spineHeightDp，不得另写系数。
+        val tokenCode = stripComments(spineTokenSource)
+        assertEquals(1, Regex("0\\.42f").findAll(tokenCode).count())
+        val viewCode = stripComments(spineViewSource)
+        assertFalse("书脊视图不得另写 0.42 高度系数", viewCode.contains("0.42"))
+    }
+
+    @Test
+    fun `spine function names carry no separator characters`() {
+        val forbidden = setOf('.', ':', ';', '/', '[', ']', '\\', '<', '>')
+        listOf(spineViewSource, spineTokenSource).forEach { source ->
+            val names = Regex("fun\\s+([A-Za-z_][A-Za-z0-9_]*)")
+                .findAll(source).map { it.groupValues[1] }.toList()
+            assertTrue("源码中未解析到函数名", names.isNotEmpty())
+            names.forEach { name ->
+                forbidden.forEach { ch ->
+                    assertTrue("方法名 $name 含非法字符 '$ch'", !name.contains(ch))
+                }
+            }
+        }
+    }
+
+    private val sourceRoot: File by lazy {
+        sequenceOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory }
+    }
+
+    private val spineViewSource: String by lazy {
+        File(sourceRoot, "io/legado/app/ui2/shelfpage/view/ShelfSpine.kt").readText()
+    }
+
+    private val spineTokenSource: String by lazy {
+        File(sourceRoot, "io/legado/app/ui2/shelfpage/state/ShelfSpineTokens.kt").readText()
+    }
+
+    private fun stripComments(source: String): String = source.lines()
+        .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+        .joinToString("\n")
 }
