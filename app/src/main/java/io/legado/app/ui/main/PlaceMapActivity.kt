@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -25,6 +26,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import io.legado.app.help.config.AppConfig
+import io.legado.app.help.config.No3DRuntimeState
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.chrono.EraAnchorResult
 import io.legado.app.help.place.PlaceDict
@@ -371,6 +374,8 @@ private fun PlaceMapScreen(
     onSwitchLayer: (TerrainLayerMode) -> Unit,
     onTerrainUnavailable: (String) -> Unit,
 ) {
+    // R14 关 3D：订阅实时态；为真时不挂载 3D 地形层，回落既有沙盘 WebView 档。
+    val threeDDisabled by No3DRuntimeState.no3DState.collectAsState(initial = AppConfig.no3D)
     Box(Modifier.fillMaxSize().background(ComponentTokens.bgPage)) {
         when {
             emptyMessage != null -> BasicText(
@@ -379,7 +384,7 @@ private fun PlaceMapScreen(
                 modifier = Modifier.align(Alignment.Center),
             )
 
-            mode == TerrainLayerMode.TERRAIN_3D && target != null -> TerrainGlobeView(
+            mode == TerrainLayerMode.TERRAIN_3D && target != null && !threeDDisabled -> TerrainGlobeView(
                 target = target,
                 modifier = Modifier.fillMaxSize(),
                 onUnavailable = onTerrainUnavailable,

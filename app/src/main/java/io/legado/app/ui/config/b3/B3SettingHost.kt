@@ -21,6 +21,7 @@ import io.legado.app.constant.PreferKey
 import io.legado.app.help.SystemClockPort
 import io.legado.app.help.cloudread.CloudReadSync
 import io.legado.app.help.cloudread.CloudReadSyncStatus
+import io.legado.app.help.config.No3DRuntimeState
 import io.legado.app.ui.book.read.sharecard.ShareCardSettings
 import io.legado.app.ui.config.sound.rememberSfxRingerMode
 import io.legado.app.ui.main.search.SettingHintBridge
@@ -121,7 +122,11 @@ fun B3SettingHost(
         when (action) {
             is B3SettingAction.QueryChange -> Unit
 
-            is B3SettingAction.SwitchToggle -> context.putPrefBoolean(action.key, action.next)
+            is B3SettingAction.SwitchToggle -> {
+                context.putPrefBoolean(action.key, action.next)
+                // 关 3D 落盘即刷新渲染实时态：已打开的地球仪 / 沙盘当场跟随，不待重组合。
+                if (action.key == PreferKey.no3D) No3DRuntimeState.setNo3D(action.next)
+            }
 
             is B3SettingAction.PickThemeMode -> context.putPrefString(PreferKey.themeMode, action.value)
 

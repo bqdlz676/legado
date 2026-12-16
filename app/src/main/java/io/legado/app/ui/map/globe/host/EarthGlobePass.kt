@@ -39,6 +39,8 @@ internal fun EarthGlobePass(
     viewport: Pair<Float, Float>,
     labelPaint: Paint,
     density: Float,
+    /** R14 关 3D：为真时跳过依赖球面法线的辉光 / 光针挤出件；平面投影与标签保留。 */
+    threeDDisabled: Boolean,
 ) = with(scope) {
     val (w, h) = viewport
     val radiusPx = min(w, h) * 0.32f
@@ -60,7 +62,8 @@ internal fun EarthGlobePass(
     val center = Offset(w / 2f, h / 2f)
 
     // 大气外圈辉光：位门读快照 layerMask 的 ATMOSPHERE 位（真源在图层开关，apply 投影进快照）；关时整层跳过、不画晕。边界：本块是大气层，与末尾分野脉冲 overlay（FieldGlowOverlay）互不相干，关大气不影响战役脉冲。
-    if (snapshot.layerOn(MapLayer.ATMOSPHERE)) {
+    // 关 3D 时一并跳过：外圈辉光是球面隆起光晕，静态降级面不再挂出。
+    if (!threeDDisabled && snapshot.layerOn(MapLayer.ATMOSPHERE)) {
         drawCircle(color = Color(GlobeTokens.colorGlow), radius = radiusPx * 1.06f, center = center, alpha = GlobeConfig.ATMOS_GLOW_ALPHA)
     }
 
@@ -113,8 +116,8 @@ internal fun EarthGlobePass(
     // 等高线层：兜底空列表（SRTM 高程 PNG / 等值线矢量插口见 FrameSnapshot.contours）。
     if (snapshot.layerOn(MapLayer.CONTOUR)) { snapshot.contours.forEach { contour -> drawContour(proj, contour) } }
 
-    // 城池光针层：沿法线穿出球面 + 顶部金点（切片 18）。
-    if (snapshot.layerOn(MapLayer.CITY)) {
+    // 城池光针层：沿法线穿出球面 + 顶部金点（切片 18）。关 3D 时跳过法线挤出针身，只留地名标签平面标注。
+    if (!threeDDisabled && snapshot.layerOn(MapLayer.CITY)) {
         snapshot.markers.forEach { marker ->
             val base = proj.project(marker.needleBase(GlobeConfig.RADIUS.toDouble()))
             val tip = proj.project(marker.needleTip(GlobeConfig.RADIUS.toDouble()))

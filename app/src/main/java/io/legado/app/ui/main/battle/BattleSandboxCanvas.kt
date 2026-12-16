@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,6 +31,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.help.config.AppConfig
+import io.legado.app.help.config.No3DRuntimeState
 import io.legado.app.core.globe.DisplacementResult
 import io.legado.app.core.globe.FieldBuildResult
 import io.legado.app.core.globe.GlobeVec3
@@ -90,6 +93,8 @@ fun BattleSandboxCanvas(
     ).toFloat()
     val tier = TerrainDemSource.deviceTier(shortSideDp)
     val budget = ParticleBudget.forTier(tier)
+    // R14 关 3D：订阅实时态，设置页切换后已打开的沙盘当场跟随；初值取持久化偏好。
+    val threeDDisabled by No3DRuntimeState.no3DState.collectAsState(initial = AppConfig.no3D)
 
     // 皮肤色板组合期读一次：取色束不可变下沉给 DrawScope 私有助手；助手非组合期不能直读 CompositionLocal。
     val palette = LocalSkin.current.palette
@@ -122,14 +127,23 @@ fun BattleSandboxCanvas(
         def?.let { BattleSandboxModel.assemble(it, deck, overlay) }
     }
 
-    LaunchedEffect(def?.id) {
+    LaunchedEffect(def?.id, threeDDisabled) {
+        // 关 3D：不挂三角网格 / 晕渲隆起管线，地形留空走既有平面兜底分支；切回标准模式后按战役重建。
+        if (threeDDisabled) {
+            terrain = null
+            terrainNotice = "关 3D · 平面沙盘"
+            return@LaunchedEffect
+        }
         val outcome = withContext(Dispatchers.Default) {
             runCatching { buildTerrain(def!!, shortSideDp) }.getOrElse {
                 SandboxTerrainResult.Unavailable(it.message ?: "地形初始化异常")
             }
         }
         when (outcome) {
-            is SandboxTerrainResult.Ready -> terrain = outcome.model
+            is SandboxTerrainResult.Ready -> {
+                terrain = outcome.model
+                terrainNotice = null
+            }
             is SandboxTerrainResult.Unavailable -> terrainNotice = outcome.reason
         }
     }
