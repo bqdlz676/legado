@@ -7,6 +7,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
@@ -195,6 +199,12 @@ private fun CharSheetBody(
     // 装配在非 Composable 纯函数内完成（可补 JVM 单测）；此处只持有分区列表喂给渲染层。
     val resolver = DefaultCharSheetResolver(LocalContext.current)
     val sections = buildCharSheetSections(request, resolver)
+    // ⑤ 字源入口挂既有四段之后；灌库单把 EmptyEtymologySource 换成真实字形出口。
+    val etymology = etymologySection(EmptyEtymologySource, request.token)
+    var showEtymology by remember { mutableStateOf(false) }
+    if (showEtymology) {
+        EtymologyCanvasScreen(token = request.token, onBack = { showEtymology = false })
+    }
     InkHalfSheet(
         visible = visible,
         onDismiss = onDismiss,
@@ -202,7 +212,12 @@ private fun CharSheetBody(
         title = request.token,
         source = request.source,
         onLinkSelected = onLinkSelected,
-        content = { CharSheetSectionList(sections) },
+        content = {
+            CharSheetSectionList(
+                sections = sections + etymology,
+                onEtymologyEntry = { showEtymology = true },
+            )
+        },
     )
 }
 
