@@ -70,6 +70,8 @@ sealed class Action {
 
 /**
  * 一张气泡的完整内容。字段名、类型、顺序逐字对齐切片-02:2-10，不可调序、不可改名：
+ * 末尾两个布尔标志位是切片-02 §2「全空走 Missing 兜底（允许查网络 / 加入生字本）」的
+ * 入口开关，不属于 §1 内容模型主体；正常命中恒为 false，仅 Missing 兜底气泡置 true。
  *
  * @param kind       气泡类型，[Kind] 八值之一
  * @param token      原文片段，如「鲁隐公元年」
@@ -80,6 +82,8 @@ sealed class Action {
  * @param actions    可执行动作，顺序即按钮顺序
  * @param candidates 同名 / 多义候选裸串列表；无候选为空列表，绝不塞假数据
  * @param source     出处标注，如「Harvard CBDB #xxx」「《说文解字》」
+ * @param allowWebSearch 兜底标志：本地未收录时是否出「联网检索」入口；正常命中为 false
+ * @param allowNotebook  兜底标志：是否出「加入生字本」入口；正常命中为 false
  */
 data class BubbleContent(
     val kind: Kind,
@@ -91,6 +95,9 @@ data class BubbleContent(
     val actions: List<Action>,
     val candidates: List<String>,
     val source: String,
+    // §2 Missing 兜底入口开关：紧随主体字段之后，带缺省值，不破坏既有九字段构造口径。
+    val allowWebSearch: Boolean = false,
+    val allowNotebook: Boolean = false,
 )
 
 /**
