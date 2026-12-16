@@ -103,8 +103,11 @@ class CraftKernel(val spec: CraftSpec) {
         // idempotentRequiresSecondaryUnclamped 只约束"第一参数事件"的幂等判定（墨杏 onSetFruits
 // 用 rawDot == dot 判），不能套到第二参数事件上——墨杏 onSetDot 只看 rawDot == d，
 // 连续两次越界墨密（如 1.5、1.5）第二次在旧机算幂等。
+        // 旧机 dot / fireTemp 等字段初值非空（0f / 0），kernel 的 b 在未设第二参数时是 null；
+        // 与旧机同口径比较必须把 null 视作 0f，否则"连续两次同第一参数"在旧机算幂等、kernel 不算。
+        val bForCompare = b ?: 0f
         val rawEqual = storedRaw == eff &&
-            (!isPrimary || !spec.idempotentRequiresSecondaryUnclamped || (rawB != null && rawB == b))
+            (!isPrimary || !spec.idempotentRequiresSecondaryUnclamped || (rawB != null && rawB == bForCompare))
         val idempotent = when {
             spec.requireBothKnownForIdempotent && !bothKnown -> false
             spec.idempotentCompare == CraftIdempotentCompare.Raw -> rawEqual
