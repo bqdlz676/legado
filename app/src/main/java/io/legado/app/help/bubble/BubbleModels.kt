@@ -8,7 +8,7 @@ import io.legado.app.help.bubble.contract.Action
  * ⚠️ 待退役（S-02 双轨收口）：本文件是旧套内容模型；冻结单轨为
  * [io.legado.app.help.bubble.contract.BubbleContent]。当前 Provider 链、阅读壳与既有测试
  * 仍消费本套，本单未做半切，故暂不删除（新逻辑先接好再删旧，不留兼容层）；新代码不得再向
- * 本套补字段。收口切换的消费者清单、未闭合项与理由见本单交付报告 wip-BUBBLE1-交付.md。
+ * 本套补字段。收口切换的消费者清单、未闭合项与理由见本单交付报告。
  *
  * 本目录只负责「点中一处文本 → 产出一张气泡的内容与动作」，不触碰 Compose / 自绘渲染层；
  * 渲染由阅读页壳按设计系统契约自绘。所有词典都实现 [BubbleProvider]，各自产出同一种
