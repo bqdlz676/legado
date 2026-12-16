@@ -12,7 +12,7 @@ import io.legado.app.constant.AppLog
  * D27 音效 · 生产接线总闸（进程内只跑一次）。
  *
  * 为什么存在：三态（`SfxModePrefStore`）、音量档（`SfxPlaybackEntry.PREF_VOLUME_KEY`）、
- * 铃声态（`SfxPlaybackEntry.ringerMode`）、真池（`AndroidSfxPoolFactory`）四件事各自都有人写，
+ * 铃声态（`SfxPlaybackEntry.ringerMode`）、真池（`AndroidInkSoundPoolFactory`）四件事各自都有人写，
  * 但仓内**没有一处**把它们绑到 `InkSoundPool` 的同源桩口上（`bindFactory` / `bindModeStore` /
  * `preload` 全仓 0 调用方）。结果是：设置页切三态不落盘、音量滑杆无人读、铃声态不参与判定、
  * 池永远为 null → 音效从不发声。本对象就是那一次绑定。
@@ -61,8 +61,6 @@ object SfxPlaybackWiring {
         if (wired) return
         synchronized(this) {
             if (wired) return
-            val appContext = context.applicationContext
-
             InkSoundPool.bindWarningSink(
                 object : InkSoundPool.SfxWarningSink {
                     override fun onSfxWarning(message: String, throwable: Throwable?) {
@@ -70,7 +68,7 @@ object SfxPlaybackWiring {
                     }
                 },
             )
-            InkSoundPool.bindFactory(AndroidSfxPoolFactory(appContext))
+            InkSoundPool.bindFactory(AndroidInkSoundPoolFactory)
             // 三态持久化：绑 SfxModePrefStore（偏好键 sfxMode），阅读底栏与设置页读同一状态位。
             SfxPlaybackEntry.bindProductionStore()
             // 设备播放宿主：未绑定时 trigger 整体静默（纯 JVM 单测口径）；生产侧把发声步委托给既有池。

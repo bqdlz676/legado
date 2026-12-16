@@ -176,15 +176,15 @@ object InkSoundPool {
     }
 
     /**
-     * 预加载：占位期逐条登记占位 / 缺失告警，不触达真实解码；批 1 接 `R.raw` 资产后
-     * 在此逐条 `load` 并回填 [soundIds]（docs/落文-规格切片/切片-23-全App音效.md:44）。
+     * 预加载：逐条登记占位 / 缺失告警；可播条目按 [SfxAssetRegistry.assetPath] 解析到
+     * `assets/sfx/{suffix}.wav` 后在此逐条 `load` 并回填 [soundIds]（docs/落文-规格切片/切片-23-全App音效.md:44）。
      */
     fun preload() {
         runCatching {
             for (entry in SfxAssetRegistry.ALL) {
                 if (entry.silent) continue
-                if (entry.fileName == null) {
-                    warn("音效资产未落档（fileName 为空），静默跳过: ${entry.assetKey}", null)
+                if (SfxAssetRegistry.assetPath(entry.assetKey) == null) {
+                    warn("音效资产路径未落档（assetPath 解析为空），静默跳过: ${entry.assetKey}", null)
                     continue
                 }
                 val p = ensurePool()
