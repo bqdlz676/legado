@@ -1,0 +1,175 @@
+{
+ "id": "changping",
+ "title": "长平之战",
+ "era": "秦昭襄王四十七年（前260）",
+ "terrainFocus": {
+  "center": [
+   112.9,
+   35.8
+  ],
+  "radius": 60
+ },
+ "heightMap": "heightmaps/changping.txt",
+ "duration": 60,
+ "victory": {
+  "type": "annihilate",
+  "target": "zhaokuo",
+  "side": "qin"
+ },
+ "supply": {
+  "qin": [
+   16,
+   1
+  ],
+  "zhao": [
+   16,
+   30
+  ]
+ },
+ "armies": [
+  {
+   "id": "zhaokuo",
+   "name": "赵括·赵军",
+   "side": "zhao",
+   "color": "#3C5C6E",
+   "initialPos": [
+    16,
+    20
+   ],
+   "strength": 9,
+   "type": "regular",
+   "fatigue": 0,
+   "morale": "steady",
+   "intent": "HOLD"
+  },
+  {
+   "id": "zhaop1",
+   "name": "赵军左师",
+   "side": "zhao",
+   "color": "#5C7A8B",
+   "initialPos": [
+    8,
+    22
+   ],
+   "strength": 5,
+   "type": "regular",
+   "fatigue": 0,
+   "morale": "steady",
+   "intent": "HOLD"
+  },
+  {
+   "id": "zhaop2",
+   "name": "赵军右师",
+   "side": "zhao",
+   "color": "#6E8B9B",
+   "initialPos": [
+    24,
+    22
+   ],
+   "strength": 4,
+   "type": "militia",
+   "fatigue": 0,
+   "morale": "steady",
+   "intent": "HOLD"
+  },
+  {
+   "id": "baiqi",
+   "name": "白起·秦军",
+   "side": "qin",
+   "color": "#C23B2E",
+   "initialPos": [
+    16,
+    8
+   ],
+   "strength": 10,
+   "type": "elite",
+   "fatigue": 0,
+   "morale": "high",
+   "intent": "ADVANCE"
+  },
+  {
+   "id": "wanghe",
+   "name": "王龁·秦军",
+   "side": "qin",
+   "color": "#D4A54A",
+   "initialPos": [
+    8,
+    12
+   ],
+   "strength": 6,
+   "type": "regular",
+   "fatigue": 0,
+   "morale": "steady",
+   "intent": "ADVANCE"
+  },
+  {
+   "id": "qin1",
+   "name": "秦军奇兵",
+   "side": "qin",
+   "color": "#8B6914",
+   "initialPos": [
+    24,
+    12
+   ],
+   "strength": 6,
+   "type": "elite",
+   "fatigue": 0,
+   "morale": "steady",
+   "intent": "ADVANCE"
+  },
+  {
+   "id": "qin2",
+   "name": "秦军后援",
+   "side": "qin",
+   "color": "#9B9687",
+   "initialPos": [
+    16,
+    2
+   ],
+   "strength": 5,
+   "type": "regular",
+   "fatigue": 1,
+   "morale": "steady",
+   "intent": "ADVANCE"
+  },
+  {
+   "id": "qin3",
+   "name": "秦军辎重",
+   "side": "qin",
+   "color": "#5C4F3A",
+   "initialPos": [
+    28,
+    2
+   ],
+   "strength": 4,
+   "type": "militia",
+   "fatigue": 1,
+   "morale": "steady",
+   "intent": "HOLD"
+  }
+ ],
+ "events": [
+  {
+   "trigger": {
+    "turn": 12
+   },
+   "action": {
+    "type": "moraleChange",
+    "target": "zhaokuo",
+    "value": "wavering",
+    "reason": "粮道被断"
+   }
+  },
+  {
+   "trigger": {
+    "army": "zhaokuo",
+    "strengthBelow": 3
+   },
+   "action": {
+    "type": "surrender",
+    "target": "zhaokuo",
+    "reason": "围困而降"
+   }
+  }
+ ]
+}

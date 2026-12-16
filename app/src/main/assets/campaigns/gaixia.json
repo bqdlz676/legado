@@ -1,0 +1,145 @@
+{
+ "id": "gaixia",
+ "title": "垓下之战",
+ "era": "汉五年（前202）",
+ "terrainFocus": {
+  "center": [
+   117.2,
+   33.5
+  ],
+  "radius": 80
+ },
+ "heightMap": "heightmaps/gaixia.txt",
+ "duration": 30,
+ "victory": {
+  "type": "annihilate",
+  "target": "xiangyu",
+  "side": "han"
+ },
+ "supply": {
+  "han": [
+   22,
+   38
+  ],
+  "chu": [
+   22,
+   22
+  ]
+ },
+ "armies": [
+  {
+   "id": "xiangyu",
+   "name": "项羽·楚军",
+   "side": "chu",
+   "color": "#C23B2E",
+   "initialPos": [
+    22,
+    22
+   ],
+   "strength": 10,
+   "type": "elite",
+   "fatigue": 1,
+   "morale": "steady",
+   "intent": "HOLD"
+  },
+  {
+   "id": "hanxin",
+   "name": "韩信·齐军",
+   "side": "han",
+   "color": "#D4A54A",
+   "initialPos": [
+    22,
+    0
+   ],
+   "strength": 9,
+   "type": "elite",
+   "fatigue": 0,
+   "morale": "high",
+   "intent": "ADVANCE"
+  },
+  {
+   "id": "pengyue",
+   "name": "彭越·梁军",
+   "side": "han",
+   "color": "#8B6914",
+   "initialPos": [
+    0,
+    22
+   ],
+   "strength": 5,
+   "type": "regular",
+   "fatigue": 0,
+   "morale": "steady",
+   "intent": "ADVANCE"
+  },
+  {
+   "id": "yingbu",
+   "name": "英布·九江军",
+   "side": "han",
+   "color": "#3C5C6E",
+   "initialPos": [
+    43,
+    22
+   ],
+   "strength": 6,
+   "type": "elite",
+   "fatigue": 0,
+   "morale": "steady",
+   "intent": "ADVANCE"
+  },
+  {
+   "id": "liubang",
+   "name": "刘邦·汉军",
+   "side": "han",
+   "color": "#5C4F3A",
+   "initialPos": [
+    22,
+    43
+   ],
+   "strength": 7,
+   "type": "regular",
+   "fatigue": 0,
+   "morale": "steady",
+   "intent": "ADVANCE"
+  },
+  {
+   "id": "zhouyin",
+   "name": "周殷·降军",
+   "side": "han",
+   "color": "#9B9687",
+   "initialPos": [
+    0,
+    43
+   ],
+   "strength": 4,
+   "type": "militia",
+   "fatigue": 1,
+   "morale": "steady",
+   "intent": "ADVANCE"
+  }
+ ],
+ "events": [
+  {
+   "trigger": {
+    "turn": 5
+   },
+   "action": {
+    "type": "moraleChange",
+    "target": "xiangyu",
+    "value": "wavering",
+    "reason": "四面楚歌"
+   }
+  },
+  {
+   "trigger": {
+    "army": "xiangyu",
+    "strengthBelow": 3
+   },
+   "action": {
+    "type": "surrender",
+    "target": "xiangyu",
+    "reason": "力尽而降"
+   }
+  }
+ ]
+}
