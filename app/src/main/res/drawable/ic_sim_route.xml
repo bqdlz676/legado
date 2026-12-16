@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- D22 地图沙盘 · 行军路线：左下到右上金色虚线，线+缺口循环（strokeDasharray） -->
+<!-- D22 地图沙盘 · 行军路线：左下到右上金色虚线，线+缺口循环；VectorDrawable 无虚线描边属性，用多段短实线手工拼出 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -10,6 +10,5 @@
       android:strokeWidth="1.5"
       android:strokeLineCap="round"
       android:strokeLineJoin="round"
-      android:strokeDasharray="2.5,2"
-      android:pathData="M5,19 L19,5" />
+      android:pathData="M5.0,19.0 L6.8,17.2 M8.2,15.8 L9.9,14.1 M11.4,12.6 L13.1,10.9 M14.5,9.5 L16.3,7.7 M17.7,6.3 L19.0,5.0" />
 </vector>
