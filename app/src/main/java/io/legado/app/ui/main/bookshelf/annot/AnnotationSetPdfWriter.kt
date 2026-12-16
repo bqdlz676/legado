@@ -185,7 +185,8 @@ object AnnotationSetPdfWriter {
 
         /** 画一个条目：主字竖排，旁注横排；主字过长按单列上限切段续列。 */
         fun block(main: String, note: String) {
-            val chars = main.filter { !it.isWhitespace() }.ifEmpty { listOf('—') }
+            // ifEmpty 兜底值必须与接收者同为 String；再 toList 得到 List<Char>，chunked 切段后 chunk.size / Char 遍历才类型自洽。
+            val chars = main.filter { !it.isWhitespace() }.ifEmpty { "—" }.toList()
             val noteLines = wrapNote(note)
             var noteAttached = false
             chars.chunked(Layout.MAX_CHARS_PER_COLUMN).forEach { chunk ->
