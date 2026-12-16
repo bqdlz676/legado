@@ -703,7 +703,7 @@ private fun OverflowRow(
             BasicText(
                 text = "✓",
                 style = TextStyle(
-                    // 选中勾取石青辅助色 token：勾选 / 提示态专用，不与正文墨色混用；适用条件：仅 checked=true 的右置 ✓。
+                    // 选中勾取石青辅助功能色 token（非 12 色主 token，多场景共用）：此处不与正文墨色混用；适用条件：仅 checked=true 的右置 ✓。
                     color = ComponentTokens.stoneBlue,
                     fontSize = 14.sp,
                     fontFamily = FontFamily.Serif,

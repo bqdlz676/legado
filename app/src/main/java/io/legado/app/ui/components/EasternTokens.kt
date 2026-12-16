@@ -59,7 +59,7 @@ object EasternTokens {
     /** 朱砂强调（契约外功能色：按压浸染 / 危险标题；转发旧调色板，屏内不直连 ComponentPalette）。 */
     val accent: Color = Color(ComponentPalette.TEXT_ACCENT)
 
-    /** 石青（契约外提示色：勾选 / 提示态专用；转发旧调色板）。 */
+    /** 石青（辅助功能色，非 12 色主 token：勾选标记 / 提示态、书签、缓存、导入与卡片域等多场景共用；转发旧调色板）。 */
     val stone: Color = Color(ComponentPalette.STONE_BLUE)
 
     /** 加深金变体（R60）：浅绢帛底上金饰 / 金色前景取用；转发 [ComponentPalette.BRAND_GOLD_DEEP]，契约金 [gold] 原值不动。 */
