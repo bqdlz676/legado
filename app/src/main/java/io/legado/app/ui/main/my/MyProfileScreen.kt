@@ -55,6 +55,7 @@ import io.legado.app.ui.about.AboutInkActivity
 import io.legado.app.ui.about.ReadRecordActivity
 import io.legado.app.ui.book.import.local.ImportBookActivity
 import io.legado.app.ui.book.read.stats.ReadStatsActivity
+import io.legado.app.ui.book.source.manage.BookSourceActivity
 import io.legado.app.ui.main.marks.MarksActivity
 import io.legado.app.ui.security.SecurityConsoleActivity
 import io.legado.app.ui.components.ComponentTokens
@@ -242,6 +243,7 @@ private enum class ProfileTarget {
     ABOUT,
     DATA_MANAGE,
     IMPORT_BOOK,
+    BOOK_SOURCE,
     GLOBE,
     EXIT,
     SKY,
@@ -315,6 +317,11 @@ private fun profileLibraryEntries(): List<ProfileEntry> = listOf(
         title = "导入本地书",
         summary = "从手机里选 txt / epub 进来",
         target = ProfileTarget.IMPORT_BOOK,
+    ),
+    ProfileEntry(
+        title = "书源管理",
+        summary = "检索 / 导入 / 校验书源",
+        target = ProfileTarget.BOOK_SOURCE,
     ),
     ProfileEntry(
         title = "舆图地球仪",
@@ -507,6 +514,9 @@ private fun Context.dispatchProfileTarget(target: ProfileTarget) {
 
         ProfileTarget.IMPORT_BOOK ->
             launchProfileIntent(Intent(this, ImportBookActivity::class.java), "导入本地书")
+
+        ProfileTarget.BOOK_SOURCE ->
+            launchProfileIntent(Intent(this, BookSourceActivity::class.java), "书源管理")
 
         ProfileTarget.GLOBE ->
             launchProfileIntent(Intent(this, GlobeActivity::class.java), "舆图地球仪")
