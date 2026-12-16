@@ -2,13 +2,16 @@ package io.legado.app.ui2.fx
 
 import io.legado.app.ui.book.read.ink.InkTokens
 import io.legado.app.ui.book.read.ink.InkTurnMotion
+import io.legado.app.ui.book.read.ink.PageTurnStyle
 import io.legado.app.ui.book.read.vertical.VerticalTokens
 import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui.components.HalfSheetAnchors
+import io.legado.app.ui.motion.contract.MotionSpec
 import io.legado.app.ui2.reader.turn.TurnScheduler
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Test
 
 /**
@@ -137,5 +140,20 @@ class GlobalMotionTokensTest {
         // 这里直接钉死 220f / 0.75f 冻结档。
         assertEquals(220f, InkTokens.PEEL_SPRING_STIFFNESS, 1e-6f)
         assertEquals(0.75f, InkTokens.PEEL_SPRING_DAMPING_RATIO, 1e-6f)
+    }
+
+    @Test
+    fun `peel resolver returns the single PEEL_SPEC instance`() {
+        // 同一引用守卫：风格解析器对 PeelCorner 必须回吐 PEEL_SPEC 本身（实例同一），
+        // 不允许在解析侧再 new 一份同值 spec，形成第二套 Peel 默认值。
+        assertSame(InkTurnMotion.PEEL_SPEC, InkTurnMotion.spec(PageTurnStyle.PeelCorner))
+    }
+
+    @Test
+    fun `page spring spec forwards to InkTokens peel source`() {
+        // 跨档位单源守卫：MotionSpec.PAGE 与 InkTurnMotion.PEEL_SPEC 同指 InkTokens
+        // 持有的 Peel 刚度 / 阻尼比，两条动效路径不各自冻结一套 Peel 数值。
+        assertEquals(InkTokens.PEEL_SPRING_STIFFNESS, MotionSpec.PAGE.stiffness, 1e-6f)
+        assertEquals(InkTokens.PEEL_SPRING_DAMPING_RATIO, MotionSpec.PAGE.dampingRatio, 1e-6f)
     }
 }

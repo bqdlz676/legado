@@ -9,6 +9,7 @@ import io.legado.app.ui2.page.gesture.turnAnimFor
 import io.legado.app.ui2.skin.model.SkinMotion
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -92,6 +93,8 @@ class TurnThresholdTest {
         val anim = turnAnimFor(geo, motion(reduced = false))
         assertEquals(ComponentPalette.DURATION_TURN, anim.durationMs)
         assertEquals(ComponentPalette.PAGE_TURN_EASING, anim.easing)
+        // 同一引用守卫：动画快照回指单源曲线数组本身，不另拷贝 / 重建一份控制点。
+        assertSame(ComponentPalette.PAGE_TURN_EASING, anim.easing)
     }
 
     @Test
