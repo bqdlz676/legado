@@ -40,7 +40,7 @@ fun restoreMarxChapterState(
     val t = total.coerceAtLeast(0)
     val s = savedSection.coerceIn(0, MARX_SECTION_COUNT - 1)
     if (t == 0) return MarxChapterState(s, 0, 0, emptySet(), 0f)
-    val r = savedIndex?.coerceIn(0, t - 1) ?: 0
+    val r = savedIndex?.takeIf { it in 0 until t } ?: 0
     val v = (savedVisited ?: emptySet()).filter { it in 0 until t }.toSet() + r
     return MarxChapterState(s, r, t, v, marxProgressOf(r, t))
 }
