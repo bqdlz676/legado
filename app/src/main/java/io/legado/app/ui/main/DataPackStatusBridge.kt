@@ -1,5 +1,7 @@
 package io.legado.app.ui.main
 
+import io.legado.app.core.data.health.HealthBootstrap
+import io.legado.app.core.data.health.Issue
 import io.legado.app.core.pack.PackTier
 import io.legado.app.help.data.PackRow
 import io.legado.app.help.data.PackRuntime
@@ -43,6 +45,35 @@ object DataPackStatusBridge {
 
     /** 缺口片数量。 */
     fun missingCount(): Int = missingItems().size
+
+    /**
+     * 漂移桶路径全量清单：报告 Drifted 桶代表路径 + 保留明细；入口缺席 / 尚未体检 / 异常返空列表。
+     * 漂移桶无运行期快照兜底（missSnapshot 只记在场缺失），空桶即空列表，不造路径冒充降级。
+     */
+    fun driftPaths(): List<String> = issuePaths(Issue.LEVEL_DRIFTED)
+
+    /**
+     * 未登记桶路径全量清单：报告 Unlisted 桶代表路径 + 保留明细；缺席 / 异常返空列表，口径同上。
+     */
+    fun unregisteredPaths(): List<String> = issuePaths(Issue.LEVEL_UNLISTED)
+
+    /**
+     * 超时桶路径全量清单：报告 Timeout 桶代表路径 + 保留明细；缺席 / 异常返空列表，口径同上。
+     */
+    fun timeoutPaths(): List<String> = issuePaths(Issue.LEVEL_TIMEOUT)
+
+    /**
+     * 按级别归集报告同因组明细：代表路径 + samples 全量保序去重；报告缺席 / 任一段异常返空列表。
+     * 归集口径与 [resolveHealthRead] 的 Missing 桶一致（同因合并、代表路径在前、空串剔除、distinct）。
+     */
+    private fun issuePaths(level: String): List<String> = runCatching {
+        val report = HealthBootstrap.entry()?.lastReport() ?: return emptyList()
+        report.issues
+            .filter { it.level == level }
+            .flatMap { listOf(it.path) + it.samples }
+            .filter { it.isNotEmpty() }
+            .distinct()
+    }.getOrDefault(emptyList())
 
     /** 勾选一片纳入下一批下载；持久化与选择集注入归 [PackRuntime.setChosen]。 */
     fun setChosen(packId: String, chosen: Boolean) {

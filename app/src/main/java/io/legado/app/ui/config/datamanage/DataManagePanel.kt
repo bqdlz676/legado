@@ -124,6 +124,17 @@ internal fun b3DataManageGroup(
     var pilotSummary by remember { mutableStateOf<String?>(null) }
     var pilotSnapshot by remember { mutableStateOf(DataManagePilotStore.snapshot()) }
 
+    // ── 三桶明细：漂移 / 未登记 / 超时清单随体检报告回读，供全量弹层展开 ──
+    var driftPathList by remember {
+        mutableStateOf(runCatching { DataPackStatusBridge.driftPaths() }.getOrDefault(emptyList()))
+    }
+    var unregisteredPathList by remember {
+        mutableStateOf(runCatching { DataPackStatusBridge.unregisteredPaths() }.getOrDefault(emptyList()))
+    }
+    var timeoutPathList by remember {
+        mutableStateOf(runCatching { DataPackStatusBridge.timeoutPaths() }.getOrDefault(emptyList()))
+    }
+
     // ── 书源缓存：进行中标记 + 清理结果摘要（条数 / 估算释放空间） ──
     var cacheRunning by remember { mutableStateOf(false) }
     var cacheSummary by remember { mutableStateOf<String?>(null) }
@@ -339,6 +350,63 @@ internal fun b3DataManageGroup(
                                 title = "待核条目（${rejected.size}）",
                                 entries = rejected.map { "《${it.entry.title}》${it.entry.author} — ${it.reason}" },
                                 values = rejected.map { it.entry.file },
+                                current = "",
+                                onPick = { _ -> },
+                            ),
+                        )
+                    }
+                },
+            ),
+            // 漂移明细全量清单：报告 Drifted 桶；半屏 ListPick 展开全量，空清单不展开。
+            B3ValueRow(
+                title = "漂移明细（${driftPathList.size}）",
+                summary = if (driftPathList.isEmpty()) "无漂移成员" else "共 ${driftPathList.size} 条 · 点击展开全量",
+                keywords = listOf("drift", "漂移", "明细", "字节", "不符", "paths"),
+                onClick = {
+                    if (driftPathList.isNotEmpty()) {
+                        openTarget(
+                            B3SheetTarget.ListPick(
+                                title = "漂移明细（共 ${driftPathList.size} 条）",
+                                entries = driftPathList,
+                                values = driftPathList,
+                                current = "",
+                                onPick = { _ -> },
+                            ),
+                        )
+                    }
+                },
+            ),
+            // 未登记明细全量清单：报告 Unlisted 桶；半屏 ListPick 展开全量，空清单不展开。
+            B3ValueRow(
+                title = "未登记明细（${unregisteredPathList.size}）",
+                summary = if (unregisteredPathList.isEmpty()) "无未登记成员" else "共 ${unregisteredPathList.size} 条 · 点击展开全量",
+                keywords = listOf("unlisted", "未登记", "明细", "在场", "清单", "paths"),
+                onClick = {
+                    if (unregisteredPathList.isNotEmpty()) {
+                        openTarget(
+                            B3SheetTarget.ListPick(
+                                title = "未登记明细（共 ${unregisteredPathList.size} 条）",
+                                entries = unregisteredPathList,
+                                values = unregisteredPathList,
+                                current = "",
+                                onPick = { _ -> },
+                            ),
+                        )
+                    }
+                },
+            ),
+            // 超时明细全量清单：报告 Timeout 桶；半屏 ListPick 展开全量，空清单不展开。
+            B3ValueRow(
+                title = "超时明细（${timeoutPathList.size}）",
+                summary = if (timeoutPathList.isEmpty()) "无超时条目" else "共 ${timeoutPathList.size} 条 · 点击展开全量",
+                keywords = listOf("timeout", "超时", "明细", "预算", "未核对", "paths"),
+                onClick = {
+                    if (timeoutPathList.isNotEmpty()) {
+                        openTarget(
+                            B3SheetTarget.ListPick(
+                                title = "超时明细（共 ${timeoutPathList.size} 条）",
+                                entries = timeoutPathList,
+                                values = timeoutPathList,
                                 current = "",
                                 onPick = { _ -> },
                             ),
