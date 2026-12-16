@@ -57,6 +57,9 @@ private const val UNDERLINE_CONFIG_VERSION = 1
 /** 竖排阅读开关持久化键（SharedPreferences 字面量键；不挂 PreferKey 既有键族，避免老键族串味）。 */
 private const val PREF_VERTICAL_ENABLED = "readVerticalEnabled"
 
+/** 正文是否被用户显式改过字号的持久化键（SharedPreferences 字面量键；与竖排开关同键族，独立布尔，避免并入 Config JSON 后受备份口径影响）。 */
+private const val PREF_TEXT_SIZE_EXPLICIT_SET = "readTextSizeExplicitSet"
+
 internal fun underlineConfigReferencesChanged(
     previous: List<ReadBookConfig.Config>,
     current: List<ReadBookConfig.Config>,
@@ -464,6 +467,18 @@ object ReadBookConfig {
         get() = appCtx.getPrefBoolean(PREF_VERTICAL_ENABLED, false)
         set(value) {
             appCtx.putPrefBoolean(PREF_VERTICAL_ENABLED, value)
+        }
+
+    /**
+     * 正文是否被用户在阅读面显式改过字号（默认 false）。
+     * 仅由用户字号滑杆 / 排版面板回调置 true；应用首次初始化、备份导入、预设布局回填与程序迁移均不置位。
+     * 消费口径：true 一律保留用户字号；false 时再按数值是否等于 legacy 基线判定，兼容旧安装已自定义用户。
+     * 读写经 [PREF_TEXT_SIZE_EXPLICIT_SET] 落 SharedPreferences，不并入 Config JSON 备份体。
+     */
+    var textSizeExplicitlySet: Boolean
+        get() = appCtx.getPrefBoolean(PREF_TEXT_SIZE_EXPLICIT_SET, false)
+        set(value) {
+            appCtx.putPrefBoolean(PREF_TEXT_SIZE_EXPLICIT_SET, value)
         }
 
     val config get() = if (shareLayout) shareConfig else durConfig

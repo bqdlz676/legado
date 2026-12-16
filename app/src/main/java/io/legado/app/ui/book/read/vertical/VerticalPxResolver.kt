@@ -42,18 +42,25 @@ object VerticalPxResolver {
      *
      * 口径：竖排规格正文默认 18sp 单源取自 [VerticalTokens.BODY_SP]（转发自组件层
      * VerticalReaderParams.BODY_FONT_SIZE_SP，切片-09:7「字号：18sp」、切片-09:12「竖排正文 18sp」）。
-     * 阅读配置现值等于 legacy 横排保留件默认字号（即用户未自定义）时，竖排按规格默认出号；
-     * 配置值不同于 legacy 默认基线视为用户已自定义，保留用户值。下限钳制 1sp，不产出非正字号。
+     * 「已自定义」判定 = 显式标志 [explicitlySet] 为真，或现值不同于 legacy 默认基线（OR，兼容旧安装）：
+     * 显式改过（即便选回基线 20sp）保留用户值；标志缺失且等于基线视为未自定义，按规格默认出号；
+     * 旧安装无标志、数值不同于基线仍视为已自定义，保留用户值。下限钳制 1sp，不产出非正字号。
      *
      * 为什么基线由调用方传入：legacy 20sp 默认归保留件横排口径所有，竖排层不复制该字面量，
      * 只在边界把保留件默认基线接进来；规格 18sp 只认 [VerticalTokens.BODY_SP] 单源。
      *
      * @param configuredSp 阅读配置当前正文 sp（ReadBookConfig.textSize）。
      * @param legacyDefaultSp legacy 横排保留件默认正文 sp（对齐 ReadBookConfig.Config.textSize 数据类默认）。
+     * @param explicitlySet 字号是否被用户显式改过（ReadBookConfig.textSizeExplicitlySet）；默认 false 兼容旧两参调用。
      */
-    fun resolveBodySp(configuredSp: Int, legacyDefaultSp: Int): Float {
+    fun resolveBodySp(
+        configuredSp: Int,
+        legacyDefaultSp: Int,
+        explicitlySet: Boolean = false,
+    ): Float {
         val safeConfigured = configuredSp.coerceAtLeast(1)
-        return if (safeConfigured == legacyDefaultSp) VerticalTokens.BODY_SP else safeConfigured.toFloat()
+        val customized = explicitlySet || safeConfigured != legacyDefaultSp
+        return if (customized) safeConfigured.toFloat() else VerticalTokens.BODY_SP
     }
 
     /**
