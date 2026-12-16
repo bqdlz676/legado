@@ -87,6 +87,8 @@ fun CandlelightOverlay(
                 // 色温轴保留：亮金 ↔ 深古铜沿皮肤描金三阶 gold1→gold3 插值，不自拟色温 hex；
                 // 适用条件：warmth=0 取 gold1（暖金）、warmth=1 取 gold3（古铜），中间档按 plan.warmth 线性过渡；
                 // 不用 glowWarm 槽：那是单档辉光色，没有两站色温斜坡，接不住本层的色温轴能力。
+                // 规格色温锚点 [CandlelightParams.CANDLE_KELVIN]（2800K，切片-09:7 / 切片-03:101）：本金轴即该烛光色温的皮肤取色实现；
+                // 锚点只作口径守卫，不参与插值，也不按 Kelvin 反推 hex，故皮肤换色时本层观感随皮肤走、不钉死静态暖色。
                 val warmColor = lerp(Color(palette.gold1), Color(palette.gold3), plan.warmth)
 
                 // 左上烛光：暖金辉光自左上角径向淡出，峰值透明度取 plan.glowAlpha；为 0 不建 Brush（零开销护栏）。
