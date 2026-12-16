@@ -30,7 +30,7 @@ object ShelfTokens {
     val textSecondary: Color = Color(ComponentPalette.TEXT_SECONDARY)
     /** --text-tertiary 辅助 / 占位（云灰；裁定 §二.3 书架进度字色） */
     val textTertiary: Color = Color(ComponentPalette.TEXT_TERTIARY)
-    /** 石青 #3A6B66（裁定 §二.2 书架卡作者行色；转发单源 STONE_BLUE，不另写 hex） */
+    /** 石青 #3A6B66（辅助功能色，非 12 色主 token；裁定 §二.2 书架卡作者行取用，跨域多场景共用；转发单源 ComponentPalette.STONE_BLUE，不另写 hex） */
     val stoneBlue: Color = Color(ComponentPalette.STONE_BLUE)
 
     /**
