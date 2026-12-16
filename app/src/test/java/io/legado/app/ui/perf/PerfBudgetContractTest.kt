@@ -100,10 +100,15 @@ class PerfBudgetContractTest {
     @Test
     fun `地球仪一帧图元数远超 pass 预算`() {
         val frame = FrameBudgetLedger.globeCosmo()
-        // 上限 1173 次原语：1 底 + 970 圆（900 星 + 2 球壳 + 13 路线点 + 46 光针顶 + 7 道相点 + 2 云日）
-        // + 14 路径（12 势力 + 路线 + 分野）+ 142 线（46 光针 + 96 道相线段）+ 46 标签
-        assertEquals(1173, frame.drawCalls)
-        assertEquals(970, frame.countOf(FrameBudgetLedger.OpClass.CIRCLE))
+        // 1426 次原语（按落位后台账静态推导，未真机实测；栅格命中数随遮挡 / 前后半球浮动）：
+        //   FILL  = 1 绢帛底 + 254 昼夜栅格（π/4×18²≈254）= 255
+        //   CIRCLE= 900 星 + 1 辉光 + 13 路线点（锋芒 1 + 粒子 12）+ 46 光针顶 + 7 道相点 + 2 云日 = 969
+        //   PATH  = 12 势力 + 1 路线 + 1 分野 = 14
+        //   LINE  = 46 光针 + 96 道相线段 = 142
+        //   TEXT  = 46 标签
+        //   合计 255+969+14+142+46 = 1426；海洋球壳圆已并入昼夜栅格，故 CIRCLE 比旧账少 1。
+        assertEquals(1426, frame.drawCalls)
+        assertEquals(969, frame.countOf(FrameBudgetLedger.OpClass.CIRCLE))
         assertTrue("地球仪每帧分配应 >2000 个", frame.allocationsPerFrame > 2000)
     }
 

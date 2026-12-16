@@ -10,7 +10,7 @@ import io.legado.app.ui.map.globe.replay.route.GlobeRiver
  * 记忆编坐标，空表时河流层一行不画，不崩、不留空管。
  *
  * 最小数据面：每条河流 = `id` / `name` / `pts`（[纬度, 经度] 折线控制点 ≥2）/ `width`；
- * 灌入后 [FrameSnapshot.from] 自动带上，地球 pass 按 `riverVisible` 门描线，无需改渲染。
+ * 灌入后 [FrameSnapshot.from] 自动带上，地球 pass 按 `layerOn(MapLayer.RIVER)` 位门描线，无需改渲染。
  */
 object SeedRivers {
 

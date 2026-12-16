@@ -41,12 +41,12 @@ import io.legado.app.ui.map.globe.GlobeTokens
  * 〔视觉口径〕开：brandGold 字；关：textTertiary 再乘 [DISABLED_CHIP_ALPHA]（与挂件禁用态同档，
  * 不新增色号）。每条热区高 48dp（§4.7.5 下限），间距 8dp；点击立即翻层。
  *
- * 适用条件：[MapLayer.RIVER] / [MapLayer.CONTOUR] / [MapLayer.SATELLITE] 三层的像素归零要等
- * 快照 layerMask 字段（已登记共享层请求）；在那之前这三条 chip 仍可翻，状态与快照一致，
- * 只是画面差异要等 field 落地才可见——不做假接线（点了什么都不变比没有开关更糟，所以 chip 文字
- * 明确带「未接线」语义）。
+ * 适用条件：八层可见性门统一收口进快照 layerMask（layerOn 逐位判定）；
+ * [MapLayer.RIVER] / [MapLayer.CONTOUR] / [MapLayer.SATELLITE] 三层兜底数据为空
+ * （矢量 / 高程 / 纹理插口见 FrameSnapshot 字段注释），插口就位前这三条 chip 仍可翻、
+ * 位已接线，画面差异要等数据落地才可见——不做假接线。
  *
- * 〔大气 / 云层〕可见性门已进快照（atmosVisible / cloudVisible），两枚 chip 可点：点击翻同一开关真源，
+ * 〔大气 / 云层〕位已进快照 layerMask，两枚 chip 可点：点击翻同一开关真源，
  * 下一帧 apply 投影进快照，EarthGlobePass 渲染门读到；图标取 [GlobeLayerIcons] 映射。
  */
 @Composable
@@ -61,9 +61,7 @@ internal fun GlobeLayerChipRow(
     ) {
         MapLayer.entries.forEach { layer ->
             val on = toggles.isOn(layer)
-            // 已接像素归零 / 可见性门的层：疆域 / 城池 / 行军路线 / 大气 / 云层；河流 / 等高线 / 卫星底图仍待快照 layerMask。
-            val wired = layer == MapLayer.POWER || layer == MapLayer.CITY || layer == MapLayer.ROUTE ||
-                layer == MapLayer.ATMOSPHERE || layer == MapLayer.CLOUD
+            // 八层可见性门均已接 layerMask；河流 / 等高线 / 卫星底图待兜底数据就位后图元才上屏。
             val iconRes = GlobeLayerIcons.iconFor(layer)
             Box(
                 modifier = Modifier
@@ -71,11 +69,7 @@ internal fun GlobeLayerChipRow(
                     .heightIn(min = 48.dp)
                     .pointerInput(layer, on) { detectTapGestures { toggles.toggle(layer) } }
                     .semantics {
-                        contentDescription = "图层${layer.label}·${if (on) "开" else "关"}" +
-                            when {
-                                wired -> ""
-                                else -> "·未接线"
-                            }
+                        contentDescription = "图层${layer.label}·${if (on) "开" else "关"}"
                     },
                 contentAlignment = Alignment.Center,
             ) {

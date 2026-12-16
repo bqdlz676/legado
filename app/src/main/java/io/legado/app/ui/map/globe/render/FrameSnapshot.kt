@@ -14,6 +14,7 @@ import io.legado.app.ui.map.globe.replay.marker.GlobePlace
 import io.legado.app.ui.map.globe.replay.power.PowerLayer
 import io.legado.app.ui.map.globe.replay.route.GlobeRiver
 import io.legado.app.ui.map.globe.replay.route.GlobeRoute
+import io.legado.app.ui.map.globe.terrain.GlobeContour
 import io.legado.app.ui.map.globe.scene.AtmosphereSpec
 import io.legado.app.ui.map.globe.scene.CloudSpec
 import io.legado.app.ui.map.globe.scene.GlobeScene
@@ -44,24 +45,6 @@ data class FrameSnapshot(
     val atmosphere: AtmosphereSpec,
     val clouds: CloudSpec,
     val ocean: OceanSpec,
-    /**
-     * 大气可见性门（纯布尔，不含散射参数）：true = 画外圈辉光壳；false = 整层跳过。
-     * 为什么放快照：快照是渲染侧每帧唯一读取的不可变帧描述，渲染门只读本字段，不必再摸开关；
-     * 真源在图层开关 [io.legado.app.ui.map.globe.host.MapLayerToggles]，本字段只是每帧投影，不可变、不回写。
-     * 谁读：EarthGlobePass 大气辉光壳绘制前的门。
-     */
-    val atmosVisible: Boolean = true,
-    /** 云层可见性门：true = 画云壳环；false = 整层跳过。真源 / 读取口径同 [atmosVisible]。 */
-    val cloudVisible: Boolean = true,
-    /**
-     * 河流水系可见性门：true = 画球面河流折线；false = 整层跳过。
-     * 默认 true：与开关默认值一致（F-12 默认开河流）。真源 / 读取口径同 [atmosVisible]。
-     */
-    val riverVisible: Boolean = true,
-    /** 等高线晕渲可见性门：默认 false（专业层，用户显式打开才出现）；口径同 [atmosVisible]。 */
-    val contourVisible: Boolean = false,
-    /** 卫星底图可见性门：默认 false（专业层；与等高线同属基底互斥组，规则见 core MapLayerContract）；口径同 [atmosVisible]。 */
-    val satelliteVisible: Boolean = false,
     val route: GlobeRoute?,
     val routeProgress: Double,
     val markers: List<GlobeMarker>,
@@ -69,10 +52,22 @@ data class FrameSnapshot(
     val powerLayer: PowerLayer,
     val fallbackResolutions: List<OfflineFallback.Resolution>,
     /**
-     * 河流水系折线（模型引用，不重算几何）。空 = 兜底无水系：pass 按 [riverVisible] 门
-     * 决定是否描线，空表不崩、不留空管。种子缺口见 [SeedRivers] KDoc。
+     * 图层开关位掩码：第 i 位对应 MapLayer.entries[i].ordinal（1 = 开，0 = 关）。
+     * 快照不可变，开关在 [io.legado.app.ui.map.globe.host.MapLayerToggles.apply] 收口写入；
+     * 渲染层逐位判定，关闭的层整段跳过绘制（零 draw call，不画透明填充）。
+     */
+    val layerMask: Int = ALL_LAYERS_ON,
+    /**
+     * 河流水系折线（模型引用，不重算几何）。空 = 兜底无水系：pass 按
+     * [io.legado.app.ui.map.globe.host.MapLayer] 的 RIVER 位决定是否描线，
+     * 空表不崩、不留空管。种子缺口见 [SeedRivers] KDoc。
      */
     val rivers: List<GlobeRiver> = emptyList(),
+    /**
+     * 等高线兜底列表。兜底源：无 SRTM 高程 PNG 时由 TerrainSource 程序化高程派生，当前装配
+     * 先置空（见 [GlobeContour] 注释）。插口：高程 PNG / 等值线矢量就位后注入本字段。
+     */
+    val contours: List<GlobeContour> = emptyList(),
     val sky: SkyFrame? = null,
     /** 道相国学帧状态（N-020）；null = 未入道相，国学图元零残留（冲突 13）。只增字段，既有字段顺序与默认值不动。 */
     val cosmo: CosmoState? = null,
@@ -80,8 +75,11 @@ data class FrameSnapshot(
 
     companion object {
 
+        /** 八层全开的掩码初值（-1 = 全 1 位）；未经过开关收口的快照（如测试直构）按全开处理，不丢既有图元。 */
+        const val ALL_LAYERS_ON: Int = -1
+
         fun from(scene: GlobeScene): FrameSnapshot {
-            // 全量快照：大气 / 云层 / 河流默认都在（字段默认 true），等高线 / 卫星默认关；
+            // 全量快照：大气 / 云层 / 河流默认都在（掩码全开），等高线 / 卫星默认关；
             // 开关投影由图层开关 apply 改写，本处不判开关。
             val replay = scene.replay
             val route = replay.route()

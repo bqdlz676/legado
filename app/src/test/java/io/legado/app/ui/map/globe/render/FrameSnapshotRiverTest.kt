@@ -3,6 +3,8 @@ package io.legado.app.ui.map.globe.render
 import io.legado.app.ui.map.globe.GlobeConfig
 import io.legado.app.ui.map.globe.data.SeedRivers
 import io.legado.app.ui.map.globe.host.GlobeProjection
+import io.legado.app.ui.map.globe.host.MapLayer
+import io.legado.app.ui.map.globe.host.layerOn
 import io.legado.app.ui.map.globe.replay.route.GlobeRiver
 import io.legado.app.ui.map.globe.scene.GlobeScene
 import org.junit.Assert.assertEquals
@@ -14,7 +16,7 @@ import java.io.File
  * 河流水系接线单测：快照携带河流表、合成河流可进采样与投影、pass 门位源码钉。
  *
  * 改坏推演：快照装配漏带 [SeedRivers] → 首帧 rivers 断言红；字段改名 / 漏 import → 编译红；
- * pass 门位改回摸开关或漏读 `riverVisible` → 源码钉红。
+ * pass 门位改回摸开关或漏读 RIVER 位（`layerOn(MapLayer.RIVER)`）→ 源码钉红。
  */
 class FrameSnapshotRiverTest {
 
@@ -38,7 +40,7 @@ class FrameSnapshotRiverTest {
         val out = base.copy(rivers = listOf(syntheticRiver()))
         assertEquals(1, out.rivers.size)
         assertEquals("r_test", out.rivers.first().id)
-        assertTrue(out.riverVisible)
+        assertTrue(out.layerOn(MapLayer.RIVER))
     }
 
     @Test
@@ -55,10 +57,10 @@ class FrameSnapshotRiverTest {
     }
 
     @Test
-    fun `pass 河流门读快照 riverVisible 且遍历快照河流表`() {
+    fun `pass 河流门读快照 RIVER 位且遍历快照河流表`() {
         val root = sequenceOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory }
         val pass = File(root, "io/legado/app/ui/map/globe/host/EarthGlobePass.kt").readText()
-        assertTrue(pass.contains("if (snapshot.riverVisible)"))
+        assertTrue(pass.contains("if (snapshot.layerOn(MapLayer.RIVER))"))
         assertTrue(pass.contains("snapshot.rivers.forEach"))
         val snapshot = File(root, "io/legado/app/ui/map/globe/render/FrameSnapshot.kt").readText()
         assertTrue(snapshot.contains("val rivers: List<GlobeRiver>"))
