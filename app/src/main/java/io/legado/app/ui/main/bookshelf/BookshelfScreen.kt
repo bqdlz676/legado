@@ -1798,6 +1798,11 @@ private fun ShelfSearchOverlay(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
             Row(
+                // 切片-13「居中一个输入框」：输入行按 [SearchTokens.INPUT_MAX_WIDTH_RATIO] 收窄并水平居中；
+                // 清空叉随行内，仍贴输入框右侧。比例单源在 SearchTokens，此处不另造宽度。
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .fillMaxWidth(SearchTokens.INPUT_MAX_WIDTH_RATIO),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -1842,6 +1847,8 @@ private fun ShelfSearchOverlay(
             // 6dp：输入行与结果计数行之间的行内微距，面板通高已被 60% 屏高约束，块间距统一 8dp 会让首条结果被挤下去。
             Spacer(Modifier.height(6.dp))
             BasicText(
+                // 引导 / 计数行随收窄后的输入框同宽居中，避免小字贴左缘与框错位。
+                modifier = Modifier.align(Alignment.CenterHorizontally),
                 text = if (body == ShelfSearch.OverlayBody.RESULTS) {
                     "在本地书卷与书源中匹配 ${search.visibleResults.size} 卷"
                 } else {
