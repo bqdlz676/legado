@@ -1,6 +1,7 @@
 package io.legado.app.ui.map.globe.render
 
 import io.legado.app.ui.map.globe.data.SeedAtlas
+import io.legado.app.ui.map.globe.data.SeedRivers
 import io.legado.app.ui.map.globe.astro.contract.SkyFrame
 import io.legado.app.ui.map.globe.astro.cosmo.CosmoState
 import io.legado.app.ui.map.globe.math.Vec3
@@ -11,6 +12,7 @@ import io.legado.app.ui.map.globe.offline.OfflineFallback
 import io.legado.app.ui.map.globe.replay.marker.GlobeMarker
 import io.legado.app.ui.map.globe.replay.marker.GlobePlace
 import io.legado.app.ui.map.globe.replay.power.PowerLayer
+import io.legado.app.ui.map.globe.replay.route.GlobeRiver
 import io.legado.app.ui.map.globe.replay.route.GlobeRoute
 import io.legado.app.ui.map.globe.scene.AtmosphereSpec
 import io.legado.app.ui.map.globe.scene.CloudSpec
@@ -66,6 +68,11 @@ data class FrameSnapshot(
     val visibleLabels: List<Pair<GlobePlace, Float>>,
     val powerLayer: PowerLayer,
     val fallbackResolutions: List<OfflineFallback.Resolution>,
+    /**
+     * 河流水系折线（模型引用，不重算几何）。空 = 兜底无水系：pass 按 [riverVisible] 门
+     * 决定是否描线，空表不崩、不留空管。种子缺口见 [SeedRivers] KDoc。
+     */
+    val rivers: List<GlobeRiver> = emptyList(),
     val sky: SkyFrame? = null,
     /** 道相国学帧状态（N-020）；null = 未入道相，国学图元零残留（冲突 13）。只增字段，既有字段顺序与默认值不动。 */
     val cosmo: CosmoState? = null,
@@ -98,6 +105,7 @@ data class FrameSnapshot(
                 visibleLabels = labels,
                 powerLayer = replay.powers,
                 fallbackResolutions = resolutions,
+                rivers = SeedRivers.all,
                 sky = scene.sky,
             )
         }

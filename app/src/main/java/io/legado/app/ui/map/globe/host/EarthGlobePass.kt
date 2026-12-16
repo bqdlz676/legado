@@ -150,10 +150,28 @@ internal fun EarthGlobePass(
         }
     }
 
-    // 河流水系层：可见性门读快照 riverVisible。现状缺口：球面河流折线未进 ReplayState / 快照装配
-    // （GlobeRiver 模型在 replay/route，无种子水系）；河流折线段就位后挂进本 if 体内。
+    // 河流水系层：可见性门读快照 riverVisible；关 = 整层跳过，一条水线不画。
+    // 打开后逐条把控制点铺成球面弧采样，正面半球描石青水线；空表 / 背面点自然不出线。
+    // 种子水系缺口：SeedRivers 当前兜底为空表，事实坐标灌入后本块自动出图，无需再改 pass。
     if (snapshot.riverVisible) {
-        // 预留：球面河流折线绘制块落点。
+        val worldRadius = GlobeConfig.RADIUS.toDouble()
+        snapshot.rivers.forEach { river ->
+            val projected = river.sampledPoints(worldRadius).map { proj.project(it) }
+            if (projected.size >= 2) {
+                val path = Path()
+                projected.forEachIndexed { i, p ->
+                    if (i == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y)
+                }
+                drawPath(
+                    path,
+                    Color(GlobeTokens.stoneBlue).copy(alpha = RIVER_LINE_ALPHA),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(
+                        width = RIVER_STROKE_PX,
+                        join = androidx.compose.ui.graphics.StrokeJoin.Round,
+                    ),
+                )
+            }
+        }
     }
 
     // 城池光针：沿法线穿出球面 + 顶部金点（切片 18）。
@@ -242,6 +260,12 @@ private fun projOf(host: GlobeHostController, w: Float, h: Float): GlobeProjecti
         pitchDeg = rotator.pitchDeg,
     )
 }
+
+/** 河流水线描边宽度（px）：比行军路线细一档，水系是底图脉络而非主攻线。 */
+private const val RIVER_STROKE_PX = 2.0f
+
+/** 河流水线石青透明度：压在绢帛暗底上可辨，又不抢路线金锋。 */
+private const val RIVER_LINE_ALPHA = 0.55f
 
 /** 地貌数据色（Int RGB）→ Compose Color；12 色 token 之外的地貌色只走门面 spec 派生。 */
 private fun surfaceColor(rgb: Int, alpha: Float = 1f): Color {
