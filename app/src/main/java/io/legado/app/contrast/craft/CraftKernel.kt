@@ -1,4 +1,4 @@
-package io.legado.app.contrast.craft
+package io.legado.app.core.craft
 
 /**
  * 通用工艺状态机内核。
@@ -127,7 +127,8 @@ class CraftKernel(val spec: CraftSpec) {
             a = newVal
             rawA = eff
             // 墨杏旧机 onSetFruits 末尾 rawDot = dot：第一参数成功会把第二参数原始值同步回钳制值。
-            if (spec.resyncSecondaryRawOnPrimarySuccess) rawB = b ?: 0f
+            // 旧机 rawMesh = mesh，mesh 未设时是 MESH_MIN=80，故同步的是规格默认值而非 0f。
+            if (spec.resyncSecondaryRawOnPrimarySuccess) rawB = b ?: spec.defaultSecondary
             knownA = true
         } else {
             b = newVal
