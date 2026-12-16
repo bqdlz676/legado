@@ -8,6 +8,7 @@ import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
+import io.legado.app.core.data.health.HealthBootstrap
 import io.legado.app.core.data.source.DegradationLog
 import io.legado.app.core.pack.InstallOutcome
 import io.legado.app.core.pack.NetworkState
@@ -36,7 +37,7 @@ import splitties.init.appCtx
 /**
  * 数据包列表行：UI 订阅这一份不可变快照渲染，不反向持有下载器 / 安装器状态。
  *
- * @param missing [DataAssets.missSnapshot] 里是否有该片登记的成员路径在场缺失（用于「待补下」提示）。
+ * @param missing 该片登记成员是否在场缺失；优先首轮体检报告 Missing 桶，入口缺席回落 [DataAssets.missSnapshot]（用于「待补下」提示）。
  * @param title 中文可读名，按 packId 前缀 / 关键字映射；认不出时回落 packId 本身。
  */
 data class PackRow(
@@ -146,7 +147,16 @@ object PackRuntime {
         )
     }
 
-    /** 列表行快照：按清单原始次序；已装 / 选中 / 缺失都从现有索引与 miss 快照现算。 */
+    /**
+     * 缺失成员路径集：优先首轮体检报告的 Missing 桶；入口缺席 / 尚未体检回落运行期 missSnapshot。
+     * 读全局入口仅取最近一轮报告快照，不触发新探测；任一段异常都兜底到快照链，不出空集假装完好。
+     */
+    private fun healthMissingPaths(): Set<String> {
+        val report = runCatching { HealthBootstrap.entry()?.lastReport() }.getOrNull()
+        return resolveHealthRead(report, DataAssets.missSnapshot()).missingPaths.toSet()
+    }
+
+    /** 列表行快照：按清单原始次序；已装 / 选中从现有索引现算，缺失口径走 [healthMissingPaths]。 */
     fun rows(): List<PackRow> = manifest.specs.map { spec ->
         PackRow(
             packId = spec.packId,
@@ -156,7 +166,7 @@ object PackRuntime {
             // 若照索引判「未装」，用户会为同一批文件再下一次十几兆。故 P0 一律按可用口径呈现。
             installed = spec.tier == PackTier.P0 || store.isInstalled(spec.packId),
             chosen = selection.isChosen(spec.packId),
-            missing = DataAssets.missSnapshot().any { it in spec.memberPaths },
+            missing = healthMissingPaths().any { it in spec.memberPaths },
             title = titleOf(spec.packId),
         )
     }
