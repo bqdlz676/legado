@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ⚠️ 失效件（2026-12-03 分片迁移 c4e6e6a89）：人物出场扁平单文件已拆片落到
+# people/events/*.json + _index.json，扁平件已移出 assets。本脚本不在任何编排器内，
+# 勿再接线；留档仅作回源，不参与现行生成，禁止重建扁平 JSON。
 """落文 · D-03 R2 廿五史人物事件抽取（纯标准库 + opencc 离线繁简，幂等、不联网、不编译）。
 
 为什么:
@@ -56,7 +59,9 @@ PEOPLE = ASSETS / "people"
 CAMPAIGNS = ASSETS / "map" / "campaigns"
 
 PERSON_TXT = ASSETS / "person.txt"
-OUT_JSON = PEOPLE / "person_events.json"
+# 退役留档：扁平件 person_events.json 已删，现行权威产物在 people/events/ 分片目录
+# （含 _index.json）；本常量仅回指分片目录，脚本本体已停跑，勿据此重建单文件 JSON。
+OUT_JSON = PEOPLE / "events"
 OUT_UNRESOLVED = PEOPLE / "person_events_unresolved.tsv"
 
 # 本次纳入的史书: (书名, 年代窗口起, 年代窗口止；公元前为负数)
