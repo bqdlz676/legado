@@ -88,6 +88,13 @@ class PackageBudgetTest {
     }
 
     @Test
+    fun `内置上限单源钉死 160 MiB`() {
+        // 红点：LIMIT_BYTES 被改回 25 MiB、或拆出第二份字节常量；2026-12-16 用户拍板放宽到 160 MiB。
+        assertEquals(160L * 1024L * 1024L, PackageBudget.LIMIT_BYTES)
+        assertEquals(167_772_160L, PackageBudget.LIMIT_BYTES)
+    }
+
+    @Test
     fun `负字节钳零且空清单放行`() {
         // 红点：负字节穿底把合计算负，或空清单误判超限。
         val broken = PackageBudget.evaluate(
