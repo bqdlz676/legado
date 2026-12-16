@@ -5,11 +5,8 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
+  <!-- 实心填充（切片-24 播放三角属 fill 例外）：无 stroke；同色描边不挂在实心路径上，避免外缘 0.75dp 溢出 -->
   <path
       android:pathData="M8,6 L18,12 L8,18 Z"
-      android:fillColor="#D4A54A"
-      android:strokeColor="#D4A54A"
-      android:strokeWidth="1.5"
-      android:strokeLineCap="round"
-      android:strokeLineJoin="round" />
+      android:fillColor="#D4A54A" />
 </vector>
