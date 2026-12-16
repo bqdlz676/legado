@@ -25,7 +25,7 @@ object AnnotationSetPdfWriter {
         const val PAGE_WIDTH = 595f              // A4 宽 pt
         const val PAGE_HEIGHT = 842f             // A4 高 pt
         const val MARGIN = 48f                   // 四周边距
-        const val BAND_WIDTH = 66f               // 单条目横带宽：主字居中，旁注在此带内横排换行
+        const val BAND_WIDTH = 66f               // 单条目横带宽：主字居左半，旁注居右半横排换行
         const val COVER_TITLE_SIZE = 40f         // 封面书名字号
         const val COVER_META_SIZE = 13f          // 封面日期/落款字号
         const val CHAPTER_TITLE_SIZE = 26f       // 章标题字号
@@ -34,6 +34,7 @@ object AnnotationSetPdfWriter {
         const val CHAR_GAP = 8f                  // 竖排字距
         const val COLUMN_GAP = 24f               // 列距（右起向左）
         const val NOTE_LINE_GAP = 4f             // 旁注行距
+        const val NOTE_GAP = 6f                  // 主字列与右侧旁注列间距，避免两列文字叠印
         const val MAX_CHARS_PER_COLUMN = 26      // 单列正文字数上限，超出另起列
     }
 
@@ -43,11 +44,16 @@ object AnnotationSetPdfWriter {
     fun write(context: Context, data: AnnotationSetData): ByteArray? = runCatching {
         val typeface = loadTypeface(context)
         val pdf = PdfDocument()
-        renderCover(pdf, data, typeface)
-        renderChapters(pdf, data, typeface)
-        val out = ByteArrayOutputStream()
-        pdf.writeTo(out)
-        out.toByteArray()
+        try {
+            renderCover(pdf, data, typeface)
+            renderChapters(pdf, data, typeface)
+            val out = ByteArrayOutputStream()
+            pdf.writeTo(out)
+            out.toByteArray()
+        } finally {
+            // 显式释放原生文档资源，避免中途异常后依赖 GC 回收；close 自身异常吞掉不影响主流程。
+            runCatching { pdf.close() }
+        }
     }.getOrNull()
 
     private fun loadTypeface(context: Context): Typeface = runCatching {
@@ -135,8 +141,8 @@ object AnnotationSetPdfWriter {
         ).filterNotNull().filter { it.isNotEmpty() }.joinToString("　")
 
     /**
-     * 竖排分栏流水：右起逐列，列满换左列，页满另起页；主字竖排居中于横带，
-     * 旁注横排小字在横带内逐行换行。状态全部私有，不跨章泄漏。
+     * 竖排分栏流水：右起逐列，列满换左列，页满另起页；主字竖排居横带左半，
+     * 旁注横排小字居横带右半、逐行换行。状态全部私有，不跨章泄漏。
      */
     private class ChapterFlow(
         private val pdf: PdfDocument,
@@ -190,15 +196,17 @@ object AnnotationSetPdfWriter {
                 if (cursorY + height > Layout.PAGE_HEIGHT - Layout.MARGIN) {
                     nextColumn()
                 }
-                val cx = bandRightX - Layout.BAND_WIDTH / 2f
+                // 主字列居中于横带左半；旁注列起于主字列右侧（规格 §44：字义横排小字注在右侧），两列以 NOTE_GAP 隔开不叠印。
+                val mainCx = bandRightX - Layout.BAND_WIDTH * 3 / 4f
+                val noteX = bandRightX - Layout.BAND_WIDTH / 2f + Layout.NOTE_GAP
                 var y = cursorY
                 chunk.forEach { ch ->
-                    canvas().drawText(ch.toString(), cx, y + Layout.BODY_SIZE, bodyPaint)
+                    canvas().drawText(ch.toString(), mainCx, y + Layout.BODY_SIZE, bodyPaint)
                     y += Layout.BODY_SIZE + Layout.CHAR_GAP
                 }
                 noteForChunk.forEach { line ->
                     y += Layout.NOTE_LINE_GAP
-                    canvas().drawText(line, bandRightX - Layout.BAND_WIDTH, y + Layout.NOTE_SIZE, notePaint)
+                    canvas().drawText(line, noteX, y + Layout.NOTE_SIZE, notePaint)
                     y += Layout.NOTE_SIZE
                 }
                 cursorY = y + Layout.COLUMN_GAP
@@ -234,7 +242,9 @@ object AnnotationSetPdfWriter {
 
         private fun wrapNote(text: String): List<String> {
             if (text.isBlank()) return emptyList()
-            val maxChars = (Layout.BAND_WIDTH / Layout.NOTE_SIZE).toInt().coerceAtLeast(4)
+            // 旁注仅占横带右半，换行字数按右半可用宽度折算，避免注文溢出主字列或超出横带右缘。
+            val noteWidth = Layout.BAND_WIDTH / 2f - Layout.NOTE_GAP
+            val maxChars = (noteWidth / Layout.NOTE_SIZE).toInt().coerceAtLeast(1)
             return text.trim().chunked(maxChars)
         }
     }

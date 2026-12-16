@@ -104,10 +104,10 @@ data class AnnotationSetData(
             return "落文笔记_${clean}_${day}.pdf"
         }
 
-        /** 文件名清洗：去路径分隔符与非法字符，空白压成下划线，空名回落书卷名。 */
+        /** 文件名清洗：非法文件名字符压成下划线（保留原字位置，避免两书名清洗后撞名），空白同样压成下划线，空名回落书卷名。 */
         fun sanitize(name: String): String {
             val cleaned = name.trim()
-                .replace("[/\\:*?\"<>|]".toRegex(), "")
+                .replace("[/\\:*?\"<>|]".toRegex(), "_")
                 .replace("\\s+".toRegex(), "_")
                 .take(60)
             return cleaned.ifBlank { "未命名书卷" }
