@@ -76,7 +76,7 @@ object ComponentTokens {
         ComponentPalette.MASK_EASING[3],
     )
 
-    /** Sheet 弹起默认 ease-out（cubic-bezier(0, 0, 0.2, 1)）。 */
+    /** Sheet 弹起默认 ease-out（cubic-bezier(0, 0, 0.58, 1)；第三控制点 0.58 对齐 ComponentPalette.SHEET_EASING；旧注释 0.2 为失准值，勿照抄）。 */
     val sheetEasing: CubicBezierEasing = CubicBezierEasing(
         ComponentPalette.SHEET_EASING[0],
         ComponentPalette.SHEET_EASING[1],

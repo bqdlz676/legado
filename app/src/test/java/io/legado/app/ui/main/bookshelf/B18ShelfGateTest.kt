@@ -183,7 +183,7 @@ class B18ShelfGateTest {
     }
 
     @Test
-    fun `旧七态到契约单向映射 离线空态档位不串`() {
+    fun `契约六态单向映射 离线空态档位不串`() {
         assertEquals(ComponentVisualState.OFFLINE,
             io.legado.app.ui.components.ComponentVisualState.OFFLINE.toVisualState())
         assertEquals(ComponentVisualState.EMPTY,
