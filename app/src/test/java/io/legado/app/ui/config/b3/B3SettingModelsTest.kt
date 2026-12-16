@@ -164,7 +164,7 @@ class B3SettingModelsTest {
     fun `R11 label maps value and unknown falls back default label`() {
         assertEquals("霞鹜文楷", b3FontLabelFor("lxgw-wenkai"))
         assertEquals("志安瘦金体", b3FontLabelFor("zhian-slender-gold"))
-        assertEquals("Noto Serif SC", b3FontLabelFor(null))
+        assertEquals("Noto Serif SC", b3FontLabelFor(""))
         assertEquals("Noto Serif SC", b3FontLabelFor("old-path.ttf"))
     }
 
