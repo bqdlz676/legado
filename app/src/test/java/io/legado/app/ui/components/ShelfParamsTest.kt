@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /**
  * S-10 书架参数单测：纯 JVM，只用 org.junit 与 kotlin 语言层，
@@ -75,11 +76,21 @@ class ShelfParamsTest {
     @Test
     fun `书名作者进度竖线颜色分别取token单源`() {
         assertEquals(ComponentPalette.TEXT_PRIMARY, ShelfParams.titleColor)
-        // 切片-10:9：作者行云灰 TEXT_TERTIARY。
-        assertEquals(ComponentPalette.TEXT_TERTIARY, ShelfParams.authorColor)
+        // 裁定 §二.2、切片-25:19：作者行石青 STONE_BLUE（与 ShelfTokens.stoneBlue 同源）。
+        assertEquals(ComponentPalette.STONE_BLUE, ShelfParams.authorColor)
         // 裁定 §二.3：进度字云灰 TEXT_TERTIARY；古铜只留在读强调态。
         assertEquals(ComponentPalette.TEXT_TERTIARY, ShelfParams.progressColor)
         assertEquals(ComponentPalette.TEXT_ACCENT, ShelfParams.progressLineColor)
+    }
+
+    @Test
+    fun `作者色源码守卫只引石青单源不回退云灰`() {
+        // 静态护栏：authorColor getter 声明行必须转发 ComponentPalette.STONE_BLUE，
+        // 不得再挂 TEXT_TERTIARY；防止后续改动把作者行色回退成云灰（SHELFGETTER 收口项）。
+        val authorLine = File(sourceRoot, paramsPath).readText().lines()
+            .first { it.trimStart().startsWith("val authorColor") }
+        assertTrue("authorColor 必须引用石青 STONE_BLUE", authorLine.contains("STONE_BLUE"))
+        assertFalse("authorColor 不得回退云灰 TEXT_TERTIARY", authorLine.contains("TEXT_TERTIARY"))
     }
 
     @Test
@@ -128,5 +139,15 @@ class ShelfParamsTest {
             assertFalse(sp.isNaN())
             assertFalse(sp.isInfinite())
         }
+    }
+
+    /** 源码根目录：单测在 app 模块目录或仓库根目录启动都能定位到 main 源码（与相邻守卫测试同口径）。 */
+    private val sourceRoot: File by lazy {
+        sequenceOf(File("src/main/java"), File("app/src/main/java"))
+            .first { it.isDirectory }
+    }
+
+    private companion object {
+        const val paramsPath = "io/legado/app/ui/components/ShelfParams.kt"
     }
 }
