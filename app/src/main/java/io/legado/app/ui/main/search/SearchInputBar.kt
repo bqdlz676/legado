@@ -68,9 +68,12 @@ fun SearchInputBar(
     )
 
     Column(modifier = modifier.fillMaxWidth()) {
+        // 切片-13「居中一个输入框」：框体按 [SearchTokens.INPUT_MAX_WIDTH_RATIO] 收窄并水平居中；
+        // 外层 Column 仍满宽，仅作为居中容器，结果列表宽度不受本框收窄影响。
         Box(
             modifier = Modifier
-                .fillMaxWidth()
+                .align(Alignment.CenterHorizontally)
+                .fillMaxWidth(SearchTokens.INPUT_MAX_WIDTH_RATIO)
                 .height(SearchTokens.INPUT_HEIGHT)
                 .clip(RoundedCornerShape(SearchTokens.r_12))
                 .graphicsLayer { translationY = -lift.toPx() },
@@ -130,7 +133,7 @@ fun SearchInputBar(
 
         Spacer(Modifier.height(8.dp))
 
-        // 切片-13：输入框下方一行字（云灰 12sp）。
+        // 切片-13：输入框下方一行字（云灰 12sp）；随收窄框同宽居中，避免小字贴左缘与框错位。
         androidx.compose.foundation.text.BasicText(
             text = SearchTokens.HINT_GUIDE,
             style = TextStyle(
@@ -139,6 +142,7 @@ fun SearchInputBar(
                 fontSize = 12.sp,
                 letterSpacing = 0.04.sp,
             ),
+            modifier = Modifier.align(Alignment.CenterHorizontally),
         )
     }
 }

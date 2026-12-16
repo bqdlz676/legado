@@ -120,6 +120,25 @@ class SearchContractTest {
     }
 
     @Test
+    fun `input bar centered narrowed width token stays in sane range and is consumed`() {
+        // 切片-13 只写「居中一个输入框」无数值；比例 token 必须落在 (0,1]，
+        // 360dp 典型屏宽下有效框宽 ≥ 280dp，保住一行输入与触控余量。
+        assertTrue(SearchTokens.INPUT_MAX_WIDTH_RATIO > 0f)
+        assertTrue(SearchTokens.INPUT_MAX_WIDTH_RATIO <= 1f)
+        val typicalPhoneWidthDp = 360f
+        assertTrue(typicalPhoneWidthDp * SearchTokens.INPUT_MAX_WIDTH_RATIO >= 280f)
+
+        val tokens = read("SearchTokens.kt")
+        assertTrue(tokens.contains("const val INPUT_MAX_WIDTH_RATIO: Float = 0.9f"))
+
+        val bar = read("SearchInputBar.kt")
+        assertTrue("输入框必须引用宽度上限 token", bar.contains("INPUT_MAX_WIDTH_RATIO"))
+        assertTrue("输入框必须水平居中", bar.contains("CenterHorizontally"))
+        // 注：Modifier 链的实际收窄 / 居中效果属 Compose 布局语义，纯 JVM 测不到，
+        // 需仪器化（instrumented）测试在真机核对；本断言只钉源码引用与 token 数值区间。
+    }
+
+    @Test
     fun `overlay state machine maps all six search load states to bodies`() {
         // D3 收口：旧独立搜索页壳 SearchScreen.kt 已删，六态分支改由浮层状态机
         // [ShelfSearch.bodyOf] 行为锁定——构造每种整页态，断言落区，不再回证死页面源码。
