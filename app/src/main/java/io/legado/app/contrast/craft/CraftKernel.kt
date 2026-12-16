@@ -1,4 +1,4 @@
-package io.legado.app.core.craft
+package io.legado.app.contrast.craft
 
 /**
  * 通用工艺状态机内核。
