@@ -37,7 +37,7 @@ import io.legado.app.contrast.sim.TerrainGrid
 
 /**
  * 推演沙盘屏（ENG-023 自动模式）：选战役 → 点「开始推演」→ 引擎跑完每回合 → 逐回合结果列表 + 终局地图。
- * 换战役只换 JSON（ENG-002）：这里不写任何一场仗的规则，只读 assets/campaigns/*.json + 对应高度图。
+ * 换战役只换 JSON（ENG-002）：这里不写任何一场仗的规则，只读 assets/campaigns 下的战役 JSON + 对应高度图。
  * 边界：资产缺失/解析失败 → CenterHint 兜底（GL-039 不崩溃）。
  */
 @Composable
