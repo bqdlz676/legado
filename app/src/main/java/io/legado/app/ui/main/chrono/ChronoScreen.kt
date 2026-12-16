@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +50,8 @@ import io.legado.app.core.host.moonphase.MoonphaseEvent
 import io.legado.app.core.host.moonphase.MoonphaseHost
 import io.legado.app.core.host.moonphase.MoonphaseStage
 import io.legado.app.help.chrono.Chronology
+import io.legado.app.help.config.AppConfig
+import io.legado.app.help.config.NoParticleRuntimeState
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkDivider
 import io.legado.app.ui.components.InkDividerVariant
@@ -169,6 +172,8 @@ fun ChronoScreen(
 ) {
     val density = LocalDensity.current.density
     val field = remember { ChronoParticleField() }
+    // 关粒子实时订阅：偏好落盘后已组合的金粒层当场跳过，不待重组合。
+    val noParticle by NoParticleRuntimeState.particleDisabledState.collectAsState(initial = AppConfig.noParticle)
     val enter = rememberSpringEnter(visible = true)
 
     // 粒子场帧时钟
@@ -197,6 +202,7 @@ fun ChronoScreen(
     ) {
         // 金色余烬层（背景层，不遮挡文字）；亮度沿用粒子场自身呼吸 alpha，本层不另造发光。
         Canvas(Modifier.fillMaxSize()) {
+            if (noParticle) return@Canvas
             field.update(ms, size.width, size.height, density)
             for (p in field.ring) {
                 drawCircle(

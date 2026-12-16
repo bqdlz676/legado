@@ -3,6 +3,7 @@ package io.legado.app.ui2.fx.render
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -12,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import io.legado.app.help.config.AppConfig
+import io.legado.app.help.config.NoParticleRuntimeState
 import io.legado.app.ui2.fx.budget.BudgetGuard
 import io.legado.app.ui2.fx.particle.ParticleEmitter
 import io.legado.app.ui2.skin.compose.LocalSkin
@@ -40,7 +42,7 @@ fun InkSplatCanvas(
     val spec: SkinSpec = LocalSkin.current
     val ink = Color(spec.palette.particleInk)
     val gold = Color(spec.palette.particleGold)
-    val particlesDisabled = AppConfig.noParticle
+    val particlesDisabled by NoParticleRuntimeState.particleDisabledState.collectAsState(initial = AppConfig.noParticle)
     var lastNanos by remember { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(particlesDisabled) {
