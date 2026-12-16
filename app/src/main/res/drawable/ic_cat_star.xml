@@ -12,21 +12,21 @@
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
   <path
-      android:pathData="M12,3.9 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0"
+      android:pathData="M12,3.9 a1.1,1.1 0 1,0 0,2.2 a1.1,1.1 0 1,0 0,-2.2"
       android:fillColor="@color/ink_brand_copper" />
   <path
-      android:pathData="M18.66,8.74 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0"
+      android:pathData="M18.66,8.74 a1.1,1.1 0 1,0 0,2.2 a1.1,1.1 0 1,0 0,-2.2"
       android:fillColor="@color/ink_brand_copper" />
   <path
-      android:pathData="M16.11,16.56 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0"
+      android:pathData="M16.11,16.56 a1.1,1.1 0 1,0 0,2.2 a1.1,1.1 0 1,0 0,-2.2"
       android:fillColor="@color/ink_brand_copper" />
   <path
-      android:pathData="M7.89,16.56 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0"
+      android:pathData="M7.89,16.56 a1.1,1.1 0 1,0 0,2.2 a1.1,1.1 0 1,0 0,-2.2"
       android:fillColor="@color/ink_brand_copper" />
   <path
-      android:pathData="M5.34,8.74 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0"
+      android:pathData="M5.34,8.74 a1.1,1.1 0 1,0 0,2.2 a1.1,1.1 0 1,0 0,-2.2"
       android:fillColor="@color/ink_brand_copper" />
   <path
-      android:pathData="M12,11.1 a0.9,0.9 0 1,0 1.8,0 a0.9,0.9 0 1,0 -1.8,0"
+      android:pathData="M12,11.1 a0.9,0.9 0 1,0 0,1.8 a0.9,0.9 0 1,0 0,-1.8"
       android:fillColor="@color/ink_brand_copper" />
 </vector>
