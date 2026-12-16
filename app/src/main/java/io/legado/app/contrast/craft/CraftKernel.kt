@@ -100,8 +100,14 @@ class CraftKernel(val spec: CraftSpec) {
         val bothKnown = rawA != null && rawB != null
         if (isPrimary && spec.primaryKnownBeforeIdempotent) knownA = true
 
+        // idempotentRequiresSecondaryUnclamped 只约束"第一参数事件"的幂等判定（墨杏 onSetFruits
+// 用 rawDot == dot 判），不能套到第二参数事件上——墨杏 onSetDot 只看 rawDot == d，
+// 连续两次越界墨密（如 1.5、1.5）第二次在旧机算幂等。
+        // 旧机 dot / fireTemp 等字段初值非空（0f / 0），kernel 的 b 在未设第二参数时是 null；
+        // 与旧机同口径比较必须把 null 视作 0f，否则"连续两次同第一参数"在旧机算幂等、kernel 不算。
+        val bForCompare = b ?: spec.defaultSecondary
         val rawEqual = storedRaw == eff &&
-            (!spec.idempotentRequiresSecondaryUnclamped || (rawB != null && rawB == b))
+            (!isPrimary || !spec.idempotentRequiresSecondaryUnclamped || (rawB != null && rawB == bForCompare))
         val idempotent = when {
             spec.requireBothKnownForIdempotent && !bothKnown -> false
             spec.idempotentCompare == CraftIdempotentCompare.Raw -> rawEqual
@@ -121,7 +127,8 @@ class CraftKernel(val spec: CraftSpec) {
             a = newVal
             rawA = eff
             // 墨杏旧机 onSetFruits 末尾 rawDot = dot：第一参数成功会把第二参数原始值同步回钳制值。
-            if (spec.resyncSecondaryRawOnPrimarySuccess) rawB = b ?: 0f
+            // 旧机 rawMesh = mesh，mesh 未设时是 MESH_MIN=80，故同步的是规格默认值而非 0f。
+            if (spec.resyncSecondaryRawOnPrimarySuccess) rawB = b ?: spec.defaultSecondary
             knownA = true
         } else {
             b = newVal
@@ -163,16 +170,16 @@ class CraftKernel(val spec: CraftSpec) {
     }
 
     private fun recompute(): Float {
-        val av = a ?: 0f
-        val bv = b ?: 0f
+        val av = a ?: spec.defaultPrimary
+        val bv = b ?: spec.defaultSecondary
         val raw = spec.primary.normalize(av) * spec.primary.weight +
             spec.secondary.normalize(bv) * spec.secondary.weight
         return raw.coerceIn(0f, 1f)
     }
 
     private fun evalGate(): Boolean {
-        val av = a ?: 0f
-        val bv = b ?: 0f
+        val av = a ?: spec.defaultPrimary
+        val bv = b ?: spec.defaultSecondary
         val gateOnA = when (spec.gateSource) {
             CraftGateSource.Metric -> metric
             else -> av
@@ -212,8 +219,8 @@ class CraftKernel(val spec: CraftSpec) {
 
     /** 当前只读快照。 */
     fun snapshot(): CraftSnapshot = CraftSnapshot(
-        a = a ?: 0f,
-        b = b ?: 0f,
+        a = a ?: spec.defaultPrimary,
+        b = b ?: spec.defaultSecondary,
         metric = metric,
         flagActive = flagActive,
     )
