@@ -2,6 +2,7 @@ package io.legado.app.ui.book.read.ink
 
 import io.legado.app.help.person.AppearanceRecord
 import io.legado.app.help.person.PersonProfile
+import io.legado.app.help.person.PersonRoutePoint
 import io.legado.app.help.person.PersonSource
 import io.legado.app.ui.book.read.page.ReaderDetailKind
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
@@ -41,6 +42,8 @@ class PersonSheetLinkTest {
             names[personId]?.takeIf { it.isNotBlank() } ?: "人物#${personId.takeLast(6)}"
 
         override fun currentBookId(): String? = "book-1"
+
+        override fun routePointsOf(name: String, personId: String?): List<PersonRoutePoint> = emptyList()
     }
 
     private fun prof(pid: String, name: String): PersonProfile = PersonProfile(

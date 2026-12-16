@@ -2,6 +2,7 @@ package io.legado.app.ui.book.read.ink
 
 import io.legado.app.help.person.AppearanceRecord
 import io.legado.app.help.person.PersonProfile
+import io.legado.app.help.person.PersonRoutePoint
 import io.legado.app.help.person.PersonSource
 import io.legado.app.ui.book.read.page.ReaderDetailKind
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
@@ -44,6 +45,7 @@ class PersonSheetSectionsTest {
         var names: Map<String, String> = emptyMap(),
         var currentBook: String? = "book-1",
         var profilePersonIdArg: String? = null,
+        var routePoints: List<PersonRoutePoint> = emptyList(),
         val onCo: (() -> Unit)? = null,
         val onCandidates: (() -> Unit)? = null,
         val onAppearances: (() -> Unit)? = null,
@@ -73,6 +75,8 @@ class PersonSheetSectionsTest {
             names[personId]?.takeIf { it.isNotBlank() } ?: "人物#${personId.takeLast(6)}"
 
         override fun currentBookId(): String? = currentBook
+
+        override fun routePointsOf(name: String, personId: String?): List<PersonRoutePoint> = routePoints
     }
 
     private fun prof(
@@ -161,13 +165,14 @@ class PersonSheetSectionsTest {
             resolver,
         )
 
-        assertEquals(5, sections.size)
+        assertEquals(6, sections.size)
         assertEquals(
             listOf(
                 PersonSectionKind.ACTION,
                 PersonSectionKind.CAST,
                 PersonSectionKind.TIMELINE,
                 PersonSectionKind.ARCHIVE,
+                PersonSectionKind.ROUTE,
                 PersonSectionKind.DOUBLETS,
             ),
             sections.map { it.kind },
@@ -202,8 +207,8 @@ class PersonSheetSectionsTest {
         )
 
         // ⑤ 同名的其他 2 人：本人已剔除。
-        assertEquals("同名的其他 2 人 ›", sections[4].title)
-        assertEquals(listOf("刘季（异代）", "沛公（唐末）"), sections[4].lines)
+        assertEquals("同名的其他 2 人 ›", sections[5].title)
+        assertEquals(listOf("刘季（异代）", "沛公（唐末）"), sections[5].lines)
     }
 
     // ---------- ① 空段兜底（段不消失，落「无载」） ----------
@@ -234,6 +239,7 @@ class PersonSheetSectionsTest {
                 PersonSectionKind.CAST,
                 PersonSectionKind.TIMELINE,
                 PersonSectionKind.ARCHIVE,
+                PersonSectionKind.ROUTE,
                 PersonSectionKind.DOUBLETS,
             ),
             sections.map { it.kind },
@@ -491,5 +497,36 @@ class PersonSheetSectionsTest {
         val archive = sections.first { it.kind == PersonSectionKind.ARCHIVE }
         assertEquals(listOf("本名", labelZi, labelHao, "封号", "生卒", "谱系"), archive.labels)
         assertEquals(listOf("刘邦", "季", "无载", "无载", "无载", "无载"), archive.lines)
+    }
+
+    // ---------- ④b 一生行迹入口行 ----------
+
+    @Test
+    fun `route 无数据 行落灰态 链接为空不可点`() {
+        val resolver = StubResolver(profile = prof("p-self", "刘邦"))
+        val sections = buildPersonSheetSections(
+            req("刘邦", personId = "p-self"),
+            resolver,
+        )
+        val route = sections.first { it.kind == PersonSectionKind.ROUTE }
+        assertEquals(listOf("一生行迹"), route.lines)
+        assertEquals(listOf(""), route.links)
+        assertFalse(route.gold)
+    }
+
+    @Test
+    fun `route 有数据 行亮暖金 链接带主键前缀`() {
+        val routePoint = PersonRoutePoint("郢", 30.0, 112.0, -296, "任左徒")
+        val resolver = StubResolver(
+            profile = prof("p-self", "刘邦"),
+            routePoints = listOf(routePoint),
+        )
+        val sections = buildPersonSheetSections(
+            req("刘邦", personId = "p-self"),
+            resolver,
+        )
+        val route = sections.first { it.kind == PersonSectionKind.ROUTE }
+        assertTrue(route.gold)
+        assertEquals("route:p-self", route.links.first())
     }
 }

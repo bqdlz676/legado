@@ -75,6 +75,12 @@
             android:label="人物详情"
             android:launchMode="singleTop"
             android:theme="@style/AppTheme.Light" />
+        <!-- 人物一生行迹地图：由人物 Sheet「一生行迹」行拉起，不对外导出 -->
+        <activity
+            android:name=".ui.main.PersonRouteActivity"
+            android:exported="false"
+            android:label="一生行迹"
+            android:theme="@style/AppTheme.Light" />
 
         <!-- 人物关系图 -->
         <activity
