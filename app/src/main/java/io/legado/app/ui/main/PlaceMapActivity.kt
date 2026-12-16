@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import io.legado.app.help.chrono.ContextAnchor
+import io.legado.app.help.chrono.EraAnchorResult
 import io.legado.app.help.place.PlaceDict
 import io.legado.app.help.place.PlaceGeo
 import io.legado.app.help.sensor.GyroBridge
@@ -139,15 +140,20 @@ class PlaceMapActivity : AppCompatActivity() {
         when {
             hit == null -> {
                 // 两表均未收录：走 Missing 兜底，不崩、不空白态之外的假点位
-                emptyMessage = "这个地名还没收录坐标。"
+                emptyMessage = if (candidates.isEmpty()) "这个地名还没收录坐标。"
+                else "当前年代未命中同名地，可在候选中切换。"
             }
 
             geo == null || geo.lat == null || geo.lng == null -> {
                 // Tier3 文献推定只到县，D3 铁律不给点位坐标；沙盘/二维图都只能标点，
-                // 这里把色块说明如实展示出来，不把「大概在某县」伪装成百米精度的点。
-                emptyMessage = geo?.regionLabel?.takeIf { it.isNotBlank() }
-                    ?: hit.note.takeIf { it.isNotBlank() }
-                    ?: "此地文献推定到县，未收录可标点的坐标。"
+                // 这里把色块说明如实展示出来，不把「大概在某县」伪装成百米精度的点；出处如实标注。
+                val citation = hit.source.label.takeIf { it.isNotBlank() }
+                emptyMessage = buildString {
+                    append(geo?.regionLabel?.takeIf { it.isNotBlank() }
+                        ?: hit.note.takeIf { it.isNotBlank() }
+                        ?: "此地文献推定到县，未收录可标点的坐标。")
+                    if (citation != null) append("\n出处：").append(citation)
+                }
             }
 
             else -> {
@@ -190,6 +196,11 @@ class PlaceMapActivity : AppCompatActivity() {
                     else -> 8
                 }
 
+                // 出处标注：Tier2 谭图 / CHGIS 考证坐标必须把图幅记录号带进地图出口；
+                // 无锚点年时朝代档显式标「年代未定」，不留空串。
+                val citation = hit.source.label.takeIf { it.isNotBlank() }
+                val eraLabel = ContextAnchor.eraOf(year)?.takeIf { it.isNotBlank() }
+                    ?: EraAnchorResult.UNKNOWN_LABEL
                 val payload = JSONObject().apply {
                     put("name", hit.name.ifBlank { name })
                     put("lat", lat)
@@ -198,9 +209,10 @@ class PlaceMapActivity : AppCompatActivity() {
                     put("zoom", zoom.toDouble())
                     put("old", old)
                     put("year", year ?: Int.MIN_VALUE)
-                    put("era", ContextAnchor.eraOf(year).orEmpty())
+                    put("era", eraLabel)
                     put("kind", hit.kind.code.toString())
                     put("tier", hit.tier.level)
+                    citation?.let { put("source", it) }
                 }
 
                 val data = java.net.URLEncoder.encode(payload.toString(), "UTF-8")

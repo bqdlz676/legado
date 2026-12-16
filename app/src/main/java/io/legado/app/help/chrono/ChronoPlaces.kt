@@ -55,13 +55,35 @@ object ChronoPlaces {
             }
     }
 
+    /** 同名消歧出口原因：地图 / 气泡按此分流兜底文案，不空态、不把「查无」说成「年代不合」。 */
+    enum class PlaceMissReason {
+        /** 有可默认命中（或未锚定下候选照收，正常出口）。 */
+        NONE,
+
+        /** 查询名为空。 */
+        EMPTY_QUERY,
+
+        /** 两表均无同名候选。 */
+        NO_CANDIDATE,
+
+        /** 已锚定年代，但区间内无任何可默认命中（出区间 / 全 low / 今址参考层）。 */
+        ANCHORED_NONE_HIT,
+
+        /** 未锚定年代：候选照收，但不设默认。 */
+        UNANCHORED,
+    }
+
     data class Resolve(
         val hit: PlaceSeed?,
         val others: List<PlaceSeed>,
         val anchored: Boolean,
         val candidates: List<PlaceSeed>,
+        val reason: PlaceMissReason = PlaceMissReason.NONE,
     ) {
         val hasOthers: Boolean get() = others.isNotEmpty()
+
+        /** 「还有 N 个同名」计数：默认命中之外的同名条目数，供 Sheet 一键切换文案。 */
+        val othersCount: Int get() = others.size
     }
 
     /** 测试 / 资产灌入的覆盖记录：同 id 盖在 D3 结果之上。 */
@@ -129,11 +151,12 @@ object ChronoPlaces {
      * 今址参考层候选即使出现在列表里，也永不进默认命中。
      */
     fun resolve(name: String, year: Int? = null, range: IntRange? = null): Resolve {
+        if (name.isBlank()) return Resolve(null, emptyList(), false, emptyList(), PlaceMissReason.EMPTY_QUERY)
         val cands = candidates(name)
-        if (cands.isEmpty()) return Resolve(null, emptyList(), false, emptyList())
+        if (cands.isEmpty()) return Resolve(null, emptyList(), false, emptyList(), PlaceMissReason.NO_CANDIDATE)
 
         val anchored = year != null || range != null
-        if (!anchored) return Resolve(null, cands, false, cands)
+        if (!anchored) return Resolve(null, cands, false, cands, PlaceMissReason.UNANCHORED)
 
         fun matchLevel(r: PlaceSeed): Int = when {
             year != null && r.inSpan(year) -> 2
@@ -153,7 +176,8 @@ object ChronoPlaces {
         val others = cands.filter { it.id != hit?.id }
         // 候选清单保留全部同名条目（含出区间 / 今址参考层），仅排序靠后，不丢层
         val allSorted = cands.sortedWith(anchorComparator(year, range))
-        return Resolve(hit, others, true, allSorted)
+        val reason = if (hit == null) PlaceMissReason.ANCHORED_NONE_HIT else PlaceMissReason.NONE
+        return Resolve(hit, others, true, allSorted, reason)
     }
 
     private fun anchorComparator(year: Int?, range: IntRange?): Comparator<PlaceSeed> =

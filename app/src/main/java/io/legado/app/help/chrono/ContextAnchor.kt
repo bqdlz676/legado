@@ -300,14 +300,24 @@ object ContextAnchor {
         return Chronology.dynastyOf(v)
     }
 
+    /**
+     * 章节级锚定入口（流水线第一段）：正文 + 书名 → 年代锚点，写回共享总线并返回结果。
+     * 锚不到年代时返回 [EraAnchorResult.UNKNOWN]，不清空既有锚点、不猜年份；
+     * 「年代未定」文案由结果的 [EraAnchorResult.displayLabel] 出口给气泡 / 地图。
+     */
+    fun anchorChapter(text: String, bookTitle: String? = null, knownState: String? = null): EraAnchorResult {
+        val r = EraAnchor.anchor(text, bookTitle, knownState)
+        when {
+            r.year != null -> setYear(r.year, r.state ?: knownState)
+            r.range != null -> setYearRange(r.range, r.state ?: knownState)
+            // 年代未定：保留总线现状，不强写空区间，避免上一章锚点被误清
+        }
+        return r
+    }
+
     /** 从一段正文猜年代：先王公/年号，再人物/地名旁证，再干支；都没把握就留空。 */
     fun guessFromText(text: String, knownState: String? = null) {
-        if (text.isBlank()) return
-        val hit = Chronology.anchorFromText(text, knownState) ?: return
-        when {
-            hit.year != null -> setYear(hit.year, hit.state ?: knownState)
-            hit.from != null && hit.to != null -> setYearRange(hit.from..hit.to, hit.state ?: knownState)
-        }
+        anchorChapter(text, null, knownState)
     }
 
     // ---------- §一 全 app 唯一消歧入口 ----------
