@@ -81,6 +81,8 @@ fun B3SettingHost(
 
     // R9 测试连接结果文案：null = 尚未测试；动作回调内回写，重组进 state。
     var webDavTestSummary by rememberSaveable { mutableStateOf<String?>(null) }
+    // 测试连接成功态：仅回调 ok=true 置真，失败 / 未测试保持 false，成功态圆点不亮。
+    var webDavTestSuccess by rememberSaveable { mutableStateOf(false) }
     // 最近一次试听的降级原因；放行时为 null（正常发声不刷提示）。
     var sfxHint by remember { mutableStateOf<String?>(null) }
 
@@ -109,6 +111,7 @@ fun B3SettingHost(
         ),
         webDavTestSummary = webDavTestSummary,
         cloudSyncSuccess = cloudSyncSuccess,
+        webDavTestSuccess = webDavTestSuccess,
         sfxHint = sfxHint,
     )
 
@@ -143,6 +146,7 @@ fun B3SettingHost(
 
             B3SettingAction.TestWebDav -> actions.testWebDav { ok ->
                 webDavTestSummary = b3WebDavTestSummary(ok)
+                webDavTestSuccess = ok
             }
 
             is B3SettingAction.OpenUrl -> actions.openUrl(action.url)

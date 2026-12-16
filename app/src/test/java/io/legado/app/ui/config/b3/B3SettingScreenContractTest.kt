@@ -93,6 +93,26 @@ class B3SettingScreenContractTest {
         assertTrue(controls.contains("InkFonts.composeFamily"))
     }
 
+    // ── 3.5 WebDAV 测试连接成功态圆点接线闸 ───────────────────────────────────
+
+    @Test
+    fun `WebDav 测试连接成功态挂暖金圆点`() {
+        val state = source("src/main/java/io/legado/app/ui/config/b3/B3SettingUiState.kt")
+        val models = source("src/main/java/io/legado/app/ui/config/b3/B3SettingModels.kt")
+        val groups = source("src/main/java/io/legado/app/ui/config/b3/B3SettingGroups.kt")
+        val screen = source("src/main/java/io/legado/app/ui/config/b3/B3SettingScreen.kt")
+        val host = source("src/main/java/io/legado/app/ui/config/b3/B3SettingHost.kt")
+        val card = source("src/main/java/io/legado/app/ui/card/SettingRowCard.kt")
+        val tokens = source("src/main/java/io/legado/app/ui/card/CardTokens.kt")
+        assertTrue(state.contains("webDavTestSuccess"))
+        assertTrue(models.contains("statusDot: Boolean = false"))
+        assertTrue(groups.contains("statusDot = state.webDavTestSuccess"))
+        assertTrue(screen.contains("statusDot = row.statusDot"))
+        assertTrue(host.contains("webDavTestSuccess = ok"))
+        assertTrue(card.contains("statusDot: Boolean = false"))
+        assertTrue(tokens.contains("statusDotSize"))
+    }
+
     // ── 4. 搜索命中路径（纯函数实跑） ──────────────────────────────────────────
 
     private fun sampleGroups(): List<B3SettingGroup> = listOf(

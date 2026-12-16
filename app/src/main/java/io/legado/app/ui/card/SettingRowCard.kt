@@ -65,7 +65,7 @@ private val groupGap: Dp = 16.dp
  * @param onClick 整行点击回调；适用：导航行拉起下级页面；开关行点击交给右侧开关，不重复触发。
  * @param showDivider 组内分隔线；适用：组内除末行外均为 true，组末行置 false 并留 [groupGap] 分组间隔。
  * @param enabled 禁用态闸；默认 true 保持既有调用零行为变化。false 时整行压淡、轨道压淡、点击与开关回调均不触发，读屏播「不可用」。
- * @param statusDot 成功状态点；true 时在当前值前渲染一枚暖金圆点（既有 success 语义 token，不另造色值）。
+ * @param statusDot 成功状态点（云同步成功 / WebDAV 测试连接成功共用）；默认 false 不渲染、不占常驻槽位；true 时在当前值前渲染一枚暖金圆点（既有 success 语义 token，直径取 [CardTokens.statusDotSize] 单源）。
  */
 @Composable
 fun SettingRowCard(
