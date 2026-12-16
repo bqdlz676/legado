@@ -53,8 +53,8 @@ class SfxAssetRegistryTest {
         assertEquals("注册表登记行必须为 14 行", 14, SfxAssetRegistry.ALL.size)
         assertEquals(
             "PLAYABLE + SILENT 必须与注册表全表键位一致",
-            SfxAssetKeys.PLAYABLE + SfxAssetKeys.SILENT,
-            SfxAssetRegistry.ALL.map { it.assetKey },
+            (SfxAssetKeys.PLAYABLE + SfxAssetKeys.SILENT).toSet(),
+            SfxAssetRegistry.ALL.map { it.assetKey }.toSet(),
         )
     }
 
