@@ -28,6 +28,8 @@ import io.legado.app.ui.book.read.config.PageAnim
 import io.legado.app.ui.book.read.config.PageKeyPanel
 import io.legado.app.ui.book.read.config.PageKeyState
 import io.legado.app.ui.book.read.config.PaddingRegion
+import io.legado.app.ui.book.read.config.ReadAloudActions
+import io.legado.app.ui.book.read.config.ReadAloudLabels
 import io.legado.app.ui.book.read.config.ReadAloudPanel
 import io.legado.app.ui.book.read.config.ReadAloudState
 import io.legado.app.ui.book.read.config.ReadPaddingPanel
@@ -400,22 +402,48 @@ class DialogRewriteSnapshotPartB {
                         speechRateLabel = "1.5",
                         followSystem = false,
                     ),
-                    onPickEngine = {},
-                    onPrevChapter = {},
-                    onNextChapter = {},
-                    onPrevSentence = {},
-                    onPlayPause = {},
-                    onStop = {},
-                    onNextSentence = {},
-                    onTimerChange = {},
-                    onFollowSystem = {},
-                    onSpeechRate = {},
-                    onSpeechReduce = {},
-                    onSpeechAdd = {},
-                    onOpenCatalog = {},
-                    onOpenMainMenu = {},
-                    onOpenBackstage = {},
-                    onOpenSetting = {},
+                    labels = ReadAloudLabels(
+                        playingTitle = "Reading",
+                        pausedTitle = "Paused",
+                        engineTitle = "Engine",
+                        timerTitle = "Timer",
+                        timerOpenLabel = "Sleep timer",
+                        speedTitle = "Speed",
+                        followSystem = "Follow system",
+                        reduceLabel = "Slower",
+                        addLabel = "Faster",
+                        prevChapter = "Prev chapter",
+                        prevSentence = "Prev sentence",
+                        playLabel = "Play",
+                        pauseLabel = "Pause",
+                        stopLabel = "Stop",
+                        nextSentence = "Next sentence",
+                        nextChapter = "Next chapter",
+                        catalog = "Catalog",
+                        mainMenu = "Menu",
+                        backstage = "Backstage",
+                        setting = "Setting",
+                    ),
+                    actions = ReadAloudActions(
+                        onPickEngine = {},
+                        onPrevChapter = {},
+                        onPrevSentence = {},
+                        onPlayPause = {},
+                        onStop = {},
+                        onNextSentence = {},
+                        onNextChapter = {},
+                        onTimerChange = {},
+                        onTimerLabelClick = {},
+                        onFollowSystemChange = {},
+                        onSpeechRateChange = {},
+                        onSpeechReduce = {},
+                        onSpeechAdd = {},
+                        onOpenCatalog = {},
+                        onOpenMainMenu = {},
+                        onOpenBackstage = {},
+                        onOpenSetting = {},
+                        onDismiss = {},
+                    ),
                 )
             }
         }
