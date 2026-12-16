@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- D22 地图沙盘 · 2D地图：细线方框 4,4→20→20→4；左上地名圆点 cx=8 cy=8 r=1.5；右下两条极细斜线暗示经纬 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeWidth="1.5"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M4,4 H20 V20 H4 Z" />
+  <path
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeWidth="1.5"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M6.5,8 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0 Z" />
+  <path
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeWidth="1.5"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M13,18 L18,13 M15.5,19 L19,15.5" />
+</vector>
