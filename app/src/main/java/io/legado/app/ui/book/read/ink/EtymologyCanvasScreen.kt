@@ -78,8 +78,9 @@ internal fun EtymologyCanvasScreen(
             .pointerInput(Unit) {
                 detectVerticalDragGestures(
                     onVerticalDrag = { _, drag ->
-                        // 上滑（drag.y < 0）快进跳阶段；下滑慢看回上一阶段。
-                        if (drag.y < 0f) playback.skipStage() else playback.stepBack()
+                        // 上滑（drag < 0）快进跳阶段；下滑慢看回上一阶段。
+                        // 注：纵向检测器回调的 dragAmount 为单轴 Float（非 Offset），向下滑为正、上滑为负，不可取 .y。
+                        if (drag < 0f) playback.skipStage() else playback.stepBack()
                     },
                 )
             },
