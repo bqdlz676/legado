@@ -311,14 +311,23 @@ class PerformanceCeilingGuardTest {
         assertTrue("漫画页档位不得残留裸 30 字面量", !source.contains("fps >= 30"))
     }
 
-    // ───────────────────── 十、元断言：防测试被删空 ─────────────────────
+    // ───────────────────── 十、PERFTOK2 补挂：shader 行数上限 ─────────────────────
+
+    @Test
+    fun `shader 行数上限 大气20 ocean15 对齐切片19 69 70`() {
+        // 切片-19 L69：大气 fragment shader ≤20 行 GLSL；L70：ocean fragment shader ≤15 行 GLSL。
+        assertEquals(20, PerformanceRedlineTokens.ATMOSPHERE_SHADER_MAX_LINES)
+        assertEquals(15, PerformanceRedlineTokens.OCEAN_SHADER_MAX_LINES)
+    }
+
+    // ───────────────────── 十一、元断言：防测试被删空 ─────────────────────
 
     /**
      * 已覆盖进本守卫的红线条数。新增一条挂守卫的红线，必须同步 +1，
      * 否则元断言会提醒「覆盖数与方法数对不上」。
      */
     private companion object {
-        const val GUARDED_RED_LINE_COUNT: Int = 39
+        const val GUARDED_RED_LINE_COUNT: Int = 40
     }
 
     // 源码扫描守卫的仓库根：单测工作目录为 app 模块，兼容仓根两种布局。

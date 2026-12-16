@@ -52,4 +52,12 @@ object PerformanceRedlineTokens {
 
     /** 启动页粒子总量上限：切片-01:87「Three.js 粒子：≤ 140 粒（墨 50 + 金 80）」。 */
     const val SPLASH_TOTAL_PARTICLE_CAP: Int = 140
+
+    // ───────────────────── shader 行数上限（行 GLSL）─────────────────────
+
+    /** 大气 fragment shader 行数上限：切片-19:69「大气 shader | fragment shader ≤ 20 行 GLSL」。 */
+    const val ATMOSPHERE_SHADER_MAX_LINES: Int = 20
+
+    /** 海洋 fragment shader 行数上限：切片-19:70「ocean shader | fragment shader ≤ 15 行 GLSL」。 */
+    const val OCEAN_SHADER_MAX_LINES: Int = 15
 }
