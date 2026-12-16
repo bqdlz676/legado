@@ -1,9 +1,5 @@
 package io.legado.app.ui.main.search
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.keyframes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -19,8 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,6 +25,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.LoaderDots
 
 /**
  * 落文 · 搜索页兜底 / 加载态（加载 / 空 / 失败 / 离线 / 骨架屏 / 提示条）
@@ -44,41 +39,11 @@ import io.legado.app.ui.components.ComponentTokens
  */
 @Composable
 fun SearchLoadingDots(modifier: Modifier = Modifier) {
-    Row(
+    LoaderDots(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        repeat(3) { index ->
-            Dot(index = index)
-            if (index < 2) Spacer(Modifier.size(8.dp))
-        }
-    }
-}
-
-@Composable
-private fun Dot(index: Int) {
-    val alpha = remember { Animatable(0.25f) }
-    LaunchedEffect(Unit) {
-        alpha.animateTo(
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                animation = keyframes {
-                    durationMillis = 600
-                    0.25f at (index * 150)
-                    1f at (index * 150 + 150)
-                    0.25f at (index * 150 + 300)
-                },
-                repeatMode = RepeatMode.Restart,
-            ),
-        )
-    }
-    Canvas(Modifier.size(8.dp)) {
-        drawCircle(
-            color = SearchTokens.TEXT_TERTIARY.copy(alpha = alpha.value),
-            radius = size.minDimension / 2f,
-        )
-    }
+        dotColor = SearchTokens.TEXT_TERTIARY,
+        dotSize = 8.dp,
+    )
 }
 
 /**

@@ -164,6 +164,12 @@ object ComponentPalette {
     /** 遮罩淡入淡出 200ms */
     const val DURATION_MASK: Int = 200
 
+    /** Sheet 弹起 250ms（切片-15「Sheet 弹起 250ms 默认 ease-out」） */
+    const val DURATION_SHEET: Int = 250
+
+    /** 翻页掀角 400ms（切片-15「翻页掀角 400ms」）；全站翻页过渡只取此档，不再散落在各皮肤时长档。 */
+    const val DURATION_TURN: Int = 400
+
     /** 启动页粒子编排 2800ms（整段不拆分） */
     const val DURATION_BOOT: Int = 2800
 
@@ -180,6 +186,20 @@ object ComponentPalette {
 
     /** 遮罩淡入淡出 cubic-bezier(0.4, 0, 0.6, 1) 对称，不抢 */
     val MASK_EASING: FloatArray = floatArrayOf(0.4f, 0f, 0.6f, 1f)
+
+    /** Sheet 弹起默认 ease-out：cubic-bezier(0, 0, 0.58, 1)，与 Compose `EaseOut` 同值，起手快、落尾减速。 */
+    val SHEET_EASING: FloatArray = floatArrayOf(0f, 0f, 0.58f, 1f)
+
+    // ─────────────────────────── 列表滚动 / 加载指示（切片-15） ───────────────────────────
+
+    /** 列表滚动是否允许橡皮筋回弹；切片-15 定「无橡皮筋回弹」，固定 false，组件不得另开拉伸。 */
+    const val LIST_RUBBER_BAND_ENABLED: Boolean = false
+
+    /** 加载指示器点数：固定三个竖排云灰小点（切片-15「三个竖排云灰小点」），不放菊花。 */
+    const val LOADER_DOT_COUNT: Int = 3
+
+    /** 加载指示器三点依次亮灭一整圈循环时长（ms）：600ms（切片-15「600ms 循环」）。 */
+    const val LOADER_DOT_CYCLE_MS: Int = 600
 
     // ─────────────────────────── 弹簧规格（spring） ───────────────────────────
 

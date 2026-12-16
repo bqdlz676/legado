@@ -1,9 +1,5 @@
 package io.legado.app.ui.components
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,12 +8,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -38,45 +31,20 @@ import io.legado.app.ui.components.contract.ComponentVisualState
  * InkButton 墨触按钮（组件基类，ListItem / Tab 沿用同一套墨触反馈）。
  *
  * - 全站不用 Material ripple；touchstart 泛朱砂：悬浮 8%、按下 16%，120ms 回落。
- * - 七态：默认 / 悬浮 / 点击 / 禁用（云灰 30%）/ 加载（三个金点依次亮灭）/ 空数据 / 离线。
+ * - 七态：默认 / 悬浮 / 点击 / 禁用（云灰 30%）/ 加载（三个云灰点竖排依次亮灭）/ 空数据 / 离线。
  * - 状态取唯一契约模型 [ComponentVisualState]：宿主显式传入非默认态时以传入态为准，否则由
  *   手势快照按优先级解析；禁用 / 加载 / 离线由墨触闸阻止点击回调。
  * - 颜色只取 [ComponentTokens]，不包裹 MaterialTheme。
  */
 enum class InkButtonVariant { PRIMARY, SECONDARY, GHOST }
 
-/** 加载态：三个暖金点依次亮灭（落文金点签名，直径 8dp） */
+/** 加载态：三个云灰小点竖排依次亮灭（切片-15 口径；直径 8dp）。 */
 @Composable
 internal fun InkLoadingDots(
     modifier: Modifier = Modifier,
-    dotColor: Color = ComponentTokens.brandGold,
+    dotColor: Color = ComponentTokens.textTertiary,
 ) {
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        repeat(3) { index ->
-            val anim = remember(index) { Animatable(0.25f) }
-            androidx.compose.runtime.LaunchedEffect(Unit) {
-                anim.animateTo(
-                    targetValue = 1f,
-                    animationSpec = infiniteRepeatable(
-                        animation = keyframes {
-                            durationMillis = ComponentPalette.DURATION_CARD * 2
-                            0.25f at 0
-                            1f at ComponentPalette.DURATION_MICRO + index * 60
-                            0.25f at ComponentPalette.DURATION_CARD * 2
-                        },
-                        repeatMode = RepeatMode.Restart,
-                    ),
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(dotColor.copy(alpha = anim.value)),
-            )
-            if (index < 2) Spacer(Modifier.width(6.dp))
-        }
-    }
+    LoaderDots(modifier = modifier, dotColor = dotColor)
 }
 
 @Composable

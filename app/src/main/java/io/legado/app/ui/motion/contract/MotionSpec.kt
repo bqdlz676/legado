@@ -84,11 +84,12 @@ object MotionSpec {
         "MAP_RISE" to MAP_RISE,
     )
 
-    /** 正常档三档时长（ms）：120 微交互 / 250 卡片气泡 / 350 页面转场，均取自 ComponentPalette。 */
+    /** 正常档时长（ms）：120 微交互 / 250 气泡 · Sheet / 350 卡片浮入 / 400 翻页掀角，均取自 ComponentPalette。 */
     internal fun durationFor(motion: String): Int = when (motion.uppercase()) {
-        "SHEET" -> ComponentPalette.DURATION_CARD
+        "SHEET" -> ComponentPalette.DURATION_SHEET
         "BUBBLE" -> ComponentPalette.DURATION_BUBBLE
-        "PAGE", "PANEL", "MAP_RISE" -> ComponentPalette.DURATION_PAGE
+        "PAGE" -> ComponentPalette.DURATION_TURN
+        "PANEL", "MAP_RISE" -> ComponentPalette.DURATION_PAGE
         "TOAST" -> ComponentPalette.DURATION_CARD
         // 未知名回 PRESS 档，与 springSpecFor 的回退口径保持一致
         else -> ComponentPalette.DURATION_MICRO

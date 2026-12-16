@@ -128,11 +128,11 @@ object InkTokens {
     /** 遮罩淡入淡出 200ms。 */
     const val DURATION_MASK: Int = ComponentPalette.DURATION_MASK
 
-    /** Sheet 弹起 250ms（ComponentPalette 未单列 Sheet 时长，本地保留同口径 250ms）。 */
-    const val DURATION_SHEET: Int = 250
+    /** Sheet 弹起 250ms ease-out；转发全局 [ComponentPalette.DURATION_SHEET]。 */
+    const val DURATION_SHEET: Int = ComponentPalette.DURATION_SHEET
 
-    /** 翻页掀角 400ms（切片-09 §3.3「整页像真实纸张翻过去（400ms）」）。 */
-    const val DURATION_PEEL: Int = VerticalTokens.PAGE_PEEK_DURATION_MS
+    /** 翻页掀角 400ms（切片-15「翻页掀角 400ms」）；转发全局 [ComponentPalette.DURATION_TURN]。 */
+    const val DURATION_PEEL: Int = ComponentPalette.DURATION_TURN
 
     /** 启动页粒子整段编排 2800ms（不拆分）。 */
     const val DURATION_BOOT: Int = ComponentPalette.DURATION_BOOT
@@ -259,12 +259,12 @@ object InkTokens {
     /** 静止超时：用户滚动 / 阅读 3 秒无操作后氛围粒子自动暂停，不白烧 GPU（切片-03）。 */
     const val PARTICLE_IDLE_PAUSE_MS: Long = 3000L
 
-    // ─────────────────────────── 掀角 spring 物理 ───────────────────────────
+    // ─────────────────────────── 掀角 spring 物理（全站 Peel 弹簧唯一数值源） ───────────────────────────
 
-    /** 掀角弹簧刚度（N/m 量级）；与阻尼比配合使整定时间落在 400ms 量级。 */
+    /** 掀角弹簧刚度（N/m 量级）；与阻尼比配合使整定时间落在 400ms 量级。Peel 档唯一数值源，[InkTurnMotion.PEEL_SPEC] 与 [PeelSpring] 兜底档均转发本件。 */
     const val PEEL_SPRING_STIFFNESS: Float = 220f
 
-    /** 掀角弹簧阻尼比：略欠阻尼，纸角到位时留一丝轻微回弹。 */
+    /** 掀角弹簧阻尼比：略欠阻尼，纸角到位时留一丝轻微回弹。同上，单源在本件。 */
     const val PEEL_SPRING_DAMPING_RATIO: Float = 0.75f
 
     // ─────────────────────────── 帧预算 / 性能红线（切片-08） ───────────────────────────

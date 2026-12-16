@@ -51,11 +51,11 @@ object HalfSheetAnchors {
     /** 茶玻遮罩毛玻璃模糊基准（dp，切片-11 §5.1：模糊 12px 基准）。 */
     const val MASK_BLUR_DP: Int = 12
 
-    /** 弹起时长（ms，切片-11 §5.1：250ms ease-out）。 */
-    const val RISE_DURATION_MS: Int = 250
+    /** 弹起时长（ms，切片-15「Sheet 弹起 250ms 默认 ease-out」）；单源 [ComponentPalette.DURATION_SHEET]。 */
+    const val RISE_DURATION_MS: Int = ComponentPalette.DURATION_SHEET
 
-    /** 遮罩淡入淡出时长（ms，切片-11 §5.1：200ms cubic-bezier(0.4,0,0.6,1)）。 */
-    const val MASK_DURATION_MS: Int = 200
+    /** 遮罩淡入淡出时长（ms，切片-15「遮罩 200ms cubic-bezier(0.4,0,0.6,1)」）；单源 [ComponentPalette.DURATION_MASK]。 */
+    const val MASK_DURATION_MS: Int = ComponentPalette.DURATION_MASK
 
     /** 把 Sheet 高度比例夹紧到 [0, 60%] */
     fun clampHeight(fraction: Float): Float =

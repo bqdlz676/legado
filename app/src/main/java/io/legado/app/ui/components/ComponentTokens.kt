@@ -76,6 +76,14 @@ object ComponentTokens {
         ComponentPalette.MASK_EASING[3],
     )
 
+    /** Sheet 弹起默认 ease-out（cubic-bezier(0, 0, 0.2, 1)）。 */
+    val sheetEasing: CubicBezierEasing = CubicBezierEasing(
+        ComponentPalette.SHEET_EASING[0],
+        ComponentPalette.SHEET_EASING[1],
+        ComponentPalette.SHEET_EASING[2],
+        ComponentPalette.SHEET_EASING[3],
+    )
+
     // ── 弹簧规格 ──
 
     fun <T> bubbleSpring() = spring<T>(

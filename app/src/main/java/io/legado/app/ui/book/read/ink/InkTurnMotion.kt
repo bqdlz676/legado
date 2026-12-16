@@ -7,8 +7,8 @@ import kotlin.math.sin
  * 翻页弹簧档位与页缘辉光联动纯口径（X56）。
  *
  * 双风格保留：[PageTurnStyle.PeelCorner]（竖排掀角）/ [PageTurnStyle.Slide]（横排滑动）
- * 各自一档弹簧参数，阻尼比 / 刚度集中在此立档可调；转场进度由既有二阶 spring 积分器
- * [PeelSpring] 物理驱动，不使用固定时长 tween 补间。
+ * 各自一档弹簧参数；Peel 档刚度 / 阻尼比单源在 [InkTokens]，本对象只做命名转发；
+ * 转场进度由既有二阶 spring 积分器 [PeelSpring] 物理驱动，不使用固定时长 tween 补间。
  *
  * 辉光口径：强度只由翻页进度与方向派生——方向决定辉光落在哪条页缘（Prev 左缘 /
  * Next 右缘），进度决定强度包络；静止（进度 0 / 已整定复位）恒为 0，不出静态装饰光。
@@ -29,10 +29,18 @@ data class TurnSpringSpec(
 
 object InkTurnMotion {
 
-    /** PeelCorner 档：略欠阻尼，纸角到位带一丝轻微回弹，整定落在 400ms 量级。 */
-    val PEEL_SPEC: TurnSpringSpec = TurnSpringSpec(stiffness = 260f, dampingRatio = 0.72f)
+    /**
+     * PeelCorner 档：略欠阻尼，纸角到位带一丝轻微回弹，整定落在 400ms 量级。
+     *
+     * 弹簧物理参数单源在 [InkTokens]（PEEL_SPRING_STIFFNESS / PEEL_SPRING_DAMPING_RATIO）；
+     * 本档只做规格命名转发，不在此另写刚度 / 阻尼比字面量，避免两套 Peel 默认值漂移。
+     */
+    val PEEL_SPEC: TurnSpringSpec = TurnSpringSpec(
+        stiffness = InkTokens.PEEL_SPRING_STIFFNESS,
+        dampingRatio = InkTokens.PEEL_SPRING_DAMPING_RATIO,
+    )
 
-    /** Slide 档：偏稳落，少过冲，整页跟手滑出不拖沓。 */
+    /** Slide 档：偏稳落，少过冲，整页跟手滑出不拖沓。横排滑动专属档，不在别处复制。 */
     val SLIDE_SPEC: TurnSpringSpec = TurnSpringSpec(stiffness = 300f, dampingRatio = 0.80f)
 
     /** 风格 → 弹簧档位；未收录形态回落 Peel 档兜底，不抛异常。 */
