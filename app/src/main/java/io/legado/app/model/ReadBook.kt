@@ -19,6 +19,8 @@ import io.legado.app.data.entities.ReadRecord
 import io.legado.app.data.entities.updateSnapshot
 import io.legado.app.data.entities.saveWithCover
 import io.legado.app.help.AppWebDav
+import io.legado.app.help.cloudread.CloudReadSync
+import io.legado.app.help.cloudread.SyncReason
 import io.legado.app.help.HighlightAnchor
 import io.legado.app.help.HighlightMatcher
 import io.legado.app.help.HighlightRuleMatcher
@@ -1919,6 +1921,10 @@ object ReadBook : CoroutineScope by MainScope() {
                     }
                 }
                 book.update()
+                // 规格 §1：读完一章（章节边界）自动推一次云同步；章节未变不触发，避免翻页连带上传。
+                if (chapterChanged) {
+                    CloudReadSync.trigger(SyncReason.CHAPTER_END)
+                }
             }.onFailure {
                 AppLog.put("保存书籍阅读进度信息出错\n$it", it)
             }

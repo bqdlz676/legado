@@ -47,6 +47,12 @@ object NotebookStore {
             .orEmpty(),
     )
 
+    /**
+     * 全量替换本地记录（云同步拉取侧专用）：与 [add] 的去重追加语义不同，
+     * 直接用远端胜出清单整体覆盖；落库失败返回 false，不抛到 UI 层。
+     */
+    fun replaceAll(context: Context, entries: List<Entry>): Boolean = persist(context, entries)
+
     private fun persist(context: Context, entries: List<Entry>): Boolean = runCatching {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()

@@ -362,6 +362,12 @@ internal fun b3SettingGroups(
                     keywords = listOf("backup", "备份"),
                     onClick = { dispatch(B3SettingAction.BackupNow) },
                 ),
+                B3ValueRow(
+                    title = "立即同步",
+                    summary = "推送阅读进度 / 生字本 / 批注 / 书签高亮，并拉取远端更新",
+                    keywords = listOf("cloud", "sync", "云同步", "立即同步", "同步"),
+                    onClick = { dispatch(B3SettingAction.SyncNow) },
+                ),
                 B3InfoRow(
                     title = "从备份文件恢复",
                     // 冲突口径与纯函数 b3PickLaterTimestamp 同参：晚覆盖早、同戳保持本地、不做 diff 合并；

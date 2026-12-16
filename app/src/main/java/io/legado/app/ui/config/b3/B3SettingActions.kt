@@ -13,6 +13,8 @@ import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.data.appDb
 import io.legado.app.help.AppWebDav
 import io.legado.app.help.book.BookHelp
+import io.legado.app.help.cloudread.CloudReadSync
+import io.legado.app.help.cloudread.SyncReason
 import io.legado.app.help.storage.Backup
 import io.legado.app.utils.FileUtils
 import io.legado.app.utils.restart
@@ -46,6 +48,8 @@ class B3SettingActions(
     val shrinkDatabase: () -> Unit,
     /** 本地备份（不附加上传 WebDAV）；失败回吐文案。 */
     val backupNow: () -> Unit,
+    /** 立即触发一次云同步（手动入口）；失败由编排层收口记日志，不抛到 UI。 */
+    val syncNow: () -> Unit,
     /** 测试 WebDAV 连接：连上回 true 显绿点口径，连不上回 false 显失败文案（R9）。 */
     val testWebDav: (onResult: (Boolean) -> Unit) -> Unit,
     /** 落盘 WebDAV 地址 / 账号 / 密码后刷新授权配置。 */
@@ -118,6 +122,11 @@ fun rememberB3SettingActions(): B3SettingActions {
                         context.toastOnUi(R.string.restore_fail)
                     }
                 }
+            },
+            syncNow = {
+                // 触发即返回；联网 / 裁决 / 回写全在编排层 IO 作用域，失败只记日志不 toast 报错。
+                CloudReadSync.trigger(SyncReason.MANUAL)
+                context.toastOnUi(R.string.success)
             },
             testWebDav = { onResult ->
                 scope.launch {

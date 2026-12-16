@@ -141,6 +141,8 @@ fun B3SettingHost(
 
             B3SettingAction.BackupNow -> actions.backupNow()
 
+            B3SettingAction.SyncNow -> actions.syncNow()
+
             B3SettingAction.ClearCache -> actions.clearCache()
 
             B3SettingAction.ClearWebViewData -> actions.clearWebViewData()

@@ -36,6 +36,8 @@ import io.legado.app.data.entities.rule.ExploreRule
 import io.legado.app.data.entities.rule.SearchRule
 import io.legado.app.help.AppFreezeMonitor
 import io.legado.app.help.AppWebDav
+import io.legado.app.help.cloudread.CloudReadSync
+import io.legado.app.help.cloudread.SyncReason
 import io.legado.app.help.CrashHandler
 import io.legado.app.help.DefaultData
 import io.legado.app.help.DispatchersMonitor
@@ -98,6 +100,8 @@ class App : Application() {
         WallpaperTheme.syncWithPreferences(this)
         applyDayNightInit(this)
         registerActivityLifecycleCallbacks(LifecycleHelp)
+        // 规格 §1：App 切后台推一次云同步；回调只触发编排层，失败由编排层收口。
+        LifecycleHelp.onEnterBackground = { CloudReadSync.trigger(SyncReason.BACKGROUND) }
         // 动态快捷方式原由已移除的跨 App ContentProvider.onCreate 承载；封死后迁此重建。
         // 快捷方式失败属可降级项，runCatching 兜底，绝不把启动拖成崩溃。
         runCatching { ShortCuts.buildShortCuts(this) }
