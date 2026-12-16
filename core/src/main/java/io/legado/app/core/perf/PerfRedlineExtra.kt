@@ -16,52 +16,16 @@ package io.legado.app.core.perf
  */
 object PerfRedlineExtra {
 
+    // 注：启动页/阅读背景/地形粒子数与帧率、启动页总量 6 条红线已由基线 PerformanceRedlineTokens 收口，
+    // 本对象不重复定义（单源在 PerformanceRedlineTokens）；其余为基线未覆盖的缺口常量。
+
     // ── 场景粒子数与帧率底线（切片-03 设计token · 粒子 / 帧率表）──────────────
-
-    /**
-     * 切片-03:323 启动页粒子数：60 粒（墨滴坠落 + 金粉粒子）。
-     * 常量已立，消费点待接线。
-     */
-    const val SPLASH_PARTICLE_COUNT: Int = 60
-
-    /**
-     * 切片-03:323 启动页帧率底线：55fps。
-     * 常量已立，消费点待接线。
-     */
-    const val SPLASH_TARGET_FPS: Int = 55
-
-    /**
-     * 切片-03:324 阅读页背景氛围粒子数：40 粒（极淡，不高于 #000 8%）。
-     * 常量已立，消费点待接线。
-     */
-    const val READING_BG_PARTICLE_COUNT: Int = 40
 
     /**
      * 切片-03:324 阅读页背景帧率：保持 60fps，否则降级到静态。
      * 常量已立，消费点待接线。
      */
     const val READING_BG_TARGET_FPS: Int = 60
-
-    /**
-     * 切片-03:325 地图 3D 地形粒子数：200 粒（高程地形 + 光柱 + 粒子上升 + 冲击环）。
-     * 常量已立，消费点待接线。
-     */
-    const val TERRAIN_PARTICLE_COUNT: Int = 200
-
-    /**
-     * 切片-03:325 地图 3D 地形帧率底线：45fps。
-     * 常量已立，消费点待接线。
-     */
-    const val TERRAIN_TARGET_FPS: Int = 45
-
-    // ── 启动页分组粒子总量（切片-01 启动动画）─────────────────────────────
-
-    /**
-     * 切片-01:86 启动页粒子总量上限：≤140 粒（墨 50 + 金 80）。
-     * 墨 / 金分组上限已由启动参数对象的 INK_PARTICLES_MAX=50 / GOLD_PARTICLES_MAX=80
-     * 收口，本常量只补总量红线。常量已立，消费点待接线。
-     */
-    const val SPLASH_TOTAL_PARTICLE_LIMIT: Int = 140
 
     // ── 纹理 atlas 合并（切片-08:31）──────────────────────────────────────
 

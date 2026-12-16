@@ -1,6 +1,7 @@
 package io.legado.app.ui.perf
 
 import io.legado.app.core.perf.PerfRedlineExtra
+import io.legado.app.ui2.perf.PerformanceRedlineTokens
 import io.legado.app.ui.map.sandbox.SandboxConfig
 import io.legado.app.ui.map.globe.GlobeConfig
 import io.legado.app.ui.splash.contract.SplashParams
@@ -20,23 +21,23 @@ import org.junit.Test
  */
 class PerfRedlineExtraGuardTest {
 
-    // ── 切片-03:323 启动页 60 粒 / 55fps ──────────────────────────────────
+    // ── 基线锚点 PerformanceRedlineTokens：切片-03:323 启动页 60 粒 / 55fps ──
 
     @Test
     fun splashParticleCountIs60() {
-        assertEquals(60, PerfRedlineExtra.SPLASH_PARTICLE_COUNT)
+        assertEquals(60, PerformanceRedlineTokens.SPLASH_PARTICLE_CAP)
     }
 
     @Test
     fun splashTargetFpsIs55() {
-        assertEquals(55, PerfRedlineExtra.SPLASH_TARGET_FPS)
+        assertEquals(55, PerformanceRedlineTokens.SPLASH_TARGET_FPS)
     }
 
-    // ── 切片-03:324 阅读背景 40 粒 / 60fps ───────────────────────────────
+    // ── 基线锚点 / 新立：切片-03:324 阅读背景 40 粒 / 60fps ──────────────
 
     @Test
     fun readingBgParticleCountIs40() {
-        assertEquals(40, PerfRedlineExtra.READING_BG_PARTICLE_COUNT)
+        assertEquals(40, PerformanceRedlineTokens.READING_BG_PARTICLE_CAP)
     }
 
     @Test
@@ -44,23 +45,23 @@ class PerfRedlineExtraGuardTest {
         assertEquals(60, PerfRedlineExtra.READING_BG_TARGET_FPS)
     }
 
-    // ── 切片-03:325 地形 200 粒 / 45fps ──────────────────────────────────
+    // ── 基线锚点 PerformanceRedlineTokens：切片-03:325 地形 200 粒 / 45fps ──
 
     @Test
     fun terrainParticleCountIs200() {
-        assertEquals(200, PerfRedlineExtra.TERRAIN_PARTICLE_COUNT)
+        assertEquals(200, PerformanceRedlineTokens.TERRAIN_PARTICLE_CAP)
     }
 
     @Test
     fun terrainTargetFpsIs45() {
-        assertEquals(45, PerfRedlineExtra.TERRAIN_TARGET_FPS)
+        assertEquals(45, PerformanceRedlineTokens.TERRAIN_TARGET_FPS)
     }
 
-    // ── 切片-01:86 启动页总量 ≤140 ───────────────────────────────────────
+    // ── 基线锚点 PerformanceRedlineTokens：切片-01:86 启动页总量 ≤140 ────
 
     @Test
     fun splashTotalParticleLimitIs140() {
-        assertEquals(140, PerfRedlineExtra.SPLASH_TOTAL_PARTICLE_LIMIT)
+        assertEquals(140, PerformanceRedlineTokens.SPLASH_TOTAL_PARTICLE_CAP)
     }
 
     // ── 切片-08:31 atlas 合并前 22 张 ─────────────────────────────────────
