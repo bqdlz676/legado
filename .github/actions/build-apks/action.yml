@@ -47,7 +47,7 @@ runs:
         # 早已用 6g 独堆躲开同一坑，debug 此前是「2g 刚好够用的边界」，多头并行度一波动就翻车。
         # 处置：命令行显式抬到 4g（与 release 同口径只改堆、不改并行度/不降任务），
         # --max-workers=2 与 parallel=false 原样保留；runner 16Gi，Kotlin daemon 5g + 本 build 4g 仍有余量。
-        ./gradlew assembleDebug --no-daemon --build-cache --console=plain --stacktrace \
+        ./gradlew :app:assembleDebug --no-daemon --build-cache --console=plain --stacktrace \
           -Dorg.gradle.jvmargs="-XX:+UseParallelGC -Xmx4g -XX:MaxMetaspaceSize=1g" \
           --max-workers=2 -Dorg.gradle.parallel=false --info \
           2>&1 | tee gradle-assemble-debug.log
