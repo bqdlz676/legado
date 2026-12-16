@@ -717,26 +717,38 @@
         <!-- 桌面小组件：诗句 2×1（壳先行，数据走 WidgetProviderRegistry 空实现兜底） -->
         <receiver
             android:name=".help.widget.WidgetPoem2x1Provider"
-            android:exported="true">
+            android:exported="true"
+            android:label="@string/widget_poem_label">
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/appwidget_poem_2x1_info" />
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
         </receiver>
         <!-- 桌面小组件：进度 4×1（书名 + 朱砂竖线 + 章名） -->
         <receiver
             android:name=".help.widget.WidgetProgress4x1Provider"
-            android:exported="true">
+            android:exported="true"
+            android:label="@string/widget_progress_label">
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/appwidget_progress_4x1_info" />
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
         </receiver>
         <!-- 桌面小组件：进度 4×3（4×1 口径 + 最近 5 个生字） -->
         <receiver
             android:name=".help.widget.WidgetProgress4x3Provider"
-            android:exported="true">
+            android:exported="true"
+            android:label="@string/widget_progress_large_label">
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/appwidget_progress_4x3_info" />
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
         </receiver>
 
         <provider

@@ -3,6 +3,7 @@
      updatePeriodMillis 置 0：每日 8 点精刷走 WidgetRefreshBridge 定时槽，不启用系统周期刷新。 -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_poem_label"
+    android:initialLayout="@layout/widget_poem_2x1"
     android:minHeight="40dp"
     android:minWidth="110dp"
     android:resizeMode="horizontal|vertical"

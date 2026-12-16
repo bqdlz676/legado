@@ -3,6 +3,7 @@
      updatePeriodMillis 置 0：阅读进度随翻页经 WidgetRefreshBridge 刷新，不启用系统周期刷新。 -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_progress_label"
+    android:initialLayout="@layout/widget_progress_4x1"
     android:minHeight="40dp"
     android:minWidth="250dp"
     android:resizeMode="horizontal|vertical"
