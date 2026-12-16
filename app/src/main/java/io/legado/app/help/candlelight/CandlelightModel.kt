@@ -40,6 +40,15 @@ data class CandlelightParams(
         /** 纸面颗粒缺省强度。 */
         const val DEFAULT_GRAIN = 0.25f
 
+        /**
+         * 烛光暖光模拟色温锚点（开尔文 K）：规格口径 2800K。
+         *
+         * 切片-09:7「左上角暖光渐变（模拟烛光 2800K），左上方微暖微亮，右下角略暗」；
+         * 切片-03:101「`gradient mesh` 左上暖光渐变（烛光 2800K）、`noise texture` 宣纸颗粒全覆盖、页边朱砂竖线 `subtle border`」。
+         * 暖色仍取皮肤金轴（gold1↔gold3），本常量只作规格色温单源锚点与守卫目标，不按 Kelvin 自拟 hex。
+         */
+        const val CANDLE_KELVIN: Int = 2800
+
         /** 关闭态恒等参数：三个视觉强度全 0，叠层不画任何东西。 */
         fun disabled(): CandlelightParams =
             CandlelightParams(enabled = false, brightness = MIN, warmth = DEFAULT_WARMTH, vignette = MIN, grain = MIN)

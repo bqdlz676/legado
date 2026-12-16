@@ -1,5 +1,6 @@
 package io.legado.app.ui2.reading
 
+import io.legado.app.help.candlelight.CandlelightParams
 import io.legado.app.ui.book.read.ink.InkTokens
 import io.legado.app.ui.book.read.vertical.VerticalTokens
 import io.legado.app.ui.components.ComponentPalette
@@ -75,6 +76,11 @@ class VerticalLayoutGuardTest {
     @Test
     fun `宣纸噪点颗粒粒度 2px 级`() {
         assertEquals(2f, InkTokens.NOISE_GRID_DP, 1e-6f) // 切片-09:7「叠加 2px noise texture 宣纸颗粒」；切片-03:101「noise texture 宣纸颗粒全覆盖」
+    }
+
+    @Test
+    fun `烛光暖光色温锚定 2800K`() {
+        assertEquals(2800, CandlelightParams.CANDLE_KELVIN) // 切片-09:7「左上角暖光渐变（模拟烛光 2800K）」；切片-03:101「gradient mesh 左上暖光渐变（烛光 2800K）」
     }
 
     // ── §3.3 翻页掀角：时长 / 背面透印 alpha / 缓动曲线 ────────────────────────

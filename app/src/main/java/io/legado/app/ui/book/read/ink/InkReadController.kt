@@ -94,6 +94,12 @@ class InkReadController(
      */
     private val prefsContext: Context = context.applicationContext ?: context
 
+    /**
+     * legacy 横排保留件默认正文 sp（对齐 ReadBookConfig.Config.textSize 数据类默认）。
+     * 仅作「未自定义」基线比对：竖排正文默认 18sp 走规格 token，不改动该 legacy 默认值本身。
+     */
+    private val legacyDefaultTextSizeSp: Int = ReadBookConfig.Config().textSize
+
     /** 竖排正文自绘 View，作为壳底层引擎 View 传入 [InkReaderShell]。 */
     val pageView: VerticalPageView = VerticalPageView(context)
 
@@ -486,12 +492,16 @@ class InkReadController(
     }
 
     /**
-     * 正文竖排字号 px（X16 回注）：取阅读配置自定义字号 [ReadBookConfig.textSize]（sp），
-     * 换算口径与既有工厂 [VerticalLayoutEngineFactory] 一致（sp × 字号缩放）；配置 ≤ 0 兜底 1sp。
+     * 正文竖排字号 px（X16 回注）：竖排规格默认 18sp 走 VerticalTokens.BODY_SP 单源；
+     * 阅读配置现值不同于 legacy 默认基线视为用户已自定义，保留用户值。换算口径与既有工厂
+     * [VerticalLayoutEngineFactory] 一致（sp × 字号缩放）；配置 ≤ 0 兜底 1sp。
      */
     private fun resolveBodySizePx(): Float {
         val metrics = Resources.getSystem().displayMetrics
-        val bodySp = ReadBookConfig.textSize.coerceAtLeast(1).toFloat()
+        val bodySp = VerticalPxResolver.resolveBodySp(
+            configuredSp = ReadBookConfig.textSize,
+            legacyDefaultSp = legacyDefaultTextSizeSp,
+        )
         return VerticalPxResolver.resolve(
             bodySp = bodySp,
             density = metrics.density,
