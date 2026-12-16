@@ -172,13 +172,18 @@ class B3SettingModelsTest {
             b3EInkOptions.map { it.title },
         )
         val animated = b3EInkOptions.first { it.title == "关动画" }
+        val particles = b3EInkOptions.first { it.title == "关粒子" }
+        val threeD = b3EInkOptions.first { it.title == "关 3D" }
         val gray = b3EInkOptions.first { it.title == "黑白灰配色" }
         assertEquals(PreferKey.noAnimScrollPage, animated.key)
+        assertEquals(PreferKey.noParticle, particles.key)
+        assertEquals(PreferKey.no3D, threeD.key)
         assertEquals(PreferKey.enableMangaGray, gray.key)
+        // 四项均已落地真实偏好键与 B3 开关行，互不绑定主开关。
         assertTrue(animated.landed)
+        assertTrue(particles.landed)
+        assertTrue(threeD.landed)
         assertTrue(gray.landed)
-        assertNull(b3EInkOptions.first { it.title == "关粒子" }.key)
-        assertNull(b3EInkOptions.first { it.title == "关 3D" }.key)
     }
 
     @Test

@@ -272,6 +272,20 @@ internal fun b3SettingGroups(
                     keywords = listOf("anim", "动画"),
                 ),
                 B3SwitchRow(
+                    key = PreferKey.noParticle,
+                    title = "关闭粒子特效",
+                    summary = "墨水屏模式下关闭墨爆粒子与章节氛围点云",
+                    def = false,
+                    keywords = listOf("particle", "粒子", "墨爆"),
+                ),
+                B3SwitchRow(
+                    key = PreferKey.no3D,
+                    title = "关闭 3D 地形",
+                    summary = "墨水屏模式下降级地球仪 / 沙盘 / 地图三维渲染",
+                    def = false,
+                    keywords = listOf("3d", "3D", "地形", "地球仪", "沙盘"),
+                ),
+                B3SwitchRow(
                     key = PreferKey.enableMangaGray,
                     title = "黑白灰配色",
                     summary = "剔除彩色，仅保留黑白灰阶",
