@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <!-- 两条连线：上点↔左下点、上点↔右下点 -->
+  <path
+      android:pathData="M12,6 L6,14 M12,6 L18,14"
+      android:strokeWidth="1.5"
+      android:strokeColor="#8B6914"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round" />
+  <!-- 三个小圆点 r=1.5：(12,6)、(6,14)、(18,14) 实心 -->
+  <path
+      android:pathData="M10.5,6 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0 Z M4.5,14 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0 Z M16.5,14 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0 Z"
+      android:fillColor="#8B6914" />
+</vector>
