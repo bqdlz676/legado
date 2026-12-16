@@ -52,6 +52,7 @@ import io.legado.app.R
 import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.ui.about.AboutInkActivity
+import io.legado.app.ui.credits.DataCreditsActivity
 import io.legado.app.ui.about.ReadRecordActivity
 import io.legado.app.ui.book.import.local.ImportBookActivity
 import io.legado.app.ui.book.read.stats.ReadStatsActivity
@@ -242,6 +243,7 @@ private enum class ProfileTarget {
     MARKS,
     SETTINGS,
     ABOUT,
+    DATA_CREDITS,
     DATA_MANAGE,
     IMPORT_BOOK,
     BOOK_SOURCE,
@@ -299,6 +301,11 @@ private fun profileManagedEntries(): List<ProfileEntry> = listOf(
         title = "关于落文",
         summary = "版本、开源许可",
         target = ProfileTarget.ABOUT,
+    ),
+    ProfileEntry(
+        title = "数据来源",
+        summary = "CBDB / CHGIS / SRTM / ctext / 康熙字典出处",
+        target = ProfileTarget.DATA_CREDITS,
     ),
     ProfileEntry(
         title = stringResource(R.string.file_manage),
@@ -515,6 +522,9 @@ private fun Context.dispatchProfileTarget(target: ProfileTarget) {
 
         ProfileTarget.ABOUT ->
             launchProfileIntent(Intent(this, AboutInkActivity::class.java), "关于落文")
+
+        ProfileTarget.DATA_CREDITS ->
+            launchProfileIntent(Intent(this, DataCreditsActivity::class.java), "数据来源出处汇总")
 
         ProfileTarget.DATA_MANAGE ->
             launchProfileIntent(Intent(this, FileManageActivity::class.java), "文件管理")

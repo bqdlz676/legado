@@ -343,6 +343,11 @@
             android:name=".ui.about.AboutInkActivity"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.Light" />
+        <!-- 数据来源出处汇总 -->
+        <activity
+            android:name=".ui.credits.DataCreditsActivity"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppTheme.Light" />
         <!-- 书源管理 -->
         <activity
             android:name=".ui.book.source.manage.BookSourceActivity"
