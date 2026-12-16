@@ -39,6 +39,7 @@ fun ShelfScreen(
     onOpen: (Book) -> Unit,
     onChronology: () -> Unit,
     onCraft: () -> Unit,
+    onSim: () -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
     val filtered = repo.books.filter {
@@ -113,6 +114,10 @@ fun ShelfScreen(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     EntryChip("纪年表 · 鲁隐公", Modifier.weight(1f).tapable(onChronology))
                     EntryChip("工艺折叠实验", Modifier.weight(1f).tapable(onCraft))
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(Modifier.fillMaxWidth()) {
+                    EntryChip("推演沙盘 · 垓下 / 长平", Modifier.fillMaxWidth().tapable(onSim))
                 }
                 Spacer(Modifier.height(24.dp))
             }

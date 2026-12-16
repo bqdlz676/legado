@@ -8,7 +8,7 @@ package io.legado.app.contrast.sim
 object MoraleSystem {
     val ORDER = listOf("high", "steady", "wavering", "broken")
     const val DAY_LIMIT = 8.0
-    const val FATIGUE_MAX = 5.0
+    const val FATIGUE_MAX = 5.0f
 
     fun rank(m: String): Int = ORDER.indexOf(m).let { if (it < 0) 1 else it }
 
