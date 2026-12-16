@@ -37,6 +37,7 @@ import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.InkSwitch
 import io.legado.app.ui.components.list.RowGlyph
+import io.legado.app.ui2.settingspage.SettingsRowTokens
 import io.legado.app.ui2.settingspage.state.SettingItem
 import io.legado.app.ui2.settingspage.state.SettingKind
 import io.legado.app.ui2.skin.compose.LocalSkin
@@ -72,10 +73,12 @@ fun SettingRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            // 行高钉 48dp（切片-25:56「每行 48dp」）；垂直节奏由行高收口，内边距只留横向档。
+            .height(SettingsRowTokens.ROW_HEIGHT_DP.dp)
             .graphicsLayer(scaleX = scale, scaleY = scale)
             // indication = null：行不挂 ripple，按压反馈只走弹簧缩放，符合落文无涟漪口径。
             .clickable(interactionSource = interaction, indication = null, onClick = {})
-            .padding(horizontal = ComponentTokens.spaceSm, vertical = ComponentTokens.spaceSm),
+            .padding(horizontal = ComponentTokens.spaceSm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
     ) {
@@ -93,7 +96,7 @@ fun SettingRow(
                 text = item.title,
                 style = TextStyle(
                     color = Color(spec.palette.textPrimary),
-                    fontSize = 15.sp,
+                    fontSize = SettingsRowTokens.TITLE_FONT_SP.sp,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.Medium,
                 ),
@@ -105,7 +108,7 @@ fun SettingRow(
                     text = item.subtitle,
                     style = TextStyle(
                         color = Color(spec.palette.textSecondary),
-                        fontSize = 12.sp,
+                        fontSize = SettingsRowTokens.VALUE_FONT_SP.sp,
                         fontFamily = FontFamily.SansSerif,
                     ),
                     maxLines = 1,
@@ -214,7 +217,7 @@ private fun ChoiceControl(kind: SettingKind.Choice, onChange: () -> Unit) {
                 text = current,
                 style = TextStyle(
                     color = Color(spec.palette.textSecondary),
-                    fontSize = 13.sp,
+                    fontSize = SettingsRowTokens.VALUE_FONT_SP.sp,
                 ),
             )
         }
@@ -238,7 +241,7 @@ private fun ChoiceControl(kind: SettingKind.Choice, onChange: () -> Unit) {
                         style = TextStyle(
                             color = if (selected) Color(spec.palette.gold1)
                             else Color(spec.palette.textSecondary),
-                            fontSize = 13.sp,
+                            fontSize = SettingsRowTokens.VALUE_FONT_SP.sp,
                         ),
                     )
                 }
@@ -256,7 +259,7 @@ private fun PlainValue(value: String) {
         text = value,
         style = TextStyle(
             color = Color(spec.palette.textSecondary),
-            fontSize = 13.sp,
+            fontSize = SettingsRowTokens.VALUE_FONT_SP.sp,
         ),
     )
 }
