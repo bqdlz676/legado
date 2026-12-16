@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 古刹：底部方框 x6→18 y14→20；中层檐弧 x5→19 y12；顶层尖顶 M12,5 L8,12 L16,12 Z -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:pathData="M6,14 L18,14 L18,20 L6,20 Z"
+      android:strokeWidth="1.5"
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round" />
+  <path
+      android:pathData="M5,12 Q12,9 19,12"
+      android:strokeWidth="1.5"
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round" />
+  <path
+      android:pathData="M12,5 L8,12 L16,12 Z"
+      android:strokeWidth="1.5"
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round" />
+</vector>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 空书架：落文金点 cx12 cy14 r4；点上方竖排小字「空」无字形轮廓，未编码（留裁） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:pathData="M12,10 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0"
+      android:fillColor="@color/ink_brand_gold" />
+</vector>

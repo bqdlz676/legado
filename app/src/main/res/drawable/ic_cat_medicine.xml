@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 药名：研药碗开口弧 x6→18 y12 + 圆底弧；碗内极小杵 x12 y8→10 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:pathData="M6,12 L18,12"
+      android:strokeWidth="1.5"
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round" />
+  <path
+      android:pathData="M6,12 Q6,18 12,18 Q18,18 18,12"
+      android:strokeWidth="1.5"
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round" />
+  <path
+      android:pathData="M12,8 L12,10"
+      android:strokeWidth="1.5"
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round" />
+</vector>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 名食：宽口弧 x5→19 y10；碗底弧 x8→16 y12→18；碗上方两条热气细弧 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:pathData="M5,10 L19,10"
+      android:strokeWidth="1.5"
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round" />
+  <path
+      android:pathData="M5,10 Q6,18 12,18 Q18,18 19,10"
+      android:strokeWidth="1.5"
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round" />
+  <path
+      android:pathData="M9,7 Q10,5 9,3"
+      android:strokeWidth="1.5"
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round" />
+  <path
+      android:pathData="M15,7 Q16,5 15,3"
+      android:strokeWidth="1.5"
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round" />
+</vector>

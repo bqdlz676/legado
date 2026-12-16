@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 山川：中峰 M10,8 L12,4 L14,8；左峰 M7,10 L9,8 L11,10；右峰 M13,10 L15,7 L17,10；地平线 x5→19 y15 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:pathData="M10,8 L12,4 L14,8"
+      android:strokeWidth="1.5"
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round" />
+  <path
+      android:pathData="M7,10 L9,8 L11,10"
+      android:strokeWidth="1.5"
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round" />
+  <path
+      android:pathData="M13,10 L15,7 L17,10"
+      android:strokeWidth="1.5"
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round" />
+  <path
+      android:pathData="M5,15 L19,15"
+      android:strokeWidth="1.5"
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round" />
+</vector>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 云层开关：两重叠半弧横条云，上弧 x5→19 y8 波浪凸起，下弧 x7→17 y14 波浪凸起 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:pathData="M5,11 Q8.5,6 12,10 Q15.5,6 19,11"
+      android:strokeWidth="1.5"
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round" />
+  <path
+      android:pathData="M7,15 Q9.5,11 12,14 Q14.5,11 17,15"
+      android:strokeWidth="1.5"
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round" />
+</vector>
