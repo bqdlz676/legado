@@ -181,6 +181,13 @@ fun SandboxScreenHost(
                     .fillMaxWidth()
                     .padding(ComponentTokens.spaceXl),
             ) {
+                // 阶段点优先取战役 JSON `phases`；缺阶段定义时按总回合等分兜底，总回合缺失则不画伪点。
+                val timelinePhases = campaign?.phases.orEmpty().ifEmpty {
+                    SandboxTimeline.fallbackPhases(
+                        totalRounds = campaign?.durationRounds ?: 0,
+                        segmentCount = SandboxConfig.FALLBACK_PHASE_SEGMENTS,
+                    )
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     BasicText(
                         text = "回合 ${interaction.turn.toInt()}",
@@ -191,10 +198,10 @@ fun SandboxScreenHost(
                         ),
                     )
                     Spacer(Modifier.width(ComponentTokens.spaceLg))
-                    PhaseDots(interaction)
+                    PhaseDots(interaction, timelinePhases)
                 }
                 Spacer(Modifier.height(ComponentTokens.spaceMd))
-                TimelineLine(interaction.turn, campaignRounds = 30)
+                TimelineLine(interaction.turn, campaignRounds = campaign?.durationRounds ?: 0)
             }
         } else {
             // 剧场模式唯一出口：左下角半透明「退出剧场」；按压微缩放 + 金辉泛色，不挂 Material ripple。
@@ -261,12 +268,13 @@ private fun TheaterExitButton(interaction: SandboxInteraction, modifier: Modifie
 }
 
 @Composable
-private fun PhaseDots(interaction: SandboxInteraction) {
+private fun PhaseDots(interaction: SandboxInteraction, phases: List<CampaignPhase>) {
     val palette = LocalSkin.current.palette
-    // 阶段铜点由战役阶段驱动；沙盘种子阶段点在时间轴下方，当前阶段点亮暖金，其余暗。
+    // 阶段铜点由战役阶段边界驱动：按当前回合派生点亮段，其余暗；空表不画点，金线时间轴保留。
+    val activeIndex = SandboxTimeline.phaseIndexForTurn(interaction.turn, phases)
     Row {
-        repeat(4) { index ->
-            val active = interaction.currentPhaseLabel != null && index == 0
+        phases.forEachIndexed { index, _ ->
+            val active = index == activeIndex
             Spacer(Modifier.width(ComponentTokens.spaceMd))
             Canvas(Modifier.size(ComponentTokens.spaceMd)) {
                 drawCircle(
@@ -296,10 +304,16 @@ private fun TimelineLine(turn: Double, campaignRounds: Int) {
     }
 }
 
-/** 默认场景：战役 JSON 栅格优先；未读到时回落 DEM 缓存；首帧 Flat 兜底。 */
+/**
+ * 默认场景：战役 JSON 栅格优先；未读到时回落 DEM 缓存。
+ *
+ * 首帧不阻塞：组合期只拿已就位的占位高程（无战役、缓存未命中即 [TerrainElevation.Flat]），
+ * 战役栅格 / DEM 真值都走各自后台装载链路，回填后状态变更触发重组换高程；本函数不在
+ * 组合期做同步解码。真实 DEM 解码链未闭合属已知项，不在本件改动。
+ */
 @Composable
 private fun rememberSandboxScene(campaign: CampaignTerrain?): SandboxScene {
-    val demElevation = rememberDemElevation()
+    val demElevation = rememberDemElevation(enabled = campaign == null)
     val elevation = campaign?.elevation ?: demElevation
     return remember(elevation, campaign) { defaultScene(elevation, campaign) }
 }
@@ -307,17 +321,26 @@ private fun rememberSandboxScene(campaign: CampaignTerrain?): SandboxScene {
 /**
  * 订阅 DEM 缓存状态：组合期只读 [DemTerrainCache.peek]，不做同步解码；
  * 未命中时 [DemTerrainLoader.load] 在后台触发解码，写回后观察回调刷新本状态。
+ *
+ * [enabled] 为 false（战役栅格已就位）时不订阅、不触发后台解码，避免首帧与战役解析
+ * 抢后台解码 / 内存；此时返回 Flat 占位，高程由战役栅格提供。
  */
 @Composable
-private fun rememberDemElevation(): TerrainElevation {
+private fun rememberDemElevation(enabled: Boolean): TerrainElevation {
     val context = LocalContext.current
     var state by remember {
-        mutableStateOf<TerrainElevation?>(DemTerrainCache.peek(DemTerrainLoader.ASSET_PATH))
+        mutableStateOf<TerrainElevation?>(
+            if (enabled) DemTerrainCache.peek(DemTerrainLoader.ASSET_PATH) else null,
+        )
     }
-    DisposableEffect(context) {
-        DemTerrainLoader.load(context)
-        val unsubscribe = DemTerrainCache.observe(DemTerrainLoader.ASSET_PATH) { state = it }
-        onDispose { unsubscribe() }
+    DisposableEffect(context, enabled) {
+        val unsubscribe = if (enabled) {
+            DemTerrainLoader.load(context)
+            DemTerrainCache.observe(DemTerrainLoader.ASSET_PATH) { state = it }
+        } else {
+            null
+        }
+        onDispose { unsubscribe?.invoke() }
     }
     return state ?: TerrainElevation.Flat
 }

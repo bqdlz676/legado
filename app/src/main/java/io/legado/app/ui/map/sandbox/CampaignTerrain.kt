@@ -39,6 +39,19 @@ class CampaignGridElevation(
     }
 }
 
+/**
+ * 战役叙事阶段（切片-06 §时间轴与阶段切换：篆章节点跳到该 phase 第一回合）。
+ *
+ * 区间口径：半开 [start, end)，末段 end 闭；阶段边界来自战役 JSON `phases`，
+ * 壳层只按回合派生点亮段，不在 UI 层重算分段。
+ */
+data class CampaignPhase(
+    val label: String,
+    val note: String?,
+    val start: Int,
+    val end: Int,
+)
+
 /** 战役沙盘装载结果：高程采样器 + 焦点 + 实测高程 + 内建水系；资产缺省时壳层回落 DEM / 种子。 */
 data class CampaignTerrain(
     val id: String,
@@ -49,6 +62,10 @@ data class CampaignTerrain(
     val maxEl: Double,
     val elevation: TerrainElevation,
     val rivers: List<RiverLine>,
+    /** 推演回合上限：JSON `duration` 单源；缺省取阶段最大 end，再缺为 0（壳层进度按 0 兜底）。 */
+    val durationRounds: Int,
+    /** 叙事阶段分段；空表时时间轴按总回合等分兜底，不画伪阶段点。 */
+    val phases: List<CampaignPhase>,
 )
 
 /** 战役 JSON → [CampaignTerrain] 解析器（纯 JVM，Gson；残缺字段兜底，关键栅格缺失返 null）。 */
@@ -77,6 +94,7 @@ object CampaignTerrainParser {
         val cellKm = (spanEastKm / cols).coerceAtLeast(1e-6)
         val reliefFull = SandboxConfig.CAMPAIGN_CELL_LIFT_RATIO * cellKm
         val elevation = CampaignGridElevation(cols, rows, data, bbox, reliefFull)
+        val phases = phasesOf(obj)
         return CampaignTerrain(
             id = obj.str("id", "unknown"),
             title = obj.str("title", "战役沙盘"),
@@ -86,6 +104,8 @@ object CampaignTerrainParser {
             maxEl = hiEl,
             elevation = elevation,
             rivers = riversOf(terrain, bbox),
+            durationRounds = roundsOf(obj, phases),
+            phases = phases,
         )
     }
 
@@ -127,9 +147,76 @@ object CampaignTerrainParser {
         return out
     }
 
+    private fun phasesOf(obj: JsonObject): List<CampaignPhase> {
+        val arr: JsonArray = obj.getAsJsonArray("phases") ?: return emptyList()
+        val out = ArrayList<CampaignPhase>()
+        arr.forEachIndexed { i, el ->
+            if (!el.isJsonObject) return@forEachIndexed
+            val seg = el.asJsonObject
+            val start = seg.primitiveInt("start", 0)
+            val end = seg.primitiveInt("end", 0)
+            // 退化段（end ≤ start）直接丢弃，不让时间轴出现零宽 / 倒序分段。
+            if (end <= start) return@forEachIndexed
+            val note = if (seg.has("note") && seg.get("note").isJsonPrimitive) {
+                seg.getAsJsonPrimitive("note").asString
+            } else null
+            out.add(CampaignPhase(seg.str("phase", "阶段${i + 1}"), note, start, end))
+        }
+        return out
+    }
+
+    /** 回合上限单源取 `duration`；缺省 / 非法时回落到阶段最大 end；都缺为 0，不在引擎内置默认回合数。 */
+    private fun roundsOf(obj: JsonObject, phases: List<CampaignPhase>): Int {
+        val raw = obj.primitiveInt("duration", 0)
+        if (raw > 0) return raw
+        return phases.maxByOrNull { it.end }?.end ?: 0
+    }
+
     private fun JsonObject.str(key: String, fallback: String): String =
         if (has(key) && get(key).isJsonPrimitive) get(key).asString else fallback
 
     private fun JsonObject.primitiveDouble(key: String, fallback: Double): Double =
         if (has(key) && get(key).isJsonPrimitive) get(key).getAsNumber().toDouble() else fallback
+
+    private fun JsonObject.primitiveInt(key: String, fallback: Int): Int =
+        if (has(key) && get(key).isJsonPrimitive) get(key).getAsNumber().toInt() else fallback
+}
+
+/**
+ * 沙盘时间轴纯函数（纯 JVM，可单测）：阶段索引派生、无阶段定义时的等分兜底分段。
+ *
+ * 口径：阶段区间半开 [start, end)，末段 end 闭；回合越界钳到首 / 末段；
+ * [phases] 为空时 [phaseIndexForTurn] 返回 -1（壳层据此走等分兜底或不画阶段点）。
+ */
+object SandboxTimeline {
+
+    /** 当前回合落在第几段；phases 为空返 -1；非有限回合按首段处理，不抛异常。 */
+    fun phaseIndexForTurn(turn: Double, phases: List<CampaignPhase>): Int {
+        if (phases.isEmpty()) return -1
+        if (!turn.isFinite()) return 0
+        if (turn <= phases.first().start) return 0
+        if (turn >= phases.last().end) return phases.lastIndex
+        phases.forEachIndexed { index, phase ->
+            if (turn >= phase.start && turn < phase.end) return index
+        }
+        // 区间缝隙 / 乱序兜底：取 start 不大于当前回合的最后一段；再不行回落首段。
+        val fallback = phases.indexOfLast { it.start <= turn }
+        return if (fallback >= 0) fallback else 0
+    }
+
+    /**
+     * 无阶段定义时按总回合等分兜底；总回合 ≤ 0 或段数 ≤ 0 返回空表
+     * （时间轴保留金线，不画伪阶段点）。
+     */
+    fun fallbackPhases(totalRounds: Int, segmentCount: Int): List<CampaignPhase> {
+        if (totalRounds <= 0 || segmentCount <= 0) return emptyList()
+        // 段数钳到总回合数：跨段 <1 回合时截断会切出零宽段（如 3 回合 4 段），该段永远点不亮
+        val segments = minOf(segmentCount, totalRounds)
+        val span = totalRounds.toDouble() / segments
+        return List(segments) { i ->
+            val start = (span * i).toInt()
+            val end = if (i == segments - 1) totalRounds else (span * (i + 1)).toInt()
+            CampaignPhase(label = "阶段${i + 1}", note = null, start = start, end = end)
+        }
+    }
 }

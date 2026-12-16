@@ -116,6 +116,9 @@ object SandboxConfig {
     /** 自动播放每回合时长：1.2s。 */
     const val TURN_DURATION_MS: Long = 1200L
 
+    /** 无 `phases` 定义时时间轴等分兜底段数（布局兜底口径，非规格数值；有战役阶段时不使用）。 */
+    const val FALLBACK_PHASE_SEGMENTS: Int = 4
+
     /** 信息卡自动消失时长：3 秒，不遮挡地形。 */
     const val INFO_CARD_TTL_MS: Long = 3000L
 
