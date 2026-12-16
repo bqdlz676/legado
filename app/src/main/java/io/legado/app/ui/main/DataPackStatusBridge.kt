@@ -1,5 +1,6 @@
 package io.legado.app.ui.main
 
+import io.legado.app.core.data.health.HealthBootstrap
 import io.legado.app.core.pack.PackTier
 import io.legado.app.help.data.PackRow
 import io.legado.app.help.data.PackRuntime
@@ -43,6 +44,20 @@ object DataPackStatusBridge {
 
     /** 缺口片数量。 */
     fun missingCount(): Int = missingItems().size
+
+    /**
+     * 重新体检：IO 调度器触发已登记入口跑一轮全域对账并回读一句话摘要。
+     *
+     * 入口缺席（未启动 / 装配失败）返 null；探测异常返人读失败文案，不抛穿透到页面。
+     * 本动作只触发既有 `HealthEntry.refresh()`，不另建探针、不重复装配入口。
+     */
+    suspend fun reinspect(): String? = withContext(Dispatchers.IO) {
+        val entry = runCatching { HealthBootstrap.entry() }.getOrNull()
+            ?: return@withContext null
+        runCatching { entry.refresh() }
+            .map { entry.oneLineSummary() }
+            .getOrElse { "体检异常：${it.message ?: it.javaClass.simpleName}" }
+    }
 
     /** 勾选一片纳入下一批下载；持久化与选择集注入归 [PackRuntime.setChosen]。 */
     fun setChosen(packId: String, chosen: Boolean) {

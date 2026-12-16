@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -38,15 +39,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import io.legado.app.core.pack.PackProgress
 import io.legado.app.core.pack.PackTier
 import io.legado.app.help.data.PackRuntime
+import io.legado.app.ui.main.DataPackStatusBridge
 import io.legado.app.ui2.emptystate.EmptyStateVariants
 import io.legado.app.ui2.emptystate.EmptyVariant
 import io.legado.app.ui2.skin.compose.LocalSkin
@@ -76,7 +81,8 @@ fun DataStoreScreen(
     // 页面级版本信息（X99）：App 版本号 + 清单包体生成时间；装配时读一次，行内版本字段由快照带出。
     val pageMeta = remember { PackManagerController.pageMeta() }
     // 体检摘要：首轮报告在场回读 HealthEntry 一句话结论；入口缺席为 null，不占槽位、不造文案。
-    val healthLine = remember { PackManagerController.healthSummaryLine() }
+    // 用可变态承接：页内重新体检 / 页面 Resume 回读最新一轮报告后就地刷新，不再停留在进页快照。
+    var healthLine by remember { mutableStateOf(PackManagerController.healthSummaryLine()) }
     val controllerProgress by PackManagerController.progress.collectAsState()
     val runtimeProgress by PackRuntime.progress.collectAsState()
     // 单片进度优先；批次（一键补齐）回落既有运行时流。
@@ -114,6 +120,24 @@ fun DataStoreScreen(
         }
     }
 
+    /** 重新体检：IO 跑一轮全域对账；忙碌期防连点；收口后回读摘要与清单快照，不沿用上一轮旧结论。 */
+    fun runReinspect() {
+        if (busy) return
+        scope.launch {
+            busy = true
+            val outcome = runCatching { DataPackStatusBridge.reinspect() }
+            busy = false
+            val summary = outcome.getOrNull()
+            notice = when {
+                outcome.isFailure -> "体检异常：${outcome.exceptionOrNull()?.message ?: "未知"}"
+                summary == null -> "体检入口尚未装配，稍后再试"
+                else -> summary
+            }
+            healthLine = PackManagerController.healthSummaryLine()
+            refresh()
+        }
+    }
+
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val packId = pendingImportPackId
         pendingImportPackId = null
@@ -128,6 +152,22 @@ fun DataStoreScreen(
     }
 
     LaunchedEffect(Unit) { refresh() }
+
+    // 跨页回读：他页重跑体检后本页 Resume 时重新拉取最近一轮报告摘要与清单；
+    // owner 取不到不订阅，Composition 释放随 onDispose 摘观察者，不留泄漏引用。
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                healthLine = PackManagerController.healthSummaryLine()
+                refresh()
+            }
+        }
+        if (lifecycleOwner != null) lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            if (lifecycleOwner != null) lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
 
     /** 打开 zip 选择器：选定后按当前行交本地导入链路。 */
     fun launchImport(row: PackManagerController.PackView) {
@@ -196,6 +236,7 @@ fun DataStoreScreen(
                     refresh()
                 },
                 onRefresh = ::refresh,
+                onReinspect = ::runReinspect,
                 onFillAll = {
                     scope.launch {
                         busy = true
@@ -258,6 +299,7 @@ private fun ReadyContent(
     onToggleChosen: (PackManagerController.PackView) -> Unit,
     onRepair: (PackManagerController.PackView) -> Unit,
     onRefresh: () -> Unit,
+    onReinspect: () -> Unit,
     onFillAll: () -> Unit,
     onReverifyAll: () -> Unit,
     onRetryBoundary: () -> Unit,
@@ -322,6 +364,7 @@ private fun ReadyContent(
         BottomBar(
             busy = busy,
             onRefresh = onRefresh,
+            onReinspect = onReinspect,
             onFillAll = onFillAll,
             onReverifyAll = onReverifyAll,
         )
@@ -487,11 +530,12 @@ private fun NoticeBanner(msg: String) {
     }
 }
 
-/** 底部操作条：重新载入清单，一键补齐缺失，一键重校验全部。 */
+/** 底部操作条：重新载入清单，重新体检，一键补齐缺失，一键重校验全部。 */
 @Composable
 private fun BottomBar(
     busy: Boolean,
     onRefresh: () -> Unit,
+    onReinspect: () -> Unit,
     onFillAll: () -> Unit,
     onReverifyAll: () -> Unit,
 ) {
@@ -499,19 +543,21 @@ private fun BottomBar(
         Modifier.fillMaxWidth().padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        BottomButton("重新载入", plain = true, enabled = !busy, onClick = onRefresh)
-        BottomButton("补齐缺失", plain = false, enabled = !busy, onClick = onFillAll)
-        BottomButton("重校验全部", plain = true, enabled = !busy, onClick = onReverifyAll)
+        BottomButton("重新载入", plain = true, enabled = !busy, onClick = onRefresh, modifier = Modifier.weight(1f))
+        BottomButton("重新体检", plain = true, enabled = !busy, onClick = onReinspect, modifier = Modifier.weight(1f))
+        BottomButton("补齐缺失", plain = false, enabled = !busy, onClick = onFillAll, modifier = Modifier.weight(1f))
+        BottomButton("重校验全部", plain = true, enabled = !busy, onClick = onReverifyAll, modifier = Modifier.weight(1f))
     }
 }
 
-/** 底部按钮：强调底为补齐缺失，凹陷底为重载 / 重校验；忙碌期禁用防连点。 */
+/** 底部按钮：强调底为补齐缺失，凹陷底为重载 / 体检 / 重校验；忙碌期禁用防连点。 */
 @Composable
 private fun BottomButton(
     label: String,
     plain: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val spec = LocalSkin.current
     val background = if (plain) {
@@ -525,7 +571,7 @@ private fun BottomButton(
         Color(spec.palette.textPrimary)
     }
     Box(
-        Modifier
+        modifier
             .background(background, RoundedCornerShape(10.dp))
             .padding(horizontal = 16.dp, vertical = 10.dp)
             .clickable(enabled = enabled, onClick = onClick),
