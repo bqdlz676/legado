@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# ⚠️ 一次性留档：扁平→分片迁移已于 2026-12-03（c4e6e6a89）跑完一轮，775 片 + 索引
+# 落地；build() 为历史一次性动作，勿再接线。--check 仍按 people/events/ 分片与
+# _index.json 做只读一致性校验，可继续使用。
 """人物出场单文件 → 按书分片（2026-12-03 GitHub 100 MB 硬限事故产物）。
 
 为什么要有它：`people/person_events.json` 一轮扩到 23 万人物后长到 147.5 MiB，
@@ -19,6 +22,8 @@ import sys
 
 ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                       "app", "src", "main", "assets")
+# SRC 指向的扁平单文件已移出 assets；路径名保留仅用于 --check 探测扁平件残留。
+# 现行权威产物：OUT_DIR 分片 + INDEX 索引；build() 勿再跑。
 SRC = os.path.join(ASSETS, "people", "person_events.json")
 OUT_DIR = os.path.join(ASSETS, "people", "events")
 INDEX = os.path.join(OUT_DIR, "_index.json")
