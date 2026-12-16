@@ -21,14 +21,14 @@ data class VerticalGrid(
     /** 单页容量（字）。 */
     val capacity: Int get() = cols * rows
 
-    /** 把一页文本按「先上后下、列自右向左」铺成格子。 */
+    /**
+     * 把一页文本按「先上后下、列自右向左」铺成格子。
+     * 落位几何交给 Legado 排版引擎（经 GL-013 唯一门面 LayoutEngine）：本类只管页容量切页与像素换算。
+     */
     fun layout(pageText: String): List<VerticalCell> {
-        val out = ArrayList<VerticalCell>(capacity)
-        for ((i, ch) in pageText.withIndex()) {
-            if (i >= capacity) break
-            out.add(VerticalCell(i, ch.toString(), col = i / rows, row = i % rows))
-        }
-        return out
+        val page = if (pageText.length > capacity) pageText.substring(0, capacity) else pageText
+        return io.legado.app.contrast.engine.LayoutEngine
+            .verticalPage(page, charSize, rowPitch, colPitch, rows).cells
     }
 
     /** 某列字框左边界（px）。 */
