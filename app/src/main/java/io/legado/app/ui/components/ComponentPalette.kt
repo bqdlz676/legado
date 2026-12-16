@@ -54,9 +54,9 @@ object ComponentPalette {
     const val COLOR_GLOW: Long = 0x4DD4A54A
 
     /**
-     * 石青（辅助功能色，Toast 提示态专用）。
-     * 12 色主 token 之外的唯一增补：规格要求 Toast 三色为 成功暖金 / 失败朱砂 / 提示石青，
-     * 石青取传统矿物青的低饱和墨调，不与朱砂、暖金抢视觉。
+     * 石青（辅助功能色，非 12 色主 token）。Toast 提示态（成功暖金 / 失败朱砂 / 提示石青）、
+     * 书架卡作者行等多场景共用；书签、缓存、导入、地图水色与敌对阵营等域亦取本 token。
+     * 取传统矿物青的低饱和墨调，不与朱砂、暖金抢视觉。
      */
     const val STONE_BLUE: Long = 0xFF3A6B66
 
