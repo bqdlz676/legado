@@ -231,9 +231,9 @@ class SearchContractTest {
     @Test
     fun `reveal easing duration and overlay token match motion contract`() {
         val tokens = read("SearchTokens.kt")
-        // 卡片浮入 cubic-bezier(.22,.61,.36,1)，页面转场 350ms，遮罩 bg-overlay 收口。
-        assertTrue(tokens.contains("0.22f, 0.61f, 0.36f, 1f"))
-        assertTrue(tokens.contains("DURATION_PAGE: Long = 350L"))
+        // 曲线 / 时长回指 palette 单源：源码引用存在性守卫；遮罩 bg-overlay 收口。
+        assertTrue(tokens.contains("ComponentPalette.CARD_ENTER_EASING"))
+        assertTrue(tokens.contains("ComponentPalette.DURATION_PAGE"))
         assertTrue(tokens.contains("BG_OVERLAY"))
     }
 

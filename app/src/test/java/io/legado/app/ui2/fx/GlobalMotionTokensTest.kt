@@ -6,13 +6,17 @@ import io.legado.app.ui.book.read.ink.PageTurnStyle
 import io.legado.app.ui.book.read.vertical.VerticalTokens
 import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui.components.HalfSheetAnchors
+import io.legado.app.ui.main.search.SearchTokens
 import io.legado.app.ui.motion.contract.MotionSpec
+import io.legado.app.ui.widget.InkDur
 import io.legado.app.ui2.reader.turn.TurnScheduler
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /**
  * 切片-15「全局动效铁律」单源 token 单测。
@@ -156,4 +160,53 @@ class GlobalMotionTokensTest {
         assertEquals(InkTokens.PEEL_SPRING_STIFFNESS, MotionSpec.PAGE.stiffness, 1e-6f)
         assertEquals(InkTokens.PEEL_SPRING_DAMPING_RATIO, MotionSpec.PAGE.dampingRatio, 1e-6f)
     }
+
+    // ── 两条旧 token 族（搜索页 / widget）动效单源收口守卫；发现族登记退役评估，不入本批守卫 ──
+
+    @Test
+    fun `legacy motion duration tokens forward to palette single source`() {
+        // 搜索页旧族：卡片档按规格 250 锚点回指 DURATION_CARD（不挂 350 档）；其余三档回指单源。
+        assertEquals(ComponentPalette.DURATION_MICRO.toLong(), SearchTokens.DURATION_MICRO)
+        assertEquals(ComponentPalette.DURATION_CARD.toLong(), SearchTokens.DURATION_CARD)
+        assertEquals(250L, SearchTokens.DURATION_CARD)
+        assertEquals(ComponentPalette.DURATION_PAGE.toLong(), SearchTokens.DURATION_PAGE)
+        assertEquals(ComponentPalette.DURATION_MASK.toLong(), SearchTokens.DURATION_SCRIM)
+
+        // widget View 层旧族五档时长回指单源（含启动页 2800ms 编排档）。
+        assertEquals(ComponentPalette.DURATION_MICRO.toLong(), InkDur.MICRO)
+        assertEquals(ComponentPalette.DURATION_CARD.toLong(), InkDur.CARD)
+        assertEquals(ComponentPalette.DURATION_PAGE.toLong(), InkDur.PAGE)
+        assertEquals(ComponentPalette.DURATION_MASK.toLong(), InkDur.SCRIM)
+        assertEquals(ComponentPalette.DURATION_BOOT.toLong(), InkDur.SPLASH)
+    }
+
+    @Test
+    fun `legacy easing families reference palette arrays without copied controls`() {
+        // 两条旧族四条曲线均回指 ComponentPalette 单源 FloatArray。PathInterpolator 是
+        // android stub，纯 JVM 用例不实例化 widget 族，统一走源码文本守卫：每条曲线必须
+        // 出现对应单源数组名，代码行不得残留裸控制点字面量（KDoc 内的点号简写不算代码）。
+        val easingArrays = listOf(
+            "CARD_ENTER_EASING",
+            "BUBBLE_EASING",
+            "PAGE_TURN_EASING",
+            "MASK_EASING",
+        )
+        val bareControls = listOf("0.22f", "0.34f", "1.56f", "0.61f", "0.36f")
+        listOf(
+            "io/legado/app/ui/main/search/SearchTokens.kt",
+            "io/legado/app/ui/widget/InkEase.kt",
+        ).forEach { rel ->
+            val src = legacyTokenSource(rel)
+            easingArrays.forEach { arrayName ->
+                assertTrue("$rel 未回指单源 $arrayName", src.contains(arrayName))
+            }
+            bareControls.forEach { literal ->
+                assertFalse("$rel 残留裸控制点 $literal", src.contains(literal))
+            }
+        }
+    }
+
+    private fun legacyTokenSource(relPath: String): String =
+        sequenceOf(File("src/main/java/$relPath"), File("app/src/main/java/$relPath"))
+            .firstOrNull { it.isFile }?.readText() ?: error("Missing source file: $relPath")
 }

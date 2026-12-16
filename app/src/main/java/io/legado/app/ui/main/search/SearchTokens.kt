@@ -15,9 +15,8 @@ import io.legado.app.ui.components.ComponentPalette
  *
  * 单源收口（D23）：12 色语义 token 的唯一真值源是
  * io.legado.app.ui.components.ComponentPalette，本对象只做 Compose 类型转换
- * （Long → [Color]）。缓动曲线与共享时长受 [SearchContractTest] 源码文本断言钉住
- * （`0.22f, 0.61f, 0.36f, 1f`、`DURATION_PAGE: Long = 350L`），本批按纪律保留本地副本，
- * 待测试合同改为值断言后再转发单源。
+ * （Long → [Color]）。缓动曲线与共享时长同样回指 palette 单源，域内不复制控制点与
+ * 毫秒字面量；合同断言见 GlobalMotionTokensTest。
  */
 object SearchTokens {
 
@@ -62,33 +61,54 @@ object SearchTokens {
     // ─────────────────────────── 缓动曲线（切片-15，值不可变） ───────────────────────────
 
     /** 结果 stagger 浮入 cubic-bezier(.22,.61,.36,1)：减速入，稳落。 */
-    val CARD_REVEAL: CubicBezierEasing = CubicBezierEasing(0.22f, 0.61f, 0.36f, 1f)
+    val CARD_REVEAL: CubicBezierEasing = CubicBezierEasing(
+        ComponentPalette.CARD_ENTER_EASING[0],
+        ComponentPalette.CARD_ENTER_EASING[1],
+        ComponentPalette.CARD_ENTER_EASING[2],
+        ComponentPalette.CARD_ENTER_EASING[3],
+    )
 
     /** 聚焦 spring 回弹 cubic-bezier(.34,1.56,.64,1)：overshoot 回弹。 */
-    val FOCUS_SPRING: CubicBezierEasing = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
+    val FOCUS_SPRING: CubicBezierEasing = CubicBezierEasing(
+        ComponentPalette.BUBBLE_EASING[0],
+        ComponentPalette.BUBBLE_EASING[1],
+        ComponentPalette.BUBBLE_EASING[2],
+        ComponentPalette.BUBBLE_EASING[3],
+    )
 
     /** 状态匀速过渡 cubic-bezier(.4,0,.2,1)。 */
-    val PAGE_TURN: CubicBezierEasing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)
+    val PAGE_TURN: CubicBezierEasing = CubicBezierEasing(
+        ComponentPalette.PAGE_TURN_EASING[0],
+        ComponentPalette.PAGE_TURN_EASING[1],
+        ComponentPalette.PAGE_TURN_EASING[2],
+        ComponentPalette.PAGE_TURN_EASING[3],
+    )
 
     /** 遮罩淡入淡出 cubic-bezier(.4,0,.6,1)。 */
-    val SCRIM: CubicBezierEasing = CubicBezierEasing(0.4f, 0f, 0.6f, 1f)
+    val SCRIM: CubicBezierEasing = CubicBezierEasing(
+        ComponentPalette.MASK_EASING[0],
+        ComponentPalette.MASK_EASING[1],
+        ComponentPalette.MASK_EASING[2],
+        ComponentPalette.MASK_EASING[3],
+    )
 
     // ─────────────────────────── 时长（毫秒，切片-15 全局统一） ───────────────────────────
 
     /** 微交互（点触泛色 / 按下回弹）120ms。 */
-    const val DURATION_MICRO: Long = 120L
+    val DURATION_MICRO: Long = ComponentPalette.DURATION_MICRO.toLong()
 
     /**
-     * 卡片 / 条目浮入 250ms（规格 duration-card-ms=250；真值源 [ComponentPalette.DURATION_CARD]）。
-     * 结果 stagger 逐条错开另见 [STAGGER_STEP_MS]，本值只管单条浮入时长。
+     * 卡片 / 气泡 250 档，转发 [ComponentPalette.DURATION_CARD]（规格 duration-card-ms=250）。
+     * 结果 stagger 逐条错开另见 [STAGGER_STEP_MS]；reveal 逐条 350 编排另见
+     * InkMotion.revealTween / STAGGER_STEP_MS，本值不管逐条浮入编排时长。
      */
-    const val DURATION_CARD: Long = 250L
+    val DURATION_CARD: Long = ComponentPalette.DURATION_CARD.toLong()
 
     /** 页面 / 状态转场 350ms。 */
-    const val DURATION_PAGE: Long = 350L
+    val DURATION_PAGE: Long = ComponentPalette.DURATION_PAGE.toLong()
 
     /** 遮罩淡入淡出 200ms。 */
-    const val DURATION_SCRIM: Long = 200L
+    val DURATION_SCRIM: Long = ComponentPalette.DURATION_MASK.toLong()
 
     // ─────────────────────────── 布局常数（切片-13 / 切片-03 搜索页行） ───────────────────────────
 
