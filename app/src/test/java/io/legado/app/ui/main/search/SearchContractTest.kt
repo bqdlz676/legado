@@ -47,6 +47,10 @@ class SearchContractTest {
     private fun read(file: String): String =
         projectFile("$sourceDir/$file").readText()
 
+    // 现役可见搜索浮层落在书架构件内（跨目录），单独按 bookshelf 根路径回证源码文本。
+    private fun readBookshelf(file: String): String =
+        projectFile("src/main/java/io/legado/app/ui/main/bookshelf/$file").readText()
+
     @Test
     fun `all source files exist`() {
         sourceFiles.forEach { assertTrue("缺源码文件 $it", projectFile("$sourceDir/$it").isFile) }
@@ -117,6 +121,36 @@ class SearchContractTest {
     fun `guide line renders at 12sp in input bar`() {
         val bar = read("SearchInputBar.kt")
         assertTrue(bar.contains("12.sp"))
+    }
+
+    @Test
+    fun `input bar centered narrowed width token stays in sane range and is consumed`() {
+        // 切片-13 只写「居中一个输入框」无数值；比例 token 必须落在 (0,1]，
+        // 360dp 典型屏宽下有效框宽 ≥ 280dp，保住一行输入与触控余量。
+        assertTrue(SearchTokens.INPUT_MAX_WIDTH_RATIO > 0f)
+        assertTrue(SearchTokens.INPUT_MAX_WIDTH_RATIO <= 1f)
+        val typicalPhoneWidthDp = 360f
+        assertTrue(typicalPhoneWidthDp * SearchTokens.INPUT_MAX_WIDTH_RATIO >= 280f)
+
+        val tokens = read("SearchTokens.kt")
+        assertTrue(tokens.contains("const val INPUT_MAX_WIDTH_RATIO: Float = 0.9f"))
+
+        val bar = read("SearchInputBar.kt")
+        assertTrue("输入框必须引用宽度上限 token", bar.contains("INPUT_MAX_WIDTH_RATIO"))
+        assertTrue("输入框必须水平居中", bar.contains("CenterHorizontally"))
+        // 注：Modifier 链的实际收窄 / 居中效果属 Compose 布局语义，纯 JVM 测不到，
+        // 需仪器化（instrumented）测试在真机核对；本断言只钉源码引用与 token 数值区间。
+    }
+
+    @Test
+    fun `visible bookshelf overlay narrows its inline field with shared width token`() {
+        // 上一提交只收口快照壳 SearchInputBar；现役可见浮层是 BookshelfScreen 内联 BasicTextField，
+        // 必须复用同一 [SearchTokens.INPUT_MAX_WIDTH_RATIO] 收窄并水平居中。
+        // 回退为 fillMaxWidth 满宽时，文件内不再出现该 token 引用，本断言转红。
+        val screen = readBookshelf("BookshelfScreen.kt")
+        assertTrue("浮层输入行必须引用宽度上限 token", screen.contains("INPUT_MAX_WIDTH_RATIO"))
+        assertTrue("浮层输入行必须按 token 比例收窄", screen.contains("fillMaxWidth(SearchTokens.INPUT_MAX_WIDTH_RATIO)"))
+        assertTrue("浮层输入行必须水平居中", screen.contains("CenterHorizontally"))
     }
 
     @Test
