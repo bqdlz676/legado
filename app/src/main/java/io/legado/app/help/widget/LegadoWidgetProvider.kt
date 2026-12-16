@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.widget.RemoteViews
+import io.legado.app.R
 import io.legado.app.ui.welcome.WelcomeActivity
 
 /**
