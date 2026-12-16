@@ -325,6 +325,14 @@ class ChineseDictTest {
         }
     }
 
+    // ---------- 性能预算红线（切片-04 §30 / 切片-08 §80：词典 ≤15MB）----------
+
+    @Test
+    fun `词典总内存上限常量对齐 15MB 红线`() {
+        // 切片-04 §30：字典加载内存 ≤15MB（4 表总和）；切片-08 §80：词典内存 ≤15MB。
+        assertEquals(15L * 1024 * 1024, ChineseDict.DICT_TOTAL_LIMIT_BYTES)
+    }
+
     private fun Char.isHan(): Boolean =
         code in 0x4E00..0x9FFF || code in 0x3400..0x4DBF
 }

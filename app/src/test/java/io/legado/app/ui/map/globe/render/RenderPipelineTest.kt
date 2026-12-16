@@ -57,8 +57,14 @@ class RenderPipelineTest {
     fun `各 LOD draw call 上限按规格核算`() {
         assertEquals(10, RenderLod.maxDrawCalls(LodLevel.LOD0))
         assertEquals(14, RenderLod.maxDrawCalls(LodLevel.LOD1))
-        // LOD2 自身上限 18，但手机端总上限 15 收口。
+        // LOD2 字段已对齐手机端总上限 15，min(15,15)=15 收口。
         assertEquals(GlobeConfig.MAX_DRAW_CALLS, RenderLod.maxDrawCalls(LodLevel.LOD2))
+    }
+
+    @Test
+    fun `LOD2 字段 draw call 上限对齐手机端总上限`() {
+        // 切片-19 §71：地球仪 draw call ≤15；字段级不得再留 >15 的口径（B2 收口）。
+        assertEquals(GlobeConfig.MAX_DRAW_CALLS, LodLevel.LOD2.maxDrawCalls)
     }
 
     @Test

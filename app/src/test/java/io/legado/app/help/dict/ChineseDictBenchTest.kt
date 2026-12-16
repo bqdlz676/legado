@@ -119,7 +119,7 @@ class ChineseDictBenchTest {
         // 口径：内置种子 TSV 的 UTF-8 字节数（内存文本口径，偏保守上界）；
         // 打包为资产后经去重/压缩体积只会更小。真机包内体积仍需上架前复测。
         val bytes = ChineseDict.seedByteSize()
-        val limitBytes = 15L * 1024 * 1024
+        val limitBytes = ChineseDict.DICT_TOTAL_LIMIT_BYTES
         assertTrue(
             "字典种子 ${bytes}B 须 ≤ 15MB（$limitBytes B）",
             bytes < limitBytes
