@@ -366,6 +366,7 @@ internal fun b3SettingGroups(
                     title = "立即同步",
                     summary = "推送阅读进度 / 生字本 / 批注 / 书签高亮，并拉取远端更新",
                     keywords = listOf("cloud", "sync", "云同步", "立即同步", "同步"),
+                    statusDot = state.cloudSyncSuccess,
                     onClick = { dispatch(B3SettingAction.SyncNow) },
                 ),
                 B3InfoRow(

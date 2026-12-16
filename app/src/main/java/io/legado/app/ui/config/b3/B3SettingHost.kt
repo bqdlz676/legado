@@ -2,6 +2,7 @@ package io.legado.app.ui.config.b3
 
 import android.content.Intent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -18,6 +19,8 @@ import io.legado.app.audio.sfx.SfxPlaybackEntry
 import io.legado.app.audio.sfx.SfxPlaybackHint
 import io.legado.app.constant.PreferKey
 import io.legado.app.help.SystemClockPort
+import io.legado.app.help.cloudread.CloudReadSync
+import io.legado.app.help.cloudread.CloudReadSyncStatus
 import io.legado.app.ui.book.read.sharecard.ShareCardSettings
 import io.legado.app.ui.config.sound.rememberSfxRingerMode
 import io.legado.app.ui.main.search.SettingHintBridge
@@ -81,6 +84,10 @@ fun B3SettingHost(
     // 最近一次试听的降级原因；放行时为 null（正常发声不刷提示）。
     var sfxHint by remember { mutableStateOf<String?>(null) }
 
+    // 云同步状态流：只订阅编排层公开快照，成功才把状态点透到「立即同步」行；在途 / 跳过 / 失败不亮点。
+    val cloudSyncStatus by CloudReadSync.status.collectAsState()
+    val cloudSyncSuccess = cloudSyncStatus == CloudReadSyncStatus.SUCCESS
+
     val state = B3SettingUiState(
         appearance = appearanceForThemeMode(themeMode),
         themeMode = themeMode,
@@ -101,6 +108,7 @@ fun B3SettingHost(
             PreferKey.enableMangaGray to grayEnabled,
         ),
         webDavTestSummary = webDavTestSummary,
+        cloudSyncSuccess = cloudSyncSuccess,
         sfxHint = sfxHint,
     )
 

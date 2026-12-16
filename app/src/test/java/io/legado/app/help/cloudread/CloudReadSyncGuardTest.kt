@@ -160,6 +160,28 @@ class CloudReadSyncGuardTest {
         assertTrue("触发符号未落地：$absent", absent.isEmpty())
     }
 
+    // ── 手动入口与成功状态点源码断言 ──────────────────────────────────────
+
+    @Test
+    fun `manual sync row dispatches trigger in settings groups`() {
+        val sourceRoot = sourceRoot()
+        val absent = manualEntryWhitelist.mapNotNull { (relativePath, symbol) ->
+            val file = File(sourceRoot, relativePath)
+            if (!file.isFile || !file.readText().contains(symbol)) relativePath to symbol else null
+        }
+        assertTrue("手动同步入口接线未落地：$absent", absent.isEmpty())
+    }
+
+    @Test
+    fun `success status dot flows from sync state to row card`() {
+        val sourceRoot = sourceRoot()
+        val absent = statusDotWhitelist.mapNotNull { (relativePath, symbol) ->
+            val file = File(sourceRoot, relativePath)
+            if (!file.isFile || !file.readText().contains(symbol)) relativePath to symbol else null
+        }
+        assertTrue("成功状态点渲染链路未落地：$absent", absent.isEmpty())
+    }
+
     private fun sourceRoot(): File = sequenceOf(File("src/main/java"), File("app/src/main/java"))
         .first { it.isDirectory }
 
@@ -171,6 +193,23 @@ class CloudReadSyncGuardTest {
             "io/legado/app/App.kt" to "CloudReadSync.trigger(SyncReason.BACKGROUND)",
             "io/legado/app/ui/config/b3/B3SettingActions.kt" to "CloudReadSync.trigger(SyncReason.MANUAL)",
             "io/legado/app/ui/config/b3/B3SettingHost.kt" to "B3SettingAction.SyncNow",
+        )
+
+        /** 手动同步行白名单：行标题与动作分派落在设置分组装配层。 */
+        val manualEntryWhitelist = listOf(
+            "io/legado/app/ui/config/b3/B3SettingGroups.kt" to "立即同步",
+            "io/legado/app/ui/config/b3/B3SettingGroups.kt" to "B3SettingAction.SyncNow",
+        )
+
+        /** 成功状态点白名单：状态流 → 宿主 → 纯状态 → 行模型 → 行卡渲染逐段留引用。 */
+        val statusDotWhitelist = listOf(
+            "io/legado/app/help/cloudread/CloudReadSync.kt" to "val status: StateFlow<CloudReadSyncStatus>",
+            "io/legado/app/ui/config/b3/B3SettingHost.kt" to "CloudReadSync.status.collectAsState",
+            "io/legado/app/ui/config/b3/B3SettingUiState.kt" to "cloudSyncSuccess",
+            "io/legado/app/ui/config/b3/B3SettingGroups.kt" to "statusDot = state.cloudSyncSuccess",
+            "io/legado/app/ui/config/b3/B3SettingScreen.kt" to "statusDot = row.statusDot",
+            "io/legado/app/ui/card/SettingRowCard.kt" to "statusDot",
+            "io/legado/app/ui/card/CardTokens.kt" to "statusDotSize",
         )
     }
 }

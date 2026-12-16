@@ -15,9 +15,25 @@ import io.legado.app.utils.getPrefString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import splitties.init.appCtx
+
+/**
+ * 最近一轮云同步状态（设置页状态点口径）。
+ *
+ * [IDLE] 尚未跑过；[RUNNING] 在途；[SUCCESS] 一轮跑完未被未授权 / 断网 / 异常打断；
+ * [FAILED] 未授权、断网、并发重叠丢弃或抛异常。UI 只订阅 [CloudReadSync.status]，不写内部状态。
+ */
+enum class CloudReadSyncStatus {
+    IDLE,
+    RUNNING,
+    SUCCESS,
+    FAILED,
+}
 
 /**
  * Y-03 阅读进度云同步编排层（规格 §1，原文-03:11-22）。
@@ -39,33 +55,52 @@ object CloudReadSync {
     @Volatile
     private var running = false
 
+    private val _status = MutableStateFlow(CloudReadSyncStatus.IDLE)
+
+    /** 最近一轮同步状态快照流；UI 只订阅不改内部状态（对齐 PackRuntime.progress 口径）。 */
+    val status: StateFlow<CloudReadSyncStatus> = _status.asStateFlow()
+
     /**
      * 触发入口（三处时机共用）：章节结束 / 切后台 / 手动。
      * 不阻塞调用方；任务在 IO 作用域内执行，异常全部收口。
      */
     fun trigger(reason: SyncReason) {
         scope.launch {
-            runCatching {
+            _status.value = CloudReadSyncStatus.RUNNING
+            val result = runCatching {
                 withContext(Dispatchers.IO) { syncNow(reason) }
-            }.onFailure {
+            }
+            result.onFailure {
                 AppLog.put("云同步异常\n${it.localizedMessage}", it)
+            }
+            // 跑完无异常且 syncNow 放行到收尾才记 SUCCESS；未授权 / 断网落 FAILED；并发重叠丢弃时
+            // 在途闸仍抬起，保持 RUNNING 不误显失败；异常落 FAILED。状态点只在 SUCCESS 渲染。
+            _status.value = when {
+                result.isFailure -> CloudReadSyncStatus.FAILED
+                result.getOrDefault(false) -> CloudReadSyncStatus.SUCCESS
+                running -> CloudReadSyncStatus.RUNNING
+                else -> CloudReadSyncStatus.FAILED
             }
         }
     }
 
-    /** 手动 / 自动共用的一轮同步；暴露给设置页手动按钮直接调用。 */
-    suspend fun syncNow(reason: SyncReason = SyncReason.MANUAL) {
-        if (running) return
+    /**
+     * 手动 / 自动共用的一轮同步；暴露给设置页手动按钮直接调用。
+     *
+     * @return true 一轮跑完（采集 → 裁决 → 回写 → 上传收尾）；false 被并发闸丢弃、未授权或断网跳过。
+     */
+    suspend fun syncNow(reason: SyncReason = SyncReason.MANUAL): Boolean {
+        if (running) return false
         running = true
         try {
             val authorization = AppWebDav.authorization
             if (authorization == null) {
                 AppLog.put("云同步跳过：WebDAV 未配置或授权失败")
-                return
+                return false
             }
             if (!NetworkUtils.isAvailable()) {
                 AppLog.put("云同步跳过：网络未连接")
-                return
+                return false
             }
 
             val localPayload = collectLocal()
@@ -77,6 +112,7 @@ object CloudReadSync {
             val merged = merge(localPayload, remotePayload, plans)
             writeRemote(authorization, merged)
             AppLog.put("云同步完成（触发：${reason.name}，类别 ${plans.size}）")
+            return true
         } finally {
             running = false
         }

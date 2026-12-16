@@ -65,6 +65,7 @@ private val groupGap: Dp = 16.dp
  * @param onClick 整行点击回调；适用：导航行拉起下级页面；开关行点击交给右侧开关，不重复触发。
  * @param showDivider 组内分隔线；适用：组内除末行外均为 true，组末行置 false 并留 [groupGap] 分组间隔。
  * @param enabled 禁用态闸；默认 true 保持既有调用零行为变化。false 时整行压淡、轨道压淡、点击与开关回调均不触发，读屏播「不可用」。
+ * @param statusDot 成功状态点；true 时在当前值前渲染一枚暖金圆点（既有 success 语义 token，不另造色值）。
  */
 @Composable
 fun SettingRowCard(
@@ -78,6 +79,7 @@ fun SettingRowCard(
     // 禁用态：默认 true 保持既有宿主调用零行为变化；宿主在依赖项缺失 / 级联未满足时置 false，
     // 行整体压淡（CardTokens.disabledAlpha 同源）、轨道压淡、吞掉点击，读屏播「不可用」。
     enabled: Boolean = true,
+    statusDot: Boolean = false,
 ) {
     Column(
         modifier = Modifier
@@ -120,6 +122,18 @@ fun SettingRowCard(
 
             // 中间弹性留白：把当前值与控件推到行右侧；适用：标题居左、信息居右的经典设置行结构。
             Spacer(Modifier.weight(1f))
+
+            // 成功状态点：色取既有暖金 success token（Toast 成功同口径），直径走 CardTokens.statusDotSize 单源；
+            // 未成功不渲染，不占常驻槽位。
+            if (statusDot) {
+                Box(
+                    Modifier
+                        .size(CardTokens.statusDotSize)
+                        .clip(CircleShape)
+                        .background(CardTokens.warmGold),
+                )
+                Spacer(Modifier.width(CardTokens.cardGap))
+            }
 
             if (!value.isNullOrBlank()) {
                 BasicText(

@@ -388,6 +388,7 @@ private fun B3RowCard(
                 value = row.summary,
                 showArrow = true,
                 showDivider = showDivider,
+                statusDot = row.statusDot,
             )
         }
 
