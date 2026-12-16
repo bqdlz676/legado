@@ -2,8 +2,9 @@ package io.legado.app.ui2.shelfpage.skeleton
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import io.legado.app.ui2.shelfpage.state.ShelfBook
+import io.legado.app.ui2.shelfpage.state.RawSpineEntry
 import io.legado.app.ui2.shelfpage.state.ShelfEmptyReason
+import io.legado.app.ui2.shelfpage.state.ShelfSpineProducer
 import io.legado.app.ui2.shelfpage.state.ShelfUiState
 import io.legado.app.ui2.shelfpage.view.ShelfScreen
 import io.legado.app.ui2.skin.compose.SkinProvider
@@ -17,7 +18,7 @@ import io.legado.app.ui2.skin.spec.BuiltinSkins
 @Composable
 private fun PreviewContentSilk() {
     SkinProvider(skin = BuiltinSkins.silkInkGold) {
-        ShelfScreen(state = ShelfUiState.Content(sampleBooks(), selectedId = null), onEvent = {})
+        ShelfScreen(state = ShelfSpineProducer.toUiState(sampleRaw()), onEvent = {})
     }
 }
 
@@ -25,7 +26,7 @@ private fun PreviewContentSilk() {
 @Composable
 private fun PreviewContentCeladon() {
     SkinProvider(skin = BuiltinSkins.celadonNightRain) {
-        ShelfScreen(state = ShelfUiState.Content(sampleBooks(), selectedId = null), onEvent = {})
+        ShelfScreen(state = ShelfSpineProducer.toUiState(sampleRaw()), onEvent = {})
     }
 }
 
@@ -33,7 +34,7 @@ private fun PreviewContentCeladon() {
 @Composable
 private fun PreviewContentRice() {
     SkinProvider(skin = BuiltinSkins.ricePaperPure) {
-        ShelfScreen(state = ShelfUiState.Content(sampleBooks(), selectedId = null), onEvent = {})
+        ShelfScreen(state = ShelfSpineProducer.toUiState(sampleRaw()), onEvent = {})
     }
 }
 
@@ -71,9 +72,10 @@ private fun PreviewErrorOffline() {
     }
 }
 
-private fun sampleBooks(): List<ShelfBook> = listOf(
-    ShelfBook(id = "b1", title = "诗经", author = "佚名", coverSeed = 11L, progress = 0.62f, unread = 3, spineWidthDp = 28f),
-    ShelfBook(id = "b2", title = "楚辞", author = "屈原", coverSeed = 22L, progress = 0.18f, unread = 1, spineWidthDp = 30f),
-    ShelfBook(id = "b3", title = "古文观止", author = "吴楚材", coverSeed = 33L, progress = 1f, unread = 0, spineWidthDp = 26f),
-    ShelfBook(id = "b4", title = "史记", author = "司马迁", coverSeed = 44L, progress = 0.4f, unread = 0, spineWidthDp = 32f),
+/** 预览样例：原始条目经生产者校验准入后落快照，走与生产路径同一的四段链。 */
+private fun sampleRaw(): List<RawSpineEntry> = listOf(
+    RawSpineEntry(id = "b1", title = "诗经", author = "佚名", coverSeed = 11L, progress = 0.62f, unread = 3),
+    RawSpineEntry(id = "b2", title = "楚辞", author = "屈原", coverSeed = 22L, progress = 0.18f, unread = 1),
+    RawSpineEntry(id = "b3", title = "古文观止", author = "吴楚材", coverSeed = 33L, progress = 1f, unread = 0),
+    RawSpineEntry(id = "b4", title = "史记", author = "司马迁", coverSeed = 44L, progress = 0.4f, unread = 0),
 )

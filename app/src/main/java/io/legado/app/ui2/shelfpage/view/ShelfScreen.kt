@@ -50,6 +50,8 @@ private fun ContentRow(
     state: ShelfUiState.Content,
     onEvent: (ShelfEvent) -> Unit,
 ) {
+    // 空书架：书脊分支整支不出现，不落空 LazyRow 吞槽位；空态引导由宿主推 Empty 态交 ShelfStates。
+    if (state.books.isEmpty()) return
     LazyRow(
         contentPadding = PaddingValues(16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),

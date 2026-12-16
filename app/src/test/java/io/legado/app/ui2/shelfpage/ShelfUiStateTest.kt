@@ -21,7 +21,6 @@ class ShelfUiStateTest {
         coverSeed = 7L,
         progress = 0.5f,
         unread = 2,
-        spineWidthDp = 28f,
     )
 
     @Test

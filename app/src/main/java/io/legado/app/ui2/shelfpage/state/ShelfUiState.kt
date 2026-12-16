@@ -46,6 +46,17 @@ sealed interface ShelfUiState {
         val retryable: Boolean,
         val offline: Boolean,
     ) : ShelfUiState
+
+    companion object {
+        /**
+         * 状态工厂（四段链持久化段）：生产者产出的 [ShelfSpineShelf] 快照落进 Content 态，
+         * 视图只读快照列表；空快照即空 Content，渲染层不补占位书脊。
+         */
+        fun fromSpine(
+            shelf: ShelfSpineShelf,
+            selectedId: String? = null,
+        ): ShelfUiState.Content = ShelfUiState.Content(books = shelf.books, selectedId = selectedId)
+    }
 }
 
 /** 空态成因三分类：书架无书 / 筛选无命中 / 从未导入过源书。 */
