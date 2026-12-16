@@ -21,6 +21,15 @@ object LifecycleHelp : Application.ActivityLifecycleCallbacks {
     private val services: MutableList<WeakReference<BaseService>> = arrayListOf()
     private var appFinishedListener: (() -> Unit)? = null
 
+    /** 在前台可见的 Activity 计数；1 → 0 即 App 切后台。 */
+    private var startedCount = 0
+
+    /**
+     * App 进入后台回调（规格 §1「App 切后台推一次」）。由 [io.legado.app.App] 启动时挂载，
+     * 回调内只触发云同步编排，不持有 Activity 引用。
+     */
+    var onEnterBackground: (() -> Unit)? = null
+
     fun activitySize(): Int {
         return activities.size
     }
@@ -90,6 +99,7 @@ object LifecycleHelp : Application.ActivityLifecycleCallbacks {
 
     override fun onActivityStarted(activity: Activity) {
         LogUtils.d(TAG, "${activity::class.simpleName} onStart")
+        startedCount++
     }
 
     @Synchronized
@@ -113,6 +123,10 @@ object LifecycleHelp : Application.ActivityLifecycleCallbacks {
 
     override fun onActivityStopped(activity: Activity) {
         LogUtils.d(TAG, "${activity::class.simpleName} onStop")
+        startedCount = maxOf(0, startedCount - 1)
+        if (startedCount == 0) {
+            onEnterBackground?.invoke()
+        }
     }
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {

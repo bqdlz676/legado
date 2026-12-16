@@ -53,6 +53,9 @@ sealed interface B3SettingAction {
     /** 本地备份（不附加上传 WebDAV）；失败回吐文案。 */
     object BackupNow : B3SettingAction
 
+    /** 立即执行一次云同步（手动触发，规格 §1「手动下拉书架页触发」的设置页挂载点）。 */
+    object SyncNow : B3SettingAction
+
     /** 清除书籍图片与缓存目录（确认层通过后调用）。 */
     object ClearCache : B3SettingAction
 
