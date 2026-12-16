@@ -73,6 +73,8 @@ internal fun resolveSearchPageStage(loadState: SearchLoadState): SearchPageStage
  * @param onLoadMore 滚动到底请求下一页（并发守卫 / 去抖归分页编排器）。
  * @param onRetryLoadMore 分页失败脚注重试。
  * @param onOpenCompare 长按条目打开换源半屏。
+ * @param onClose 退出搜索浮层：检索无果空态的出口键回调；与宿主返回键 / 遮罩收起走同一条
+ *   「关浮层 + 清关键词」链路，不在本构件另造导航。
  */
 @Composable
 fun SearchPageBody(
@@ -86,6 +88,7 @@ fun SearchPageBody(
     onLoadMore: () -> Unit,
     onRetryLoadMore: () -> Unit,
     onOpenCompare: (SearchResultItem) -> Unit,
+    onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when (resolveSearchPageStage(state.loadState)) {
@@ -125,6 +128,9 @@ fun SearchPageBody(
             kind = EmptyKind.NotFound,
             detailText = SearchTokens.EMPTY_MESSAGE,
             recommendations = state.hot,
+            // 出口键退出浮层：回调即宿主 onClose，与返回键 / 遮罩收起同链路（关浮层 + 清关键词），
+            // 不空 lambda、不新造导航；键文案回落默认「去书架翻翻」= 退回书架。
+            onAction = onClose,
             modifier = modifier,
         )
 
