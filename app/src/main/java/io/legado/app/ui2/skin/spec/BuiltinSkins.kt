@@ -80,7 +80,14 @@ object BuiltinSkins {
         ),
     )
 
-    /** 青瓷夜雨：暗釉灰绿，雨雾冷光，描金退为青灰三线。 */
+    /**
+     * 青瓷夜雨：暗釉灰绿，雨雾冷光，描金退为青灰三线。
+     *
+     * 〔已知例外 · 被亮档预设借用〕本暗釉槽（isDark=true）被 LAMP_STONE_BLUE 亮档预设
+     * （预设 isDark=false）借用取青灰金 / 次阶，明暗错配属已登记例外；豁免口径与根治路径见
+     * D20ThemePreset.kt 的 LAMP_STONE_BLUE KDoc 与 reports/决议表-皮肤明暗与AGED-20261216.md
+     * 裁定 1。本槽 isDark 必须跟随自身色板（深底浅字），禁止翻成 false；不换槽、不拆绑定。
+     */
     val celadonNightRain: SkinSpec = SkinSpec(
         id = SkinId("celadon-night-rain"),
         name = "青瓷夜雨",

@@ -124,7 +124,14 @@ object D20ThemePresets {
         label = "夜读墨黑",
     )
 
-    /** 青灯石青：浅青灰纸 + 深石青墨；绑定青瓷夜雨内置皮肤取青灰金 / 次阶；烛光 / 暗角 ON。 */
+    /**
+     * 青灯石青：暗釉青灰页；绑定青瓷夜雨内置皮肤取青灰金 / 次阶。
+     *
+     * 〔已知例外 · 明暗口径〕本预设四值取自暗釉皮肤槽 [BuiltinSkins.celadonNightRain]
+     * （皮肤 isDark=true），预设档位列 [D20ThemePreset.isDark] 与皮肤元数据是两件事：
+     * 皮肤 isDark 仅供全局壳高光 alpha / 纸背阴影分支使用；阅读页明暗派生以预设 isDark 为准。
+     * 待皮肤批次落地亮青瓷槽（方案 A）或产品核定暗釉定位（方案 B）后消除本例外。
+     */
     val LAMP_STONE_BLUE: D20ThemePreset = preset(
         skin = BuiltinSkins.celadonNightRain,
         id = "lamp_stone_blue",
