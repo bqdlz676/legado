@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -197,7 +198,7 @@ private fun CompareChip(
 
 /** 单列正文槽位：左列底本墨色，右列对照石青；仅右列异文句上高亮并挂长按气泡。 */
 @Composable
-private fun CompareColumn(
+private fun RowScope.CompareColumn(
     listState: LazyListState,
     segments: List<ParallelSegment>,
     textColor: Color,
