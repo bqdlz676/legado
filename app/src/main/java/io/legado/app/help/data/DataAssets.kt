@@ -1,7 +1,10 @@
 package io.legado.app.help.data
 
+import io.legado.app.core.data.health.DataHealthProbe
+import io.legado.app.core.data.source.AssetResolver
 import io.legado.app.core.data.source.AssetSource
 import io.legado.app.core.data.source.DegradationLog
+import io.legado.app.core.data.source.ManifestCatalog
 import io.legado.app.core.pack.PackManifest
 import io.legado.app.core.pack.PackStore
 import io.legado.app.core.pack.wire.PackAssetSource
@@ -61,7 +64,7 @@ object DataAssets {
         }
     }
 
-    /** core 装配套件：解析器 + 在场索引 + 卸载钩子。 */
+    /** core 装配套件：包解析器 + 底层 core 解析器 + 清单目录 + 在场索引 + 卸载钩子；同源同日志。 */
     private val wired: PackWired by lazy {
         PackWiring.buildWired(
             store = store,
@@ -74,6 +77,24 @@ object DataAssets {
 
     /** 供需要「域 + 名」契约校验的调用方使用（清单里登记过的资产走这条能拿到契约与降级原因）。 */
     val resolver: PackAssetResolver get() = wired.resolver
+
+    /**
+     * 体检底层解析器：core [AssetResolver]，与 [resolver] 同一包优先源、同一清单目录、同一降级日志。
+     *
+     * 委托关系：[resolver] 为主解析器（包归属标注 + 包优先 / 内置回落），本件为被委托的底层件，
+     * 只做清单对账四级分级（Healthy / Unlisted / Drifted / Missing）；降级 issue 只由底层件
+     * 写进那一套共享日志，外层包装不重复记。体检层直接取本件做全域探测，不另起源、不另起日志。
+     */
+    val healthResolver: AssetResolver get() = wired.coreResolver
+
+    /** 体检清单目录：`data_manifest.json` 载入结果；缺清单 / 畸形 JSON 回落空目录（available=false），查询落空不抛。 */
+    val healthCatalog: ManifestCatalog get() = wired.catalog
+
+    /**
+     * 构造体检探针：解析接缝取 [healthResolver]，供数走既有 [source]（包优先、内置回落），
+     * 不另起一套资产源。启动链异步把返回值交 `HealthBootstrap.boot(...)`；首轮体检不阻塞启动。
+     */
+    fun newHealthProbe(): DataHealthProbe = DataHealthProbe(healthResolver, source)
 
     /** 真正干活的源：包优先、内置回落。 */
     private val source: AssetSource by lazy {
