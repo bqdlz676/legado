@@ -102,7 +102,8 @@ internal fun b3SettingGroups(
     openDiagPanel: (DiagnosticPanelRoute) -> Unit,
 ): List<B3SettingGroup> {
     val themeLabel = b3ThemeEntries.getOrElse(b3ThemeValues.indexOf(state.themeMode)) { b3ThemeEntries.first() }
-    val fontChoice = b3FontEntryFor(state.fontFolder, b3FontEntries, b3FontEntries.first())
+    val fontNormalized = b3NormalizeFontPreset(state.fontFolder)
+    val fontChoice = b3FontLabelFor(fontNormalized)
     val sfxMode = SfxMode.fromCode(state.sfxModeCode)
     val sfxModeLabel = sfxMode.toastLabel
 
@@ -171,12 +172,18 @@ internal fun b3SettingGroups(
                             B3SheetTarget.ListPick(
                                 title = "阅读字体",
                                 entries = b3FontEntries,
-                                values = b3FontEntries,
-                                current = fontChoice,
+                                values = b3FontValues,
+                                current = fontNormalized,
                                 onPick = { value -> dispatch(B3SettingAction.PickFontFolder(value)) },
                             ),
                         )
                     },
+                ),
+                // 规格切片-03 §5：点选后立刻预览一段《左传》竖排文字；未下载档预览回落内置宋体并提示。
+                B3FontPreviewRow(
+                    presetValue = fontNormalized,
+                    label = fontChoice,
+                    keywords = listOf("font", "字体", "左传", "preview", "预览"),
                 ),
                 // X89：分享卡题字（落款署名）。与分享卡半屏共用同一 SP 键；空白回落默认题字，
                 // 不存第二份键名。
@@ -196,11 +203,6 @@ internal fun b3SettingGroups(
                             ),
                         )
                     },
-                ),
-                B3InfoRow(
-                    title = "《左传》预览",
-                    summary = "当前：$fontChoice —— 隐公元年，郑伯克段于鄢。注音小字维持无衬线不变。",
-                    keywords = listOf("preview", "预览"),
                 ),
                 // G5 空态：只在接线没跑时出现；接线正常时不占行位，不制造常驻噪音。
                 if (!state.sfxWired) B3InfoRow(

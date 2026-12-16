@@ -57,14 +57,30 @@ class B3SettingScreenContractTest {
     // ── 3. 原控件引用 ──────────────────────────────────────────────────────────
 
     @Test
-    fun `六类设置行在屏内有引用`() {
+    fun `设置行在屏内有引用含字体预览行`() {
         val screen = source("src/main/java/io/legado/app/ui/config/b3/B3SettingScreen.kt")
+        val groups = source("src/main/java/io/legado/app/ui/config/b3/B3SettingGroups.kt")
         assertTrue(screen.contains("B3SwitchRow"))
         assertTrue(screen.contains("B3ValueRow"))
         assertTrue(screen.contains("B3PanelRow"))
         assertTrue(screen.contains("B3BackupToolRow"))
         assertTrue(screen.contains("B3DiagPanelRow"))
         assertTrue(screen.contains("B3InfoRow"))
+        assertTrue(screen.contains("B3FontPreviewRow"))
+        assertTrue(groups.contains("B3FontPreviewRow"))
+    }
+
+    @Test
+    fun `阅读字体三选项对齐规格文案落盘值与预览样文`() {
+        val state = source("src/main/java/io/legado/app/ui/config/b3/B3SettingUiState.kt")
+        val models = source("src/main/java/io/legado/app/ui/config/b3/B3SettingModels.kt")
+        assertTrue(state.contains("\"Noto Serif SC\""))
+        assertTrue(state.contains("\"霞鹜文楷\""))
+        assertTrue(state.contains("\"志安瘦金体\""))
+        assertTrue(state.contains("b3FontValues"))
+        assertTrue(models.contains("b3NormalizeFontPreset"))
+        assertTrue(models.contains("B3_PREVIEW_EXCERPT"))
+        assertTrue(models.contains("首次选择时下载"))
     }
 
     @Test

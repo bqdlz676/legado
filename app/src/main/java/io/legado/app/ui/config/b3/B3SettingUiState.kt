@@ -33,8 +33,8 @@ data class B3SettingUiState(
     /** 字体大小（已钳制到 8–16；缺省回落 10，与旧读取口径一致）。 */
     val fontScale: Int = 10,
 
-    /** 阅读字体档位（三选一；未知 / 空串回落 [b3FontEntries] 首项）。 */
-    val fontFolder: String = b3FontEntries.first(),
+    /** 阅读字体档位落盘值（三选一；未知 / 空串 / 旧档值经 b3NormalizeFontPreset 归一到首项默认）。 */
+    val fontFolder: String = b3FontValues.first(),
 
     /** WebDAV 服务器地址；null / 空白由行内回落占位提示文案。 */
     val webDavUrl: String? = null,
@@ -110,8 +110,18 @@ internal val b3ThemeEntries = listOf("跟随系统", "亮色主题", "暗色主�
 /** 主题档位落盘值；与 [b3ThemeEntries] 一一对应。 */
 internal val b3ThemeValues = listOf("0", "1", "2", "3")
 
-/** 阅读字体三选项（R11）；注音小字维持无衬线，不随正文字体切换。 */
-internal val b3FontEntries = listOf("默认宋体", "外部目录字体", "应用目录字体")
+/**
+ * 阅读字体三选项展示文案（规格切片-03 §5 逐字）：Noto Serif SC 为内置默认；
+ * 霞鹜文楷、志安瘦金体首次选择时下载并缓存本地，APK 不自带三款字体。
+ * 注音小字维持无衬线，不随正文字体切换。
+ */
+internal val b3FontEntries = listOf("Noto Serif SC", "霞鹜文楷", "志安瘦金体")
+
+/**
+ * 阅读字体落盘值；与 [b3FontEntries] 一一对应，存语义键而非展示文案，
+ * 后续改名 / 本地化不动已存偏好。旧档值（旧占位文案 / 字体文件路径）归一化见 b3NormalizeFontPreset。
+ */
+internal val b3FontValues = listOf("noto-serif-sc", "lxgw-wenkai", "zhian-slender-gold")
 
 /**
  * 设置主屏四档画面枚举：就绪 / 载入中 / 空（搜索无命中或无设置项）/ 读取失败。
