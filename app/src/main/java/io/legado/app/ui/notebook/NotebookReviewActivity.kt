@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -108,7 +109,7 @@ private fun NotebookReviewScreen(onBack: () -> Unit) {
                 modifier = Modifier
                     .padding(end = ComponentTokens.spaceMd)
                     .pointerInput(Unit) {
-                        androidx.compose.foundation.gestures.detectTapGestures { onBack() }
+                        detectTapGestures { onBack() }
                     },
             )
             BasicText(
@@ -198,7 +199,7 @@ private fun ReviewRow(entry: NotebookStore.Entry, onClick: () -> Unit) {
             .background(ComponentTokens.bgSurface)
             .padding(ComponentTokens.spaceMd)
             .pointerInput("${entry.token}·${entry.bookName}") {
-                androidx.compose.foundation.gestures.detectTapGestures { onClick() }
+                detectTapGestures { onClick() }
             },
     ) {
         Row(verticalAlignment = Alignment.Bottom) {

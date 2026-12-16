@@ -8,7 +8,6 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.Result
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import io.legado.app.R
