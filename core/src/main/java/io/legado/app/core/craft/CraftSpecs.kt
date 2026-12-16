@@ -158,6 +158,8 @@ object CraftSpecs {
         // 地沥青 onSetPurity 同样带墨杏式小口径：rawMesh == mesh 才算幂等、成功后 rawMesh = mesh。
         idempotentRequiresSecondaryUnclamped = true,
         resyncSecondaryRawOnPrimarySuccess = true,
+        // 旧机 mesh 初值与 Reset 后都是 MESH_MIN=80（L36/L85/L206）。
+        defaultSecondary = 80f,
     )
 
     /**

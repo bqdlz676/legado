@@ -105,7 +105,7 @@ class CraftKernel(val spec: CraftSpec) {
 // 连续两次越界墨密（如 1.5、1.5）第二次在旧机算幂等。
         // 旧机 dot / fireTemp 等字段初值非空（0f / 0），kernel 的 b 在未设第二参数时是 null；
         // 与旧机同口径比较必须把 null 视作 0f，否则"连续两次同第一参数"在旧机算幂等、kernel 不算。
-        val bForCompare = b ?: 0f
+        val bForCompare = b ?: spec.defaultSecondary
         val rawEqual = storedRaw == eff &&
             (!isPrimary || !spec.idempotentRequiresSecondaryUnclamped || (rawB != null && rawB == bForCompare))
         val idempotent = when {
@@ -169,16 +169,16 @@ class CraftKernel(val spec: CraftSpec) {
     }
 
     private fun recompute(): Float {
-        val av = a ?: 0f
-        val bv = b ?: 0f
+        val av = a ?: spec.defaultPrimary
+        val bv = b ?: spec.defaultSecondary
         val raw = spec.primary.normalize(av) * spec.primary.weight +
             spec.secondary.normalize(bv) * spec.secondary.weight
         return raw.coerceIn(0f, 1f)
     }
 
     private fun evalGate(): Boolean {
-        val av = a ?: 0f
-        val bv = b ?: 0f
+        val av = a ?: spec.defaultPrimary
+        val bv = b ?: spec.defaultSecondary
         val gateOnA = when (spec.gateSource) {
             CraftGateSource.Metric -> metric
             else -> av
@@ -218,8 +218,8 @@ class CraftKernel(val spec: CraftSpec) {
 
     /** 当前只读快照。 */
     fun snapshot(): CraftSnapshot = CraftSnapshot(
-        a = a ?: 0f,
-        b = b ?: 0f,
+        a = a ?: spec.defaultPrimary,
+        b = b ?: spec.defaultSecondary,
         metric = metric,
         flagActive = flagActive,
     )
