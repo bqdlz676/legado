@@ -67,4 +67,20 @@ class VerticalPxResolverTest {
         val spec = VerticalPxResolver.resolve(density = DENSITY, fontScale = FONT_SCALE)
         assertTrue(spec.titleSizePx > spec.bodySizePx)
     }
+
+    @Test
+    fun `未自定义回规格十八sp 自定义值优先保留`() {
+        // legacy 保留件默认基线 20sp（对齐 ReadBookConfig.Config.textSize 数据类默认），
+        // 现值等于基线视为未自定义 → 竖排规格 token 18sp（切片-09:7/12）。
+        assertEquals(
+            VerticalTokens.BODY_SP,
+            VerticalPxResolver.resolveBodySp(configuredSp = 20, legacyDefaultSp = 20),
+            1e-6f,
+        )
+        // 用户已自定义：24sp / 5sp 均原样保留，不被规格默认覆盖。
+        assertEquals(24f, VerticalPxResolver.resolveBodySp(configuredSp = 24, legacyDefaultSp = 20), 1e-6f)
+        assertEquals(5f, VerticalPxResolver.resolveBodySp(configuredSp = 5, legacyDefaultSp = 20), 1e-6f)
+        // 非法非正值钳到 1sp，且不等于基线时按用户值出号。
+        assertEquals(1f, VerticalPxResolver.resolveBodySp(configuredSp = 0, legacyDefaultSp = 20), 1e-6f)
+    }
 }

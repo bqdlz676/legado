@@ -38,6 +38,25 @@ object VerticalPxResolver {
         (100 + titleLineSpacingExtra.coerceIn(-20, 30)) / 100f
 
     /**
+     * 竖排正文有效字号 sp 选号规则（纯 JVM，不含 android.* 绑定；D1 收口）。
+     *
+     * 口径：竖排规格正文默认 18sp 单源取自 [VerticalTokens.BODY_SP]（转发自组件层
+     * VerticalReaderParams.BODY_FONT_SIZE_SP，切片-09:7「字号：18sp」、切片-09:12「竖排正文 18sp」）。
+     * 阅读配置现值等于 legacy 横排保留件默认字号（即用户未自定义）时，竖排按规格默认出号；
+     * 配置值不同于 legacy 默认基线视为用户已自定义，保留用户值。下限钳制 1sp，不产出非正字号。
+     *
+     * 为什么基线由调用方传入：legacy 20sp 默认归保留件横排口径所有，竖排层不复制该字面量，
+     * 只在边界把保留件默认基线接进来；规格 18sp 只认 [VerticalTokens.BODY_SP] 单源。
+     *
+     * @param configuredSp 阅读配置当前正文 sp（ReadBookConfig.textSize）。
+     * @param legacyDefaultSp legacy 横排保留件默认正文 sp（对齐 ReadBookConfig.Config.textSize 数据类默认）。
+     */
+    fun resolveBodySp(configuredSp: Int, legacyDefaultSp: Int): Float {
+        val safeConfigured = configuredSp.coerceAtLeast(1)
+        return if (safeConfigured == legacyDefaultSp) VerticalTokens.BODY_SP else safeConfigured.toFloat()
+    }
+
+    /**
      * @param bodySp 正文字号 sp（默认规格锁定 18sp）。
      * @param density 显示密度，dp → px 乘数（取自 DisplayMetrics.density）。
      * @param fontScale 字号缩放，sp → px 乘数（取自 DisplayMetrics.scaledDensity）。
