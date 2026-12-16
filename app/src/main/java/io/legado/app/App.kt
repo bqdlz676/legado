@@ -22,6 +22,7 @@ import io.legado.app.constant.AppLog
 import io.legado.app.constant.AppConst.channelIdDownload
 import io.legado.app.constant.AppConst.channelIdReadAloud
 import io.legado.app.constant.AppConst.channelIdWeb
+import io.legado.app.constant.AppConst.channelIdNotebook
 import io.legado.app.constant.PreferKey
 import io.legado.app.core.data.health.HealthBootstrap
 import io.legado.app.data.appDb
@@ -144,6 +145,8 @@ class App : Application() {
             // 气泡引擎预热：注入 Context 并触达纪年 / 典故 / 人物 / 地名 / 字 各字典惰性加载，
             // 对齐冷启首触气泡 ≤300ms、热路径 ≤80ms 红线；任一表失败不阻启动、不崩。
             launch { runCatching { io.legado.app.help.bubble.BubbleResolver.preload(appCtx) } }
+            // 生字本复习周期提醒：注册 6 小时 WorkManager 轮询；注册失败只记日志，不阻启动。
+            launch { runCatching { io.legado.app.help.bubble.NotebookReviewScheduler.ensure(appCtx) } }
             // D2 人物预载：仅 L1 核心（core + l1 互校 + 别名归并）灌入 PersonDirectory；
             // dup 同名分组 / bulk 全量候选池体积大，留待首查或后台按需加载，不堆进启动路径
             // （对齐数据分层口径：APK 只内置核心小数据，大词典 / 全量库按需下载预缓存）。
@@ -280,12 +283,24 @@ class App : Application() {
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
 
+        val notebookChannel = NotificationChannel(
+            channelIdNotebook,
+            getString(R.string.notebook_review),
+            NotificationManager.IMPORTANCE_DEFAULT
+        ).apply {
+            enableLights(false)
+            enableVibration(false)
+            setSound(null, null)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        }
+
         //向notification manager 提交channel
         notificationManager.createNotificationChannels(
             listOf(
                 downloadChannel,
                 readAloudChannel,
-                webChannel
+                webChannel,
+                notebookChannel
             )
         )
     }

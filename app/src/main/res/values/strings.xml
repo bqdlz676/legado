@@ -73,6 +73,7 @@
     <string name="web_service">Web 服务</string>
     <string name="web_service_desc">用浏览器写源或看书</string>
     <string name="mcp_service">MCP 服务</string>
+    <string name="notebook_review">生字本复习</string>
     <string name="mcp_service_desc">书源开发工具</string>
     <string name="mcp_service_token_required">请先配置 Web 与 MCP 访问令牌</string>
     <string name="mcp_service_token_invalid">MCP 访问令牌未配置或不正确</string>

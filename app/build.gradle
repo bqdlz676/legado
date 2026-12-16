@@ -457,6 +457,8 @@ dependencies {
     implementation(libs.androidx.viewpager2)
     implementation(libs.androidx.webkit)
     implementation(libs.androidx.documentfile)
+    // WorkManager：生字本复习周期提醒（6 小时轮询），版本随版本目录收口。
+    implementation(libs.work.runtime.ktx)
 
     //google
     implementation(libs.material)
