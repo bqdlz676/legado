@@ -139,6 +139,7 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
     /** 旧字号滑杆：数值口径旧壳为 progress + 5。 */
     private fun applyTextSize(progress: Int) {
         ReadBookConfig.textSize = progress + 5
+        ReadBookConfig.textSizeExplicitlySet = true
         postEvent(EventBus.UP_CONFIG, arrayListOf(8, 5))
     }
 

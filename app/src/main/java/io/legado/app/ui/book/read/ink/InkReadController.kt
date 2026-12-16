@@ -493,7 +493,8 @@ class InkReadController(
 
     /**
      * 正文竖排字号 px（X16 回注）：竖排规格默认 18sp 走 VerticalTokens.BODY_SP 单源；
-     * 阅读配置现值不同于 legacy 默认基线视为用户已自定义，保留用户值。换算口径与既有工厂
+     * 已自定义判定取显式标志 [ReadBookConfig.textSizeExplicitlySet] 或数值不同于 legacy 默认基线（OR），
+     * 命中自定义即保留用户值。换算口径与既有工厂
      * [VerticalLayoutEngineFactory] 一致（sp × 字号缩放）；配置 ≤ 0 兜底 1sp。
      */
     private fun resolveBodySizePx(): Float {
@@ -501,6 +502,7 @@ class InkReadController(
         val bodySp = VerticalPxResolver.resolveBodySp(
             configuredSp = ReadBookConfig.textSize,
             legacyDefaultSp = legacyDefaultTextSizeSp,
+            explicitlySet = ReadBookConfig.textSizeExplicitlySet,
         )
         return VerticalPxResolver.resolve(
             bodySp = bodySp,

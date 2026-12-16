@@ -102,7 +102,12 @@ fun TypographyPanel(
         TypoSliderRow(
             label = context.getString(R.string.text_size), valueText = "$textSize sp",
             min = TypographyRange.TEXT_SIZE_MIN, max = TypographyRange.TEXT_SIZE_MAX, value = textSize,
-            onValueChange = { textSize = TypographyRange.clamp(it, TypographyRange.TEXT_SIZE_MIN, TypographyRange.TEXT_SIZE_MAX); ReadBookConfig.textSize = textSize; onStyleChanged() },
+            onValueChange = {
+                textSize = TypographyRange.clamp(it, TypographyRange.TEXT_SIZE_MIN, TypographyRange.TEXT_SIZE_MAX)
+                ReadBookConfig.textSize = textSize
+                ReadBookConfig.textSizeExplicitlySet = true
+                onStyleChanged()
+            },
         )
         TypoSliderRow(
             label = context.getString(R.string.line_size), valueText = lineSpacing.toString(),

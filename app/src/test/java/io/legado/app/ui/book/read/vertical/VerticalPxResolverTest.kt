@@ -83,4 +83,20 @@ class VerticalPxResolverTest {
         // 非法非正值钳到 1sp，且不等于基线时按用户值出号。
         assertEquals(1f, VerticalPxResolver.resolveBodySp(configuredSp = 0, legacyDefaultSp = 20), 1e-6f)
     }
+
+    @Test
+    fun `显式标志为真 选回基线二十sp 也保留 用户值`() {
+        // 核心收口：用户显式选过 20sp（等于 legacy 基线）不能再被视同未自定义回 18sp。
+        assertEquals(20f, VerticalPxResolver.resolveBodySp(
+            configuredSp = 20, legacyDefaultSp = 20, explicitlySet = true,
+        ), 1e-6f)
+        // 显式标志为真时，其它自定义值照常保留。
+        assertEquals(5f, VerticalPxResolver.resolveBodySp(
+            configuredSp = 5, legacyDefaultSp = 20, explicitlySet = true,
+        ), 1e-6f)
+        // 标志缺失（旧安装 / 默认初始化）且等于基线 → 仍回规格 18sp，口径与既有断言一致。
+        assertEquals(VerticalTokens.BODY_SP, VerticalPxResolver.resolveBodySp(
+            configuredSp = 20, legacyDefaultSp = 20, explicitlySet = false,
+        ), 1e-6f)
+    }
 }
