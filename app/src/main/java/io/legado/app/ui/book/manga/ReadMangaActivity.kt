@@ -107,6 +107,7 @@ import io.legado.app.ui.components.effect.InkExplosion
 import io.legado.app.ui.components.effect.InkExplosionConfig
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
+import io.legado.app.ui2.perf.PerformanceRedlineTokens
 import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.ui.widget.ReaderInfoBarView
 import io.legado.app.ui.widget.number.NumberPickerDialog
@@ -1275,7 +1276,7 @@ private fun MangaReaderShell(
                     if (now - sampleStart >= 500_000_000L) {
                         val fps = frames * 1_000_000_000f / (now - sampleStart)
                         qualityTier = when {
-                            fps >= 50 -> 2
+                            fps >= PerformanceRedlineTokens.LOW_END_TARGET_FPS -> 2
                             fps >= 30 -> 1
                             else -> 0
                         }

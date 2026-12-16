@@ -6,7 +6,11 @@ import io.legado.app.ui2.perf.PerformanceRedlineTokens
 import io.legado.app.ui.font.FontRole
 import io.legado.app.ui.perf.contract.PerfTierParams
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
+import java.io.File
 
 /**
  * GUARDPERF D 组「缺实现常量」补钉守卫（纯 JVM 单测，离线；不触 Android / Compose / 真机探针）。
@@ -15,7 +19,8 @@ import org.junit.Test
  * 实现常量 == 规格值，谁改宽 / 改窄 / 删常量都会红。每条用例注释回源到「切片:行号」。
  *
  * 〔本件不干什么〕
- *  - 不接渲染消费点：这些常量当前只锚口径，页面 / 渲染层引用归后续单，本件不替接线；
+ *  - 除 LOW_END_TARGET_FPS 已接漫画页满档阈值（见下「接线钉守」用例）外，其余常量当前只锚口径，
+ *    页面 / 渲染层引用归后续单，本件不替接线；
  *  - 不改产品代码的值：本件只读常量，不写回生产实现；
  *  - 不动既有守卫：[PerformanceCeilingGuardTest] 及其元断言计数不在本件改动范围内，本类独立成件。
  *
@@ -23,6 +28,45 @@ import org.junit.Test
  * 并存，三条线如何统一待立项裁决；本件只钉新锚常量，不改既有 300/80 口径。
  */
 class PerfRedlineConstantsGuardTest {
+
+    private companion object {
+        /** 被核验生产件的文件名（漫画阅读页）。 */
+        const val TARGET_NAME = "ReadMangaActivity.kt"
+
+        /** 生产件相对源码根的包目录段。 */
+        const val TARGET_PACKAGE_DIR = "io/legado/app/ui/book/manga"
+
+        /** 禁止回退的旧写法：满档阈值就地裸写 50fps，不走单源常量。 */
+        const val BANNED_INLINE_FPS_FLOOR = "fps >= 50"
+    }
+
+    /**
+     * 候选源码根，兼容两种工作目录：
+     * - 在 app 模块目录直接跑测试：`src/main/java`；
+     * - 在仓库根跑 CI：`app/src/main/java`。
+     */
+    private fun candidateRoots(): List<File> =
+        listOf(File("src/main/java"), File("app/src/main/java"))
+
+    /**
+     * 解析漫画页生产件源码；读不到必须 fail，并把尝试过的候选路径逐条打印出来——
+     * 不许文件缺失时下面几条断言静默 pass。
+     */
+    private fun loadMangaSource(): String {
+        val candidates = candidateRoots().map { root ->
+            File(root, "$TARGET_PACKAGE_DIR/$TARGET_NAME")
+        }
+        val resolved = candidates.firstOrNull { it.isFile }
+        if (resolved == null) {
+            fail(
+                "读不到 $TARGET_NAME；尝试过的候选路径：\n" +
+                    candidates.joinToString("\n") {
+                        "  · ${it.absolutePath}（exists=${it.isFile}）"
+                    },
+            )
+        }
+        return resolved!!.readText()
+    }
 
     // ───────────────────── 一、帧率红线 ─────────────────────
 
@@ -42,6 +86,21 @@ class PerfRedlineConstantsGuardTest {
     fun `低端机帧率保底五十 对齐切片08 34`() {
         // 切片-08 L34：「50fps 保底」；基线 PerformanceRedlineTokens.LOW_END_TARGET_FPS（PERFD 不重复立，改钉既有单源）。
         assertEquals(50, PerformanceRedlineTokens.LOW_END_TARGET_FPS)
+    }
+
+    @Test
+    fun `漫画页满档帧率走低端保底常量 不回退裸五十`() {
+        // 接线钉守：漫画页自适应粒子满档阈值必须引 LOW_END_TARGET_FPS，不得回退成裸写 50；
+        // 消费点 = ReadMangaActivity.kt 帧率自适应档位 when 分支（切片-08 L34 50fps 保底口径）。
+        val source = loadMangaSource()
+        assertTrue(
+            "ReadMangaActivity.kt 满档阈值必须引用 PerformanceRedlineTokens.LOW_END_TARGET_FPS",
+            source.contains("PerformanceRedlineTokens.LOW_END_TARGET_FPS"),
+        )
+        assertFalse(
+            "满档阈值不许回退成裸写 `$BANNED_INLINE_FPS_FLOOR`，50fps 口径必须走单源常量",
+            source.contains(BANNED_INLINE_FPS_FLOOR),
+        )
     }
 
     // ───────────────────── 二、时延红线 ─────────────────────
