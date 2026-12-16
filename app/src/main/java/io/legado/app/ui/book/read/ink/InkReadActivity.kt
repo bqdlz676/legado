@@ -35,6 +35,7 @@ import io.legado.app.help.IntentData
 import io.legado.app.help.book.isAudio
 import io.legado.app.help.bubble.BubbleResolver
 import io.legado.app.help.bubble.NotebookStore
+import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.model.ReadAloud
@@ -50,6 +51,12 @@ import io.legado.app.service.BaseReadAloudService
 import io.legado.app.ui.book.changesource.ChangeBookSourceDialog
 import io.legado.app.ui.book.read.ReadBookViewModel
 import io.legado.app.ui.book.read.TypographyPanelSheet
+import io.legado.app.ui.book.read.config.ReadAloudActions
+import io.legado.app.ui.book.read.config.ReadAloudLabels
+import io.legado.app.ui.book.read.config.ReadAloudPanel
+import io.legado.app.ui.book.read.config.ReadAloudState
+import io.legado.app.ui.book.read.config.SpeakEngineDialog
+import io.legado.app.ui.components.InkHalfSheet
 import io.legado.app.ui.book.read.headerfooter.HeaderFooterPanelSheet
 import io.legado.app.ui.book.read.headerfooter.HeaderFooterPanelState
 import io.legado.app.ui.book.read.page.ContentTextView
@@ -65,6 +72,7 @@ import io.legado.app.ui.main.PaintActivity
 import io.legado.app.ui.widget.DialogHosts
 import io.legado.app.ui.widget.NoopReaderPanelHost
 import io.legado.app.ui.widget.ReaderPanelHost
+import io.legado.app.ui.widget.dialog.SleepTimerDialog
 import io.legado.app.utils.StartActivityContract
 import io.legado.app.utils.eventObservable
 import io.legado.app.utils.getPrefBoolean
@@ -98,7 +106,8 @@ import kotlinx.coroutines.withContext
  * 本单不在 Activity 层落硬编码色值 / 裸 dp；旧 AlertDialog 提示框沿用既有 lib.dialogs
  * 通道，随后续对话框换肤批次另行收口。
  */
-class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBookSourceDialog.CallBack {
+class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBookSourceDialog.CallBack,
+    SleepTimerDialog.CallBack {
 
     private val viewModel: ReadBookViewModel by viewModels()
 
@@ -162,6 +171,22 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
      * 确认后走 [ShareCardFlow.exportBatch] 批量导出；本 Activity 只持有开合位与回执收口。
      */
     private var excerptPickerVisible by mutableStateOf(false)
+
+    /**
+     * 朗读设置半屏在场位（B 系 service 链：[ReadAloud] / [BaseReadAloudService]）。
+     * 不接 X74 独立引擎桥件，不在新壳并存第二套 TTS 运行时；
+     * 面板快照由宿主从服务真值 / 既有偏好映射，面板件不持 Context / VM / SP / DAO。
+     */
+    private var aloudPanelVisible by mutableStateOf(false)
+
+    /** 朗读面板快照：打开时从 service 链真值回灌；动作落点回写后同步刷新本地镜像。 */
+    private var aloudPlaying by mutableStateOf(!BaseReadAloudService.pause)
+    private var aloudEngineName by mutableStateOf("")
+    private var aloudTimerMinutes by mutableStateOf(0)
+    private var aloudChapterToStop by mutableStateOf(BaseReadAloudService.chapterToStop)
+    private var aloudTimeMinute by mutableStateOf(BaseReadAloudService.timeMinute)
+    private var aloudSpeechRate by mutableStateOf(AppConfig.ttsSpeechRate)
+    private var aloudFollowSystem by mutableStateOf(AppConfig.ttsFlowSys)
 
     /**
      * 底部面板计数注入点（承接旧阅读面面板栈计数语义）：备忘录等底部面板挂载 / 卸载
@@ -335,6 +360,20 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
         }
     }
 
+    // ── 定时选择对话框回调（SleepTimerDialog.CallBack） ──────────────────────────
+    // 分钟 / 章节定时落点直调既有 [ReadAloud] 接口；面板本地镜像同步刷新，标签回显一致。
+
+    override fun onSleepTimerMinute(minute: Int) {
+        aloudTimeMinute = minute
+        aloudChapterToStop = 0
+        ReadAloud.setTimer(this, minute)
+    }
+
+    override fun onSleepTimerChapter(count: Int) {
+        aloudChapterToStop = count
+        ReadAloud.setChapterStop(this, count)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -395,6 +434,12 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
             } else {
                 ReadBook.readAloud(!BaseReadAloudService.pause)
             }
+        })
+
+        // 朗读态总线同步：服务起 / 停 / 暂停事件回贴面板播放态快照，避免面板在场时按钮三态与
+        // service 真值背离（口径同 legacy ReadAloudDialog 对 ALOUD_STATE 的订阅）。
+        eventObservable<Int>(EventBus.ALOUD_STATE).observe(this, Observer {
+            aloudPlaying = !BaseReadAloudService.pause
         })
 
         setContent {
@@ -573,6 +618,11 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
                     InkReaderMenuBridge.closeMoreMenu()
                     addBookmarkAtCurrentPage()
                 },
+                // 朗读设置：先收菜单，再拉起 B 系 service 链朗读半屏（不接 X74 独立桥件）。
+                onOpenReadAloud = {
+                    InkReaderMenuBridge.closeMoreMenu()
+                    openReadAloudPanel()
+                },
             )
 
             // X4 正文样式半屏：在场真值在 [panelMutex]，与内容编辑 / 排版面板互斥；滑杆回写配置后经
@@ -634,6 +684,131 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
                 onDismiss = { excerptPickerVisible = false },
                 onExport = ::exportExcerptBatch,
                 onCopyPlain = ::copyExcerptPlain,
+            )
+
+            // 朗读设置半屏（B 系 service 链）：状态取 [BaseReadAloudService] / [AppConfig] / [ReadAloud]
+            // 真值，动作直调既有模型接口；引擎切换走 [SpeakEngineDialog]，定时选择走 [SleepTimerDialog]。
+            // 不构造 X74 独立引擎桥件，不在新壳并存第二套 TTS 运行时。
+            InkHalfSheet(
+                visible = aloudPanelVisible,
+                onDismiss = { aloudPanelVisible = false },
+                dialog = true,
+                content = {
+                    ReadAloudPanel(
+                        state = ReadAloudState(
+                            playing = aloudPlaying,
+                            engineName = aloudEngineName,
+                            timerMinutes = aloudTimerMinutes,
+                            timerLabel = aloudTimerLabel(),
+                            speechRate = aloudSpeechRate,
+                            speechRateLabel = aloudSpeechRateLabel(),
+                            followSystem = aloudFollowSystem,
+                        ),
+                        labels = ReadAloudLabels(
+                            playingTitle = getString(R.string.read_aloud_t),
+                            pausedTitle = getString(R.string.read_aloud_pause),
+                            engineTitle = getString(R.string.speak_engine),
+                            timerTitle = getString(R.string.set_timer),
+                            timerOpenLabel = getString(R.string.sleep_timer_title),
+                            speedTitle = getString(R.string.read_aloud_speed),
+                            followSystem = getString(R.string.flow_sys),
+                            reduceLabel = getString(R.string.tts_speech_reduce),
+                            addLabel = getString(R.string.tts_speech_add),
+                            prevChapter = getString(R.string.previous_chapter),
+                            prevSentence = getString(R.string.prev_sentence),
+                            playLabel = getString(R.string.audio_play),
+                            pauseLabel = getString(R.string.pause),
+                            stopLabel = getString(R.string.stop),
+                            nextSentence = getString(R.string.next_sentence),
+                            nextChapter = getString(R.string.next_chapter),
+                            catalog = getString(R.string.chapter_list),
+                            mainMenu = getString(R.string.main_menu),
+                            backstage = getString(R.string.to_backstage),
+                            setting = getString(R.string.setting),
+                        ),
+                        actions = ReadAloudActions(
+                            onPickEngine = {
+                                runCatching {
+                                    SpeakEngineDialog().show(supportFragmentManager, "speakEngineDialog")
+                                }.onFailure { toastOnUi("朗读引擎选择暂时打不开，请稍后再试") }
+                            },
+                            onPrevChapter = {
+                                if (ReadAloud.followReadAloudPosition) {
+                                    ReadAloud.prevChapter(this)
+                                } else {
+                                    ReadBook.moveToPrevChapter(upContent = true, toLast = false)
+                                }
+                            },
+                            onPrevSentence = { ReadAloud.prevParagraph(this) },
+                            onPlayPause = {
+                                if (BaseReadAloudService.isRun) ReadAloud.pause(this) else ReadAloud.play(this)
+                            },
+                            onStop = { ReadAloud.stop(this) },
+                            onNextSentence = { ReadAloud.nextParagraph(this) },
+                            onNextChapter = {
+                                if (ReadAloud.followReadAloudPosition) {
+                                    ReadAloud.nextChapter(this)
+                                } else {
+                                    ReadBook.moveToNextChapter(upContent = true)
+                                }
+                            },
+                            onTimerChange = { minute ->
+                                val clamped = minute.coerceIn(0, 180)
+                                AppConfig.ttsTimer = clamped
+                                aloudTimerMinutes = clamped
+                                ReadAloud.setTimer(this, clamped)
+                            },
+                            onTimerLabelClick = {
+                                runCatching {
+                                    showDialogFragment(
+                                        SleepTimerDialog.newInstance(
+                                            BaseReadAloudService.timeMinute,
+                                            BaseReadAloudService.chapterToStop,
+                                        ),
+                                    )
+                                }.onFailure { toastOnUi("定时选择暂时打不开，请稍后再试") }
+                            },
+                            onFollowSystemChange = { checked ->
+                                aloudFollowSystem = checked
+                                AppConfig.ttsFlowSys = checked
+                                upTtsSpeechRate()
+                            },
+                            onSpeechRateChange = { rate ->
+                                aloudSpeechRate = rate.coerceIn(0, 45)
+                                AppConfig.ttsSpeechRate = aloudSpeechRate
+                                upTtsSpeechRate()
+                            },
+                            onSpeechReduce = {
+                                if (aloudSpeechRate > 0) {
+                                    aloudSpeechRate -= 1
+                                    AppConfig.ttsSpeechRate = aloudSpeechRate
+                                    upTtsSpeechRate()
+                                }
+                            },
+                            onSpeechAdd = {
+                                if (aloudSpeechRate < 45) {
+                                    aloudSpeechRate += 1
+                                    AppConfig.ttsSpeechRate = aloudSpeechRate
+                                    upTtsSpeechRate()
+                                }
+                            },
+                            onOpenCatalog = {
+                                aloudPanelVisible = false
+                                tocLauncher.launch(ReadBook.book?.bookUrl.orEmpty())
+                            },
+                            onOpenMainMenu = {
+                                aloudPanelVisible = false
+                                InkReaderMenuBridge.closeMoreMenu()
+                                optionsVisible = true
+                            },
+                            onOpenBackstage = { finish() },
+                            // 朗读偏好设置槽位：新壳偏好面板批次未落地；先收面板，不打开 legacy
+                            // ReadAloudConfigDialog（见决议表 H5，三件 legacy 控制面随清退批次处置）。
+                            onOpenSetting = { aloudPanelVisible = false },
+                            onDismiss = { aloudPanelVisible = false },
+                        ),
+                    )
+                },
             )
         }
     }
@@ -1032,6 +1207,46 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
             Toast.makeText(this@InkReadActivity, toastText, Toast.LENGTH_SHORT).show()
         }
     }
+
+    /**
+     * 拉起朗读设置半屏（B 系 service 链）。打开前从服务真值 / 既有偏好回灌面板快照：
+     * 播放态取 [BaseReadAloudService.pause] 取反，引擎名取 [ReadAloud.getEngineName]，
+     * 定时 / 语速 / 跟随系统取 [BaseReadAloudService] 与 [AppConfig] 既有键；引擎名读取异常
+     * 回落空串兜底，不抛异常、不造假引擎名。
+     */
+    private fun openReadAloudPanel() {
+        aloudPlaying = !BaseReadAloudService.pause
+        aloudEngineName = runCatching { ReadAloud.getEngineName(this) }.getOrDefault("")
+        aloudChapterToStop = BaseReadAloudService.chapterToStop
+        aloudTimeMinute = BaseReadAloudService.timeMinute
+        aloudTimerMinutes = when {
+            aloudTimeMinute > 0 -> aloudTimeMinute
+            aloudChapterToStop > 0 -> 0
+            else -> AppConfig.ttsTimer
+        }
+        aloudSpeechRate = AppConfig.ttsSpeechRate
+        aloudFollowSystem = AppConfig.ttsFlowSys
+        aloudPanelVisible = true
+    }
+
+    /** 语速落点即时生效：刷新引擎语速；朗读中先暂停再续读，口径同 legacy upTtsSpeechRate。 */
+    private fun upTtsSpeechRate() {
+        ReadAloud.upTtsSpeechRate(this)
+        if (!BaseReadAloudService.pause) {
+            ReadAloud.pause(this)
+            ReadAloud.resume(this)
+        }
+    }
+
+    /** 定时标签：章节停 > 0 报章节数，否则分钟数，都为零报未设置。 */
+    private fun aloudTimerLabel(): String = when {
+        aloudChapterToStop > 0 -> getString(R.string.sleep_timer_chapters, aloudChapterToStop)
+        aloudTimeMinute > 0 -> getString(R.string.timer_m, aloudTimeMinute)
+        else -> getString(R.string.set_timer)
+    }
+
+    /** 语速回显：(档位 + 5) / 10f，与旧 tv_tts_speed_value 同换算。 */
+    private fun aloudSpeechRateLabel(): String = ((aloudSpeechRate + 5) / 10f).toString()
 
     /**
      * 样式滑杆回写后的正文重组：交控制器既有 [InkReadController.layoutIfNeeded] 路径——

@@ -46,6 +46,8 @@ import io.legado.app.ui.components.InkHalfSheet
  *   不传回调时该行不进入组合树，既有条目行为不变。
  * @param onAddBookmark 点击「加书签」：拉起宿主书签写入链；同处重复点按由宿主判重；
  *   不传回调时该行不进入组合树，既有条目行为不变。
+ * @param onOpenReadAloud 点击「朗读设置」：拉起宿主 service 链朗读半屏（B 系
+ *   `ReadAloud` / `BaseReadAloudService` 链，不接 X74 独立桥件）；不传回调时该行不进入组合树。
  */
 @Composable
 fun InkMoreMenuSheet(
@@ -59,6 +61,8 @@ fun InkMoreMenuSheet(
     onOpenPaint: (() -> Unit)? = null,
     // 加书签：可选条目；回调拉起宿主书签写入链（同处重复点按由宿主判重）。
     onAddBookmark: (() -> Unit)? = null,
+    // 朗读设置：可选条目；回调拉起宿主 service 链朗读半屏（不接 X74 独立引擎桥件）。
+    onOpenReadAloud: (() -> Unit)? = null,
 ) {
     if (!visible) return
 
@@ -100,6 +104,10 @@ fun InkMoreMenuSheet(
                     // （本轮不扩 ReaderAction 枚举与图标槽，图标口径见决议表「单 1」1.3 节）。
                     if (onAddBookmark != null) {
                         MenuRow(label = "加书签", onClick = onAddBookmark)
+                    }
+                    // 朗读设置：可选条目；纯文字行，与加书签同口径；回调拉起宿主 service 链朗读半屏。
+                    if (onOpenReadAloud != null) {
+                        MenuRow(label = "朗读设置", onClick = onOpenReadAloud)
                     }
                 }
             }
