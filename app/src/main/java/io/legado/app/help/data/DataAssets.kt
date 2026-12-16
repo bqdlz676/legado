@@ -18,7 +18,7 @@ import java.io.InputStream
 /**
  * 全 App 唯一的「数据资产读取入口」。
  *
- * 为什么要它：`assets/` 里 5.4 GB 语料不可能全塞进 APK（实测 debug 包 2.89 GB，体积闸预算 25 MiB），
+ * 为什么要它：`assets/` 里 5.4 GB 语料不可能全塞进 APK（实测 debug 包 2.89 GB，体积闸预算 160 MiB〔2026-12-16 口令放宽〕），
  * 大语料改为按需安装的数据包；但全仓 67 处 `context.assets.open("...")` 都是直读路径，
  * 一旦目录被排除就会在运行时抛 FileNotFoundException。本件把「包优先、内置回落、缺失可判」收口成一处，
  * 调用点只换一行即可，且缺失时返 null 而不是崩。

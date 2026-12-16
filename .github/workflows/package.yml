@@ -284,13 +284,13 @@ jobs:
       - name: Build debug APK (debug-only composite)
         uses: ./.github/actions/build-apks
 
-      # D24 / F-05 包体棘轮实测：列产物 APK 字节数对照基线（只许降不许升）。25 MiB 仍是目标值，
-      # 内置真正降到 25 MiB 以内前不切硬闸；本步与下方 report 步同口径，棘轮回涨（高于基线超容差）
+      # D24 / F-05 包体棘轮实测：列产物 APK 字节数对照基线（只许降不许升）。160 MiB 仍是目标值，
+      # 内置真正降到 160 MiB 以内前不切硬闸；本步与下方 report 步同口径，棘轮回涨（高于基线超容差）
       # 才失败，持平 / 低于基线放行。基线快照见 data_scripts/apk-budget-baseline.json。
       - name: APK budget measure (ratchet)
         run: |
           set +e
-          echo "### D24 包体棘轮实测（目标 25 MiB = 26,214,400 B；基线见 apk-budget-baseline.json）" >> "$GITHUB_STEP_SUMMARY"
+          echo "### D24 包体棘轮实测（目标 160 MiB = 167,772,160 B；基线见 apk-budget-baseline.json）" >> "$GITHUB_STEP_SUMMARY"
           for apk in $(find app/build/outputs/apk -name '*.apk' -type f); do
             python3 data_scripts/check-apk-budget.py "$apk" | tee -a "$GITHUB_STEP_SUMMARY"
           done
@@ -299,14 +299,14 @@ jobs:
       # legado-release-apk 之后，把本轮全部产物 APK 一次性交 check-apk-budget.py 判字节数；
       # 完整输出写入 step summary 并落 artifact apk-budget-report。
       # 口径（2026-12-15 SLIMGATE）：棘轮只许降不许升——本轮 APK 高于基线（超容差）才阻断；
-      # 持平 / 低于基线放行，低于基线时脚本提示更新基线。25 MiB 仍是目标值，当前阶段不按它判失败，
-      # 等内置真正 ≤25 MiB 再切硬闸。基线快照：data_scripts/apk-budget-baseline.json。
+      # 持平 / 低于基线放行，低于基线时脚本提示更新基线。160 MiB 仍是目标值，当前阶段不按它判失败，
+      # 等内置真正 ≤160 MiB 再切硬闸。基线快照：data_scripts/apk-budget-baseline.json。
       - name: APK budget report (post-build ratchet gate)
         run: |
           set +e
           REPORT=apk-budget-report.txt
           : > "$REPORT"
-          echo "### g85 APK 包体棘轮报告（出包后实测；目标 25 MiB = 26,214,400 B；基线见 apk-budget-baseline.json）" >> "$GITHUB_STEP_SUMMARY"
+          echo "### g85 APK 包体棘轮报告（出包后实测；目标 160 MiB = 167,772,160 B；基线见 apk-budget-baseline.json）" >> "$GITHUB_STEP_SUMMARY"
           APKS=$(find app/build/outputs/apk -name '*.apk' -type f | sort)
           RC=0
           if [ -z "$APKS" ]; then
@@ -320,7 +320,7 @@ jobs:
           # 完整输出同时落 step summary；artifact apk-budget-report 留档同一份内容。
           cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
           case "$RC" in
-            0)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：PASS（本轮 APK 未高于棘轮基线；25 MiB 目标仅参考；完整明细见 artifact apk-budget-report）。**" >> "$GITHUB_STEP_SUMMARY" ;;
+            0)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：PASS（本轮 APK 未高于棘轮基线；160 MiB 目标仅参考；完整明细见 artifact apk-budget-report）。**" >> "$GITHUB_STEP_SUMMARY" ;;
             1)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：FAIL（存在 APK 高于棘轮基线，见上方 RATCHET_REGRESSED 行；完整明细见 artifact apk-budget-report）。**" >> "$GITHUB_STEP_SUMMARY" ;;
             2)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：EMPTY（无产物/未提供 APK 路径，空集不判 PASS、不记失败）；完整明细见 artifact apk-budget-report。**" >> "$GITHUB_STEP_SUMMARY" ;;
             3)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：ENV（产物缺失/非文件，验不了，不记回涨）；完整明细见 artifact apk-budget-report。**" >> "$GITHUB_STEP_SUMMARY" ;;
@@ -486,13 +486,13 @@ jobs:
       - name: Build & verify release APK (release-only composite)
         uses: ./.github/actions/build-apks-release
 
-      # D24 / F-05 包体棘轮实测：列产物 APK 字节数对照基线（只许降不许升）。25 MiB 仍是目标值，
-      # 内置真正降到 25 MiB 以内前不切硬闸；本步与下方 report 步同口径，棘轮回涨（高于基线超容差）
+      # D24 / F-05 包体棘轮实测：列产物 APK 字节数对照基线（只许降不许升）。160 MiB 仍是目标值，
+      # 内置真正降到 160 MiB 以内前不切硬闸；本步与下方 report 步同口径，棘轮回涨（高于基线超容差）
       # 才失败，持平 / 低于基线放行。基线快照见 data_scripts/apk-budget-baseline.json。
       - name: APK budget measure (ratchet)
         run: |
           set +e
-          echo "### D24 包体棘轮实测（目标 25 MiB = 26,214,400 B；基线见 apk-budget-baseline.json）" >> "$GITHUB_STEP_SUMMARY"
+          echo "### D24 包体棘轮实测（目标 160 MiB = 167,772,160 B；基线见 apk-budget-baseline.json）" >> "$GITHUB_STEP_SUMMARY"
           for apk in $(find app/build/outputs/apk -name '*.apk' -type f); do
             python3 data_scripts/check-apk-budget.py "$apk" | tee -a "$GITHUB_STEP_SUMMARY"
           done
@@ -501,14 +501,14 @@ jobs:
       # legado-release-apk 之后，把本轮全部产物 APK 一次性交 check-apk-budget.py 判字节数；
       # 完整输出写入 step summary 并落 artifact apk-budget-report。
       # 口径（2026-12-15 SLIMGATE）：棘轮只许降不许升——本轮 APK 高于基线（超容差）才阻断；
-      # 持平 / 低于基线放行，低于基线时脚本提示更新基线。25 MiB 仍是目标值，当前阶段不按它判失败，
-      # 等内置真正 ≤25 MiB 再切硬闸。基线快照：data_scripts/apk-budget-baseline.json。
+      # 持平 / 低于基线放行，低于基线时脚本提示更新基线。160 MiB 仍是目标值，当前阶段不按它判失败，
+      # 等内置真正 ≤160 MiB 再切硬闸。基线快照：data_scripts/apk-budget-baseline.json。
       - name: APK budget report (post-build ratchet gate)
         run: |
           set +e
           REPORT=apk-budget-report.txt
           : > "$REPORT"
-          echo "### g85 APK 包体棘轮报告（出包后实测；目标 25 MiB = 26,214,400 B；基线见 apk-budget-baseline.json）" >> "$GITHUB_STEP_SUMMARY"
+          echo "### g85 APK 包体棘轮报告（出包后实测；目标 160 MiB = 167,772,160 B；基线见 apk-budget-baseline.json）" >> "$GITHUB_STEP_SUMMARY"
           APKS=$(find app/build/outputs/apk -name '*.apk' -type f | sort)
           RC=0
           if [ -z "$APKS" ]; then
@@ -522,7 +522,7 @@ jobs:
           # 完整输出同时落 step summary；artifact apk-budget-report 留档同一份内容。
           cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
           case "$RC" in
-            0)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：PASS（本轮 APK 未高于棘轮基线；25 MiB 目标仅参考；完整明细见 artifact apk-budget-report）。**" >> "$GITHUB_STEP_SUMMARY" ;;
+            0)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：PASS（本轮 APK 未高于棘轮基线；160 MiB 目标仅参考；完整明细见 artifact apk-budget-report）。**" >> "$GITHUB_STEP_SUMMARY" ;;
             1)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：FAIL（存在 APK 高于棘轮基线，见上方 RATCHET_REGRESSED 行；完整明细见 artifact apk-budget-report）。**" >> "$GITHUB_STEP_SUMMARY" ;;
             2)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：EMPTY（无产物/未提供 APK 路径，空集不判 PASS、不记失败）；完整明细见 artifact apk-budget-report。**" >> "$GITHUB_STEP_SUMMARY" ;;
             3)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：ENV（产物缺失/非文件，验不了，不记回涨）；完整明细见 artifact apk-budget-report。**" >> "$GITHUB_STEP_SUMMARY" ;;
@@ -683,13 +683,13 @@ jobs:
       - name: Build debug APK (debug-only composite)
         uses: ./.github/actions/build-apks
 
-      # D24 / F-05 包体棘轮实测：列产物 APK 字节数对照基线（只许降不许升）。25 MiB 仍是目标值，
-      # 内置真正降到 25 MiB 以内前不切硬闸；本步与下方 report 步同口径，棘轮回涨（高于基线超容差）
+      # D24 / F-05 包体棘轮实测：列产物 APK 字节数对照基线（只许降不许升）。160 MiB 仍是目标值，
+      # 内置真正降到 160 MiB 以内前不切硬闸；本步与下方 report 步同口径，棘轮回涨（高于基线超容差）
       # 才失败，持平 / 低于基线放行。基线快照见 data_scripts/apk-budget-baseline.json。
       - name: APK budget measure (ratchet)
         run: |
           set +e
-          echo "### D24 包体棘轮实测（目标 25 MiB = 26,214,400 B；基线见 apk-budget-baseline.json）" >> "$GITHUB_STEP_SUMMARY"
+          echo "### D24 包体棘轮实测（目标 160 MiB = 167,772,160 B；基线见 apk-budget-baseline.json）" >> "$GITHUB_STEP_SUMMARY"
           for apk in $(find app/build/outputs/apk -name '*.apk' -type f); do
             python3 data_scripts/check-apk-budget.py "$apk" | tee -a "$GITHUB_STEP_SUMMARY"
           done
@@ -698,14 +698,14 @@ jobs:
       # legado-release-apk 之后，把本轮全部产物 APK 一次性交 check-apk-budget.py 判字节数；
       # 完整输出写入 step summary 并落 artifact apk-budget-report。
       # 口径（2026-12-15 SLIMGATE）：棘轮只许降不许升——本轮 APK 高于基线（超容差）才阻断；
-      # 持平 / 低于基线放行，低于基线时脚本提示更新基线。25 MiB 仍是目标值，当前阶段不按它判失败，
-      # 等内置真正 ≤25 MiB 再切硬闸。基线快照：data_scripts/apk-budget-baseline.json。
+      # 持平 / 低于基线放行，低于基线时脚本提示更新基线。160 MiB 仍是目标值，当前阶段不按它判失败，
+      # 等内置真正 ≤160 MiB 再切硬闸。基线快照：data_scripts/apk-budget-baseline.json。
       - name: APK budget report (post-build ratchet gate)
         run: |
           set +e
           REPORT=apk-budget-report.txt
           : > "$REPORT"
-          echo "### g85 APK 包体棘轮报告（出包后实测；目标 25 MiB = 26,214,400 B；基线见 apk-budget-baseline.json）" >> "$GITHUB_STEP_SUMMARY"
+          echo "### g85 APK 包体棘轮报告（出包后实测；目标 160 MiB = 167,772,160 B；基线见 apk-budget-baseline.json）" >> "$GITHUB_STEP_SUMMARY"
           APKS=$(find app/build/outputs/apk -name '*.apk' -type f | sort)
           RC=0
           if [ -z "$APKS" ]; then
@@ -719,7 +719,7 @@ jobs:
           # 完整输出同时落 step summary；artifact apk-budget-report 留档同一份内容。
           cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
           case "$RC" in
-            0)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：PASS（本轮 APK 未高于棘轮基线；25 MiB 目标仅参考；完整明细见 artifact apk-budget-report）。**" >> "$GITHUB_STEP_SUMMARY" ;;
+            0)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：PASS（本轮 APK 未高于棘轮基线；160 MiB 目标仅参考；完整明细见 artifact apk-budget-report）。**" >> "$GITHUB_STEP_SUMMARY" ;;
             1)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：FAIL（存在 APK 高于棘轮基线，见上方 RATCHET_REGRESSED 行；完整明细见 artifact apk-budget-report）。**" >> "$GITHUB_STEP_SUMMARY" ;;
             2)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：EMPTY（无产物/未提供 APK 路径，空集不判 PASS、不记失败）；完整明细见 artifact apk-budget-report。**" >> "$GITHUB_STEP_SUMMARY" ;;
             3)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：ENV（产物缺失/非文件，验不了，不记回涨）；完整明细见 artifact apk-budget-report。**" >> "$GITHUB_STEP_SUMMARY" ;;

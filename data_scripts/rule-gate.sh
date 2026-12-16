@@ -1390,7 +1390,7 @@ else bad "84报告守则回执" "$(echo "$RR84" | grep -E 'FAIL|REPORT-RECEIPT: 
 tick_end g84 "报告守则回执" "$PG_RC" "$PG_MS"
 else skip_audit "84报告守则回执"; fi
 
-# 85 APK 包体预算（2026-11-30 登记；D24/F-05，25 MiB 硬上限，audit 只报告不阻断；脚本本体 data_scripts/check-apk-budget.py）。
+# 85 APK 包体预算（2026-11-30 登记；D24/F-05，160 MiB 硬上限〔2026-12-16 用户口令放宽〕，audit 只报告不阻断；脚本本体 data_scripts/check-apk-budget.py）。
 #   为什么：P-04 要求超出必须列明细；本闸把出包 APK 真实字节数纳入全量 gate 报告。四态：0 PASS / 1 FAIL / 2 EMPTY / 3 ENV。
 #   口径：产物目录对齐 package.yml 的 find app/build/outputs/apk；无产物时按 EMPTY 空集处置，不记失败；
 #   文件缺失/非文件由脚本按 rc=3 ENV 交 skip_audit(UNVERIFIED)，不当 FAIL。
