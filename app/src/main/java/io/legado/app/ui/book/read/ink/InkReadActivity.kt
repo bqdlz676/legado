@@ -568,6 +568,11 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
                     openHeaderFooterPanel()
                 },
                 onOpenPaint = { openPaintSlate() },
+                // 加书签直达：先收菜单（与上方各分支同口径），再走当前页书签写入与判重反馈。
+                onAddBookmark = {
+                    InkReaderMenuBridge.closeMoreMenu()
+                    addBookmarkAtCurrentPage()
+                },
             )
 
             // X4 正文样式半屏：在场真值在 [panelMutex]，与内容编辑 / 排版面板互斥；滑杆回写配置后经
@@ -980,6 +985,52 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
         }
         runCatching { startActivity(intent) }
             .onFailure { toastOnUi("画板暂时打不开，请稍后再试") }
+    }
+
+    /**
+     * 在当前阅读位置落一条书签（P2 单 1「更多」菜单直达）。
+     * 位置取 [ReadBook.durChapterPos]（章内字符偏移，与排版字号无关）；摘录取当前页纯文本前若干字；
+     * 同书同章偏移 ±1 字内视为同一处，连点只落一条；DAO 异常 runCatching 收口并 Toast 失败提示，不静默落空。
+     */
+    private fun addBookmarkAtCurrentPage() {
+        val book = ReadBook.book ?: run {
+            Toast.makeText(this, "当前没有可读书籍", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val chapterIndex = ReadBook.durChapterIndex
+        val chapterPos = ReadBook.durChapterPos.coerceAtLeast(0)
+        val chapterName = ReadBook.curTextChapter?.title.orEmpty()
+        val excerpt = InkBookmarkCore.excerpt(controller.currentTextPage()?.text)
+
+        lifecycleScope.launch {
+            val duplicate = withContext(Dispatchers.IO) {
+                runCatching {
+                    appDb.bookmarkDao.getByBook(book.name, book.author).any { old ->
+                        InkBookmarkCore.isSameSpot(old.chapterIndex, old.chapterPos, chapterIndex, chapterPos)
+                    }
+                }.getOrDefault(false)
+            }
+            if (duplicate) {
+                Toast.makeText(this@InkReadActivity, "这一处已经有书签", Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val saved = withContext(Dispatchers.IO) {
+                runCatching {
+                    val bookmark = InkBookmarkCore.assemble(
+                        book.name,
+                        book.author,
+                        chapterIndex,
+                        chapterPos,
+                        chapterName,
+                        excerpt,
+                    )
+                    appDb.bookmarkDao.insert(bookmark)
+                    true
+                }.getOrDefault(false)
+            }
+            val toastText = if (saved) "已加书签" else "书签写入失败，请稍后再试"
+            Toast.makeText(this@InkReadActivity, toastText, Toast.LENGTH_SHORT).show()
+        }
     }
 
     /**
