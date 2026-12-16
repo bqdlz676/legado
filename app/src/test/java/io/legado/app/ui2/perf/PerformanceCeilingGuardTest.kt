@@ -9,8 +9,10 @@ import io.legado.app.ui.book.read.ink.InkTokens
 import io.legado.app.ui.font.FontRole
 import io.legado.app.ui.map.globe.GlobeConfig
 import io.legado.app.ui.map.globe.mesh.LodLevel
+import io.legado.app.ui.map.sandbox.SandboxConfig
 import io.legado.app.ui.main.chrono.ChronoTokens
 import io.legado.app.ui.perf.MemoryProbe
+import io.legado.app.ui.splash.contract.SplashParams
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -223,14 +225,80 @@ class PerformanceCeilingGuardTest {
         assertEquals(15, GlobeConfig.MAX_DRAW_CALLS)
     }
 
-    // ───────────────────── 九、元断言：防测试被删空 ─────────────────────
+    // ───────────────────── 九、PERFTOK 第一批补挂红线 ─────────────────────
+    // 本批新补的规格红线 token 收口在 PerformanceRedlineTokens；沙盘容量复用既有
+    // SandboxConfig 单源。纸面项（尚无生产消费点）同样钉死规格值，接线状态见交付报告。
+
+    @Test
+    fun `翻页帧率下限 58 对齐切片08 79`() {
+        // 切片-08 L79：「翻页掉帧 | 偶尔 40fps | 稳定 58-60fps」；PerformanceRedlineTokens.PAGE_TURN_FPS_FLOOR。
+        assertEquals(58, PerformanceRedlineTokens.PAGE_TURN_FPS_FLOOR)
+    }
+
+    @Test
+    fun `低端机帧率保底 50 对齐切片08 34`() {
+        // 切片-08 L34：低端机掉帧「50fps 保底」；PerformanceRedlineTokens.LOW_END_TARGET_FPS。
+        assertEquals(50, PerformanceRedlineTokens.LOW_END_TARGET_FPS)
+    }
+
+    @Test
+    fun `启动页粒子上限 60 对齐切片03 323`() {
+        // 切片-03 L323：启动页「墨滴坠落 + 金粉粒子 | 60 | 55fps」；PerformanceRedlineTokens.SPLASH_PARTICLE_CAP。
+        assertEquals(60, PerformanceRedlineTokens.SPLASH_PARTICLE_CAP)
+    }
+
+    @Test
+    fun `启动页帧率底线 55 对齐切片03 323`() {
+        // 切片-03 L323：启动页帧率底线 55fps；PerformanceRedlineTokens.SPLASH_TARGET_FPS。
+        assertEquals(55, PerformanceRedlineTokens.SPLASH_TARGET_FPS)
+    }
+
+    @Test
+    fun `阅读背景粒子上限 40 对齐切片03 324`() {
+        // 切片-03 L324：阅读页背景水墨氛围粒子上限 40；PerformanceRedlineTokens.READING_BG_PARTICLE_CAP。
+        assertEquals(40, PerformanceRedlineTokens.READING_BG_PARTICLE_CAP)
+    }
+
+    @Test
+    fun `地形粒子上限 200 对齐切片03 325`() {
+        // 切片-03 L325：地图 3D 地形粒子上限 200；PerformanceRedlineTokens.TERRAIN_PARTICLE_CAP。
+        assertEquals(200, PerformanceRedlineTokens.TERRAIN_PARTICLE_CAP)
+    }
+
+    @Test
+    fun `地形帧率底线 45 对齐切片03 325`() {
+        // 切片-03 L325：地图 3D 地形 45fps；PerformanceRedlineTokens.TERRAIN_TARGET_FPS。
+        assertEquals(45, PerformanceRedlineTokens.TERRAIN_TARGET_FPS)
+    }
+
+    @Test
+    fun `沙盘容量上限对齐切片06 84 85 86 87 88`() {
+        // 切片-06 L84：势力多边形 ≤12；L85：都城光柱 ≤8；L86：光柱粒子 96（12×8）；
+        // L87：河流管 ≤8；L88：城池标签 1 张 atlas；SandboxConfig.kt。
+        assertEquals(12, SandboxConfig.MAX_POWER_SECTORS)
+        assertEquals(8, SandboxConfig.MAX_CAPITAL_PILLARS)
+        assertEquals(96, SandboxConfig.MAX_PILLAR_PARTICLES)
+        assertEquals(8, SandboxConfig.MAX_RIVERS)
+        assertEquals(1, SandboxConfig.LABEL_ATLAS_COUNT)
+    }
+
+    @Test
+    fun `启动页粒子总量 140 墨50金80 对齐切片01 87`() {
+        // 切片-01 L87：「Three.js 粒子：≤ 140 粒（墨 50 + 金 80）」；总量 token 在
+        // PerformanceRedlineTokens.SPLASH_TOTAL_PARTICLE_CAP，墨 / 金分组上限复用 SplashParams 单源。
+        assertEquals(140, PerformanceRedlineTokens.SPLASH_TOTAL_PARTICLE_CAP)
+        assertEquals(50, SplashParams.INK_PARTICLES_MAX)
+        assertEquals(80, SplashParams.GOLD_PARTICLES_MAX)
+    }
+
+    // ───────────────────── 十、元断言：防测试被删空 ─────────────────────
 
     /**
      * 已覆盖进本守卫的红线条数。新增一条挂守卫的红线，必须同步 +1，
      * 否则元断言会提醒「覆盖数与方法数对不上」。
      */
     private companion object {
-        const val GUARDED_RED_LINE_COUNT: Int = 29
+        const val GUARDED_RED_LINE_COUNT: Int = 38
     }
 
     @Test
