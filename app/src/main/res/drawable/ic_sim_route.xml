@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- D22 地图沙盘 · 行军路线：左下到右上金色虚线，线+缺口循环（strokeDasharray） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:strokeColor="@color/ink_brand_gold"
+      android:strokeWidth="1.5"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:strokeDasharray="2.5,2"
+      android:pathData="M5,19 L19,5" />
+</vector>

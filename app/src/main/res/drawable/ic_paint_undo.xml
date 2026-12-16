@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- D22 画板工具栏 · 撤销：左下到右上弧线 8,16 弯到 16,6，箭头尖在 16,6 画三角 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeWidth="1.5"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M8,16 C9,10 12,7 16,6" />
+  <path
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeWidth="1.5"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M13.4,6.2 L16,6 L14.9,8.7 Z" />
+</vector>

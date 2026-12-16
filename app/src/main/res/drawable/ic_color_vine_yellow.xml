@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- D22 画板颜色圆点 · 藤黄：实心圆 #D4A54A r=8，外圈 r=10 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeWidth="1.5"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M2,12 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0 Z" />
+  <path
+      android:fillColor="@color/ink_brand_gold"
+      android:pathData="M4,12 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0 Z" />
+</vector>

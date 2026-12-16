@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- D22 地图沙盘 · 3D沙盘：同 2D 框；多一条左下到右上斜线（等轴测暗示），左下角小三角地形凸起 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeWidth="1.5"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M4,4 H20 V20 H4 Z" />
+  <path
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeWidth="1.5"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M6.5,8 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0 Z" />
+  <path
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeWidth="1.5"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M6,18 L18,6" />
+  <path
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeWidth="1.5"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M6,17 L9,17 L7.5,14.5 Z" />
+</vector>
