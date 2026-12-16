@@ -102,8 +102,10 @@ launch {
 
 ## 八、推送对账
 
-- 推送前本地：`git rev-parse HEAD` = （提交后回填）。
+- 推送前本地：`git rev-parse HEAD` = `5f0968d7c87c6f145101cf797046223614daef29`（基线）。
 - 推送前远端：`git ls-remote origin wip/HEALTH` = 无此 ref（首次推送创建分支）。
-- 推送命令：`git push origin HEAD:wip/HEALTH`（唯一一次）。
-- 推送后对账：`git ls-remote origin wip/HEALTH` 与本地 HEAD 一致（回填）。
+- 提交：`1708f351554f55a554cde5cb9f3da29dfc5f49dc`（父提交 `5f0968d7c87c6f145101cf797046223614daef29`，树 `129b1ed94ecf551bd85aa8382e2ffab5d5c21404`）；`diff-tree -r` 核对仅六件改动：`App.kt`、`DataAssets.kt`、`PackWiring.kt`、`PackWireTest.kt`、新增 `HealthBootstrapTest.kt`、本报告。
+- 提交过程：`git commit` 挂起超时（exit 124），按 R7 预案改走 `write-tree → commit-tree -p HEAD → update-ref HEAD`，未用 reset、未动主仓 index。
+- 推送：`git push origin HEAD:wip/HEALTH`，结果 `* [new branch] HEAD -> wip/HEALTH`，一次推送成功。
+- 推送后对账：`git ls-remote origin wip/HEALTH` = `1708f351554f55a554cde5cb9f3da29dfc5f49dc`，与本地 `git rev-parse HEAD` 一致。
 - CI：本单改动 core 装配件 + app 接线 + 两条 core 测试；CI 红绿未在本单内复核，以远端 workflow 实况为准。
