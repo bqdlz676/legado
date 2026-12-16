@@ -39,6 +39,7 @@ import io.legado.app.ui.main.shell.MainShell
 import io.legado.app.ui.main.shell.ShellRestorePolicy
 import io.legado.app.ui.main.shell.ShellTab
 import io.legado.app.ui.main.shell.rememberMainShellState
+import io.legado.app.ui.onboarding.OnboardingActivity
 import io.legado.app.ui2.skin.compose.SkinProvider
 import io.legado.app.ui2.skin.model.SkinId
 import io.legado.app.ui2.skin.spec.SkinRegistry
@@ -91,6 +92,12 @@ class MainActivity : AppCompatActivity(), MainViewModel.CallBack {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 首启三步速览：未看过先落引导页；引导完成回写偏好后再进主壳。启动动画收口链路不在此拦截。
+        if (!AppConfig.onboardingSeen) {
+            startActivity(Intent(this, OnboardingActivity::class.java))
+            finish()
+            return
+        }
         requestedTab = ShellTab.initialTab(AppConfig.defaultHomePage)
         setContent {
             shellRevision // 事件到达后驱动重组，重算可见槽位 / 角标

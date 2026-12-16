@@ -1335,6 +1335,18 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
             appCtx.putPrefBoolean(PreferKey.welcomeShowIconDark, value)
         }
 
+    /**
+     * 首启三步速览已读标记。读失败回落 true（按已读处理），避免偏好损坏时首启循环弹窗；
+     * 写失败静默吞掉，不上抛 UI。与 bgmSwitch 同族直读直写 SP，不占 LazyPref 委托计数。
+     */
+    var onboardingSeen: Boolean
+        get() = runCatching { appCtx.getPrefBoolean(PreferKey.onboardingSeen, false) }
+            .getOrElse { true }
+        set(value) {
+            // 写失败静默吞掉：Result 不上抛 UI，与注释承诺的「写失败静默」一致；setter 必须返回 Unit。
+            runCatching { appCtx.putPrefBoolean(PreferKey.onboardingSeen, value) }
+        }
+
     val autoUpdateVariant get() = appCtx.getPrefBoolean("autoUpdateVariant", true)
 }
 
