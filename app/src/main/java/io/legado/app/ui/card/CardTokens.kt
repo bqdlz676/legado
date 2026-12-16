@@ -104,6 +104,9 @@ object CardTokens {
     /** 卡片之间间距 12dp；适用：栅格 / 列表内卡片与卡片的横向、纵向间隔。 */
     val cardGap: Dp = 12.dp
 
+    /** 行内成功状态点直径 8dp；适用：设置行状态点（云同步成功口径），不另造行内裸 dp。 */
+    val statusDotSize: Dp = 8.dp
+
     /** 宣纸颗粒网格粒度 2dp（规格 2px noise texture）；适用：drawBehind 逐格撒点的步长。 */
     val noiseGrid: Dp = 2.dp
 

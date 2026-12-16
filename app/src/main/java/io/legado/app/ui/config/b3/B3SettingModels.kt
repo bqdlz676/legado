@@ -39,12 +39,15 @@ data class B3SwitchRow(
  * 取值 / 导航行：右侧展示 [summary] 当前值，点击触发 [onClick]。
  *
  * @param danger 危险动作标识；点击先经确认弹层二次拦截，确认后才执行（R18）。
+ * @param statusDot 成功状态点；true 时行内值前渲染一枚既有 token 色圆点（云同步成功口径）。
  */
 data class B3ValueRow(
     val title: String,
     val summary: String? = null,
     val keywords: List<String> = emptyList(),
     val danger: Boolean = false,
+    /** 成功态圆点；缺省 false，既有取值行零视觉变化（仅测试连接成功行置 true）。 */
+    val statusDot: Boolean = false,
     val onClick: () -> Unit,
 ) : B3Row
 

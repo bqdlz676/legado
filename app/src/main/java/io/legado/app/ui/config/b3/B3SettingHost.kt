@@ -2,6 +2,7 @@ package io.legado.app.ui.config.b3
 
 import android.content.Intent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -18,6 +19,8 @@ import io.legado.app.audio.sfx.SfxPlaybackEntry
 import io.legado.app.audio.sfx.SfxPlaybackHint
 import io.legado.app.constant.PreferKey
 import io.legado.app.help.SystemClockPort
+import io.legado.app.help.cloudread.CloudReadSync
+import io.legado.app.help.cloudread.CloudReadSyncStatus
 import io.legado.app.ui.book.read.sharecard.ShareCardSettings
 import io.legado.app.ui.config.sound.rememberSfxRingerMode
 import io.legado.app.ui.main.search.SettingHintBridge
@@ -79,6 +82,12 @@ fun B3SettingHost(
 
     // R9 测试连接结果文案：null = 尚未测试；动作回调内回写，重组进 state。
     var webDavTestSummary by rememberSaveable { mutableStateOf<String?>(null) }
+    // 测试连接成功态：仅回调 ok=true 置真，失败 / 未测试保持 false，成功态圆点不亮。
+    var webDavTestSuccess by rememberSaveable { mutableStateOf(false) }
+
+    // 云同步状态流：只订阅编排层公开快照，成功才把状态点透到「立即同步」行；在途 / 跳过 / 失败不亮点。
+    val cloudSyncStatus by CloudReadSync.status.collectAsState()
+    val cloudSyncSuccess = cloudSyncStatus == CloudReadSyncStatus.SUCCESS
     // 最近一次试听的降级原因；放行时为 null（正常发声不刷提示）。
     var sfxHint by remember { mutableStateOf<String?>(null) }
 
@@ -103,6 +112,8 @@ fun B3SettingHost(
             PreferKey.enableMangaGray to grayEnabled,
         ),
         webDavTestSummary = webDavTestSummary,
+        cloudSyncSuccess = cloudSyncSuccess,
+        webDavTestSuccess = webDavTestSuccess,
         sfxHint = sfxHint,
     )
 
@@ -122,21 +133,31 @@ fun B3SettingHost(
 
             is B3SettingAction.SaveWebDavUrl -> {
                 context.putPrefString(PreferKey.webDavUrl, action.value)
+                // 凭据已变：上一次测试结论（成功圆点 / 已连接文案）对新凭据失效，复位到未测试态，避免旧成功态误展示。
+                webDavTestSummary = null
+                webDavTestSuccess = false
                 actions.saveWebDavConfig()
             }
 
             is B3SettingAction.SaveWebDavAccount -> {
                 context.putPrefString(PreferKey.webDavAccount, action.value)
+                // 同上：账号变更后旧测试结论失效，复位摘要与成功态，留待下一次测试连接回填。
+                webDavTestSummary = null
+                webDavTestSuccess = false
                 actions.saveWebDavConfig()
             }
 
             is B3SettingAction.SaveWebDavPassword -> {
                 context.putPrefString(PreferKey.webDavPassword, action.value)
+                // 同上：密码变更后旧测试结论失效，复位摘要与成功态，留待下一次测试连接回填。
+                webDavTestSummary = null
+                webDavTestSuccess = false
                 actions.saveWebDavConfig()
             }
 
             B3SettingAction.TestWebDav -> actions.testWebDav { ok ->
                 webDavTestSummary = b3WebDavTestSummary(ok)
+                webDavTestSuccess = ok
             }
 
             is B3SettingAction.OpenUrl -> actions.openUrl(action.url)

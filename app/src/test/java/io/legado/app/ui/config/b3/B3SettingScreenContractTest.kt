@@ -93,6 +93,48 @@ class B3SettingScreenContractTest {
         assertTrue(controls.contains("InkFonts.composeFamily"))
     }
 
+    // ── 3.5 WebDAV 测试连接成功态圆点接线闸 ───────────────────────────────────
+
+    @Test
+    fun `WebDav 测试连接成功态挂暖金圆点`() {
+        val state = source("src/main/java/io/legado/app/ui/config/b3/B3SettingUiState.kt")
+        val models = source("src/main/java/io/legado/app/ui/config/b3/B3SettingModels.kt")
+        val groups = source("src/main/java/io/legado/app/ui/config/b3/B3SettingGroups.kt")
+        val screen = source("src/main/java/io/legado/app/ui/config/b3/B3SettingScreen.kt")
+        val host = source("src/main/java/io/legado/app/ui/config/b3/B3SettingHost.kt")
+        val card = source("src/main/java/io/legado/app/ui/card/SettingRowCard.kt")
+        val tokens = source("src/main/java/io/legado/app/ui/card/CardTokens.kt")
+        assertTrue(state.contains("webDavTestSuccess"))
+        assertTrue(models.contains("statusDot: Boolean = false"))
+        assertTrue(groups.contains("statusDot = state.webDavTestSuccess"))
+        assertTrue(screen.contains("statusDot = row.statusDot"))
+        assertTrue(host.contains("webDavTestSuccess = ok"))
+        assertTrue(card.contains("statusDot: Boolean = false"))
+        assertTrue(tokens.contains("statusDotSize"))
+    }
+
+    // ── 3.6 WebDav 凭据变更后旧测试结论复位闸 ─────────────────────────────────
+
+    @Test
+    fun `保存 WebDav 凭据后复位旧测试结论`() {
+        val host = source("src/main/java/io/legado/app/ui/config/b3/B3SettingHost.kt")
+        assertTrue(host.contains("SaveWebDavUrl"))
+        assertTrue(host.contains("SaveWebDavAccount"))
+        assertTrue(host.contains("SaveWebDavPassword"))
+        // 凭据变更后上一次测试结论对新凭据失效：摘要回落未测试空态，成功圆点压回 false。
+        assertTrue(host.contains("webDavTestSummary = null"))
+        assertTrue(host.contains("webDavTestSuccess = false"))
+    }
+
+    // ── 3.7 成功状态点读屏语义标注闸 ──────────────────────────────────────────
+
+    @Test
+    fun `成功状态点挂读屏成功描述`() {
+        val card = source("src/main/java/io/legado/app/ui/card/SettingRowCard.kt")
+        assertTrue(card.contains("semantics { stateDescription = \"成功\" }"))
+        assertTrue(card.contains("stateDescription = \"成功\""))
+    }
+
     // ── 4. 搜索命中路径（纯函数实跑） ──────────────────────────────────────────
 
     private fun sampleGroups(): List<B3SettingGroup> = listOf(
