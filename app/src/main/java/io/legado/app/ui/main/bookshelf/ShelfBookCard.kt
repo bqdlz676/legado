@@ -65,7 +65,7 @@ import kotlinx.coroutines.delay
  * - 右缘淡墨水印阅读进度；底部细线进度：朱砂 = 已读，云灰 = 未读；作者 / 章节一行小字；
  * - 阴影 = 暖金色微光溢出（0 0 12px rgba(212,165,74,.3)），不用黑灰阴影、不用 Material elevation；
  * - 悬浮（仅指针设备）：阴影换 `shadowHover` 20dp + 抬升 `hoverLift` 2dp，前倾 5°；
- * - 触摸卡片：spring 前倾加深到 8°，微光由暖金转为朱砂；
+ * - 触摸卡片：spring 前倾 5°，微光由暖金转为朱砂；
  * - 点进卡片：spring 朝你飞来放大到满屏，书名字散成字粒，正文从粒子中浮现后回调翻开；
  * - 长按卡片：打开条目动作菜单（置顶 / 导出批注集 / 生成书摘卡 / 换源对比 / 删除）；
  * - 右滑删除：卡片碎成墨滴散开后回调删除；
@@ -141,7 +141,7 @@ fun ShelfBookCard(
         label = "shelf-card-scale",
     )
 
-    // —— 前倾：spring 带回弹；按下加深 8°，悬浮 5°，松开回正 ——
+    // —— 前倾：spring 带回弹；按下 / 悬浮均 5°（切片-10:22「微微 3D 前倾旋转 5°」），松开回正 ——
     val tiltY by animateFloatAsState(
         targetValue = when {
             pressed -> ShelfTokens.TILT_PRESSED_DEG
@@ -518,12 +518,12 @@ private fun ShelfCardContent(
                 )
             }
 
-            // 作者 / 章节一行小字：11sp 石青（裁定 §二.2；石青 #3A6B66 与墨色书名拉开冷暖层次）。
+            // 作者 / 章节一行小字：云灰 11sp（切片-10:9；云灰 #9B9687 取 textTertiary 单源）。
             // 2.0x 高档隐藏作者名（R-V-243：作者名信息优先级最低），只留章节行。
             BasicText(
                 text = if (authorHidden) book.chapterText else "${book.author} · ${book.chapterText}",
                 style = TextStyle(
-                    color = ShelfTokens.stoneBlue,
+                    color = ShelfTokens.textTertiary,
                     fontSize = ShelfParams.AUTHOR_FONT_SIZE_SP.toFloat().sp,
                     fontFamily = ShelfTokens.serifBody,
                 ),

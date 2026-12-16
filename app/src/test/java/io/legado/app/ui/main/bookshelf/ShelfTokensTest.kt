@@ -21,8 +21,6 @@ class ShelfTokensTest {
         assertEquals(Color(0xFF1A1410), ShelfTokens.textPrimary)
         assertEquals(Color(0xFF5C4F3A), ShelfTokens.textSecondary)
         assertEquals(Color(0xFF9B9687), ShelfTokens.textTertiary)
-        // 裁定 §二.2：作者行石青 #3A6B66，转发单源 STONE_BLUE。
-        assertEquals(Color(0xFF3A6B66), ShelfTokens.stoneBlue)
         assertEquals(Color(0xFFC23B2E), ShelfTokens.textAccent)
         assertEquals(Color(0xFFD4A54A), ShelfTokens.brandGold)
         assertEquals(Color(0xFF8B6914), ShelfTokens.brandCopper)
