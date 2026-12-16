@@ -65,6 +65,7 @@ private val groupGap: Dp = 16.dp
  * @param onClick 整行点击回调；适用：导航行拉起下级页面；开关行点击交给右侧开关，不重复触发。
  * @param showDivider 组内分隔线；适用：组内除末行外均为 true，组末行置 false 并留 [groupGap] 分组间隔。
  * @param enabled 禁用态闸；默认 true 保持既有调用零行为变化。false 时整行压淡、轨道压淡、点击与开关回调均不触发，读屏播「不可用」。
+ * @param statusDot 成功态圆点；默认 false 不渲染、不占常驻槽位。true 时在当前值前渲染暖金圆点（尺寸取 [CardTokens.webdavStatusDotSize]）。
  */
 @Composable
 fun SettingRowCard(
@@ -78,6 +79,8 @@ fun SettingRowCard(
     // 禁用态：默认 true 保持既有宿主调用零行为变化；宿主在依赖项缺失 / 级联未满足时置 false，
     // 行整体压淡（CardTokens.disabledAlpha 同源）、轨道压淡、吞掉点击，读屏播「不可用」。
     enabled: Boolean = true,
+    // 成功态圆点：默认 false 保持既有调用零变化；仅测试连接成功行置 true，暖金单点随当前值同区渲染。
+    statusDot: Boolean = false,
 ) {
     Column(
         modifier = Modifier
@@ -120,6 +123,18 @@ fun SettingRowCard(
 
             // 中间弹性留白：把当前值与控件推到行右侧；适用：标题居左、信息居右的经典设置行结构。
             Spacer(Modifier.weight(1f))
+
+            if (statusDot) {
+                // 成功态暖金圆点：直径取 CardTokens.webdavStatusDotSize 单源；未成功不渲染、不占常驻槽位。
+                Box(
+                    modifier = Modifier
+                        .size(CardTokens.webdavStatusDotSize)
+                        .clip(CircleShape)
+                        .background(CardTokens.warmGold),
+                )
+                // 圆点与当前值间隔 12dp：取 CardTokens.cardGap 同值气口；适用：圆点不贴文字。
+                Spacer(Modifier.width(CardTokens.cardGap))
+            }
 
             if (!value.isNullOrBlank()) {
                 BasicText(

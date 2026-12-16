@@ -348,6 +348,7 @@ internal fun b3SettingGroups(
                     title = "测试连接",
                     summary = state.webDavTestSummary ?: "检查地址和密码后测试",
                     keywords = listOf("webdav", "test", "连接"),
+                    statusDot = state.webDavTestSuccess,
                     onClick = { dispatch(B3SettingAction.TestWebDav) },
                 ),
                 B3ValueRow(

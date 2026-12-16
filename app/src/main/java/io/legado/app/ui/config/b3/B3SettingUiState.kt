@@ -66,6 +66,9 @@ data class B3SettingUiState(
     /** WebDAV 测试连接结果文案；null = 尚未测试，渲染落占位空态（R9）。 */
     val webDavTestSummary: String? = null,
 
+    /** WebDAV 测试连接是否成功；false = 未测试 / 失败，成功态圆点不亮（R9 成功态暖金点）。 */
+    val webDavTestSuccess: Boolean = false,
+
     /** 最近一次试听的降级原因；放行时为 null（正常发声不刷提示）。宿主本地持有，重组进 state。 */
     val sfxHint: String? = null,
 

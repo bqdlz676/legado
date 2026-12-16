@@ -45,6 +45,8 @@ data class B3ValueRow(
     val summary: String? = null,
     val keywords: List<String> = emptyList(),
     val danger: Boolean = false,
+    /** 成功态圆点；缺省 false，既有取值行零视觉变化（仅测试连接成功行置 true）。 */
+    val statusDot: Boolean = false,
     val onClick: () -> Unit,
 ) : B3Row
 

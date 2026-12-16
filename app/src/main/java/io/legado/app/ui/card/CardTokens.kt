@@ -104,6 +104,9 @@ object CardTokens {
     /** 卡片之间间距 12dp；适用：栅格 / 列表内卡片与卡片的横向、纵向间隔。 */
     val cardGap: Dp = 12.dp
 
+    /** WebDAV 测试连接成功态圆点直径 8dp；适用：测试连接成功行当前值旁的暖金状态点，尺寸单源，行内不写裸 dp。 */
+    val webdavStatusDotSize: Dp = 8.dp
+
     /** 宣纸颗粒网格粒度 2dp（规格 2px noise texture）；适用：drawBehind 逐格撒点的步长。 */
     val noiseGrid: Dp = 2.dp
 
