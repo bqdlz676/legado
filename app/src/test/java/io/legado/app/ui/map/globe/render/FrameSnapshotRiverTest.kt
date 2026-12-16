@@ -21,7 +21,8 @@ class FrameSnapshotRiverTest {
     private fun syntheticRiver() = GlobeRiver(
         id = "r_test",
         name = "测试河",
-        pts = listOf(34.0 to 108.0, 35.0 to 110.0, 36.0 to 112.0),
+        // 默认姿态 yaw/pitch=0 朝向东经 0° 经线，合成点须落在正面半球，投影才会判 visible。
+        pts = listOf(34.0 to 2.0, 35.0 to 4.0, 36.0 to 6.0),
         width = 0.4,
     )
 
