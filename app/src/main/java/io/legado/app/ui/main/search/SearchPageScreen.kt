@@ -128,6 +128,8 @@ fun SearchPageBody(
             kind = EmptyKind.NotFound,
             detailText = SearchTokens.EMPTY_MESSAGE,
             recommendations = state.hot,
+            // 推荐词行可点重搜：回调接既有 onPickHistory，与历史 / 热门面板同一条回填检索链路，不另造导航。
+            onPickRecommendation = onPickHistory,
             // 出口键退出浮层：回调即宿主 onClose，与返回键 / 遮罩收起同链路（关浮层 + 清关键词），
             // 不空 lambda、不新造导航；键文案回落默认「去书架翻翻」= 退回书架。
             onAction = onClose,
