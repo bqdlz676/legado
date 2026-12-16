@@ -28,7 +28,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.help.candlelight.CandleA11y
@@ -36,6 +35,7 @@ import io.legado.app.help.candlelight.CandlelightAmbience
 import io.legado.app.help.candlelight.CandlelightAxis
 import io.legado.app.help.candlelight.CandlelightTuning
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import kotlin.math.roundToInt
@@ -239,7 +239,7 @@ private fun CandleChip(
     ) {
         BasicText(
             text = text,
-            style = TextStyle(color = contentColor, fontSize = 15.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = contentColor, fontSize = 15.sp, fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY)),
             // 单行：折行会把这一行顶高，把预设与复原推出半屏首屏（与 R9 同一约束）。
             maxLines = 1,
             // 2.0× 起仍会超出 40dp：宁可用省略号"柔和"→"柔…"，也不要硬裁半个字（硬裁更难认）。
@@ -275,7 +275,7 @@ private fun CandlelightAxisRow(
         // 复读消失，视觉与布局完全不变。
         BasicText(
             text = label,
-            style = TextStyle(color = labelColor, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = labelColor, fontSize = 12.sp, fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY)),
             modifier = Modifier
                 .widthIn(min = 30.dp)
                 .clearAndSetSemantics { },
@@ -302,7 +302,7 @@ private fun CandlelightAxisRow(
         val displayValue = (clamped * 100f).roundToInt()
         BasicText(
             text = "$displayValue",
-            style = TextStyle(color = labelColor, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = labelColor, fontSize = 12.sp, fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY)),
             // 读数同理：2.0× 字体下两位数要 26.4dp，定宽 26dp 会把 100 截成 10…。
             modifier = Modifier
                 .widthIn(min = 26.dp)
@@ -411,7 +411,7 @@ private fun AmbienceRow(enabled: Boolean, state: D20ThemeState) {
     ) {
         BasicText(
             text = "环境光",
-            style = TextStyle(color = labelColor, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = labelColor, fontSize = 12.sp, fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY)),
             modifier = Modifier.width(30.dp),
         )
         val fixedSelected = state.ambience == CandlelightAmbience.FIXED
@@ -488,7 +488,7 @@ private fun D20CandleHint(text: String) {
         style = TextStyle(
             color = ComponentTokens.textSecondary.copy(alpha = 0.75f),
             fontSize = 11.sp,
-            fontFamily = FontFamily.Serif,
+            fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
         ),
     )
 }

@@ -26,13 +26,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bumptech.glide.load.resource.bitmap.BitmapTransformation
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
  * 漫画页族列表项。
@@ -212,7 +212,7 @@ private fun LoadingOverlay(progress: Int) {
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
             ),
             modifier = Modifier.padding(top = 8.dp),
         )
@@ -227,7 +227,7 @@ private fun RetryOverlay(onClick: () -> Unit) {
         style = TextStyle(
             color = ComponentTokens.textSecondary,
             fontSize = 18.sp,
-            fontFamily = FontFamily.SansSerif,
+            fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
             textAlign = TextAlign.Center,
         ),
         modifier = Modifier
@@ -250,7 +250,7 @@ private fun MangaEdge(label: String, modifier: Modifier) {
             style = TextStyle(
                 color = Color.White,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.TITLE),
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
             ),

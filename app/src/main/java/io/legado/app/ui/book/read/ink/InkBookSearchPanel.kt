@@ -18,10 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.InkEmptyState
@@ -62,7 +62,7 @@ fun InkBookSearchPanel(
                 textStyle = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
             InkButton(
@@ -83,7 +83,7 @@ fun InkBookSearchPanel(
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
             groups.forEach { group ->
@@ -92,7 +92,7 @@ fun InkBookSearchPanel(
                     style = TextStyle(
                         color = ComponentTokens.textSecondary,
                         fontSize = 13.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                     ),
                     modifier = Modifier.padding(top = 4.dp),
                 )
@@ -127,7 +127,7 @@ private fun SearchHitRow(hit: BookSearchHit, onClick: () -> Unit) {
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )
     }

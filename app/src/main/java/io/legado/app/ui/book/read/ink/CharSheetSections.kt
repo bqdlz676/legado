@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.help.ChineseDict as LegacyDict
@@ -20,6 +19,7 @@ import io.legado.app.help.dict.CharEntry
 import io.legado.app.help.dict.ChineseDict as SeedDict
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 import io.legado.app.ui.components.HalfSheetFallback
 
 /**
@@ -220,7 +220,7 @@ internal fun CharSheetSectionList(
                     style = TextStyle(
                         color = ComponentTokens.stoneBlue,
                         fontSize = 14.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = TypographyTokens.resolveFamily(TypographyTokens.TITLE),
                     ),
                     modifier = Modifier.padding(bottom = 4.dp),
                 )
@@ -234,7 +234,7 @@ internal fun CharSheetSectionList(
                             color = if (fallbackLine) ComponentTokens.textTertiary
                             else ComponentTokens.textPrimary,
                             fontSize = 16.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                             lineHeight = 26.sp,
                         ),
                         modifier = Modifier.padding(vertical = 2.dp),

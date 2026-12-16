@@ -23,11 +23,11 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 
@@ -101,7 +101,7 @@ fun D20ModePanel(
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
         }
@@ -139,7 +139,7 @@ private fun VerticalSwitchRow(
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                     fontWeight = FontWeight.Medium,
                 ),
             )
@@ -148,7 +148,7 @@ private fun VerticalSwitchRow(
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
         }

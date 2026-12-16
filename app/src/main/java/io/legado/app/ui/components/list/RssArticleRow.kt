@@ -18,13 +18,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
  * RSS 文章族列表项。
@@ -110,7 +110,7 @@ private fun SideImageArticle(
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 16.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.TITLE),
                     fontWeight = FontWeight.Bold,
                 ),
                 maxLines = 2,
@@ -122,7 +122,7 @@ private fun SideImageArticle(
                     style = TextStyle(
                         color = ComponentTokens.textSecondary,
                         fontSize = 12.sp,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
                         fontStyle = FontStyle.Italic,
                     ),
                     maxLines = 1,
@@ -187,7 +187,7 @@ private fun TopImageArticle(
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = titleSize,
-                fontFamily = FontFamily.Serif,
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.TITLE),
                 fontWeight = if (variant == RssArticleVariant.CARD_TOP_IMAGE) FontWeight.Bold else FontWeight.Normal,
             ),
             maxLines = if (variant == RssArticleVariant.CARD_TOP_IMAGE) 9 else 2,
@@ -201,7 +201,7 @@ private fun TopImageArticle(
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = 11.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
                 ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

@@ -17,11 +17,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
  * 封面 / 图标格族列表项。
@@ -88,7 +88,7 @@ fun CoverCell(
                     ComponentTokens.textPrimary
                 },
                 fontSize = if (variant == CoverCellVariant.RSS_ICON) 13.sp else 16.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.TITLE),
             ),
             maxLines = if (variant == CoverCellVariant.RSS_ICON) 2 else 1,
             overflow = TextOverflow.Ellipsis,

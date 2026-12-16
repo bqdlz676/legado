@@ -37,6 +37,7 @@ import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.contract.ComponentSystemParams
 import io.legado.app.ui.components.frostGlass
 import io.legado.app.ui2.skin.compose.LocalSkin
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
  * 阅读页 Compose 壳 · 顶栏 / 底工具条 / 三态覆盖层（本单壳层件）。
@@ -106,20 +107,22 @@ fun ReaderTopBar(
             InkIconButton(onClick = onBookInfo) {
                 BasicText(
                     text = bookTitle.ifBlank { " " },
-                    style = TextStyle(
-                        fontFamily = InkFonts.composeFamily,
-                        fontSize = 15.sp,
-                        color = Color(palette.textPrimary),
+                    // 标题角色：族 / 字重 / 字距取自 TITLE token；15sp 为顶栏既有字号覆盖。
+                    style = TypographyTokens.toTextStyle(
+                        TypographyTokens.TITLE,
+                        Color(palette.textPrimary),
+                        sizeSp = 15f,
                     ),
                 )
             }
             if (chapterTitle.isNotBlank()) {
                 BasicText(
                     text = chapterTitle,
-                    style = TextStyle(
-                        fontFamily = InkFonts.composeFamily,
-                        fontSize = 13.sp,
-                        color = Color(palette.textSecondary),
+                    // 正文角色：族 / 字距取自 BODY token；13sp 为副行既有字号覆盖。
+                    style = TypographyTokens.toTextStyle(
+                        TypographyTokens.BODY,
+                        Color(palette.textSecondary),
+                        sizeSp = 13f,
                     ),
                 )
             }
@@ -127,10 +130,11 @@ fun ReaderTopBar(
         if (progressText.isNotBlank()) {
             BasicText(
                 text = progressText,
-                style = TextStyle(
-                    fontFamily = InkFonts.composeFamily,
-                    fontSize = 12.sp,
-                    color = Color(palette.textTertiary),
+                // 数字 / 年份角色：tnum 等宽数字特性取自 NUMBER token；12sp 为既有字号覆盖。
+                style = TypographyTokens.toTextStyle(
+                    TypographyTokens.NUMBER,
+                    Color(palette.textTertiary),
+                    sizeSp = 12f,
                 ),
             )
         }
@@ -292,7 +296,7 @@ fun ReaderStateOverlay(
             ReaderChromeLoadState.LOADING -> BasicText(
                 text = LocalContext.current.getString(R.string.loading),
                 style = TextStyle(
-                    fontFamily = InkFonts.composeFamily,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                     fontSize = 14.sp,
                     color = ComponentTokens.textTertiary,
                 ),
@@ -331,7 +335,7 @@ private fun BarLabel(
             BasicText(
                 text = text,
                 style = TextStyle(
-                    fontFamily = InkFonts.composeFamily,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                     fontSize = 13.sp,
                     color = color,
                 ),
@@ -418,7 +422,7 @@ private fun TopActionLabel(text: String, color: Color, fontSize: TextUnit) {
     BasicText(
         text = text,
         style = TextStyle(
-            fontFamily = InkFonts.composeFamily,
+            fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             fontSize = fontSize,
             color = color,
         ),

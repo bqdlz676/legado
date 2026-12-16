@@ -7,10 +7,10 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.InkEmptyState
@@ -52,7 +52,7 @@ fun D20SharePanel(
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 15.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
             BasicText(
@@ -60,7 +60,7 @@ fun D20SharePanel(
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
             // 已导出回执：既有导出函数回灌的可访问 Uri 串；未导出 / 失败保持为空不显示。
@@ -70,7 +70,7 @@ fun D20SharePanel(
                     style = TextStyle(
                         color = ComponentTokens.textSecondary,
                         fontSize = 12.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                     ),
                 )
             }

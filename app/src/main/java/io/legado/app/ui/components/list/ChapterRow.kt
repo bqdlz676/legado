@@ -18,12 +18,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
  * 章节目录族列表项。
@@ -134,10 +134,11 @@ private fun ListChapterRow(
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             BasicText(
                 text = title,
-                style = TextStyle(
-                    color = ComponentTokens.textPrimary,
-                    fontSize = 15.sp,
-                    fontFamily = FontFamily.Serif,
+                // 章节标题走 TITLE 角色；15sp 为列表行既有字号覆盖。
+                style = TypographyTokens.toTextStyle(
+                    TypographyTokens.TITLE,
+                    ComponentTokens.textPrimary,
+                    sizeSp = 15f,
                 ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -151,7 +152,7 @@ private fun ListChapterRow(
                             style = TextStyle(
                                 color = ComponentTokens.textSecondary,
                                 fontSize = 12.sp,
-                                fontFamily = FontFamily.SansSerif,
+                                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
                             ),
                             maxLines = 1,
                         )
@@ -162,7 +163,7 @@ private fun ListChapterRow(
                             style = TextStyle(
                                 color = ComponentTokens.textSecondary,
                                 fontSize = 12.sp,
-                                fontFamily = FontFamily.SansSerif,
+                                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
                             ),
                             maxLines = 1,
                         )
@@ -215,7 +216,7 @@ private fun VideoChip(
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = fontSize,
-                fontFamily = FontFamily.Serif,
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.TITLE),
                 fontWeight = FontWeight.Bold,
             ),
             maxLines = 1,

@@ -21,12 +21,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
  * 图文行族列表项。
@@ -122,7 +122,7 @@ fun InfoRow(
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                         fontWeight = FontWeight.Medium,
                     ),
                     maxLines = 1,
@@ -135,7 +135,7 @@ fun InfoRow(
                         style = TextStyle(
                             color = ComponentTokens.textSecondary,
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
                         ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -158,7 +158,7 @@ fun InfoRow(
                                     style = TextStyle(
                                         color = ComponentTokens.textSecondary,
                                         fontSize = 11.sp,
-                                        fontFamily = FontFamily.SansSerif,
+                                        fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
                                     ),
                                     maxLines = 1,
                                 )
@@ -173,7 +173,7 @@ fun InfoRow(
                         style = TextStyle(
                             color = ComponentTokens.textSecondary,
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
                         ),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -312,7 +312,7 @@ private fun ActionSlot(action: InfoAction, label: String?, onClick: () -> Unit) 
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 13.sp,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
                     ),
                     modifier = Modifier
                         .clickable(onClick = onClick)

@@ -16,11 +16,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
  * 分组头行族列表项。
@@ -81,7 +81,7 @@ fun GroupHeaderRow(
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 15.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.TITLE),
                 ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -108,7 +108,7 @@ fun GroupHeaderRow(
                             style = TextStyle(
                                 color = ComponentTokens.textSecondary,
                                 fontSize = 13.sp,
-                                fontFamily = FontFamily.SansSerif,
+                                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
                             ),
                             maxLines = 1,
                         )
@@ -144,7 +144,7 @@ fun GroupHeaderRow(
                             style = TextStyle(
                                 color = ComponentTokens.textSecondary,
                                 fontSize = 12.sp,
-                                fontFamily = FontFamily.SansSerif,
+                                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
                             ),
                             maxLines = 1,
                         )
@@ -162,7 +162,7 @@ private fun ActionText(label: String, onClick: () -> Unit) {
         style = TextStyle(
             color = ComponentTokens.textPrimary,
             fontSize = 13.sp,
-            fontFamily = FontFamily.SansSerif,
+            fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
         ),
         modifier = Modifier
             .clickable(onClick = onClick)

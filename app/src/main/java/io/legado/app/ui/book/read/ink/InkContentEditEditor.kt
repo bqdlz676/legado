@@ -29,12 +29,12 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ContentEditProjection
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -111,7 +111,7 @@ internal fun EditorBody(state: InkContentEditState, scrollState: ScrollState) {
         textStyle = TextStyle(
             color = ComponentTokens.textPrimary,
             fontSize = 16.sp,
-            fontFamily = FontFamily.Serif,
+            fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             lineHeight = 26.sp,
         ),
         cursorBrush = SolidColor(ComponentTokens.brandGold),

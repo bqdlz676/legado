@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -24,6 +23,7 @@ import io.legado.app.help.person.PersonProfile
 import io.legado.app.model.ReadBook
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 import io.legado.app.ui.components.HalfSheetFallback
 import io.legado.app.ui.components.contract.ComponentSystemParams
 import io.legado.app.ui.components.rememberInkGesture
@@ -381,7 +381,7 @@ internal fun PersonSheetSectionList(
                         style = TextStyle(
                             color = ComponentTokens.stoneBlue,
                             fontSize = 14.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = TypographyTokens.resolveFamily(TypographyTokens.TITLE),
                         ),
                         modifier = Modifier.padding(bottom = 4.dp),
                     )
@@ -413,7 +413,7 @@ internal fun PersonSheetSectionList(
                                     else -> ComponentTokens.textPrimary
                                 },
                                 fontSize = 16.sp,
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                                 fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal,
                                 lineHeight = 26.sp,
                             ),
@@ -439,7 +439,7 @@ private fun ArchiveRow(
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 lineHeight = 26.sp,
             ),
             modifier = Modifier.width(56.dp).padding(end = 12.dp),
@@ -449,7 +449,7 @@ private fun ArchiveRow(
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 16.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 lineHeight = 26.sp,
             ),
             modifier = Modifier.weight(1f),
