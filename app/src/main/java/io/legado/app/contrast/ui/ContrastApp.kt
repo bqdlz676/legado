@@ -222,7 +222,7 @@ private fun CapsuleNav(current: Screen, onSelect: (Screen) -> Unit, modifier: Mo
                     Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .inkButton(onClick = { onSelect(tab.screen) }, shape = RoundedCornerShape(28.dp)),
+                        .inkButton(onTap = { onSelect(tab.screen) }, shape = RoundedCornerShape(28.dp)),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {

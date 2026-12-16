@@ -39,7 +39,7 @@ import kotlin.math.max
 
 /**
  * 推演沙盘屏（ENG-023 自动模式）：选战役 → 点「开始推演」→ 引擎跑完 → 逐回合回放 → 终局战报 + 回合军情卷。
- * 换战役只换 JSON（ENG-002）：这里不写任何一场仗的规则，只读 assets/campaigns/*.json + 对应高度图。
+ * 换战役只换 JSON（ENG-002）：这里不写任何一场仗的规则，只读 assets/campaigns/ 下的战役 JSON 与对应高度图。
  * 边界：资产缺失/解析失败 → CenterHint 兜底（GL-039 不崩溃）。
  * 视觉：绢帛军图 3D 隆起（见 SimTerrain.kt），入场 1200ms 时间线后定格，不持续重绘。
  */
