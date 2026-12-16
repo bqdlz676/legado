@@ -26,16 +26,11 @@ import kotlin.math.abs
 import kotlin.math.min
 
 /**
- * 地球仪态 pass（D45 从 [GlobeScreenHost] 下沉）：散点星场、大气辉光、昼夜球壳、
- * 势力色块、大圆路线、河流 / 等高线、城池光针、地名标签、云层壳、日盘、分野脉冲 overlay。
+ * 地球仪态 pass（D45 从 [GlobeScreenHost] 下沉）：散点星场、大气辉光、昼夜球壳、势力色块、大圆路线、河流 / 等高线、城池光针、地名标签、云层壳、日盘、分野脉冲 overlay。
  *
- * 绘制发生在宿主 [GlobeCanvas] 既有 Canvas 的 [DrawScope] 内；画笔 [labelPaint]
- * 所有权留宿主传入，本 pass 不重建 Paint，避免标签字号 / 颜色串台。
- * 星空 pass 仍由 [SkyCanvasRenderer] 在本 pass 之前绘制，不在本文件内。
+ * 绘制发生在宿主 [GlobeCanvas] 既有 Canvas 的 [DrawScope] 内；画笔 [labelPaint] 所有权留宿主传入，本 pass 不重建 Paint，避免标签字号 / 颜色串台。星空 pass 仍由 [SkyCanvasRenderer] 在本 pass 之前绘制，不在本文件内。
  *
- * 图层开关：每个图元入口先判 [FrameSnapshot.layerMask] 对应位；关闭的层整段跳过绘制，
- * 零 draw call（不画透明填充）。河流 / 等高线 / 卫星底图数据兜底为空，矢量 / 纹理插口见
- * [FrameSnapshot.rivers] / [FrameSnapshot.contours] 字段注释。
+ * 图层开关：每个图元入口先判 [FrameSnapshot.layerMask] 对应位；关闭的层整段跳过绘制，零 draw call（不画透明填充）。河流 / 等高线 / 卫星底图数据兜底为空，矢量 / 纹理插口见 [FrameSnapshot.rivers] / [FrameSnapshot.contours] 字段注释。
  */
 internal fun EarthGlobePass(
     scope: DrawScope,
@@ -50,45 +45,26 @@ internal fun EarthGlobePass(
     val proj = projOf(host, w, h)
 
     // 绢帛暗底（墨色 token 压底 + 程序化经纬噪点），星空浮在其上。
-    with(MapSilkWeave) {
-        drawDarkSilkBase()
-    }
+    with(MapSilkWeave) { drawDarkSilkBase() }
 
     // 程序化星空：固定不动，地球在里面自转（切片 19）。
     val stars = host.controller.scene.starField.stars
     stars.forEach { star ->
         val p = proj.project(star.direction)
         if (p.depth > 0f) {
-            val starColor = if (star.gold) {
-                Color(GlobeTokens.brandGold)
-            } else {
-                Color(GlobeTokens.bgPage)
-            }
-            drawCircle(
-                color = starColor.copy(alpha = star.brightness),
-                radius = star.sizePx,
-                center = Offset(p.x, p.y),
-            )
+            val starColor = if (star.gold) Color(GlobeTokens.brandGold) else Color(GlobeTokens.bgPage)
+            drawCircle(color = starColor.copy(alpha = star.brightness), radius = star.sizePx, center = Offset(p.x, p.y))
         }
     }
 
     val center = Offset(w / 2f, h / 2f)
 
-    // 大气外圈辉光：位门读快照 layerMask 的 ATMOSPHERE 位（真源在图层开关，apply 投影进快照）；
-    // 关时整层跳过、不画晕。边界：本块是大气层，与末尾分野脉冲 overlay（FieldGlowOverlay）
-    // 互不相干，关大气不影响战役脉冲。
+    // 大气外圈辉光：位门读快照 layerMask 的 ATMOSPHERE 位（真源在图层开关，apply 投影进快照）；关时整层跳过、不画晕。边界：本块是大气层，与末尾分野脉冲 overlay（FieldGlowOverlay）互不相干，关大气不影响战役脉冲。
     if (snapshot.layerOn(MapLayer.ATMOSPHERE)) {
-        drawCircle(
-            color = Color(GlobeTokens.colorGlow),
-            radius = radiusPx * 1.06f,
-            center = center,
-            alpha = GlobeConfig.ATMOS_GLOW_ALPHA,
-        )
+        drawCircle(color = Color(GlobeTokens.colorGlow), radius = radiusPx * 1.06f, center = center, alpha = GlobeConfig.ATMOS_GLOW_ALPHA)
     }
 
-    // 昼夜球壳：逐格采样 Sun 内核（夜半球 0.15 亮度 + 偏蓝，晨昏 5° smoothstep 过渡，
-    // 日出侧暖橙 / 日落侧蓝紫）。底色兜底为深海蓝；卫星底图层打开时改取程序化覆盖色，
-    // 真实 Blue Marble / landcover / 高程 PNG 插口见 [FrameSnapshot] 字段注释。
+    // 昼夜球壳：逐格采样 Sun 内核（夜半球 0.15 亮度 + 偏蓝，晨昏 5° smoothstep 过渡，日出侧暖橙 / 日落侧蓝紫）。底色兜底为深海蓝；卫星底图层打开时改取程序化覆盖色，真实 Blue Marble / landcover / 高程 PNG 插口见 [FrameSnapshot] 字段注释。
     drawDayNightShell(proj, snapshot, center, radiusPx, snapshot.layerOn(MapLayer.SATELLITE))
 
     // 势力色块（疆域层）：贴球壳半透明多边形（己方金 / 敌方石青 / 盟友铜 / 中立灰褐）。
@@ -97,15 +73,10 @@ internal fun EarthGlobePass(
             val corners = power.pts.map { (lat, lng) -> proj.project(Geo.direction(lat, lng)) }
             if (corners.all { it.visible }) {
                 val path = Path()
-                corners.forEachIndexed { i, c ->
-                    if (i == 0) path.moveTo(c.x, c.y) else path.lineTo(c.x, c.y)
-                }
+                corners.forEachIndexed { i, c -> if (i == 0) path.moveTo(c.x, c.y) else path.lineTo(c.x, c.y) }
                 path.close()
                 val (r, g, b) = FactionPalette.channels(power.colorHex)
-                drawPath(
-                    path,
-                    Color(r, g, b).copy(alpha = power.alpha()),
-                )
+                drawPath(path, Color(r, g, b).copy(alpha = power.alpha()))
             }
         }
     }
@@ -120,67 +91,36 @@ internal fun EarthGlobePass(
         val routeColor = Color(rr, gg, bb)
         if (projected.size >= 2) {
             val path = Path()
-            projected.forEachIndexed { i, p ->
-                if (i == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y)
-            }
-            drawPath(
-                path,
-                routeColor.copy(alpha = 0.85f),
-                style = Stroke(
-                    width = 2.5f,
-                    join = StrokeJoin.Round,
-                ),
-            )
+            projected.forEachIndexed { i, p -> if (i == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y) }
+            drawPath(path, routeColor.copy(alpha = 0.85f), style = Stroke(width = 2.5f, join = StrokeJoin.Round))
         }
         // 箭头锋芒：落在当前进度处。
         val head = route.arrowHead(snapshot.routeProgress, worldRadius)
         val headP = proj.project(head.position)
-        if (headP.visible) {
-            drawCircle(routeColor, radius = 4.5f, center = Offset(headP.x, headP.y))
-        }
+        if (headP.visible) { drawCircle(routeColor, radius = 4.5f, center = Offset(headP.x, headP.y)) }
         // 路线流动粒子。
         route.particles(worldRadius).forEach { particle ->
             val pp = proj.project(particle)
             if (pp.visible) {
-                drawCircle(
-                    Color(GlobeTokens.brandGold).copy(alpha = 0.7f),
-                    radius = 2f,
-                    center = Offset(pp.x, pp.y),
-                )
+                drawCircle(Color(GlobeTokens.brandGold).copy(alpha = 0.7f), radius = 2f, center = Offset(pp.x, pp.y))
             }
         }
     }
 
-    // 河流层：兜底空列表（Natural Earth 河流矢量插口见 FrameSnapshot.rivers）；
-    // 开关关闭时整块不进入，零绘制。
-    if (snapshot.layerOn(MapLayer.RIVER)) {
-        snapshot.rivers.forEach { river -> drawRiver(proj, river) }
-    }
+    // 河流层：兜底空列表（Natural Earth 河流矢量插口见 FrameSnapshot.rivers）；开关关闭时整块不进入，零绘制。
+    if (snapshot.layerOn(MapLayer.RIVER)) { snapshot.rivers.forEach { river -> drawRiver(proj, river) } }
 
     // 等高线层：兜底空列表（SRTM 高程 PNG / 等值线矢量插口见 FrameSnapshot.contours）。
-    if (snapshot.layerOn(MapLayer.CONTOUR)) {
-        snapshot.contours.forEach { contour -> drawContour(proj, contour) }
-    }
+    if (snapshot.layerOn(MapLayer.CONTOUR)) { snapshot.contours.forEach { contour -> drawContour(proj, contour) } }
 
     // 城池光针层：沿法线穿出球面 + 顶部金点（切片 18）。
     if (snapshot.layerOn(MapLayer.CITY)) {
         snapshot.markers.forEach { marker ->
             val base = proj.project(marker.needleBase(GlobeConfig.RADIUS.toDouble()))
-            val tip = proj.project(
-                marker.needleTip(GlobeConfig.RADIUS.toDouble()),
-            )
+            val tip = proj.project(marker.needleTip(GlobeConfig.RADIUS.toDouble()))
             if (base.visible && tip.visible) {
-                drawLine(
-                    Color(GlobeTokens.brandGold).copy(alpha = 0.9f),
-                    start = Offset(base.x, base.y),
-                    end = Offset(tip.x, tip.y),
-                    strokeWidth = 1.6f,
-                )
-                drawCircle(
-                    Color(GlobeTokens.brandGold),
-                    radius = GlobeConfig.NEEDLE_TOP_DOT_RADIUS,
-                    center = Offset(tip.x, tip.y),
-                )
+                drawLine(Color(GlobeTokens.brandGold).copy(alpha = 0.9f), start = Offset(base.x, base.y), end = Offset(tip.x, tip.y), strokeWidth = 1.6f)
+                drawCircle(Color(GlobeTokens.brandGold), radius = GlobeConfig.NEEDLE_TOP_DOT_RADIUS, center = Offset(tip.x, tip.y))
             }
         }
     }
@@ -198,35 +138,20 @@ internal fun EarthGlobePass(
             if (p.visible && fade > 0f) {
                 labelPaint.alpha = (fade * 235).toInt()
                 labelPaint.color = (GlobeTokens.bgPage and 0xFFFFFFFFL).toInt()
-                drawContext.canvas.nativeCanvas.drawText(
-                    place.name,
-                    p.x,
-                    p.y - 8f,
-                    labelPaint,
-                )
+                drawContext.canvas.nativeCanvas.drawText(place.name, p.x, p.y - 8f, labelPaint)
             }
         }
     }
 
-    // 云层壳：位门读快照 layerMask 的 CLOUD 位；关时薄环整层跳过。独立 0.9 倍速自转由
-    // scene 状态推进，不随画不画停。
+    // 云层壳：位门读快照 layerMask 的 CLOUD 位；关时薄环整层跳过。独立 0.9 倍速自转由 scene 状态推进，不随画不画停。
     if (snapshot.layerOn(MapLayer.CLOUD)) {
-        drawCircle(
-            Color(GlobeTokens.bgPage).copy(alpha = GlobeConfig.CLOUD_OPACITY * 0.25f),
-            radius = radiusPx * 1.012f,
-            center = center,
-            style = Stroke(width = 6f),
-        )
+        drawCircle(Color(GlobeTokens.bgPage).copy(alpha = GlobeConfig.CLOUD_OPACITY * 0.25f), radius = radiusPx * 1.012f, center = center, style = Stroke(width = 6f))
     }
 
     // 太阳方向指示：金盘方位随 UTC 走，画在投影方向边缘。
     val sunP = proj.project(snapshot.sunDir)
     if (sunP.depth > 0f) {
-        drawCircle(
-            Color(GlobeTokens.brandGold).copy(alpha = 0.55f),
-            radius = GlobeConfig.SUN_DISC_DIAMETER,
-            center = Offset(sunP.x, sunP.y),
-        )
+        drawCircle(Color(GlobeTokens.brandGold).copy(alpha = 0.55f), radius = GlobeConfig.SUN_DISC_DIAMETER, center = Offset(sunP.x, sunP.y))
     }
 
     // 地球侧分野脉冲 overlay（§十一.1）：一行调用，几何 / 呼吸全在覆盖层内。
@@ -235,9 +160,7 @@ internal fun EarthGlobePass(
         SkyCanvasRenderer.fieldRegion(),
         SkyCanvasRenderer.fieldPulseStartMs(),
         System.currentTimeMillis(),
-        w,
-        h,
-        density,
+        w, h, density,
         labelPaint,
     )
 }
@@ -245,28 +168,16 @@ internal fun EarthGlobePass(
 /** 按门面当前姿态构造投影；独立成函数便于单测与双击飞行复用。 */
 private fun projOf(host: GlobeHostController, w: Float, h: Float): GlobeProjection {
     val rotator = host.controller.scene.rotator
-    return GlobeProjection(
-        viewportWidth = w,
-        viewportHeight = h,
-        radiusPx = min(w, h) * 0.32f,
-        yawDeg = rotator.yawDeg,
-        pitchDeg = rotator.pitchDeg,
-    )
+    return GlobeProjection(viewportWidth = w, viewportHeight = h, radiusPx = min(w, h) * 0.32f, yawDeg = rotator.yawDeg, pitchDeg = rotator.pitchDeg)
 }
 
 /**
- * 昼夜球壳栅格：圆盘内接 [DAY_NIGHT_GRID]×[DAY_NIGHT_GRID] 单元，每格反投影取模型法线，
- * 交 [Sun] 内核算日照系数 / 夜侧亮度 / 晨昏侧别。不在底色上叠半透明黑圆（那是画透明，
- * 关不掉也压不住昼夜分界），逐格着色才是真上屏。
+ * 昼夜球壳栅格：圆盘内接 [DAY_NIGHT_GRID]×[DAY_NIGHT_GRID] 单元，每格反投影取模型法线，交 [Sun] 内核算日照系数 / 夜侧亮度 / 晨昏侧别。不在底色上叠半透明黑圆（那是画透明，关不掉也压不住昼夜分界），逐格着色才是真上屏。
  *
  * 每帧不新建列表 / 位图：格心坐标与法线都是局部标量，Color 为值类；地形兜底源持文件级单例。
  */
 private fun DrawScope.drawDayNightShell(
-    proj: GlobeProjection,
-    snapshot: FrameSnapshot,
-    center: Offset,
-    radiusPx: Float,
-    satelliteOn: Boolean,
+    proj: GlobeProjection, snapshot: FrameSnapshot, center: Offset, radiusPx: Float, satelliteOn: Boolean,
 ) {
     val sunDir = snapshot.sunDir
     val cell = radiusPx * 2f / DAY_NIGHT_GRID
@@ -279,11 +190,7 @@ private fun DrawScope.drawDayNightShell(
             val bright = Sun.nightBrightness(day)
             val side = Sun.terminatorSide(normal, sunDir)
             val baseRgb = if (satelliteOn) fallbackTerrain.coverRgb(normal) else GlobeSpecSurface.OCEAN_DEEP
-            drawRect(
-                color = shadeTerminator(baseRgb, bright, side, day),
-                topLeft = Offset(px - cell / 2f, py - cell / 2f),
-                size = Size(cell * 1.02f, cell * 1.02f),
-            )
+            drawRect(color = shadeTerminator(baseRgb, bright, side, day), topLeft = Offset(px - cell / 2f, py - cell / 2f), size = Size(cell * 1.02f, cell * 1.02f))
         }
     }
 }
@@ -296,7 +203,6 @@ private fun TerrainSource.coverRgb(normal: Vec3): Int {
 
 /**
  * 底色 × 夜侧亮度，叠夜偏蓝与晨昏带侧色。
- *
  * @param bright [Sun.nightBrightness]：夜侧 0.15、昼侧 1
  * @param side [Sun.terminatorSide]：+1 日出暖橙，-1 日落蓝紫，0 不在晨昏带
  * @param day 日照系数 0（夜）→ 1（昼），用于夜蓝压幅与晨昏带淡出
@@ -305,11 +211,9 @@ private fun shadeTerminator(baseRgb: Int, bright: Float, side: Int, day: Float):
     var r = ((baseRgb ushr 16) and 0xFF) * bright
     var g = ((baseRgb ushr 8) and 0xFF) * bright
     var b = (baseRgb and 0xFF) * bright
-
     // 暗半球偏蓝（切片 19：夜侧降到 0.15 亮度 + 偏蓝）；昼侧 day≈1，压幅≈0。
     val nightBlue = (1f - day) * NIGHT_BLUE_MIX
     b = b * (1f - nightBlue) + NIGHT_BLUE_B * nightBlue
-
     if (side != 0) {
         // 晨昏带混合：带心（day≈0.5）最强，向昼 / 夜两侧淡出；带外 day≈0/1，mix≈0。
         val mix = (1f - abs(2f * day - 1f)).coerceIn(0f, 1f) * TERMINATOR_TINT_ALPHA
@@ -318,35 +222,20 @@ private fun shadeTerminator(baseRgb: Int, bright: Float, side: Int, day: Float):
         g = g * (1f - mix) + tg * mix
         b = b * (1f - mix) + tb * mix
     }
-    return Color(
-        r.toInt().coerceIn(0, 255),
-        g.toInt().coerceIn(0, 255),
-        b.toInt().coerceIn(0, 255),
-    )
+    return Color(r.toInt().coerceIn(0, 255), g.toInt().coerceIn(0, 255), b.toInt().coerceIn(0, 255))
 }
 
 /** 球面折线通用绘制：背面段断开不连线；点不足两段直接返回（零绘制）。 */
 private fun DrawScope.drawGeoPolyline(
-    proj: GlobeProjection,
-    pts: List<Vec3>,
-    color: Color,
-    width: Float,
+    proj: GlobeProjection, pts: List<Vec3>, color: Color, width: Float,
 ) {
     if (pts.size < 2) return
     val path = Path()
     var started = false
     pts.forEach { v ->
         val p = proj.project(v)
-        if (!p.visible) {
-            started = false
-            return@forEach
-        }
-        if (!started) {
-            path.moveTo(p.x, p.y)
-            started = true
-        } else {
-            path.lineTo(p.x, p.y)
-        }
+        if (!p.visible) { started = false; return@forEach }
+        if (!started) { path.moveTo(p.x, p.y); started = true } else { path.lineTo(p.x, p.y) }
     }
     drawPath(path, color, style = Stroke(width = width, join = StrokeJoin.Round))
 }
@@ -355,24 +244,14 @@ private fun DrawScope.drawGeoPolyline(
 private fun DrawScope.drawRiver(proj: GlobeProjection, river: GlobeRiver) {
     if (!river.isValid()) return
     val pts = river.sampledPoints(GlobeConfig.RADIUS.toDouble(), RIVER_SAMPLES_PER_SEG)
-    drawGeoPolyline(
-        proj,
-        pts,
-        Color(GlobeSpecSurface.WATER).copy(alpha = RIVER_ALPHA),
-        RIVER_WIDTH,
-    )
+    drawGeoPolyline(proj, pts, Color(GlobeSpecSurface.WATER).copy(alpha = RIVER_ALPHA), RIVER_WIDTH)
 }
 
 /** 等高线折线：低饱和细线；高程带颜色后续随高程 PNG 插口细化。 */
 private fun DrawScope.drawContour(proj: GlobeProjection, contour: GlobeContour) {
     if (!contour.isValid()) return
     val pts = contour.directions().map { it * GlobeConfig.RADIUS }
-    drawGeoPolyline(
-        proj,
-        pts,
-        Color(GlobeTokens.textSecondary).copy(alpha = CONTOUR_ALPHA),
-        CONTOUR_WIDTH,
-    )
+    drawGeoPolyline(proj, pts, Color(GlobeTokens.textSecondary).copy(alpha = CONTOUR_ALPHA), CONTOUR_WIDTH)
 }
 
 /** 地形兜底源文件级单例：每帧不重建，覆盖 / 高程采样复用同一套 fbm 种子。 */
