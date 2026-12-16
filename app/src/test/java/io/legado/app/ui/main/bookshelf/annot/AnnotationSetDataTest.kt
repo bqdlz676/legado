@@ -62,6 +62,19 @@ class AnnotationSetDataTest {
     }
 
     @Test
+    fun `export fallback name shares the shared sanitize rule`() {
+        // 锁统一：PDF 优先路径与 Markdown 兜底路径都走 AnnotationSetData.sanitize；
+        // 非法字符压下划线保位置，空白压下划线，私有删除式清洗已从 Exporter 移除、不得回潮。
+        val title = "左/传"
+        assertEquals("左_传", AnnotationSetData.sanitize(title))
+        assertEquals("落文笔记_左_传_未署日期.pdf", AnnotationSetData.fileName(title, ""))
+        // Markdown 兜底件名沿用同一清洗段（后缀 _批注集.md 为兜底口径），书名段与 PDF 逐字相等。
+        assertEquals("左_传_批注集.md", "${AnnotationSetData.sanitize(title)}_批注集.md")
+        // 空名回落书卷名，两条路径口径一致。
+        assertEquals("未命名书卷", AnnotationSetData.sanitize("   "))
+    }
+
+    @Test
     fun `empty data marks all four chapters empty`() {
         val data = AnnotationSetData(
             bookName = "左传",

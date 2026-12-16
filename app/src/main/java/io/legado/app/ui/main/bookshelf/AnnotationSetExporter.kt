@@ -101,9 +101,10 @@ object AnnotationSetExporter {
             }
         } else {
             // PDF 生成失败回落 Markdown 文本（旧导出口径保留为兜底，不删旧路径）。
+            // 文件名清洗与 PDF 优先路径共用 AnnotationSetData.sanitize，两条落盘段名逐字一致。
             val markdown = buildMarkdown(book, highlights, bookmarks, memo?.content.orEmpty())
             val bytes = markdown.toByteArray(Charsets.UTF_8)
-            val fileName = "${sanitize(book.name)}_批注集.md"
+            val fileName = "${AnnotationSetData.sanitize(book.name)}_批注集.md"
             val uri = persist(context, bytes, fileName, MIME_MARKDOWN)
             if (uri == null) {
                 Result(fileName, null, entryCount, "批注集落盘失败，存储不可写")
@@ -261,14 +262,5 @@ object AnnotationSetExporter {
     private fun compactDate(ts: Long): String {
         if (ts <= 0L) return ""
         return SimpleDateFormat("yyyyMMdd", Locale.getDefault()).format(Date(ts))
-    }
-
-    /** 文件名清洗：去路径分隔符与非法字符，空白压成下划线；空名回落书名。 */
-    private fun sanitize(name: String): String {
-        val cleaned = name.trim()
-            .replace("[/\\:*?\"<>|]".toRegex(), "")
-            .replace("\\s+".toRegex(), "_")
-            .take(60)
-        return cleaned.ifBlank { "未命名书卷" }
     }
 }
