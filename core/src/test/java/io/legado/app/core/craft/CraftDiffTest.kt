@@ -78,6 +78,7 @@ class CraftDiffTest {
                 for (i in 0 until LEN) {
                     if (total >= MAX_REPORT) break
                     val event = nextEvent(rng, last, spec)
+                    val prevEv = last
                     last = event
                     adapter.dispatch(event)
                     when (event) {
@@ -94,7 +95,13 @@ class CraftDiffTest {
                         total++
                         if (total <= MAX_REPORT) {
                             report.append(tag).append(' ').append(field)
-                                .append(" 旧=").append(old).append(" 新=").append(now).append('\n')
+                                .append(" 旧=").append(old).append(" 新=").append(now)
+                                .append(" ev=").append(event).append(" prev=").append(prevEv)
+                                .append(" 旧快照(a=").append(view.a).append(",b=").append(view.b)
+                                .append(",m=").append(view.metric).append(",f=").append(view.flag).append(')')
+                                .append(" 新快照(a=").append(snapshot.a).append(",b=").append(snapshot.b)
+                                .append(",m=").append(snapshot.metric).append(",f=").append(snapshot.flagActive).append(')')
+                                .append('\n')
                         }
                     }
 
