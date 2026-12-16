@@ -19,6 +19,14 @@ package io.legado.app.help.dict
 object ChineseDict {
 
     // ------------------------------------------------------------------
+    // 性能预算（单源）：规格切片-04 §30「字典加载内存 ≤15MB（4 表总和）」、
+    // 切片-08 §80「词典内存 ≤15MB」。生产与 bench 共用本常量，禁止另散写字面量。
+    // ------------------------------------------------------------------
+
+    /** 四大词表驻留内存总上限（字节）：15MB。 */
+    const val DICT_TOTAL_LIMIT_BYTES: Long = 15L * 1024 * 1024
+
+    // ------------------------------------------------------------------
     // 内部种子结构
     // ------------------------------------------------------------------
 
@@ -213,7 +221,7 @@ object ChineseDict {
     internal fun seededEntries(): List<CharEntry> =
         ensureChar().values.map { it.entry }
 
-    /** 种子文本 UTF-8 估算字节数，供字典体积红线（≤15MB）断言。 */
+    /** 种子文本 UTF-8 估算字节数，供字典体积红线（[DICT_TOTAL_LIMIT_BYTES]，≤15MB）断言。 */
     internal fun seedByteSize(): Long =
         (DictSeedData.CHAR_TSV.toByteArray(Charsets.UTF_8).size +
             DictSeedData.WORD_TSV.toByteArray(Charsets.UTF_8).size).toLong()
