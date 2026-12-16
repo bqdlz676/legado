@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.InkHalfSheet
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui2.skin.compose.LocalSkin
+import io.legado.app.ui2.sourcepage.SourcePageTokens
 import io.legado.app.ui2.sourcepage.state.SourceItemUi
 
 /**
@@ -147,7 +148,7 @@ private fun MinSwitch(enabled: Boolean, onToggle: (Boolean) -> Unit) {
     Row(
         Modifier
             .background(
-                if (enabled) Color(spec.palette.gold2).copy(alpha = 0.55f)
+                if (enabled) Color(spec.palette.gold2).copy(alpha = SourcePageTokens.DISABLED_GOLD_ALPHA)
                 else Color(spec.palette.paperSunken),
                 CircleShape,
             )

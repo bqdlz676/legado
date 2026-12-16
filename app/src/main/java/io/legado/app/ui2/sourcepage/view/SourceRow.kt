@@ -21,6 +21,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui2.skin.compose.LocalSkin
+import io.legado.app.ui2.sourcepage.SourcePageTokens
 import io.legado.app.ui2.sourcepage.state.SourceItemUi
 
 /**
@@ -97,7 +98,7 @@ private fun StatusDot(enabled: Boolean) {
 private fun ToggleSwitch(enabled: Boolean, onToggle: (Boolean) -> Unit) {
     val spec = LocalSkin.current
     val track = if (enabled) {
-        Color(spec.palette.gold2).copy(alpha = 0.55f)
+        Color(spec.palette.gold2).copy(alpha = SourcePageTokens.DISABLED_GOLD_ALPHA)
     } else {
         Color(spec.palette.paperSunken)
     }
