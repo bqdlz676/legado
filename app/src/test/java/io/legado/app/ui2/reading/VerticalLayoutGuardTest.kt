@@ -36,7 +36,7 @@ class VerticalLayoutGuardTest {
         assertEquals(0.82, VerticalReaderParams.COLUMN_WIDTH_RATIO, delta) // 切片-09:7「列宽 = 屏幕宽 × 0.82」
         assertEquals(0.18f, VerticalTokens.NOTE_BAND_RATIO, 1e-6f) // 切片-09:7「左侧 18% 留给注音/批注小字」
         // 注音栏比例必须由版心比例派生，不允许出现第三套系数。
-        assertEquals(1.0 - VerticalReaderParams.COLUMN_WIDTH_RATIO, VerticalTokens.NOTE_BAND_RATIO.toDouble(), delta)
+        assertEquals(1.0 - VerticalReaderParams.COLUMN_WIDTH_RATIO, VerticalTokens.NOTE_BAND_RATIO.toDouble(), 1e-6) // float 常量转 double 有 1e-9 级误差，容差放到 1e-6
     }
 
     @Test
