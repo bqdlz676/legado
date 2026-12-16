@@ -1277,7 +1277,7 @@ private fun MangaReaderShell(
                         val fps = frames * 1_000_000_000f / (now - sampleStart)
                         qualityTier = when {
                             fps >= PerformanceRedlineTokens.LOW_END_TARGET_FPS -> 2
-                            fps >= 30 -> 1
+                            fps >= PerformanceRedlineTokens.LOW_MID_TARGET_FPS -> 1
                             else -> 0
                         }
                         frames = 0

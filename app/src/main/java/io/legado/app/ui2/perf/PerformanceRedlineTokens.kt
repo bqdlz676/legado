@@ -26,6 +26,13 @@ object PerformanceRedlineTokens {
     /** 低端机帧率保底：切片-08:34「低端机掉帧 | hardwareConcurrency < 4 → 粒子减半… | 50fps 保底」。 */
     const val LOW_END_TARGET_FPS: Int = 50
 
+    /**
+     * 中档 / 轻档切换阈值：漫画页帧率 30fps 以下降轻档（30–50 中档，50 以上满档）。
+     * 口径与 TerrainLod.FPS_THRESHOLD（50f 地形降级）、MotionTierPolicy.LOW_FPS_THRESHOLD
+     * （45.0 运动档）不同，三处阈值各自单源，不共用同一常量。
+     */
+    const val LOW_MID_TARGET_FPS: Int = 30
+
     /** 启动页帧率底线：切片-03:323「启动页 | 墨滴坠落 + 金粉粒子 | 60 | 55fps」。 */
     const val SPLASH_TARGET_FPS: Int = 55
 

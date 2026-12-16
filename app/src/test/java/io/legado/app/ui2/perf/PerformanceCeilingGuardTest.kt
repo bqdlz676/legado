@@ -16,6 +16,7 @@ import io.legado.app.ui.splash.contract.SplashParams
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /**
  * 性能硬上限防回归守卫（纯 JVM 单测，离线；不触 Android / Compose / 真机探针）。
@@ -291,6 +292,25 @@ class PerformanceCeilingGuardTest {
         assertEquals(80, SplashParams.GOLD_PARTICLES_MAX)
     }
 
+    @Test
+    fun `中档轻档切换阈值 30 收口 token 对齐实现`() {
+        // 漫画页档位：30fps 以下轻档；PerformanceRedlineTokens.LOW_MID_TARGET_FPS。
+        assertEquals(30, PerformanceRedlineTokens.LOW_MID_TARGET_FPS)
+    }
+
+    @Test
+    fun `漫画页帧率档位引用 token 不留裸字面量`() {
+        // 防 ReadMangaActivity 档位判定回退成裸 50 / 30 字面量；两分支必须引用 perf token。
+        val source = File(sourceRoot, "io/legado/app/ui/book/manga/ReadMangaActivity.kt").readText()
+            .lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        assertTrue(source.contains("fps >= PerformanceRedlineTokens.LOW_END_TARGET_FPS"))
+        assertTrue(source.contains("fps >= PerformanceRedlineTokens.LOW_MID_TARGET_FPS"))
+        assertTrue("漫画页档位不得残留裸 50 字面量", !source.contains("fps >= 50"))
+        assertTrue("漫画页档位不得残留裸 30 字面量", !source.contains("fps >= 30"))
+    }
+
     // ───────────────────── 十、元断言：防测试被删空 ─────────────────────
 
     /**
@@ -298,7 +318,13 @@ class PerformanceCeilingGuardTest {
      * 否则元断言会提醒「覆盖数与方法数对不上」。
      */
     private companion object {
-        const val GUARDED_RED_LINE_COUNT: Int = 38
+        const val GUARDED_RED_LINE_COUNT: Int = 39
+    }
+
+    // 源码扫描守卫的仓库根：单测工作目录为 app 模块，兼容仓根两种布局。
+    private val sourceRoot: File by lazy {
+        sequenceOf(File("src/main/java"), File("app/src/main/java"))
+            .first { it.isDirectory }
     }
 
     @Test
