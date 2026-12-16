@@ -10,6 +10,7 @@ import android.graphics.Shader
 import io.legado.app.core.compute.card.CardCommandBuilder
 import io.legado.app.core.compute.card.CardPlate
 import io.legado.app.core.compute.card.DrawCommand
+import io.legado.app.core.compute.card.ShareCardPalette
 import io.legado.app.core.compute.card.TextAlign
 import io.legado.app.core.compute.card.watermark.mark.WatermarkBox
 import io.legado.app.ui.book.read.ink.InkFonts
@@ -49,59 +50,62 @@ object ShareCardRenderer {
     /**
      * 把一帧离屏渲染成位图。
      *
-     * @param frame 内核契约装配的帧；版式 / 指令 / 水印落点齐备。
+     * @param frame 内核契约装配的帧；版式 / 指令 / 水印落点齐备；背景档决定底色与整组配色。
      * @return ARGB_8888 位图；尺寸取自帧版式，绝不按屏幕视口缩放。
      */
     fun render(frame: ShareCardFrame): Bitmap {
         val w = frame.plate.widthPx
         val h = frame.plate.heightPx
+        val palette = CardCommandBuilder.palette(frame.background)
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val kit = PaintKit()
 
-        // 绢帛底色（内核 COLOR_PAPER 满卡面填充）。
-        canvas.drawColor(CardCommandBuilder.COLOR_PAPER.toArgb())
-        drawSilkFibers(canvas, kit, w, h)
-        drawGoldGlow(canvas, kit, w, h)
-        drawGoldBorder(canvas, kit, w, h)
+        // 背景档底色（内核配色映射满卡面填充；暗色 / 护眼 / 宣纸各取本档底色）。
+        canvas.drawColor(palette.bg.toArgb())
+        drawSilkFibers(canvas, kit, w, h, palette)
+        drawGoldGlow(canvas, kit, w, h, palette)
+        drawGoldBorder(canvas, kit, w, h, palette)
 
         frame.commands.forEach { command ->
-            drawCommand(canvas, kit, command, frame.plate)
+            drawCommand(canvas, kit, command, frame.plate, palette)
         }
 
         frame.watermark?.let { placement ->
-            drawWatermark(canvas, kit, placement)
+            drawWatermark(canvas, kit, placement, palette)
         }
         return bitmap
     }
 
     // ── 底色 / 纤维 / 辉光 / 描边 ──────────────────────────────────────────
 
-    /** 绢丝纤维：极淡暖金经纬线，确定性疏密，不读随机源。 */
-    private fun drawSilkFibers(canvas: Canvas, kit: PaintKit, w: Int, h: Int) {
-        val gold = CardCommandBuilder.COLOR_GOLD
+    /** 绢丝纤维：极淡暖金经纬线，确定性疏密，不读随机源；宣纸档按强度倍率加密经纬近似宣纸肌理。 */
+    private fun drawSilkFibers(canvas: Canvas, kit: PaintKit, w: Int, h: Int, palette: ShareCardPalette) {
+        val gold = palette.gold
+        val stepX = (FIBER_STEP_X / palette.textureStrength).toInt().coerceAtLeast(2)
+        val stepY = (FIBER_STEP_Y / palette.textureStrength).toInt().coerceAtLeast(2)
         var x = 6
         while (x < w) {
             val alpha = (0.028f + fiberHash(x) * 0.012f)
             kit.fiber.color = gold.withAlpha(alpha)
             canvas.drawLine(x.toFloat(), 0f, x.toFloat(), h.toFloat(), kit.fiber)
-            x += FIBER_STEP_X
+            x += stepX
         }
         var y = 6
         while (y < h) {
             val alpha = (0.018f + fiberHash(y) * 0.010f)
             kit.fiber.color = gold.withAlpha(alpha)
             canvas.drawLine(0f, y.toFloat(), w.toFloat(), y.toFloat(), kit.fiber)
-            y += FIBER_STEP_Y
+            y += stepY
         }
     }
 
-    /** 顶部暖金辉光：自上而下暖金微光浮在绢底，只增氛围不压正文。 */
-    private fun drawGoldGlow(canvas: Canvas, kit: PaintKit, w: Int, h: Int) {
-        val gold = CardCommandBuilder.COLOR_GOLD.toRgb()
+    /** 顶部暖金辉光：自上而下暖金微光浮在底上，只增氛围不压正文；不透明度取内核 0.05 单源常量。 */
+    private fun drawGoldGlow(canvas: Canvas, kit: PaintKit, w: Int, h: Int, palette: ShareCardPalette) {
+        val gold = palette.gold.toRgb()
         val shader = LinearGradient(
             0f, 0f, 0f, h * 0.45f,
-            Color.argb((0.10f * 255).toInt(), gold.first, gold.second, gold.third),
+            Color.argb((CardCommandBuilder.GOLD_GLOW_ALPHA * 255).toInt(), gold.first, gold.second, gold.third),
             Color.TRANSPARENT,
             Shader.TileMode.CLAMP,
         )
@@ -109,10 +113,10 @@ object ShareCardRenderer {
         canvas.drawRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), kit.glow)
     }
 
-    /** 暖金描边：外描边 3px 实金，内描边 1px 淡金收口，留出绢帛呼吸边。 */
-    private fun drawGoldBorder(canvas: Canvas, kit: PaintKit, w: Int, h: Int) {
+    /** 暖金描边：外描边 3px 实金，内描边 1px 淡金收口，留出绢帛呼吸边；金饰取本档配色。 */
+    private fun drawGoldBorder(canvas: Canvas, kit: PaintKit, w: Int, h: Int, palette: ShareCardPalette) {
         val outer = RectF(BORDER_INSET, BORDER_INSET, w - BORDER_INSET, h - BORDER_INSET)
-        kit.stroke.color = CardCommandBuilder.COLOR_GOLD.toArgb()
+        kit.stroke.color = palette.gold.toArgb()
         kit.stroke.strokeWidth = 3f
         canvas.drawRoundRect(outer, BORDER_RADIUS, BORDER_RADIUS, kit.stroke)
 
@@ -120,17 +124,23 @@ object ShareCardRenderer {
             BORDER_INSET + 10f, BORDER_INSET + 10f,
             w - BORDER_INSET - 10f, h - BORDER_INSET - 10f,
         )
-        kit.stroke.color = CardCommandBuilder.COLOR_GOLD.withAlpha(0.45f)
+        kit.stroke.color = palette.gold.withAlpha(0.45f)
         kit.stroke.strokeWidth = 1f
         canvas.drawRoundRect(inner, BORDER_RADIUS - 8f, BORDER_RADIUS - 8f, kit.stroke)
     }
 
     // ── 中性指令落笔 ──────────────────────────────────────────────────────
 
-    private fun drawCommand(canvas: Canvas, kit: PaintKit, command: DrawCommand, plate: CardPlate) {
+    private fun drawCommand(
+        canvas: Canvas,
+        kit: PaintKit,
+        command: DrawCommand,
+        plate: CardPlate,
+        palette: ShareCardPalette,
+    ) {
         when (command) {
             is DrawCommand.DrawRect -> {
-                kit.fill.color = command.color.toArgb()
+                kit.fill.color = CardCommandBuilder.resolveTextColor(command.color, palette).toArgb()
                 canvas.drawRect(
                     RectF(command.x.toFloat(), command.y.toFloat(),
                         (command.x + command.width).toFloat(), (command.y + command.height).toFloat()),
@@ -139,26 +149,33 @@ object ShareCardRenderer {
             }
 
             is DrawCommand.DrawLine -> {
-                kit.stroke.color = command.color.toArgb()
+                kit.stroke.color = CardCommandBuilder.resolveTextColor(command.color, palette).toArgb()
                 kit.stroke.strokeWidth = command.strokePx.coerceAtLeast(1).toFloat()
                 canvas.drawLine(command.x1.toFloat(), command.y1.toFloat(),
                     command.x2.toFloat(), command.y2.toFloat(), kit.stroke)
             }
 
-            is DrawCommand.DrawText -> drawText(canvas, kit, command, plate)
+            is DrawCommand.DrawText -> drawText(canvas, kit, command, plate, palette)
         }
     }
 
     /**
      * 文本落笔：y 为文本顶边（内核口径），基线由字体 ascent 换算；对齐按指令锚点归位。
+     * 文字色按当前背景档映射（暗色档亮墨，浅色档墨色）。
      * 溢出守卫：以 Paint 实测行宽为准，超出版心宽的行按宽省略号收口，不新增行高、不画出界。
      */
-    private fun drawText(canvas: Canvas, kit: PaintKit, command: DrawCommand.DrawText, plate: CardPlate) {
+    private fun drawText(
+        canvas: Canvas,
+        kit: PaintKit,
+        command: DrawCommand.DrawText,
+        plate: CardPlate,
+        palette: ShareCardPalette,
+    ) {
         val paint = kit.text
         val isTitle = command.sizePx >= CardCommandBuilder.TITLE_SIZE_PX
         paint.typeface = if (isTitle) InkFonts.viewTypefaceBold else InkFonts.viewTypeface
         paint.textSize = command.sizePx.coerceAtLeast(1).toFloat()
-        paint.color = command.color.toArgb()
+        paint.color = CardCommandBuilder.resolveTextColor(command.color, palette).toArgb()
 
         val innerLeft = plate.paddingPx
         val innerRight = plate.widthPx - plate.paddingPx
@@ -195,22 +212,32 @@ object ShareCardRenderer {
 
     // ── 水印叠层 ──────────────────────────────────────────────────────────
 
-    private fun drawWatermark(canvas: Canvas, kit: PaintKit, placement: WatermarkPlacement) {
+    private fun drawWatermark(
+        canvas: Canvas,
+        kit: PaintKit,
+        placement: WatermarkPlacement,
+        palette: ShareCardPalette,
+    ) {
         when (placement) {
-            is WatermarkPlacement.Corner -> drawCorner(canvas, kit, placement)
-            is WatermarkPlacement.Tiled -> drawTiled(canvas, kit, placement)
-            is WatermarkPlacement.Signature -> drawSignature(canvas, kit, placement)
+            is WatermarkPlacement.Corner -> drawCorner(canvas, kit, placement, palette)
+            is WatermarkPlacement.Tiled -> drawTiled(canvas, kit, placement, palette)
+            is WatermarkPlacement.Signature -> drawSignature(canvas, kit, placement, palette)
         }
     }
 
-    /** 角标小印：贴角落点，字号取内核拟合值；淡金压在正文与绢底之上。 */
-    private fun drawCorner(canvas: Canvas, kit: PaintKit, placement: WatermarkPlacement.Corner) {
+    /** 角标小印：贴角落点，字号取内核拟合值；淡金压在正文与底之上。 */
+    private fun drawCorner(
+        canvas: Canvas,
+        kit: PaintKit,
+        placement: WatermarkPlacement.Corner,
+        palette: ShareCardPalette,
+    ) {
         val box = placement.box
         val fit = placement.fit
         val paint = kit.watermark
         paint.textSize = fit.fontSizePx.coerceAtLeast(1).toFloat()
         paint.typeface = InkFonts.viewTypeface
-        paint.color = CardCommandBuilder.COLOR_GOLD.withAlpha(placement.opacity)
+        paint.color = palette.gold.withAlpha(placement.opacity)
         val width = paint.measureText(placement.text)
         val baseline = when (box.anchor) {
             WatermarkBox.Anchor.TOP_LEFT, WatermarkBox.Anchor.TOP_RIGHT ->
@@ -226,11 +253,16 @@ object ShareCardRenderer {
     }
 
     /** 整幅斜纹：格内印文按内核固定档角旋转；署名条相交格已由内核剔除，不再叠画。 */
-    private fun drawTiled(canvas: Canvas, kit: PaintKit, placement: WatermarkPlacement.Tiled) {
+    private fun drawTiled(
+        canvas: Canvas,
+        kit: PaintKit,
+        placement: WatermarkPlacement.Tiled,
+        palette: ShareCardPalette,
+    ) {
         val paint = kit.watermark
         paint.textSize = TILE_TEXT_FONT_PX.toFloat()
         paint.typeface = InkFonts.viewTypeface
-        paint.color = CardCommandBuilder.COLOR_GOLD.withAlpha(placement.opacity)
+        paint.color = palette.gold.withAlpha(placement.opacity)
         val angle = placement.angle.degrees.toFloat()
         val lineHeight = TILE_TEXT_FONT_PX * TILE_LINE_HEIGHT_FACTOR
         // 格内折行序列由桥接件按格宽切好；空序列兜底单行原文，保持旧短印文路径。
@@ -258,14 +290,19 @@ object ShareCardRenderer {
         }
     }
 
-    /** 底部署名条：条位经内核守卫下移收口；对齐按署名档归位。 */
-    private fun drawSignature(canvas: Canvas, kit: PaintKit, placement: WatermarkPlacement.Signature) {
+    /** 底部署名条：条位经内核守卫下移收口；对齐按署名档归位；次阶墨取本档配色。 */
+    private fun drawSignature(
+        canvas: Canvas,
+        kit: PaintKit,
+        placement: WatermarkPlacement.Signature,
+        palette: ShareCardPalette,
+    ) {
         val band = placement.band
         val fit = placement.fit
         val paint = kit.watermark
         paint.textSize = fit.fontSizePx.coerceAtLeast(1).toFloat()
         paint.typeface = InkFonts.viewTypeface
-        paint.color = CardCommandBuilder.COLOR_MUTED.withAlpha(min(1f, placement.opacity + 0.25f))
+        paint.color = palette.muted.withAlpha(min(1f, placement.opacity + 0.25f))
         val width = paint.measureText(placement.text)
         val x = when (band.align) {
             io.legado.app.core.compute.card.watermark.sign.SignatureAlign.CENTER ->

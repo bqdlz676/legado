@@ -9,6 +9,7 @@ import io.legado.app.core.compute.card.ExportSource
 import io.legado.app.core.compute.card.TextWrap
 import io.legado.app.core.compute.card.WrapMode
 import io.legado.app.core.compute.card.WrappedLine
+import io.legado.app.core.compute.card.ShareCardBackground
 import io.legado.app.core.compute.card.watermark.mark.ToneTier
 import io.legado.app.core.compute.card.watermark.mark.WatermarkBox
 import io.legado.app.core.compute.card.watermark.mark.WatermarkFit
@@ -73,11 +74,13 @@ object ShareCardLayoutBridge {
      *
      * @param input 书摘入参；正文空白返回空表（不产空卡）。
      * @param watermark 水印配置；关闭时帧内不带水印落点。
+     * @param background 背景档（纸白 / 暗色 / 护眼 / 宣纸纹理）；缺省纸白，非法值内核回落收口。
      * @return 分页后的帧序列；单页为一条。
      */
     fun plan(
         input: ShareCardInput,
         watermark: ShareWatermarkConfig = ShareWatermarkConfig(enabled = true),
+        background: ShareCardBackground = ShareCardBackground.PAPER,
     ): List<ShareCardFrame> {
         val excerpt = input.excerpt.trim()
         if (excerpt.isEmpty()) return emptyList()
@@ -155,6 +158,7 @@ object ShareCardLayoutBridge {
                 plate = plate,
                 commands = commands,
                 watermark = placement,
+                background = CardCommandBuilder.backgroundOrPaper(background),
             )
         }
     }
@@ -164,13 +168,15 @@ object ShareCardLayoutBridge {
      *
      * @param inputs 多条书摘入参。
      * @param watermark 水印配置。
+     * @param background 背景档；缺省纸白，非法值内核回落收口。
      * @return 入参与其帧序列的配对序列；无有效帧的条目不返回。
      */
     fun planBatch(
         inputs: List<ShareCardInput>,
         watermark: ShareWatermarkConfig,
+        background: ShareCardBackground = ShareCardBackground.PAPER,
     ): List<Pair<ShareCardInput, List<ShareCardFrame>>> =
-        inputs.map { it to plan(it, watermark) }.filter { it.second.isNotEmpty() }
+        inputs.map { it to plan(it, watermark, background) }.filter { it.second.isNotEmpty() }
 
     /**
      * 出处脚注拼装：作者 · 章节 · 进度，缺段跳过；三段全缺回落通用署名。

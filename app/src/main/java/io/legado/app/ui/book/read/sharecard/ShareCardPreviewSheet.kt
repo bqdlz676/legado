@@ -27,6 +27,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.core.compute.card.ShareCardBackground
 import io.legado.app.core.compute.card.watermark.mark.WatermarkKind
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -48,16 +49,17 @@ import kotlinx.coroutines.withContext
  * 口径：
  *  - 入参 [input]（书名 / 作者 / 章节 / 正文 / 进度）由宿主快照传入，本件不改摘文；
  *  - 水印状态（开关 / 档位 / 署名文案）在本件内持有，派生 [ShareWatermarkConfig] 回灌装配；
+ *  - 背景档（纸白 / 暗色 / 护眼 / 宣纸纹理）在本件内持有，切换后即时重算重渲染；
  *  - 位图在 Default 调度离屏渲染，旧帧位图替换即回收，不在内存积压；
  *  - 正文为空时不出卡：预览区给确定兜底文案，分享按钮禁用，不产空卡；
- *  - 导出动作交宿主（[onExport] 带当前水印配置走 `ShareCardFlow.export` 同一条链），
+ *  - 导出动作交宿主（[onExport] 带当前水印配置与背景档走 `ShareCardFlow.export` 同一条链），
  *    本件不落盘、不碰系统分享；纯文本兜底走 [onCopyPlain]。
  *
  * @param visible 半屏在场态；false 不组合遮罩与控件。
  * @param input 书摘入参快照。
  * @param watermark 初始水印配置；开关 / 档位 / 署名可在预览内改。
  * @param onDismiss 遮罩 / 返回 / 下拉关闭请求。
- * @param onExport 点「分享书摘卡」：回传当前水印配置，由宿主起协程走主导出链。
+ * @param onExport 点「分享书摘卡」：回传当前水印配置与背景档，由宿主起协程走主导出链。
  * @param onCopyPlain 点「复制文字」：纯文本兜底通道（剪贴板 / 无障碍），宿主收口。
  */
 @Composable
@@ -66,7 +68,7 @@ fun ShareCardPreviewSheet(
     input: ShareCardInput,
     watermark: ShareWatermarkConfig,
     onDismiss: () -> Unit,
-    onExport: (ShareWatermarkConfig) -> Unit,
+    onExport: (ShareWatermarkConfig, ShareCardBackground) -> Unit,
     onCopyPlain: () -> Unit,
 ) {
     if (!visible) return
@@ -74,6 +76,8 @@ fun ShareCardPreviewSheet(
     // 水印在场态：开关 / 档位 / 署名文案三槽，初始值来自宿主传入配置。
     var enabled by remember(watermark.enabled) { mutableStateOf(watermark.enabled) }
     var kind by remember(watermark.kind) { mutableStateOf(watermark.kind) }
+    // 背景档在场态：缺省纸白；四档封闭枚举，切换即回帧重渲染。
+    var background by remember { mutableStateOf(ShareCardBackground.PAPER) }
     // 题字初始值：宿主传入署名优先；否则读真实用户设置，无值显式回落默认题字。
     var signature by remember(watermark.stampText) {
         mutableStateOf(watermark.stampText ?: ShareCardSettings.inscription())
@@ -90,8 +94,10 @@ fun ShareCardPreviewSheet(
 
     // 离屏预览位图：装配 + 渲染都在 Default 调度；旧帧替换即回收，离场统一回收。
     var bitmap by remember { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(input, enabled, kind, signature) {
-        val frames = withContext(Dispatchers.Default) { ShareCardLayoutBridge.plan(input, config) }
+    LaunchedEffect(input, enabled, kind, signature, background) {
+        val frames = withContext(Dispatchers.Default) {
+            ShareCardLayoutBridge.plan(input, config, background)
+        }
         val next = frames.firstOrNull()?.let {
             withContext(Dispatchers.Default) { ShareCardRenderer.render(it) }
         }
@@ -140,6 +146,45 @@ fun ShareCardPreviewSheet(
                             ),
                         )
                     }
+                }
+
+                // ── 背景档：纸白 / 暗色 / 护眼 / 宣纸纹理 ──────────────────────
+                BasicText(
+                    text = "背景",
+                    style = TextStyle(
+                        color = ComponentTokens.textPrimary,
+                        fontSize = 15.sp,
+                        fontFamily = FontFamily.Serif,
+                    ),
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    KindButton(
+                        label = "纸白",
+                        selected = background == ShareCardBackground.PAPER,
+                        onClick = { background = ShareCardBackground.PAPER },
+                        modifier = Modifier.weight(1f),
+                    )
+                    KindButton(
+                        label = "暗色",
+                        selected = background == ShareCardBackground.DARK,
+                        onClick = { background = ShareCardBackground.DARK },
+                        modifier = Modifier.weight(1f),
+                    )
+                    KindButton(
+                        label = "护眼",
+                        selected = background == ShareCardBackground.EYE_CARE,
+                        onClick = { background = ShareCardBackground.EYE_CARE },
+                        modifier = Modifier.weight(1f),
+                    )
+                    KindButton(
+                        label = "宣纸",
+                        selected = background == ShareCardBackground.XLUAN_TEXTURE,
+                        onClick = { background = ShareCardBackground.XLUAN_TEXTURE },
+                        modifier = Modifier.weight(1f),
+                    )
                 }
 
                 // ── 水印开关 ────────────────────────────────────────────────────
@@ -207,7 +252,7 @@ fun ShareCardPreviewSheet(
                     )
                     InkButton(
                         text = "分享书摘卡",
-                        onClick = { onExport(config) },
+                        onClick = { onExport(config, background) },
                         variant = InkButtonVariant.PRIMARY,
                         enabled = bitmap != null,
                         modifier = Modifier.weight(1f),

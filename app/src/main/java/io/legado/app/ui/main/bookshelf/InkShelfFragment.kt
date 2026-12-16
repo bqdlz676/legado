@@ -23,6 +23,7 @@ import io.legado.app.help.config.AppConfig
 import io.legado.app.help.sensor.GyroBridge
 import io.legado.app.ui.book.import.local.ImportBookActivity
 import io.legado.app.ui.book.info.BookInfoActivity
+import io.legado.app.core.compute.card.ShareCardBackground
 import io.legado.app.ui.book.read.sharecard.ShareCardExporter
 import io.legado.app.ui.book.read.sharecard.ShareCardFlow
 import io.legado.app.ui.book.read.sharecard.ShareCardInput
@@ -410,12 +411,12 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
     }
 
     /**
-     * X48：书摘卡确认导出：屏内预览件回传入参与水印配置，走 [ShareCardFlow] 主链落盘并系统分享；
+     * X48：书摘卡确认导出：屏内预览件回传入参与水印配置与背景档，走 [ShareCardFlow] 主链落盘并系统分享；
      * 无成功条目时回落纯文本剪贴板，不伪造成功。
      */
-    private fun exportCard(input: ShareCardInput, cfg: ShareWatermarkConfig) {
+    private fun exportCard(input: ShareCardInput, cfg: ShareWatermarkConfig, background: ShareCardBackground) {
         lifecycleScope.launch(Dispatchers.IO) {
-            val result = ShareCardFlow.export(requireContext(), input, cfg)
+            val result = ShareCardFlow.export(requireContext(), input, cfg, background)
             if (result.items.isNotEmpty()) {
                 ShareCardExporter.shareImages(requireContext(), result.items)
             } else {

@@ -40,6 +40,7 @@ import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.model.ReadAloud
 import io.legado.app.model.ReadBook
+import io.legado.app.core.compute.card.ShareCardBackground
 import io.legado.app.ui.book.read.sharecard.ShareCardBatchOptions
 import io.legado.app.ui.book.read.sharecard.ShareCardExcerptPickerSheet
 import io.legado.app.ui.book.read.sharecard.ShareCardExporter
@@ -915,13 +916,14 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
      * X54：预览半屏确认后导出书摘卡。复用既有 [ShareCardFlow] 主链（plan → 离屏渲染 → PNG 落盘），
      * 不在预览件另写导出；图片通道失败时回落 [copyShareCardPlain] 纯文本剪贴板兜底，不谎报已生成。
      */
-    private fun exportShareCardFromPreview(cfg: ShareWatermarkConfig) {
+    private fun exportShareCardFromPreview(cfg: ShareWatermarkConfig, background: ShareCardBackground) {
         val input = previewCardInput ?: return
         lifecycleScope.launch(Dispatchers.IO) {
             val result = ShareCardFlow.export(
                 context = this@InkReadActivity,
                 input = input,
                 watermark = cfg,
+                background = background,
             )
             if (result.items.isNotEmpty()) {
                 val first = result.items.first()

@@ -4,6 +4,7 @@ import android.net.Uri
 import io.legado.app.core.compute.card.CardPlate
 import io.legado.app.core.compute.card.DrawCommand
 import io.legado.app.core.compute.card.ExportTask
+import io.legado.app.core.compute.card.ShareCardBackground
 import io.legado.app.core.compute.card.watermark.mark.WatermarkBox
 import io.legado.app.core.compute.card.watermark.mark.WatermarkFit
 import io.legado.app.core.compute.card.watermark.mark.WatermarkKind
@@ -108,6 +109,7 @@ sealed class WatermarkPlacement {
  * @property plate 三段版式丈量（书名 / 正文 / 出处带高与顶边 y）。
  * @property commands 有序中性绘制指令（矩形 / 线 / 文本）。
  * @property watermark 水印落点；关闭或无水印时为 null。
+ * @property background 背景档（纸白 / 暗色 / 护眼 / 宣纸纹理）；缺省纸白，非法值由内核回落收口。
  */
 data class ShareCardFrame(
     val task: ExportTask,
@@ -116,6 +118,7 @@ data class ShareCardFrame(
     val plate: CardPlate,
     val commands: List<DrawCommand>,
     val watermark: WatermarkPlacement?,
+    val background: ShareCardBackground = ShareCardBackground.PAPER,
 )
 
 /**
