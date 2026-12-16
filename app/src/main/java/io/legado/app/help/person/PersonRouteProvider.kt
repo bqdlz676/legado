@@ -19,7 +19,7 @@ interface PersonRouteProvider {
  * 生产默认出口。
  *
  * 基线现状（开工现核 869c0aef5）：仓内尚无 person_route 表——
- * - `_unresolved/people/*` tsv 是别名归并消歧重试队列，无行迹年份 / 地名坐标列；
+ * - `_unresolved/people/` 目录下 tsv 是别名归并消歧重试队列，无行迹年份 / 地名坐标列；
  * - 地名种子 `artifact/seed/place.json` count=0，`ancient_places.tsv` 无经纬度列；
  * - 战役 `routes.tsv` 按 battle_slug 编组，不挂人物主键。
  *
