@@ -168,7 +168,7 @@ object CloudReadSync {
         return url + REMOTE_FILE
     }
 
-    private fun readRemote(authorization: io.legado.app.lib.webdav.Authorization): CloudReadPayload? {
+    private suspend fun readRemote(authorization: io.legado.app.lib.webdav.Authorization): CloudReadPayload? {
         return runCatching {
             val webDav = WebDav(remoteUrl(), authorization)
             if (!webDav.exists()) return null
@@ -179,7 +179,7 @@ object CloudReadSync {
         }.getOrNull()
     }
 
-    private fun writeRemote(
+    private suspend fun writeRemote(
         authorization: io.legado.app.lib.webdav.Authorization,
         payload: CloudReadPayload,
     ) {
@@ -296,15 +296,15 @@ object CloudReadSync {
             val choice = plans.first { it.category == category }.choice
             return if (choice == LwwChoice.PULL_REMOTE) remoteList else localList
         }
-        val progress = picked(CloudReadCategory.PROGRESS, local.progress, remote?.progress ?: emptyList())
-        val notebook = picked(CloudReadCategory.NOTEBOOK, local.notebook, remote?.notebook ?: emptyList())
-        val memos = picked(CloudReadCategory.MEMOS, local.memos, remote?.memos ?: emptyList())
-        val bookmarks = picked(CloudReadCategory.BOOKMARKS, local.bookmarks, remote?.bookmarks ?: emptyList())
-        val highlights = picked(CloudReadCategory.HIGHLIGHTS, local.highlights, remote?.highlights ?: emptyList())
+        val progress = picked(CloudReadCategory.PROGRESS, local.progress, remote?.progress ?: emptyList<ProgressEntry>())
+        val notebook = picked(CloudReadCategory.NOTEBOOK, local.notebook, remote?.notebook ?: emptyList<NotebookEntry>())
+        val memos = picked(CloudReadCategory.MEMOS, local.memos, remote?.memos ?: emptyList<MemoEntry>())
+        val bookmarks = picked(CloudReadCategory.BOOKMARKS, local.bookmarks, remote?.bookmarks ?: emptyList<BookmarkEntry>())
+        val highlights = picked(CloudReadCategory.HIGHLIGHTS, local.highlights, remote?.highlights ?: emptyList<HighlightEntry>())
         val inkAnnotations = picked(
             CloudReadCategory.INK_ANNOTATIONS,
             local.inkAnnotations,
-            remote?.inkAnnotations ?: emptyList(),
+            remote?.inkAnnotations ?: emptyList<InkAnnotationEntry>(),
         )
         @Suppress("UNCHECKED_CAST")
         return CloudReadPayload(
@@ -326,5 +326,5 @@ object CloudReadSync {
     }
 
     private fun latestOf(vararg stamps: List<Long>): Long =
-        stamps.flatten().maxOrNull() ?: 0L
+        stamps.flatMap { it }.maxOrNull() ?: 0L
 }

@@ -30,12 +30,12 @@ data class SyncSnapshot(val timestamps: Map<String, Long>) {
 /** 从远端载荷抽取各类别时间戳（条目时间戳最大值；空列表回落 0）。 */
 fun CloudReadPayload.toSnapshot(): SyncSnapshot = SyncSnapshot(
     mapOf(
-        CloudReadCategory.PROGRESS to progress.maxOfOrNull { it.modifiedAt } ?: 0L,
-        CloudReadCategory.NOTEBOOK to notebook.maxOfOrNull { it.modifiedAt } ?: 0L,
-        CloudReadCategory.MEMOS to memos.maxOfOrNull { it.modifiedAt } ?: 0L,
-        CloudReadCategory.BOOKMARKS to bookmarks.maxOfOrNull { it.time } ?: 0L,
-        CloudReadCategory.HIGHLIGHTS to highlights.maxOfOrNull { it.time } ?: 0L,
-        CloudReadCategory.INK_ANNOTATIONS to inkAnnotations.maxOfOrNull { it.modifiedAt } ?: 0L,
+        CloudReadCategory.PROGRESS to (progress.maxOfOrNull { it.modifiedAt } ?: 0L),
+        CloudReadCategory.NOTEBOOK to (notebook.maxOfOrNull { it.modifiedAt } ?: 0L),
+        CloudReadCategory.MEMOS to (memos.maxOfOrNull { it.modifiedAt } ?: 0L),
+        CloudReadCategory.BOOKMARKS to (bookmarks.maxOfOrNull { it.time } ?: 0L),
+        CloudReadCategory.HIGHLIGHTS to (highlights.maxOfOrNull { it.time } ?: 0L),
+        CloudReadCategory.INK_ANNOTATIONS to (inkAnnotations.maxOfOrNull { it.modifiedAt } ?: 0L),
     ),
 )
 

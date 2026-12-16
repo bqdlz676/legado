@@ -1,7 +1,7 @@
 package io.legado.app.help.cloudread
 
 import com.google.gson.Gson
-import com.google.gson.TypeToken
+import com.google.gson.reflect.TypeToken
 /**
  * Y-03 阅读进度云同步 · 纯 JVM 数据契约（规格 §1「阅读进度云同步」，原文-03:5-24）。
  *
@@ -122,7 +122,7 @@ data class CloudReadPayload(
         fun decode(json: String?): CloudReadPayload? {
             if (json.isNullOrBlank()) return null
             return runCatching {
-                gson.fromJson(json, object : TypeToken<CloudReadPayload>() {}.type)
+                gson.fromJson<CloudReadPayload>(json, object : TypeToken<CloudReadPayload>() {}.type)
             }.getOrNull()
         }
     }
