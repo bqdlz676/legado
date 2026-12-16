@@ -235,7 +235,8 @@ private fun GhostActionButton(
             .heightIn(min = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp)
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
             .background(Color(palette.paperRaised))
-            .semantics { contentDescription = contentDescription }
+            // 显式 this 指 receiver 属性：外层参数同名会遮蔽 receiver，裸赋值会被判 val 不可改。
+            .semantics { this.contentDescription = contentDescription }
             .clickable(onClick = onClick)
             .padding(
                 horizontal = ComponentTokens.spaceMd,
@@ -266,7 +267,7 @@ private fun PrimaryActionButton(
             .heightIn(min = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp)
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
             .background(Color(palette.gold1))
-            .semantics { contentDescription = contentDescription }
+            .semantics { this.contentDescription = contentDescription }
             .clickable(onClick = onClick)
             .padding(
                 horizontal = ComponentTokens.spaceLg,
@@ -302,7 +303,9 @@ private fun Modifier.detectSwipe(
                 dragTotal = 0
             },
         ) { _, dragAmount ->
-            dragTotal += dragAmount.x.toInt()
+            // detectHorizontalDragGestures 的 dragAmount 是横向位移 Float(px)，不是 Offset；
+            // 不可取 .x。累加进 Int 累计值，与阈值 Int 比较口径一致。
+            dragTotal += dragAmount.toInt()
         }
     }
 }

@@ -1342,7 +1342,10 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
     var onboardingSeen: Boolean
         get() = runCatching { appCtx.getPrefBoolean(PreferKey.onboardingSeen, false) }
             .getOrElse { true }
-        set(value) = runCatching { appCtx.putPrefBoolean(PreferKey.onboardingSeen, value) }
+        set(value) {
+            // 写失败静默吞掉：Result 不上抛 UI，与注释承诺的「写失败静默」一致；setter 必须返回 Unit。
+            runCatching { appCtx.putPrefBoolean(PreferKey.onboardingSeen, value) }
+        }
 
     val autoUpdateVariant get() = appCtx.getPrefBoolean("autoUpdateVariant", true)
 }
