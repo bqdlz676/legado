@@ -75,6 +75,8 @@ fun DataStoreScreen(
     var busy by remember { mutableStateOf(false) }
     // 页面级版本信息（X99）：App 版本号 + 清单包体生成时间；装配时读一次，行内版本字段由快照带出。
     val pageMeta = remember { PackManagerController.pageMeta() }
+    // 体检摘要：首轮报告在场回读 HealthEntry 一句话结论；入口缺席为 null，不占槽位、不造文案。
+    val healthLine = remember { PackManagerController.healthSummaryLine() }
     val controllerProgress by PackManagerController.progress.collectAsState()
     val runtimeProgress by PackRuntime.progress.collectAsState()
     // 单片进度优先；批次（一键补齐）回落既有运行时流。
@@ -139,7 +141,7 @@ fun DataStoreScreen(
             .fillMaxSize(),
     ) {
         DataStoreTopBar(title = "数据馆", onBack = onBack)
-        DataStoreMetaBar(appVersion = pageMeta.first, builtAt = pageMeta.second)
+        DataStoreMetaBar(appVersion = pageMeta.first, builtAt = pageMeta.second, healthLine = healthLine)
         when (val current = state) {
             DataStoreState.Loading -> DataStoreSkeleton()
             is DataStoreState.Ready -> ReadyContent(
@@ -328,15 +330,27 @@ private fun ReadyContent(
 
 /** 页面级版本条（X99）：App 版本号 + 清单包体生成时间；取不到的字段显「—」。 */
 @Composable
-private fun DataStoreMetaBar(appVersion: String, builtAt: String) {
+private fun DataStoreMetaBar(
+    appVersion: String,
+    builtAt: String,
+    healthLine: String? = null,
+) {
     val spec = LocalSkin.current
-    Row(
+    Column(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         BasicText(
             text = "App $appVersion · 清单生成 $builtAt",
             style = TextStyle(color = Color(spec.palette.textTertiary), fontSize = 11.sp),
         )
+        // 体检摘要只在首轮报告在场时落一行；null / 空串不渲染，自隐藏子件不吞列表槽位。
+        if (!healthLine.isNullOrBlank()) {
+            BasicText(
+                text = healthLine,
+                style = TextStyle(color = Color(spec.palette.textTertiary), fontSize = 11.sp),
+            )
+        }
     }
 }
 

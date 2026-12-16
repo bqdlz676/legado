@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""落文 · 英文字库：``en_dict.bin`` 全量解码落地为 ``dict/en_dict.tsv``。
+"""落文 · 英文字库：``en_dict.bin`` 全量解码落地为 ``archive/assets-held-20261215/dict/en_dict.tsv``。
 
 格式依据（以 app 解码代码为准，不猜）：CompactDict.kt:19-23 头注释定 LDIC 布局
 （magic ``LDIC`` | int32BE count | idxOff | dataOff；索引 count×int32BE 相对
@@ -17,6 +17,10 @@ dataOff；数据区 UTF-8 ``key\\trest\\n``）；:96-99 读头并校验；:75-79
 用法（仓库根）：
   python3 data_scripts/build-en-dict.py            # 解码落表
   python3 data_scripts/build-en-dict.py --check    # 重算比对 + 偏移回查 + 抽样自检
+
+2026-12-15 SLIMGATE 口径：运行期只读 assets/en_dict.bin；en_dict.tsv 是 bin 的全量
+解码派生件，已移出随包目录（archive/assets-held-20261215/dict/），本脚本落表仅作审计 /
+回填参考，不进 APK；默认产出即落在 held 目录，刷新链重跑不会回写 assets/dict/。
 """
 
 from __future__ import annotations
@@ -32,8 +36,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "app" / "src" / "main" / "assets"
+# 已移出随包目录的派生 tsv 落位（SLIMGATE 口径）：刷新链重跑也只写 held，不回写 assets。
+HELD = ROOT / "archive" / "assets-held-20261215"
 BIN_PATH = ASSETS / "en_dict.bin"
-OUT_TSV = ASSETS / "dict" / "en_dict.tsv"
+OUT_TSV = HELD / "dict" / "en_dict.tsv"
 
 ID_PREFIX = "en:"
 HEADER = "# id\tword\tphonetic\tpos\tgloss_zh\tgloss_en\tfreq\tsource\tconfidence"

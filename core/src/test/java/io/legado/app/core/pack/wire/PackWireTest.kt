@@ -184,4 +184,26 @@ class PackWireTest {
         assertNull(asset.needsPack)
         assertNull(asset.packTier)
     }
+
+    @Test
+    fun `体检层委托 外层与底层共用目录源日志 Missing 只记一条`() {
+        val disk = MemPackDisk()
+        val packSpec = spec("p1-core", PackTier.P1, listOf("person.txt"))
+        val manifest = PackManifest(listOf(packSpec), null)
+        val wired = PackWiring.buildWired(
+            emptyStore(disk), manifest, MapAssetSource { null }, DegradationLog(), disk,
+        )
+
+        assertNotNull("装配应带出底层 core 解析器供体检层取", wired.coreResolver)
+        assertNotNull("装配应带出清单目录供对账", wired.catalog)
+
+        val outer = wired.resolver.resolve(DataDomain.PERSON, "person.txt")
+        assertNotNull(outer)
+        assertEquals(ResolveStatus.Missing, outer!!.status)
+
+        val outerSnap = wired.resolver.degradationSnapshot()
+        val innerSnap = wired.coreResolver.degradationSnapshot()
+        assertEquals("外层包装与底层解析器读同一条共享降级日志", outerSnap, innerSnap)
+        assertEquals("Missing 只写一套 issue，不双记", 1, innerSnap.size)
+    }
 }

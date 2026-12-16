@@ -23,6 +23,7 @@ import io.legado.app.constant.AppConst.channelIdDownload
 import io.legado.app.constant.AppConst.channelIdReadAloud
 import io.legado.app.constant.AppConst.channelIdWeb
 import io.legado.app.constant.PreferKey
+import io.legado.app.core.data.health.HealthBootstrap
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
@@ -47,6 +48,7 @@ import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.help.config.ThemeConfig.applyDayNight
 import io.legado.app.help.config.ThemeConfig.applyDayNightInit
 import io.legado.app.help.coroutine.Coroutine
+import io.legado.app.help.data.DataAssets
 import io.legado.app.help.http.Cronet
 import io.legado.app.help.http.ObsoleteUrlFactory
 import io.legado.app.help.http.okHttpClient
@@ -142,6 +144,14 @@ class App : Application() {
             // dup 同名分组 / bulk 全量候选池体积大，留待首查或后台按需加载，不堆进启动路径
             // （对齐数据分层口径：APK 只内置核心小数据，大词典 / 全量库按需下载预缓存）。
             launch { runCatching { io.legado.app.help.person.PersonAssets.loadCore(appCtx) } }
+            // 数据体检首轮装配：探针取 DataAssets 同源、同清单、同降级日志的 core 解析器，后台跑
+            // 全域对账；体检只读，不改既有包优先 / 内置回落解析链。不进 onCreate 主体、不碰冷启红线；
+            // HealthBootstrap 自身未内置异常捕获，本处 runCatching 收口；入口缺席时数据馆回落既有
+            // missSnapshot 空态，不假定入口在场。
+            launch {
+                runCatching { HealthBootstrap.boot(DataAssets.newHealthProbe()) }
+                    .onFailure { AppLog.put("数据体检首轮装配失败：${it.message ?: it.javaClass.simpleName}", it) }
+            }
             // D27 音效生产接线（patch2xx-音效可听）：真 SoundPool + 三态偏好 + 音量档 + 铃声态闸门
             // 一次绑定并预加载 12 条随包资产。放启动异步段，不进 onCreate 主体，不碰 1.8s 冷启红线。
             launch { io.legado.app.audio.SfxPlaybackWiring.ensure(appCtx) }

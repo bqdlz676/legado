@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generated_at": "2026-12-07T04:11:23+08:00",
   "assetsDir": "app/src/main/assets",
-  "entryCount": 10090,
+  "entryCount": 10089,
   "domains": {
     "ALLUSION": {
       "label": "典故",
@@ -41,13 +41,12 @@
     },
     "DICT": {
       "label": "词典",
-      "files": 15,
-      "rows": 757151,
-      "bytes": 128521764,
+      "files": 14,
+      "rows": 353479,
+      "bytes": 88974614,
       "confidence": {
-        "medium": 218332,
-        "high": 293066,
-        "low": 10327
+        "medium": 25066,
+        "high": 92988
       }
     },
     "ENTITY": {
@@ -141080,23 +141079,6 @@
       "confidence": {
         "medium": 25066,
         "high": 92988
-      }
-    },
-    {
-      "path": "dict/en_dict.tsv",
-      "domain": "DICT",
-      "rows": 403672,
-      "bytes": 39547150,
-      "sha256": "a6672879976b646ee4f648ef4a59fea21e81537a69b6b8d6b73b4a60d253cf7c",
-      "generator": "build-en-dict.py",
-      "snapshot": null,
-      "legacy_flat": false,
-      "has_source": true,
-      "source": "header",
-      "confidence": {
-        "high": 200078,
-        "medium": 193266,
-        "low": 10327
       }
     },
     {

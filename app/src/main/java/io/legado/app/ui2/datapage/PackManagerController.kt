@@ -2,6 +2,7 @@ package io.legado.app.ui2.datapage
 
 import android.net.Uri
 import io.legado.app.BuildConfig
+import io.legado.app.core.data.health.HealthBootstrap
 import io.legado.app.core.data.source.DegradationLog
 import io.legado.app.core.pack.DownloadOutcome
 import io.legado.app.core.pack.InstallOutcome
@@ -17,6 +18,7 @@ import io.legado.app.core.pack.RangeDownloader
 import io.legado.app.core.pack.StorageGuard
 import io.legado.app.help.data.DataAssets
 import io.legado.app.help.data.FilePackDisk
+import io.legado.app.help.data.resolveHealthRead
 import io.legado.app.help.data.PackIntegrity
 import io.legado.app.help.data.PackRow
 import io.legado.app.help.data.PackRuntime
@@ -39,7 +41,7 @@ import java.util.Locale
  *
  * 数据口径（全部回源真实 API，不编造名称 / 体积 / 状态）：
  * - 名称 / 分类 / 体积 / 成员清单：[PackManifest.specs]（`assets/data_packs/manifest.json`）；
- * - 已装 / 选中 / 缺片：[PackRuntime.rows()] 现算（索引 + [DataAssets.missSnapshot] 运行期缺失快照）；
+ * - 已装 / 选中：[PackRuntime.rows()] 现算索引；缺片优先首轮体检报告 Missing 桶，入口缺席回落 [DataAssets.missSnapshot] 运行期缺失快照；
  * - 来源：分发基址 [BASE_DOWNLOAD_URL] + `<packId>.zip`（与 [PackRuntime] 同一拼装口径），P0 随 APK 内置；
  * - 单片时间戳（X99）：已装片优先取索引记录落位时刻 `installedAt`，记录缺失 / 无效回落成员文件最新 mtime；
  *   未装片显「未安装」，不回落清单生成时间充数；
@@ -114,7 +116,7 @@ object PackManagerController {
     /**
      * 列表行不可变快照。
      *
-     * @param missing [DataAssets.missSnapshot] 是否命中本片成员（缺片标记，用于待补提示）。
+     * @param missing 体检报告 Missing 桶（兜底 [DataAssets.missSnapshot]）是否命中本片成员（缺片标记，用于待补提示）。
      * @param sourceUrl 分发地址；P0 内置为 null。
      * @param updatedAt 单片时间戳：已装为索引落位时刻（回落成员 mtime），未装显「未安装」。
      * @param digestShort 清单 `sha256` 前 8 位标识；清单无摘要显「—」。
@@ -206,6 +208,17 @@ object PackManagerController {
         val appVersion = runCatching { BuildConfig.VERSION_NAME }.getOrNull()?.takeIf { it.isNotEmpty() } ?: "—"
         return appVersion to manifestGeneratedAt()
     }
+
+    /**
+     * 体检一句话摘要：首轮体检报告在场时回读 `HealthEntry` 摘要；入口缺席 / 未体检返 null，
+     * 页面不造体检文案；读入口只取最近一轮报告快照，不触发新探测，异常兜底 null 不抛穿透。
+     */
+    fun healthSummaryLine(): String? = runCatching {
+        resolveHealthRead(
+            report = HealthBootstrap.entry()?.lastReport(),
+            missSnapshot = DataAssets.missSnapshot(),
+        ).summaryLine
+    }.getOrNull()
 
     /**
      * 单片重校验（X99 深校验）：成员在场 → 逐件分块哈希可读 → 摘要比对。

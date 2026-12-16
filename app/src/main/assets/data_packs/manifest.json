@@ -66,17 +66,6 @@
       "requires": []
     },
     {
-      "packId": "p2-dict-02",
-      "tier": "P2",
-      "bytes": 10623472,
-      "sha256": "89106c9718e9c2ace6ef559c002f0f8c4abd213c1fc88de61acb8fea350fea27",
-      "memberPaths": [
-        "dict/en_dict.tsv"
-      ],
-      "minCoreVersion": 1,
-      "requires": []
-    },
-    {
       "packId": "p2-en-dict",
       "tier": "P2",
       "bytes": 10009517,

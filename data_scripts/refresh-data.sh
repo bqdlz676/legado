@@ -156,6 +156,8 @@ run_step "度量衡表（build-measure-table）" "build-measure-table.py"       
 run_step "历代货币（build-currency-table）" "build-currency-table.py"      "no"
 run_step "历法表（build-calendar-tables）"  "build-calendar-tables.py"      "no"
 run_step "字头扩容（build-char-cn-expand-20261202）" "build-char-cn-expand-20261202.py" "no"
+# 英文字库解码：产物 en_dict.tsv 已随 SLIMGATE 移出随包目录，build-en-dict.py 默认落 held
+# （archive/assets-held-20261215/dict/）；本步重跑不会把 tsv 写回 app/src/main/assets/dict/。
 run_step "英文字库解码（build-en-dict）"    "build-en-dict.py"              "no"
 run_step "典故词条交叉（build-allusion-lemma）" "build-allusion-lemma.py"   "no"
 run_step "天文抓取（astro_fetch_tycho）"   "astro_fetch_tycho.py"          "no"

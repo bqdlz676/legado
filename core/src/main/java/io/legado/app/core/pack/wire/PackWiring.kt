@@ -12,11 +12,21 @@ import io.legado.app.core.pack.PackStore
  * 装配产物：解析器 + 在场索引 + 卸载钩子，三处共享同一套索引与日志。
  *
  * 为什么一并带出：卸载链路必须拿到索引引用才能在摘片后清在场归属；只返解析器会让钩子无处挂载。
+ *
+ * 委托关系（两套解析不双记日志）：[resolver]（[PackAssetResolver]）是对外主解析器，
+ * 包优先 / 内置回落，Missing 额外带 needsPack 与档位标注；[coreResolver]（core
+ * [AssetResolver]）是被委托的底层解析器，清单对账四级分级，降级 issue 只由它写进
+ * 那一套共享日志，外层包装件不重复记日志。体检层直接取 [coreResolver] 做全域探测，
+ * 与读取链同源、同目录、同日志。
  */
 data class PackWired(
     val resolver: PackAssetResolver,
     val index: PackPresenceIndex,
     val hooks: PackRemovalHooks,
+    /** 底层 core 解析器：清单对账分级入口；被 [resolver] 委托，不另起源 / 日志。 */
+    val coreResolver: AssetResolver,
+    /** `data_manifest.json` 载入的清单目录；体检 / 数据馆对账读它，缺清单落空目录。 */
+    val catalog: ManifestCatalog,
 )
 
 /**
@@ -37,7 +47,7 @@ object PackWiring {
         disk: PackDiskPort? = null,
     ): PackAssetResolver = buildWired(store, manifest, builtinSource, log, disk).resolver
 
-    /** 全量装配：返解析器 / 索引 / 钩子三件，供启动链持有索引与卸载入口。 */
+    /** 全量装配：返解析器 / 索引 / 钩子 / 底层解析器 / 清单目录，供启动链持有索引与卸载入口。 */
     fun buildWired(
         store: PackStore?,
         manifest: PackManifest?,
@@ -55,6 +65,8 @@ object PackWiring {
             resolver = PackAssetResolver(resolver, index),
             index = index,
             hooks = PackRemovalHooks(store, index),
+            coreResolver = resolver,
+            catalog = catalog,
         )
     }
 }
