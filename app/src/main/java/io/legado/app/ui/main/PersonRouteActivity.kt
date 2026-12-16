@@ -32,7 +32,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
@@ -271,7 +270,6 @@ private fun RouteMap(
                     end = Offset(b.x + focusOffset.x, b.y + focusOffset.y),
                     strokeWidth = ROUTE_STROKE_PX,
                     cap = StrokeCap.Round,
-                    join = StrokeJoin.Round,
                 )
             }
             // 圆点：焦点点放大并落朱砂，其余暖金。
