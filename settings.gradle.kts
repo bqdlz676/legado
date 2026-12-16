@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "luowen-contrast"
 include(":app")
+include(":core-engine")

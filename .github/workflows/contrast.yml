@@ -58,7 +58,7 @@ jobs:
         run: |
           set -o pipefail
           chmod +x ./gradlew
-          ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee contrast-build.log
+          ./gradlew :core-engine:test :app:testDebugUnitTest :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee contrast-build.log
 
       - name: Upload APK (luowen-contrast-debug)
         if: success()

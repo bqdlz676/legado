@@ -171,11 +171,4 @@ data class CraftSpec(
      * 为什么要有：墨杏旧机 onSetFruits 末尾 `rawDot = dot`，会让下一次墨密比较的基准变成钳制值。
      */
     val resyncSecondaryRawOnPrimarySuccess: Boolean = false,
-    /**
-     * 参数未设置时对外快照 / 归一采用的取值（对齐旧机字段初值）。
-     * 为什么要有：地沥青旧机 mesh 初值与 Reset 后都是 MESH_MIN=80，
-     * 不是 0；不声明默认值，Reset 后的快照 b 与沉厚度都会跟旧机分叉。
-     */
-    val defaultPrimary: Float = 0f,
-    val defaultSecondary: Float = 0f,
 )

@@ -15,7 +15,7 @@ android {
         targetSdk = 36
         // GL-009：versionCode 地板 38000，不低于正式包下限。
         versionCode = 38000
-        versionName = "3.contrast.1"
+        versionName = "3.contrast.2"
     }
 
     buildTypes {
@@ -46,5 +46,6 @@ dependencies {
     implementation("androidx.compose.runtime:runtime")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.core:core-ktx:1.18.0")
+    implementation(project(":core-engine"))
     testImplementation("junit:junit:4.13.2")
 }
