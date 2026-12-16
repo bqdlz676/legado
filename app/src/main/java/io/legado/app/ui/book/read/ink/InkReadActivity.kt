@@ -442,6 +442,21 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
             aloudPlaying = !BaseReadAloudService.pause
         })
 
+        // 定时总线订阅（口径同 legacy ReadAloudDialog.observeLiveBus 的 READ_ALOUD_DS /
+        // READ_ALOUD_CHAPTER_STOP）：服务侧分钟 / 章节停变更后回贴面板定时镜像，避免定时标签
+        // 滞后到下次重开面板才回灌；观察者随 Activity 生命周期自动注销。
+        eventObservable<Int>(EventBus.READ_ALOUD_DS).observe(this, Observer {
+            aloudTimeMinute = it
+            aloudChapterToStop = 0
+            aloudTimerMinutes = it
+        })
+        eventObservable<Int>(EventBus.READ_ALOUD_CHAPTER_STOP).observe(this, Observer {
+            if (it > 0) {
+                aloudChapterToStop = it
+                aloudTimerMinutes = 0
+            }
+        })
+
         setContent {
             // 兜底入口真实接线：web → 浏览器网页搜索当前气泡词条；notebook → 生字本本地落库并回执。
             val fallbackHandler: (String) -> Unit = fallbackHandler@{ kind ->
@@ -755,6 +770,8 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
                             onTimerChange = { minute ->
                                 val clamped = minute.coerceIn(0, 180)
                                 AppConfig.ttsTimer = clamped
+                                aloudTimeMinute = clamped
+                                aloudChapterToStop = 0
                                 aloudTimerMinutes = clamped
                                 ReadAloud.setTimer(this, clamped)
                             },

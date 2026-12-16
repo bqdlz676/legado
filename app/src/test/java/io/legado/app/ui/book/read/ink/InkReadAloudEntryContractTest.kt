@@ -70,6 +70,16 @@ class InkReadAloudEntryContractTest {
     }
 
     @Test
+    fun `aloud panel subscribes timer bus and syncs minute mirror`() {
+        // 两路定时总线订阅（分钟 DS / 章节停 CHAPTER_STOP）回贴面板镜像，口径同 legacy
+        // ReadAloudDialog.observeLiveBus；缺任一路则服务侧变更后面板标签滞后到重开回灌。
+        assertTrue(activitySource.contains("EventBus.READ_ALOUD_DS"))
+        assertTrue(activitySource.contains("EventBus.READ_ALOUD_CHAPTER_STOP"))
+        // 滑杆落点同步 aloudTimeMinute 镜像，定时标签即时跟随，不靠总线事后回贴。
+        assertTrue(activitySource.contains("aloudTimeMinute = clamped"))
+    }
+
+    @Test
     fun `no x74 independent bridge runtime wired into ink host`() {
         // 裁定 A 系（独立引擎桥 + tts/ 宿主）不接新壳；ink/ 宿主零引用桥件符号。
         assertFalse(activitySource.contains("TtsEngineBridge"))
