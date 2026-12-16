@@ -110,6 +110,12 @@ interface RenderBudgetContract {
         /** 默认目标帧率（fps）；调用方可显式覆盖，必须 > 0。 */
         const val DEFAULT_TARGET_FPS: Int = 60
 
+        /**
+         * 滚动场景目标帧率（fps）：切片-08:10「滚动 60fps 不抖动」。值 60，与通用
+         * [DEFAULT_TARGET_FPS] 同源同值，这里只把滚动场景口径锚出来；常量已立，消费点待接线（后续单）。
+         */
+        const val SCROLL_TARGET_FPS: Int = 60
+
         /** 连续慢帧阈值：达到该帧数才降一级，单帧毛刺不动档位。 */
         const val SLOW_STREAK: Int = 3
 
