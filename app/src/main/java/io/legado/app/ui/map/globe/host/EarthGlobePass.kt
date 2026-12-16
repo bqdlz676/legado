@@ -41,6 +41,8 @@ internal fun EarthGlobePass(
     density: Float,
     /** R14 关 3D：为真时跳过依赖球面法线的辉光 / 光针挤出件；平面投影与标签保留。 */
     threeDDisabled: Boolean,
+    /** R14 关粒子：为真时跳过路线流动金粒子；路线连线与箭头锋芒保留。 */
+    noParticle: Boolean,
 ) = with(scope) {
     val (w, h) = viewport
     val radiusPx = min(w, h) * 0.32f
@@ -101,11 +103,13 @@ internal fun EarthGlobePass(
         val head = route.arrowHead(snapshot.routeProgress, worldRadius)
         val headP = proj.project(head.position)
         if (headP.visible) { drawCircle(routeColor, radius = 4.5f, center = Offset(headP.x, headP.y)) }
-        // 路线流动粒子。
-        route.particles(worldRadius).forEach { particle ->
-            val pp = proj.project(particle)
-            if (pp.visible) {
-                drawCircle(Color(GlobeTokens.brandGold).copy(alpha = 0.7f), radius = 2f, center = Offset(pp.x, pp.y))
+        // 路线流动粒子；关粒子偏好下整段跳过，路线连线与箭头锋芒不受影响。
+        if (!noParticle) {
+            route.particles(worldRadius).forEach { particle ->
+                val pp = proj.project(particle)
+                if (pp.visible) {
+                    drawCircle(Color(GlobeTokens.brandGold).copy(alpha = 0.7f), radius = 2f, center = Offset(pp.x, pp.y))
+                }
             }
         }
     }
