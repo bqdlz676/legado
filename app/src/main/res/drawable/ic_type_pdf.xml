@@ -11,9 +11,9 @@
       android:strokeColor="#8B6914"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
-  <!-- 框内实心小圆点：cx=12 cy=14 r=3（原文实心圆点例外） -->
+  <!-- 框内实心小圆点：cx=12 cy=14 r=3，两段标准半圆弧整圆（起点最左点 9,14） -->
   <path
-      android:pathData="M12,11 A3,3 0 1 1 11.99,11 Z"
+      android:pathData="M9,14 A3,3 0 1,0 15,14 A3,3 0 1,0 9,14 Z"
       android:fillColor="#8B6914"
       android:strokeWidth="1.5"
       android:strokeColor="#8B6914"
