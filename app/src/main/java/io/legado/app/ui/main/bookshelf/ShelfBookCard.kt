@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -41,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -56,6 +58,7 @@ import io.legado.app.ui.components.bookTitleSp
 import io.legado.app.ui.components.flyInScale
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.motion.contract.springSpecFor
+import io.legado.app.ui2.shelfpage.state.ShelfSpineTokens
 import kotlinx.coroutines.delay
 
 /**
@@ -338,6 +341,20 @@ fun ShelfBookCard(
                 ShelfCoverMoonBadge(
                     phase = moonPhase,
                     modifier = Modifier.align(Alignment.TopEnd),
+                )
+
+                // 右下角落文金点：6dp 暖金圆点（切片-25:19「右下角落文金点 6dp」）。
+                // 直径 / 边角留白 / 金色全部复用书脊金点单源 [ShelfSpineTokens]，与书脊金点同源同形，
+                // 本卡不另造 dp / hex；颜色真值仍转发 ComponentPalette.BRAND_GOLD。
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(ShelfSpineTokens.GOLD_DOT_MARGIN_DP.dp)
+                        .size(ShelfSpineTokens.GOLD_DOT_DIAMETER_DP.dp)
+                        .background(
+                            Color(ShelfSpineTokens.goldDotColor),
+                            RoundedCornerShape(50),
+                        ),
                 )
 
                 // 朱砂按下泛色

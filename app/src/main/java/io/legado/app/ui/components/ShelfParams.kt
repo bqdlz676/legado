@@ -24,8 +24,8 @@ import kotlin.math.roundToInt
  *
  * 〔颜色口径〕
  * 全部颜色只引用既有单源 [ComponentPalette]：书名墨色 TEXT_PRIMARY、
- * 作者注云灰 TEXT_TERTIARY（切片-10:9）、进度字云灰 TEXT_TERTIARY
- * （裁定 §二.3）、进度竖线朱砂 TEXT_ACCENT；阴影暖金由
+ * 作者注石青 STONE_BLUE（裁定 §二.2、切片-25:19，与书架卡作者行同色）、
+ * 进度字云灰 TEXT_TERTIARY（裁定 §二.3）、进度竖线朱砂 TEXT_ACCENT；阴影暖金由
  * [ComponentPalette.BRAND_GOLD] 派生（RGB 位取自金 token，高位 alpha 按
  * [SHADOW_ALPHA] 重算），本文件不写任何十六进制色值（锚点卡判据 1）。
  *
@@ -57,11 +57,15 @@ object ShelfParams {
     /** 书名颜色：墨色，取 [ComponentPalette.TEXT_PRIMARY]，不写 hex */
     val titleColor: Long get() = ComponentPalette.TEXT_PRIMARY
 
-    /** 作者 / 注疏 11sp（切片-10:9：字号取 11sp；颜色云灰，见 [authorColor]）。 */
+    /** 作者 / 注疏 11sp（切片-10:9：字号取 11sp；颜色石青，见 [authorColor]）。 */
     const val AUTHOR_FONT_SIZE_SP: Double = 11.0
 
-    /** 作者注颜色：云灰 #9B9687，取 [ComponentPalette.TEXT_TERTIARY]，不写 hex（切片-10:9）。 */
-    val authorColor: Long get() = ComponentPalette.TEXT_TERTIARY
+    /**
+     * 作者注颜色：石青 #3A6B66，取 [ComponentPalette.STONE_BLUE]，不写 hex。
+     * 与书架卡作者行（ShelfTokens.stoneBlue；裁定 §二.2、切片-25:19）同源同值；
+     * 旧版误挂云灰 TEXT_TERTIARY，2026-12-16 收口到石青单源，消除同名语义双源。
+     */
+    val authorColor: Long get() = ComponentPalette.STONE_BLUE
 
     /** 书架卡进度字 11sp（裁定 §二.3：字号取大的一档，墨水屏 10sp 已接近可读下限）。 */
     const val PROGRESS_FONT_SIZE_SP: Double = 11.0
