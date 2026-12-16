@@ -2,6 +2,8 @@ package io.legado.app.ui.config.b3
 
 import io.legado.app.audio.SfxMode
 import io.legado.app.constant.PreferKey
+import io.legado.app.ui2.skin.model.SkinId
+import io.legado.app.ui2.skin.spec.SkinRegistry
 import io.legado.app.ui.config.backuptool.BackupToolRoute
 import io.legado.app.ui.config.diag.DiagnosticPanelRoute
 import io.legado.app.ui.config.readercore.ReaderCorePanelRoute
@@ -129,6 +131,12 @@ internal fun b3SettingGroups(
                             ),
                         )
                     },
+                ),
+                B3ValueRow(
+                    title = "皮肤",
+                    summary = SkinRegistry.byId(SkinId(state.skinId)).name,
+                    keywords = listOf("skin", "皮肤", "外观", "主题"),
+                    onClick = { dispatch(B3SettingAction.OpenSkinPicker) },
                 ),
                 B3ValueRow(
                     title = "字体大小",

@@ -27,6 +27,9 @@ data class B3SettingUiState(
     /** 主题模式落盘值：0 跟随系统 / 1 亮色 / 2 暗色 / 3 墨水屏（与 [b3ThemeValues] 同序）。 */
     val themeMode: String = b3ThemeValues.first(),
 
+    /** 当前界面皮肤 id：空串 / 未知名回落 SkinRegistry.default；摘要名由装配层经注册表解析。 */
+    val skinId: String = "",
+
     /** 字体大小（已钳制到 8–16；缺省回落 10，与旧读取口径一致）。 */
     val fontScale: Int = 10,
 

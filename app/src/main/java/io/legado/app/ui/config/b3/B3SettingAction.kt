@@ -91,4 +91,7 @@ sealed interface B3SettingAction {
 
     /** 打开诊断面板；面板槽位由纯屏幕本地持有。 */
     data class OpenDiagPanel(val route: DiagnosticPanelRoute) : B3SettingAction
+
+    /** 打开皮肤选择屏；选屏槽位由纯屏幕本地持有，宿主不渲染选屏本体。 */
+    object OpenSkinPicker : B3SettingAction
 }

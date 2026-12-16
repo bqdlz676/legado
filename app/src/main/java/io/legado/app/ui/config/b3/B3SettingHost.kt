@@ -47,6 +47,7 @@ fun B3SettingHost(
 
     // ── 偏好读取（桥监听重组：键位变更后本层重读并刷新下发 state）──
     val themeMode = rememberB3String(PreferKey.themeMode, "0") ?: "0"
+    val skinId = rememberB3String(PreferKey.uiSkinId, "") ?: ""
     val fontScaleRaw = rememberB3Int(PreferKey.fontScale, 0)
     // O-15：读取路径越界高值一并钳制到 8–16；非正回落默认 10，再走区间钳制。
     val fontScale = clampB3Int(fontScaleRaw.takeIf { it > 0 } ?: 10, 8, 16)
@@ -84,6 +85,7 @@ fun B3SettingHost(
     val state = B3SettingUiState(
         appearance = appearanceForThemeMode(themeMode),
         themeMode = themeMode,
+        skinId = skinId,
         fontScale = fontScale,
         fontFolder = fontFolder,
         webDavUrl = webDavUrl,
@@ -178,10 +180,11 @@ fun B3SettingHost(
                 context.startActivity(Intent(context, ReplayActivity::class.java))
             }
 
-            // 三族面板槽位由纯屏幕本地拦截；宿主无需侧效，分支留空以保持 when 穷尽。
+            // 三族面板与皮肤选屏槽位由纯屏幕本地拦截；宿主无需侧效，分支留空以保持 when 穷尽。
             is B3SettingAction.OpenReaderCorePanel,
             is B3SettingAction.OpenBackupToolPanel,
-            is B3SettingAction.OpenDiagPanel -> Unit
+            is B3SettingAction.OpenDiagPanel,
+            is B3SettingAction.OpenSkinPicker -> Unit
         }
     }
 

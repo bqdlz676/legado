@@ -56,6 +56,7 @@ import io.legado.app.ui.config.settings.SheetExitHost
 import io.legado.app.ui.config.settings.TextEditSheet
 import io.legado.app.ui.config.settings.rememberSheetExitController
 import io.legado.app.ui2.skin.compose.LocalSkin
+import io.legado.app.ui2.skin.compose.SkinPickerScreen
 
 /**
  * B3 设置页纯屏幕：挂 B2 主壳第三槽（[io.legado.app.ui.main.shell.ShellTab.SETTINGS]）。
@@ -111,6 +112,7 @@ fun B3SettingScreen(
     var readerCoreRoute by remember { mutableStateOf<ReaderCorePanelRoute?>(null) }
     var backupToolRoute by remember { mutableStateOf<BackupToolRoute?>(null) }
     var diagRoute by remember { mutableStateOf<DiagnosticPanelRoute?>(null) }
+    var skinPickerOpen by remember { mutableStateOf(false) }
 
     // 面板导航与器谱覆盖层属屏幕本地 UI 态；其余动作原样下发宿主桥。
     val screenDispatch: (B3SettingAction) -> Unit = { action ->
@@ -118,6 +120,7 @@ fun B3SettingScreen(
             is B3SettingAction.OpenReaderCorePanel -> readerCoreRoute = action.route
             is B3SettingAction.OpenBackupToolPanel -> backupToolRoute = action.route
             is B3SettingAction.OpenDiagPanel -> diagRoute = action.route
+            is B3SettingAction.OpenSkinPicker -> skinPickerOpen = true
             else -> onAction(action)
         }
     }
@@ -260,12 +263,13 @@ fun B3SettingScreen(
             }
         }
 
-        val panelActive = readerCoreRoute != null || backupToolRoute != null || diagRoute != null
+        val panelActive = readerCoreRoute != null || backupToolRoute != null || diagRoute != null || skinPickerOpen
         BackHandler(enabled = panelActive) {
             when {
                 readerCoreRoute != null -> readerCoreRoute = null
                 backupToolRoute != null -> backupToolRoute = null
                 diagRoute != null -> diagRoute = null
+                skinPickerOpen -> skinPickerOpen = false
             }
         }
 
@@ -283,6 +287,13 @@ fun B3SettingScreen(
         }
         diagRoute?.let { route ->
             DiagnosticPanelHost(route = route, onBack = { diagRoute = null })
+        }
+        if (skinPickerOpen) {
+            SkinPickerScreen(
+                currentSkinId = state.skinId,
+                onPick = { skinPickerOpen = false },
+                modifier = Modifier.fillMaxSize(),
+            )
         }
     }
 
