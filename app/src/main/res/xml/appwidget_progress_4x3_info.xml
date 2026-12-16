@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 进度 4×3 组件元信息。
+     updatePeriodMillis 置 0：阅读进度随翻页经 WidgetRefreshBridge 刷新，不启用系统周期刷新。 -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_progress_large_label"
+    android:minHeight="250dp"
+    android:minWidth="250dp"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

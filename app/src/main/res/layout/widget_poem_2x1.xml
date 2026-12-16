@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 诗句 2×1 壳：纸白底、墨色正文。
+     配色取既有 ink 色板；XML 布局无法引用 Compose token，故直接引用 res 颜色资源。
+     竖排逐列排版与出处行留给后续美化层，本壳只放正文与占位文案。 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ink_bg_page"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <TextView
+        android:id="@+id/widget_poem_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="4"
+        android:textColor="@color/ink_text_primary"
+        android:textSize="14sp" />
+</LinearLayout>
