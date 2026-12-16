@@ -72,6 +72,40 @@ class HealthReadTest {
         assertEquals("缺失路径原样回落快照", listOf("dict/a.tsv", "dict/b.tsv"), read.missingPaths)
     }
 
+
+    @Test
+    fun `报告缺失明细全量保留 读取侧不二次截断`() {
+        // 守卫：报告 Missing 桶带出二十五条明细时，读数侧全量保留，不按二十条再截一道；
+        // 读数侧若重新 take(20) 本用例红（第二十一条丢失）。
+        val samples = (1..25).map { "dict/word_$it.tsv" }
+        val report = DataHealthReport(
+            generatedAtUtc = "2026-12-16T00:00:00Z",
+            domains = listOf(
+                DomainHealth(
+                    domain = DataDomain.DICT,
+                    files = 25,
+                    healthy = 0,
+                    unlisted = 0,
+                    drifted = 0,
+                    missing = 25,
+                    rows = 25L,
+                ),
+            ),
+            issues = listOf(
+                Issue(
+                    path = samples.first(),
+                    level = Issue.LEVEL_MISSING,
+                    reason = "清单登记但不在场",
+                    samples = samples,
+                ),
+            ),
+            summary = Summary(totalFiles = 25, healthyFiles = 0, degradedFiles = 0, missingFiles = 25),
+        )
+        val read = resolveHealthRead(report, emptyList())
+        assertEquals("读数侧应保留全量明细", 25, read.missingPaths.size)
+        assertTrue("第二十一条明细应在缺失集内", "dict/word_21.tsv" in read.missingPaths)
+    }
+
     @Test
     fun `报告缺失路径同因重复去重保序`() {
         val report = sampleReport()

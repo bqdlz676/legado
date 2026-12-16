@@ -16,7 +16,8 @@ import org.junit.Test
  * [DataHealthProbe] 体检探针单测（纯 JVM，只用 org.junit，不引 Android / ui 类型）。
  *
  * 覆盖：空域列表、单域全 healthy、单域字节漂移、单域超时护栏、环形日志与报告互不污染、
- * 一致性硬线（三类合计等于总数）、同清单两轮探测幂等。每条用例标注「改坏哪条口径会让它红」。
+ * 一致性硬线（三类合计等于总数）、同因明细全量不截断、同清单两轮探测幂等。
+ * 每条用例标注「改坏哪条口径会让它红」。
  */
 class DataHealthProbeTest {
 
@@ -155,6 +156,41 @@ class DataHealthProbeTest {
         assertEquals(0, s.degradedFiles)
         assertEquals(1, s.missingFiles)
         assertTrue("三类合计必须等于总数", s.balanced)
+    }
+
+
+    @Test
+    fun `同因缺件明细保留全量 不再按二十条截断`() {
+        // 25 条同因缺件：聚合后明细必须全量保留，count 与 samples 长度一致；
+        // 改回 take(20) 截断时本用例红（第二十一条丢失 / 长度缩到二十）。
+        val entries = (1..25).joinToString(",") { i ->
+            "{"path": "dict/word_$i.tsv", "domain": "DICT", "rows": 1, "bytes": 10," +
+            "               "sha256": "x", "generator": "g", "snapshot": null}"
+        }
+        val manifest = "{"entries": [$entries]}"
+        val source = MapAssetSource { path ->
+            if (path == ManifestCatalog.MANIFEST_PATH) manifest.toByteArray(Charsets.UTF_8) else null
+        }
+        val stub: (DataDomain, String) -> ResolvedAsset? = { _, name ->
+            ResolvedAsset(
+                path = name,
+                domain = DataDomain.DICT,
+                status = ResolveStatus.Missing,
+                handle = null,
+                manifest = null,
+                contract = null,
+                degradeReason = "清单登记但不在场",
+            )
+        }
+        val probe = DataHealthProbe(resolverCall = stub, source = source)
+        val report = probe.probe(listOf(DataDomain.DICT))
+
+        val issue = report.issues.single { it.level == Issue.LEVEL_MISSING }
+        assertTrue("同因缺件至少二十五个成员", issue.count >= 25)
+        assertEquals("明细长度应与同因计数一致", issue.count, issue.samples.size)
+        assertTrue("明细超过二十条仍全量保留", issue.samples.size > 20)
+        assertTrue("第二十一条明细应在保留清单内", "dict/word_21.tsv" in issue.samples)
+        assertEquals("明细升序去重", issue.samples, issue.samples.distinct().sorted())
     }
 
     @Test

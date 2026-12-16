@@ -161,8 +161,8 @@ class DataHealthProbe(
     }
 
     /**
-     * 同因合并：按级别 + 原因归组，组内路径升序去重，明细截断到 [MAX_SAMPLES_PER_ISSUE]，
-     * 总数另记 [Issue.count]；清单按级别 → 首路径稳定排序，保证两轮探测顺序一致。
+     * 同因合并：按级别 + 原因归组，组内路径升序去重，明细保留全量去重路径（不再截断），
+     * [Issue.count] 与 samples 长度一致；清单按级别 → 首路径稳定排序，保证两轮探测顺序一致。
      */
     private fun aggregate(raw: List<Issue>): List<Issue> {
         val groups = LinkedHashMap<String, MutableList<String>>()
@@ -182,7 +182,7 @@ class DataHealthProbe(
                     level = levelByKey[key] ?: Issue.LEVEL_MISSING,
                     reason = reasonByKey[key] ?: "",
                     count = distinct.size,
-                    samples = distinct.take(MAX_SAMPLES_PER_ISSUE),
+                    samples = distinct,
                 )
             }
             .sortedWith(compareBy({ it.level }, { it.path }))
@@ -191,8 +191,5 @@ class DataHealthProbe(
     companion object {
         /** 单域探测预算：2 秒；实测大表只取字节数，正常毫秒级返回，预算只兜底慢源。 */
         const val DEFAULT_DOMAIN_BUDGET_MILLIS: Long = 2_000L
-
-        /** 单条问题保留的明细路径上限；超出只在 count 记总数，回源由接线层再拉全量。 */
-        const val MAX_SAMPLES_PER_ISSUE: Int = 20
     }
 }

@@ -3,8 +3,10 @@ package io.legado.app.ui.main
 import io.legado.app.core.data.health.HealthBootstrap
 import io.legado.app.core.data.health.Issue
 import io.legado.app.core.pack.PackTier
+import io.legado.app.help.data.DataAssets
 import io.legado.app.help.data.PackRow
 import io.legado.app.help.data.PackRuntime
+import io.legado.app.help.data.resolveHealthRead
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -74,6 +76,29 @@ object DataPackStatusBridge {
             .filter { it.isNotEmpty() }
             .distinct()
     }.getOrDefault(emptyList())
+
+    /**
+     * 缺失成员路径全量清单：报告 Missing 桶优先，入口缺席 / 尚未体检回落运行期 missSnapshot；
+     * 供设置页明细弹层展开全量，不再按条数截断。任一段异常兜底快照链，不出空集假装完好。
+     */
+    fun missingPaths(): List<String> = runCatching {
+        resolveHealthRead(
+            report = HealthBootstrap.entry()?.lastReport(),
+            missSnapshot = DataAssets.missSnapshot(),
+        ).missingPaths
+    }.getOrElse { DataAssets.missSnapshot() }
+
+    /**
+     * 重新体检：IO 调度器触发已登记入口跑一轮全域对账并回读一句话摘要。
+     * 入口缺席（未启动 / 装配失败）返 null；探测异常返人读失败文案，不抛穿透到页面。
+     * 本动作只触发既有 `HealthEntry.refresh()`，不另建探针、不重复装配入口。
+     */
+    suspend fun reinspect(): String? = withContext(Dispatchers.IO) {
+        val entry = runCatching { HealthBootstrap.entry() }.getOrNull() ?: return@withContext null
+        runCatching { entry.refresh() }
+            .map { entry.oneLineSummary() }
+            .getOrElse { "体检异常：${it.message ?: it.javaClass.simpleName}" }
+    }
 
     /** 勾选一片纳入下一批下载；持久化与选择集注入归 [PackRuntime.setChosen]。 */
     fun setChosen(packId: String, chosen: Boolean) {
