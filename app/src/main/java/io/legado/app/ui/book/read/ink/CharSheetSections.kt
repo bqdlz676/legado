@@ -2,6 +2,7 @@ package io.legado.app.ui.book.read.ink
 
 import android.content.Context
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,6 +40,8 @@ internal enum class CharSectionKind {
     SHUOWEN,
     QUOTATIONS,
     WORDS,
+    /** ⑤ 字源演变入口（切片-04 §6）：点击进全屏 Canvas 竖排五字形；挂在既有四段之后。 */
+    ETYMOLOGY,
 }
 
 /**
@@ -200,6 +203,20 @@ private fun wordsSection(resolver: CharSheetResolver, token: String): CharSheetS
     )
 }
 
+/**
+ * ⑤ 字源演变入口（切片-04 §6）：有字形数据出可点入口行；无载落 [ETYMOLOGY_EMPTY_TEXT]
+ * 兜底文案，不编字形。入口点击由渲染层回调宿主打开全屏 Canvas 页。
+ */
+internal fun etymologySection(source: EtymologySource, token: String): CharSheetSection {
+    val glyphs = assembleEtymology(source, token)
+    val lines = if (glyphs.isEmpty()) listOf(ETYMOLOGY_EMPTY_TEXT) else listOf("字源演变 ›")
+    return CharSheetSection(
+        kind = CharSectionKind.ETYMOLOGY,
+        title = "字源",
+        lines = lines,
+    )
+}
+
 // ── 渲染层（Composable 只做渲染，装配口径全在上面的纯函数）─────────────────────────
 
 /**
@@ -210,6 +227,7 @@ private fun wordsSection(resolver: CharSheetResolver, token: String): CharSheetS
 internal fun CharSheetSectionList(
     sections: List<CharSheetSection>,
     modifier: Modifier = Modifier,
+    onEtymologyEntry: () -> Unit = {},
 ) {
     Column(modifier) {
         sections.forEachIndexed { index, section ->
@@ -227,7 +245,10 @@ internal fun CharSheetSectionList(
                 section.lines.forEach { line ->
                     val fallbackLine = line == HalfSheetFallback.MISSING_TEXT ||
                         line == HalfSheetFallback.QUOTATION_EMPTY_GUIDE ||
-                        line == HalfSheetFallback.WORDS_EMPTY_GUIDE
+                        line == HalfSheetFallback.WORDS_EMPTY_GUIDE ||
+                        line == ETYMOLOGY_EMPTY_TEXT
+                    // ⑤ 字源入口行可点：点击回调宿主打开全屏 Canvas；兜底行不可点、弱化色。
+                    val entryClickable = section.kind == CharSectionKind.ETYMOLOGY && !fallbackLine
                     BasicText(
                         text = line,
                         style = TextStyle(
@@ -237,7 +258,9 @@ internal fun CharSheetSectionList(
                             fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                             lineHeight = 26.sp,
                         ),
-                        modifier = Modifier.padding(vertical = 2.dp),
+                        modifier = Modifier
+                            .padding(vertical = 2.dp)
+                            .clickable(enabled = entryClickable, onClick = onEtymologyEntry),
                     )
                 }
             }
