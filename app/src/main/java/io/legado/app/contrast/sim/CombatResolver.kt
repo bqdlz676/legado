@@ -42,7 +42,9 @@ object CombatResolver {
 
         val loserLoss = (loser.strength * (w2 / total) * 1.6f).coerceIn(0.05f, loser.strength)
         val winnerLoss = (winner.strength * (l2 / total) * 0.4f).coerceAtMost(winner.strength)
-        loser.strength = (loser.strength - loserLoss).coerceAtLeast(0f)
+        // 败方至少留 0.05 残兵（min 防区间反转）：直接归零会让 effective() 的比值变 0/0=NaN；
+        // 是否全灭交给引擎按「strength ≤ 0.5」判定，战报数值始终可比。
+        loser.strength = (loser.strength - loserLoss).coerceAtLeast(minOf(0.05f, loser.strength))
         winner.strength = (winner.strength - winnerLoss).coerceAtLeast(0f)
         loser.morale = MoraleSystem.lower(loser.morale)
         winner.fatigue = (winner.fatigue + 0.5f).coerceAtMost(MoraleSystem.FATIGUE_MAX)
