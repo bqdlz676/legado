@@ -17,10 +17,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
@@ -39,7 +37,8 @@ import io.legado.app.ui.components.InkEmptyState
  *
  * 上半屏：当年内容（人物年龄 / 生平事件 / 同期世界史 / 著作条目）；底部金线轴落篆章年份节点；
  * 右上角「恩 / 马」切换恩格斯 / 马克思轴。著作条目与章节目录章节行点击各进半屏 Sheet；
- * 章节目录按 work 卷分组折叠（默认全展开），折叠 / 选中态 remember 在本屏内。
+ * 章节目录按 work 卷分组折叠（默认全展开），折叠态 remember 在本屏内；章节选中锚点由上层
+ * 章节导航状态持有，本屏件只做受控渲染。
  *
  * @param data 主题快照（core 归一窗口 + 概念表）
  * @param person 当前轴人物：`marx` / `engels`
@@ -47,6 +46,8 @@ import io.legado.app.ui.components.InkEmptyState
  * @param onYearSelect 点年份节点回调
  * @param onTogglePerson 切人物回调
  * @param onWorkSelect 点著作条目回调
+ * @param selectedChapterId 当前选中章节 id；null 未展开章节浮层（来自章节导航状态）
+ * @param onChapterSelect 点章节 / 收口章节浮层回调；null 表示收口
  */
 @Composable
 fun MarxTimelineTab(
@@ -56,6 +57,8 @@ fun MarxTimelineTab(
     onYearSelect: (Int) -> Unit,
     onTogglePerson: () -> Unit,
     onWorkSelect: (TimelineEntry) -> Unit,
+    selectedChapterId: String?,
+    onChapterSelect: (String?) -> Unit,
 ) {
     val personEntries = remember(data, person) {
         data.entryPoint.window().all().filter { personOfEntryId(it.id) == person }
@@ -74,8 +77,7 @@ fun MarxTimelineTab(
     val age = ageOf(year, birthYear)
     val personLabel = if (person == "engels") "恩格斯" else "马克思"
 
-    // 章节目录半屏选中态：remember 在本屏内持有，不进 VM；卷分组折叠态同样屏内闭环。
-    var selectedChapterId by remember { mutableStateOf<String?>(null) }
+    // 章节锚点来自上层导航状态；卷分组折叠态在本屏内闭环。
     val chapterGroups = remember(data.chapters) { groupChaptersByWork(data.chapters) }
     val selectedChapter = remember(selectedChapterId, data.chapters) {
         data.chapters.firstOrNull { it.id == selectedChapterId }
@@ -125,7 +127,7 @@ fun MarxTimelineTab(
             SectionBlock(label = "同期世界史", entries = worlds, clickable = false, onWorkSelect = onWorkSelect)
             MarxChapterDirectory(
                 groups = chapterGroups,
-                onChapterSelect = { selectedChapterId = it.id },
+                onChapterSelect = { onChapterSelect(it.id) },
             )
             Spacer(Modifier.height(16.dp))
         }
@@ -137,7 +139,7 @@ fun MarxTimelineTab(
     // 清单为空回落封闭占位文案，不造空白态。
     InkBottomSheet(
         visible = selectedChapterId != null,
-        onDismiss = { selectedChapterId = null },
+        onDismiss = { onChapterSelect(null) },
         title = selectedChapter?.title.orEmpty(),
     ) {
         selectedChapter?.let { chapter ->

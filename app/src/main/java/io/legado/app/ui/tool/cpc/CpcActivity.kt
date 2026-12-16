@@ -1,6 +1,7 @@
 package io.legado.app.ui.tool.cpc
 
 import android.os.Bundle
+import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -41,13 +42,52 @@ class CpcActivity : AppCompatActivity() {
     /** 主题快照；加载完成前为 null，空态由界面层兜底。 */
     private var topicData by mutableStateOf<CpcTopicData?>(null)
 
+    /** 章节导航快照；落点 / 已读走纯函数迁移，不经屏内 remember。 */
+    private var chapterState by mutableStateOf<CpcChapterState?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val savedIndex = savedInstanceState?.getInt(KEY_CHAPTER_INDEX, -1)?.takeIf { it >= 0 }
         setContentView(ComposeView(this).apply {
-            setContent { CpcScreen(data = topicData, onBack = { finish() }) }
+            setContent {
+                CpcScreen(
+                    data = topicData, chapterState = chapterState,
+                    onSectionSelect = { i -> chapterState = chapterState?.copy(sectionIndex = i) },
+                    onSegmentSelect = ::onSegmentSelect, onBack = ::handleBack,
+                )
+            }
         })
-        runCatching { CpcTopicData.load(this@CpcActivity) }
-            .onSuccess { topicData = it }
+        onBackPressedDispatcher.addCallback(this) { handleBack() }
+        runCatching { CpcTopicData.load(this@CpcActivity) }.onSuccess { data ->
+            topicData = data
+            chapterState = restoreCpcChapterState(savedIndex, data.marchSegments.size)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        chapterState?.let { outState.putInt(KEY_CHAPTER_INDEX, it.currentIndex) }
+    }
+
+    /** 长征段选中 / 收口：id 经清单映射序号，夹紧口径与纯函数一致。 */
+    private fun onSegmentSelect(id: String?) {
+        val state = chapterState ?: return
+        val segments = topicData?.marchSegments.orEmpty()
+        chapterState = if (id == null) state.closeSheet() else
+            state.selectChapter(segments.indexOfFirst { it.id == id }.coerceAtLeast(0)).openChapter(id)
+    }
+
+    /** 返回归约：先关浮层，无浮层才 finish 回入口。 */
+    private fun handleBack() {
+        val state = chapterState ?: run { finish(); return }
+        when (val back = state.onBack()) {
+            is CpcChapterBack.DismissSheet -> chapterState = back.state
+            CpcChapterBack.Exit -> finish()
+        }
+    }
+
+    companion object {
+        private const val KEY_CHAPTER_INDEX = "cpc_chapter_index"
     }
 }
 
@@ -58,11 +98,17 @@ class CpcActivity : AppCompatActivity() {
  * @param onBack 顶栏返回回调
  */
 @androidx.compose.runtime.Composable
-private fun CpcScreen(data: CpcTopicData?, onBack: () -> Unit) {
-    var tabIndex by mutableStateOf(0)
+private fun CpcScreen(
+    data: CpcTopicData?,
+    chapterState: CpcChapterState?,
+    onSectionSelect: (Int) -> Unit,
+    onSegmentSelect: (String?) -> Unit,
+    onBack: () -> Unit,
+) {
     var selectedEventId by mutableStateOf<String?>(null)
     var selectedAreaId by mutableStateOf<String?>(null)
     var selectedPhaseId by mutableStateOf<String?>(null)
+    val sectionIndex = chapterState?.sectionIndex ?: 0
 
     val snapshot = data
     if (snapshot == null) {
@@ -74,9 +120,9 @@ private fun CpcScreen(data: CpcTopicData?, onBack: () -> Unit) {
 
     Column(Modifier.fillMaxSize().background(InkTokens.BG_PAGE)) {
         CpcTopBar(onBack = onBack)
-        CpcTabRow(tabIndex = tabIndex, onSelect = { tabIndex = it })
+        CpcTabRow(tabIndex = sectionIndex, onSelect = onSectionSelect)
 
-        when (tabIndex) {
+        when (sectionIndex) {
             0 -> CpcTimelineTab(
                 data = snapshot,
                 selectedEventId = selectedEventId,
@@ -90,7 +136,9 @@ private fun CpcScreen(data: CpcTopicData?, onBack: () -> Unit) {
             else -> CpcRoutesTab(
                 data = snapshot,
                 selectedPhaseId = selectedPhaseId,
+                selectedSegmentId = chapterState?.openChapterId,
                 onPhaseSelect = { selectedPhaseId = it },
+                onSegmentSelect = onSegmentSelect,
             )
         }
     }

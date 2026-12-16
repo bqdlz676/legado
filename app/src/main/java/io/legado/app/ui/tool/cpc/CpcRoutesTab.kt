@@ -16,10 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
@@ -38,22 +35,24 @@ import io.legado.app.ui.components.InkEmptyState
  * [CpcTopicData.marchSegments]，段内节点摘要回源平表 [CpcTopicData.marchNodes]，
  * 兵力缺考统一走「兵力未知」兜底。点赤水阶段卡片进阶段半屏 Sheet；点长征段卡进
  * 段内节点半屏 Sheet（节点名 + 兵力文本，节点为空回落「该段节点待核」）。
- * 段选中态 remember 在本屏内持有，不进 VM。
+ * 长征段选中锚点由上层章节导航状态持有，本屏件只做受控渲染。
  *
  * @param data 主题快照
  * @param selectedPhaseId 当前选中阶段 id；null 未展开竹简卡
+ * @param selectedSegmentId 当前选中长征段 id；null 未展开段浮层（来自章节导航状态）
  * @param onPhaseSelect 点阶段回调
+ * @param onSegmentSelect 点长征段 / 收口段浮层回调；null 表示收口
  */
 @Composable
 fun CpcRoutesTab(
     data: CpcTopicData,
     selectedPhaseId: String?,
+    selectedSegmentId: String?,
     onPhaseSelect: (String) -> Unit,
+    onSegmentSelect: (String?) -> Unit,
 ) {
     val phases = remember(data) { data.phases }
     val marchSegments = remember(data) { data.marchSegments }
-    // 长征段半屏选中态：remember 在本屏内，不进 VM。
-    var selectedSegmentId by remember { mutableStateOf<String?>(null) }
     val selectedSegment = remember(selectedSegmentId, marchSegments) {
         marchSegments.firstOrNull { it.id == selectedSegmentId }
     }
@@ -92,7 +91,7 @@ fun CpcRoutesTab(
 
             MarchSection(
                 marchSegments = marchSegments,
-                onSegmentSelect = { selectedSegmentId = it.id },
+                onSegmentSelect = { onSegmentSelect(it.id) },
             )
             Spacer(Modifier.height(16.dp))
         }
@@ -102,7 +101,7 @@ fun CpcRoutesTab(
     // 节点为空回落封闭占位文案，不造空白态。
     InkBottomSheet(
         visible = selectedSegmentId != null,
-        onDismiss = { selectedSegmentId = null },
+        onDismiss = { onSegmentSelect(null) },
         title = selectedSegment?.name.orEmpty(),
     ) {
         selectedSegment?.let { segment ->
