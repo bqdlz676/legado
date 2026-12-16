@@ -15,13 +15,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.rememberInkGesture
 import io.legado.app.ui.components.inkslate.contract.InkDerivedColors
 import io.legado.app.ui.components.inkslate.contract.InkPalette
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
  * U7 画板工具栏（切片-12 §8.2）。
@@ -87,7 +87,7 @@ fun InkSlateTopBar(
                             color = if (selected) ComponentTokens.brandGold
                             else ComponentTokens.textSecondary,
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                         ),
                     )
                 }
@@ -243,7 +243,7 @@ private fun BarAction(
                     color = if (enabled) ComponentTokens.textPrimary
                     else ComponentTokens.textTertiary,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
         }
