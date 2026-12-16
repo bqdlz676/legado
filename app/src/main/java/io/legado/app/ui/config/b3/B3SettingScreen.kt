@@ -485,7 +485,7 @@ private fun B3FontPreview(row: B3FontPreviewRow) {
                         BasicText(
                             text = unit,
                             style = TextStyle(
-                                color = Color(CardTokens.ink),
+                                color = CardTokens.ink,
                                 fontSize = CardTokens.text14,
                                 // 预览正文回字体系统宋体族槽；平台 Serif 兜底，未注入定制字体时不崩。
                                 fontFamily = InkFonts.composeFamily,
