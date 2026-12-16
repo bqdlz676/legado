@@ -31,7 +31,7 @@ data class ShelfBookUi(
 /**
  * 书架组件状态机。
  *
- * 契约第四节：六态 + 第七态「离线」。任何一态都必须有可见兜底，不允许空白屏。
+ * 契约第四节：五态 + 第六态「离线」。任何一态都必须有可见兜底，不允许空白屏。
  */
 enum class ShelfState {
     /** 书架有内容 */
@@ -39,9 +39,6 @@ enum class ShelfState {
 
     /** 首帧加载中（骨架） */
     INIT_LOADING,
-
-    /** 下拉 / 后台刷新中（保留已有内容，顶部细金线） */
-    REFRESHING,
 
     /** 书架为空 */
     EMPTY,

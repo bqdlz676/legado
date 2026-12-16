@@ -47,8 +47,8 @@ class B18ShelfGateTest {
     // ─────────────────────────── 判据 2：书架闸门布尔 ───────────────────────────
 
     @Test
-    fun `首帧加载与刷新中 闸门硬拦`() {
-        listOf(ShelfState.INIT_LOADING, ShelfState.REFRESHING).forEach { state ->
+    fun `首帧加载 闸门硬拦`() {
+        listOf(ShelfState.INIT_LOADING).forEach { state ->
             val gate = shelfGateOf(state, recoveryEntry = false)
             assertFalse("${state} 必须 enabled=false", gate.enabled)
             assertTrue("${state} 必须挂 loading 硬闸", gate.loading)

@@ -73,7 +73,6 @@ import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.LoaderDots
 import io.legado.app.ui.components.shelfColumnCount
 import io.legado.app.ui.card.EmptyKind
 import io.legado.app.ui.card.EmptyStateCard
@@ -122,7 +121,7 @@ import java.time.LocalDate
  * 契约枚举裁决，书架域不另立布尔。
  *
  * 口径对齐契约六态与 B17 分闸：
- *  - [ShelfState.INIT_LOADING] / [ShelfState.REFRESHING]：加载硬闸，禁点；
+ *  - [ShelfState.INIT_LOADING]：加载硬闸，禁点；
  *  - [ShelfState.DISABLED]：禁用硬闸，禁点；
  *  - [ShelfState.OFFLINE]：离线闸，容器本体禁点（契约 OFFLINE.eventsAllowed=false）；
  *  - [ShelfState.EMPTY]：空数据沿用旧口径可点（契约 EMPTY.eventsAllowed=true）；
@@ -138,7 +137,7 @@ internal data class ShelfGate(
 )
 
 internal fun shelfGateOf(state: ShelfState, recoveryEntry: Boolean): ShelfGate = when (state) {
-    ShelfState.INIT_LOADING, ShelfState.REFRESHING -> ShelfGate(
+    ShelfState.INIT_LOADING -> ShelfGate(
         enabled = false,
         loading = true,
         empty = false,
@@ -193,7 +192,7 @@ internal fun shelfGateOf(state: ShelfState, recoveryEntry: Boolean): ShelfGate =
  * 纯展示层：书籍数据、数据库订阅、跳转动作由接入层（Fragment / ViewModel）注入，
  * 本子任务只负责画面、动效、状态兜底。共享导航接线留主控统一 merge。
  *
- * @param state 组件状态机（六态 + 离线）
+ * @param state 组件状态机（五态 + 离线）
  * @param books 已换算好的展示模型列表
  * @param newBookCount 顶部横幅「发现 N 本新书」计数
  * @param onOpenBook 点开书卷
@@ -544,7 +543,6 @@ fun BookshelfScreen(
                 reduceMotion = reduceMotion,
                 bannerDismissed = bannerDismissed,
                 newBookCount = newBookCount,
-                refreshing = state == ShelfState.REFRESHING,
                 onBannerDismiss = { bannerDismissed = true },
                 onImport = shelfOnImport,
                 onOpenBook = onOpenBook,
@@ -703,7 +701,6 @@ private fun ShelfGrid(
     reduceMotion: Boolean,
     bannerDismissed: Boolean,
     newBookCount: Int,
-    refreshing: Boolean,
     onBannerDismiss: () -> Unit,
     onImport: () -> Unit,
     onOpenBook: (ShelfBookUi) -> Unit,
@@ -818,44 +815,31 @@ private fun ShelfGrid(
             }
         }
 
-        if (refreshing) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                RefreshingIndicator()
-            }
-        }
-
         if (books.isEmpty()) {
-            if (!refreshing) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    // R41 空态分支：全架为空 → 既有空架导入出口；架上有书但筛选零命中 → 说明 + 清除筛选。
-                    // 两类空态分开呈现，不把「搜不到」混成「没书」；空架时即便有查询词也不落筛选空态。
-                    if (rawBookCount == 0) {
-                        // 空架变体跟网络态走：断网时给 Offline 断环 + 本地册数（0 本也如实说），
-                        // 但状态机仍为 EMPTY，导入出口可用。
-                        EmptyShelf(
-                            onImport = onImport,
-                            onRetry = onRetry,
-                            offline = !networkAvailable,
-                            bookCount = books.size,
-                        )
-                    } else if (filterState.active) {
-                        ShelfFilterEmpty(
-                            rawCount = rawBookCount,
-                            onClear = onClearShelfFilter,
-                        )
-                    } else {
-                        EmptyShelf(
-                            onImport = onImport,
-                            onRetry = onRetry,
-                            offline = !networkAvailable,
-                            bookCount = books.size,
-                        )
-                    }
-                }
-            } else {
-                // 刷新中且暂无缓存：先铺骨架，不留白
-                itemsIndexed(items = List(6) { it }) { _, _ ->
-                    SkeletonCard()
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                // R41 空态分支：全架为空 → 既有空架导入出口；架上有书但筛选零命中 → 说明 + 清除筛选。
+                // 两类空态分开呈现，不把「搜不到」混成「没书」；空架时即便有查询词也不落筛选空态。
+                if (rawBookCount == 0) {
+                    // 空架变体跟网络态走：断网时给 Offline 断环 + 本地册数（0 本也如实说），
+                    // 但状态机仍为 EMPTY，导入出口可用。
+                    EmptyShelf(
+                        onImport = onImport,
+                        onRetry = onRetry,
+                        offline = !networkAvailable,
+                        bookCount = books.size,
+                    )
+                } else if (filterState.active) {
+                    ShelfFilterEmpty(
+                        rawCount = rawBookCount,
+                        onClear = onClearShelfFilter,
+                    )
+                } else {
+                    EmptyShelf(
+                        onImport = onImport,
+                        onRetry = onRetry,
+                        offline = !networkAvailable,
+                        bookCount = books.size,
+                    )
                 }
             }
             return@LazyVerticalGrid
@@ -1360,20 +1344,6 @@ private fun NewBookBanner(
 }
 
 /**
- * 加载指示器（切片-15）：三个竖排云灰小点依次亮灭，600ms 循环，不放菊花。
- */
-@Composable
-private fun RefreshingIndicator(modifier: Modifier = Modifier) {
-    LoaderDots(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 10.dp),
-        dotSize = 6.dp,
-        dotColor = ShelfTokens.textTertiary,
-    )
-}
-
-/**
  * 空书架：D29 空态三变体卡（`ui/card/EmptyStateCard`）在本宿主的第一处真实接线。
  *
  * 为什么从自绘墨滴改成卡片：B28 判定给 `EmptyStateCard` 的退出信号就是「S-10 书架空 / 离线空架
@@ -1501,7 +1471,6 @@ private fun OfflineShelf(
                 reduceMotion = reduceMotion,
                 bannerDismissed = true,
                 newBookCount = 0,
-                refreshing = false,
                 onBannerDismiss = {},
                 onImport = onImport,
                 onOpenBook = onOpenBook,
