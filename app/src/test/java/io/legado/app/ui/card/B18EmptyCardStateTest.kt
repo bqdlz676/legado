@@ -118,6 +118,40 @@ class B18EmptyCardStateTest {
         assertTrue(ComponentVisualState.EMPTY.eventsAllowed)
     }
 
+    // ─────────────────────────── 推荐词点选槽（SEARCH-HOT-PICK） ───────────────────────────
+
+    @Test
+    fun `空态卡签名含推荐词点选回调槽`() {
+        assertTrue(
+            "签名必须声明末位可空 onPickRecommendation",
+            emptyCardSource.contains("onPickRecommendation: ((String) -> Unit)? = null"),
+        )
+    }
+
+    @Test
+    fun `推荐词渲染处接线点选回调并回传词名`() {
+        assertTrue(
+            "推荐词行必须经既有墨触闸 rememberInkGesture 绑手势",
+            emptyCardSource.contains("rememberInkGesture("),
+        )
+        assertTrue(
+            "推荐词点击必须回传对应词名 title",
+            emptyCardSource.contains("pickRecommendation?.invoke(title)"),
+        )
+    }
+
+    @Test
+    fun `搜索空态档把推荐词回调接到既有历史点选`() {
+        val hostSource = File(
+            sourceRoot,
+            "io/legado/app/ui/main/search/SearchPageScreen.kt",
+        ).readText()
+        assertTrue(
+            "Empty 档 EmptyStateCard 必须传 onPickRecommendation = onPickHistory",
+            hostSource.contains("onPickRecommendation = onPickHistory"),
+        )
+    }
+
     private fun isCommentLine(line: String): Boolean {
         val trimmed = line.trim()
         return trimmed.startsWith("*") || trimmed.startsWith("//") || trimmed.startsWith("/*")

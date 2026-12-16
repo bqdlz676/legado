@@ -92,6 +92,8 @@ internal fun emptyCardVisualState(
  * @param localBookCount 宿主从书架数据源实时统计的本机可读册数；仅 [EmptyKind.Offline] 使用，
  *   null 表示统计尚未取到，回落无册数引导句；组件内不写死册数常量。
  * @param actionLabel 行动按钮文案覆盖（如书架空态要「导入书卷」而不是「去发现页看看」）。
+ * @param onPickRecommendation 推荐词点选回调；非空时 NotFound 变体每条推荐词可点并回传对应词名，
+ *   许可仍取契约事件闸；为 null 时推荐词纯展示，不挂手势、无 ripple / 无语义点击。
  */
 @Composable
 fun EmptyStateCard(
@@ -103,6 +105,8 @@ fun EmptyStateCard(
     recommendations: List<String> = emptyList(),
     localBookCount: Int? = null,
     actionLabel: String? = null,
+    // 推荐词点选槽：末位可空，缺省纯展示；回调非空才把推荐词接到墨触闸，不另立第二套点击口径。
+    onPickRecommendation: ((String) -> Unit)? = null,
 ) {
     // B18：唯一事件许可来源——legacy 基座态 + 变体映射到契约六态，卡片内不再另立「能不能点」布尔。
     val visual = emptyCardVisualState(kind, state)
@@ -193,19 +197,33 @@ fun EmptyStateCard(
                     // 候选优先取宿主注入的真实推荐（书架书名 / 最近阅读 / 搜索候选），空表由解析器回落
                     // 既定搜索引导语，不伪造书名；最多三行。三行槽距取组件间距阶梯 8dp 档。
                     Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd)) {
+                        // 推荐词点选：回调非空才挂墨触手势，逐条回传词名；回调为空保持纯展示，
+                        // 手势 modifier 不附着，不造第二套点击闸 / 不带 ripple。
+                        val pickRecommendation = onPickRecommendation
                         resolveEmptyRecommendations(recommendations).forEach { title ->
-                            BasicText(
-                                text = title,
-                                // 词名单行省略：三行推荐必须等高，长词占两行会破坏三行节奏。
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                style = TextStyle(
-                                    color = CardTokens.ink,
-                                    fontSize = CardTokens.text14,
-                                    fontFamily = FontFamily.Serif,
-                                    textAlign = TextAlign.Center,
-                                ),
+                            val recommendationGesture = rememberInkGesture(
+                                enabled = pickRecommendation != null && visual.eventsAllowed,
+                                onClick = { pickRecommendation?.invoke(title) },
                             )
+                            val rowModifier = if (pickRecommendation != null) {
+                                Modifier.then(recommendationGesture.gestureModifier)
+                            } else {
+                                Modifier
+                            }
+                            Box(modifier = rowModifier) {
+                                BasicText(
+                                    text = title,
+                                    // 词名单行省略：三行推荐必须等高，长词占两行会破坏三行节奏。
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = TextStyle(
+                                        color = CardTokens.ink,
+                                        fontSize = CardTokens.text14,
+                                        fontFamily = FontFamily.Serif,
+                                        textAlign = TextAlign.Center,
+                                    ),
+                                )
+                            }
                         }
                     }
                     // 未找到出口键：回书架翻本机已藏书目；回调由宿主接到书架导航入口，onAction 为空不落键。
