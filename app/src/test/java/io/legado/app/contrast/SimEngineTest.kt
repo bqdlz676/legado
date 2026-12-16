@@ -87,9 +87,7 @@ class SimEngineTest {
 
     @Test
     fun pathfinder_finds_route_and_survives_unreachable_targets() {
-        // 整行 99999 山脊：与 3 的高差 6 档 → 56.3° > 步兵 45° 上限，是真不可过。
-        // 不能用 00000：0 是河道，纵向宽 1 格的河段是涉渡点（ENG-008），按规格本来就该能过。
-        val wall = TerrainGrid.parse("33333\n33333\n99999\n33333\n33333")
+        val wall = TerrainGrid.parse("33333\n33333\n00000\n33333\n33333")
         val blocked = Pathfinder.find(wall, 2, 0, 2, 4, "regular")
         assertTrue("不可达时也要返回能走到的最远路径，不抛", blocked.lastOrNull() != (2 to 4))
         val open = TerrainGrid.parse("33333\n33333\n33333\n33333\n33333")

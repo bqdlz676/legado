@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 自适应图标前景：朱砂方印 + 反白「文」字（手绘笔画，不用位图）。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 朱砂印底（圆角方，居中 52×52，落在 66dp 安全区内） -->
+    <path
+        android:fillColor="#C23B2E"
+        android:pathData="M37,28 H71 A9,9 0 0 1 80,37 V71 A9,9 0 0 1 71,80 H37 A9,9 0 0 1 28,71 V37 A9,9 0 0 1 37,28 Z" />
+    <!-- 印内细边 -->
+    <path
+        android:strokeColor="#F7F1E6"
+        android:strokeWidth="1.4"
+        android:strokeAlpha="0.55"
+        android:pathData="M39,33 H69 A6,6 0 0 1 75,39 V69 A6,6 0 0 1 69,75 H39 A6,6 0 0 1 33,69 V39 A6,6 0 0 1 39,33 Z" />
+    <!-- 「文」：点、横、撇、捺 -->
+    <path
+        android:strokeColor="#F7F1E6"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round"
+        android:pathData="M54,37.5 L54,43" />
+    <path
+        android:strokeColor="#F7F1E6"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round"
+        android:pathData="M41,44 L67,44" />
+    <path
+        android:strokeColor="#F7F1E6"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round"
+        android:pathData="M60,44 C57,56 50,64 40,69" />
+    <path
+        android:strokeColor="#F7F1E6"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round"
+        android:pathData="M48,44 C52,56 60,64 69,69" />
+</vector>

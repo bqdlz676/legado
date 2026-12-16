@@ -149,15 +149,12 @@ class SimEngine(
         }
 
         // ⑤ 断粮计数 + 回合末溃散
-        //    「补给断绝」= 己方补给点被敌军贴住（距离 ≤1，粮道被掐），不是"离补给点远"。
-        //    为什么改口径：垓下汉军从四个方向合围，北路汉军距南侧补给点 38 格，按距离算开局即断粮，
-        //    第 5 回合起全部掉头 RETREAT 回补给点，合围永远收不拢（四面楚歌永远等不到项羽出局）。
         for (a in armies) {
             if (!a.alive) continue
             val sp = supplyPointOf(a.side)
             if (sp != null) {
-                val cut = armies.any { it.alive && it.side != a.side && abs(it.x - sp.first) + abs(it.y - sp.second) <= 1 }
-                if (cut) a.supplyCutTurns++ else a.supplyCutTurns = 0
+                val d = abs(a.x - sp.first) + abs(a.y - sp.second)
+                if (d > SUPPLY_RANGE) a.supplyCutTurns++ else a.supplyCutTurns = 0
                 if (a.supplyCutTurns > 3) entries += "${a.name} 断粮 ${a.supplyCutTurns} 回合"
             }
         }
@@ -319,4 +316,8 @@ class SimEngine(
         }
     }
 
+    companion object {
+        /** 补给线半径（曼哈顿距离）：超过即记断粮。 */
+        const val SUPPLY_RANGE = 16
+    }
 }

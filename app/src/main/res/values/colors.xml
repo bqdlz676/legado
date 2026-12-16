@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 只放启动窗口底色一项，取值同 GL-027 bg-page；其余颜色只走 Kotlin Tokens 单源。 -->
+    <!-- 只放两个窗口级底色：bg_page 同 GL-027；splash_bg 同原文-02「0ms·黑底 #0A0C14」。
+         其余颜色只走 Kotlin Tokens 单源。 -->
     <color name="bg_page">#F7F1E6</color>
+    <color name="splash_bg">#0A0C14</color>
 </resources>

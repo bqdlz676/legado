@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Contrast" parent="@android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/bg_page</item>
+        <!-- 冷启动第一帧是启动动画的纯黑底（原文-02），避免白屏闪一下。 -->
+        <item name="android:windowBackground">@color/splash_bg</item>
         <item name="android:statusBarColor">@color/bg_page</item>
         <item name="android:navigationBarColor">@color/bg_page</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 </resources>

@@ -5,12 +5,12 @@ import kotlin.math.abs
 /**
  * 规则意图轮询（ENG-016/020/030/031/032）：七级优先级自上而下，先硬性生存条件，再战术机会，最后维持。
  * 纯函数：不持有状态、不读随机、不联网（ENG-033 一回合 <1ms 的上限来自这里零分配大结构）。
- * 规则顺序（ENG-032 规则表，硬性生存条件前置）：
- *  1 士气 broken → ROUT 远离所有敌
- *  2 被围（三面及以上有敌）→ BREAKOUT 朝最弱敌
- *  3 断粮 >3 回合 → RETREAT 朝补给点
- *  4 相邻有敌/正在遭遇 → FIGHT 最近敌
- *  5 关隘 + 敌距<5 + 未暴露 → AMBUSH 原地
+ * 规则顺序逐字对齐 ENG-032 的规则表：
+ *  1 相邻有敌/正在遭遇 → FIGHT 最近敌
+ *  2 士气 broken → ROUT 远离所有敌
+ *  3 被围（三面及以上有敌）→ BREAKOUT 朝最弱敌
+ *  4 关隘 + 敌距<5 + 未暴露 → AMBUSH 原地
+ *  5 断粮 >3 回合 → RETREAT 朝补给点
  *  6 持制高点 + 敌距<3 → HOLD 防御
  *  7 兵力 3× 于最近敌 → ADVANCE
  *  8 盟友相邻被攻击 → SUPPORT
@@ -37,32 +37,30 @@ object IntentResolver {
         val near = enemies.minByOrNull { manhattan(a, it) } ?: return Decision("HOLD", a.x, a.y)
         val dNear = manhattan(a, near)
 
-        // 1 士气 broken：溃逃（硬性生存条件最优先），朝离所有敌军最远的一角
+        // 1 遭遇战 / 相邻敌军：应战优先于一切
+        if (a.inCombat || dNear <= 1) return Decision("FIGHT", near.x, near.y)
+
+        // 2 士气 broken：溃逃，朝离所有敌军最远的一角
         if (a.morale == "broken") {
             val c = farCorner(a, enemies, grid)
             return Decision("ROUT", c.first, c.second)
         }
 
-        // 2 被围（三面及以上相邻格有敌）：朝最弱敌突围。
-        //   为什么排在 FIGHT 前面：三面以上相邻时 dNear 必 ≤1，FIGHT 若在前这条永远走不到（死代码）；
-        //   且硬性生存处置应压过普通遭遇应战，与 ENG-032「先查硬性生存条件」一致。
+        // 3 被围（三面及以上相邻格有敌）：朝最弱敌突围
         val adjacent = countAdjacentEnemies(a, enemies)
         if (adjacent >= 3) {
             val weakest = enemies.minByOrNull { it.strength }!!
             return Decision("BREAKOUT", weakest.x, weakest.y)
         }
 
-        // 3 断粮超过 3 回合：退向最近补给点（硬性生存条件，先于应战）
-        if (a.supplyCutTurns > 3 && supplyPoint != null) {
-            return Decision("RETREAT", supplyPoint.first, supplyPoint.second)
-        }
-
-        // 4 遭遇战 / 相邻敌军：应战
-        if (a.inCombat || dNear <= 1) return Decision("FIGHT", near.x, near.y)
-
-        // 5 伏击条件：站在关隘、敌距 <5、尚未暴露
+        // 4 伏击条件：站在关隘、敌距 <5、尚未暴露
         if (grid.isChoke(a.x, a.y) && dNear < 5 && !a.ambushSpent) {
             return Decision("AMBUSH", a.x, a.y)
+        }
+
+        // 5 断粮超过 3 回合：退向最近补给点
+        if (a.supplyCutTurns > 3 && supplyPoint != null) {
+            return Decision("RETREAT", supplyPoint.first, supplyPoint.second)
         }
 
         // 6 制高点防御：占高地且敌近

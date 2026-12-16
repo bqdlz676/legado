@@ -25,6 +25,25 @@ object Tokens {
     val ColorDivider = Color(0x141A1410)
     val ColorGlow = Color(0x4DD4A54A)
 
+    // ---------- 黑底场景专用色（只用于启动动画 / 绢帛军图，规格显式给定，不参与 12 色体系） ----------
+    // 原文-02「0ms·黑底 纯黑 #0A0C14」：启动动画第一帧就是它，不能用 bg-page。
+    val SplashBg = Color(0xFF0A0C14)
+    // 黑底上墨滴/墨屑的可见色：墨在近黑底上看不见轮廓，按原文-02 的「浓墨」取暖墨雾色 + 金边。
+    val SplashInk = Color(0xFFE6DCC6)
+    // 设计规格 5.2 绢帛军图：地形底色 #1C1A14、山顶受光 #B8A88A、谷底阴影 #3A4048。
+    val TerrainDark = Color(0xFF1C1A14)
+    val TerrainPeak = Color(0xFFB8A88A)
+    val TerrainValley = Color(0xFF3A4048)
+    // 山腰雾（原文-02「半透明白色」）。
+    val MistWhite = Color(0x40FFFFFF)
+    // 六种可折物料色样（工艺实验屏色卡；出处：旧仓 6 个 ink*Host 的颜料名）。
+    val PigmentAlizarin = Color(0xFFC23B2E) // 茜素红
+    val PigmentAntimony = Color(0xFFD4A54A) // 锑黄
+    val PigmentApricot = Color(0xFFE0A25C)  // 杏黄
+    val PigmentAshen = Color(0xFF7A7A72)    // 灰
+    val PigmentAsphalt = Color(0xFF1A1410)  // 沥青
+    val PigmentAzurite = Color(0xFF3A6B6E)  // 石青
+
     // ---------- 缓动（ui_tokens.txt） ----------
     val EaseCardOut = CubicBezierEasing(0.22f, 0.61f, 0.36f, 1f)
     val EaseBubble = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
@@ -37,6 +56,7 @@ object Tokens {
     const val DUR_CARD = 250
     const val DUR_PAGE = 350
     const val DUR_SPLASH = 2800
+    const val DUR_SPLASH_FADE = 600
 
     // ---------- 排版（GL-033） ----------
     const val LINE_SPACING_RATIO = 1.8f
@@ -51,6 +71,9 @@ object Tokens {
     const val SPACE_S = 8f
     const val RADIUS_CARD = 10f
     const val RADIUS_CHIP = 6f
+    // 底部胶囊导航高度与为它预留的内容留白（dp）。
+    const val NAV_HEIGHT = 64f
+    const val NAV_RESERVE = 88f
 
     // ---------- 性能预算（GL-019，单位 ms；bench 验收用） ----------
     const val BUDGET_PAGE_MS = 16
