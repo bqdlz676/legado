@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 仅音效：扬声器梯形 + 右侧一条弧线（声音减半）；描边线宽 1.5，暗铜 #8B6914，端点/连接圆角，无填充 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
+  <!-- 扬声器梯形：左箱体 (6,9)→(6,15)→(10,15)，锥面 (10,15)→(14,18)→(14,6)→(10,9) 闭合 -->
   <path
-      android:pathData="M5,8 L9,6 L9,18 L5,16 Z M10.5,8.5 A3.5,3.5 0 0 1 10.5,15.5"
+      android:pathData="M6,9 L6,15 L10,15 L14,18 L14,6 L10,9 Z"
+      android:strokeWidth="1.5"
+      android:strokeColor="#8B6914"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round" />
+  <!-- 仅音效：右侧一条弧线，端点 (16,8.5)→(16,15.5)，声音减半 -->
+  <path
+      android:pathData="M16,8.5 A4,4 0 0 1 16,15.5"
       android:strokeWidth="1.5"
       android:strokeColor="#8B6914"
       android:strokeLineCap="round"

@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 沙盘自动旋转：弧线箭头从 4 点位置沿圆环弧线顺时针到 2 点位置，箭头尖（切片-24 原文照录；无 fillColor，仅描边） -->
+<!-- D22 地图沙盘 · 自动旋转：圆环弧线从 4 点位置顺时针到 2 点位置，箭头尖 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
   <path
-      android:strokeColor="#8B6914"
+      android:strokeColor="@color/ink_brand_copper"
       android:strokeWidth="1.5"
       android:strokeLineCap="round"
       android:strokeLineJoin="round"
-      android:pathData="M18.9,16.0 A8,8 0 1 1 18.9,8.0" />
+      android:pathData="M18.9,16 A8,8 0 0,1 18.9,8" />
   <path
-      android:strokeColor="#8B6914"
+      android:strokeColor="@color/ink_brand_copper"
       android:strokeWidth="1.5"
       android:strokeLineCap="round"
       android:strokeLineJoin="round"
-      android:pathData="M18.9,8.0 L21.5,10.0 L19.4,11.2 Z" />
+      android:pathData="M17.1,7.5 L19,6.1 L19.5,8.7 Z" />
 </vector>

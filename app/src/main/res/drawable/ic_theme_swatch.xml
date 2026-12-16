@@ -1,17 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 主题色块：内圆实心（默认暖金 #D4A54A，运行时由 Compose Icon(tint=...) 或 ImageView app:tint 覆盖为当前主题色）；外圈细线圆环 r=10 描边 #8B6914，与内圆同心，环间留 2dp 空隙。 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-  <path
-      android:pathData="M4,12 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0 Z"
-      android:fillColor="#D4A54A" />
+  <!-- 外圈细线圆环：r=10，cx=12 cy=12，暗铜 #8B6914 1.5；规格只要求外圈描边，保留不动 -->
   <path
       android:pathData="M2,12 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0 Z"
       android:strokeWidth="1.5"
       android:strokeColor="#8B6914"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
+  <!-- 实心小圆：r=8，cx=12 cy=12。填充=品牌暖金 ink_brand_gold（= ComponentTokens.brandGold / BRAND_GOLD #D4A54A）；
+       规格要求填充色随当前主题色动态设置，运行时由主题层重着色，本向量只落静态基线色，不再保留占位描边 -->
+  <path
+      android:fillColor="@color/ink_brand_gold"
+      android:pathData="M4,12 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0 Z" />
 </vector>

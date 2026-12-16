@@ -1,21 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- D22 地图沙盘 · 暂停：左竖线 x=8 y=6→18，右竖线 x=16 y=6→18 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-
-    <path
-        android:strokeWidth="1.5"
-        android:strokeColor="#8B6914"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M8,6 L8,18" />
-
-    <path
-        android:strokeWidth="1.5"
-        android:strokeColor="#8B6914"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M16,6 L16,18" />
+  <path
+      android:strokeColor="@color/ink_brand_copper"
+      android:strokeWidth="1.5"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M8,6 L8,18 M16,6 L16,18" />
 </vector>
