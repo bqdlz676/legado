@@ -8,6 +8,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -183,7 +184,7 @@ private fun YearSheetBody(
     )
 }
 
-/** 字词 / 典故 Sheet 调用点（切片-11 §5.3）：拼音义项、说文、用例、词组正文落自定义槽。 */
+/** 字词 / 典故 Sheet 调用点（切片-11 §5.3 四段固定顺序；装配走纯函数 [buildCharSheetSections]，渲染层只列表）。 */
 @Composable
 private fun CharSheetBody(
     request: ReaderDetailRequest,
@@ -191,6 +192,9 @@ private fun CharSheetBody(
     onDismiss: () -> Unit,
     onLinkSelected: (String) -> Unit,
 ) {
+    // 装配在非 Composable 纯函数内完成（可补 JVM 单测）；此处只持有分区列表喂给渲染层。
+    val resolver = DefaultCharSheetResolver(LocalContext.current)
+    val sections = buildCharSheetSections(request, resolver)
     InkHalfSheet(
         visible = visible,
         onDismiss = onDismiss,
@@ -198,7 +202,7 @@ private fun CharSheetBody(
         title = request.token,
         source = request.source,
         onLinkSelected = onLinkSelected,
-        content = { DetailBodyLines(request) },
+        content = { CharSheetSectionList(sections) },
     )
 }
 
