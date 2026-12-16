@@ -29,7 +29,7 @@ class TextSizeExplicitFlagContractTest {
     ).readText()
 
     @Test
-    fun `配置层声明独立 SP 布尔标志 且经 get/putPrefBoolean 接线`() {
+    fun `配置层声明独立 SP 布尔标志 且经 get 和 putPrefBoolean 接线`() {
         // 字面量键与竖排开关同键族，独立布尔，不挂 PreferKey 既有键族。
         assertTrue(configSource.contains("\"readTextSizeExplicitSet\""))
         assertTrue(configSource.contains("var textSizeExplicitlySet: Boolean"))
