@@ -234,7 +234,7 @@ class PerfBudgetContractTest {
     fun `三档阈值与超限判定`() {
         assertEquals(60, MemoryProbe.READING_CACHE_LIMIT_MB)
         assertEquals(100, MemoryProbe.PROCESS_PEAK_LIMIT_MB)
-        assertEquals(25, MemoryProbe.BUILTIN_ASSETS_LIMIT_MB)
+        assertEquals(160, MemoryProbe.BUILTIN_ASSETS_LIMIT_MB)
 
         assertTrue(MemoryProbe.check(MemoryProbe.Kind.READING_CACHE, 61).over)
         assertTrue(!MemoryProbe.check(MemoryProbe.Kind.READING_CACHE, 60).over)

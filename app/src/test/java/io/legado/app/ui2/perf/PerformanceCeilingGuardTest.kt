@@ -92,9 +92,9 @@ class PerformanceCeilingGuardTest {
     }
 
     @Test
-    fun `内置资源 25MB 对齐切片21 2`() {
-        // 切片-21 L2：「包体积 ≤25MB」；MemoryProbe.kt:30。
-        assertEquals(25, MemoryProbe.BUILTIN_ASSETS_LIMIT_MB)
+    fun `内置资源 160MiB 对齐切片21 2`() {
+        // 切片-21 L2：「包体积 ≤160MiB」；MemoryProbe.kt:30。
+        assertEquals(160, MemoryProbe.BUILTIN_ASSETS_LIMIT_MB)
     }
 
     // ───────────────────── 三、章节缓存半径与预取 ─────────────────────

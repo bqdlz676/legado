@@ -1,11 +1,11 @@
 package io.legado.app.core.data.volume
 
 /**
- * D24 架构层 · 内置包体积门禁（切片-21-架构层 §1.5「包体积 · 内置 ≤25MB 硬上限」/ §1.6「按需下载豁免」）。
+ * D24 架构层 · 内置包体积门禁（切片-21-架构层 §1.5「包体积 · 内置 ≤160MiB 硬上限」/ §1.6「按需下载豁免」）。
  *
- * 口径回源：F-05 包体积——APK 内置部分（dex + so + assets + res 内置部分）≤25MB 硬上限；
+ * 口径回源：F-05 包体积——APK 内置部分（dex + so + assets + res 内置部分）≤160MiB 硬上限；
  * 超出必须列明细：哪个资源超标、砍哪个；按需下载资源（高程图 / 卫星纹理 / 名物库首批数据 /
- * 字体子集等）走下载通道，不计入 25MB 内置上限，离线首启不依赖未下载资源。
+ * 字体子集等）走下载通道，不计入 160MiB 内置上限，离线首启不依赖未下载资源。
  *
  * 职责边界：纯函数、零平台依赖，不读盘、不联网；输入资源清单字节数，输出拆解与判定结论。
  * 豁免项必须可逐条指认为按需下载（[AssetEntry.onDemand] = true），不允许把大资源塞进内置
@@ -36,7 +36,7 @@ enum class AssetCategory(val wire: String) {
  * @param path 资源路径；明细清单按它定位超标项
  * @param category 内置大类
  * @param bytes 占用字节；负值钳 0
- * @param onDemand true = 按需下载大资源，不计入 25MB 内置上限；false = 内置
+ * @param onDemand true = 按需下载大资源，不计入 160MiB 内置上限；false = 内置
  * @param disposition 削减去向 / 处置说明；内置超标条目必填，未填由报告标「待登记」
  */
 data class AssetEntry(
@@ -84,15 +84,15 @@ data class VolumeReport(
 }
 
 /**
- * 体积拆解与 ≤25MB 判定内核（纯函数）。
+ * 体积拆解与 ≤160MiB 判定内核（纯函数）。
  *
  * 排序兜底：字节降序；同字节按路径升序，保证同输入两次拆解逐序一致。入参集合另建容器，
  * 不改写调用方原清单。
  */
 object PackageBudget {
 
-    /** 内置硬上限 25MB（按 1024 口径）；按需下载资源不受此限。 */
-    const val LIMIT_BYTES: Long = 25L * 1024L * 1024L
+    /** 内置硬上限 160 MiB（按 1024 口径；2026-12-16 用户口令 160 MiB）；按需下载资源不受此限。 */
+    const val LIMIT_BYTES: Long = 160L * 1024L * 1024L
 
     /**
      * 拆解资源清单并判定内置是否超限。

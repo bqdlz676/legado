@@ -6,9 +6,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * [PackageBudget] 内置包体积拆解与 ≤25MB 判定纯函数单测（纯 JVM）。
+ * [PackageBudget] 内置包体积拆解与 ≤160MiB 判定纯函数单测（纯 JVM）。
  *
- * 断言回源切片-21 §1.5/§1.6：内置（dex+so+assets+res）合计 ≤25MB 放行；超限出明细；
+ * 断言回源切片-21 §1.5/§1.6：内置（dex+so+assets+res）合计 ≤160MiB 放行；超限出明细；
  * 按需下载豁免资源单独成清单、不计入内置上限；负字节钳 0；同输入两次拆解一致。
  * 每条用例标注「改坏哪条生产规则会让它红」。
  */
@@ -69,20 +69,20 @@ class PackageBudgetTest {
         // 红点：超限仍放行；或明细缺路径 / 字节；排序不稳定导致两次清单错位。
         val report = PackageBudget.evaluate(
             listOf(
-                entry("assets/big-pack.bin", 18, disposition = "砍至按需下载"),
-                entry("lib/arm64.so", 10, category = AssetCategory.NATIVE_LIB),
+                entry("assets/big-pack.bin", 150, disposition = "砍至按需下载"),
+                entry("lib/arm64.so", 20, category = AssetCategory.NATIVE_LIB),
                 entry("assets/satellite.jpg", 50, onDemand = true),
             ),
         )
         assertTrue(report.overLimit)
         assertEquals(VolumeVerdict.OVER_LIMIT, report.verdict)
-        val builtTotal = 28 * mb
+        val builtTotal = 170 * mb
         assertEquals(builtTotal, report.builtInBytes)
         assertEquals(builtTotal - PackageBudget.LIMIT_BYTES, report.overBytes)
         assertEquals(2, report.overEntries.size)
-        // 明细按字节降序：18MB 条目在前。
+        // 明细按字节降序：150MB 条目在前。
         assertEquals("assets/big-pack.bin", report.overEntries[0].path)
-        assertEquals(18 * mb, report.overEntries[0].bytes)
+        assertEquals(150 * mb, report.overEntries[0].bytes)
         assertTrue(report.overEntries[0].disposition.isNotEmpty())
         assertTrue(PackageBudget.summarize(report).contains("明细"))
     }

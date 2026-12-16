@@ -26,8 +26,8 @@ object MemoryProbe {
     /** 进程峰值上限（MB）。 */
     const val PROCESS_PEAK_LIMIT_MB: Int = 100
 
-    /** APK 内置资源上限（MB）。 */
-    const val BUILTIN_ASSETS_LIMIT_MB: Int = 25
+    /** APK 内置资源上限（160 MiB 口径，整数 MB 档；2026-12-16 用户口令放宽）。 */
+    const val BUILTIN_ASSETS_LIMIT_MB: Int = 160
 
     /** 三档。 */
     enum class Kind(val label: String, val limitMb: Int) {
