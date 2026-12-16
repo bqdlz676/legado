@@ -30,7 +30,7 @@ class ReadAloudAccessibilityTest {
 
     private fun projectFile(pathInApp: String): File {
         return listOf(File(pathInApp), File("app/$pathInApp"))
-            .first { it.isFile }
-            .readText()
+            .firstOrNull { it.isFile }
+            ?: error("Missing project file: $pathInApp")
     }
 }
