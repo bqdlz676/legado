@@ -511,7 +511,7 @@ class CoverageSnapshotPartK {
         assertTrue(bridge.snapshot().impression == null)
 
         paparazzi.snapshot {
-            BooksealSheet(visible = true, onDismiss = {})
+            BooksealSheet(visible = true, onDismiss = {}, bridge = bridge)
         }
     }
 

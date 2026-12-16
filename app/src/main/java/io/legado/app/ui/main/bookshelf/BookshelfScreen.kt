@@ -362,8 +362,9 @@ fun BookshelfScreen(
     }
     // R41：本地筛选面板开合态（仅画面层；查询词与三类选中位归宿主 filterState，会话内保留，不落盘）。
     var filterPanelOpen by remember { mutableStateOf(false) }
-    // 藏书印半屏开合态：仅画面层持有；桥与印面状态归 [BooksealSheet] 内部 [BooksealBridge]，不跨层接 VM。
+    // 藏书印半屏开合态：仅画面层持有；桥由本屏 remember 后注入半屏，半屏与落印拖拽共读同一座桥，不跨层接 VM。
     var sealSheetOpen by remember { mutableStateOf(false) }
+    val sealBridge = remember { BooksealBridge() }
     // 分区推导按状态记忆：每敲一字整屏重组一次，不记忆就让 bodyOf 在每次重组重跑一遍，
     // 面板里几十个派生分支也跟着重算（纯函数但非零成本）；key 用两个真源，语义不变。
     val overlayBody = remember(searchState, searchUiState) {
@@ -669,10 +670,11 @@ fun BookshelfScreen(
             )
         }
 
-        // 藏书印半屏：页眉「印」印信拉起；桥在 Sheet 内自持，开合态归本屏 remember 布尔。
+        // 藏书印半屏：页眉「印」印信拉起；桥由本屏持有后注入半屏，开合态归本屏 remember 布尔。
         BooksealSheet(
             visible = sealSheetOpen,
             onDismiss = { sealSheetOpen = false },
+            bridge = sealBridge,
         )
     }
 }

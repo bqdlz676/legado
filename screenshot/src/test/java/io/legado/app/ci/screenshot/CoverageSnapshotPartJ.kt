@@ -375,6 +375,7 @@ class CoverageSnapshotPartJ {
             BooksealSheet(
                 visible = true,
                 onDismiss = {},
+                bridge = bridge,
             )
         }
     }
