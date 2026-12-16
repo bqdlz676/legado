@@ -17,9 +17,9 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -145,7 +145,7 @@ fun InkSlateCanvas(
                     style = TextStyle(
                         color = Color(stroke.color),
                         fontSize = (stroke.width * 3).sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                     ),
                     modifier = Modifier
                         .offset {
