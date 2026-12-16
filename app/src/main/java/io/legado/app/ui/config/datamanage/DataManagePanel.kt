@@ -124,6 +124,13 @@ internal fun b3DataManageGroup(
     var pilotSummary by remember { mutableStateOf<String?>(null) }
     var pilotSnapshot by remember { mutableStateOf(DataManagePilotStore.snapshot()) }
 
+    // ── 重新体检：进行中标记 + 最近一轮摘要；缺失明细清单随体检结果回读，供全量弹层展开 ──
+    var healthRunning by remember { mutableStateOf(false) }
+    var healthSummary by remember { mutableStateOf<String?>(null) }
+    var missingPathList by remember {
+        mutableStateOf(runCatching { DataPackStatusBridge.missingPaths() }.getOrDefault(emptyList()))
+    }
+
     // ── 书源缓存：进行中标记 + 清理结果摘要（条数 / 估算释放空间） ──
     var cacheRunning by remember { mutableStateOf(false) }
     var cacheSummary by remember { mutableStateOf<String?>(null) }
@@ -250,6 +257,25 @@ internal fun b3DataManageGroup(
         }
     }
 
+    // 重新体检：走既有 HealthEntry.refresh() 跑一轮全域对账；入口缺席 / 异常都有兜底文案，
+    // 不另建探针、不重复装配；回读摘要与缺失明细后刷新本页快照。
+    fun runReinspect() {
+        if (healthRunning) return
+        healthRunning = true
+        healthSummary = "体检中…"
+        scope.launch {
+            val outcome = runCatching { DataPackStatusBridge.reinspect() }
+            val summary = outcome.getOrNull()
+            healthRunning = false
+            healthSummary = when {
+                outcome.isFailure -> "体检异常：${outcome.exceptionOrNull()?.message ?: "未知"}"
+                summary == null -> "体检入口尚未装配，稍后再试"
+                else -> summary
+            }
+            missingPathList = runCatching { DataPackStatusBridge.missingPaths() }.getOrDefault(emptyList())
+        }
+    }
+
     fun runClearSourceCache() {
         if (cacheRunning) return
         cacheRunning = true
@@ -327,6 +353,13 @@ internal fun b3DataManageGroup(
                 keywords = listOf("pack", "数据包", "巡检", "语料", "pilot", "autopilot"),
                 onClick = { runPilotInspect() },
             ),
+            // 重新体检：触发已登记入口跑一轮全域对账；摘要与缺失明细随本轮结果回读，忙碌期防连点。
+            B3ValueRow(
+                title = "重新体检",
+                summary = healthSummary ?: "重跑全库数据对账，刷新最近一轮报告",
+                keywords = listOf("health", "体检", "对账", "重新", "refresh", "inspect"),
+                onClick = { runReinspect() },
+            ),
             // 待核条目清单：未准入条目逐条列示原因；半屏 ListPick 展开，清单缺失时不展开、不显示 0。
             B3ValueRow(
                 title = "待核条目清单（${rejected.size}）",
@@ -339,6 +372,25 @@ internal fun b3DataManageGroup(
                                 title = "待核条目（${rejected.size}）",
                                 entries = rejected.map { "《${it.entry.title}》${it.entry.author} — ${it.reason}" },
                                 values = rejected.map { it.entry.file },
+                                current = "",
+                                onPick = { _ -> },
+                            ),
+                        )
+                    }
+                },
+            ),
+            // 缺失明细全量清单：报告 Missing 桶优先、快照兜底；半屏 ListPick 展开全量，空清单不展开。
+            B3ValueRow(
+                title = "缺失明细（${missingPathList.size}）",
+                summary = if (missingPathList.isEmpty()) "无缺失成员" else "共 ${missingPathList.size} 条 · 点击展开全量",
+                keywords = listOf("missing", "缺失", "明细", "缺文件", "清单", "paths"),
+                onClick = {
+                    if (missingPathList.isNotEmpty()) {
+                        openTarget(
+                            B3SheetTarget.ListPick(
+                                title = "缺失明细（共 ${missingPathList.size} 条）",
+                                entries = missingPathList,
+                                values = missingPathList,
                                 current = "",
                                 onPick = { _ -> },
                             ),
