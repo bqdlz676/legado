@@ -79,16 +79,19 @@ object ReaderColorPresets {
         ComponentPalette.BRAND_GOLD,
     )
 
-    /** 绢帛暖白（默认）：契约四色基线 #F7F1E3 / #2B2620 / #B8893B / #6E6355。 */
+    /**
+     * 绢帛暖白（默认）：四值转发 X63 注册表 [D20ThemePresets.SILK_WARM_WHITE]（注册表绑定宣纸素白
+     * 皮肤槽位），本件不内联手挑亮档 hex；深金变体沿用组件层共享深金 [ComponentPalette.BRAND_GOLD_DEEP]。
+     */
     val SILK_WARM_WHITE: ReaderColorPresetToken = ReaderColorPresetToken(
         id = "silk_warm_white",
-        label = "绢帛暖白",
-        paper = 0xFFF7F1E3L,
-        ink = 0xFF2B2620L,
-        gold = 0xFFB8893BL,
-        muted = 0xFF6E6355L,
-        isDark = false,
-        goldDeep = 0xFF7A5E1EL,
+        label = D20ThemePresets.SILK_WARM_WHITE.label,
+        paper = D20ThemePresets.SILK_WARM_WHITE.paper,
+        ink = D20ThemePresets.SILK_WARM_WHITE.ink,
+        gold = D20ThemePresets.SILK_WARM_WHITE.gold,
+        muted = D20ThemePresets.SILK_WARM_WHITE.muted,
+        isDark = D20ThemePresets.SILK_WARM_WHITE.isDark,
+        goldDeep = ComponentPalette.BRAND_GOLD_DEEP,
     )
 
     /** 夜读墨黑：日纸同色相派生夜纸；金饰随日金，次阶派生；无独立浅金变体（派生金饰已达 ≥3:1）。 */
@@ -118,7 +121,15 @@ object ReaderColorPresets {
         goldDeep = ComponentPalette.BRAND_GOLD_DEEP,
     )
 
-    /** 宣纸旧黄：旧纸黄底 + 深褐墨；金饰压深 #9A7428，次阶棕褐 #6B5836。 */
+    /**
+     * 宣纸旧黄：旧纸黄底 + 深褐墨；金饰压深 #9A7428，次阶棕褐 #6B5836。
+     *
+     * 〔口径未收口，只登记判定〕X63 注册表 [D20ThemePresets.AGED_XUAN_PAPER] 目前与绢帛共用宣纸素白
+     * 皮肤槽（paper `#F6F1E6` / ink `#221D15` / gold `#A8823C` / muted `#554C3D`），并无独立旧黄纸色槽；
+     * 本件四值是旧黄观感目前唯一在手的取值，故暂不向 X63 素白槽转发——转发会把旧黄纸面改成素白、
+     * 把观感改丢。待皮肤批次为旧黄单独立槽、X63 绑定该槽后，再按绢帛 / 青灯同口径按字段转发收口。
+     * 深金变体沿用组件层共享深金 [ComponentPalette.BRAND_GOLD_DEEP]，不再内联同值字面量。
+     */
     val AGED_XUAN_PAPER: ReaderColorPresetToken = ReaderColorPresetToken(
         id = "aged_xuan_paper",
         label = "宣纸旧黄",
@@ -127,7 +138,7 @@ object ReaderColorPresets {
         gold = 0xFF9A7428L,
         muted = 0xFF6B5836L,
         isDark = false,
-        goldDeep = 0xFF7A5E1EL,
+        goldDeep = ComponentPalette.BRAND_GOLD_DEEP,
     )
 
     /** 全部预设；顺序即面板陈列顺序（与 X63 一致）。 */
