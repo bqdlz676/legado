@@ -97,6 +97,37 @@ class GlobeProjection(
     }
 
     /**
+     * 与 [project] 逐式一致的零分配投影：结果写入调用方复用的 FloatArray（长度 ≥4）：
+     * out[0]=屏幕 x，out[1]=屏幕 y，out[2]=深度 depth，out[3]=可见标记（1f 可见 / 0f 不可见）。
+     * 供渲染热循环（覆盖叠层 / 势力边界 / 路线采样）在每帧数百点投影时免去每点 new ProjectedPoint。
+     * 注意：任何公式调整必须与 [project] 同步，二者语义保持完全一致。
+     */
+    fun projectInto(dir: Vec3, out: FloatArray) {
+        val len = sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z)
+        val vx: Double
+        val vy: Double
+        val vz: Double
+        if (len < 1e-12) {
+            vx = 0.0; vy = 0.0; vz = 0.0
+        } else {
+            val nx = dir.x / len
+            val ny = dir.y / len
+            val nz = dir.z / len
+            val ty = ny * cTilt - nz * sTilt
+            val tz = ny * sTilt + nz * cTilt
+            val yx = nx * cYaw + tz * sYaw
+            val yz = -nx * sYaw + tz * cYaw
+            vx = yx
+            vy = ty * cPitch - yz * sPitch
+            vz = ty * sPitch + yz * cPitch
+        }
+        out[0] = centerX + (vx * radiusPx).toFloat()
+        out[1] = centerY - (vy * radiusPx).toFloat()
+        out[2] = vz.toFloat()
+        out[3] = if (vz > -0.001) 1f else 0f
+    }
+
+    /**
      * 反投影：屏幕点击位置 → 模型空间方向（双击飞到点击位置用，切片 20 交互表）。
      * 落在圆盘之外（r > 1）返回 null，由宿主回退为不飞行，不凭空造点位。
      */

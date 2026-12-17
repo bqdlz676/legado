@@ -72,6 +72,9 @@ object SkyCanvasRenderer {
         val zoneHotD = HotZone("view-earth", "地上", zoneRectD)
     }
     private val overlayScratch by lazy { OverlayScratch() }
+    /** 选中星官名逐字绘制的 CharArray 缓存（名字变更才重建，避免每帧每字分配 String）。 */
+    private var selectedLabelName: String = ""
+    private var selectedLabelChars: CharArray = CharArray(0)
     private val constellationLayer = ConstellationLayer()
     private val asterismLayer = AsterismLayer()
     private val fieldLayer = FieldAllocationLayer()
@@ -287,10 +290,18 @@ object SkyCanvasRenderer {
         canvas.drawRect(box, s.labelBgPaint)
         s.labelBorderPaint.color = skyArgb(GlobeTokens.brandCopper)
         canvas.drawRect(box, s.labelBorderPaint)
+        // 性能：选中星官名逐字绘制不再每字 ch.toString() 分配 String；名字不变时复用 CharArray，
+        // 走 Canvas.drawText(char[], index, 1, x, y, paint)，锚点与逐字基线口径不变。
+        val name = group.name
+        if (name != selectedLabelName) {
+            selectedLabelName = name
+            selectedLabelChars = name.toCharArray()
+        }
+        val chars = selectedLabelChars
         var by = 64f * density
-        group.name.forEach { ch ->
+        for (i in chars.indices) {
             paint.color = skyArgb(GlobeTokens.brandGold)
-            canvas.drawText(ch.toString(), 16f * density, by, paint)
+            canvas.drawText(chars, i, 1, 16f * density, by, paint)
             by += SkyParams.STAR_LABEL_FONT_SP * density
         }
     }

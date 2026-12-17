@@ -24,8 +24,14 @@ internal object GlobeLabelAtlas {
     private var bakedTextSize: Float = -1f
     private var bakedColor: Int = 0
     private val entries = HashMap<String, Entry>(64)
-    private val bakePaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val dst = RectF()
+    /** 烘焙画笔 / 贴图目标框：lazy 防止纯 JVM 单测触碰本 object 时初始化 mockable Android 对象。 */
+    private class Scratch {
+        val bakePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val dst = RectF()
+    }
+    private val scratch by lazy { Scratch() }
+    private val bakePaint get() = scratch.bakePaint
+    private val dst get() = scratch.dst
 
     private fun ensure(textSize: Float, color: Int): Boolean {
         if (atlas != null && bakedTextSize == textSize && bakedColor == color) return true

@@ -45,6 +45,8 @@ internal fun EarthGlobePass(
     val (w, h) = viewport
     val radiusPx = min(w, h) * 0.32f
     val proj = projOf(host, w, h)
+    // 性能：每帧只分配一个 4 float 复用缓冲，供覆盖叠层 / 势力边界 / 路线采样做零对象投影。
+    val projOut = FloatArray(4)
 
     // 绢帛暗底（墨色 token 压底 + 程序化经纬噪点），星空浮在其上。
     // 成员扩展：分发接收者 MapSilkWeave 隐式化（with），扩展接收者为外层 DrawScope。
@@ -146,12 +148,12 @@ internal fun EarthGlobePass(
     }
     for (i in coverCells.indices) {
         val cell = coverCells[i]
-        val coverPt = proj.project(cell.dir)
-        if (!coverPt.visible) continue
+        proj.projectInto(cell.dir, projOut)
+        if (projOut[3] <= 0f) continue
         drawCircle(
             cell.color,
             radius = radiusPx * COVER_DOT_RADIUS,
-            center = Offset(coverPt.x, coverPt.y),
+            center = Offset(projOut[0], projOut[1]),
         )
     }
 
@@ -163,25 +165,25 @@ internal fun EarthGlobePass(
     if (cachedPowerList !== powers) {
         cachedPowerList = powers
         cachedPowerDirs = powers.map { p -> p.pts.map { (lat, lng) -> Geo.direction(lat, lng) } }
+        // 色块填充色只由 colorHex / relation 决定：随顶点方向一起按列表实例缓存，免每帧 Triple/Color 分配。
+        cachedPowerColors = powers.map { p ->
+            val (r, g, b) = FactionPalette.channels(p.colorHex)
+            Color(r, g, b).copy(alpha = p.alpha())
+        }
     }
     for (pi in powers.indices) {
-        val power = powers[pi]
         val dirs = cachedPowerDirs[pi]
         if (dirs.isEmpty()) continue
         val path = Path()
         var allVisible = true
         for (i in dirs.indices) {
-            val c = proj.project(dirs[i])
-            if (!c.visible) { allVisible = false; break }
-            if (i == 0) path.moveTo(c.x, c.y) else path.lineTo(c.x, c.y)
+            proj.projectInto(dirs[i], projOut)
+            if (projOut[3] <= 0f) { allVisible = false; break }
+            if (i == 0) path.moveTo(projOut[0], projOut[1]) else path.lineTo(projOut[0], projOut[1])
         }
         if (allVisible) {
             path.close()
-            val (r, g, b) = FactionPalette.channels(power.colorHex)
-            drawPath(
-                path,
-                Color(r, g, b).copy(alpha = power.alpha()),
-            )
+            drawPath(path, cachedPowerColors[pi])
         }
     }
 
@@ -196,15 +198,16 @@ internal fun EarthGlobePass(
             cachedRouteRadius = worldRadius
             cachedRouteSamples = route.sampledPoints(worldRadius)
             cachedRouteParticles = route.particles(worldRadius)
+            val (rr, gg, bb) = FactionPalette.channels(route.colorHex)
+            cachedRouteColor = Color(rr, gg, bb)
         }
         val sampled = cachedRouteSamples
-        val (rr, gg, bb) = FactionPalette.channels(route.colorHex)
-        val routeColor = Color(rr, gg, bb)
+        val routeColor = cachedRouteColor
         if (sampled.size >= 2) {
             val path = Path()
             sampled.forEachIndexed { i, dir ->
-                val p = proj.project(dir)
-                if (i == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y)
+                proj.projectInto(dir, projOut)
+                if (i == 0) path.moveTo(projOut[0], projOut[1]) else path.lineTo(projOut[0], projOut[1])
             }
             drawPath(
                 path,
@@ -223,12 +226,12 @@ internal fun EarthGlobePass(
         }
         // 路线流动粒子（缓存的同一份位置表）。
         cachedRouteParticles.forEach { particle ->
-            val pp = proj.project(particle)
-            if (pp.visible) {
+            proj.projectInto(particle, projOut)
+            if (projOut[3] > 0f) {
                 drawCircle(
                     Color(GlobeTokens.brandGold).copy(alpha = 0.7f),
                     radius = 2f,
-                    center = Offset(pp.x, pp.y),
+                    center = Offset(projOut[0], projOut[1]),
                 )
             }
         }
@@ -324,6 +327,7 @@ private fun projOf(host: GlobeHostController, w: Float, h: Float): GlobeProjecti
 /** 势力多边形顶点方向缓存：按 powers 列表实例同一性，列表换了即重建；只在 UI 线程本 pass 内用。 */
 private var cachedPowerList: List<PowerPolygon>? = null
 private var cachedPowerDirs: List<List<Vec3>> = emptyList()
+private var cachedPowerColors: List<Color> = emptyList()
 
 /** 覆盖叠层单元格：固定经纬格点的球面方向 + 预混好 alpha 的填充色（只由像素数组决定）。 */
 private class CoverCell(val dir: Vec3, val color: Color)
@@ -338,6 +342,7 @@ private var cachedRoute: GlobeRoute? = null
 private var cachedRouteRadius: Double = 0.0
 private var cachedRouteSamples: List<Vec3> = emptyList()
 private var cachedRouteParticles: List<Vec3> = emptyList()
+private var cachedRouteColor: Color = Color.Unspecified
 
 /** 星空直绘画笔：单例复用，避免每帧 new Paint；只在 UI 线程的本 pass 内使用。 */
 private val starFieldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
