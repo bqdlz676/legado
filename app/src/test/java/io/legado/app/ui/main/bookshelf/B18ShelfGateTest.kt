@@ -153,6 +153,26 @@ class B18ShelfGateTest {
             screen.contains("ShelfSecondaryTextButton"))
     }
 
+    @Test
+    fun `筛选空态宿主层不再挂重复清除筛选按钮`() {
+        // FILTER-EMPTY-DEDUP：卡内「清除筛选」与宿主外挂 ShelfInkButton 同为 onClearShelfFilter
+        // 复位动作，同屏只留卡内一枚经统一墨触闸的出口；宿主层不得再挂重复次按钮。
+        val screen = File(sourceRoot, "io/legado/app/ui/main/bookshelf/BookshelfScreen.kt").readText()
+        val bodyStart = screen.indexOf("private fun ShelfFilterEmpty(")
+        assertTrue("ShelfFilterEmpty 必须存在", bodyStart >= 0)
+        val bodyEnd = screen.indexOf("@Composable", bodyStart + 1)
+        val body = if (bodyEnd > bodyStart) screen.substring(bodyStart, bodyEnd) else screen.substring(bodyStart)
+        val codeLines = body.lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        assertFalse("ShelfFilterEmpty 宿主层不得再挂重复的 ShelfInkButton 清除筛选",
+            codeLines.contains("ShelfInkButton("))
+        assertTrue("卡内出口键仍须接 onClear 复位链",
+            codeLines.contains("onAction = onClear"))
+        assertTrue("卡内清除筛选文案保留",
+            codeLines.contains("actionLabel = \"清除筛选\""))
+    }
+
     // ─────────────────────────── 判据 3：componentStateOf 已删除 ───────────────────────────
 
     @Test

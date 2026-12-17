@@ -1002,7 +1002,7 @@ private fun FilterGlyphButton(active: Boolean, onToggle: () -> Unit, modifier: M
 
 /**
  * R41 筛选零命中空态：架上有书但当前查询 / 条件无命中。复用既有 EmptyStateCard（NotFound 变体）
- * 承担「无结果」主视觉，下方挂既有 ShelfInkButton「清除筛选」一键复位；不新造空态视觉件。
+ * 承担「无结果」主视觉，卡内出口键即「清除筛选」一键复位；不新造空态视觉件。
  */
 @Composable
 private fun ShelfFilterEmpty(
@@ -1020,12 +1020,11 @@ private fun ShelfFilterEmpty(
         EmptyStateCard(
             kind = EmptyKind.NotFound,
             detailText = "全架 $rawCount 卷中，没有符合当前搜索 / 筛选条件的书卷",
-            // 卡内出口键接既有 onClear（同卡外「清除筛选」按钮一条真实复位链 onClearShelfFilter）；
+            // 卡内出口键接既有 onClear（复位链 onClearShelfFilter，与过滤器清除同一动作）；
             // 回调非空才落键，onAction 为空时卡片自隐藏不吞槽位。
             onAction = onClear,
             actionLabel = "清除筛选",
         )
-        ShelfInkButton(text = "清除筛选", accent = true, onClick = onClear)
     }
 }
 
