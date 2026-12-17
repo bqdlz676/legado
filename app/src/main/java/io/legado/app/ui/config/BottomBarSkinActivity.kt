@@ -41,6 +41,7 @@ import androidx.lifecycle.lifecycleScope
 import io.legado.app.R
 import io.legado.app.constant.EventBus
 import io.legado.app.help.BottomBarSkinManager
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.config.settings.ConfirmSheet
 import io.legado.app.ui.config.settings.InkBottomSheetHost
@@ -304,7 +305,7 @@ private fun SkinCard(
                 style = androidx.compose.ui.text.TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 14.sp(),
-                    fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
