@@ -18,12 +18,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
 import io.legado.app.core.host.searchfacet.FacetBucket
 import io.legado.app.core.host.searchrecall.RecallHit
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.InkButton
@@ -53,7 +53,7 @@ fun RecallPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             BasicTextField(
                 value = draft,
                 onValueChange = { draft = it },
-                textStyle = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = FontFamily.Serif),
+                textStyle = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = InkFonts.composeFamily),
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 decorationBox = { inner ->
                     if (draft.isBlank()) {
@@ -78,7 +78,7 @@ fun RecallPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             if (view.ids.isEmpty()) {
                 BasicText(
                     stringResource(R.string.recall_empty_draft),
-                    TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp, fontFamily = FontFamily.Serif),
+                    TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp, fontFamily = InkFonts.composeFamily),
                 )
             } else {
                 view.ids.forEachIndexed { index, id ->
@@ -101,7 +101,7 @@ fun RecallPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             BasicText(
                 stringResource(R.string.recall_rule_legend),
-                TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif),
+                TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily),
             )
         }
     }
@@ -123,7 +123,7 @@ fun FacetPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             BasicTextField(
                 value = draft,
                 onValueChange = { draft = it },
-                textStyle = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = FontFamily.Serif),
+                textStyle = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = InkFonts.composeFamily),
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 decorationBox = { inner ->
                     if (draft.isBlank()) {
@@ -148,7 +148,7 @@ fun FacetPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             if (view.total == 0) {
                 BasicText(
                     stringResource(R.string.facet_empty_draft),
-                    TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp, fontFamily = FontFamily.Serif),
+                    TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp, fontFamily = InkFonts.composeFamily),
                 )
             } else {
                 BucketGroup(stringResource(R.string.facet_label_sources), view.sources)
@@ -166,7 +166,7 @@ fun FacetPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             BasicText(
                 stringResource(R.string.facet_rule_legend),
-                TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif),
+                TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily),
             )
         }
     }
@@ -181,13 +181,13 @@ private fun BucketGroup(label: String, buckets: List<FacetBucket>) {
 @Composable
 private fun PreviewRow(label: String, value: String, accent: Boolean = false) {
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        BasicText(label, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif))
+        BasicText(label, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily))
         BasicText(
             value,
             TextStyle(
                 color = if (accent) ComponentTokens.brandCopper else ComponentTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
