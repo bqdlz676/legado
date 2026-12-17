@@ -24,9 +24,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.map.MapShellActivity
 import io.legado.app.ui.map.astro.SkyActivity
@@ -97,7 +97,7 @@ internal fun GlobeTopBar(
             style = TextStyle(
                 color = Color(GlobeTokens.textPrimary),
                 fontSize = 16.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
             ),
         )
         // W906 闭环入口：顶栏「星图」跳转独立星空天象页（SkyActivity）。
@@ -106,7 +106,7 @@ internal fun GlobeTopBar(
             style = TextStyle(
                 color = Color(GlobeTokens.brandGold),
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             // 14sp 纯文字裸热区只有 20dp 左右，小屏点不中；补竖向内距到 48dp 下限。
             // 同一条链上给读屏名字：BasicText 不会自动报无障碍名，视障用户听到的是一片空白。
@@ -144,7 +144,7 @@ internal fun GlobeTopBar(
             style = TextStyle(
                 color = Color(GlobeTokens.brandGold),
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             // 14sp 纯文字裸热区只有 20dp 左右，小屏点不中；补竖向内距到 48dp 下限。
             // 同一条链上给读屏名字：BasicText 不会自动报无障碍名，视障用户听到的是一片空白。
@@ -179,7 +179,7 @@ internal fun GlobeTopBar(
             style = TextStyle(
                 color = Color(GlobeTokens.brandGold),
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             // 14sp 纯文字裸热区只有 20dp 左右，小屏点不中；补竖向内距到 48dp 下限。
             // 同一条链上给读屏名字：BasicText 不会自动报无障碍名，视障用户听到的是一片空白。
@@ -210,7 +210,7 @@ internal fun GlobeTopBar(
             style = TextStyle(
                 color = Color(GlobeTokens.brandGold).copy(alpha = cosmoTabAlpha),
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             // 热区与读屏同其余顶栏签：48dp 下限 + 名字里带当前态，
             // 否则读屏只会念「国学」，用户不知道自己是在道相里还是在地相里。
@@ -242,7 +242,7 @@ internal fun GlobeTopBar(
                 style = TextStyle(
                     color = Color(GlobeTokens.textTertiary),
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier.padding(start = 12.dp),
             )
@@ -257,7 +257,7 @@ internal fun GlobeTopBar(
                 color = Color(GlobeTokens.textTertiary),
                 // 11sp 破 14sp 下限（§4.2.4 字号下限）：字号可以弱化到 tertiary 色，但不能破下限。
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         BasicText(
@@ -266,7 +266,7 @@ internal fun GlobeTopBar(
                 color = Color(GlobeTokens.textTertiary),
                 // 档位徽记也要守字号下限：11sp 在小屏 + 200% 缩放下读不出来，弱化靠颜色不靠字号。
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }

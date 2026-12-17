@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.contract.ComponentSystemParams
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkDivider
@@ -109,7 +110,7 @@ private fun LabTopBar(onBack: () -> Unit) {
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 18.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 2.sp,
             ),
@@ -147,7 +148,7 @@ private fun LabHeightSlider(
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
             BasicText(
@@ -272,7 +273,7 @@ private fun LabReadoutRow(data: RelativityLabSnapshot, altitudeKm: Double) {
     Spacer(Modifier.height(4.dp))
     BasicText(
         text = "速度比 v/c = ${String.format("%.3e", vOverC)}；数值回源 lab.json 96 点扫描，表内线性插值。",
-        style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 11.sp, fontFamily = FontFamily.Serif),
+        style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 11.sp, fontFamily = InkFonts.composeFamily),
     )
 }
 
@@ -295,7 +296,7 @@ private fun ReadTile(
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             BasicText(
                 text = label,
-                style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 12.sp, fontFamily = InkFonts.composeFamily),
             )
             BasicText(
                 text = value,
@@ -378,7 +379,7 @@ private fun LabStageStrip(data: RelativityLabSnapshot) {
                     )
                     BasicText(
                         text = stage.title,
-                        style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 10.sp, fontFamily = FontFamily.Serif),
+                        style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 10.sp, fontFamily = InkFonts.composeFamily),
                     )
                     BasicText(
                         text = "${formatSigned(stage.valueUsPerDay)} μs/日",
