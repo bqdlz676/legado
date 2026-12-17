@@ -30,13 +30,25 @@ class TopicMarxCardFitTest {
 
     @Test
     fun `six codepoint title stays whole without ellipsis`() {
-        val units = verticalTitleUnits("马克思主义思想")
+        // 「马克思主义思」经 codePointCount 核为 6 个码点（边界值：≤6 原样直排，不加省略号）。
+        val units = verticalTitleUnits("马克思主义思")
         assertEquals(maxSlots, units.size)
+        assertEquals(listOf("马", "克", "思", "主", "义", "思"), units)
         assertFalse(units.contains(CardTextFit.ELLIPSIS))
     }
 
     @Test
     fun `seven cjk codepoints keep five then finish with ellipsis slot`() {
+        // 「马克思主义思想」为 7 个码点（>6）：取前五码点 + 省略号，省略号占最后一格，总格数恒为 6。
+        val units = verticalTitleUnits("马克思主义思想")
+        assertEquals(maxSlots, units.size)
+        assertEquals(CardTextFit.ELLIPSIS, units.last())
+        assertEquals(listOf("马", "克", "思", "主", "义"), units.dropLast(1))
+    }
+
+    @Test
+    fun `nine cjk codepoints keep five then finish with ellipsis slot`() {
+        // 「马克思主义唯物史观」为 9 个码点（>6）：同口径截断，前五码点 + 末格省略号共 6 格。
         val units = verticalTitleUnits("马克思主义唯物史观")
         assertEquals(maxSlots, units.size)
         assertEquals(CardTextFit.ELLIPSIS, units.last())
