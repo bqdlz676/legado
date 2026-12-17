@@ -1604,4 +1604,11 @@
     <string name="toc_local_no_action">本地书籍无需下载或缓存</string>
     <string name="toc_load_failed">目录加载失败</string>
     <string name="toc_select_count">已选 %1$d 章</string>
+    <!-- 桌面小组件：三尺寸壳的名称与空数据占位文案，占位不硬编码进 kt -->
+    <string name="widget_poem_label">今日诗句</string>
+    <string name="widget_progress_label">在读进度</string>
+    <string name="widget_progress_large_label">在读进度 · 生字</string>
+    <string name="widget_poem_placeholder">今日诗句待展卷</string>
+    <string name="widget_progress_placeholder">暂无在读</string>
+    <string name="widget_chars_placeholder">暂无点过的生字</string>
 </resources>
