@@ -14,11 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
 import io.legado.app.constant.PreferKey
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.InkCard
 import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.ui.config.settings.NumberPickerSheet
@@ -109,7 +109,7 @@ private fun CoverPreviewCard() {
                     // 旧 EasternTokens.ink 预览书名墨 → 当前皮肤 textPrimary。
                     color = Color(spec.palette.textPrimary),
                     fontSize = (titleLarge / 10f).sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                 ),
             )
             Spacer(Modifier.height(8.dp))
@@ -119,7 +119,7 @@ private fun CoverPreviewCard() {
                     // 旧 EasternTokens.muted 预览作者次阶墨 → 当前皮肤 textSecondary。
                     color = Color(spec.palette.textSecondary),
                     fontSize = (authorLarge / 10f).sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
         }
