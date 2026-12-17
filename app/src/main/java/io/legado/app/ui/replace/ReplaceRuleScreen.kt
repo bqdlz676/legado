@@ -34,11 +34,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -234,7 +234,7 @@ fun ReplaceRuleScreen(
                             style = TextStyle(
                                 color = ComponentTokens.textSecondary,
                                 fontSize = 13.sp,
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = InkFonts.composeFamily,
                                 lineHeight = 20.sp,
                             ),
                         )
@@ -285,7 +285,7 @@ private fun SearchBox(query: String, onQueryChange: (String) -> Unit) {
             textStyle = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             cursorBrush = SolidColor(ComponentTokens.textAccent),
             decorationBox = { inner ->
@@ -351,7 +351,7 @@ private fun Chip(label: String, active: Boolean, onClick: () -> Unit) {
             style = TextStyle(
                 color = if (active) ComponentTokens.textPrimary else ComponentTokens.textSecondary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -422,7 +422,7 @@ private fun RuleList(
                                 style = TextStyle(
                                     color = ComponentTokens.textPrimary,
                                     fontSize = 15.sp,
-                                    fontFamily = FontFamily.Serif,
+                                    fontFamily = InkFonts.composeTitleFamily,
                                 ),
                             )
                             androidx.compose.foundation.text.BasicText(
@@ -433,7 +433,7 @@ private fun RuleList(
                                 style = TextStyle(
                                     color = ComponentTokens.textTertiary,
                                     fontSize = 12.sp,
-                                    fontFamily = FontFamily.SansSerif,
+                                    fontFamily = InkFonts.composeSansFamily,
                                 ),
                             )
                         }
@@ -447,7 +447,7 @@ private fun RuleList(
                         style = TextStyle(
                             color = ComponentTokens.textTertiary,
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = InkFonts.composeSansFamily,
                         ),
                         modifier = Modifier.padding(top = ComponentTokens.spaceXs),
                     )
@@ -493,7 +493,7 @@ private fun MiniAction(label: String, onClick: () -> Unit, danger: Boolean = fal
             style = TextStyle(
                 color = if (danger) ComponentTokens.textAccent else ComponentTokens.textSecondary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -578,7 +578,7 @@ private fun ConfirmDialog(
         ) {
             androidx.compose.foundation.text.BasicText(
                 title,
-                style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = InkFonts.composeTitleFamily),
             )
             androidx.compose.foundation.text.BasicText(
                 message,
