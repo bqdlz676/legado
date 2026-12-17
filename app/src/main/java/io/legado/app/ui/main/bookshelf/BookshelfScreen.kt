@@ -991,7 +991,7 @@ private fun FilterGlyphButton(active: Boolean, onToggle: () -> Unit, modifier: M
             BasicText(
                 text = "筛",
                 style = TextStyle(
-                    fontFamily = ShelfTokens.serifTitle,
+                    fontFamily = ShelfTokens.serifBody,
                     fontSize = 12.sp,
                     color = if (active) ShelfTokens.textAccent else ShelfTokens.brandGold,
                 ),
@@ -1124,7 +1124,7 @@ private fun ShelfHeaderSealButton(
             BasicText(
                 text = seal,
                 style = TextStyle(
-                    fontFamily = ShelfTokens.serifTitle,
+                    fontFamily = ShelfTokens.serifBody,
                     fontSize = 12.sp,
                     color = tint,
                 ),
