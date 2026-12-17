@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import io.legado.app.R
 import io.legado.app.help.config.ThemeConfig
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui2.skin.compose.LocalSkin
@@ -81,7 +82,7 @@ fun ThemeListSheet(
                         // 旧 EasternTokens.ink 标题墨 → 当前皮肤 textPrimary。
                         color = Color(spec.palette.textPrimary),
                         fontSize = 18.sp18(),
-                        fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                     ),
                 )
                 androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))

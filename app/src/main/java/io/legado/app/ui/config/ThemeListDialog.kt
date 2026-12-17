@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.fragment.app.DialogFragment
 import io.legado.app.R
 import io.legado.app.help.config.ThemeConfig
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -65,7 +66,7 @@ class ThemeListDialog : DialogFragment() {
                     style = androidx.compose.ui.text.TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 18.sp18(),
-                        fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                     ),
                 )
                 androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
