@@ -39,7 +39,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -57,6 +56,7 @@ import io.legado.app.help.person.NameVariantKey
 import io.legado.app.help.person.PersonDirectory
 import io.legado.app.help.person.PersonProfile
 import io.legado.app.model.ReadBook
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.read.ink.InkReadActivity
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.motion.InkMotion
@@ -964,7 +964,7 @@ private fun PersonDetailScreen(
                 BasicText(
                     text = header.name,
                     style = TextStyle(
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                         color = ComponentTokens.textPrimary,
                         fontSize = 34.sp,
                         fontWeight = FontWeight.Bold,
@@ -976,7 +976,7 @@ private fun PersonDetailScreen(
                     BasicText(
                         text = header.life,
                         style = TextStyle(
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             color = ComponentTokens.textSecondary,
                             fontSize = 16.sp,
                         ),
@@ -987,7 +987,7 @@ private fun PersonDetailScreen(
                     BasicText(
                         text = header.meta,
                         style = TextStyle(
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             color = ComponentTokens.textTertiary,
                             fontSize = 13.5.sp,
                         ),
@@ -998,7 +998,7 @@ private fun PersonDetailScreen(
                     BasicText(
                         text = header.alias,
                         style = TextStyle(
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             color = ComponentTokens.textTertiary,
                             fontSize = 13.sp,
                         ),
@@ -1107,7 +1107,7 @@ private fun PersonTopBar(onBack: () -> Unit, reduced: Boolean) {
         BasicText(
             text = "人物详情",
             style = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 color = ComponentTokens.textTertiary,
                 fontSize = 13.sp,
             ),
@@ -1122,7 +1122,7 @@ private fun SectionTitle(text: String) {
     BasicText(
         text = text,
         style = TextStyle(
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeTitleFamily,
             color = ComponentTokens.textPrimary,
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
@@ -1137,7 +1137,7 @@ private fun InfoRow(text: String, singleLine: Boolean = false) {
     BasicText(
         text = text,
         style = TextStyle(
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeFamily,
             color = ComponentTokens.textPrimary,
             fontSize = 14.5.sp,
             lineHeight = 16.sp,
@@ -1178,7 +1178,7 @@ private fun ClickableRow(
     BasicText(
         text = text,
         style = TextStyle(
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeFamily,
             color = ComponentTokens.textPrimary,
             fontSize = 14.5.sp,
             lineHeight = 16.sp,
@@ -1271,7 +1271,7 @@ private fun NeighborLine(name: String, hops: Int, onNeighborClick: (String) -> U
     BasicText(
         text = "· $name（${hops}跳）",
         style = TextStyle(
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeFamily,
             color = ComponentTokens.textPrimary,
             fontSize = 14.5.sp,
             lineHeight = 16.sp,
