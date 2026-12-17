@@ -22,10 +22,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.help.SystemClockPort
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
 
@@ -56,7 +56,7 @@ internal fun ChronicleScreen(
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 18.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             modifier = Modifier
                 .align(Alignment.TopStart)
@@ -172,7 +172,7 @@ private fun PanelTitle(text: String) {
         style = TextStyle(
             color = ComponentTokens.textPrimary,
             fontSize = 18.sp,
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeTitleFamily,
         ),
         modifier = Modifier.padding(bottom = 8.dp),
     )
@@ -194,7 +194,7 @@ private fun ReasonLine(text: String) {
         style = TextStyle(
             color = ComponentTokens.brandCopper,
             fontSize = 13.sp,
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeFamily,
         ),
         modifier = Modifier.padding(vertical = 4.dp),
     )
@@ -236,7 +236,7 @@ private fun ActionRow(label: String, onAction: () -> Unit) {
         style = TextStyle(
             color = ComponentTokens.colorLink,
             fontSize = 14.sp,
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeFamily,
         ),
         modifier = Modifier
             .padding(vertical = 6.dp)
@@ -250,12 +250,12 @@ private val PanelText: TextStyle
     @Composable get() = TextStyle(
         color = ComponentTokens.textPrimary,
         fontSize = 15.sp,
-        fontFamily = FontFamily.Serif,
+        fontFamily = InkFonts.composeFamily,
     )
 
 private val PanelHintStyle: TextStyle
     @Composable get() = TextStyle(
         color = ComponentTokens.textTertiary,
         fontSize = 13.sp,
-        fontFamily = FontFamily.Serif,
+        fontFamily = InkFonts.composeFamily,
     )
