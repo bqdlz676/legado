@@ -69,6 +69,7 @@ import io.legado.app.ui.map.globe.host.GlobeHostController
 import io.legado.app.ui.map.globe.host.GlobeScreenHost
 import io.legado.app.ui.map.globe.host.MapLayerToggles
 import io.legado.app.ui.map.globe.offline.TextureKind
+import io.legado.app.ui.map.planar.relativity.RelativityPlanarPanel
 import io.legado.app.utils.NetworkUtils
 import io.legado.app.ui.map.sandbox.SandboxScreenHost
 import io.legado.app.ui2.skin.compose.LocalSkin
@@ -475,9 +476,19 @@ private fun MapPane(
         }
 
         MapMode.PLANAR -> {
-            // 平面入口：既有平面地图是 WebView 宿主 Activity，Compose 树内不可嵌套 Activity，
-            // 以启动卡进入；点击经 onLaunchPlanar 拉起 PlaceMapActivity。
-            PlanarLaunchCard(onEnter = onLaunchPlanar, onSwitchGlobe = onSwitchGlobe)
+            // 平面槽上下两段：上挂相对论同源平面面板（星下点轨迹 + 可见圈 + 四段数值，只读冻结 JSON）；
+            // 下段仍是既有 WebView 平面地图启动卡（PlaceMapActivity 不可在 Compose 树内嵌套）。
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(ComponentTokens.spaceSm),
+                verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
+            ) {
+                RelativityPlanarPanel(modifier = Modifier.weight(1f))
+                Box(modifier = Modifier.weight(1f)) {
+                    PlanarLaunchCard(onEnter = onLaunchPlanar, onSwitchGlobe = onSwitchGlobe)
+                }
+            }
         }
 
         MapMode.CROSSING -> {

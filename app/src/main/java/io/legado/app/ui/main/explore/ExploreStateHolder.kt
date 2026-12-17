@@ -15,6 +15,8 @@ import io.legado.app.ui.main.RelationActivity
 import io.legado.app.ui.main.library.AllusionIndexActivity
 import io.legado.app.ui.main.library.ArtifactDetailActivity
 import io.legado.app.ui.main.library.LibraryIndexActivity
+import io.legado.app.ui.map.globe.host.GlobeActivity
+import io.legado.app.ui.tool.relativity.RelativityLabActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -145,5 +147,21 @@ internal fun exploreLibraryEntries(): List<ContentLibraryEntry> = listOf(
         subtitle = "名物图录 · 十八类",
         status = LibraryEntryStatus.READY,
         target = ExploreTarget.ActivityTarget(ArtifactDetailActivity::class.java),
+    ),
+    // 相对论专题两段入口（RELAENTRY）：演示段进地球仪壳，顶栏「相对论」签开四段序列覆盖层；
+    // 实验室段进独立滑杆宿主。两处读数都回 topics/relativity 冻结数据包，本入口不复制数据。
+    ContentLibraryEntry(
+        key = "relativity_demo",
+        title = "时空观象",
+        subtitle = "相对论卫星 · 四段序列地球仪演示",
+        status = LibraryEntryStatus.READY,
+        target = ExploreTarget.ActivityTarget(GlobeActivity::class.java),
+    ),
+    ContentLibraryEntry(
+        key = "relativity_lab",
+        title = "相对论实验室",
+        subtitle = "高度滑杆 · 双曲线与双钟对照",
+        status = LibraryEntryStatus.READY,
+        target = ExploreTarget.ActivityTarget(RelativityLabActivity::class.java),
     ),
 )
