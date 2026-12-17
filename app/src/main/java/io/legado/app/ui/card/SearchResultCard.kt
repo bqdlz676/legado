@@ -18,10 +18,10 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 
 /**
  * 搜索结果卡（切片-25「六、搜索结果卡」逐字落地）。
@@ -117,7 +117,7 @@ fun SearchResultCard(
                             color = CardTokens.ink,
                             // 14sp：规格书名主标题字号；适用：行内最高一级标题。
                             fontSize = 14.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeTitleFamily,
                         ),
                     )
                     // 在线源小标签：仅 isOnline 渲染；适用：在线源结果追加在本地之后时的来源区分。
@@ -133,7 +133,7 @@ fun SearchResultCard(
                             color = CardTokens.stoneBlue,
                             // 10sp：规格作者·年份次级标注字号；适用：作者与朝代年份行。
                             fontSize = 10.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
                     BasicText(
@@ -142,7 +142,7 @@ fun SearchResultCard(
                             color = CardTokens.cloudGray,
                             // 10sp：规格字数·进度辅助标注字号；适用：字数与阅读进度行。
                             fontSize = 10.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
                 }
@@ -154,7 +154,7 @@ fun SearchResultCard(
                     color = CardTokens.stoneBlue,
                     // 8sp：规格来源标签字号，卡片内最低一级注记；适用：行尾来源注记。
                     fontSize = 8.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -185,7 +185,7 @@ private fun OnlineSourceTag() {
             style = TextStyle(
                 color = CardTokens.warmGold,
                 fontSize = 8.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
