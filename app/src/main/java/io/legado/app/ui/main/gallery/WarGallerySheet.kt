@@ -26,11 +26,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.help.chrono.ContextAnchor
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.read.ink.InkTimelineActivity
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkHalfSheet
@@ -316,7 +316,7 @@ private fun GalleryRow(
                         color = Color(palette.gold1),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                     ),
                 )
             }
@@ -328,7 +328,7 @@ private fun GalleryRow(
                         color = Color(palette.textPrimary),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                     ),
                 )
                 BasicText(
@@ -337,7 +337,7 @@ private fun GalleryRow(
                         // 副标题取次阶文字槽 textSecondary：比标题弱一档，说明文字不抢主文。
                         color = Color(palette.textSecondary),
                         fontSize = 12.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
             }
