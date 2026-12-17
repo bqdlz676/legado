@@ -211,20 +211,19 @@ internal object ManifestJson {
                 when (c) {
                     '"' -> { pos++; return out.toString() }
                     '\\' -> {
-                        pos++
+                        pos++ // 吞反斜杠
                         when (src[pos]) {
-                            '"' -> out.append('"')
-                            '\\' -> out.append('\\')
-                            '/' -> out.append('/')
-                            'b' -> out.append('\b')
-                            'f' -> out.append('\u000C')
-                            'n' -> out.append('\n')
-                            'r' -> out.append('\r')
-                            't' -> out.append('\t')
-                            'u' -> out.append(readUnicode())
+                            '"' -> { out.append('"'); pos++ }
+                            '\\' -> { out.append('\\'); pos++ }
+                            '/' -> { out.append('/'); pos++ }
+                            'b' -> { out.append('\b'); pos++ }
+                            'f' -> { out.append('\u000C'); pos++ }
+                            'n' -> { out.append('\n'); pos++ }
+                            'r' -> { out.append('\r'); pos++ }
+                            't' -> { out.append('\t'); pos++ }
+                            'u' -> readUnicodeInto(out)
                             else -> throw IllegalStateException("未知转义 \\${src[pos]}")
                         }
-                        pos++
                     }
                     else -> { out.append(c); pos++ }
                 }
@@ -232,10 +231,40 @@ internal object ManifestJson {
             throw IllegalStateException("字符串未闭合")
         }
 
-        /** 读 `\uXXXX` 四位十六进制码位；非法码位抛异常由入口返 null。 */
-        private fun readUnicode(): Char {
-            val hex = src.substring(pos + 1, pos + 5)
-            return hex.toInt(16).toChar()
+        /**
+         * 读 `\uXXXX` 四位十六进制码位（大小写皆可）写入 [out]；入口 pos 指向 `u`。
+         * 高位代理（D800–DBFF）紧跟 `\u` 低位代理（DC00–DFFF）时按 UTF-16 依次写入
+         * 两个 Char；长度不足 / 非 hex / 失配代理对抛异常，由入口收口返 null。
+         */
+        private fun readUnicodeInto(out: StringBuilder) {
+            if (!isHex4(pos + 1)) throw IllegalStateException("非法 \\uXXXX 转义")
+            val high = src.substring(pos + 1, pos + 5).toInt(16)
+            pos += 5
+            if (high in 0xD800..0xDBFF) {
+                // 代理对：紧随 `\u` 且四位 hex 落在低位代理区，否则为畸形串。
+                if (pos + 6 <= src.length && src[pos] == '\\' && src[pos + 1] == 'u' &&
+                    isHex4(pos + 2)
+                ) {
+                    val low = src.substring(pos + 2, pos + 6).toInt(16)
+                    if (low in 0xDC00..0xDFFF) {
+                        pos += 6
+                        out.append(high.toChar())
+                        out.append(low.toChar())
+                        return
+                    }
+                }
+                throw IllegalStateException("高位代理缺少低位代理")
+            }
+            out.append(high.toChar())
+        }
+
+        /** 四位十六进制校验：start 起满 4 位且字符均为 hex（大小写皆可）。 */
+        private fun isHex4(start: Int): Boolean {
+            if (start + 4 > src.length) return false
+            for (i in start until start + 4) {
+                if (src[i] !in '0'..'9' && src[i] !in 'a'..'f' && src[i] !in 'A'..'F') return false
+            }
+            return true
         }
 
         /** 读字面量：true / false / null；拼写不符抛异常由入口收口。 */

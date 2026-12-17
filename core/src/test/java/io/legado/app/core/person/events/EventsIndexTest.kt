@@ -94,4 +94,31 @@ class EventsIndexTest {
         assertTrue(mode is EventsPath.Mode.Empty)
         assertNull((mode as? EventsPath.Mode.LegacySingle)?.reason)
     }
+
+    /** `\uXXXX` 基本解码：BMP 汉字按码位还原，大小写 hex 均可，四位 hex 全部被消费。 */
+    @Test
+    fun `Unicode转义 基本码位解码为汉字`() {
+        // 红点：hex 未消费导致字面十六进制泄漏，或码位换算错位，断言红。
+        val upper = EventsJson.parse("{\"s\":\"\\u4E2D\"}")
+        val lower = EventsJson.parse("{\"s\":\"\\u4e2d\"}")
+        assertEquals("大写 hex 解码为 中", "中", EventsJson.str(EventsJson.obj(upper)["s"]))
+        assertEquals("小写 hex 解码为 中", "中", EventsJson.str(EventsJson.obj(lower)["s"]))
+    }
+
+    /** 代理对：高位 + 低位 `\u` 拼成增补平面 emoji，UTF-16 两 Char 依次落串。 */
+    @Test
+    fun `Unicode转义 高低位代理对拼成增补字符`() {
+        // 红点：第二个 \u 的反斜杠 / u 未消费，或代理对劈成两个孤立代理，断言红。
+        val root = EventsJson.parse("{\"s\":\"\\ud83d\\ude00\"}")
+        assertEquals("代理对拼成 😀", "😀", EventsJson.str(EventsJson.obj(root)["s"]))
+    }
+
+    /** 非法 `\u`：不足四位 / 非 hex / 孤立高位代理，抛异常由入口收口为 null。 */
+    @Test
+    fun `畸形输入 非法Unicode转义返null`() {
+        // 红点：非法 \u 被放行成字面泄漏或落残缺串，断言红。
+        assertNull("hex 不足四位返 null", EventsJson.parse("\"\\u4e2\""))
+        assertNull("hex 含非 hex 字符返 null", EventsJson.parse("\"\\u4g2d\""))
+        assertNull("孤立高位代理返 null", EventsJson.parse("\"\\ud83d\""))
+    }
 }
