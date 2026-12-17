@@ -22,6 +22,7 @@ import io.legado.app.help.SystemClockPort
 import io.legado.app.help.cloudread.CloudReadSync
 import io.legado.app.help.cloudread.CloudReadSyncStatus
 import io.legado.app.help.config.No3DRuntimeState
+import io.legado.app.help.config.NoParticleRuntimeState
 import io.legado.app.ui.book.read.sharecard.ShareCardSettings
 import io.legado.app.ui.config.sound.rememberSfxRingerMode
 import io.legado.app.ui.main.search.SettingHintBridge
@@ -128,9 +129,9 @@ fun B3SettingHost(
 
             is B3SettingAction.SwitchToggle -> {
                 context.putPrefBoolean(action.key, action.next)
-                // 关 3D 落盘即刷新渲染实时态：已打开的地球仪 / 沙盘当场跟随，不待重组合。
-                // 关粒子无独立运行时态对象，消费方组合期直读偏好，这里只落盘不做流同步。
+                // 关 3D / 关粒子落盘即刷新渲染实时态：已打开的地球仪 / 沙盘 / 粒子层当场跟随，不待重组合。
                 if (action.key == PreferKey.no3D) No3DRuntimeState.setNo3D(action.next)
+                if (action.key == PreferKey.noParticle) NoParticleRuntimeState.setNoParticle(action.next)
             }
 
             is B3SettingAction.PickThemeMode -> context.putPrefString(PreferKey.themeMode, action.value)
