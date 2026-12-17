@@ -7,6 +7,8 @@ import io.legado.app.ui.map.globe.astro.cosmo.CosmoState
 import io.legado.app.ui.map.globe.astro.cosmo.Jieqi
 import io.legado.app.ui.map.globe.offline.DegradationLevel
 import io.legado.app.ui.map.globe.offline.TextureKind
+import io.legado.app.ui.map.globe.mesh.DisposeLedger
+import io.legado.app.ui.map.globe.mesh.DisposeTrack
 import io.legado.app.ui.map.globe.render.FrameSnapshot
 import io.legado.app.ui.map.globe.replay.campaign.Campaign
 import java.util.Calendar
@@ -31,6 +33,27 @@ class GlobeHostController(
      */
     val layerToggles: MapLayerToggles = MapLayerToggles(),
 ) {
+
+    /**
+     * 三轨释放对账台账（geometry / texture / material，切片-08）。
+     * 纯 JVM 元数据层：登记在册资源的创建 / 释放计数，离开页面时由宿主 onDispose 调
+     * [releaseAllDisposables] 逐项销账；真实 GL 对象销毁由渲染层 pass 执行。
+     */
+    val disposeLedger: DisposeLedger = DisposeLedger()
+
+    /** 登记一件在册资源（几何 / 纹理 / 材质轨）。 */
+    fun registerDisposable(handle: String, track: DisposeTrack) =
+        disposeLedger.register(handle, track)
+
+    /** 释放一件在册资源；幂等，重复释放不计数。 */
+    fun releaseDisposable(handle: String, track: DisposeTrack) =
+        disposeLedger.release(handle, track)
+
+    /** 离开页面：销账台账内全部在册资源，返回三轨是否归零。 */
+    fun releaseAllDisposables(): Boolean = disposeLedger.releaseAll()
+
+    /** 三轨是否全部释放归零（只读断言，不触发清理）。 */
+    val disposablesDisposedAll: Boolean get() = disposeLedger.disposedAll()
 
     // ───────────────────── 帧驱动 ─────────────────────
 

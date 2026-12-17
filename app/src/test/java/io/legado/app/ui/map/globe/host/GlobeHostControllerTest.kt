@@ -2,6 +2,7 @@ package io.legado.app.ui.map.globe.host
 
 import io.legado.app.ui.map.globe.offline.DegradationLevel
 import io.legado.app.ui.map.globe.offline.TextureKind
+import io.legado.app.ui.map.globe.mesh.DisposeTrack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -167,5 +168,17 @@ class GlobeHostControllerTest {
         assertEquals(30, rounds["mongol_west"])
         assertEquals(15, rounds["viking_sea"])
         assertEquals(10, rounds["columbus_atlantic"])
+    }
+
+    @Test
+    fun `离开页面销账三轨台账并归零`() {
+        val host = newHost()
+        host.registerDisposable("sphere-geo", DisposeTrack.GEOMETRY)
+        host.registerDisposable("day-sat", DisposeTrack.TEXTURE)
+        host.registerDisposable("ocean-mat", DisposeTrack.MATERIAL)
+        assertFalse(host.disposablesDisposedAll)
+
+        assertTrue(host.releaseAllDisposables())
+        assertTrue(host.disposablesDisposedAll)
     }
 }

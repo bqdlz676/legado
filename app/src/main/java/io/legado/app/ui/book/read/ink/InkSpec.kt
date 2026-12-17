@@ -1,5 +1,7 @@
 package io.legado.app.ui.book.read.ink
 
+import io.legado.app.help.DeviceLowSpec
+import io.legado.app.help.LowSpecPolicy
 import io.legado.app.ui.book.read.vertical.VerticalTokens
 
 /**
@@ -62,6 +64,12 @@ object InkSpec {
     /** 当前是否低端档位。 */
     fun isLowSpec(): Boolean = overrideLowSpec ?: detectedLowSpec
 
+    /**
+     * 低端降级三开关（粒子减半 / 阴影关 / fog 缩），单一来源收口在 [DeviceLowSpec.policy]。
+     * 渲染 / 动画层按本策略取档，不在各消费方另行解释 lowSpec 布尔。
+     */
+    fun lowSpecPolicy(): LowSpecPolicy = DeviceLowSpec.policy(isLowSpec())
+
     /** 氛围粒子数：低端减半；[full] 常规颗数，[low] 低端颗数；负值 / 缺额回落 0，不抛异常。 */
     fun particleCount(full: Int, low: Int, lowSpec: Boolean): Int =
         if (lowSpec) low.coerceAtLeast(0) else full.coerceAtLeast(0)
@@ -97,8 +105,8 @@ object InkSpec {
     }
 
     private fun detectLowSpec(): Boolean {
-        val cores = Runtime.getRuntime().availableProcessors()
-        val heapGb = Runtime.getRuntime().maxMemory() / 1024.0 / 1024.0 / 1024.0
-        return heuristicLowSpec(cores, heapGb)
+        // 统一判定入口收口到 DeviceLowSpec：核数 <4 或整机 RAM <4GB；读数缺失保守兜底不崩。
+        // 既有 heuristicLowSpec（堆上限口径）保留为旧分支，供历史测试与兜底口径对照，不删。
+        return DeviceLowSpec.detectRuntime()
     }
 }

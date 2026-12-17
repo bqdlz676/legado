@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -106,6 +107,11 @@ fun GlobeScreenHost(
 ) {
     var snapshot by remember {
         mutableStateOf(host.frame(0.016, System.currentTimeMillis()))
+    }
+    // 离开页面 / 拆树即销账三轨资源台账（geometry / texture / material，切片-08）；
+    // 真实 GL 句柄销毁由渲染层 pass 执行，这里只保证在册资源逐项释放对账归零。
+    DisposableEffect(Unit) {
+        onDispose { host.releaseAllDisposables() }
     }
     var lastFrameNanos by remember { mutableStateOf(0L) }
     var viewport by remember { mutableStateOf(0f to 0f) }
