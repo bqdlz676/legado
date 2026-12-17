@@ -189,16 +189,24 @@ jobs:
           # 这里补上 docs；并把闸口抬到 30 分钟。
           # 2026-12-09 追加 app/src：astro_check_pyramid.py 的契约校验要读
           # app/src/main/java/.../astro/contract/SkyParams.kt，sparse 缺 app/src 会 FileNotFoundError。
+          # 追加 core/host：Host catalog consistency gate 要按源码复算名册，缺该目录会 FileNotFoundError。
           sparse-checkout: |
             data
             data_scripts
             docs
             app/src
+            core/src/main/java/io/legado/app/core/host
             .github
             gradle.properties
 
       - name: Compile gate scripts (syntax only, no Gradle)
         run: python3 -m py_compile data_scripts/*.py
+
+      - name: Host catalog consistency gate
+        run: |
+          # 名册分片由 data_scripts/gen-host-catalog.py 从 core/host 源码生成；
+          # --check 只比对不写，名册漂移 / 幽灵条目回填都会在此判红，不依赖 JDK/Gradle。
+          python3 data_scripts/gen-host-catalog.py --check
 
       - name: Report fields gate (EMPTY rc=2 neutral)
         run: |
