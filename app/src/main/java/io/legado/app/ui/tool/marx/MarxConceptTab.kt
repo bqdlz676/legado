@@ -21,10 +21,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.read.ink.InkTokens
 import io.legado.app.ui.main.ForceLink
 import io.legado.app.ui.main.ForceNode
@@ -63,7 +63,7 @@ fun MarxConceptTab(
                 style = TextStyle(
                     color = InkTokens.TEXT_PRIMARY,
                     fontSize = 16.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontWeight = FontWeight.Bold,
                 ),
             )
@@ -136,7 +136,7 @@ private fun ConceptTimeList(concepts: List<MarxConceptView>) {
                 style = TextStyle(
                     color = InkTokens.BRAND_GOLD,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontWeight = FontWeight.Bold,
                 ),
                 modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
@@ -170,7 +170,7 @@ internal fun ConceptSheetContent(concept: MarxConceptView, concepts: List<MarxCo
         Spacer(Modifier.height(10.dp))
         BasicText(
             text = "原文摘录",
-            style = TextStyle(color = InkTokens.TEXT_SECONDARY, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = InkTokens.TEXT_SECONDARY, fontSize = 12.sp, fontFamily = InkFonts.composeFamily),
         )
         BasicText(
             text = concept.quote?.takeIf { it.isNotBlank() } ?: "摘录待核（公版原文回源后补录）",
