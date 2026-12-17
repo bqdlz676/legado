@@ -27,13 +27,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookGroup
 import io.legado.app.help.book.isLocal
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -349,7 +349,7 @@ private fun OverflowPanel(
                 style = TextStyle(
                     color = ComponentTokens.stoneBlue,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                     fontWeight = FontWeight.Medium,
                 ),
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
@@ -409,7 +409,7 @@ private fun OverflowRow(
                     else -> ComponentTokens.textSecondary
                 },
                 fontSize = 14.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -445,7 +445,7 @@ private fun ConfirmDialog(
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 17.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontWeight = FontWeight.SemiBold,
                 ),
             )
@@ -455,7 +455,7 @@ private fun ConfirmDialog(
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
             Spacer(Modifier.height(18.dp))
