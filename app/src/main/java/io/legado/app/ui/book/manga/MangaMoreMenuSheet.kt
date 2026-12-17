@@ -16,12 +16,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.FrostPanel
 import io.legado.app.ui.components.InkHalfSheet
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.read.ink.InkIconButton
 import io.legado.app.ui2.skin.compose.LocalSkin
 
@@ -94,7 +94,7 @@ private fun MangaOptionRow(option: MangaOption, onClick: () -> Unit) {
             style = TextStyle(
                 color = Color(palette.textSecondary),
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             modifier = Modifier
                 .weight(1f)
