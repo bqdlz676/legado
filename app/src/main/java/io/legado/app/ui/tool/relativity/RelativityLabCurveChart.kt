@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.motion.InkMotion
@@ -150,5 +151,5 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSeries(
         moveTo(series.first().x, series.first().y)
         series.drop(1).forEach { lineTo(it.x, it.y) }
     }
-    drawPath(path, color = color, strokeWidth = 2f)
+    drawPath(path, color = color, style = Stroke(width = 2f, join = StrokeJoin.Round))
 }

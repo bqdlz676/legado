@@ -127,7 +127,7 @@ data class RelativityLabSnapshot(
             val derivation = readObject(context, "$ASSET_DIR/derivation.json")
             val observer = readObject(context, "$ASSET_DIR/observer_runtime.json")
 
-            val points = lab.arr("points").mapNotNull { it.toScanPoint() }
+            val points = lab.arr("points").mapNotNull { it.asJsonObjectOrNull()?.toScanPoint() }
             if (points.isEmpty()) return null
 
             val metaRange = lab.obj("meta")?.arr("altitudeRangeKm")

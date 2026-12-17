@@ -111,15 +111,15 @@ private fun DrawScope.drawBirthGrid(progress: Float) {
 private fun DrawScope.drawBirthRise(progress: Float) {
     val eased = 1f - (1f - progress) * (1f - progress)
     val baseY = size.height * (0.86f - 0.16f * eased)
+    val ridgeStep = size.width / RIDGE_SEGMENTS
     val terrain = Path().apply {
         moveTo(0f, size.height)
         lineTo(0f, baseY)
-        val ridgeStep = size.width / RIDGE_SEGMENTS
         for (i in 1..RIDGE_SEGMENTS) {
             val x = ridgeStep * i
             // 定点起伏：正弦叠加出丘陵 / 山脊轮廓，相位固定不随帧跳动。
             val ridge = baseY - RIDGE_AMPLITUDE_DP.dp.toPx() * eased *
-                (0.55f + 0.45f * sin(i * 1.7))
+                (0.55f + 0.45f * sin(i * 1.7).toFloat())
             lineTo(x, ridge)
         }
         lineTo(size.width, size.height)
@@ -132,7 +132,7 @@ private fun DrawScope.drawBirthRise(progress: Float) {
         for (i in 1..RIDGE_SEGMENTS) {
             val x = ridgeStep * i
             val ridge = baseY - RIDGE_AMPLITUDE_DP.dp.toPx() * eased *
-                (0.55f + 0.45f * sin(i * 1.7))
+                (0.55f + 0.45f * sin(i * 1.7).toFloat())
             lineTo(x, ridge)
         }
     }
@@ -300,7 +300,7 @@ private fun DrawScope.drawPiece(
     }
 
     // 出生落子：DROP 段棋子从天而降，错峰启动；未到落点的棋子暂不绘制。
-    val drop = pieceDrop(birthElapsed, stage, index, count)
+    val drop = pieceDrop(birthElapsed, stage, index)
     if (drop.hidden) return
     val ground = Offset(base.x + jitterX, base.y)
     val center = Offset(ground.x, ground.y - drop.offsetPx)
@@ -361,7 +361,7 @@ private fun DrawScope.drawPiece(
 
     // 棱锥内部微光流动：一粒小光核沿锥体内小幅游走，呼应「半透明自发光、内部有光流动」。
     val flow = Offset(
-        ringCenter.x + sin(nowMs / 700.0) * radius * 0.3f,
+        ringCenter.x + sin(nowMs / 700.0).toFloat() * radius * 0.3f,
         ringCenter.y - radius * 0.5f,
     )
     drawCircle(color.copy(alpha = opacity * 0.30f * breath), radius = radius * 0.16f, center = flow)
