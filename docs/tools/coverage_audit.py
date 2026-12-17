@@ -35,10 +35,12 @@ refs = git("grep", "-h", "-o", "-E", PATTERN, REF,
            "--", "app/src/main/java", ":(exclude)app/src/main/java/io/legado/app/assembly")
 seen = {line.split(".")[-2].lower() for line in refs.splitlines()}
 
-# 装配层登记单列，仅作区分，不参与"是否接进界面"的判定
-asm = git("grep", "-h", "-o", "-E", PATTERN, REF,
-          "--", "app/src/main/java/io/legado/app/assembly")
-asm_pkgs = {l.split(".")[-2].lower() for l in asm.splitlines()}
+# 装配层登记单列，仅作区分，不参与"是否接进界面"的判定。
+# 取 HostEntry 的 pkg = 行而非三段式 FQCN：三个 FQCN 允许为 null，按 FQCN 统计会漏条目。
+pkg_lines = git("grep", "-h", "-o", "-E",
+                r'pkg = "io\.legado\.app\.core\.host\.[a-z0-9_]+"', REF,
+                "--", "app/src/main/java/io/legado/app/assembly")
+asm_pkgs = {l.split('"')[1].rsplit(".", 1)[-1].lower() for l in pkg_lines.splitlines()}
 
 wired = sorted(p for p in hosts if p in seen)
 catalog_only = sorted(p for p in hosts if p in asm_pkgs and p not in seen)
