@@ -4,6 +4,7 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentPalette
 
 /**
@@ -107,8 +108,10 @@ object ShelfTokens {
     )
 
     // —— 字体（契约第 0 层；字体资源上提由 U9 收口，此处平台衬线兜底）——
-    val serifBody: FontFamily = FontFamily.Serif
-    val serifTitle: FontFamily = FontFamily.Serif
+    val serifBody: FontFamily
+        get() = InkFonts.composeFamily
+    val serifTitle: FontFamily
+        get() = InkFonts.composeTitleFamily
     val titleWeight: FontWeight = FontWeight.SemiBold
 
     // —— 卡片几何（切片-10 原文尺寸，dp/sp）——
