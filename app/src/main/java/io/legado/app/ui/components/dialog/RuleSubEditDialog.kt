@@ -14,10 +14,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 
 /**
@@ -74,7 +74,7 @@ fun RuleSubEditDialog(
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier.padding(end = 12.dp),
             )
@@ -154,7 +154,7 @@ private fun TypeChip(label: String, selected: Boolean, onClick: () -> Unit) {
                 // R78：金底标签取深墨（金底 8.06），去掉纸白压金底（2.01 不达标）；未选同为正文墨。
                 color = ComponentTokens.textPrimary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
