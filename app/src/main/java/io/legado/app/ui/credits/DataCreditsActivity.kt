@@ -17,9 +17,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import io.legado.app.help.credits.DataCreditEntry
 import io.legado.app.help.credits.DataCredits
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.ToolPageScaffold
 
@@ -74,7 +74,7 @@ private fun CreditCard(entry: DataCreditEntry) {
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = DataCreditsTokens.assetSize,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
             BasicText(
@@ -82,7 +82,7 @@ private fun CreditCard(entry: DataCreditEntry) {
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = DataCreditsTokens.sourceSize,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
