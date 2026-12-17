@@ -21,9 +21,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.LoaderDots
 
@@ -78,7 +78,7 @@ fun SearchFallbackBody(
             text = SearchTokens.EMPTY_TITLE,
             style = TextStyle(
                 color = SearchTokens.TEXT_PRIMARY,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontSize = 14.sp,
             ),
         )
@@ -88,7 +88,7 @@ fun SearchFallbackBody(
             text = guide,
             style = TextStyle(
                 color = SearchTokens.TEXT_TERTIARY,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 12.sp,
             ),
         )
@@ -227,7 +227,7 @@ fun SearchTipBar(
             text = message,
             style = TextStyle(
                 color = SearchTokens.TEXT_ACCENT,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 12.sp,
             ),
             modifier = Modifier
@@ -245,7 +245,7 @@ fun SearchTipBar(
                     text = actionLabel,
                     style = TextStyle(
                         color = SearchTokens.TEXT_ACCENT,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                         fontSize = 12.sp,
                     ),
                 )
@@ -272,7 +272,7 @@ private fun RetryButton(label: String, onClick: () -> Unit) {
             text = label,
             style = TextStyle(
                 color = SearchTokens.TEXT_ACCENT,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 13.sp,
             ),
         )

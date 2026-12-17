@@ -41,7 +41,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -52,6 +51,7 @@ import io.legado.app.core.host.moonphase.MoonphaseStage
 import io.legado.app.help.chrono.Chronology
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.NoParticleRuntimeState
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkDivider
 import io.legado.app.ui.components.InkDividerVariant
@@ -312,7 +312,7 @@ private fun HeaderBlock(
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 34.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.SemiBold,
             ),
             modifier = Modifier.graphicsLayer(scaleX = pulse, scaleY = pulse),
@@ -384,7 +384,7 @@ private fun LinkBackRow(state: ChronoViewState, onBackToSky: () -> Unit, modifie
                     style = TextStyle(
                         color = ComponentTokens.textTertiary,
                         fontSize = 12.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                     modifier = Modifier.weight(1f),
                 )
@@ -411,7 +411,7 @@ private fun LinkAction(label: String, onClick: () -> Unit) {
         style = TextStyle(
             color = ComponentTokens.brandGold,
             fontSize = 13.sp,
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeFamily,
         ),
         modifier = Modifier
             .clip(RoundedCornerShape(ComponentTokens.chipRadius))
@@ -464,7 +464,7 @@ private fun ArrowButton(label: String, onClick: () -> Unit) {
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -573,7 +573,7 @@ private fun MoonPhaseCard(slot: MoonPhaseSlot?, modifier: Modifier = Modifier) {
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                     ),
                 )
                 BasicText(
