@@ -35,7 +35,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.DialogFragment
@@ -50,6 +49,7 @@ import io.legado.app.help.glide.ImageLoader
 import io.legado.app.help.glide.OkHttpModelLoader
 import io.legado.app.help.source.SourceVerificationHelp
 import io.legado.app.model.ImageProvider
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -148,7 +148,7 @@ class VerificationCodeDialog() : DialogFragment() {
                             style = TextStyle(
                                 color = ComponentTokens.textSecondary,
                                 fontSize = 13.sp,
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = InkFonts.composeFamily,
                             ),
                             modifier = Modifier.weight(1f),
                         )
@@ -193,7 +193,7 @@ class VerificationCodeDialog() : DialogFragment() {
                                 style = TextStyle(
                                     color = ComponentTokens.textTertiary,
                                     fontSize = 13.sp,
-                                    fontFamily = FontFamily.Serif,
+                                    fontFamily = InkFonts.composeFamily,
                                 ),
                             )
 
@@ -202,7 +202,7 @@ class VerificationCodeDialog() : DialogFragment() {
                                 style = TextStyle(
                                     color = ComponentTokens.textTertiary,
                                     fontSize = 13.sp,
-                                    fontFamily = FontFamily.Serif,
+                                    fontFamily = InkFonts.composeFamily,
                                 ),
                             )
                         }
@@ -215,7 +215,7 @@ class VerificationCodeDialog() : DialogFragment() {
                         textStyle = TextStyle(
                             color = ComponentTokens.textPrimary,
                             fontSize = 15.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
