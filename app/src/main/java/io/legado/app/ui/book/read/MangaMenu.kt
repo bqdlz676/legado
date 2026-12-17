@@ -37,7 +37,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
@@ -51,6 +50,7 @@ import io.legado.app.ui.components.SpringEnterState
 import io.legado.app.ui.components.springEnter
 import io.legado.app.ui.components.frostGlass
 import io.legado.app.ui.components.contract.ComponentSystemParams
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.read.ink.InkIconButton
 import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.utils.openUrl
@@ -252,7 +252,7 @@ fun MangaMenuOverlay(
                     style = TextStyle(
                         color = Color(palette.textPrimary),
                         fontSize = 16.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                     maxLines = 1,
                 )
@@ -284,7 +284,7 @@ fun MangaMenuOverlay(
                         // 书源行属次级正文：取皮肤二级文字槽，与主标题拉开层次。
                         color = Color(palette.textSecondary),
                         fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
             }
@@ -425,7 +425,7 @@ private fun ChapterChip(text: String, menu: MangaMenu) {
                 // 章节名属三级辅助字：取皮肤三级文字槽，弱化在书源行之后。
                 color = Color(palette.textTertiary),
                 fontSize = 13.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -449,7 +449,7 @@ private fun BarAction(text: String, onClick: () -> Unit) {
                 // 翻页动作标签属次级正文：二级文字槽，与滑杆三级占位区分。
                 color = Color(palette.textSecondary),
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -571,7 +571,7 @@ private fun FollowUpCapsule(
             style = TextStyle(
                 color = statusColor,
                 fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         if (follow.running) {
