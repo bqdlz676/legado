@@ -463,6 +463,15 @@ internal object HostCatalogShard01 {
             dependsOnAndroid = false
         ),
         HostEntry(
+            pkg = "io.legado.app.core.host.readingscrinium",
+            domain = "scrinium",
+            displayName = "Readingscrinium",
+            modelFqcn = "io.legado.app.core.host.readingscrinium.ScriniumSpec",
+            hostFqcn = "io.legado.app.core.host.readingscrinium.ReadingscriniumHost",
+            statsFqcn = "io.legado.app.core.host.readingscrinium.ReadingscriniumStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
             pkg = "io.legado.app.core.host.readingtimer",
             domain = "misc",
             displayName = "Reading Timer",
