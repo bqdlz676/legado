@@ -30,11 +30,11 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.rememberInkGesture
@@ -137,7 +137,7 @@ private fun VideoTopBar(title: String, onBack: () -> Unit) {
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = 18.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
         }
@@ -146,7 +146,7 @@ private fun VideoTopBar(title: String, onBack: () -> Unit) {
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 17.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.SemiBold,
             ),
             maxLines = 1,
@@ -195,11 +195,12 @@ private fun VideoControlBar(
     }
 }
 
-private val timeTextStyle = TextStyle(
-    color = ComponentTokens.textPrimary,
-    fontSize = 12.sp,
-    fontFamily = FontFamily.SansSerif,
-)
+private val timeTextStyle: TextStyle
+    get() = TextStyle(
+        color = ComponentTokens.textPrimary,
+        fontSize = 12.sp,
+        fontFamily = InkFonts.composeSansFamily,
+    )
 
 /** 进度轨道：暖金已播段 + 次阶轨道；点按/拖动按落点比例回调，比例夹取 0..1。 */
 @Composable
@@ -284,7 +285,7 @@ private fun BarTextEntry(label: String, onClick: () -> Unit) {
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
