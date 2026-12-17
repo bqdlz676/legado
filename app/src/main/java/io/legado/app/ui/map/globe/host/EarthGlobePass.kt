@@ -14,7 +14,11 @@ import io.legado.app.ui.map.globe.geo.Geo
 import io.legado.app.ui.map.globe.replay.FactionPalette
 import io.legado.app.ui.map.globe.render.FieldGlowOverlay
 import io.legado.app.ui.map.globe.render.FrameSnapshot
+import kotlin.math.cos
 import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
  * 地球仪态 pass（D45 从 [GlobeScreenHost] 下沉）：散点星场、大气辉光、海洋球壳、
@@ -43,20 +47,49 @@ internal fun EarthGlobePass(
     }
 
     // 程序化星空：固定不动，地球在里面自转（切片 19）。
+    // 性能：900 颗星逐颗调 GlobeProjection.project 会每帧 new 2700+ 个 Vec3/ProjectedPoint，
+    // 再走 900 次 Compose drawCircle；这里改为同式零分配内联投影 + android.graphics.Paint 直绘，
+    // 贴图数学与 project 逐式一致（normalize → tiltAroundX → rotateY → rotateX → 正交投影）。
     val stars = host.controller.scene.starField.stars
-    stars.forEach { star ->
-        val p = proj.project(star.direction)
-        if (p.depth > 0f) {
-            val starColor = if (star.gold) {
-                Color(GlobeTokens.brandGold)
-            } else {
-                Color(GlobeTokens.bgPage)
+    if (stars.isNotEmpty()) {
+        val rot = host.controller.scene.rotator
+        val tiltRad = GlobeConfig.AXIAL_TILT_DEG * Geo.DEG2RAD
+        val yawRad = rot.yawDeg * Geo.DEG2RAD
+        val pitchRad = rot.pitchDeg * Geo.DEG2RAD
+        val cTilt = cos(tiltRad)
+        val sTilt = sin(tiltRad)
+        val cYaw = cos(yawRad)
+        val sYaw = sin(yawRad)
+        val cPitch = cos(pitchRad)
+        val sPitch = sin(pitchRad)
+        val halfW = w / 2f
+        val halfH = h / 2f
+        val goldArgb = (GlobeTokens.brandGold and 0xFFFFFFFFL).toInt()
+        val paperArgb = (GlobeTokens.bgPage and 0xFFFFFFFFL).toInt()
+        val starCanvas = drawContext.canvas.nativeCanvas
+        val starPaint = starFieldPaint
+        for (star in stars) {
+            val d = star.direction
+            val len = sqrt(d.x * d.x + d.y * d.y + d.z * d.z)
+            val nx = if (len < 1e-12) 0.0 else d.x / len
+            val ny = if (len < 1e-12) 0.0 else d.y / len
+            val nz = if (len < 1e-12) 0.0 else d.z / len
+            val ty = ny * cTilt - nz * sTilt
+            val tz = ny * sTilt + nz * cTilt
+            val yx = nx * cYaw + tz * sYaw
+            val yz = -nx * sYaw + tz * cYaw
+            val py = ty * cPitch - yz * sPitch
+            val pz = ty * sPitch + yz * cPitch
+            if (pz > 0.0) {
+                starPaint.color = if (star.gold) goldArgb else paperArgb
+                starPaint.alpha = (star.brightness * 255f).roundToInt().coerceIn(0, 255)
+                starCanvas.drawCircle(
+                    halfW + (yx * radiusPx).toFloat(),
+                    halfH - (py * radiusPx).toFloat(),
+                    star.sizePx,
+                    starPaint,
+                )
             }
-            drawCircle(
-                color = starColor.copy(alpha = star.brightness),
-                radius = star.sizePx,
-                center = Offset(p.x, p.y),
-            )
         }
     }
 
@@ -219,6 +252,11 @@ private fun projOf(host: GlobeHostController, w: Float, h: Float): GlobeProjecti
         yawDeg = rotator.yawDeg,
         pitchDeg = rotator.pitchDeg,
     )
+}
+
+/** 星空直绘画笔：单例复用，避免每帧 new Paint；只在 UI 线程的本 pass 内使用。 */
+private val starFieldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    style = Paint.Style.FILL
 }
 
 /** 地貌数据色（Int RGB）→ Compose Color；12 色 token 之外的地貌色只走门面 spec 派生。 */
