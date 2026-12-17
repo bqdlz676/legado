@@ -50,6 +50,23 @@ object SkyCanvasRenderer {
     var hotZones: List<HotZone> = emptyList() // 热区 ≥48dp（视觉 28dp），禁加 Compose 控件（§九.4）
         private set
     private val zoneBuffer = ArrayList<HotZone>() // 热区缓冲帧间复用，主循环零 new 列表（§十四.16）
+    // 性能：叠加层画笔 / 路径 / 热区矩形跨帧复用，避免每帧 new Paint、new RectF、new HotZone。
+    private val overlayProgressPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val selectedLabelBgPaint = Paint()
+    private val selectedLabelBorderPaint = Paint().apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 1f
+    }
+    private val selectedLabelBox = RectF()
+    private val observerNeedlePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val zoneRectA = RectF()
+    private val zoneRectB = RectF()
+    private val zoneRectC = RectF()
+    private val zoneRectD = RectF()
+    private val zoneHotA = HotZone("mode-asterism", "星官", zoneRectA)
+    private val zoneHotB = HotZone("mode-constellation", "星座", zoneRectB)
+    private val zoneHotC = HotZone("view-heaven", "天外", zoneRectC)
+    private val zoneHotD = HotZone("view-earth", "地上", zoneRectD)
     private val constellationLayer = ConstellationLayer()
     private val asterismLayer = AsterismLayer()
     private val fieldLayer = FieldAllocationLayer()
@@ -206,7 +223,7 @@ object SkyCanvasRenderer {
     }
     private fun renderOverlays(canvas: Canvas, sky: SkyFrame, w: Float, h: Float, labelPaint: Paint, density: Float, placeholder: Boolean) {
         if (loadingProgress >= 0f) {
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG); paint.color = skyArgb(GlobeTokens.brandGold)
+            val paint = overlayProgressPaint; paint.color = skyArgb(GlobeTokens.brandGold)
             canvas.drawRect(0f, 0f, w * loadingProgress.coerceIn(0f, 1f), 1f, paint)
         }
         errorHint?.let {
@@ -224,7 +241,7 @@ object SkyCanvasRenderer {
     }
     /** 地上观测点金针：brandGold 竖针 + 方点（§八.11）；星点走 atlas，金针只画线 / 矩形不画圆。 */
     private fun drawObserverNeedle(canvas: Canvas, w: Float, h: Float, density: Float) {
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG); paint.color = skyArgb(GlobeTokens.brandGold)
+        val paint = observerNeedlePaint; paint.color = skyArgb(GlobeTokens.brandGold)
         val nx = w / 2f; val ny = h - NEEDLE_LEN_DP * density; val s = NEEDLE_DOT_PX * density
         canvas.drawLine(nx, h, nx, ny, paint)
         canvas.drawRect(nx - s / 2f, ny - s / 2f, nx + s / 2f, ny + s / 2f, paint)
@@ -241,10 +258,15 @@ object SkyCanvasRenderer {
         val earth = sky.mode == SkyViewMode.SKY_EARTH
         paint.color = skyArgb(if (!earth) GlobeTokens.brandGold else GlobeTokens.textTertiary); canvas.drawText("天外", rx, 24f * density, paint)
         paint.color = skyArgb(if (earth) GlobeTokens.brandGold else GlobeTokens.textTertiary); canvas.drawText("地上", rx + side, 24f * density, paint)
+        zoneRectA.set(cx - side, 0f, cx, side)
+        zoneRectB.set(cx, 0f, cx + side, side)
+        zoneRectC.set(rx, 0f, rx + side, side)
+        zoneRectD.set(rx + side, 0f, rx + 2 * side, side)
         zoneBuffer.clear()
-        zoneBuffer.add(HotZone("mode-asterism", "星官", RectF(cx - side, 0f, cx, side)))
-        zoneBuffer.add(HotZone("mode-constellation", "星座", RectF(cx, 0f, cx + side, side)))
-        zoneBuffer.add(HotZone("view-heaven", "天外", RectF(rx, 0f, rx + side, side))); zoneBuffer.add(HotZone("view-earth", "地上", RectF(rx + side, 0f, rx + 2 * side, side)))
+        zoneBuffer.add(zoneHotA)
+        zoneBuffer.add(zoneHotB)
+        zoneBuffer.add(zoneHotC)
+        zoneBuffer.add(zoneHotD)
         hotZones = zoneBuffer
     }
     /** 选中星官名：14sp 竖排；字 brandGold、底 bgOverlay 0.45、边 1px brandCopper（§六.7）。 */
@@ -252,9 +274,12 @@ object SkyCanvasRenderer {
         if (!showNames) return
         val group = asterismLayer.selectedGroup() ?: return
         paint.textSize = SkyParams.STAR_LABEL_FONT_SP * density
-        val box = RectF(8f * density, 56f * density, 48f * density, (56 + group.name.length * 14).toFloat() * density)
-        canvas.drawRect(box, Paint().apply { color = skyArgb(GlobeTokens.bgOverlay, SkyParams.ASTERISM_LABEL_BG_ALPHA_RATIO) })
-        canvas.drawRect(box, Paint().apply { color = skyArgb(GlobeTokens.brandCopper); strokeWidth = 1f; style = Paint.Style.STROKE })
+        val box = selectedLabelBox
+        box.set(8f * density, 56f * density, 48f * density, (56 + group.name.length * 14).toFloat() * density)
+        selectedLabelBgPaint.color = skyArgb(GlobeTokens.bgOverlay, SkyParams.ASTERISM_LABEL_BG_ALPHA_RATIO)
+        canvas.drawRect(box, selectedLabelBgPaint)
+        selectedLabelBorderPaint.color = skyArgb(GlobeTokens.brandCopper)
+        canvas.drawRect(box, selectedLabelBorderPaint)
         var by = 64f * density
         group.name.forEach { ch ->
             paint.color = skyArgb(GlobeTokens.brandGold)
@@ -324,9 +349,14 @@ private class SkyLineRenderer {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ring = Path()
     private val borderPath = Path()
+    // 性能：三条连线 Path 与分野虚线效果跨帧复用，每帧只 reset 不重建。
+    private val cPath = Path()
+    private val aPath = Path()
+    private val fieldDash = DashPathEffect(
+        floatArrayOf(SkyParams.FIELD_BORDER_DASH_PX, SkyParams.FIELD_BORDER_GAP_PX), 0f)
     fun render(canvas: Canvas, sky: SkyFrame, stars: ProjectedStars, constellation: ConstellationLayer, asterism: AsterismLayer, field: FieldAllocationLayer, nowMs: Long, pressStartMs: Long, contentMode: String) {
         // §八.2：按样式收拢进单条 Path，每组一次描边（星座 / 星官各一条 Path）。
-        val cPath = Path(); val aPath = Path()
+        cPath.reset(); aPath.reset()
         constellation.visibleSegments().forEach { seg -> // 星座参考线 0.8px / 灰 0.45（§六.6）
             val a = findPos(stars, seg.fromStarId) ?: return@forEach
             val b = findPos(stars, seg.toStarId) ?: return@forEach
@@ -361,8 +391,7 @@ private class SkyLineRenderer {
                 paint.style = Paint.Style.STROKE
                 paint.strokeWidth = SkyParams.FIELD_BORDER_WIDTH_PX
                 paint.color = skyArgb(GlobeTokens.brandGold, SkyParams.ASTERISM_LINE_ALPHA_RATIO)
-                paint.pathEffect = DashPathEffect(
-                    floatArrayOf(SkyParams.FIELD_BORDER_DASH_PX, SkyParams.FIELD_BORDER_GAP_PX), 0f)
+                paint.pathEffect = fieldDash
                 canvas.drawPath(borderPath, paint)
                 paint.pathEffect = null
             }
