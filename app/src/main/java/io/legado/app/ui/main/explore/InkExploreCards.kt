@@ -23,6 +23,7 @@ import androidx.compose.ui.res.painterResource
 import io.legado.app.ui.card.TopicIcons
 import io.legado.app.ui.card.TopicSlot
 import io.legado.app.ui.components.frostGlass
+import io.legado.app.ui.book.read.ink.InkFonts
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -49,8 +50,8 @@ private val CardRadius = RoundedCornerShape(14.dp)
 private val ClassicCardRadius = RoundedCornerShape(12.dp)
 
 /** 标题宋体（契约：标题 思源宋体 SemiBold；字体子集由字体模块落地，此处用 Serif 兜底） */
-private val TitleFont = FontFamily.Serif
-private val BodyFont = FontFamily.Serif
+private val TitleFont = InkFonts.composeTitleFamily
+private val BodyFont = InkFonts.composeFamily
 
 /** 卡片底色按交互态切换：默认微黄面；悬浮叠暖金微光；按压叠朱砂 8%；禁用压透明 */
 private fun cardSurface(interaction: InkCardInteraction): Brush = when {
