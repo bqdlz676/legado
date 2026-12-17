@@ -136,6 +136,13 @@
             android:exported="false"
             android:label="战役回放"
             android:theme="@style/AppTheme.Light" />
+        <!-- 相对论卫星 · 第一人称天球（az/el 落位，罗盘/陀螺仪对齐，缺件触屏拖动兜底） -->
+        <activity
+            android:name="io.legado.app.ui.map.relativity.RelativitySkyActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="天球观测"
+            android:theme="@style/AppTheme.Light" />
         <!-- 3D 地球仪（Compose 自绘宿主，接 GlobeController 门面） -->
         <activity
             android:name="io.legado.app.ui.map.globe.host.GlobeActivity"
