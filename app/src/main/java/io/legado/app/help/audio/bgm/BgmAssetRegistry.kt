@@ -79,6 +79,16 @@ object BgmAssetRegistry {
         ALL.firstOrNull { it.assetKey == assetKey }
 
     /**
+     * 五段台账总时长 / 来源校验（判据 22-7④：合计 <60s，逐段来源可溯）。
+     * 超线 / 待核 / 零时长 / 缺出处逐条进 [BgmAssetLedger.Validation.problems] 可诊断；
+     * 台账数据与逐段记录见 [BgmAssetLedger]，播放链路不重复求和。
+     */
+    fun ledgerValidation(): BgmAssetLedger.Validation = BgmAssetLedger.validate()
+
+    /** 五段台账时长合计（秒，待核段不计入，不按 0 放行）。 */
+    fun totalLedgerSeconds(): Double = BgmAssetLedger.totalDurationSeconds()
+
+    /**
      * 素材在 assets 下的相对路径解析（键位 `bgm.<suffix>` → `bgm/<suffix>.ogg`）。
      * BGM 为长循环轨，用 Ogg Vorbis 控体积；音效短轨才走 WAV。键位非法返回 null。
      */
