@@ -37,8 +37,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.map.MapSilkWeave
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.motion.InkMotion
@@ -156,7 +156,7 @@ fun SandboxScreenHost(
                     style = TextStyle(
                         color = Color(palette.textSecondary),
                         fontSize = 16.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                     ),
                 )
                 campaign?.let { meta ->
@@ -166,7 +166,7 @@ fun SandboxScreenHost(
                         style = TextStyle(
                             color = Color(palette.gold1),
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
                 }
@@ -194,7 +194,7 @@ fun SandboxScreenHost(
                         style = TextStyle(
                             color = Color(palette.gold1),
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
                     Spacer(Modifier.width(ComponentTokens.spaceLg))
@@ -218,7 +218,7 @@ fun SandboxScreenHost(
                 style = TextStyle(
                     color = Color(palette.paperRaised),
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier
                     .align(Alignment.Center)
@@ -260,7 +260,7 @@ private fun TheaterExitButton(interaction: SandboxInteraction, modifier: Modifie
             style = TextStyle(
                 color = Color(palette.gold1),
                 fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             modifier = Modifier.graphicsLayer(scaleX = exitScale, scaleY = exitScale),
         )

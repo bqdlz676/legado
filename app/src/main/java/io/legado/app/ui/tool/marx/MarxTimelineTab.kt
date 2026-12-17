@@ -22,12 +22,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.core.timeline.topic.TimelineEntry
 import io.legado.app.core.timeline.topic.TimelineKind
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.read.ink.InkTokens
 import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.InkEmptyState
@@ -98,7 +98,7 @@ fun MarxTimelineTab(
                 style = TextStyle(
                     color = InkTokens.TEXT_PRIMARY,
                     fontSize = 16.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontWeight = FontWeight.Bold,
                 ),
             )
@@ -166,7 +166,7 @@ private fun SectionBlock(
         style = TextStyle(
             color = InkTokens.TEXT_SECONDARY,
             fontSize = 12.sp,
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeFamily,
         ),
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
     )
@@ -220,7 +220,7 @@ private fun MarxChapterDirectory(
         style = TextStyle(
             color = InkTokens.TEXT_SECONDARY,
             fontSize = 12.sp,
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeFamily,
         ),
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
     )
@@ -248,7 +248,7 @@ private fun MarxChapterDirectory(
                 style = TextStyle(
                     color = InkTokens.TEXT_PRIMARY,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontWeight = FontWeight.Bold,
                 ),
                 modifier = Modifier.weight(1f),
@@ -308,7 +308,7 @@ internal fun ChapterSheetContent(chapter: MarxChapterView, group: MarxChapterGro
             style = TextStyle(
                 color = InkTokens.TEXT_SECONDARY,
                 fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         val entries = group?.chapters.orEmpty()
@@ -399,7 +399,7 @@ internal fun WorkSheetContent(entry: TimelineEntry) {
         Spacer(Modifier.height(10.dp))
         BasicText(
             text = "核心概念摘要",
-            style = TextStyle(color = InkTokens.TEXT_SECONDARY, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = InkTokens.TEXT_SECONDARY, fontSize = 12.sp, fontFamily = InkFonts.composeFamily),
         )
         BasicText(
             text = "摘要待核（公版译本节选回源后补录）",
@@ -410,7 +410,7 @@ internal fun WorkSheetContent(entry: TimelineEntry) {
         Spacer(Modifier.height(10.dp))
         BasicText(
             text = "原文摘录",
-            style = TextStyle(color = InkTokens.TEXT_SECONDARY, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = InkTokens.TEXT_SECONDARY, fontSize = 12.sp, fontFamily = InkFonts.composeFamily),
         )
         BasicText(
             text = entry.detail?.takeIf { it.isNotBlank() } ?: "摘录待核（公版原文回源后补录）",
