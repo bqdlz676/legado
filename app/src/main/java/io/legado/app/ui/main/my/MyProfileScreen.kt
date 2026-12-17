@@ -711,7 +711,7 @@ private fun StatBlock(label: String, value: String) {
             text = value,
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
-                fontFamily = InkFonts.composeTitleFamily,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 15.sp,
             ),
         )
