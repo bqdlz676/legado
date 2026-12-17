@@ -34,7 +34,7 @@ object BookSamplePortCallSite {
         Entry(
             file = "app/src/main/java/io/legado/app/help/DefaultData.kt",
             line = 98,
-            before = "appCtx.assets.open(\"books/$n\").use { ins ->",
+            before = "appCtx.assets.open(\"books/\$n\").use { ins ->",
             after = "// 样本正文改由 SampleRef.bytes 给出，调用方不再直调 assets.open",
         ),
     )
