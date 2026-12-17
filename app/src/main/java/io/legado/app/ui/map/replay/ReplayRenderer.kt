@@ -25,7 +25,9 @@ import kotlin.math.sin
  * 本 pass 只把这些状态画到画布上，不做状态裁决。消费口径对齐 D9 复核派单：
  * `director.visuals()` / `arrows()` / `clashes` / `encounters` / `sectorSurface()`。
  *
- * 分层顺序：势力多边形垫底 → 行军兵锋 → 交战 / 遭遇特效 → 棋子压最上层。
+ * 出生时序闸口（切片-07 §第一帧加载）：GRID / RISE / FOG 三段实体不现身，只由
+ * [drawReplayBirth] 画背景；DROP 段只落棋子（错峰下坠 + 落地涟漪）；READY 后势力面 /
+ * 兵锋 / 交战特效才上屏。分层顺序：势力多边形垫底 → 行军兵锋 → 交战 / 遭遇特效 → 棋子压最上层。
  * 颜色只走 [ReplayTokens] / [ReplaySurface] 既有 token，不在本层另写色号。
  */
 internal fun DrawScope.drawReplayEntities(
@@ -33,6 +35,11 @@ internal fun DrawScope.drawReplayEntities(
     nowMs: Long,
     textPaint: Paint,
 ) {
+    val birthElapsed = director.birthElapsedMs(nowMs)
+    val stage = director.birthStage(nowMs)
+    // 出生前段：经纬网 / 隆起 / 沉雾阶段不画任何实体，避免棋子与箭头提前透出。
+    if (stage == BirthStage.GRID || stage == BirthStage.RISE || stage == BirthStage.FOG) return
+
     val armies = director.armies()
     val sectors = director.sectorSurface()
     val anchors = buildList {
@@ -41,11 +48,120 @@ internal fun DrawScope.drawReplayEntities(
     }
     val proj = ReplayProjection.from(anchors, size.width, size.height)
 
-    sectors.forEach { (sector, surface) -> drawSector(sector, surface, proj) }
-    director.arrows().forEach { drawArrow(it, proj, nowMs) }
-    director.encounters.forEach { drawEncounter(it, proj, nowMs) }
-    director.clashes.forEach { drawClash(it, proj, nowMs) }
-    director.visuals().forEach { drawPiece(it, proj, nowMs, textPaint) }
+    // 势力面 / 兵锋 / 交战特效 READY 后上屏；DROP 段只落棋子。
+    if (stage == BirthStage.READY) {
+        sectors.forEach { (sector, surface) -> drawSector(sector, surface, proj) }
+        director.arrows().forEach { drawArrow(it, proj, nowMs) }
+        director.encounters.forEach { drawEncounter(it, proj, nowMs) }
+        director.clashes.forEach { drawClash(it, proj, nowMs) }
+    }
+
+    val visuals = director.visuals()
+    visuals.forEachIndexed { index, visual ->
+        drawPiece(visual, proj, nowMs, textPaint, birthElapsed, stage, index)
+    }
+}
+
+// ══════════════════════════ 第一帧出生时序（切片-07 §地形出生） ══════════════════════════
+
+/**
+ * 地形出生背景 pass：0-400ms 金色经纬网由暗到亮 → 400-800ms 地形隆起 →
+ * 800-1000ms 沉雾落谷 → 1000-1200ms 落子（棋子本体在实体 pass 下坠）→ READY 后空转。
+ * 全程无转圈 / 进度条；各段时长常数收口在 [ReplayConfig]。
+ */
+internal fun DrawScope.drawReplayBirth(director: ReplayDirector, nowMs: Long) {
+    val elapsed = director.birthElapsedMs(nowMs)
+    when (director.birthStage(nowMs)) {
+        BirthStage.GRID -> {
+            val t = (elapsed.toFloat() / ReplayConfig.BIRTH_GRID_END_MS).coerceIn(0f, 1f)
+            drawBirthGrid(t)
+        }
+        BirthStage.RISE -> {
+            val span = (ReplayConfig.BIRTH_RISE_END_MS - ReplayConfig.BIRTH_GRID_END_MS).toFloat()
+            val t = ((elapsed - ReplayConfig.BIRTH_GRID_END_MS).toFloat() / span).coerceIn(0f, 1f)
+            drawBirthRise(t)
+        }
+        BirthStage.FOG -> {
+            val span = (ReplayConfig.BIRTH_FOG_END_MS - ReplayConfig.BIRTH_RISE_END_MS).toFloat()
+            val t = ((elapsed - ReplayConfig.BIRTH_RISE_END_MS).toFloat() / span).coerceIn(0f, 1f)
+            drawBirthFog(t)
+        }
+        BirthStage.DROP -> drawBirthDropGround()
+        BirthStage.READY -> Unit
+    }
+}
+
+/** 0-400ms：黑底浮金色经纬网格，线从暗到亮，像蚕丝被光照透。 */
+private fun DrawScope.drawBirthGrid(progress: Float) {
+    val lineColor = Color(ReplayTokens.brandGold).copy(alpha = 0.30f * progress)
+    val step = GRID_STEP_DP.dp.toPx()
+    var x = step
+    while (x < size.width) {
+        drawLine(lineColor, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1f)
+        x += step
+    }
+    var y = step
+    while (y < size.height) {
+        drawLine(lineColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)
+        y += step
+    }
+}
+
+/** 400-800ms：地形从网格下方缓缓隆起（平面→丘陵→山脊→河谷），山脊线随抬升显出。 */
+private fun DrawScope.drawBirthRise(progress: Float) {
+    val eased = 1f - (1f - progress) * (1f - progress)
+    val baseY = size.height * (0.86f - 0.16f * eased)
+    val terrain = Path().apply {
+        moveTo(0f, size.height)
+        lineTo(0f, baseY)
+        val ridgeStep = size.width / RIDGE_SEGMENTS
+        for (i in 1..RIDGE_SEGMENTS) {
+            val x = ridgeStep * i
+            // 定点起伏：正弦叠加出丘陵 / 山脊轮廓，相位固定不随帧跳动。
+            val ridge = baseY - RIDGE_AMPLITUDE_DP.dp.toPx() * eased *
+                (0.55f + 0.45f * sin(i * 1.7))
+            lineTo(x, ridge)
+        }
+        lineTo(size.width, size.height)
+        close()
+    }
+    drawPath(terrain, Color(ReplaySurface.silkBase).copy(alpha = 0.85f * eased))
+    // 山脊受光轮廓：米褐细线，随隆起逐渐显形。
+    val ridgeLine = Path().apply {
+        moveTo(0f, baseY)
+        for (i in 1..RIDGE_SEGMENTS) {
+            val x = ridgeStep * i
+            val ridge = baseY - RIDGE_AMPLITUDE_DP.dp.toPx() * eased *
+                (0.55f + 0.45f * sin(i * 1.7))
+            lineTo(x, ridge)
+        }
+    }
+    drawPath(
+        ridgeLine,
+        Color(ReplaySurface.summitBeige).copy(alpha = 0.5f * eased),
+        style = Stroke(width = 1f, join = StrokeJoin.Round),
+    )
+}
+
+/** 800-1000ms：贴地雾气沉入河谷，山顶露出；雾带随进度向底部收拢淡出。 */
+private fun DrawScope.drawBirthFog(progress: Float) {
+    val eased = progress
+    val fogHeight = size.height * (0.42f - 0.18f * eased)
+    val fogTop = size.height - fogHeight
+    drawRect(
+        Color(ReplayTokens.bgPage).copy(alpha = 0.16f * (1f - eased)),
+        topLeft = Offset(0f, fogTop),
+        size = androidx.compose.ui.geometry.Size(size.width, fogHeight),
+    )
+}
+
+/** 1000-1200ms：落子段地面微光衬底；涟漪由棋子 pass 在各自落点画 80dp 金环。 */
+private fun DrawScope.drawBirthDropGround() {
+    drawCircle(
+        Color(ReplayTokens.colorGlow).copy(alpha = 0.10f),
+        radius = size.minDimension * 0.35f,
+        center = Offset(size.width / 2f, size.height * 0.72f),
+    )
 }
 
 // ══════════════════════════ 势力 / 战线多边形 ══════════════════════════
@@ -167,6 +283,9 @@ private fun DrawScope.drawPiece(
     proj: ReplayProjection,
     nowMs: Long,
     textPaint: Paint,
+    birthElapsed: Long,
+    stage: BirthStage,
+    index: Int,
 ) {
     val piece = visual.piece
     val anchor = proj.project(LatLng(piece.lat, piece.lng))
@@ -179,7 +298,12 @@ private fun DrawScope.drawPiece(
     } else {
         0f
     }
-    val center = Offset(base.x + jitterX, base.y)
+
+    // 出生落子：DROP 段棋子从天而降，错峰启动；未到落点的棋子暂不绘制。
+    val drop = pieceDrop(birthElapsed, stage, index, count)
+    if (drop.hidden) return
+    val ground = Offset(base.x + jitterX, base.y)
+    val center = Offset(ground.x, ground.y - drop.offsetPx)
 
     val radius = ReplayConfig.PIECE_BASE_RADIUS_DP.dp.toPx() * visual.scale.toFloat()
     val color = Color(visual.color)
@@ -187,29 +311,42 @@ private fun DrawScope.drawPiece(
 
     // 溃散：碎片飘散 + 暗红残影圈，不再画棱锥主体。
     if (visual.isRout) {
-        drawRout(visual, center, radius, color)
+        drawRout(visual, ground, radius, color)
         return
     }
 
-    // 基座地面淡墨阴影。
+    // 落地金色涟漪：落子震颤扩散一圈 80dp 金环，随后淡出。
+    if (drop.rippleAgeMs in 0..ReplayConfig.LANDING_RIPPLE_MS) {
+        val rt = drop.rippleAgeMs.toFloat() / ReplayConfig.LANDING_RIPPLE_MS
+        drawCircle(
+            Color(ReplayTokens.brandGold).copy(alpha = 0.5f * (1f - rt)),
+            radius = ReplayConfig.LANDING_RIPPLE_DP.dp.toPx() * rt,
+            center = ground,
+            style = Stroke(width = 1f, join = StrokeJoin.Round),
+        )
+    }
+
+    // 基座地面淡墨阴影：圆环投在地面上的淡淡圆影，不随棋子悬浮抬升。
     drawCircle(
         Color(ReplaySurface.silkBase).copy(alpha = 0.55f),
         radius = radius * 1.15f,
-        center = center,
+        center = ground,
     )
 
-    // 底部发光圆环（软渲染贴地画在基座位置）。
+    // 底部发光圆环：1px 粗，浮在地表上方 3 单位；抬升量按贴地高度折算口径取同一系数。
+    val ringLiftPx = (ReplayConfig.RING_LIFT_UNITS * ReplayConfig.GROUND_LIFT_PX_PER_UNIT).toFloat()
+    val ringCenter = Offset(center.x, center.y - ringLiftPx)
     drawCircle(
         color.copy(alpha = opacity * 0.9f),
         radius = radius,
-        center = center,
-        style = Stroke(width = 1.5f, join = StrokeJoin.Round),
+        center = ringCenter,
+        style = Stroke(width = 1f, join = StrokeJoin.Round),
     )
 
-    // 三角棱锥（四面体 2D 软投影：尖顶朝上的实心三角）。
-    val apex = Offset(center.x, center.y - radius * 1.5f)
-    val left = Offset(center.x - radius * 0.8f, center.y)
-    val right = Offset(center.x + radius * 0.8f, center.y)
+    // 三角棱锥（四面体 2D 软投影：尖顶朝上的实心三角），立在悬浮圆环之上。
+    val apex = Offset(ringCenter.x, ringCenter.y - radius * 1.5f)
+    val left = Offset(ringCenter.x - radius * 0.8f, ringCenter.y)
+    val right = Offset(ringCenter.x + radius * 0.8f, ringCenter.y)
     val pyramid = Path().apply {
         moveTo(apex.x, apex.y)
         lineTo(left.x, left.y)
@@ -218,17 +355,27 @@ private fun DrawScope.drawPiece(
     }
     drawPath(pyramid, color.copy(alpha = opacity * 0.85f))
 
-    // 顶部竖直细光线：长度随 topLightUnits，按呼吸周期明暗起伏。
+    // 呼吸相位：常态 1200ms，选中态加快到 400ms（模型层已派生 breathMs）。
+    val breath = 0.55f + 0.45f *
+        sin(nowMs.toDouble() / visual.breathMs * 2 * PI).toFloat()
+
+    // 棱锥内部微光流动：一粒小光核沿锥体内小幅游走，呼应「半透明自发光、内部有光流动」。
+    val flow = Offset(
+        ringCenter.x + sin(nowMs / 700.0) * radius * 0.3f,
+        ringCenter.y - radius * 0.5f,
+    )
+    drawCircle(color.copy(alpha = opacity * 0.30f * breath), radius = radius * 0.16f, center = flow)
+
+    // 顶部竖直细光线：长度随 topLightUnits，按呼吸周期明暗起伏；选中态变亮一档。
     val lightLen = if (visual.topLightUnits > 0) {
         (visual.topLightUnits / ReplayConfig.TOP_LIGHT_UNITS * ReplayConfig.PIECE_TOP_LIGHT_PX).toFloat()
     } else {
         0f
     }
     if (lightLen > 0f) {
-        val breath = 0.55f + 0.45f *
-            sin(nowMs.toDouble() / visual.breathMs * 2 * PI).toFloat()
+        val lightBoost = if (visual.selected) 1.35f else 1f
         drawLine(
-            color = color.copy(alpha = opacity * breath),
+            color = color.copy(alpha = (opacity * breath * lightBoost).coerceAtMost(1f)),
             start = apex,
             end = Offset(apex.x, apex.y - lightLen),
             strokeWidth = 1.2f,
@@ -260,7 +407,7 @@ private fun DrawScope.drawPiece(
         drawCircle(
             Color(ReplayTokens.textAccent).copy(alpha = 0.35f + 0.3f * pulse),
             radius = radius * 0.5f,
-            center = center,
+            center = ground,
         )
     }
 
@@ -274,6 +421,26 @@ private fun DrawScope.drawPiece(
             textPaint,
         )
     }
+}
+
+/** 落子动画派生：是否未到落点 / 下坠偏移 px / 落地后涟漪已持续毫秒（-1 未落地）。 */
+private data class DropAnim(val hidden: Boolean, val offsetPx: Float, val rippleAgeMs: Long)
+
+/** DROP 段错峰下坠；READY 及其余阶段棋子直接落定，无偏移、无涟漪。 */
+private fun pieceDrop(
+    birthElapsed: Long,
+    stage: BirthStage,
+    index: Int,
+): DropAnim {
+    if (stage != BirthStage.DROP) return DropAnim(hidden = false, offsetPx = 0f, rippleAgeMs = -1L)
+    val start = ReplayConfig.BIRTH_FOG_END_MS + index * ReplayConfig.DROP_STAGGER_MS
+    val local = birthElapsed - start
+    if (local < 0) return DropAnim(hidden = true, offsetPx = 0f, rippleAgeMs = -1L)
+    val t = (local.toFloat() / ReplayConfig.DROP_DESCEND_MS).coerceIn(0f, 1f)
+    val eased = 1f - (1f - t) * (1f - t)
+    val offset = (1f - eased) * ReplayConfig.DROP_HEIGHT_PX
+    val rippleAge = if (t >= 1f) local - ReplayConfig.DROP_DESCEND_MS else -1L
+    return DropAnim(hidden = false, offsetPx = offset, rippleAgeMs = rippleAge)
 }
 
 /** 溃散碎片：6-8 片碎光按稳定散列方向随 elapsed 向外飘散、淡出；超时后原位留暗红残影圈。 */
@@ -394,3 +561,12 @@ private const val SPARK_RADIUS_PX: Float = 6f
 
 /** 名字标注与顶光末端的竖向间距（px）。 */
 private const val LABEL_GAP_PX: Float = 6f
+
+/** 出生经纬网线距（dp）。 */
+private const val GRID_STEP_DP: Float = 28f
+
+/** 隆起轮廓分段数（定长循环，不分配集合）。 */
+private const val RIDGE_SEGMENTS: Int = 12
+
+/** 隆起山脊起伏幅度（dp）。 */
+private const val RIDGE_AMPLITUDE_DP: Float = 22f
