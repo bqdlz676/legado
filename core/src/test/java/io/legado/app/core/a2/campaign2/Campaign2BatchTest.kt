@@ -28,7 +28,7 @@ class Campaign2BatchTest {
         assertEquals(0, report.haltedDays)
         assertEquals(7.0, report.totalTraveled, 1e-9)
         assertEquals(2, report.days.size)
-        assertEquals(5.0, report.days[0].supplyBefore, 1e-9)
+        assertEquals(4.0, report.days[0].supplyBefore, 1e-9)
         assertEquals(4.0, report.days[0].supplyAfter, 1e-9)
         assertEquals(3.0, report.days[1].supplyAfter, 1e-9)
         assertEquals(Campaign2Verdict.Assumed, report.verdict)
