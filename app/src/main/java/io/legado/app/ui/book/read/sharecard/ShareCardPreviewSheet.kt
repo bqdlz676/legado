@@ -24,11 +24,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.core.compute.card.ShareCardBackground
 import io.legado.app.core.compute.card.watermark.mark.WatermarkKind
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.InkHalfSheet
@@ -142,7 +142,7 @@ fun ShareCardPreviewSheet(
                             style = TextStyle(
                                 color = ComponentTokens.textTertiary,
                                 fontSize = 14.sp,
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = InkFonts.composeFamily,
                             ),
                         )
                     }
@@ -154,7 +154,7 @@ fun ShareCardPreviewSheet(
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
                 Row(
@@ -198,7 +198,7 @@ fun ShareCardPreviewSheet(
                         style = TextStyle(
                             color = ComponentTokens.textPrimary,
                             fontSize = 15.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
                     InkSwitch(checked = enabled, onToggle = { enabled = it })
