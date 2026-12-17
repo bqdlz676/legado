@@ -17,9 +17,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
 
@@ -135,7 +135,7 @@ fun ChangeChapterSourceDialog(
                     style = TextStyle(
                         color = ComponentTokens.textSecondary,
                         fontSize = 12.sp,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = InkFonts.composeSansFamily,
                     ),
                 )
                 DialogIconButton(glyph = "▲", label = "go_to_top", onClick = onScrollTop)
@@ -172,7 +172,7 @@ private fun ChapterSourceRow(row: ChapterSourceRowUi, onClick: () -> Unit) {
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 15.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
             BasicText(
@@ -189,7 +189,7 @@ private fun ChapterSourceRow(row: ChapterSourceRowUi, onClick: () -> Unit) {
         if (row.current) {
             BasicText(
                 "✓",
-                style = TextStyle(color = ComponentTokens.brandGold, fontSize = 14.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = ComponentTokens.brandGold, fontSize = 14.sp, fontFamily = InkFonts.composeFamily),
             )
         }
     }
@@ -211,7 +211,7 @@ private fun TocPanel(
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         DialogIconButton(glyph = "▼", label = "close", onClick = onHideToc)
