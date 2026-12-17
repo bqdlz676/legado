@@ -113,6 +113,14 @@ internal fun b3SettingGroups(
         ?.let { "•".repeat(it.length) }
         ?: "输入你的 WebDav 授权密码"
 
+    // R14 墨水屏四项独立降级态：由各开关当前值聚合，纯归拢不落盘；任意组合允许，不绑主开关。
+    val eInkState = B3EInkState(
+        animDisabled = state.switchChecked(PreferKey.noAnimScrollPage, false),
+        particlesDisabled = state.switchChecked(PreferKey.noParticle, false),
+        threeDDisabled = state.switchChecked(PreferKey.no3D, false),
+        grayPalette = state.switchChecked(PreferKey.enableMangaGray, false),
+    )
+
     return listOf(
         B3SettingGroup(
             title = "外观",
@@ -258,6 +266,11 @@ internal fun b3SettingGroups(
                     title = "音效状态",
                     summary = state.sfxDiagnostics,
                     keywords = listOf("sound", "音效", "诊断", "状态", "没声音", "diag"),
+                ),
+                B3InfoRow(
+                    title = "降级状态",
+                    summary = eInkState.summary,
+                    keywords = listOf("eink", "墨水屏", "降级"),
                 ),
                 B3SwitchRow(
                     key = PreferKey.enableMangaEInk,
