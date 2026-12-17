@@ -30,12 +30,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import io.legado.app.data.entities.AutoTaskRule
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -116,7 +116,7 @@ class ImportAutoTaskDialog() : DialogFragment() {
                                         style = TextStyle(
                                             color = ComponentTokens.textSecondary,
                                             fontSize = 12.sp,
-                                            fontFamily = FontFamily.Serif,
+                                            fontFamily = InkFonts.composeFamily,
                                             lineHeight = 18.sp,
                                         ),
                                     )
@@ -150,7 +150,7 @@ class ImportAutoTaskDialog() : DialogFragment() {
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 17.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                     ),
                     modifier = Modifier.weight(1f),
                 )
@@ -200,7 +200,7 @@ class ImportAutoTaskDialog() : DialogFragment() {
                                         style = TextStyle(
                                             color = ComponentTokens.textPrimary,
                                             fontSize = 15.sp,
-                                            fontFamily = FontFamily.Serif,
+                                            fontFamily = InkFonts.composeFamily,
                                         ),
                                     )
                                     androidx.compose.foundation.text.BasicText(

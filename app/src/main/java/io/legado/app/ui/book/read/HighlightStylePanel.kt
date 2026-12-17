@@ -18,9 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.dialog.DialogCheckRow
 import io.legado.app.ui.components.dialog.DialogPanel
@@ -210,7 +210,7 @@ private fun EntryTag(text: String, onClick: () -> Unit) {
             style = TextStyle(
                 color = ComponentTokens.textAccent,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -232,7 +232,7 @@ private fun SettingEntryRow(label: String, value: String, onClick: () -> Unit) {
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         androidx.compose.foundation.text.BasicText(
@@ -240,7 +240,7 @@ private fun SettingEntryRow(label: String, value: String, onClick: () -> Unit) {
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
