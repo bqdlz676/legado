@@ -4,6 +4,8 @@ package io.legado.app.ui.map.replay
 
 import android.content.ComponentCallbacks2
 import android.content.res.Configuration
+import android.graphics.Paint
+import android.graphics.Typeface
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
@@ -254,6 +256,8 @@ fun ReplayScreenHost(
     // 整屏按压反馈：点画面任意位置暂停 / 刷新空闲计时，泛色走金辉覆盖，不压尺寸、不挂 ripple。
     val hostInteraction = remember { MutableInteractionSource() }
     val hostPressed by hostInteraction.collectIsPressedAsState()
+    // 棋子名字标注画笔：跨帧复用，不在 draw 里新建。
+    val labelPaint = remember { Paint().apply { typeface = Typeface.SERIF } }
 
     Box(
         modifier = modifier
@@ -269,11 +273,13 @@ fun ReplayScreenHost(
                 activeDirector.interact()
             },
     ) {
-        // 绢帛暗底；出生阶段 GRID/RISE 由渲染 pass 叠经纬网与地形隆起。
-        // 读取 [tick] 作为帧节拍，导演状态变更后驱动本层重读。
+        // 绢帛暗底；出生阶段 GRID/RISE/FOG/DROP 由出生 pass 叠经纬网、隆起、沉雾与落子衬底，
+        // 实体 pass 按出生时序闸口画棋子 / 兵锋 / 交战特效。读取 [tick] 作为帧节拍驱动本层重读。
         Canvas(Modifier.fillMaxSize()) {
             val shimmer = 0.98f + 0.02f * ((tick and 1).toFloat())
             drawRect(Color(palette.paperBase).copy(alpha = shimmer))
+            drawReplayBirth(activeDirector, nowMs)
+            drawReplayEntities(activeDirector, nowMs, labelPaint)
         }
         if (hostPressed) {
             Box(
@@ -357,8 +363,8 @@ fun ReplayScreenHost(
             )
         }
 
-        // 底部战斗仪表盘：回合进度蚕丝金线 + 阶段铜点 + 播放控制。
-        if (!activeDirector.theaterMode) {
+        // 底部战斗仪表盘：回合进度蚕丝金线 + 阶段铜点 + 播放控制；READY（1200ms）后随面板滑入。
+        if (!activeDirector.theaterMode && birthStage == BirthStage.READY) {
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)

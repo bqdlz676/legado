@@ -48,23 +48,21 @@ object ReplayTokens {
 }
 
 /**
- * 切片-07「绢帛军图」地形明暗派生色。
+ * 切片-07「绢帛军图」地形三配色。
  *
- * 契约只放行 12 色 token；地形三档明暗（绢帛底 / 山顶受光 / 谷底阴影）全部由 token
- * 混色派生：暗底压墨色，山顶向纸白提亮古铜，谷底把石青压进墨色。渲染层不得另立 hex。
+ * 三档色值（绢帛底 #1C1A14 / 山顶米褐 #B8A88A / 谷底青灰 #3A4048）是切片-07 逐字
+ * 规格值，单源落在 [ComponentPalette] 增补 token；本对象只做模块转发，渲染层不得另立 hex。
  */
 object ReplaySurface {
 
-    /** 深沉绢帛底色（偏暖黑）：墨色压暗。 */
-    val silkBase: Long get() = ColorMath.darken(ReplayTokens.textPrimary, 0.86f)
+    /** 深沉绢帛底色（偏暖黑）#1C1A14。 */
+    val silkBase: Long get() = ComponentPalette.SILK_BASE
 
-    /** 山顶受光面米褐：古铜向纸白提亮。 */
-    val summitBeige: Long get() =
-        ColorMath.mix(ReplayTokens.brandCopper, ReplayTokens.bgPage, 0.55f)
+    /** 山顶受光面米褐 #B8A88A。 */
+    val summitBeige: Long get() = ComponentPalette.SUMMIT_BEIGE
 
-    /** 谷底阴影面青灰：石青压进墨色。 */
-    val valleySlate: Long get() =
-        ColorMath.mix(ReplayTokens.stoneBlue, ReplayTokens.textPrimary, 0.45f)
+    /** 谷底阴影面青灰 #3A4048。 */
+    val valleySlate: Long get() = ComponentPalette.VALLEY_SLATE
 }
 
 /**

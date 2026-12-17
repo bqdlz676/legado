@@ -50,6 +50,17 @@ object SandboxTokens {
     /** 石青（12 色外唯一增补）：敌方灰青势力色块取此色。 */
     val stoneBlue: Long get() = ComponentPalette.STONE_BLUE
 
+    // ── 切片-07 绢帛军图地貌三配色（规格值单源在 ComponentPalette，本模块转发） ──
+
+    /** 地形主色：深沉绢帛底色（偏暖黑）#1C1A14。 */
+    val silkBase: Long get() = ComponentPalette.SILK_BASE
+
+    /** 山顶受光面米褐 #B8A88A。 */
+    val summitBeige: Long get() = ComponentPalette.SUMMIT_BEIGE
+
+    /** 谷底阴影面青灰 #3A4048。 */
+    val valleySlate: Long get() = ComponentPalette.VALLEY_SLATE
+
     /**
      * 势力角色 → 填充色 token。
      * 切片-06 §一：己方暖金 / 敌方灰青 / 盟友铜色 / 中立无填充。

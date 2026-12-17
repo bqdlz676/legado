@@ -58,6 +58,17 @@ object ComponentPalette {
      */
     const val STONE_BLUE: Long = 0xFF3A6B66
 
+    // ─────────────────────────── 切片-07 绢帛军图地貌三配色（12 色外规格增补，不进 mainTokens） ───────────────────────────
+
+    /** 绢帛军图 · 地形主色：深沉绢帛底色（偏暖黑）#1C1A14。回放 / 沙盘地形暗底与谷底过渡中段取用。 */
+    const val SILK_BASE: Long = 0xFF1C1A14
+
+    /** 绢帛军图 · 山顶受光面：米褐 #B8A88A。地形 Lambert 受光系数最高一档取此色。 */
+    const val SUMMIT_BEIGE: Long = 0xFFB8A88A
+
+    /** 绢帛军图 · 谷底阴影面：青灰 #3A4048。地形背光 / 谷底最低一档取此色。 */
+    const val VALLEY_SLATE: Long = 0xFF3A4048
+
     /**
      * 夜读参考页底（暗色档混色目标底色）#12100E。
      * 12 色主 token 之外的辅助增补：仅用于高亮带 DARK 档向暗底混色与亮度对账，

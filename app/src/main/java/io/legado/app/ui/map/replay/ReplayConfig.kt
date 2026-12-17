@@ -29,6 +29,18 @@ object ReplayConfig {
     /** 棋子落地涟漪扩散半径：80dp。 */
     const val LANDING_RIPPLE_DP: Float = 80f
 
+    /** 单颗棋子从天而降的下落时长（ms）：1000ms 起逐颗落入，单颗短促下坠不拖尾。 */
+    const val DROP_DESCEND_MS: Long = 100L
+
+    /** 相邻棋子下落启动错峰（ms）：一颗一颗落下，不全体同时砸地。 */
+    const val DROP_STAGGER_MS: Long = 12L
+
+    /** 落地金色涟漪消散时长（ms）：震颤波纹扩散一圈后淡出。 */
+    const val LANDING_RIPPLE_MS: Long = 400L
+
+    /** 棋子下落起始高度（px）：屏顶方向的虚高，easeOut 落到基座。 */
+    const val DROP_HEIGHT_PX: Float = 90f
+
     // ─────────────────────────── 顶栏 / 底栏自动隐藏（切片-07）───────────────────────────
 
     /** 顶栏 3 秒不碰屏幕自动淡出，点画面再淡入。 */

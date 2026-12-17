@@ -126,10 +126,17 @@ private fun faceLighting(mesh: SandboxTerrainMesh, a: Int, b: Int, c: Int): Doub
     return (vertexLight(a) + vertexLight(b) + vertexLight(c)) / 3.0
 }
 
-/** 受光系数 → 绢帛面到暖金的地貌色：0 暗部绢帛，1 受光暖金，中段过渡不跳色。 */
+/**
+ * 受光系数 → 绢帛军图三配色（切片-07 §地形渲染风格）：0 谷底阴影青灰 #3A4048，
+ * 0.5 绢帛暖黑底 #1C1A14，1 山顶受光米褐 #B8A88A；两段线性过渡不跳色。
+ */
 private fun reliefColor(coeff: Double): Color {
     val t = coeff.coerceIn(0.0, 1.0).toFloat()
-    return lerp(Color(SandboxTokens.bgSurface), Color(SandboxTokens.brandGold), t)
+    return if (t < 0.5f) {
+        lerp(Color(SandboxTokens.valleySlate), Color(SandboxTokens.silkBase), t / 0.5f)
+    } else {
+        lerp(Color(SandboxTokens.silkBase), Color(SandboxTokens.summitBeige), (t - 0.5f) / 0.5f)
+    }
 }
 
 /**
