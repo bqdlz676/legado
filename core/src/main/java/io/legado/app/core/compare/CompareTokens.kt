@@ -14,13 +14,22 @@ package io.legado.app.core.compare
  */
 object CompareTokens {
 
-    /** 左列原书正文墨色（8 位 ARGB Long，0xFF 起头）。 */
+    /**
+     * 左列原书正文墨色（8 位 ARGB Long，0xFF 起头）。
+     * 回源锚点：与 app 模块 `ComponentPalette.TEXT_PRIMARY` 同值；core 不反向依赖 ui，此处仅作文档回源。
+     */
     const val SOURCE_INK_COLOR: Long = 0xFF1A1410L
 
-    /** 右列对照书正文石青色（低饱和墨调矿物青，不与朱砂 / 暖金抢视觉）。 */
+    /**
+     * 右列对照书正文石青色（低饱和墨调矿物青，不与朱砂 / 暖金抢视觉）。
+     * 回源锚点：与 app 模块 `ComponentPalette.STONE_BLUE` 同值；core 不反向依赖 ui，此处仅作文档回源。
+     */
     const val COMPARE_STONE_BLUE_COLOR: Long = 0xFF3A6B66L
 
-    /** 异文高亮朱砂 `#C23B2E`（8 位 ARGB Long）。依据：规格 :69 朱砂底色。 */
+    /**
+     * 异文高亮朱砂 `#C23B2E`（8 位 ARGB Long）。依据：规格 :69 朱砂底色。
+     * 回源锚点：与 app 模块 `ComponentPalette.TEXT_ACCENT` 同值；core 不反向依赖 ui，此处仅作文档回源。
+     */
     const val DIVERGENCE_HIGHLIGHT_COLOR: Long = 0xFFC23B2EL
 
     /** 异文高亮底色透明度：8%（0.08）。依据：规格 :69「朱砂底色 8% 透明度」。 */
