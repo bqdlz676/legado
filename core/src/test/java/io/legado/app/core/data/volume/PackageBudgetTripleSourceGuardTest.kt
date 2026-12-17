@@ -1,7 +1,7 @@
 package io.legado.app.core.data.volume
 
 import org.junit.Assert.assertEquals
-import org.junit.Assume.assumeTrue
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 import java.io.File
 
@@ -11,7 +11,8 @@ import java.io.File
  * 红点：Kotlin 常量、Python 门禁脚本、JSON 基线三处 160 MiB 目标字节数任一被改动而其余未同步，
  * 本测即红；三处解析值必须全等且等于 160 * 1024 * 1024 = 167,772,160 字节。
  * 本测只读源文件做核对，不改阈值、不动棘轮 epsilon，不碰既有体积判定断言。
- * 仓内源文件缺失时按既有口径 assumeTrue 跳过，不穿透失败。
+ * 〔禁跳过〕core aggregate 闸口禁止任何 skipped：三源任一在检出树缺位时本测直接红并给出
+ * 缺位路径，不 Assume 跳过（此前稀疏检出漏 data_scripts 两件被静默跳过，导致 aggregate 判红）。
  */
 class PackageBudgetTripleSourceGuardTest {
 
@@ -26,7 +27,7 @@ class PackageBudgetTripleSourceGuardTest {
 
     /**
      * 沿 user.dir 向上最多六级找仓库根；命中根的判据是 Python 脚本、基线 JSON 与 Kotlin 源
-     * 双候选之一同时就位。找不到返回 null，调用方 assumeTrue 跳过。
+     * 双候选之一同时就位。找不到返回 null，由测试断言红并报出 cwd。
      */
     private fun locateRepoRoot(): File? {
         var dir = File(System.getProperty("user.dir"))
@@ -45,7 +46,10 @@ class PackageBudgetTripleSourceGuardTest {
     fun `三源预算字节数全等一百六十 MiB`() {
         // 红点：Kotlin 常量与脚本、基线各写各的，后续减重口径互相漂移，CI 门禁失锚。
         val located = locateRepoRoot()
-        assumeTrue("仓内预算源文件未就位，跳过跨源守卫", located != null)
+        assertNotNull(
+            "仓内预算源文件未就位（需 core/src/main/.../PackageBudget.kt、$PYTHON_REL、$JSON_REL 同根）：cwd=${System.getProperty("user.dir")}",
+            located,
+        )
         val root = located!!
 
         val kotlinBytes = PackageBudget.LIMIT_BYTES
