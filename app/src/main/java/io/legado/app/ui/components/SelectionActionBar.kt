@@ -21,10 +21,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 
 /**
  * 落文 · 可复用多选态持有。
@@ -165,7 +165,7 @@ fun <T> SelectionActionBar(
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 15.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontWeight = FontWeight.SemiBold,
                 ),
             )
@@ -175,7 +175,7 @@ fun <T> SelectionActionBar(
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
             Spacer(Modifier.weight(1f))
@@ -222,7 +222,7 @@ private fun SelectAllChip(allSelected: Boolean, onToggle: () -> Unit) {
                 // R78：遮罩落在绢帛浅背板上，前景改深墨（遮罩绢帛 5.20），不再压茶褐次级（2.27 不达标）。
                 color = ComponentTokens.textPrimary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -247,7 +247,7 @@ private fun RevertChip(onClick: () -> Unit) {
                 // R78：遮罩绢帛背板前景改深墨（5.20），茶褐次级在遮罩浅背板上仅 2.27 不达标。
                 color = ComponentTokens.textPrimary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -271,7 +271,7 @@ private fun MainActionButton(action: SelectionAction) {
                 // R78：浅绢帛底上的金色主动作文字走加深金变体（绢帛 4.99）；禁用态保留三级灰豁免档。
                 color = if (action.enabled) ComponentTokens.brandGoldDeep else ComponentTokens.textTertiary,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
                 fontWeight = FontWeight.Medium,
             ),
         )
@@ -298,7 +298,7 @@ private fun SelectionActionChip(action: SelectionAction) {
                 // 禁用态保留三级灰豁免档。
                 color = if (action.enabled) ComponentTokens.textPrimary else ComponentTokens.textTertiary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
