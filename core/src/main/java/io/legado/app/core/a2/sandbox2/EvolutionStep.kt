@@ -97,7 +97,8 @@ object EvolutionStep {
             )
         }
 
-        val seedDelta = (seed % SEED_SPAN).toDouble() / SEED_SPAN * SEED_SWING - SEED_SWING / 2.0
+        // 零号种子（含批量缺位补位的 0）为无调制中性值，偏移从 0 起按取模比例叠加。
+        val seedDelta = (seed % SEED_SPAN).toDouble() / SEED_SPAN * SEED_SWING
         val growth = growthRate + seedDelta + bias
         val raw = current.population * (1.0 + growth)
 

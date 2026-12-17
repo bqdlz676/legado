@@ -53,7 +53,7 @@ object QuoteSplitter {
             )
         }
         val safeMax = if (maxChars <= 0) DEFAULT_MAX_CHARS else maxChars
-        val clauses = splitByClause(paragraph)
+        val clauses = mergeShortClauses(splitByClause(paragraph), safeMax)
         val sentences = mutableListOf<QuoteSentence>()
         var wrappedTotal = 0
         var index = 0
@@ -105,6 +105,30 @@ object QuoteSplitter {
 
     /** 默认摘句字数上限：超过它的长句进入折行口径。规格未给数字，按卡片起手兜底。 */
     const val DEFAULT_MAX_CHARS: Int = 40
+
+    /** 极短句合并阈值：句长小于该值的相邻小句，合并后不超上限则并为一句。 */
+    private const val SHORT_MERGE_THRESHOLD = 6
+
+    /** 相邻极短句合并：当前小句短于阈值且与下一句合并后不超上限时并为一句；末句无后继原样保留。 */
+    private fun mergeShortClauses(clauses: List<String>, safeMax: Int): List<String> {
+        if (clauses.size <= 1) return clauses
+        val merged = mutableListOf<String>()
+        var i = 0
+        while (i < clauses.size) {
+            val current = clauses[i]
+            val next = clauses.getOrNull(i + 1)
+            if (next != null && current.length < SHORT_MERGE_THRESHOLD &&
+                current.length + next.length <= safeMax
+            ) {
+                merged += current + next
+                i += 2
+            } else {
+                merged += current
+                i += 1
+            }
+        }
+        return merged
+    }
 
     /** 按句读硬分隔切成小句；分隔符留在前一小句尾，不另起空句。 */
     private fun splitByClause(text: String): List<String> {

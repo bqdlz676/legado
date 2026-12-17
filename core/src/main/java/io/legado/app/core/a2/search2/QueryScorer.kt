@@ -125,8 +125,9 @@ object QueryScorer {
                 val weight = fieldWeights[field] ?: DEFAULT_WEIGHT
                 var count = 0
                 for (term in terms) {
-                    if (text.contains(term)) {
-                        count++
+                    val occ = occurrences(text, term)
+                    if (occ > 0) {
+                        count += occ
                         if (term !in matched) {
                             matched += term
                         }
@@ -172,5 +173,17 @@ object QueryScorer {
             hitCount = hits.size,
             verdict = Search2Verdict.Assumed,
         )
+    }
+
+    /** 统计 [term] 在 [text] 中的非重叠出现次数；空词项返回 0。口径同 search/query/Scorer.occurrences。 */
+    private fun occurrences(text: String, term: String): Int {
+        if (term.isEmpty()) return 0
+        var count = 0
+        var idx = text.indexOf(term)
+        while (idx >= 0) {
+            count++
+            idx = text.indexOf(term, idx + term.length)
+        }
+        return count
     }
 }

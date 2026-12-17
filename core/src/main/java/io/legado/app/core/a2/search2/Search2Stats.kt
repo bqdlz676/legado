@@ -63,7 +63,8 @@ class Search2StatsRecorder {
     fun record(result: SearchResult) {
         queryCount++
         hitDocCount += result.hitCount
-        if (result.hitCount == 0) {
+        // 非法兜底空集归 Invalid 桶，不重复计入空结果桶；与 Campaign2/Sandbox2 三态分桶同口径。
+        if (result.hitCount == 0 && result.verdict != Search2Verdict.Invalid) {
             emptyResultCount++
         }
         if (result.verdict == Search2Verdict.Invalid) {
