@@ -28,7 +28,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,6 +36,7 @@ import io.legado.app.core.host.dimmask.DimmaskStage
 import io.legado.app.core.host.fontsize.FontsizeStage
 import io.legado.app.core.host.skincontrast.ContrastStage
 import io.legado.app.core.host.skincontrast.Suggestion
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -421,12 +421,12 @@ private fun InspectorStateRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         BasicText(
             text = label,
-            style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 14.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 14.sp, fontFamily = InkFonts.composeFamily),
             modifier = Modifier.weight(1f),
         )
         BasicText(
             text = value,
-            style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 14.sp, fontFamily = FontFamily.SansSerif),
+            style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 14.sp, fontFamily = InkFonts.composeSansFamily),
         )
     }
 }
@@ -453,12 +453,12 @@ private fun InspectorSlider(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             BasicText(
                 text = label,
-                style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 14.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 14.sp, fontFamily = InkFonts.composeFamily),
                 modifier = Modifier.weight(1f),
             )
             BasicText(
                 text = valueText,
-                style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 14.sp, fontFamily = FontFamily.SansSerif),
+                style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 14.sp, fontFamily = InkFonts.composeSansFamily),
             )
         }
         Spacer(Modifier.height(8.dp))
