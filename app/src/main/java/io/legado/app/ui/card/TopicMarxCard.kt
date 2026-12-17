@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 
 /**
  * 发现页主题卡两类（切片-25 五「马克思/党史卡片」）。
@@ -47,8 +48,9 @@ private val MarxBorder = CardTokens.warmGold
 // 党史卡边框朱砂，取单源 TEXT_ACCENT（CardTokens.cinnabar）；两 kind 唯一差异即边框色与随边框走的时间线色，其余布局逐字一致。
 private val CpcBorder = CardTokens.cinnabar
 
-/** 标题 / 正文宋体兜底：字体子集由字体模块落地，此处统一 Serif，与包内其他卡片口径一致。 */
-private val HeroFont = FontFamily.Serif
+/** 标题槽（竖排主标题 Bold）取标题族；副标题 / 年份小字取正文族；子集由字体模块落地，缺失回落系统对应族。 */
+private val HeroTitleFont: FontFamily get() = InkFonts.composeTitleFamily
+private val HeroBodyFont: FontFamily get() = InkFonts.composeFamily
 
 /**
  * 发现页 · 马克思/党史主题卡（切片-25 五，逐字落地）。
@@ -118,7 +120,7 @@ fun TopicHeroCard(
                 BasicText(
                     text = verticalTitle(title),
                     style = TextStyle(
-                        fontFamily = HeroFont,
+                        fontFamily = HeroTitleFont,
                         fontWeight = FontWeight.Bold,
                         fontSize = 18.sp,
                         color = CardTokens.warmGold,
@@ -128,7 +130,7 @@ fun TopicHeroCard(
                 BasicText(
                     text = subtitle,
                     style = TextStyle(
-                        fontFamily = HeroFont,
+                        fontFamily = HeroBodyFont,
                         fontSize = 12.sp,
                         color = CardTokens.stoneBlue,
                     ),
@@ -159,7 +161,7 @@ private fun TimelineRow(
         BasicText(
             text = yearStart,
             style = TextStyle(
-                fontFamily = HeroFont,
+                fontFamily = HeroBodyFont,
                 fontSize = 10.sp,
                 color = CardTokens.cloudGray,
             ),
@@ -184,7 +186,7 @@ private fun TimelineRow(
         BasicText(
             text = yearEnd,
             style = TextStyle(
-                fontFamily = HeroFont,
+                fontFamily = HeroBodyFont,
                 fontSize = 10.sp,
                 color = CardTokens.cloudGray,
             ),

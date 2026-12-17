@@ -7,9 +7,9 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 
 /**
@@ -57,7 +57,7 @@ fun EditTextDialog(
                         style = TextStyle(
                             color = ComponentTokens.textTertiary,
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = InkFonts.composeSansFamily,
                         ),
                     )
                 }
