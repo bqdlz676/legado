@@ -17,9 +17,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.help.person.AppearanceRecord
+import io.legado.app.help.person.DefaultPersonRouteProvider
 import io.legado.app.help.person.NameVariantKey
 import io.legado.app.help.person.PersonDirectory
 import io.legado.app.help.person.PersonProfile
+import io.legado.app.help.person.PersonRoutePoint
 import io.legado.app.model.ReadBook
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
 import io.legado.app.ui.components.ComponentTokens
@@ -29,18 +31,20 @@ import io.legado.app.ui.components.contract.ComponentSystemParams
 import io.legado.app.ui.components.rememberInkGesture
 
 /**
- * 人物 Sheet 五段固定顺序（切片-11 §5.2，顺序铁律不可调换）。
+ * 人物 Sheet 固定顺序（切片-11 §5.2，顺序铁律不可调换）。
  *
  * ① [ACTION] 本段行为（一句加粗）；② [CAST] 本段同场人物；③ [TIMELINE] 本书时间轴；
- * ④ [ARCHIVE] 档案；⑤ [DOUBLETS] 同名的其他 N 人。①~④ 无数据时该段保留标题并落
- * [HalfSheetFallback.MISSING_TEXT] 兜底行，不整段消失；⑤ 无候选 / 无主键时整段省略
- * （Q-828 自指防护，冻结模型 HalfSheetMapper 同口径）。
+ * ④ [ARCHIVE] 档案；④b [ROUTE] 一生行迹入口行；⑤ [DOUBLETS] 同名的其他 N 人。
+ * ①~④ 无数据时该段保留标题并落 [HalfSheetFallback.MISSING_TEXT] 兜底行，不整段消失；
+ * ④b 无数据落灰态不可点；⑤ 无候选 / 无主键时整段省略（Q-828 自指防护，冻结模型
+ * HalfSheetMapper 同口径）。
  */
 internal enum class PersonSectionKind {
     ACTION,
     CAST,
     TIMELINE,
     ARCHIVE,
+    ROUTE,
     DOUBLETS,
 }
 
@@ -50,6 +54,7 @@ internal enum class PersonSectionKind {
  * @param labels 档案段左标签列；与 [lines] 逐行对齐，其余段为空。
  * @param links 与 [lines] 逐行对齐的跳转 query；空串表示该行不可点。
  * @param boldFirst 首行是否加粗（① 本段行为一句加粗）。
+ * @param gold 行是否亮暖金（④b 一生行迹有数据态）；false 按普通 / 灰态口径着色。
  */
 internal data class PersonSheetSection(
     val kind: PersonSectionKind,
@@ -58,6 +63,7 @@ internal data class PersonSheetSection(
     val labels: List<String> = emptyList(),
     val links: List<String> = emptyList(),
     val boldFirst: Boolean = false,
+    val gold: Boolean = false,
 )
 
 /**
@@ -83,6 +89,9 @@ internal interface PersonSheetResolver {
 
     /** 当前阅读书标识；不可定位返回 null，时间轴退化为跨书保留。 */
     fun currentBookId(): String?
+
+    /** 一生行迹点位；库未灌 / 查无返回空列表，装配层据此定亮金 / 灰态。 */
+    fun routePointsOf(name: String, personId: String?): List<PersonRoutePoint>
 }
 
 /** 生产默认出口：薄委托既有 [PersonDirectory] / [PersonProfile] 门面，不改出场表与档案层。 */
@@ -106,6 +115,9 @@ internal object DefaultPersonSheetResolver : PersonSheetResolver {
     }
 
     override fun currentBookId(): String? = ReadBook.book?.bookUrl
+
+    override fun routePointsOf(name: String, personId: String?): List<PersonRoutePoint> =
+        DefaultPersonRouteProvider.routeOf(personId, name)
 }
 
 /** ② 同场人物上限：规格取前 8 人。 */
@@ -119,6 +131,22 @@ private const val LINE_TRIM = 45
  * 不外抛宿主。装配层（本文件）与覆盖层（[ReaderSheetOverlay]）两层共用此常量，禁止各写一遍字面量。
  */
 internal const val PERSON_LINK_PREFIX = "person:"
+
+/**
+ * 一生行迹入口链接载荷前缀：装配层把主键（回退称呼）编码进 `links`，覆盖层凭此前缀
+ * 拉起全屏地图页。与 [PERSON_LINK_PREFIX] 同口径：装配层 / 覆盖层共用此常量，不各写字面量。
+ */
+internal const val ROUTE_LINK_PREFIX = "route:"
+
+/** 行链接编码：主键非空 → `route:<主键>`；否则带称呼回退，空串表示该行不可点。 */
+private fun routeLinkOrEmpty(personId: String?, name: String): String {
+    val pid = personId?.takeIf { it.isNotBlank() }
+    return when {
+        pid != null -> ROUTE_LINK_PREFIX + pid
+        name.isNotBlank() -> ROUTE_LINK_PREFIX + "name:" + name
+        else -> ""
+    }
+}
 
 /** 行链接编码：主键非空 → `person:<主键>`；空主键给空串（沿用「空串表示该行不可点」既有契约）。 */
 private fun personLinkOrEmpty(personId: String): String =
@@ -154,6 +182,9 @@ internal fun buildPersonSheetSections(
 
     // ④ 档案：六行左标签右值；值缺失显「无载」，整段无任何字段落兜底行。
     sections += archiveSection(request, profile)
+
+    // ④b 一生行迹入口：有数据亮暖金可点全屏地图；无数据灰态不可点，行不省略。
+    sections += routeSection(resolver, selfId, name)
 
     // ⑤ 同名的其他 N 人：无候选 / 无主键时整段省略（Q-828 自指防护）。
     doubletSection(resolver, name, selfId).let { if (it.lines.isNotEmpty()) sections += it }
@@ -320,6 +351,38 @@ private fun fmtYear(year: Int?): String? = when {
 }
 
 /**
+ * ④b 一生行迹入口行（切片-04 §3 UI）：档案段之下单独一行。
+ *
+ * 有行迹点位 → 亮暖金、挂路由链接可点全屏地图；无数据 → 灰态、空链接不可点。
+ * 取值失败按空数据兜底（[runCatching]），不把异常抛进渲染层，也不塞假行迹。
+ */
+private fun routeSection(
+    resolver: PersonSheetResolver,
+    selfId: String?,
+    name: String,
+): PersonSheetSection {
+    val points = runCatching { resolver.routePointsOf(name, selfId) }
+        .getOrElse { emptyList() }
+    if (points.isNotEmpty()) {
+        return PersonSheetSection(
+            kind = PersonSectionKind.ROUTE,
+            title = "",
+            lines = listOf("一生行迹"),
+            links = listOf(routeLinkOrEmpty(selfId, name)),
+            gold = true,
+        )
+    }
+    // 无行迹：行保留落灰态，链接为空串，渲染层不挂手势。
+    return PersonSheetSection(
+        kind = PersonSectionKind.ROUTE,
+        title = "",
+        lines = listOf("一生行迹"),
+        links = listOf(""),
+        gold = false,
+    )
+}
+
+/**
  * ⑤ 同名候选段：剔除本人后为 0 则整段省略；标题计数 N 随候选数。
  *
  * 空主键边界（Q-828）：[selfId] 为 null 或空白（档案查不到、入口请求也没带主键）时，
@@ -408,6 +471,9 @@ internal fun PersonSheetSectionList(
                             text = line,
                             style = TextStyle(
                                 color = when {
+                                    // ④b 一生行迹有数据：暖金可点；无数据灰态不可点。
+                                    section.gold && link.isNotEmpty() -> ComponentTokens.brandGold
+                                    section.kind == PersonSectionKind.ROUTE -> ComponentTokens.textTertiary
                                     link.isNotEmpty() -> ComponentTokens.colorLink
                                     fallbackLine -> ComponentTokens.textTertiary
                                     else -> ComponentTokens.textPrimary
