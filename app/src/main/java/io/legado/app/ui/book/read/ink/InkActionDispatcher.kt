@@ -2,6 +2,7 @@ package io.legado.app.ui.book.read.ink
 
 import android.content.Context
 import android.content.Intent
+import io.legado.app.help.artifact.closure.CosmoTermClosure
 import io.legado.app.help.artifact.closure.DeityClosure
 import io.legado.app.help.artifact.registry.ArtifactRegistry
 import io.legado.app.help.bubble.contract.Action
@@ -79,7 +80,19 @@ object InkActionDispatcher {
         )
 
         // 名物图鉴：artifactId 直达条目详情，type（注册表代表 type / 子类型）随路由透传，类目归一在装配层做。
-        is Action.OpenArtifact -> InkRoute.Artifact(
+        // 切片-27 §7.4.2：国学词条（节气 / 月令 / 干支 / 星宿 / 五行）OpenArtifact 先走道相闭环
+        // [CosmoTermClosure]，命中复用既有 CosmoView 道相分支进 GlobeActivity；未命中回落名物图鉴路由。
+        is Action.OpenArtifact -> CosmoTermClosure.route(action.type, action.artifactId)?.let { route ->
+            InkRoute.CosmoView(
+                deityId = "",
+                phase = route.phase,
+                lat = route.lat,
+                lng = route.lng,
+                direction = route.anchorKey,
+                wuxing = route.wuxing,
+                yueLingMonth = route.yueLingMonth,
+            )
+        } ?: InkRoute.Artifact(
             artifactId = action.artifactId,
             type = action.type,
         )

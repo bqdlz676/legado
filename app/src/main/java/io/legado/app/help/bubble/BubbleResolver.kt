@@ -21,6 +21,8 @@ import java.util.LinkedHashMap
  *  3b. 首末次出场 —— [AppearIndexProvider]（W06）：取自整本出场表的历史共现记录，
  *      确定性次于当场名册；
  *  4. 地名 —— [place]，按 [ContextAnchor] 年代选层；
+ *  4a. 国学宇宙观词条 —— [cosmo]，节气 / 月令 / 干支 / 星宿 / 五行多字词白名单整词命中，
+ *      出「观」入口走道相路由；单字不高亮（切片-27 缺口 27-8）；
  *  5. 名物 —— [artifact]，D16 通用 EntityProvider 承接的草木 / 鸟兽 / 药名 / 器物 / 建筑 /
  *     天文 / 饮食 / 服饰 / 山川等专名；人物 / 地名 / 典故不在此槽重复查询；
  *  6. 多字词 —— [word]，2~5 字，长词优先；
@@ -39,6 +41,7 @@ import java.util.LinkedHashMap
  * @param allusion 典故 Provider
  * @param person   人名 Provider
  * @param place    地名 Provider
+ * @param cosmo    国学宇宙观词条 Provider（节气 / 月令 / 干支 / 星宿 / 五行；默认 [CosmoProvider]）
  * @param artifact D16 名物适配 Provider（通用 EntityProvider 泛化入口；默认接内存种子的 RegistryEntityProvider，
  *                  仍可注入空实现 / 桩件做兜底与编排验收）
  * @param word     多字词 Provider
@@ -54,6 +57,7 @@ class BubbleResolverImpl(
     private val word: BubbleProvider,
     private val char: BubbleProvider,
     private val missing: BubbleProvider,
+    private val cosmo: BubbleProvider = CosmoProvider,
     private val artifact: BubbleProvider = ArtifactBubbleProvider(RegistryEntityProvider()),
     private val cacheSize: Int = 64,
 ) {
@@ -93,6 +97,8 @@ class BubbleResolverImpl(
         safe { allusion.query(clean, anchor) }?.let { return it }
         safe { person.query(clean, anchor) }?.let { return it }
         safe { place.query(clean, anchor) }?.let { return it }
+        // 4a. 国学宇宙观词条（节气 / 月令 / 干支 / 星宿 / 五行整词；单字不命中）
+        safe { cosmo.query(clean, anchor) }?.let { return it }
         // B35：名物槽与多字词槽候选一并取回，交唯一仲裁器 [SlotArbitrator] 按长词优先裁决，
         // 不再由前置位次 first-hit 直接截胡；同整词等长时仍保持名物领域优先。
         val artifactHit = safe { artifact.query(clean, anchor) }
@@ -114,6 +120,8 @@ class BubbleResolverImpl(
         safe { allusion.matchAllusion(paragraph, pos, anchor) }?.let { return it }
         safe { person.hitAt(paragraph, pos, anchor) }?.let { return it }
         safe { place.hitAt(paragraph, pos, anchor) }?.let { return it }
+        // 4a. 国学宇宙观词条（节气 / 月令 / 干支 / 星宿 / 五行整词；单字不命中）
+        safe { cosmo.hitAt(paragraph, pos, anchor) }?.let { return it }
         // B35：名物槽与多字词槽候选一并取回，交唯一仲裁器 [SlotArbitrator] 按长词优先裁决；
         // 两槽不再各自 first-hit 直接 return，避免名物短词截胡更长的普通多字词。
         val artifactHit = safe { artifact.hitAt(paragraph, pos, anchor) }
@@ -176,6 +184,7 @@ internal enum class BubbleSlot(val priority: Int, val description: String) {
     CO_PRESENCE(35, "同场人物（W06）"),
     APPEAR_INDEX(40, "首末次出场（W06）"),
     PLACE(50, "地名"),
+    COSMO(55, "国学宇宙观词条（节气 / 月令 / 干支 / 星宿 / 五行）"),
     ARTIFACT(60, "名物"),
     WORD(70, "多字词"),
     COMMON_PREFIX(75, "常见词前缀 / 指称回指（W07）"),
@@ -214,6 +223,7 @@ internal object BubbleProviderRegistry {
         BubbleRegistration(BubbleSlot.CO_PRESENCE, CoPresenceProvider),
         BubbleRegistration(BubbleSlot.APPEAR_INDEX, AppearIndexProvider),
         BubbleRegistration(BubbleSlot.PLACE, PlaceProvider),
+        BubbleRegistration(BubbleSlot.COSMO, CosmoProvider),
         BubbleRegistration(BubbleSlot.ARTIFACT, DefaultArtifactBubbleProvider),
         BubbleRegistration(BubbleSlot.WORD, WordProvider),
         BubbleRegistration(BubbleSlot.COMMON_PREFIX, CommonPrefixProvider),
@@ -268,6 +278,7 @@ val DefaultBubbleResolver = BubbleResolverImpl(
     word = WordProvider,
     char = CharProvider,
     missing = MissingProvider,
+    cosmo = CosmoProvider,
     artifact = DefaultArtifactBubbleProvider,
 )
 

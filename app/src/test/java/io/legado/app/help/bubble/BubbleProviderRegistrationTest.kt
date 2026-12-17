@@ -79,8 +79,8 @@ class BubbleProviderRegistrationTest {
         val chain = chain()
         val priorities = chain.map { it.slot.priority }
         assertEquals(priorities.sorted(), priorities)
-        // 11 个槽位全部在册（既有骨架 8 + W06 两件 + W07 一件 + Missing 兜底）。
-        assertEquals(11, chain.size)
+        // 12 个槽位全部在册（既有骨架 8 + W06 两件 + W07 一件 + 27-8 国学宇宙观词条一件 + Missing 兜底）。
+        assertEquals(12, chain.size)
         assertEquals(BubbleSlot.entries.toSet(), chain.map { it.slot }.toSet())
     }
 
