@@ -7,6 +7,24 @@ import kotlin.math.min
 @Suppress("SameParameterValue", "RegExpRedundantEscape")
 object ContentHelp {
 
+    // 性能：段落重排对每章都跑一遍，原先把这些模式写成 "...".toRegex() 每次调用现编正则；
+    // 收口成只编一次的静态 Regex（模式逐字照抄原字面量，匹配语义完全不变）。
+    private val RE_QUOT = "&quot;".toRegex()
+    private val RE_COLON_QUOTE = "[:：]['\"‘”“]+".toRegex()
+    private val RE_DOUBLE_QUOTE_SPLIT = "[\"”“]+\\s*[\"”“][\\s\"”“]*".toRegex()
+    private val RE_LINE_WS = "\n(\\s*)".toRegex()
+    private val RE_SPACE_RUN = "[\u3000\\s]+".toRegex()
+    private val RE_SPACE_SINGLE = "[\u3000\\s]".toRegex()
+    private val RE_DOUBLE_QUOTE_PAIR = "[\"”“]+\\s*[\"”“]+".toRegex()
+    private val RE_QUOTE_PUNCT_QUOTE = "[\"”“]+(？。！?!~)[\"”“]+".toRegex()
+    private val RE_QUOTE_PUNCT_CHAR = "[\"”“]+(？。！?!~)([^\"”“])".toRegex()
+    private val RE_SPEECH_DOT = "([问说喊唱叫骂道着答])[\\.。]".toRegex()
+    private val RE_NEWLINE = "\n".toRegex()
+    private val RE_LEADING_WS = "^\\s+".toRegex()
+    private val RE_WS_QUOTE_PAIR = "\\s*[\"”“]+\\s*[\"”“][\\s\"”“]*".toRegex()
+    private val RE_COLON_AFTER_WS = "[:：][”“\"\\s]+".toRegex()
+    private val RE_LINE_QUOTE_DIALOG = "\n[\"“”]([^\n\"“”]+)([,:，：][\"”“])([^\n\"“”]+)".toRegex()
+
     /**
      * 段落重排算法入口。把整篇内容输入，连接错误的分段，再把每个段落调用其他方法重新切分
      *
@@ -18,10 +36,10 @@ object ContentHelp {
         var content1 = content
         val dict = makeDict(content1)
         var p = content1
-            .replace("&quot;".toRegex(), "“")
-            .replace("[:：]['\"‘”“]+".toRegex(), "：“")
-            .replace("[\"”“]+\\s*[\"”“][\\s\"”“]*".toRegex(), "”\n“")
-            .split("\n(\\s*)".toRegex()).toTypedArray()
+            .replace(RE_QUOT, "“")
+            .replace(RE_COLON_QUOTE, "：“")
+            .replace(RE_DOUBLE_QUOTE_SPLIT, "”\n“")
+            .split(RE_LINE_WS).toTypedArray()
 
         //初始化StringBuilder的长度,在原content的长度基础上做冗余
         var buffer = StringBuilder((content1.length * 1.15).toInt())
@@ -29,7 +47,7 @@ object ContentHelp {
         buffer.append("  ")
         if (chapterName.trim { it <= ' ' } != p[0].trim { it <= ' ' }) {
             // 去除段落内空格。unicode 3000 象形字间隔（中日韩符号和标点），不包含在\s内
-            buffer.append(p[0].replace("[\u3000\\s]+".toRegex(), ""))
+            buffer.append(p[0].replace(RE_SPACE_RUN, ""))
         }
 
         //如果原文存在分段错误，需要把段落重新黏合
@@ -42,21 +60,21 @@ object ContentHelp {
             }
             // 段落开头以外的地方不应该有空格
             // 去除段落内空格。unicode 3000 象形字间隔（中日韩符号和标点），不包含在\s内
-            buffer.append(p[i].replace("[\u3000\\s]".toRegex(), ""))
+            buffer.append(p[i].replace(RE_SPACE_SINGLE, ""))
         }
         //     预分段预处理
         //         ”“处理为”\n“。
         //         ”。“处理为”。\n“。不考虑“？”  “！”的情况。
         // ”。xxx处理为 ”。\n xxx
         p = buffer.toString()
-            .replace("[\"”“]+\\s*[\"”“]+".toRegex(), "”\n“")
-            .replace("[\"”“]+(？。！?!~)[\"”“]+".toRegex(), "”$1\n“")
-            .replace("[\"”“]+(？。！?!~)([^\"”“])".toRegex(), "”$1\n$2")
+            .replace(RE_DOUBLE_QUOTE_PAIR, "”\n“")
+            .replace(RE_QUOTE_PUNCT_QUOTE, "”$1\n“")
+            .replace(RE_QUOTE_PUNCT_CHAR, "”$1\n$2")
             .replace(
-                "([问说喊唱叫骂道着答])[\\.。]".toRegex(),
+                RE_SPEECH_DOT,
                 "$1。\n"
             )
-            .split("\n".toRegex()).toTypedArray()
+            .split(RE_NEWLINE).toTypedArray()
         buffer = StringBuilder((content1.length * 1.15).toInt())
         for (s in p) {
             buffer.append("\n")
@@ -64,11 +82,11 @@ object ContentHelp {
         }
         buffer = reduceLength(buffer)
         content1 = (buffer.toString() //         处理章节头部空格和换行
-            .replaceFirst("^\\s+".toRegex(), "")
-            .replace("\\s*[\"”“]+\\s*[\"”“][\\s\"”“]*".toRegex(), "”\n“")
-            .replace("[:：][”“\"\\s]+".toRegex(), "：“")
-            .replace("\n[\"“”]([^\n\"“”]+)([,:，：][\"”“])([^\n\"“”]+)".toRegex(), "\n$1：“$3")
-            .replace("\n(\\s*)".toRegex(), "\n"))
+            .replaceFirst(RE_LEADING_WS, "")
+            .replace(RE_WS_QUOTE_PAIR, "”\n“")
+            .replace(RE_COLON_AFTER_WS, "：“")
+            .replace(RE_LINE_QUOTE_DIALOG, "\n$1：“$3")
+            .replace(RE_LINE_WS, "\n"))
         return content1
     }
 
@@ -82,7 +100,7 @@ object ContentHelp {
      * @return
      */
     private fun reduceLength(str: StringBuilder): StringBuilder {
-        val p = str.toString().split("\n".toRegex()).toTypedArray()
+        val p = str.toString().split(RE_NEWLINE).toTypedArray()
         val l = p.size
         val b = BooleanArray(l)
         for (i in 0 until l) {
