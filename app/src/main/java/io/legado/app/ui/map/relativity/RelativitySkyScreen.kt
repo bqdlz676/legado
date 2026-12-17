@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.onSizeChanged
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,6 +29,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -110,7 +110,7 @@ private fun SkyCanvas(
     sensorAvailable: Boolean,
 ) {
     val config = host.config
-    val halfFov = config.fovDeg / 2.0
+    val halfFov = (config.fovDeg / 2.0).toFloat()
     val w = viewport.width.toFloat().coerceAtLeast(1f)
     val h = viewport.height.toFloat().coerceAtLeast(1f)
     val cx = w / 2f
@@ -128,7 +128,7 @@ private fun SkyCanvas(
         },
     ) {
         // 地平线：世界 el=0 折到设备俯仰后的高度线；线下压暗，区分天 / 地。
-        val horizonEl = -host.observer.pitchDeg
+        val horizonEl = (-host.observer.pitchDeg).toFloat()
         val horizonY = cy - (horizonEl / halfFov) * (h / 2f)
         drawRect(
             color = ComponentTokens.bgSurface,
@@ -143,8 +143,8 @@ private fun SkyCanvas(
         )
 
         frame.points.forEach { pt ->
-            val relAz = signedDeg(pt.deviceAzDeg)
-            val relEl = pt.deviceElDeg
+            val relAz = signedDeg(pt.deviceAzDeg).toFloat()
+            val relEl = pt.deviceElDeg.toFloat()
             if (abs(relAz) > halfFov || abs(relEl) > halfFov) return@forEach
             val x = cx + (relAz / halfFov) * (w / 2f)
             val y = cy - (relEl / halfFov) * (h / 2f)
