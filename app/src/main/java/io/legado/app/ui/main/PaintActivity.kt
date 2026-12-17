@@ -37,12 +37,12 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import io.legado.app.R
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.rememberInkGesture
 import io.legado.app.ui.components.inkslate.AnnotationMeta
@@ -319,7 +319,7 @@ class PaintActivity : ComponentActivity() {
                 style = TextStyle(
                     color = ComponentTokens.bgPage,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -349,7 +349,7 @@ class PaintActivity : ComponentActivity() {
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 16.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                     ),
                 )
                 BasicTextField(
@@ -359,7 +359,7 @@ class PaintActivity : ComponentActivity() {
                     textStyle = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -395,7 +395,7 @@ class PaintActivity : ComponentActivity() {
                 style = TextStyle(
                     color = if (accent) ComponentTokens.bgPage else ComponentTokens.textPrimary,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
