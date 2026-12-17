@@ -23,9 +23,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui2.skin.compose.LocalSkin
 
@@ -137,7 +137,7 @@ fun InkToast(
                 color = ComponentTokens.textPrimary,
                 fontSize = 14.sp,
                 lineHeight = 20.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             modifier = Modifier.weight(1f),
         )
@@ -157,7 +157,7 @@ fun InkToast(
                     style = TextStyle(
                         color = actionColor,
                         fontSize = 13.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
             }
