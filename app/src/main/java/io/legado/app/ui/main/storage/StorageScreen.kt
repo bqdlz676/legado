@@ -600,7 +600,7 @@ private fun BackButton(onBack: () -> Unit) {
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 20.sp,
-                fontFamily = InkFonts.composeTitleFamily,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
