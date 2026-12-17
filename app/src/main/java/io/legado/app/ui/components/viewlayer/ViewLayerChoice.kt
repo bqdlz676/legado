@@ -16,14 +16,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.rememberInkGesture
-import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 视频选集 / 倍速弹窗族 · 归并自旧布局：
@@ -57,22 +56,18 @@ fun InkChoiceListSheet(
     modifier: Modifier = Modifier,
     onDismiss: () -> Unit = {},
 ) {
-    // 取当前皮肤色板：面板底色与各阶字色随皮肤走，屏内不写裸色值
-    val palette = LocalSkin.current.palette
     Column(
         modifier = modifier
             .fillMaxWidth()
-            // 面板底：凹陷面 paperSunken 承旧墨色半透面板；墨色 alpha 不再件内自算
-            .background(Color(palette.paperSunken))
+            .background(EasternTokens.ink.copy(alpha = 0.5f))
             .padding(12.dp),
     ) {
         BasicText(
             text = title,
             style = TextStyle(
-                // 面板标题：暗面次阶字 textSecondary（承旧绢帛 70% 标题口径）
-                color = Color(palette.textSecondary),
+                color = EasternTokens.paper.copy(alpha = 0.7f),
                 fontSize = 13.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
         )
@@ -90,16 +85,14 @@ fun InkChoiceListSheet(
                 BasicText(
                     text = option.label,
                     style = TextStyle(
-                        // 常态条目：暗面主字 textPrimary（承旧绢帛正文）；选中仍取品牌金 brandGold
-                        color = if (option.selected) ComponentTokens.brandGold else Color(palette.textPrimary),
+                        color = if (option.selected) ComponentTokens.brandGold else EasternTokens.paper,
                         fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
                 if (option.selected) {
                     BasicText(
                         text = "✓",
-                        // 勾选符号沿用品牌金 brandGold，与选中条目同色
                         style = TextStyle(color = ComponentTokens.brandGold, fontSize = 14.sp),
                     )
                 }
@@ -116,10 +109,9 @@ fun InkChoiceListSheet(
             BasicText(
                 text = "关闭",
                 style = TextStyle(
-                    // 关闭入口：暗面三级字 textTertiary（承旧绢帛 60% 弱化文案口径）
-                    color = Color(palette.textTertiary),
+                    color = EasternTokens.paper.copy(alpha = 0.6f),
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
                 modifier = Modifier
                     .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
