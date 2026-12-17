@@ -3,7 +3,7 @@ package io.legado.app.core.topic.satellite
 import java.io.File
 
 /**
- * 卫星专题单测共享小工具：定位仓内真实 asset 文本。
+ * 卫星专题单测共享小工具：定位仓内真实 asset 文本 + 拼 TLE 样本。
  *
  * 为什么放测试侧：core main 不读盘、不解析 JSON（纯 JVM 注入口径）；集成测需要回源
  * 数据包核对数值时，由测试侧沿 user.dir 向上找仓库根，文件缺失返回 null，测试用
@@ -39,4 +39,36 @@ internal object SatelliteTestAssets {
         val regex = Regex("\"$key\"\\s*:\\s*(-?\\d+(?:\\.\\d+)?)")
         return regex.find(json)?.groupValues?.getOrNull(1)?.toDoubleOrNull()
     }
+
+    /** 测试用：按 CCSDS 固定列宽拼两行 TLE 样本，列位与 TleParser 解析口径一致。 */
+    fun tleSample(
+        inc: Double,
+        raan: Double,
+        ecc: Double,
+        argp: Double,
+        m0: Double,
+        n: Double,
+        year: Int = 26,
+        day: Double = 341.5,
+    ): String {
+        val w = 69
+        val l1 = CharArray(w) { ' ' }
+        l1[0] = '1'
+        "48901".forEachIndexed { i, c -> l1[2 + i] = c }
+        year.toString().padStart(2, '0').forEachIndexed { i, c -> l1[18 + i] = c }
+        day.toString().padStart(12, '0').forEachIndexed { i, c -> l1[20 + i] = c }
+        val l2 = CharArray(w) { ' ' }
+        l2[0] = '2'
+        "48901".forEachIndexed { i, c -> l2[2 + i] = c }
+        put(l2, 8, 8, String.format("%8.4f", inc))
+        put(l2, 17, 8, String.format("%8.4f", raan))
+        put(l2, 26, 7, String.format("%07d", Math.round(ecc * 1e7).toInt()))
+        put(l2, 34, 8, String.format("%8.4f", argp))
+        put(l2, 43, 8, String.format("%8.4f", m0))
+        put(l2, 52, 11, String.format("%11.8f", n))
+        return String(l1) + "\n" + String(l2)
+    }
+
+    private fun put(s: CharArray, start: Int, width: Int, v: String) =
+        v.take(width).forEachIndexed { i, c -> s[start + i] = c }
 }
