@@ -6,6 +6,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui.book.read.vertical.VerticalTokens
 import io.legado.app.ui.components.ComponentPalette
+import io.legado.app.ui.components.InkParticleCaps
 import io.legado.app.ui.components.VerticalReaderParams
 
 /**
@@ -178,7 +179,11 @@ object InkTokens {
     /** 右下角压暗（墨色薄纱）透明度。 */
     const val CORNER_SHADE_ALPHA: Float = 0.08f
 
-    /** 章节氛围粒子：一屏常驻颗数（水墨战场轮廓式散点，不是贴图）。 */
+    /**
+     * 章节氛围粒子：一屏常驻颗数（水墨战场轮廓式散点，不是贴图）。
+     * 档位对照：切片-03 阅读页档上限 [InkParticleCaps.READER] = 40；28 是常规常驻裁剪值，
+     * 低配 [PARTICLE_COUNT_LOW_SPEC] 14 为减半档，两档都在 40 上限内，不为对齐档位硬抬颗数。
+     */
     const val PARTICLE_COUNT: Int = 28
 
     /** 氛围粒子墨色透明度（不高于 #000 8%，切片-03 约束）。 */
@@ -247,7 +252,7 @@ object InkTokens {
     val BURST_FLECK_MIN_DP: Dp = 1.dp
     val BURST_FLECK_MAX_DP: Dp = 2.dp
 
-    /** 氛围粒子低端机颗数（常规 [PARTICLE_COUNT] 的一半）。 */
+    /** 氛围粒子低端机颗数（常规 [PARTICLE_COUNT] 的一半）；减半后仍在 READER=40 档上限内。 */
     const val PARTICLE_COUNT_LOW_SPEC: Int = 14
 
     /** 氛围粒子漂移速度：归一化屏宽 / 秒（极缓，避免抢正文视线）。 */
