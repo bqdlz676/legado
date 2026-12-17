@@ -82,6 +82,7 @@ import io.legado.app.ui.components.rememberInkGesture
 import io.legado.app.ui.components.resolveEventsAllowed
 import io.legado.app.ui.components.compat.toVisualState
 import io.legado.app.ui.book.search.SourceCompareSheet
+import io.legado.app.core.compute.card.ShareCardBackground
 import io.legado.app.ui.book.read.sharecard.ShareCardInput
 import io.legado.app.ui.book.read.sharecard.ShareCardPreviewSheet
 import io.legado.app.ui.book.read.sharecard.ShareWatermarkConfig
@@ -246,8 +247,8 @@ fun BookshelfScreen(
     onPickCompare: (SourceCompareEntry) -> Unit = {},
     // 半屏遮罩 / 返回键关闭。
     onDismissCompare: () -> Unit = {},
-    // X48 书摘卡：预览确认后走主导出链；回传入参与当前水印配置，宿主起协程落盘分享。
-    onExportCard: (ShareCardInput, ShareWatermarkConfig) -> Unit = { _, _ -> },
+    // X48 书摘卡：预览确认后走主导出链；回传入参与当前水印配置与背景档，宿主起协程落盘分享。
+    onExportCard: (ShareCardInput, ShareWatermarkConfig, ShareCardBackground) -> Unit = { _, _, _ -> },
     // X48 书摘卡纯文本兜底：复制四要素到剪贴板，宿主收口。
     onCopyCardPlain: (ShareCardInput) -> Unit = {},
     // 置顶：把本排到书架最前（宿主回调落库）。
@@ -668,7 +669,7 @@ fun BookshelfScreen(
                 input = input,
                 watermark = ShareWatermarkConfig(enabled = true),
                 onDismiss = { previewInput = null },
-                onExport = { cfg -> onExportCard(input, cfg) },
+                onExport = { cfg, background -> onExportCard(input, cfg, background) },
                 onCopyPlain = { onCopyCardPlain(input) },
             )
         }

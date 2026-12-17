@@ -2,6 +2,7 @@ package io.legado.app.ui.book.read.sharecard
 
 import android.content.Context
 import android.graphics.Bitmap
+import io.legado.app.core.compute.card.ShareCardBackground
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -25,14 +26,16 @@ object ShareCardFlow {
      * @param context 宿主 Context；不长期持有。
      * @param input 书摘入参（书名 / 作者 / 章节 / 正文 / 进度脚注）。
      * @param watermark 水印配置（开关 / 档位 / 锚点 / 边距 / 透明度 / 文案）。
+     * @param background 背景档（纸白 / 暗色 / 护眼 / 宣纸纹理）；缺省纸白，非法值内核回落收口。
      * @return 导出结果；成功条目含 Uri / 路径 / 尺寸 / 体积，失败带确定原因。
      */
     suspend fun export(
         context: Context,
         input: ShareCardInput,
         watermark: ShareWatermarkConfig,
+        background: ShareCardBackground = ShareCardBackground.PAPER,
     ): ShareCardExportResult {
-        val frames = ShareCardLayoutBridge.plan(input, watermark)
+        val frames = ShareCardLayoutBridge.plan(input, watermark, background)
         if (frames.isEmpty()) {
             return ShareCardExportResult(emptyList(), "书摘正文为空，未生成卡片")
         }
@@ -53,6 +56,7 @@ object ShareCardFlow {
      * @param context 宿主 Context；不长期持有。
      * @param inputs 多条书摘入参；空白正文条目先过滤。
      * @param watermark 水印配置。
+     * @param background 背景档（纸白 / 暗色 / 护眼 / 宣纸纹理）；缺省纸白，非法值内核回落收口。
      * @param options 批量选项（是否拼长图 / 卡间留白）。
      * @return 批量结果：成功单卡 + 可选长图 + 确定失败原因；无有效摘录 / 渲染失败 / 存储不足 / 落盘异常
      * 均收口在 [ShareCardBatchResult.failureReason]，不向 UI 抛异常。
@@ -61,6 +65,7 @@ object ShareCardFlow {
         context: Context,
         inputs: List<ShareCardInput>,
         watermark: ShareWatermarkConfig,
+        background: ShareCardBackground = ShareCardBackground.PAPER,
         options: ShareCardBatchOptions = ShareCardBatchOptions(),
     ): ShareCardBatchResult {
         val validInputs = inputs.filter { it.excerpt.isNotBlank() }
@@ -69,7 +74,7 @@ object ShareCardFlow {
         }
 
         val planned = withContext(Dispatchers.Default) {
-            ShareCardLayoutBridge.planBatch(validInputs, watermark)
+            ShareCardLayoutBridge.planBatch(validInputs, watermark, background)
         }
         if (planned.isEmpty()) {
             return ShareCardBatchResult(emptyList(), null, "书摘正文为空，未生成卡片")

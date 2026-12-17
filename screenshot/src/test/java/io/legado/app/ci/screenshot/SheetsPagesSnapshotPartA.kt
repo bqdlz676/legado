@@ -138,7 +138,7 @@ class SheetsPagesSnapshotPartA {
                     stampText = null,
                 ),
                 onDismiss = {},
-                onExport = {},
+                onExport = { _, _ -> },
                 onCopyPlain = {},
             )
         }
