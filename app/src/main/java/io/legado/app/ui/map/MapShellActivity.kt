@@ -51,9 +51,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkDivider
 import io.legado.app.ui.components.InkDividerVariant
@@ -293,7 +293,7 @@ private fun MapShellScreen(
                         style = TextStyle(
                             color = Color(palette.textTertiary),
                             fontSize = 14.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                         modifier = Modifier.padding(start = ComponentTokens.spaceMd),
                     )
@@ -303,7 +303,7 @@ private fun MapShellScreen(
                     style = TextStyle(
                         color = Color(palette.textPrimary),
                         fontSize = 16.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                     ),
                 )
                 // 五个视图 chip 在 320dp 窄屏上放不下：给权重 + 横滚，宁可让 chip 滚，也不压字号 / 压热区。
@@ -396,7 +396,7 @@ private fun MapShellScreen(
                         // 14sp 是 §4.2.4 字号下限：错误条再急也不能用 13sp 挤出这一行，
                         // 它就是用户在坏状态下唯一能读到的解释。
                         fontSize = 14.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
                 BasicText(
@@ -560,7 +560,7 @@ private fun PaneFailureCard(reason: String) {
                 style = TextStyle(
                     color = Color(palette.warn),
                     fontSize = 16.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                 ),
             )
             Spacer(Modifier.size(ComponentTokens.spaceMd))
@@ -569,7 +569,7 @@ private fun PaneFailureCard(reason: String) {
                 style = TextStyle(
                     color = Color(palette.textSecondary),
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -599,7 +599,7 @@ private fun PlanarLaunchCard(onEnter: () -> Unit, onSwitchGlobe: () -> Unit) {
             style = TextStyle(
                 color = Color(palette.textPrimary),
                 fontSize = 18.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
             ),
         )
         Spacer(Modifier.size(ComponentTokens.spaceMd))
@@ -609,7 +609,7 @@ private fun PlanarLaunchCard(onEnter: () -> Unit, onSwitchGlobe: () -> Unit) {
                 color = Color(palette.textSecondary),
                 // 14sp 是字号下限（切片-27 §4.7.6）：12sp 在 200% 字号下仍偏小，且与正文不同档。
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         Spacer(Modifier.size(ComponentTokens.spaceMd))
@@ -620,7 +620,7 @@ private fun PlanarLaunchCard(onEnter: () -> Unit, onSwitchGlobe: () -> Unit) {
             style = TextStyle(
                 color = Color(palette.textTertiary),
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         Spacer(Modifier.size(ComponentTokens.spaceLg))
@@ -671,7 +671,7 @@ private fun LaunchAction(text: String, primary: Boolean, onClick: () -> Unit) {
             style = TextStyle(
                 color = if (primary) Color(palette.gold1) else Color(palette.textSecondary),
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         if (overlayAlpha > 0f) {
@@ -810,7 +810,7 @@ private fun ShellChip(
                     color = if (active) Color(palette.gold1) else Color(palette.textSecondary),
                     // 13sp 破 14sp 字号下限（§4.2.4）：顶栏 chip 也是正文级信息，弱化靠颜色。
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
