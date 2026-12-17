@@ -30,11 +30,11 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.core.data.AssetSource
 import io.legado.app.core.data.DataAssetRegistry
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.main.chrono.ChronoActivity
 import io.legado.app.ui.map.globe.GlobeTokens
 import io.legado.app.ui.map.globe.astro.StarField
@@ -308,7 +308,7 @@ private fun SkyScreen(
                 style = TextStyle(
                     color = Color(GlobeTokens.textPrimary),
                     fontSize = 16.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                 ),
             )
             BasicText(
@@ -316,7 +316,7 @@ private fun SkyScreen(
                 style = TextStyle(
                     color = Color(GlobeTokens.brandGold),
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier
                     .padding(start = 16.dp)
@@ -350,7 +350,7 @@ private fun SkyScreen(
             style = TextStyle(
                 color = Color(GlobeTokens.textTertiary),
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -364,7 +364,7 @@ private fun SkyScreen(
                 style = TextStyle(
                     color = Color(GlobeTokens.textSecondary),
                     fontSize = 11.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
