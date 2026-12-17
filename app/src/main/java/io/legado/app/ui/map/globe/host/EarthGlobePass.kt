@@ -161,17 +161,19 @@ internal fun EarthGlobePass(
     // 档位随帧传入：L1 隐锚点、L2 隐物候线、L4 光晕单层，降级必须在像素上可见。
     CosmoLayerMount.draw(this, proj, snapshot, host.cosmoDegrade.level)
 
-    // 地名标签：分级淡出，都城恒显（切片 19）。
+    // 地名标签：分级淡出，都城恒显（切片 19）。20-8：全部地名合并进一张 atlas 纹理，
+    // 每帧只做 drawBitmap 贴图，不再逐条 drawText；标签位置 / 锚点 / 透明度口径与原来逐条一致。
     snapshot.visibleLabels.forEach { (place, fade) ->
         val p = proj.project(Geo.direction(place.lat, place.lng))
         if (p.visible && fade > 0f) {
-            labelPaint.alpha = (fade * 235).toInt()
             labelPaint.color = (GlobeTokens.bgPage and 0xFFFFFFFFL).toInt()
-            drawContext.canvas.nativeCanvas.drawText(
+            GlobeLabelAtlas.draw(
+                drawContext.canvas.nativeCanvas,
                 place.name,
                 p.x,
                 p.y - 8f,
                 labelPaint,
+                (fade * 235).toInt(),
             )
         }
     }
