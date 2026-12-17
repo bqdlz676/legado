@@ -15,9 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.map.globe.GlobeTokens
 
 /**
@@ -123,7 +123,7 @@ internal fun SkyDeepPanel(report: SkyDeepBridge.DeepReport, modifier: Modifier =
                 style = TextStyle(
                     color = accent,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier.pointerInput(Unit) {
                     detectTapGestures {
@@ -195,21 +195,21 @@ private fun groupShort(group: String): String = when {
 private fun primaryStyle() = TextStyle(
     color = Color(GlobeTokens.textPrimary),
     fontSize = 12.sp,
-    fontFamily = FontFamily.Serif,
+    fontFamily = InkFonts.composeFamily,
 )
 
 @Composable
 private fun secondaryStyle() = TextStyle(
     color = Color(GlobeTokens.textTertiary),
     fontSize = 12.sp,
-    fontFamily = FontFamily.Serif,
+    fontFamily = InkFonts.composeFamily,
 )
 
 @Composable
 private fun goldStyle() = TextStyle(
     color = Color(GlobeTokens.brandGold),
     fontSize = 12.sp,
-    fontFamily = FontFamily.Serif,
+    fontFamily = InkFonts.composeFamily,
 )
 
 /** 星官条至多列 8 个：与 X5 既有星官条上限同口径，其余星官仍在画布星点内。 */
