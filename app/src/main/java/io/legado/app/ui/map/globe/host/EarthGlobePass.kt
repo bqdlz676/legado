@@ -16,6 +16,9 @@ import io.legado.app.ui.map.globe.replay.FactionPalette
 import io.legado.app.ui.map.globe.render.FieldGlowOverlay
 import io.legado.app.ui.map.globe.replay.route.GlobeRoute
 import io.legado.app.ui.map.globe.render.FrameSnapshot
+import io.legado.app.ui.map.globe.terrain.LandCoverSampler
+import io.legado.app.ui.map.terrain.contract.terrainCoverAlpha
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -110,6 +113,27 @@ internal fun EarthGlobePass(
         radius = radiusPx,
         center = center,
     )
+
+    // 地表覆盖兜底叠层（切片-17 / 审计 17-3、17-5）：覆盖图栅格（缺件回退 fbm）逐格取覆盖色，
+    // terrainCoverAlpha 按归一化高程 / 纬度压叠层透明度；雪线 / 冰盖 / 水体规则由分类器收口。
+    val coverSampler = LandCoverSampler(host.landCoverPixels)
+    for (lat in -60..60 step COVER_GRID_STEP) {
+        for (lng in -180..180 step COVER_GRID_STEP) {
+            val coverPt = proj.project(Geo.direction(lat.toDouble(), lng.toDouble()))
+            if (!coverPt.visible) continue
+            val coverSample = coverSampler.sample(lat.toDouble(), lng.toDouble())
+            val eNorm = (coverSample.elevationMeters / 6500.0).coerceIn(0.0, 1.0).toFloat()
+            val latNorm = (abs(lat) / 90.0).toFloat()
+            val coverAlpha = terrainCoverAlpha(eNorm, latNorm)
+            if (coverAlpha <= 0f) continue
+            val (cr, cg, cb) = surfaceChannels(coverSample.colorRgb)
+            drawCircle(
+                Color(cr, cg, cb).copy(alpha = coverAlpha),
+                radius = radiusPx * COVER_DOT_RADIUS,
+                center = Offset(coverPt.x, coverPt.y),
+            )
+        }
+    }
 
     // 势力色块：贴球壳半透明多边形（己方金 / 敌方石青 / 盟友铜 / 中立灰褐）。
     snapshot.powerLayer.powers.forEach { power ->
@@ -274,6 +298,16 @@ private var cachedRouteParticles: List<Vec3> = emptyList()
 private val starFieldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
     style = Paint.Style.FILL
 }
+
+/** 覆盖叠层格距（度）：15° 一行 / 列，控制每帧覆盖点数量，避免五槽同驻时抢帧。 */
+private const val COVER_GRID_STEP = 15
+
+/** 覆盖点相对球半径的半径系数。 */
+private const val COVER_DOT_RADIUS = 0.042f
+
+/** 地貌数据色 → RGB 三通道（0..255），供覆盖叠层按通道组 Compose Color。 */
+private fun surfaceChannels(rgb: Int): Triple<Int, Int, Int> =
+    Triple((rgb ushr 16) and 0xFF, (rgb ushr 8) and 0xFF, rgb and 0xFF)
 
 /** 地貌数据色（Int RGB）→ Compose Color；12 色 token 之外的地貌色只走门面 spec 派生。 */
 private fun surfaceColor(rgb: Int, alpha: Float = 1f): Color {

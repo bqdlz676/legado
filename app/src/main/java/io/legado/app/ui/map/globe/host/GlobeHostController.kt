@@ -222,6 +222,14 @@ class GlobeHostController(
 
     // ───────────────────── 离线兜底 ─────────────────────
 
+    /**
+     * 覆盖图解码栅格（packed ARGB，512×512）；null = 缺件 / 解码失败，采样器回退程序化 fbm。
+     * 由宿主装配期经 [io.legado.app.ui.map.globe.terrain.LandCoverAssets] 注入；纯 JVM 属性，
+     * 不持有 Android 资源句柄。
+     */
+    @Volatile
+    var landCoverPixels: IntArray? = null
+
     fun setOnline(online: Boolean) = controller.setOnline(online)
 
     fun markAssetCached(kind: TextureKind, handle: Any? = null) =

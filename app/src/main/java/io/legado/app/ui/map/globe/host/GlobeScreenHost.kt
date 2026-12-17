@@ -63,6 +63,7 @@ import io.legado.app.ui.map.globe.astro.ui.cosmo.CalendarPlate
 import io.legado.app.ui.map.globe.astro.ui.cosmo.GuaStrip
 import io.legado.app.ui.map.globe.astro.ui.cosmo.JieqiDial
 import io.legado.app.ui.map.globe.offline.DegradationLevel
+import io.legado.app.ui.map.globe.terrain.LandCoverAssets
 import io.legado.app.ui.map.globe.render.FrameSnapshot
 import io.legado.app.ui.map.replay.ReplayActivity
 import java.io.File
@@ -144,6 +145,10 @@ fun GlobeScreenHost(
         }
     }
     var starStore by remember { mutableStateOf(StarStoreProvider.get(context.assets)) }
+    // 切片-17 覆盖图：装配期解码 512×512 覆盖栅格注入门面；缺件 / 损坏回退程序化 fbm，不空白。
+    LaunchedEffect(Unit) {
+        host.landCoverPixels = LandCoverAssets.loadPixels(context.assets)
+    }
     // 相对论专题演示（R2）：状态 / 控制器 / 覆盖层已下沉 RelativityStageMount，宿主只持一个舞台句柄。
     val relativityStage = rememberRelativityStage()
     val scope = rememberCoroutineScope()

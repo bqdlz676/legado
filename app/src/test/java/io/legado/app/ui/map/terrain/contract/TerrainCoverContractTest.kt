@@ -49,4 +49,23 @@ class TerrainCoverContractTest {
         val higherLat = terrainCoverAlpha(0.5f, 0.8f)
         assertTrue(lowerLat >= higherLat)
     }
+
+    @Test
+    fun `full latitude and zero elevation clamps to lower bound`() {
+        // BASE_ALPHA(0.12) - COLD_SUPPRESS(0.25) = -0.13 → 钳到 MIN_ALPHA(0)。
+        assertEquals(TerrainCoverParams.MIN_ALPHA, terrainCoverAlpha(0f, 1f), 1e-6f)
+    }
+
+    @Test
+    fun `out of range latitude stays inside min max`() {
+        val alpha = terrainCoverAlpha(0.5f, 5f)
+        assertTrue(alpha >= TerrainCoverParams.MIN_ALPHA)
+        assertTrue(alpha <= TerrainCoverParams.MAX_ALPHA)
+    }
+
+    @Test
+    fun `nan elevation treated as zero baseline`() {
+        // NaN 高程按 0 处理：纬度 0 时回落 BASE_ALPHA，不抬高也不抛。
+        assertEquals(TerrainCoverParams.BASE_ALPHA, terrainCoverAlpha(Float.NaN, 0f), 1e-6f)
+    }
 }
