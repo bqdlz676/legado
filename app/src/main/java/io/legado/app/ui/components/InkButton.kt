@@ -17,13 +17,13 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.contract.ComponentSystemParams
 import io.legado.app.ui.components.contract.ComponentVisualState
 
@@ -166,7 +166,7 @@ fun InkButton(
                     style = TextStyle(
                         color = labelColor,
                         fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                         fontWeight = FontWeight.Medium,
                     ),
                 )
