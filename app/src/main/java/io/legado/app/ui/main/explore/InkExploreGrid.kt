@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import io.legado.app.ui.book.read.ink.InkFonts
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 
 /**
  * 落文 · 发现页 bento 分区栅格
