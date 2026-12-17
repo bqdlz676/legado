@@ -32,12 +32,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
 import io.legado.app.data.entities.BookSourcePart
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -322,7 +322,7 @@ private fun HeaderBar(
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 19.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontWeight = FontWeight.SemiBold,
                 ),
                 modifier = Modifier.weight(1f),
@@ -356,7 +356,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
             cursorBrush = SolidColor(ComponentTokens.textAccent),
             textStyle = TextStyle(
                 color = ComponentTokens.textPrimary,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 15.sp,
             ),
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
@@ -367,7 +367,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
                         text = stringResource(R.string.search_book_source),
                         style = TextStyle(
                             color = ComponentTokens.textTertiary,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontSize = 15.sp,
                         ),
                     )
@@ -459,7 +459,7 @@ private fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
             text = label,
             style = TextStyle(
                 color = if (selected) ComponentTokens.textPrimary else ComponentTokens.textSecondary,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 13.sp,
             ),
         )
@@ -482,7 +482,7 @@ private fun CheckBanner(message: String?, onCancel: () -> Unit) {
             text = message ?: stringResource(R.string.check_select_source),
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 13.sp,
             ),
             modifier = Modifier.weight(1f),
@@ -520,7 +520,7 @@ private fun OfflineCacheBanner() {
             text = OfflineCacheGuide,
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 13.sp,
             ),
         )
@@ -575,7 +575,7 @@ private fun LoadingBody() {
                 text = stringResource(R.string.loading),
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 13.sp,
                 ),
             )
@@ -634,7 +634,7 @@ private fun SelectionBar(
             text = "${state.selected.size}/${state.items.size}",
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 14.sp,
             ),
             modifier = Modifier.weight(1f),
