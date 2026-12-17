@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.EmptyAction
 import io.legado.app.ui.components.emptyActionVisible
@@ -146,6 +147,7 @@ fun EmptyStateCard(
                         fontSize = CardTokens.text18,
                         color = CardTokens.ink,
                         fontWeight = FontWeight.Bold,
+                        family = InkFonts.composeTitleFamily,
                     )
                     BasicText(
                         text = "从发现页挑一本开始阅读吧",
@@ -156,7 +158,7 @@ fun EmptyStateCard(
                             color = CardTokens.cloudGray,
                             // 12sp：规格空书架引导语字号；适用：主标题之下的次级说明，规格未给文案，此为兜底。
                             fontSize = CardTokens.text12,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             textAlign = TextAlign.Center,
                         ),
                     )
@@ -190,7 +192,7 @@ fun EmptyStateCard(
                         style = TextStyle(
                             color = CardTokens.cloudGray,
                             fontSize = CardTokens.text12,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             textAlign = TextAlign.Center,
                         ),
                     )
@@ -220,7 +222,7 @@ fun EmptyStateCard(
                                     style = TextStyle(
                                         color = CardTokens.ink,
                                         fontSize = CardTokens.text14,
-                                        fontFamily = FontFamily.Serif,
+                                        fontFamily = InkFonts.composeTitleFamily,
                                         textAlign = TextAlign.Center,
                                     ),
                                 )
@@ -254,7 +256,7 @@ fun EmptyStateCard(
                             color = CardTokens.cinnabar,
                             // 12sp：离线提示取次级字号档。
                             fontSize = CardTokens.text12,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             textAlign = TextAlign.Center,
                         ),
                     )
@@ -334,7 +336,7 @@ private fun EmptyActionButton(
                 color = foreground,
                 // 12sp：按钮内文字取次级字号，避免与 18sp 竖排主标题争抢层级；适用：暖金块上的标签。
                 fontSize = CardTokens.text12,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -402,6 +404,7 @@ private fun BrokenRingIcon() {
  * @param fontSize 字号；适用：由调用方按规格档位传入 18sp。
  * @param color 文字色；适用：取基座语义色，不在此函数内定色。
  * @param fontWeight 字重；适用：主标题传 [FontWeight.Bold]，其余为常规。
+ * @param family 字体槽位；竖排主标题取标题槽，随调用方语义角色传入。
  */
 @Composable
 private fun VerticalText(
@@ -409,6 +412,7 @@ private fun VerticalText(
     fontSize: TextUnit,
     color: Color,
     fontWeight: FontWeight?,
+    family: FontFamily,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -423,7 +427,7 @@ private fun VerticalText(
                     fontSize = fontSize,
                     fontWeight = fontWeight,
                     // 宋体族：东方印刷字口径；平台 Serif 兜底，未注入定制字体时不崩。
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = family,
                     textAlign = TextAlign.Center,
                     // 行高 = 字号 × 1.25 兜底；适用：竖排字距不过挤也不过松，规格未给具体行距。
                     lineHeight = fontSize * 1.25f,
