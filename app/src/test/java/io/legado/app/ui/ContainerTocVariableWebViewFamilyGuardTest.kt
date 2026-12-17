@@ -6,14 +6,20 @@ import org.junit.Test
 import java.io.File
 
 /**
- * 四个弹窗壳组件字体族收口守卫（SCREEN-SERIF-95，纯 JVM 源码断言）。
+ * 目录 / 变量 / 容器对话框字体族收口守卫（纯 JVM 源码字符串断言）。
  *
- * 断言纪律：
- *  - 只读取源码文本做字符串守卫，不加载 Compose / Android 类路径；
- *  - 候选根目录兼容 CI cwd（/home/runner/work/legado/legado，仓库根即 cwd）与本地模块目录；
- *  - relPath 相对 sourceRoot 书写，不带 app/src/main/java/ 前缀，避免路径翻倍。
+ * 〔工作目录兜底〕Gradle 单测 JVM 的 user.dir 可能是仓库根，也可能是 app 模块目录（CI 实测为 app/）。
+ * 从 user.dir 逐级上溯找含 `app/src/main/java` 的仓库根，再拼 app/src/main/java + 相对类路径。
  */
 class ContainerTocVariableWebViewFamilyGuardTest {
+
+    /** 仓库根：从 user.dir 逐级上溯，找含 app/src/main/java 的目录；找不到回退当前目录。 */
+    private val sourceRoot: File = run {
+        val cwd = File(requireNotNull(System.getProperty("user.dir"))).absoluteFile
+        generateSequence(cwd) { it.parentFile }
+            .firstOrNull { File(it, "app/src/main/java").isDirectory }
+            ?: File(".")
+    }
 
     private val relPaths = listOf(
         "io/legado/app/ui/components/dialog/TextContainerDialog.kt",
@@ -22,21 +28,10 @@ class ContainerTocVariableWebViewFamilyGuardTest {
         "io/legado/app/ui/components/dialog/WebViewContainer.kt",
     )
 
-    private fun sourceRoot(): File {
-        val cwd = File("").absoluteFile
-        val candidates = listOf(
-            File("app/src/main/java"),
-            File("legado/app/src/main/java"),
-            File(cwd, "app/src/main/java"),
-            File(cwd.parentFile ?: cwd, "legado/app/src/main/java"),
-        )
-        return candidates.first { it.isDirectory }
-    }
-
     private fun readSource(relPath: String): String {
-        val file = File(sourceRoot(), relPath)
-        assertTrue("源码文件必须存在: $relPath", file.isFile)
-        return file.readText()
+        val file = File(sourceRoot, "app/src/main/java/$relPath")
+        assertTrue("源码文件必须存在: ${file.absolutePath}", file.isFile)
+        return file.readText(Charsets.UTF_8)
     }
 
     @Test
