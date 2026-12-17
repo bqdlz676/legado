@@ -24,9 +24,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.map.globe.GlobeTokens
 
 /**
@@ -95,7 +95,7 @@ internal fun GlobeLayerChipRow(
                                 Color(GlobeTokens.textTertiary).copy(alpha = DISABLED_CHIP_ALPHA)
                             },
                             fontSize = 14.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
                     Box(
