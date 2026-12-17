@@ -44,7 +44,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -53,6 +52,7 @@ import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookGroup
 import io.legado.app.help.book.contains
 import io.legado.app.help.book.isLocal
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.SelectionAction
@@ -284,7 +284,7 @@ private fun GroupChips(
                     style = TextStyle(
                         color = if (selected) ComponentTokens.textPrimary else ComponentTokens.textSecondary,
                         fontSize = 13.sp,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = InkFonts.composeSansFamily,
                     ),
                 )
             }
@@ -307,7 +307,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
             textStyle = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             cursorBrush = androidx.compose.ui.graphics.SolidColor(ComponentTokens.textAccent),
             decorationBox = { inner ->
@@ -324,7 +324,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
                             style = TextStyle(
                                 color = ComponentTokens.textTertiary,
                                 fontSize = 14.sp,
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = InkFonts.composeFamily,
                             ),
                         )
                     }
@@ -414,7 +414,7 @@ private fun BookRow(
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                         fontWeight = FontWeight.Medium,
                     ),
                     modifier = Modifier.clickable(
@@ -431,7 +431,7 @@ private fun BookRow(
                         style = TextStyle(
                             color = ComponentTokens.textTertiary,
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = InkFonts.composeSansFamily,
                         ),
                     )
                 }
@@ -447,7 +447,7 @@ private fun BookRow(
                         style = TextStyle(
                             color = ComponentTokens.textSecondary,
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = InkFonts.composeSansFamily,
                         ),
                     )
                 }
@@ -476,7 +476,7 @@ private fun SelectionCheck(checked: Boolean) {
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                     fontWeight = FontWeight.Bold,
                 ),
             )
@@ -510,7 +510,7 @@ private fun RowGlyphButton(
             style = TextStyle(
                 color = if (danger) ComponentTokens.textAccent else ComponentTokens.stoneBlue,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
