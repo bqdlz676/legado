@@ -71,9 +71,9 @@ class ArtifactBubbleProvider(
 
     /**
      * 冻结契约气泡 → 既有链气泡映射。Q-584 收束后两侧 `Action` 已是同一 sealed 层级，
-     * 动作原样透传，不再做类型收敛；`OpenArtifact` 名物详情 Sheet 消费方尚未接线，
-     * 该动作随气泡保留进旧链，chip 置灰由 [InkActionDispatcher] 路由返 null 判定，
-     * 适配层不丢弃动作（详情跳转归后续 UI 接线单，登记另单）。
+     * 动作原样透传，不再做类型收敛；`OpenArtifact` 已由阅读页分发层接通名物图鉴宿主
+     * `ArtifactDetailActivity`，chip 启用 / 置灰由分发层 `canDispatch` 判定，
+     * 适配层不丢弃动作，也不复制路由与 Intent 装配逻辑。
      */
     internal fun toLegacy(content: io.legado.app.help.bubble.contract.BubbleContent): BubbleContent {
         return BubbleContent(

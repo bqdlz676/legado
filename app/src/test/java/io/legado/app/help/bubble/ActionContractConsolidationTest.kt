@@ -4,7 +4,7 @@ import io.legado.app.help.bubble.contract.Action
 import io.legado.app.ui.book.read.ink.InkActionDispatcher
 import io.legado.app.help.chrono.ContextAnchor
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -88,9 +88,9 @@ class ActionContractConsolidationTest {
         assertEquals("ART-1", (artifact as Action.OpenArtifact).artifactId)
         assertEquals("sword", (artifact as Action.OpenArtifact).type)
 
-        // 名物详情 Sheet 消费方尚未接线：分发层路由返 null、chip 置灰，但动作本身不被丢弃。
-        assertNull(InkActionDispatcher.route(artifact, ContextAnchor))
-        assertFalse(InkActionDispatcher.canDispatch(artifact, ContextAnchor))
+        // 名物详情已接通分发层：路由非空、chip 可点；动作本身不被适配层丢弃。
+        assertNotNull(InkActionDispatcher.route(artifact, ContextAnchor))
+        assertTrue(InkActionDispatcher.canDispatch(artifact, ContextAnchor))
     }
 
     @Test

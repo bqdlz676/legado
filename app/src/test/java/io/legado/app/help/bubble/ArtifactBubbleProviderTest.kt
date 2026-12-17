@@ -14,7 +14,6 @@ import io.legado.app.help.bubble.contract.MISSING_SOURCE
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.ui.book.read.ink.InkActionDispatcher
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -232,7 +231,7 @@ class ArtifactBubbleProviderTest {
     }
 
     @Test
-    fun `契约名物动作透传保留进既有气泡，未接通路由由分发器置灰`() {
+    fun `契约名物动作透传保留进既有气泡，路由接通后 chip 可点`() {
         val hit = contractContent(
             Kind.WORD,
             "龙泉剑",
@@ -242,12 +241,12 @@ class ArtifactBubbleProviderTest {
         val bubble = adapter.query("龙泉剑", ContextAnchor)
         assertNotNull(bubble)
         // Q-584 收束后类型已并一，适配层不再丢弃 OpenArtifact；动作随气泡保留，
-        // chip 是否可点由 InkActionDispatcher.route 返 null 判定（本层不做丢弃收敛）。
+        // chip 是否可点由 InkActionDispatcher.canDispatch 判定（本层不做丢弃收敛）。
         val artifactAction = bubble!!.actions.filterIsInstance<Action.OpenArtifact>().singleOrNull()
         assertNotNull(artifactAction)
         assertEquals("art-1", artifactAction!!.artifactId)
         assertEquals("sword", artifactAction.type)
-        assertFalse(InkActionDispatcher.canDispatch(artifactAction, ContextAnchor))
+        assertTrue(InkActionDispatcher.canDispatch(artifactAction, ContextAnchor))
     }
 
     @Test
