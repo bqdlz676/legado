@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,6 +46,7 @@ import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.material.paperGrain
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui2.skin.compose.LocalSkin
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -268,19 +268,19 @@ private fun ConsoleTopBar(onBack: () -> Unit) {
             }
             BasicText(
                 text = "‹",
-                style = TextStyle(color = Color(palette.textPrimary), fontSize = 26.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textPrimary), fontSize = 26.sp, fontFamily = InkFonts.composeFamily),
             )
         }
         Spacer(Modifier.size(8.dp))
         Column {
             BasicText(
                 text = "安全台",
-                style = TextStyle(color = Color(palette.textPrimary), fontSize = 20.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textPrimary), fontSize = 20.sp, fontFamily = InkFonts.composeTitleFamily),
             )
             BasicText(
                 text = "闸门拦截 · 待复核 · 源体检 · 隔离恢复",
                 // 副标题取三级字色：与主标题拉开层次，不抢正文阅读。
-                style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = InkFonts.composeFamily),
             )
         }
     }
@@ -304,7 +304,7 @@ private fun ConsoleLoading() {
             }
             BasicText(
                 text = "正在归集闸门留痕…",
-                style = TextStyle(color = Color(palette.textTertiary), fontSize = 13.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textTertiary), fontSize = 13.sp, fontFamily = InkFonts.composeFamily),
             )
         }
     }
@@ -347,11 +347,11 @@ private fun SummaryChip(label: String, value: String) {
     ) {
         BasicText(
             text = label,
-            style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = InkFonts.composeFamily),
         )
         BasicText(
             text = value,
-            style = TextStyle(color = Color(palette.textPrimary), fontSize = 15.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textPrimary), fontSize = 15.sp, fontFamily = InkFonts.composeTitleFamily),
         )
     }
 }
@@ -365,12 +365,12 @@ private fun SectionHeader(title: String, count: Int) {
     ) {
         BasicText(
             text = title,
-            style = TextStyle(color = Color(palette.textPrimary), fontSize = 16.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textPrimary), fontSize = 16.sp, fontFamily = InkFonts.composeTitleFamily),
         )
         Spacer(Modifier.size(8.dp))
         BasicText(
             text = "· $count",
-            style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = InkFonts.composeFamily),
         )
         Box(
             Modifier
@@ -438,24 +438,24 @@ private fun ThreatCard(record: ThreatRecord, time: String) {
                     style = TextStyle(
                         // 已拦截用主墨色加重，其余用次阶墨，保留处置强度差异。
                         color = if (record.verdict == ThreatVerdict.DROP) Color(palette.textPrimary) else Color(palette.textSecondary),
-                        fontSize = 15.sp, fontFamily = FontFamily.Serif,
+                        fontSize = 15.sp, fontFamily = InkFonts.composeTitleFamily,
                     ),
                     modifier = Modifier.weight(1f),
                 )
                 BasicText(
                     text = record.kind.label,
-                    style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = FontFamily.Serif),
+                    style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = InkFonts.composeFamily),
                 )
             }
             BasicText(
                 text = record.sourceUrl.ifBlank { "无来源地址" },
-                style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = InkFonts.composeFamily),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             BasicText(
                 text = record.excerpt.ifBlank { "（无片段留痕）" },
-                style = TextStyle(color = Color(palette.textSecondary), fontSize = 13.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textSecondary), fontSize = 13.sp, fontFamily = InkFonts.composeFamily),
                 maxLines = if (expanded) Int.MAX_VALUE else 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -464,7 +464,7 @@ private fun ThreatCard(record: ThreatRecord, time: String) {
             } else {
                 BasicText(
                     text = time,
-                    style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = FontFamily.Serif),
+                    style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = InkFonts.composeFamily),
                 )
             }
         }
@@ -487,11 +487,11 @@ private fun MetaLine(label: String, value: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         BasicText(
             text = label,
-            style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = InkFonts.composeFamily),
         )
         BasicText(
             text = value,
-            style = TextStyle(color = Color(palette.textSecondary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textSecondary), fontSize = 12.sp, fontFamily = InkFonts.composeFamily),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -513,7 +513,7 @@ private fun GradeChip(label: String, strong: Boolean) {
             style = TextStyle(
                 // 强档（已拦截 / 高风险）取金一阶作前景；弱档取次阶墨，分档不靠同一 accent 硬撑。
                 color = if (strong) Color(palette.gold1) else Color(palette.textSecondary),
-                fontSize = 11.sp, fontFamily = FontFamily.Serif,
+                fontSize = 11.sp, fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -540,19 +540,19 @@ private fun DispositionCard(
             GradeChip(record.verdict.label, strong = false)
             BasicText(
                 text = record.ruleName ?: record.ruleId ?: "未命名规则",
-                style = TextStyle(color = Color(palette.textPrimary), fontSize = 15.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textPrimary), fontSize = 15.sp, fontFamily = InkFonts.composeTitleFamily),
                 modifier = Modifier.weight(1f),
             )
         }
         BasicText(
             text = record.sourceUrl.ifBlank { "无来源地址" },
-            style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = InkFonts.composeFamily),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         BasicText(
             text = record.excerpt.ifBlank { "（无片段留痕）" },
-            style = TextStyle(color = Color(palette.textSecondary), fontSize = 13.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textSecondary), fontSize = 13.sp, fontFamily = InkFonts.composeFamily),
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
         )
@@ -572,7 +572,7 @@ private fun DispositionCard(
         }
         BasicText(
             text = time,
-            style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = InkFonts.composeFamily),
         )
     }
 }
@@ -599,23 +599,23 @@ private fun ReviewQueueCard(
             GradeChip(entry.disposition.label, strong = entry.disposition == ReviewDisposition.DROPPED)
             BasicText(
                 text = entry.ruleName ?: entry.ruleId ?: "未命名规则",
-                style = TextStyle(color = Color(palette.textPrimary), fontSize = 15.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textPrimary), fontSize = 15.sp, fontFamily = InkFonts.composeTitleFamily),
                 modifier = Modifier.weight(1f),
             )
             BasicText(
                 text = entry.kind.label,
-                style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = InkFonts.composeFamily),
             )
         }
         BasicText(
             text = entry.sourceUrl.ifBlank { "无来源地址" },
-            style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = InkFonts.composeFamily),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         BasicText(
             text = entry.excerpt.ifBlank { entry.reason.ifBlank { "（无片段留痕）" } },
-            style = TextStyle(color = Color(palette.textSecondary), fontSize = 13.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textSecondary), fontSize = 13.sp, fontFamily = InkFonts.composeFamily),
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
         )
@@ -641,7 +641,7 @@ private fun ReviewQueueCard(
         }
         BasicText(
             text = time,
-            style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = InkFonts.composeFamily),
         )
     }
 }
@@ -699,7 +699,7 @@ private fun ScanControls(
                 style = TextStyle(
                     // 选中取金一阶前景，未选中取次阶墨；与徽标分档口径一致。
                     color = if (onlyHighRisk) Color(palette.gold1) else Color(palette.textSecondary),
-                    fontSize = 12.sp, fontFamily = FontFamily.Serif,
+                    fontSize = 12.sp, fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -728,24 +728,24 @@ private fun SourceCard(result: SourceScanResult) {
             GradeChip(result.grade.label, result.grade == SourceGrade.HIGH)
             BasicText(
                 text = result.sourceName.ifBlank { result.sourceUrl },
-                style = TextStyle(color = Color(palette.textPrimary), fontSize = 15.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textPrimary), fontSize = 15.sp, fontFamily = InkFonts.composeTitleFamily),
                 modifier = Modifier.weight(1f),
             )
             BasicText(
                 text = if (result.enabled) "启用" else "停用",
-                style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = InkFonts.composeFamily),
             )
         }
         result.sourceGroup?.takeIf { it.isNotBlank() }?.let {
             BasicText(
                 text = "分组 · $it",
-                style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = InkFonts.composeFamily),
             )
         }
         if (result.hits.isEmpty()) {
             BasicText(
                 text = "未命中闸门特征",
-                style = TextStyle(color = Color(palette.textTertiary), fontSize = 13.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textTertiary), fontSize = 13.sp, fontFamily = InkFonts.composeFamily),
             )
         } else {
             result.hits.forEach { hit ->
@@ -754,16 +754,16 @@ private fun SourceCard(result: SourceScanResult) {
                         BasicText(
                             text = hit.field,
                             // 命中字段取金一阶作小标，扫读时先定位字段再看规则名。
-                            style = TextStyle(color = Color(palette.gold1), fontSize = 11.sp, fontFamily = FontFamily.Serif),
+                            style = TextStyle(color = Color(palette.gold1), fontSize = 11.sp, fontFamily = InkFonts.composeFamily),
                         )
                         BasicText(
                             text = hit.ruleName ?: hit.ruleId ?: "-",
-                            style = TextStyle(color = Color(palette.textSecondary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
+                            style = TextStyle(color = Color(palette.textSecondary), fontSize = 12.sp, fontFamily = InkFonts.composeFamily),
                         )
                     }
                     BasicText(
                         text = hit.excerpt.ifBlank { "（无片段）" },
-                        style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
+                        style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = InkFonts.composeFamily),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -793,23 +793,23 @@ private fun IsolationCard(
             GradeChip(if (entry.restored) "已恢复" else "隔离", strong = !entry.restored)
             BasicText(
                 text = entry.ruleName ?: entry.ruleId ?: "未命名规则",
-                style = TextStyle(color = Color(palette.textPrimary), fontSize = 15.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textPrimary), fontSize = 15.sp, fontFamily = InkFonts.composeTitleFamily),
                 modifier = Modifier.weight(1f),
             )
             BasicText(
                 text = entry.kind.label,
-                style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = InkFonts.composeFamily),
             )
         }
         BasicText(
             text = entry.sourceUrl.ifBlank { "无来源地址" },
-            style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = InkFonts.composeFamily),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         BasicText(
             text = entry.excerpt.ifBlank { "（无片段留痕）" },
-            style = TextStyle(color = Color(palette.textSecondary), fontSize = 13.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = Color(palette.textSecondary), fontSize = 13.sp, fontFamily = InkFonts.composeFamily),
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
         )
@@ -817,7 +817,7 @@ private fun IsolationCard(
             if (entry.restored) {
                 BasicText(
                     text = "已加入白名单，待下次拉取放行",
-                    style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = FontFamily.Serif),
+                    style = TextStyle(color = Color(palette.textTertiary), fontSize = 12.sp, fontFamily = InkFonts.composeFamily),
                     modifier = Modifier.weight(1f),
                 )
             } else {
@@ -830,7 +830,7 @@ private fun IsolationCard(
             }
             BasicText(
                 text = time,
-                style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = InkFonts.composeFamily),
             )
         }
     }
@@ -873,7 +873,7 @@ private fun WhitelistCard(
             GradeChip(kind.label, strong = false)
             BasicText(
                 text = entry.key.ifBlank { "无来源地址" },
-                style = TextStyle(color = Color(palette.textSecondary), fontSize = 15.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textSecondary), fontSize = 15.sp, fontFamily = InkFonts.composeTitleFamily),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
@@ -882,7 +882,7 @@ private fun WhitelistCard(
         Row(verticalAlignment = Alignment.CenterVertically) {
             BasicText(
                 text = kind.label,
-                style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = Color(palette.textTertiary), fontSize = 11.sp, fontFamily = InkFonts.composeFamily),
             )
             Spacer(Modifier.weight(1f))
             InkButton(
