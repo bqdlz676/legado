@@ -136,7 +136,15 @@ fun ExploreScreenHost(
                     }
                 }
             },
-            onTopicClick = { topic -> topicDetail = topic },
+            onTopicClick = { topic ->
+                // 相对论专题卡直达实验室入口；其余专题仍落就地半屏详情兜底，不留点不开的死路。
+                if (topic.id == "relativity") {
+                    exploreLibraryEntries().firstOrNull { it.key == "relativity_lab" }
+                        ?.let { handleLibraryEntry(it) }
+                } else {
+                    topicDetail = topic
+                }
+            },
             onTagClick = { tag ->
                 // D21 六标签卡只做跳转入口（索引:223）：五张接既有 Activity；名物卡回内容库条目
                 // （ArtifactDetailActivity 目录模式），由 [onOpenLibrary] 统一收口。
