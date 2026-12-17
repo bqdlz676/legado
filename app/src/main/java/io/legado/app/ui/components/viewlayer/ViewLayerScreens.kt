@@ -19,9 +19,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.list.ChapterRow
 import io.legado.app.ui.components.list.ChapterVariant
@@ -74,7 +74,7 @@ fun BookmarkListScreen(
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
             )
@@ -130,7 +130,7 @@ fun ChapterListScreen(
                     style = TextStyle(
                         color = ComponentTokens.textTertiary,
                         fontSize = 14.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                     modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
                 )
@@ -149,7 +149,7 @@ fun ChapterListScreen(
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
                 maxLines = 1,
                 modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
