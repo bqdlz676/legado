@@ -3,6 +3,8 @@ package io.legado.app.help.place
 import io.legado.app.help.artifact.store.PlaceEntry
 import io.legado.app.help.artifact.store.PlaceStore
 import io.legado.app.help.data.DataAssets
+import io.legado.app.help.data.OfflinePlaceholder
+import io.legado.app.help.data.OnDemandResources
 
 /**
  * 世界地名批量入库装配口（审计缺口 18-5）。
@@ -23,6 +25,10 @@ object WorldPlacesLoader {
     @Volatile
     private var loaded = false
 
+    /** 最近一次装载命中的离线占位口径；null = 数据就位或清单未登记。供数据馆 / 提示层判降级。 */
+    @Volatile
+    private var lastPlaceholder: OfflinePlaceholder? = null
+
     /** 启动预载入口（BubbleResolver.preload 调用）；幂等，缺件/异常落空索引不崩。 */
     fun ensureLoaded() {
         if (loaded) return
@@ -30,11 +36,20 @@ object WorldPlacesLoader {
             if (loaded) return
             runCatching {
                 val text = DataAssets.readText(WorldPlacesTsv.ASSET_PATH)
+                // 21-7 接线：缺件先查按需大资源清单，记下离线占位口径；旧兜底（空序列 → 空索引）保留不删。
+                lastPlaceholder = if (text == null) {
+                    OnDemandResources.placeholderForEntry(WorldPlacesTsv.ASSET_PATH)
+                } else {
+                    null
+                }
                 registerPlaces(WorldPlacesTsv.parse(text?.lineSequence() ?: emptySequence()).places)
             }
             loaded = true
         }
     }
+
+    /** 最近一次装载命中的离线占位口径；未命中清单或数据就位返 null。只读口，不外写。 */
+    fun placeholder(): OfflinePlaceholder? = lastPlaceholder
 
     /** 纯 JVM 灌入缝（单测/后台回填直喂解析结果）：建索引并注册进 D3 目录。 */
     fun registerPlaces(places: List<WorldPlace>): WorldPlacesIndex {

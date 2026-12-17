@@ -1,5 +1,7 @@
 package io.legado.app.ui.map.globe.offline
 
+import io.legado.app.help.data.OnDemandResources
+
 /**
  * 离线兜底决策（纯 JVM，切片 19 / 20 性能与数据准备段）。
  *
@@ -23,6 +25,11 @@ class OfflineFallback(private val cache: TextureCache = TextureCache()) {
         val kind: TextureKind,
         val status: AssetStatus,
         val fallback: FallbackKind,
+        /**
+         * 按需大资源清单（21-7）里对应的条目 id；未登记在清单内的种类为 null。
+         * 接线口径：只做只读反查，不改变既有三级退化链；清单查询落空时仍按 [fallback] 兜底。
+         */
+        val onDemandId: String? = null,
     ) {
         /** 渲染层是否应走程序化 / 种子兜底。 */
         val useFallback: Boolean get() = !status.hasRealTexture
@@ -33,14 +40,18 @@ class OfflineFallback(private val cache: TextureCache = TextureCache()) {
      * - 缓存命中 → 真实纹理；
      * - 在线未缓存 → 先 PENDING_DOWNLOAD，渲染用兜底，下载完成后回填缓存；
      * - 离线未缓存 → READY_FALLBACK，直接走降级源。
+     *
+     * 21-7 接线：每个分支都反查一次按需资源清单，把命中的条目 id 带到 Resolution；
+     * 旧的缓存 / 在线 / 离线判定一行不删，清单只是叠加的只读标注。
      */
     fun resolve(kind: TextureKind): Resolution {
+        val onDemandId = OnDemandResources.byEntryKey(kind.name)?.id
         val cached = cache.status(kind)
         if (cached != null && cached.hasRealTexture) {
-            return Resolution(kind, cached, kind.fallback)
+            return Resolution(kind, cached, kind.fallback, onDemandId)
         }
         val status = if (online) AssetStatus.PENDING_DOWNLOAD else AssetStatus.READY_FALLBACK
-        return Resolution(kind, status, kind.fallback)
+        return Resolution(kind, status, kind.fallback, onDemandId)
     }
 
     /** 全量素材解析（只读自检视图：快照装配的就位计数 / PENDING 扫描用）。 */
