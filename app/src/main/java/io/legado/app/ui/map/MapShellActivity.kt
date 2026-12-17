@@ -7,6 +7,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -42,8 +43,11 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.annotation.DrawableRes
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -54,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkDivider
 import io.legado.app.ui.components.InkDividerVariant
+import io.legado.app.ui.components.InkIconSet
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
@@ -314,6 +319,7 @@ private fun MapShellScreen(
                         ShellChip(
                             label = mode.label,
                             active = mode == current,
+                            icon = modeIcon(mode),
                             onClick = {
                                 // 已是当前槽且上一次装配失败：这一下就是「重试」——清掉失败态、
                                 // 计数 +1 让 key 变，旧树被丢弃后重新装配一次；不许让它永久坏着。
@@ -732,6 +738,8 @@ private fun ShellChip(
     // 读屏前缀：同一个 chip 组件既用于「视图」也用于「中国/世界区」，
     // 若都念成「视图中国」，视障用户会以为存在一个叫「中国」的视图。
     prefix: String = "视图",
+    // 视图三态图标：球面地球 / 平面 2D / 沙盘 3D；穿越 / 星空暂无规格图标，传 null 只留文字签。
+    @DrawableRes icon: Int? = null,
 ) {
     val palette = LocalSkin.current.palette
     val reduced = LocalSkin.current.motion.reduced
@@ -780,15 +788,29 @@ private fun ShellChip(
             .padding(horizontal = ComponentTokens.spaceLg),
         contentAlignment = Alignment.Center,
     ) {
-        BasicText(
-            text = label,
-            style = TextStyle(
-                color = if (active) Color(palette.gold1) else Color(palette.textSecondary),
-                // 13sp 破 14sp 字号下限（§4.2.4）：顶栏 chip 也是正文级信息，弱化靠颜色。
-                fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
-            ),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) {
+                Image(
+                    painter = painterResource(icon),
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(
+                        if (active) Color(palette.gold1) else Color(palette.textSecondary),
+                    ),
+                    modifier = Modifier
+                        .size(16.dp)
+                        .padding(end = ComponentTokens.spaceSm),
+                )
+            }
+            BasicText(
+                text = label,
+                style = TextStyle(
+                    color = if (active) Color(palette.gold1) else Color(palette.textSecondary),
+                    // 13sp 破 14sp 字号下限（§4.2.4）：顶栏 chip 也是正文级信息，弱化靠颜色。
+                    fontSize = 14.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+            )
+        }
         if (overlayAlpha > 0f) {
             Box(
                 Modifier.matchParentSize()
@@ -807,6 +829,15 @@ private fun ShellChip(
             )
         }
     }
+}
+
+/** 视图模式 → 规格图标映射；穿越 / 星空两模切片-24 未点名图标，回落纯文字签。 */
+@DrawableRes
+private fun modeIcon(mode: MapMode): Int? = when (mode) {
+    MapMode.GLOBE -> InkIconSet.MAP_GLOBE
+    MapMode.PLANAR -> InkIconSet.MAP_2D
+    MapMode.SANDBOX -> InkIconSet.MAP_3D
+    MapMode.CROSSING, MapMode.SKY -> null
 }
 
 /**

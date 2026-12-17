@@ -1,6 +1,7 @@
 package io.legado.app.ui.book.read.ink
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -23,7 +25,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
@@ -37,6 +41,7 @@ import io.legado.app.utils.defaultSharedPreferences
 import io.legado.app.audio.sfx.SfxPlaybackEntry
 import io.legado.app.utils.toastOnUi
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.InkIconSet
 import io.legado.app.ui.components.frostGlass
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
@@ -205,17 +210,20 @@ private fun BarAction(
  */
 @Composable
 private fun SfxToggleButton(mode: SfxMode, onClick: () -> Unit) {
-    val palette = LocalSkin.current.palette
+    // 三态图标取切片-24 登记表：ALL→全响 / SFX_ONLY→仅音效 / MUTED→全静；
+    // 占位期文本 emoji 退役，线描图标套 textSecondary 次级色，与工具按钮同级。
+    val iconRes = when (mode) {
+        SfxMode.ALL -> InkIconSet.AUDIO_ON
+        SfxMode.SFX_ONLY -> InkIconSet.AUDIO_EFFECTS
+        SfxMode.MUTED -> InkIconSet.AUDIO_OFF
+    }
     InkIconButton(onClick = onClick, modifier = Modifier.padding(horizontal = 10.dp)) {
         Box(modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)) {
-            BasicText(
-                text = mode.glyph,
-                style = TextStyle(
-                    fontFamily = InkFonts.composeFamily,
-                    fontSize = 13.sp,
-                    // 扬声器字形与工具文案同级，同取 textSecondary 次级文字档。
-                    color = ComponentTokens.textSecondary,
-                ),
+            Image(
+                painter = painterResource(iconRes),
+                contentDescription = mode.toastLabel,
+                colorFilter = ColorFilter.tint(ComponentTokens.textSecondary),
+                modifier = Modifier.size(20.dp),
             )
         }
     }

@@ -1,6 +1,7 @@
 package io.legado.app.ui.card
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -28,8 +30,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
+import io.legado.app.ui.components.InkIconSet
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -177,8 +182,16 @@ fun BattleCard(
                 // 四行信息 8dp 槽距：间距下限 8dp（原 6dp 低于下限）；高度已改 heightIn(min=96dp) 消化增量。
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                // 标题行：标题横排 16sp 墨色 Bold + 右箭头；箭头与标题同色同级，表达可点进详情。
+                // 标题行：战役徽记（交叉双剑 + 小五星）+ 标题横排 16sp 墨色 Bold + 右箭头；徽记与标题同色同级。
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    Image(
+                        painter = painterResource(InkIconSet.TOPIC_BATTLE),
+                        contentDescription = null,
+                        colorFilter = ColorFilter.tint(CardTokens.ink),
+                        modifier = Modifier
+                            .size(18.dp)
+                            .padding(end = 8.dp),
+                    )
                     BasicText(
                         // 标题空时兜底「未命名战役」：空白标题栏只剩一个右箭头，读者会以为卡出错了。
                         text = data.title.ifBlank { "未命名战役" },

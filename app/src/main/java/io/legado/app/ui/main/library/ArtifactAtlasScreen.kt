@@ -1,6 +1,7 @@
 package io.legado.app.ui.main.library
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,11 +31,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import android.content.Intent
+import androidx.annotation.DrawableRes
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -45,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.help.artifact.ArtifactTaxonomy
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
+import io.legado.app.ui.components.InkIconSet
 import io.legado.app.ui.components.InkHalfSheet
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
@@ -299,6 +304,7 @@ private fun CategoryChips(
                 title = category.displayName,
                 count = category.count,
                 selected = selectedKey == category.registrationId,
+                icon = categoryIcon(category.registrationId),
                 onClick = { onSelect(category.registrationId) },
             )
         }
@@ -311,6 +317,8 @@ private fun Chip(
     count: Int,
     selected: Boolean,
     onClick: () -> Unit,
+    // 类目徽记：注册表 slug → 名物类别图标；无对应图标的类目（纺织/神祇）回落纯文字签。
+    @DrawableRes icon: Int? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -344,6 +352,18 @@ private fun Chip(
             .semantics { contentDescription = "$title，$count 条" },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) {
+                Image(
+                    painter = painterResource(icon),
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(
+                        if (selected) ComponentTokens.brandGoldDeep else ComponentTokens.textPrimary,
+                    ),
+                    modifier = Modifier
+                        .size(16.dp)
+                        .padding(end = ComponentTokens.spaceSm),
+                )
+            }
             BasicText(
                 text = title,
                 style = TextStyle(
@@ -364,6 +384,31 @@ private fun Chip(
             )
         }
     }
+}
+
+/**
+ * 名物类目 slug → 切片-24 类别图标映射。
+ * 注册表 18 槽中纺织 / 神祇两枚无规格图标，典故无登记槽，回落 null（纯文字签，不假造徽记）。
+ */
+@DrawableRes
+private fun categoryIcon(registrationId: String): Int? = when (registrationId) {
+    "person" -> InkIconSet.CAT_PERSON
+    "place" -> InkIconSet.CAT_PLACE
+    "plant" -> InkIconSet.CAT_PLANT
+    "animal" -> InkIconSet.CAT_ANIMAL
+    "medicine" -> InkIconSet.CAT_MEDICINE
+    "sword" -> InkIconSet.CAT_SWORD
+    "horse" -> InkIconSet.CAT_HORSE
+    "temple" -> InkIconSet.CAT_TEMPLE
+    "daoist" -> InkIconSet.CAT_DAOIST
+    "tower" -> InkIconSet.CAT_TOWER
+    "instrument" -> InkIconSet.CAT_INSTRUMENT
+    "vessel" -> InkIconSet.CAT_VESSEL
+    "astronomy" -> InkIconSet.CAT_STAR
+    "wine" -> InkIconSet.CAT_WINE
+    "dish" -> InkIconSet.CAT_FOOD
+    "landscape" -> InkIconSet.CAT_LANDSCAPE
+    else -> null
 }
 
 // ─────────────────────────── 条目列表 ───────────────────────────

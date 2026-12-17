@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -55,8 +56,10 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
@@ -66,6 +69,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.ui.card.CardTokens
@@ -1043,31 +1047,14 @@ private fun SearchGlyphButton(onSearch: () -> Unit, modifier: Modifier = Modifie
             },
         contentAlignment = Alignment.Center,
     ) {
-        androidx.compose.foundation.Canvas(Modifier.size(20.dp)) {
-            val ring = 6.dp.toPx()
-            val stroke = 1.4.dp.toPx()
-            val cx = center.x - ring * 0.25f
-            val cy = center.y - ring * 0.25f
-            drawCircle(
-                color = ShelfTokens.brandCopper,
-                radius = ring,
-                center = androidx.compose.ui.geometry.Offset(cx, cy),
-                style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke),
-            )
-            val handle = androidx.compose.ui.geometry.Offset(
-                cx + ring * 0.72f,
-                cy + ring * 0.72f,
-            )
-            drawLine(
-                color = ShelfTokens.brandCopper,
-                start = handle,
-                end = androidx.compose.ui.geometry.Offset(
-                    handle.x + 5.dp.toPx(),
-                    handle.y + 5.dp.toPx(),
-                ),
-                strokeWidth = stroke,
-            )
-        }
+        // 放大镜取切片-24 ic_search（圆环 + 斜柄，1.5px 圆角端点）；铜色套 ShelfTokens.brandCopper，
+        // 旧自绘 Canvas 几何退役，图形单源归 vector。
+        Image(
+            painter = painterResource(R.drawable.ic_search),
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(ShelfTokens.brandCopper),
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 
