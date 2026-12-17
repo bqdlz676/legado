@@ -20,9 +20,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.utils.SvgUtils
@@ -82,7 +82,7 @@ fun ReviewSvgTemplateGrid(
                         // 空态三级辅助字：承接旧 ComponentTokens.textTertiary，弱提示不抢正文。
                         color = Color(palette.textTertiary),
                         fontSize = 12.sp,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = InkFonts.composeSansFamily,
                     ),
                 )
             }
@@ -153,7 +153,7 @@ private fun ReviewSvgTemplateCell(
                     color = if (item.selected) Color(palette.accent)
                     else Color(palette.textPrimary),
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
         }
