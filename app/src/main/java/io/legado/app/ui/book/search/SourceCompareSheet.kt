@@ -22,9 +22,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.main.search.SearchTokens
 import io.legado.app.ui.main.search.SourceCompareEntry
 import io.legado.app.ui.main.search.SourceCompareFormat
@@ -85,7 +85,7 @@ fun SourceCompareSheet(
                     text = state.title.ifBlank { SearchTokens.SOURCE_SHEET_TITLE },
                     style = TextStyle(
                         color = SearchTokens.TEXT_PRIMARY,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                         fontSize = 16.sp,
                     ),
                 )
@@ -94,7 +94,7 @@ fun SourceCompareSheet(
                     text = "${state.entries.size} 个可用来源",
                     style = TextStyle(
                         color = SearchTokens.TEXT_SECONDARY,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                         fontSize = 12.sp,
                     ),
                 )
@@ -113,7 +113,7 @@ fun SourceCompareSheet(
                         text = SearchTokens.SOURCE_SHEET_EMPTY,
                         style = TextStyle(
                             color = SearchTokens.TEXT_TERTIARY,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontSize = 13.sp,
                         ),
                     )
@@ -160,7 +160,7 @@ private fun SourceCompareRow(
                     text = entry.sourceName.ifBlank { entry.sourceKey },
                     style = TextStyle(
                         color = SearchTokens.TEXT_PRIMARY,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                         fontSize = 15.sp,
                     ),
                 )
@@ -170,7 +170,7 @@ private fun SourceCompareRow(
                         text = SearchTokens.SOURCE_SHEET_RECOMMENDED,
                         style = TextStyle(
                             color = SearchTokens.BRAND_GOLD,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontSize = 11.sp,
                         ),
                     )
@@ -181,7 +181,7 @@ private fun SourceCompareRow(
                         text = SearchTokens.SOURCE_SHEET_CURRENT,
                         style = TextStyle(
                             color = SearchTokens.TEXT_SECONDARY,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontSize = 11.sp,
                         ),
                     )
@@ -198,7 +198,7 @@ private fun SourceCompareRow(
                 text = meta,
                 style = TextStyle(
                     color = SearchTokens.TEXT_SECONDARY,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 12.sp,
                 ),
                 maxLines = 1,
@@ -211,7 +211,7 @@ private fun SourceCompareRow(
                     text = latest,
                     style = TextStyle(
                         color = SearchTokens.TEXT_TERTIARY,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                         fontSize = 11.sp,
                     ),
                     maxLines = 1,
@@ -226,7 +226,7 @@ private fun SourceCompareRow(
                 text = SourceCompareFormat.elapsedLabel(entry.elapsedMs),
                 style = TextStyle(
                     color = if (entry.arrived) SearchTokens.BRAND_GOLD else SearchTokens.TEXT_TERTIARY,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 12.sp,
                 ),
             )
@@ -272,7 +272,7 @@ private fun SourceFailureSection(failures: List<SourceFailureEntry>) {
             text = "${SearchTokens.SOURCE_SHEET_FAILED_TITLE}（${failures.size}）",
             style = TextStyle(
                 color = SearchTokens.TEXT_TERTIARY,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 12.sp,
             ),
         )
@@ -288,7 +288,7 @@ private fun SourceFailureSection(failures: List<SourceFailureEntry>) {
                 text = failure.sourceName,
                 style = TextStyle(
                     color = SearchTokens.TEXT_TERTIARY,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 13.sp,
                 ),
                 maxLines = 1,
@@ -298,7 +298,7 @@ private fun SourceFailureSection(failures: List<SourceFailureEntry>) {
                 text = failure.reason,
                 style = TextStyle(
                     color = SearchTokens.TEXT_TERTIARY,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 11.sp,
                 ),
             )
