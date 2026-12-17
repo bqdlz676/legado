@@ -33,13 +33,13 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import io.legado.app.ui.book.read.ink.InkFonts
 
 /**
  * 落文 · 设置行卡片（切片-25「十二、设置行卡片」逐字落地）。
@@ -323,7 +323,7 @@ private fun VerticalText(
                     fontSize = fontSize,
                     fontWeight = fontWeight,
                     // 宋体族：东方印刷字口径；平台 Serif 兜底，未注入定制字体时不崩。
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     textAlign = TextAlign.Center,
                     // 行高 = 字号 × 1.25 兜底；适用：竖排字距不过挤也不过松，规格未给具体行距。
                     // 本线裁定（规格未给竖排行距）：字号 ×1.25。

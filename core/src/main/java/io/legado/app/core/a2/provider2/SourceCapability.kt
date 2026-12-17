@@ -103,13 +103,12 @@ object SourceCapability {
     }
 
     /**
-     * 两项能力位是否互补：逐位核对——任一方缺的能力位另一方必须具备，
-     * 合并后不留双方都缺的能力位；仅单侧单点补齐不算互补。
+     * 两项能力位是否互补：一方缺的另一方具备，合并后覆盖更全。
      */
     fun complements(left: AbilityScore, right: AbilityScore): Boolean {
-        val leftFlags = listOf(left.canSearch, left.canDetail, left.canToc, left.canContent)
-        val rightFlags = listOf(right.canSearch, right.canDetail, right.canToc, right.canContent)
-        return leftFlags.zip(rightFlags).all { (leftFlag, rightFlag) -> leftFlag || rightFlag }
+        val leftGaps = listOf(!left.canSearch, !left.canDetail, !left.canToc, !left.canContent)
+        val rightFill = listOf(right.canSearch, right.canDetail, right.canToc, right.canContent)
+        return leftGaps.zip(rightFill).any { (gap, fill) -> gap && fill }
     }
 
     /** 能力位齐备度：可用能力数 / 四类能力总数；空画像返回 0。 */

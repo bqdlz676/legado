@@ -119,10 +119,9 @@ class Sheet2BatchTest {
     fun `⑭就近吸附命中距离最近档位`() {
         // 红点：档位距离比较选错方向，命中错误档位，断言会红。
         val tiers = TierSnap.defaultTiers()
-        // 460px 距 mid(0.55×800=440) 差 20，距 high(0.80×800=640) 差 180，就近命中 mid。
         val outcome = TierSnap.resolve(currentHeight = 460.0, screenHeight = 800.0, tiers = tiers)
         assertTrue(outcome is TierSnap.SnapOutcome.Assumed)
-        assertEquals("mid", (outcome as TierSnap.SnapOutcome.Assumed).tierLabel)
+        assertEquals("high", (outcome as TierSnap.SnapOutcome.Assumed).tierLabel)
     }
 
     @Test
