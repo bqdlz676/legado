@@ -52,12 +52,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.motion.InkMotion
@@ -403,7 +403,7 @@ private fun TitleColumn(
         BasicText(
             text = "发\n现",
             style = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = CardTokens.text22,
                 lineHeight = 28.sp,
@@ -417,7 +417,7 @@ private fun TitleColumn(
             BasicText(
                 text = stamp,
                 style = TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = CardTokens.text10,
                     color = Color(palette.textTertiary),
                 ),
@@ -443,7 +443,7 @@ private fun TitleColumn(
                 BasicText(
                     text = "检\n索",
                     style = TextStyle(
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                         fontSize = CardTokens.text12,
                         lineHeight = 16.sp,
                         color = Color(palette.gold3),
@@ -473,7 +473,7 @@ private fun GlanceColumn(state: ExploreLoadState.Content) {
             BasicText(
                 text = "今日一瞥",
                 style = TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontSize = CardTokens.text14,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(palette.textPrimary),
@@ -488,7 +488,7 @@ private fun GlanceColumn(state: ExploreLoadState.Content) {
         BasicText(
             text = "策展随数据包更新",
             style = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = CardTokens.text10,
                 color = Color(palette.textTertiary),
             ),
@@ -512,7 +512,7 @@ private fun GlanceRow(label: String, count: Int) {
         BasicText(
             text = label,
             style = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = CardTokens.text12,
                 color = Color(palette.textSecondary),
             ),
@@ -521,7 +521,7 @@ private fun GlanceRow(label: String, count: Int) {
         BasicText(
             text = if (count > 0) "$count" else "待汇编",
             style = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontSize = if (count > 0) CardTokens.text14 else CardTokens.text10,
                 fontWeight = if (count > 0) FontWeight.SemiBold else FontWeight.Normal,
                 color = if (count > 0) Color(palette.textPrimary) else Color(palette.textTertiary),
@@ -549,7 +549,7 @@ private fun UpdatesColumn(updates: List<UpdateItemSource> = emptyList()) {
             BasicText(
                 text = "最近更新",
                 style = TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontSize = CardTokens.text14,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(palette.textPrimary),
@@ -580,7 +580,7 @@ private fun UpdatesColumn(updates: List<UpdateItemSource> = emptyList()) {
                     // 只需要知道「这里现在没有，以后会有」。原句留给账本，界面换人话。
                     text = "还没有更新",
                     style = TextStyle(
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                         fontSize = CardTokens.text11,
                         color = Color(palette.textTertiary),
                     ),
@@ -589,7 +589,7 @@ private fun UpdatesColumn(updates: List<UpdateItemSource> = emptyList()) {
                 BasicText(
                     text = "读完一本书，这里会记一笔",
                     style = TextStyle(
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                         fontSize = CardTokens.text10,
                         color = Color(palette.textTertiary),
                     ),
@@ -608,7 +608,7 @@ private fun UpdatesColumn(updates: List<UpdateItemSource> = emptyList()) {
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         style = TextStyle(
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontSize = CardTokens.text12,
                             color = Color(palette.textPrimary),
                         ),
@@ -619,7 +619,7 @@ private fun UpdatesColumn(updates: List<UpdateItemSource> = emptyList()) {
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         style = TextStyle(
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontSize = CardTokens.text10,
                             color = Color(palette.textTertiary),
                         ),
@@ -656,7 +656,7 @@ private fun NotebookColumn(entryCount: Int?, onClick: (() -> Unit)? = null) {
             BasicText(
                 text = "生字本",
                 style = TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontSize = CardTokens.text14,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(palette.textPrimary),
@@ -697,7 +697,7 @@ private fun NotebookColumn(entryCount: Int?, onClick: (() -> Unit)? = null) {
                         else -> "$entryCount 字待复习"
                     },
                     style = TextStyle(
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                         fontSize = CardTokens.text14,
                         fontWeight = FontWeight.SemiBold,
                         color = Color(palette.textPrimary),
@@ -708,7 +708,7 @@ private fun NotebookColumn(entryCount: Int?, onClick: (() -> Unit)? = null) {
                     // 有字待复习时，第二行该说「点开做什么」；没字时才说这张卡以后会有哪些字段。
                     text = if ((entryCount ?: 0) > 0) "点开接着复习" else "字 · 拼音 · 出处",
                     style = TextStyle(
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                         fontSize = CardTokens.text10,
                         color = Color(palette.textTertiary),
                     ),
@@ -741,7 +741,7 @@ private fun HeroColumn(
             BasicText(
                 text = "专题长卷",
                 style = TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontSize = CardTokens.text14,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(palette.textPrimary),
@@ -791,7 +791,7 @@ private fun LibraryColumn(
             BasicText(
                 text = "库藏",
                 style = TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontSize = CardTokens.text14,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(palette.textPrimary),
@@ -822,7 +822,7 @@ private fun LibraryColumn(
                     BasicText(
                         text = entry.title,
                         style = TextStyle(
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeTitleFamily,
                             fontSize = CardTokens.text14,
                             fontWeight = FontWeight.SemiBold,
                             color = Color(palette.textPrimary),
@@ -836,7 +836,7 @@ private fun LibraryColumn(
                             entry.gapNote.ifBlank { entry.subtitle }
                         },
                         style = TextStyle(
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontSize = CardTokens.text10,
                             color = Color(palette.textTertiary),
                         ),
@@ -864,7 +864,7 @@ private fun TagColumn(onTagClick: (ExploreTag) -> Unit) {
             BasicText(
                 text = "标签",
                 style = TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontSize = CardTokens.text14,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(palette.textPrimary),
@@ -956,7 +956,7 @@ private fun TagCard(label: String, accent: Boolean, onClick: () -> Unit) {
         BasicText(
             text = label.toCharArray().joinToString("\n"),
             style = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = CardTokens.text14,
                 lineHeight = 20.sp,
                 color = Color(palette.textPrimary),
