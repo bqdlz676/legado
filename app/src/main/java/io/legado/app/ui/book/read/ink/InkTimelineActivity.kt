@@ -43,6 +43,7 @@ import io.legado.app.core.data.parse.CalendarTables
 import io.legado.app.help.artifact.registry.ArtifactRegistry
 import io.legado.app.help.artifact.seed.ArtifactSeedTable
 import io.legado.app.help.chrono.Chronology
+import io.legado.app.help.chrono.ChronologyStore
 import io.legado.app.help.chrono.ContextAnchor
 
 /**
@@ -122,7 +123,7 @@ internal object InkTimelinePresenter {
 
     /** 由公元年装配整页状态；[label] 为气泡带来的原文纪年串（如「鲁隐公元年」），可空。 */
     fun build(year: Int, label: String?): InkTimelineState {
-        val report = Chronology.timelineReport(year)
+        val report = ChronologyStore.timelineReport(year)
         return InkTimelineState(
             year = report.year,
             ganzhi = report.ganzhi,
@@ -179,7 +180,7 @@ private fun InkTimelineScreen(initialYear: Int?, label: String?) {
             val crossCheck = derived.anchorYear?.let { anchor ->
                 InkArtifactEraBridge.crossCheck(
                     anchorYear = anchor,
-                    arithmeticGanzhi = Chronology.yearGanzhi(anchor),
+                    arithmeticGanzhi = ChronologyStore.yearGanzhi(anchor),
                     yearQuery = yearQuery,
                     facade = facade,
                 )

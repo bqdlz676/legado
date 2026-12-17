@@ -15,6 +15,7 @@ import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
 import androidx.compose.ui.graphics.toArgb
+import io.legado.app.help.render.ReadDrawGate
 import io.legado.app.ui2.skin.spec.SkinRegistry
 import org.json.JSONArray
 import org.json.JSONObject
@@ -298,6 +299,8 @@ class InkView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
+        // 地图前台期间抑制阅读绘制：批注墨层停帧，不与地图抢 GPU 线程（21-5）。
+        if (ReadDrawGate.isSuppressed) return
         super.onDraw(canvas)
         canvas.save()
         canvas.scale(zoom, zoom)

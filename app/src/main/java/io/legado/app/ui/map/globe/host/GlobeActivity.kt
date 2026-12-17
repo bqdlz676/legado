@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import io.legado.app.help.artifact.closure.DeityClosure
+import io.legado.app.help.render.ReadDrawGate
 import io.legado.app.ui.map.globe.offline.TextureKind
 import io.legado.app.utils.NetworkUtils
 
@@ -54,6 +55,14 @@ class GlobeActivity : AppCompatActivity() {
         super.onResume()
         // 回前台时刷新一次网络档位，覆盖中途断网 / 复网的情况。
         host.setOnline(NetworkUtils.isAvailable())
+        // 地图前台：置抑制闸，阅读页 onDraw 空返回，不与地图抢 GPU 线程（切片-21 · 21-5）。
+        ReadDrawGate.suppress(HOST_GLOBE)
+    }
+
+    override fun onPause() {
+        // 成对摘牌：地球仪退后台 / 关闭后解除抑制，阅读页切回首帧即恢复绘制。
+        ReadDrawGate.release(HOST_GLOBE)
+        super.onPause()
     }
 
     private companion object {
@@ -61,5 +70,8 @@ class GlobeActivity : AppCompatActivity() {
         const val EXTRA_PHASE: String = "phase"
         const val EXTRA_DEITY_ID: String = "deityId"
         const val EXTRA_COSMO_ANCHOR: String = "cosmoAnchor"
+
+        /** 抑制闸宿主标识（21-5）：地球仪宿主持牌，成对 onResume/onPause 调用。 */
+        const val HOST_GLOBE: String = "globe"
     }
 }

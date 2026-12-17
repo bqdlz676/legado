@@ -30,6 +30,7 @@ import io.legado.app.data.entities.BookHighlight
 import io.legado.app.data.entities.Bookmark
 import io.legado.app.help.book.isPdf
 import io.legado.app.help.chrono.Chronology
+import io.legado.app.help.render.ReadDrawGate
 import io.legado.app.help.ChineseDict
 import io.legado.app.help.AllusionDict
 import io.legado.app.help.EnDict
@@ -171,6 +172,8 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
     }
 
     override fun onDraw(canvas: Canvas) {
+        // 地图前台期间抑制阅读绘制：空返回不穿透 super 做无畏绘制，不与地图抢 GPU 线程（21-5）。
+        if (ReadDrawGate.isSuppressed) return
         super.onDraw(canvas)
         autoPager?.onDraw(canvas)
         if (longScreenshot) {
