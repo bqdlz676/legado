@@ -283,6 +283,8 @@ object BubbleResolver {
         runCatching { PersonProvider.bindAnchorProvider() }
         // 预热后显式重绑典故消歧入口：与人物路同口径，防对象初始化时序晚于首查导致总线空缺。
         runCatching { AllusionAnchorProvider.bindAnchorProvider() }
+        // D3 世界地名批量预载：world_places_merged.tsv 解析灌 D3 目录；缺件 / 异常静默降级为空，不阻启动。
+        runCatching { io.legado.app.help.place.WorldPlacesLoader.ensureLoaded() }
         // D2 / D3 / D4 为纯内存种子，首次查询时惰性建索引；此处仅占位便于后续资产预载扩展。
     }
 
