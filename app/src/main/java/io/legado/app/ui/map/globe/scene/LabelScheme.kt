@@ -26,6 +26,15 @@ object LabelScheme {
     }
 
     /** 批量计算可见清单（fade > 0 的地名）。 */
-    fun visible(places: List<GlobePlace>, distanceRatio: Double): List<Pair<GlobePlace, Float>> =
-        places.map { it to fadeOf(it, distanceRatio) }.filter { it.second > 0f }
+    fun visible(places: List<GlobePlace>, distanceRatio: Double): List<Pair<GlobePlace, Float>> {
+        // 性能：每帧快照装配都会调一次；原实现先 map 出全量 Pair 再 filter 出第二张表，
+        // 改为单次遍历直接收可见项，结果顺序与 fade 值与原口径逐项一致。
+        val out = ArrayList<Pair<GlobePlace, Float>>()
+        for (i in places.indices) {
+            val place = places[i]
+            val fade = fadeOf(place, distanceRatio)
+            if (fade > 0f) out.add(place to fade)
+        }
+        return out
+    }
 }
