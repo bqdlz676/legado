@@ -19,10 +19,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.data.entities.HighlightRule
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.InkSwitch
@@ -147,7 +147,7 @@ private fun SelectionBar(
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
             Spacer(Modifier.weight(1f))
@@ -189,7 +189,7 @@ private fun RuleRow(
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
             }
@@ -217,7 +217,7 @@ private fun BarAction(label: String, onClick: () -> Unit, danger: Boolean = fals
                 // R78：遮罩浅纸背板上朱砂 1.61 / 茶褐 2.43 均不达 3.0；前景改深墨（遮罩浅纸 5.55）。
                 color = ComponentTokens.textPrimary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
