@@ -46,6 +46,7 @@ import io.legado.app.utils.toastOnUi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -301,7 +302,12 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
     private fun observeBooks() {
         flowJob?.cancel()
         flowJob = viewLifecycleOwner.lifecycleScope.launch {
-            appDb.bookDao.flowRoot()
+            // 首屏根视图 = 非本地未分组（flowRoot）+ 本地未分组（flowLocalNoGroup）：
+            // 两路按 local 位互斥，合并口径在纯 JVM [ShelfFeed]，可单测。
+            combine(
+                appDb.bookDao.flowRoot(),
+                appDb.bookDao.flowLocalNoGroup(),
+            ) { root, local -> ShelfFeed.merge(root, local) }
                 .map { list -> list.sortedByDescending { it.durChapterTime } }
                 .flowWithLifecycleAndDatabaseChangeFirst(
                     viewLifecycleOwner.lifecycle,
