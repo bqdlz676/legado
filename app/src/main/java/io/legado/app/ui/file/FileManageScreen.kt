@@ -126,7 +126,7 @@ fun FileManageScreen(
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 16.sp,
-                        fontFamily = InkFonts.composeFamily,
+                        fontFamily = InkFonts.composeTitleFamily,
                     ),
                 )
                 androidx.compose.foundation.text.BasicText(

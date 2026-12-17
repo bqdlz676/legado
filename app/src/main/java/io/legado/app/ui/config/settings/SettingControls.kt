@@ -316,7 +316,7 @@ fun RowTitleBlock(
             style = TextStyle(
                 color = if (danger) Color(palette.accent) else Color(palette.textPrimary),
                 fontSize = 16.sp,
-                fontFamily = InkFonts.composeFamily,
+                fontFamily = InkFonts.composeTitleFamily,
             ),
         )
         if (!summary.isNullOrBlank()) {
