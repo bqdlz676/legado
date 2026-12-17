@@ -21,12 +21,14 @@ object Planner {
         row.forEachIndexed { j, score ->
             if (i == j) return@forEachIndexed // 自身与自身的评分不参与归组
             if (!Threshold.accept(score, min)) return@forEachIndexed
-            if (bestScore == null || score.score > bestScore!!.score) {
+            val current = bestScore
+            if (current == null || score.score > current.score) {
                 bestScore = score
                 bestIndex = j
             }
         }
-        return if (bestIndex >= 0 && bestScore != null) bestIndex to bestScore!! else null
+        val winner = bestScore ?: return null
+        return bestIndex to winner
     }
 
     /**
