@@ -41,7 +41,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,6 +48,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.dirror.lyricviewx.LyricViewX
 import io.legado.app.R
 import io.legado.app.model.BookCover
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -285,7 +285,7 @@ private fun AudioPlayTopBar(
                 style = TextStyle(
                     color = Color(palette.textPrimary),
                     fontSize = 17.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontWeight = FontWeight.SemiBold,
                 ),
                 modifier = Modifier
@@ -343,7 +343,7 @@ private fun AudioPlayTopBar(
                                     Color(palette.textSecondary)
                                 },
                                 fontSize = 14.sp,
-                                fontFamily = FontFamily.SansSerif,
+                                fontFamily = InkFonts.composeSansFamily,
                             ),
                         )
                     }
@@ -378,7 +378,7 @@ private fun TopBarButton(
             style = TextStyle(
                 color = Color(palette.textPrimary),
                 fontSize = 20.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -423,7 +423,7 @@ private fun PlaybackStage(
             style = TextStyle(
                 color = Color(palette.textPrimary),
                 fontSize = 16.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontWeight = FontWeight.Medium,
             ),
             maxLines = 1,
@@ -435,7 +435,7 @@ private fun PlaybackStage(
                 style = TextStyle(
                     color = Color(palette.textTertiary),
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
         }
@@ -523,7 +523,7 @@ private fun CoverBlock(state: AudioPlayUiState) {
                     style = TextStyle(
                         color = Color(palette.textTertiary),
                         fontSize = 40.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
             }
@@ -607,7 +607,7 @@ private fun LyricPlaceholder() {
 private fun placeholderLineStyle(color: Color): TextStyle = TextStyle(
     color = color,
     fontSize = 14.sp,
-    fontFamily = FontFamily.Serif,
+    fontFamily = InkFonts.composeFamily,
 )
 
 /** 进度条行：当前时长 / 进度条（缓冲打底）/ 总时长。 */
@@ -623,7 +623,7 @@ private fun ProgressRow(state: AudioPlayUiState, actions: AudioPlayActions) {
             style = TextStyle(
                 color = Color(palette.textSecondary),
                 fontSize = 12.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
         AudioSeekBar(
@@ -642,7 +642,7 @@ private fun ProgressRow(state: AudioPlayUiState, actions: AudioPlayActions) {
             style = TextStyle(
                 color = Color(palette.textSecondary),
                 fontSize = 12.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -743,7 +743,7 @@ private fun ControlButton(
             style = TextStyle(
                 color = if (enabled) Color(palette.textSecondary) else Color(palette.textTertiary),
                 fontSize = 11.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
             maxLines = 1,
         )
@@ -753,7 +753,7 @@ private fun ControlButton(
                 style = TextStyle(
                     color = ComponentTokens.textAccent,
                     fontSize = 10.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
                 maxLines = 1,
             )
