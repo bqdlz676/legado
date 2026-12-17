@@ -149,6 +149,13 @@
             android:exported="false"
             android:label="战役回放"
             android:theme="@style/AppTheme.Light" />
+        <!-- 生字本复习列表（单词级复习闭环：待复习字 + 字义说文用例半屏 Sheet） -->
+        <activity
+            android:name="io.legado.app.ui.notebook.NotebookReviewActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="生字本复习"
+            android:theme="@style/AppTheme.Light" />
         <!-- 相对论卫星 · 第一人称天球（az/el 落位，罗盘/陀螺仪对齐，缺件触屏拖动兜底） -->
         <activity
             android:name="io.legado.app.ui.map.relativity.RelativitySkyActivity"

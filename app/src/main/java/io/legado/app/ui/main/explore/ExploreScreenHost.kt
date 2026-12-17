@@ -26,7 +26,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.activity.compose.BackHandler
 import io.legado.app.constant.AppLog
+import io.legado.app.help.bubble.NotebookStore
 import io.legado.app.ui.components.InkHalfSheet
+import io.legado.app.ui.notebook.NotebookReviewActivity
 import io.legado.app.ui.book.read.ink.InkSpec
 import io.legado.app.ui.map.replay.ReplayActivity
 import io.legado.app.ui.rss.subscribe.RssSubscribeScreen
@@ -67,6 +69,8 @@ fun ExploreScreenHost(
     var topicDetail by remember { mutableStateOf<AllusionTopic?>(null) }
     /** RSS 订阅主界面覆盖层在场标记；壳内二级页，不压返回栈、不拉起独立 Activity。 */
     var showRss by remember { mutableStateOf(false) }
+    /** 生字本待复习数；null = 读取失败（卡片渲染待接线空态，不把查不到写成 0）。 */
+    var notebookCount by remember { mutableStateOf<Int?>(null) }
 
     /** 内容库条目收口：RSS 订阅目标在宿主组合层弹起覆盖层；其余交 [ExploreNavigation]。 */
     fun handleLibraryEntry(entry: ContentLibraryEntry) {
@@ -104,6 +108,15 @@ fun ExploreScreenHost(
 
     LaunchedEffect(Unit) { reload() }
 
+    // 生字本待复习计数：IO 侧读本地表，失败回落 null（不显 0）；入口点击跳复习列表页。
+    LaunchedEffect(Unit) {
+        scope.launch(Dispatchers.IO) {
+            val count = runCatching { NotebookStore.pendingCount(NotebookStore.list(context)) }
+                .getOrNull()
+            withContext(Dispatchers.Main) { notebookCount = count }
+        }
+    }
+
     Box(modifier) {
         InkExploreScreen(
             state = state,
@@ -113,6 +126,15 @@ fun ExploreScreenHost(
             onOpenGroup = onOpenGroup,
             onSearchClick = onSearch,
             onOpenLibrary = { handleLibraryEntry(it) },
+            notebookCount = notebookCount,
+            onNotebookClick = {
+                // 生字本 → 复习列表页；启动失败记日志并给可读提示，不留死卡。
+                runCatching { context.startActivity<NotebookReviewActivity>() }
+                    .onFailure {
+                        AppLog.put("生字本复习页启动失败", it)
+                        context.toastOnUi("复习页暂时打不开，稍后再试")
+                    }
+            },
             onBattleClick = {
                 // 战役 → 推演页；ReplayActivity 固定挂种子战役回放链，启动失败弹可读提示。
                 runCatching { context.startActivity<ReplayActivity>() }
