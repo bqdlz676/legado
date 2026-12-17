@@ -27,10 +27,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -193,7 +193,7 @@ fun AutoTaskScreen(
                             style = TextStyle(
                                 color = ComponentTokens.textSecondary,
                                 fontSize = 13.sp,
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = InkFonts.composeFamily,
                                 lineHeight = 20.sp,
                             ),
                         )
@@ -223,7 +223,7 @@ private fun SearchBox(query: String, onQueryChange: (String) -> Unit) {
             textStyle = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             cursorBrush = androidx.compose.ui.graphics.SolidColor(ComponentTokens.textAccent),
             decorationBox = { inner ->
@@ -303,7 +303,7 @@ private fun RuleList(
                                 style = TextStyle(
                                     color = ComponentTokens.textPrimary,
                                     fontSize = 15.sp,
-                                    fontFamily = FontFamily.Serif,
+                                    fontFamily = InkFonts.composeFamily,
                                 ),
                             )
                             androidx.compose.foundation.text.BasicText(
@@ -313,7 +313,7 @@ private fun RuleList(
                                 style = TextStyle(
                                     color = ComponentTokens.textTertiary,
                                     fontSize = 12.sp,
-                                    fontFamily = FontFamily.SansSerif,
+                                    fontFamily = InkFonts.composeSansFamily,
                                 ),
                             )
                         }
@@ -356,7 +356,7 @@ private fun MiniAction(label: String, onClick: () -> Unit, danger: Boolean = fal
             style = TextStyle(
                 color = if (danger) ComponentTokens.textAccent else ComponentTokens.textSecondary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -407,7 +407,7 @@ private fun ConfirmDialog(
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             androidx.compose.foundation.text.BasicText(
                 title,
-                style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = InkFonts.composeTitleFamily),
             )
             androidx.compose.foundation.text.BasicText(
                 message,
@@ -437,7 +437,7 @@ private fun LogSheet(
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     lineHeight = 20.sp,
                 ),
             )
