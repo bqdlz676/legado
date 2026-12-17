@@ -38,11 +38,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.model.bookshelf.BundledBookCatalog
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.motion.InkMotion
@@ -327,7 +327,7 @@ private fun CodexTopBar(
             BasicText(
                 text = "‹",
                 style = TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 20.sp,
                     color = Color(palette.textPrimary),
                 ),
@@ -337,7 +337,7 @@ private fun CodexTopBar(
         BasicText(
             text = title,
             style = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = Color(palette.textPrimary),
@@ -347,7 +347,7 @@ private fun CodexTopBar(
         BasicText(
             text = "共 $count 条",
             style = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 12.sp,
                 color = Color(palette.textTertiary),
             ),
@@ -381,7 +381,7 @@ private fun CodexSearchField(
             onValueChange = onQueryChange,
             singleLine = true,
             textStyle = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 13.sp,
                 color = Color(palette.textPrimary),
             ),
@@ -390,7 +390,7 @@ private fun CodexSearchField(
                     BasicText(
                         text = "检索典籍 / 字头 / 章法",
                         style = TextStyle(
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontSize = 13.sp,
                             color = Color(palette.textTertiary),
                         ),
@@ -480,7 +480,7 @@ private fun CodexChip(
             BasicText(
                 text = title,
                 style = TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 13.sp,
                     color = if (selected) Color(palette.gold1) else Color(palette.textPrimary),
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
@@ -490,7 +490,7 @@ private fun CodexChip(
             BasicText(
                 text = count.toString(),
                 style = TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 11.sp,
                     color = Color(palette.textTertiary),
                 ),
@@ -565,7 +565,7 @@ private fun CodexEntryCard(entry: CodexEntry, onClick: () -> Unit) {
             BasicText(
                 text = entry.title,
                 style = TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(palette.textPrimary),
@@ -575,7 +575,7 @@ private fun CodexEntryCard(entry: CodexEntry, onClick: () -> Unit) {
             BasicText(
                 text = entry.subtitle,
                 style = TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 12.sp,
                     color = Color(palette.textSecondary),
                 ),
@@ -585,7 +585,7 @@ private fun CodexEntryCard(entry: CodexEntry, onClick: () -> Unit) {
                 BasicText(
                     text = entry.footnote,
                     style = TextStyle(
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                         fontSize = 11.sp,
                         color = Color(palette.textTertiary),
                     ),
@@ -688,7 +688,7 @@ private fun PanelReturnRow(onBack: () -> Unit) {
             BasicText(
                 text = "‹",
                 style = TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 20.sp,
                     color = Color(palette.textPrimary),
                 ),
@@ -698,7 +698,7 @@ private fun PanelReturnRow(onBack: () -> Unit) {
         BasicText(
             text = "返回法典",
             style = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 14.sp,
                 color = Color(palette.textSecondary),
             ),
