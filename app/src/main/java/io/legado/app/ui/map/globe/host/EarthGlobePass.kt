@@ -10,6 +10,8 @@ import io.legado.app.ui.map.MapSilkWeave
 import io.legado.app.ui.map.globe.GlobeConfig
 import io.legado.app.ui.map.globe.GlobeSpecSurface
 import io.legado.app.ui.map.globe.GlobeTokens
+import io.legado.app.ui.map.globe.astro.DayNightLighting
+import io.legado.app.ui.map.globe.astro.Sun
 import io.legado.app.ui.map.globe.geo.Geo
 import io.legado.app.ui.map.globe.math.Vec3
 import io.legado.app.ui.map.globe.replay.FactionPalette
@@ -150,8 +152,19 @@ internal fun EarthGlobePass(
         val cell = coverCells[i]
         proj.projectInto(cell.dir, projOut)
         if (projOut[3] <= 0f) continue
+        // 昼夜光照（切片 19）：按法线 · 太阳方向余弦压暗半球并往冷蓝偏；
+        // 纯数学在 [DayNightLighting]，每帧按当前 sunDir 现算，基准色仍走缓存栅格。
+        val cosZenith = Sun.dot(cell.dir, snapshot.sunDir)
+        val dim = DayNightLighting.nightDimFactor(cosZenith)
+        val tint = DayNightLighting.nightTint(cosZenith)
+        val litColor = Color(
+            red = (cell.color.red * dim * tint.first).coerceIn(0f, 1f),
+            green = (cell.color.green * dim * tint.second).coerceIn(0f, 1f),
+            blue = (cell.color.blue * dim * tint.third).coerceIn(0f, 1f),
+            alpha = cell.color.alpha,
+        )
         drawCircle(
-            cell.color,
+            litColor,
             radius = radiusPx * COVER_DOT_RADIUS,
             center = Offset(projOut[0], projOut[1]),
         )
