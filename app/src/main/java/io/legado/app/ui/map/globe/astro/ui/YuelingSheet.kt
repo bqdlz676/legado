@@ -18,9 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.card.CardBase
 import io.legado.app.ui.card.CardState
 import io.legado.app.ui.map.globe.GlobeTokens
@@ -79,7 +79,7 @@ fun YuelingSheet(
                     style = TextStyle(
                         color = Color(GlobeTokens.brandGold),
                         fontSize = SkyParams.SHEET_TITLE_FONT_SP.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                     ),
                 )
 
@@ -109,7 +109,7 @@ fun YuelingSheet(
                         style = TextStyle(
                             color = Color(GlobeTokens.textTertiary),
                             fontSize = SkyParams.SHEET_SOURCE_FONT_SP.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
                 }
@@ -131,7 +131,7 @@ fun YuelingSheet(
                 style = TextStyle(
                     color = Color(GlobeTokens.textSecondary),
                     fontSize = SkyParams.SHEET_BODY_FONT_SP.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -179,7 +179,7 @@ private fun StarColumn(label: String, value: String, modifier: Modifier = Modifi
             style = TextStyle(
                 color = Color(GlobeTokens.textTertiary),
                 fontSize = SkyParams.SHEET_BODY_FONT_SP.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         BasicText(
@@ -187,7 +187,7 @@ private fun StarColumn(label: String, value: String, modifier: Modifier = Modifi
             style = TextStyle(
                 color = Color(GlobeTokens.textPrimary),
                 fontSize = SkyParams.SHEET_BODY_FONT_SP.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -203,7 +203,7 @@ private fun BodyRow(label: String, value: String) {
             style = TextStyle(
                 color = Color(GlobeTokens.textTertiary),
                 fontSize = SkyParams.SHEET_BODY_FONT_SP.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         // 标签与值间距取 8dp 下限：6dp 在 14sp 下会让「日在营室」与值挤在一起。
@@ -213,7 +213,7 @@ private fun BodyRow(label: String, value: String) {
             style = TextStyle(
                 color = Color(GlobeTokens.textPrimary),
                 fontSize = SkyParams.SHEET_BODY_FONT_SP.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
