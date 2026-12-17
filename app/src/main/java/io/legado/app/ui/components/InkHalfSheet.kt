@@ -38,13 +38,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.contract.ComponentVisualState
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -282,7 +282,7 @@ private fun HalfSheetRoot(
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 17.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                         fontWeight = FontWeight.SemiBold,
                     ),
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -348,7 +348,7 @@ private fun HalfSheetRoot(
                     style = TextStyle(
                         color = ComponentTokens.textTertiary,
                         fontSize = 10.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                 )
@@ -438,7 +438,7 @@ fun HalfSheetSectionList(
                         style = TextStyle(
                             color = ComponentTokens.stoneBlue,
                             fontSize = 14.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                         modifier = Modifier.padding(bottom = 4.dp),
                     )
@@ -460,7 +460,7 @@ fun HalfSheetSectionList(
                             color = if (link.isNotEmpty()) ComponentTokens.colorLink
                             else ComponentTokens.textPrimary,
                             fontSize = 16.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal,
                             lineHeight = 26.sp,
                         ),
