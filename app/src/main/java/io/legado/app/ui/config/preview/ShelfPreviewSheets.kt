@@ -16,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.core.host.bookcardgrid.CardItem
@@ -26,6 +25,7 @@ import io.legado.app.core.host.shelfgroup.ShelfBook
 import io.legado.app.core.host.shelfsort.SortKey
 import io.legado.app.core.host.shelfsort.SortableBook
 import io.legado.app.core.host.sourcehealth.HealthRecord
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.InkButton
@@ -113,9 +113,9 @@ fun ShelfArrangePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             view.sortReason?.let { PreviewRow("排序原因", it, accent = true) }
             view.groupReason?.let { PreviewRow("分组原因", it, accent = true) }
             Spacer(Modifier.height(12.dp))
-            BasicText(view.sortAppNote, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif))
+            BasicText(view.sortAppNote, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily))
             Spacer(Modifier.height(6.dp))
-            BasicText(view.groupAppNote, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif))
+            BasicText(view.groupAppNote, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily))
         }
     }
 }
@@ -158,7 +158,7 @@ fun SourceHealthScorePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             )
             view.reason?.let { PreviewRow("原因", it, accent = true) }
             Spacer(Modifier.height(12.dp))
-            BasicText(view.appNote, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif))
+            BasicText(view.appNote, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily))
         }
     }
 }
@@ -218,7 +218,7 @@ fun ShelfGridSpecPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             PreviewRow("上屏标题", view.sampleTitles.joinToString("、").ifEmpty { "—" })
             view.reason?.let { PreviewRow("原因", it, accent = true) }
             Spacer(Modifier.height(12.dp))
-            BasicText(view.appNote, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif))
+            BasicText(view.appNote, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily))
         }
     }
 }
@@ -287,13 +287,13 @@ private fun CardSize.label(): String = when (this) {
 @Composable
 private fun PreviewRow(label: String, value: String, accent: Boolean = false) {
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        BasicText(label, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif))
+        BasicText(label, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily))
         BasicText(
             value,
             TextStyle(
                 color = if (accent) ComponentTokens.brandCopper else ComponentTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
