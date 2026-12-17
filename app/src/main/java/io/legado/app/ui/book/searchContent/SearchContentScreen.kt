@@ -53,6 +53,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkDivider
 import io.legado.app.ui.components.InkDividerVariant
@@ -200,7 +201,7 @@ fun SearchContentScreen(
                     style = TextStyle(
                         color = ComponentTokens.textAccent,
                         fontSize = 13.sp,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = InkFonts.composeSansFamily,
                     ),
                 )
             }
@@ -220,7 +221,7 @@ private fun LoadingBody() {
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -297,7 +298,7 @@ private fun SectionHeader(label: String, count: Int) {
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 12.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
         Spacer(Modifier.weight(1f))
@@ -306,7 +307,7 @@ private fun SectionHeader(label: String, count: Int) {
             style = TextStyle(
                 color = ComponentTokens.textTertiary,
                 fontSize = 11.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -324,7 +325,7 @@ private fun MessageRow(text: String) {
             style = TextStyle(
                 color = ComponentTokens.textTertiary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -350,7 +351,7 @@ private fun HistoryPanel(
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
             Spacer(Modifier.weight(1f))
@@ -360,7 +361,7 @@ private fun HistoryPanel(
                 style = TextStyle(
                     color = ComponentTokens.textAccent,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
         }
@@ -382,7 +383,7 @@ private fun HistoryPanel(
                         style = TextStyle(
                             color = ComponentTokens.textPrimary,
                             fontSize = 13.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
                 }
@@ -422,7 +423,7 @@ private fun SearchTopBar(
             textStyle = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             cursorBrush = SolidColor(ComponentTokens.textAccent),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -447,7 +448,7 @@ private fun SearchTopBar(
                                 style = TextStyle(
                                     color = ComponentTokens.textTertiary,
                                     fontSize = 15.sp,
-                                    fontFamily = FontFamily.Serif,
+                                    fontFamily = InkFonts.composeFamily,
                                 ),
                             )
                         }
@@ -477,7 +478,7 @@ private fun SearchTopBar(
                 style = TextStyle(
                     color = ComponentTokens.textAccent,
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
         }
@@ -573,7 +574,7 @@ private fun ScopeChip(label: String, selected: Boolean, onClick: () -> Unit) {
                 style = TextStyle(
                     color = if (selected) ComponentTokens.textPrimary else ComponentTokens.textSecondary,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
             Spacer(Modifier.height(3.dp))
@@ -617,7 +618,7 @@ private fun buildResultAnnotated(result: SearchResult, isCurrentChapter: Boolean
                 baseColor = ComponentTokens.textSecondary,
                 hitColor = ComponentTokens.textAccent,
                 fontSize = 12.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
                 bold = isCurrentChapter,
             )
             append("\n")
@@ -627,7 +628,7 @@ private fun buildResultAnnotated(result: SearchResult, isCurrentChapter: Boolean
                 SpanStyle(
                     color = ComponentTokens.textTertiary,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             ) {
                 append(result.resultText)
@@ -639,7 +640,7 @@ private fun buildResultAnnotated(result: SearchResult, isCurrentChapter: Boolean
                 baseColor = ComponentTokens.textPrimary,
                 hitColor = ComponentTokens.textAccent,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 bold = isCurrentChapter,
             )
         }
@@ -707,7 +708,7 @@ private fun BottomBar(
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             modifier = Modifier.weight(1f),
         )
