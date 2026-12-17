@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.DialogFragment
@@ -40,6 +39,7 @@ import io.legado.app.R
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.BookSource
 import io.legado.app.help.config.LocalConfig
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.source.debug.BookSourceDebugActivity
 import io.legado.app.ui.code.CodeEditActivity
 import io.legado.app.ui.code.CodeTextTransfer
@@ -354,7 +354,7 @@ private fun ExitConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
                 text = stringResource(R.string.source_exit_confirm),
                 style = TextStyle(
                     color = androidx.compose.ui.graphics.Color(palette.textPrimary),
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 16.sp,
                 ),
             )

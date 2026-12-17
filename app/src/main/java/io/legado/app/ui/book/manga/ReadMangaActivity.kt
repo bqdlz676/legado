@@ -39,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -97,6 +96,7 @@ import io.legado.app.ui.book.read.FollowUpState
 import io.legado.app.ui.book.read.MangaMenu
 import io.legado.app.ui.book.read.MangaMenuOverlay
 import io.legado.app.ui.book.read.showBookDownloadDialog
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.search.SourceCompareSheetDialog
 import io.legado.app.ui.book.toc.TocActivityResult
 import io.legado.app.ui.file.HandleFileContract
@@ -1338,7 +1338,7 @@ private fun MangaReaderShell(
                             // 加载文案属三级辅助字：取皮肤 textTertiary 槽，不在壳内派生柔墨透明度。
                             color = Color(palette.textTertiary),
                             fontSize = 14.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
                 }
