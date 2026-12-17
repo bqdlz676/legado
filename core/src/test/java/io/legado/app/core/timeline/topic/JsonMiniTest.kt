@@ -12,8 +12,7 @@ import org.junit.Test
  * 畸形输入返 null 不抛异常、四类视图对非对应类型落空表 / null。
  * 每条用例标注「改坏哪条解析规则会让它红」。
  *
- * 备注：`\uXXXX` 码位与 BMP 外代理对两条契约经源码推演命中解析器真实缺陷，
- * 本件不写必红断言，缺陷明细见交付报告「发现缺陷」段。
+ * 备注：`\uXXXX` 码位解码、大小写 hex、代理对拼接、非法序列收口四条契约见文末新增用例。
  */
 class JsonMiniTest {
 
@@ -140,5 +139,40 @@ class JsonMiniTest {
     fun `根级字面量 true false 落布尔`() {
         assertEquals("true 落布尔", true, JsonMini.parse("true"))
         assertEquals("false 落布尔", false, JsonMini.parse("false"))
+    }
+
+    /** `\uXXXX` 基本解码：BMP 汉字按码位还原，四位 hex 全部被消费。 */
+    @Test
+    fun `Unicode转义 基本码位解码为汉字`() {
+        // 红点：hex 未消费导致字面十六进制泄漏，或码位换算错位，断言红。
+        val root = JsonMini.parse("{\"s\":\"\\u4e2d\"}")
+        assertEquals("\\u4e2d 解码为 中", "中", JsonMini.str(JsonMini.obj(root)["s"]))
+    }
+
+    /** 十六进制大小写均可：大写 A–F 与小写 a–f 同值解码。 */
+    @Test
+    fun `Unicode转义 大小写hex均可解码`() {
+        // 红点：大写或小写某一侧被当成非法字符抛 null，断言红。
+        val upper = JsonMini.parse("{\"s\":\"\\u4E2D\"}")
+        val lower = JsonMini.parse("{\"s\":\"\\u4e2d\"}")
+        assertEquals("大写 hex 解码", "中", JsonMini.str(JsonMini.obj(upper)["s"]))
+        assertEquals("小写 hex 解码", "中", JsonMini.str(JsonMini.obj(lower)["s"]))
+    }
+
+    /** 代理对：高位 + 低位 `\u` 拼成增补平面 emoji，UTF-16 两 Char 依次落串。 */
+    @Test
+    fun `Unicode转义 高低位代理对拼成增补字符`() {
+        // 红点：第二个 \u 的反斜杠 / u 未消费，或代理对劈成两个孤立代理，断言红。
+        val root = JsonMini.parse("{\"s\":\"\\ud83d\\ude00\"}")
+        assertEquals("代理对拼成 😀", "😀", JsonMini.str(JsonMini.obj(root)["s"]))
+    }
+
+    /** 非法 `\u`：不足四位 / 非 hex / 孤立高位代理，抛异常由入口收口为 null。 */
+    @Test
+    fun `畸形输入 非法Unicode转义返null`() {
+        // 红点：非法 \u 被放行成字面泄漏或落残缺串，断言红。
+        assertNull("hex 不足四位返 null", JsonMini.parse("\"\\u4e2\""))
+        assertNull("hex 含非 hex 字符返 null", JsonMini.parse("\"\\u4g2d\""))
+        assertNull("孤立高位代理返 null", JsonMini.parse("\"\\ud83d\""))
     }
 }
