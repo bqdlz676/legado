@@ -11,8 +11,10 @@ import io.legado.app.ui.map.globe.GlobeConfig
 import io.legado.app.ui.map.globe.GlobeSpecSurface
 import io.legado.app.ui.map.globe.GlobeTokens
 import io.legado.app.ui.map.globe.geo.Geo
+import io.legado.app.ui.map.globe.math.Vec3
 import io.legado.app.ui.map.globe.replay.FactionPalette
 import io.legado.app.ui.map.globe.render.FieldGlowOverlay
+import io.legado.app.ui.map.globe.replay.route.GlobeRoute
 import io.legado.app.ui.map.globe.render.FrameSnapshot
 import kotlin.math.cos
 import kotlin.math.min
@@ -127,16 +129,24 @@ internal fun EarthGlobePass(
     }
 
     // 大圆行军路线：高圆弧采样连线 + 锋芒 + 流动金粒子。
+    // 性能：采样点 / 粒子只跟 route 实例与球半径有关，跨帧缓存（同一实例不重算大圆插值）；
+    // 连线改为边投影边填 Path，不再先 map 出一张 ProjectedPoint 中间表。
     val route = snapshot.route
     if (route != null) {
         val worldRadius = GlobeConfig.RADIUS.toDouble()
-        val sampled = route.sampledPoints(worldRadius)
-        val projected = sampled.map { proj.project(it) }
+        if (cachedRoute !== route || cachedRouteRadius != worldRadius) {
+            cachedRoute = route
+            cachedRouteRadius = worldRadius
+            cachedRouteSamples = route.sampledPoints(worldRadius)
+            cachedRouteParticles = route.particles(worldRadius)
+        }
+        val sampled = cachedRouteSamples
         val (rr, gg, bb) = FactionPalette.channels(route.colorHex)
         val routeColor = Color(rr, gg, bb)
-        if (projected.size >= 2) {
+        if (sampled.size >= 2) {
             val path = Path()
-            projected.forEachIndexed { i, p ->
+            sampled.forEachIndexed { i, dir ->
+                val p = proj.project(dir)
                 if (i == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y)
             }
             drawPath(
@@ -154,8 +164,8 @@ internal fun EarthGlobePass(
         if (headP.visible) {
             drawCircle(routeColor, radius = 4.5f, center = Offset(headP.x, headP.y))
         }
-        // 路线流动粒子。
-        route.particles(worldRadius).forEach { particle ->
+        // 路线流动粒子（缓存的同一份位置表）。
+        cachedRouteParticles.forEach { particle ->
             val pp = proj.project(particle)
             if (pp.visible) {
                 drawCircle(
@@ -253,6 +263,12 @@ private fun projOf(host: GlobeHostController, w: Float, h: Float): GlobeProjecti
         pitchDeg = rotator.pitchDeg,
     )
 }
+
+/** 路线采样点 / 粒子跨帧缓存：按 route 实例同一性 + 半径校验，变化即重算；只在 UI 线程本 pass 内用。 */
+private var cachedRoute: GlobeRoute? = null
+private var cachedRouteRadius: Double = 0.0
+private var cachedRouteSamples: List<Vec3> = emptyList()
+private var cachedRouteParticles: List<Vec3> = emptyList()
 
 /** 星空直绘画笔：单例复用，避免每帧 new Paint；只在 UI 线程的本 pass 内使用。 */
 private val starFieldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
