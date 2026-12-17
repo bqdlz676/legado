@@ -33,12 +33,12 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.audio.SfxMode
 import io.legado.app.audio.sfx.SfxPlaybackEntry
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.InkButton
@@ -170,7 +170,7 @@ internal fun SoundEffectVolumeSheet(
                     style = TextStyle(
                         color = ComponentTokens.textSecondary,
                         fontSize = 14.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                     modifier = Modifier.weight(1f),
                 )
@@ -179,7 +179,7 @@ internal fun SoundEffectVolumeSheet(
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 14.sp,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = InkFonts.composeSansFamily,
                     ),
                 )
             }
