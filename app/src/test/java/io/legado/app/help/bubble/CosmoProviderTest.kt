@@ -3,6 +3,7 @@ package io.legado.app.help.bubble
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.ui.book.read.ink.InkActionDispatcher
+import io.legado.app.ui.book.read.ink.InkRoute
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -88,8 +89,8 @@ class CosmoProviderTest {
         val route = InkActionDispatcher.route(
             Action.OpenArtifact("cosmo:节气:立春", "cosmo-jieqi"), ContextAnchor,
         )
-        assertTrue(route is InkActionDispatcher.InkRoute.CosmoView)
-        val cosmo = route as InkActionDispatcher.InkRoute.CosmoView
+        assertTrue(route is InkRoute.CosmoView)
+        val cosmo = route as InkRoute.CosmoView
         assertEquals("cosmo", cosmo.phase)
         assertEquals("立春", cosmo.direction)
         assertEquals("孟春", cosmo.yueLingMonth)
@@ -97,7 +98,7 @@ class CosmoProviderTest {
         val artifactRoute = InkActionDispatcher.route(
             Action.OpenArtifact("ART-001", "sword"), ContextAnchor,
         )
-        assertTrue(artifactRoute is InkActionDispatcher.InkRoute.Artifact)
+        assertTrue(artifactRoute is InkRoute.Artifact)
     }
 
     private fun actionOf(bubble: BubbleContent): Action.OpenArtifact =

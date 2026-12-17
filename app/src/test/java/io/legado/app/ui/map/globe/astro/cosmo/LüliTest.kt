@@ -34,8 +34,8 @@ class LüliTest {
 
     @Test
     fun `律长与比数互为倒数 黄钟律长 81`() {
-        assertEquals(Lüli.HUANGZHONG_LENGTH, Lüli.lengthOf("黄钟"), 1e-9)
-        assertEquals(54.0, Lüli.lengthOf("林钟"), 1e-9)
+        assertEquals(Lüli.HUANGZHONG_LENGTH, Lüli.lengthOf("黄钟")!!, 1e-9)
+        assertEquals(54.0, Lüli.lengthOf("林钟")!!, 1e-9)
         // 倒数互证：81 ÷ 比数 = 律长。
         Lüli.LÜ_TABLE.forEach { lü ->
             val length = Lüli.lengthOf(lü.lüName)
