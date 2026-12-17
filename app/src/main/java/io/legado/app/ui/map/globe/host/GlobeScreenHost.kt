@@ -32,9 +32,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.No3DRuntimeState
 import io.legado.app.help.config.NoParticleRuntimeState
@@ -285,7 +285,7 @@ fun GlobeScreenHost(
                     color = Color(GlobeTokens.textSecondary),
                     // 12sp 破 14sp 下限：横幅是离线态唯一的状态解释，压字号等于让人看不清原因。
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier
                     // 壳内下移到 140dp：壳顶栏（返回 / 标题 / 五视图 / 区）本身约 120dp 高，
