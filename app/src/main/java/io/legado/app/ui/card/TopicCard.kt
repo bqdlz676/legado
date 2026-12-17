@@ -25,12 +25,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 
 /**
  * 落文 · 发现页「专题横条卡」（切片-25「四、发现页 · 专题横条卡」逐字落地）。
@@ -134,7 +134,7 @@ fun TopicCard(
                             text = data.preview,
                             maxLines = 1,
                             style = TextStyle(
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = InkFonts.composeFamily,
                                 // 10sp：规格预览字号；适用：标题旁次级标注，与 CardTokens.text10 同值。
                                 fontSize = 10.sp,
                                 color = CardTokens.stoneBlue,
@@ -243,7 +243,7 @@ private fun TopicVerticalText(
                     fontSize = fontSize,
                     fontWeight = fontWeight,
                     // 宋体衬线：与阅读页东方排印口径一致；适用：专题标题竖排。
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     textAlign = TextAlign.Center,
                     // 行高 = 字号 × 1.25 兜底；适用：竖排字距不过挤也不过松，规格未给具体行距。
                     lineHeight = fontSize * 1.25f,
