@@ -620,9 +620,9 @@ class VerticalPageView @JvmOverloads constructor(
     }
 
     private fun drawCentered(canvas: Canvas, text: String, cx: Float, cy: Float) {
-        val fm = textPaint.fontMetrics
+        // 性能：用 ascent()/descent() 原生取值，不再每次 drawCell 都 new 一个 FontMetrics（整页数百字 × 每帧）。
+        val baseline = cy - (textPaint.ascent() + textPaint.descent()) / 2f
         val advance = textPaint.measureText(text)
-        val baseline = cy - (fm.ascent + fm.descent) / 2f
         canvas.drawText(text, cx - advance / 2f, baseline, textPaint)
     }
 
