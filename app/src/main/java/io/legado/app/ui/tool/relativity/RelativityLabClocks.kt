@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.core.relativity.ClockPairDrift
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.contract.ComponentSystemParams
 import io.legado.app.ui.components.ComponentTokens
 import kotlinx.coroutines.delay
@@ -89,7 +90,7 @@ fun LabDualClockCard(data: RelativityLabSnapshot, altitudeKm: Double) {
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
                     fontSize = 11.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -114,7 +115,7 @@ private fun ClockColumn(
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             BasicText(
                 text = header,
-                style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 12.sp, fontFamily = InkFonts.composeFamily),
             )
             BasicText(
                 text = time,
@@ -131,7 +132,7 @@ private fun ClockColumn(
             )
             BasicText(
                 text = line2,
-                style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 11.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 11.sp, fontFamily = InkFonts.composeFamily),
             )
         }
     }
@@ -184,7 +185,7 @@ fun LabSeparationCard(data: RelativityLabSnapshot) {
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = 11.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -194,7 +195,7 @@ fun LabSeparationCard(data: RelativityLabSnapshot) {
                 style = TextStyle(
                     color = ComponentTokens.textAccent,
                     fontSize = 11.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -218,7 +219,7 @@ private fun SeparationBox(
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             BasicText(
                 text = title,
-                style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 13.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold),
+                style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 13.sp, fontFamily = InkFonts.composeTitleFamily, fontWeight = FontWeight.SemiBold),
             )
             BasicText(
                 text = unit,
@@ -226,7 +227,7 @@ private fun SeparationBox(
             )
             BasicText(
                 text = body,
-                style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 11.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 11.sp, fontFamily = InkFonts.composeFamily),
             )
         }
     }
@@ -253,14 +254,14 @@ private fun LabCardShell(
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 15.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontWeight = FontWeight.SemiBold,
                 ),
             )
             if (subtitle.isNotBlank()) {
                 BasicText(
                     text = subtitle,
-                    style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 11.sp, fontFamily = FontFamily.Serif),
+                    style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 11.sp, fontFamily = InkFonts.composeFamily),
                 )
             }
         }
