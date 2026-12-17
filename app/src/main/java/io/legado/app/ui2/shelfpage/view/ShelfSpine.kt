@@ -20,11 +20,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui2.shelf.spine.spineShadow
 import io.legado.app.ui2.shelfpage.state.ShelfBook
 import io.legado.app.ui2.shelfpage.state.ShelfSpineTokens
@@ -108,7 +108,7 @@ fun ShelfSpine(
                         color = Color(ShelfSpineTokens.titleColor),
                         fontSize = ShelfSpineTokens.TITLE_SP.toFloat().sp,
                         fontWeight = if (ShelfSpineTokens.TITLE_BOLD) FontWeight.Bold else FontWeight.Normal,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                         lineHeight = ShelfSpineTokens.TITLE_LINE_HEIGHT_SP.toFloat().sp,
                         textAlign = TextAlign.Center,
                     ),
