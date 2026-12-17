@@ -1482,6 +1482,10 @@ jobs:
             /modules/rhino/**
             /screenshot/**
             /app/src/main/assets/topics/relativity/**
+            # 2026-12-17：PackageBudgetTripleSourceGuardTest 要读 APK 预算脚本与基线 JSON；
+            # 缺这两件会被 Assume 跳过，而 core aggregate 禁止任何 skipped（实测 skipped=1 判红）。
+            /data_scripts/check-apk-budget.py
+            /data_scripts/apk-budget-baseline.json
             /app/src/main/assets/topics/demo/**
             /app/src/main/assets/topics/marx/timeline.json
             /app/src/main/assets/topics/marx/routes.json
