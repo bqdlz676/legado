@@ -205,8 +205,6 @@ class ZhLayout(
         return width < cnCharWidth
     }
 
-    private val gap = (cnCharWidth / 12.75).toFloat()
-
     fun getDesiredWidth(string: String, paint: TextPaint): Float {
         var width = paint.measureText(string)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
