@@ -21,6 +21,7 @@ import io.legado.app.constant.PreferKey
 import io.legado.app.help.SystemClockPort
 import io.legado.app.help.cloudread.CloudReadSync
 import io.legado.app.help.cloudread.CloudReadSyncStatus
+import io.legado.app.help.config.No3DRuntimeState
 import io.legado.app.ui.book.read.sharecard.ShareCardSettings
 import io.legado.app.ui.config.sound.rememberSfxRingerMode
 import io.legado.app.ui.main.search.SettingHintBridge
@@ -71,6 +72,8 @@ fun B3SettingHost(
 
     val einkEnabled = rememberB3Boolean(PreferKey.enableMangaEInk, false)
     val noAnimEnabled = rememberB3Boolean(PreferKey.noAnimScrollPage, false)
+    val noParticleEnabled = rememberB3Boolean(PreferKey.noParticle, false)
+    val no3DEnabled = rememberB3Boolean(PreferKey.no3D, false)
     val grayEnabled = rememberB3Boolean(PreferKey.enableMangaGray, false)
 
     // patch142 接线：音量三态桥 / 设置提示桥由设置分组并行持有；事件单向进桥做规则观测，
@@ -109,6 +112,8 @@ fun B3SettingHost(
         switches = mapOf(
             PreferKey.enableMangaEInk to einkEnabled,
             PreferKey.noAnimScrollPage to noAnimEnabled,
+            PreferKey.noParticle to noParticleEnabled,
+            PreferKey.no3D to no3DEnabled,
             PreferKey.enableMangaGray to grayEnabled,
         ),
         webDavTestSummary = webDavTestSummary,
@@ -121,7 +126,12 @@ fun B3SettingHost(
         when (action) {
             is B3SettingAction.QueryChange -> Unit
 
-            is B3SettingAction.SwitchToggle -> context.putPrefBoolean(action.key, action.next)
+            is B3SettingAction.SwitchToggle -> {
+                context.putPrefBoolean(action.key, action.next)
+                // 关 3D 落盘即刷新渲染实时态：已打开的地球仪 / 沙盘当场跟随，不待重组合。
+                // 关粒子无独立运行时态对象，消费方组合期直读偏好，这里只落盘不做流同步。
+                if (action.key == PreferKey.no3D) No3DRuntimeState.setNo3D(action.next)
+            }
 
             is B3SettingAction.PickThemeMode -> context.putPrefString(PreferKey.themeMode, action.value)
 

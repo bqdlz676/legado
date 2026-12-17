@@ -290,6 +290,9 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
                 showBoardLine = appCtx.getPrefInt(PreferKey.showBoardLine, 1).coerceIn(1, 5)
             PreferKey.adaptSpecialStyle -> adaptSpecialStyle = appCtx.getPrefBoolean(PreferKey.adaptSpecialStyle, true)
 
+            // 关 3D：任意落盘口（含绕过 setter 的裸偏好写 / 备份恢复）都回填实时态，渲染面跟随。
+            PreferKey.no3D -> No3DRuntimeState.setNo3D(appCtx.getPrefBoolean(PreferKey.no3D, false))
+
             PreferKey.dThemeName, PreferKey.dNThemeName,
             PreferKey.cPrimary, PreferKey.cNPrimary, PreferKey.cAccent, PreferKey.cNAccent,
             PreferKey.cBackground, PreferKey.cNBackground, PreferKey.cBBackground, PreferKey.cNBBackground,
@@ -654,6 +657,17 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
     /** R14 关粒子：墨水屏静态降级时粒子发射器不挂出；缺偏好回落 false（默认发声/出粒子）。 */
     val noParticle: Boolean
         get() = appCtx.getPrefBoolean(PreferKey.noParticle, false)
+
+    /**
+     * R14 关 3D：地球仪 / 沙盘组合期读此值。setter 落盘并同步刷新 [No3DRuntimeState] 实时态，
+     * 已打开的渲染面跟随降级 / 恢复；缺偏好回落 false（默认出 3D）。
+     */
+    var no3D: Boolean
+        get() = appCtx.getPrefBoolean(PreferKey.no3D, false)
+        set(value) {
+            appCtx.putPrefBoolean(PreferKey.no3D, value)
+            No3DRuntimeState.setNo3D(value)
+        }
 
     const val defaultSpeechRate = 5
 

@@ -261,12 +261,20 @@ fun b3PickLaterTimestamp(localTs: Long, backupTs: Long): Long =
  */
 data class B3EInkOption(val title: String, val key: String?, val landed: Boolean)
 
-/** R14 四项口径，顺序与规格切片-05:39 一致。 */
+/**
+ * R14 四项口径，顺序与规格切片-05:39 一致。四键相互独立，任意组合允许出现，不绑定「墨水屏模式」主开关。
+ *
+ * 键与消费方：
+ *  - 关动画：[PreferKey.noAnimScrollPage]，阅读翻页动效门禁；
+ *  - 关粒子：[PreferKey.noParticle]，墨爆粒子画布组合期读 AppConfig.noParticle 门禁发射器；
+ *    无独立运行时态，落盘即纯偏好读写；
+ *  - 关 3D：[PreferKey.no3D]，地球仪 / 沙盘 / 地图订阅 No3DRuntimeState 实时态，
+ *    B3 设置桥落盘口同步刷新该流（见 B3SettingHost 的 SwitchToggle 分支）；
+ *  - 黑白灰配色：[PreferKey.enableMangaGray]，灰度配色门禁。
+ */
 val b3EInkOptions: List<B3EInkOption> = listOf(
     B3EInkOption("关动画", PreferKey.noAnimScrollPage, true),
-    // 关粒子 / 关 3D 暂无 B3 开关行（偏好键与画布生效链路已落，见 AppConfig.noParticle / no3D），
-    // 模型口径按「未落地」登记：key 留空、landed=false，待设置批次补行后再回挂真实 PreferKey。
-    B3EInkOption("关粒子", null, false),
-    B3EInkOption("关 3D", null, false),
+    B3EInkOption("关粒子", PreferKey.noParticle, true),
+    B3EInkOption("关 3D", PreferKey.no3D, true),
     B3EInkOption("黑白灰配色", PreferKey.enableMangaGray, true),
 )
