@@ -26,10 +26,10 @@ import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.legado.app.R
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.card.CardBase
 import io.legado.app.ui.card.CardState
 import io.legado.app.ui.card.CardTokens
@@ -44,7 +44,7 @@ import io.legado.app.ui.card.CardTokens
  */
 
 /** 标题 / 正文宋体兜底：字体子集由字体模块落地，此处统一 Serif，与包内其他卡片口径一致。 */
-private val PartyFont = FontFamily.Serif
+private val PartyFont = InkFonts.composeFamily
 
 /**
  * 党史卡片 Composable。
@@ -100,7 +100,7 @@ fun PartyTopicCard(
                     BasicText(
                         text = verticalPartyTitle(title),
                         style = TextStyle(
-                            fontFamily = PartyFont,
+                            fontFamily = InkFonts.composeTitleFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = PartySpecs.titleSize,
                             color = CardTokens.warmGold,
