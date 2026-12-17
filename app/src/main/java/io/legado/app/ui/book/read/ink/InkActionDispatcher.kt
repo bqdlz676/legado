@@ -3,11 +3,13 @@ package io.legado.app.ui.book.read.ink
 import android.content.Context
 import android.content.Intent
 import io.legado.app.help.artifact.closure.DeityClosure
+import io.legado.app.help.artifact.registry.ArtifactRegistry
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.ui.main.PersonDetailActivity
 import io.legado.app.ui.main.PlaceMapActivity
 import io.legado.app.ui.main.RelationActivity
+import io.legado.app.ui.main.library.ArtifactDetailActivity
 import io.legado.app.ui.map.globe.host.GlobeActivity
 
 /**
@@ -20,7 +22,7 @@ import io.legado.app.ui.map.globe.host.GlobeActivity
  * 动作契约口径（Q-584 收束后）：`Action` 唯一声明在 `help.bubble.contract` 包，五子类
  * OpenMap / OpenPerson / OpenTimeline / OpenRelation / OpenArtifact，此后不再增删；
  * 本层 [route] / [canDispatch] / [dispatch] 与这一套签名对齐，不再保留第二套类型缝。
- * OpenArtifact 名物详情 Sheet 消费方尚未接线，[route] 返 null，chip 置灰，不兜底跳转。
+ * OpenArtifact 已接通名物图鉴宿主 [ArtifactDetailActivity]，路由不再返 null，chip 可点。
  *
  * 不变式（归位口径，B4-05）：
  *  - 唯一出口：拉起目标页的 `startActivity` 全仓只经 [dispatch] 一处；[route] /
@@ -38,7 +40,8 @@ import io.legado.app.ui.map.globe.host.GlobeActivity
  *                            extra 透传用于立为中心；锚点年代随 extra 透传，供图页标注所处年代，
  *                            并在点节点进详情时继续带下。
  *  - [Action.OpenTimeline] → 纪年时间轴 [InkTimelineActivity]；year 为公元年（负数为公元前），label 作轴标题。
- *  - [Action.OpenArtifact] → 名物详情 Sheet；消费方尚未接线，路由返 null，chip 置灰，不兜底跳转。
+ *  - [Action.OpenArtifact] → 名物图鉴 [ArtifactDetailActivity]；artifactId 直达条目详情，
+ *                            type 归一到登记 id 预选类目；未登记 type 原样透传，页面侧兜底不串类。
  *
  * 「联网检索 / 加入生字本」不是导航动作，由 BubbleContent.allowWebSearch /
  * allowNotebook 标志位驱动，走壳层 onFallback 通道，不进本分发层。
@@ -75,8 +78,11 @@ object InkActionDispatcher {
             label = action.label,
         )
 
-        // 名物详情：详情 Sheet 消费方归后续名物详情接线单；未接通前不映射路由。
-        is Action.OpenArtifact -> null
+        // 名物图鉴：artifactId 直达条目详情，type（注册表代表 type / 子类型）随路由透传，类目归一在装配层做。
+        is Action.OpenArtifact -> InkRoute.Artifact(
+            artifactId = action.artifactId,
+            type = action.type,
+        )
     }
 
     /** 该动作是否已有真实消费方；气泡 chip 启用 / 置灰据此判定。 */
@@ -143,7 +149,8 @@ object InkActionDispatcher {
             id = action.placeId,
             name = action.placeName?.takeIf { it.isNotBlank() } ?: action.placeId,
         )
-        // 名物详情消费方尚未接线，不写锚点。
+        // 名物：契约动作只带主键与类别 type，不带展示名；锚点总线现有 person/place/relation 三类读者，
+        // artifact 暂无地图选层 / 关系立心之类的续接语义，且 selectEntity 空名会清场，故不回写锚点。
         is Action.OpenArtifact -> Unit
     }
 
@@ -171,6 +178,16 @@ object InkActionDispatcher {
         is InkRoute.Timeline -> Intent(context, InkTimelineActivity::class.java).apply {
             putExtra("year", route.year)
             route.label?.let { putExtra("label", it) }
+        }
+
+        is InkRoute.Artifact -> Intent(context, ArtifactDetailActivity::class.java).apply {
+            putExtra(ArtifactDetailActivity.EXTRA_ARTIFACT_ID, route.artifactId)
+            // type 为注册表代表 type / 子类型（如 star → astronomy、mountain → landscape）：
+            // 归一到登记 id 预选类目；注册表查不到时原样透传，由详情页兜底，不硬造 extra 键。
+            val registrationId = ArtifactRegistry.byType(route.type)?.id ?: route.type
+            if (registrationId.isNotBlank()) {
+                putExtra(ArtifactDetailActivity.EXTRA_REGISTRATION_ID, registrationId)
+            }
         }
 
         is InkRoute.CosmoView -> Intent(context, GlobeActivity::class.java).apply {
@@ -206,6 +223,9 @@ sealed interface InkRoute {
 
     /** 纪年时间轴：公元年（负 = 公元前）+ 可选轴标题。 */
     data class Timeline(val year: Int, val label: String?) : InkRoute
+
+    /** 名物图鉴：条目主键 + 类别 type（注册表代表 type / 子类型；装配层归一到登记 id）。 */
+    data class Artifact(val artifactId: String, val type: String) : InkRoute
 
     /**
      * 道相反跳：定位既有五方锚点 / 月令月；lat/lng 为锚点示意坐标，

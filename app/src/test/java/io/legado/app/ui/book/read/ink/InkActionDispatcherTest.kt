@@ -15,9 +15,9 @@ import java.io.File
  * 落文 · 气泡动作分发路由单测（切片-02 §1 Action 冻结五子类；模块契约 §2 气泡契约）。
  *
  * 纯函数层测 [InkActionDispatcher.route] 与 [InkActionDispatcher.canDispatch]：
- * 五子类动作 → Map / Person / Relation / Timeline 路由映射、字段透传、地名回退口径、
- * 年代取共享锚点年。Intent 装配属 Android 层，JVM 不构造 Context；Relation 分支 name extra
- * 按仓内既有源码走查口径核对（读装配源码断言 extra 键，与 Activity 读取键同符号）。
+ * 五子类动作 → Map / Person / Relation / Timeline / Artifact 路由映射、字段透传、地名回退口径、
+ * 年代取共享锚点年。Intent 装配属 Android 层，JVM 不构造 Context；Relation / Artifact 分支
+ * extra 键按仓内既有源码走查口径核对（读装配源码断言 extra 键，与 Activity 读取键同符号）。
  */
 class InkActionDispatcherTest {
 
@@ -151,12 +151,57 @@ class InkActionDispatcherTest {
     }
 
     @Test
-    fun `四类动作均有接通消费方，canDispatch 为 true`() {
+    fun `OpenArtifact 映射名物图鉴路由 主键与类别透传 可分发`() {
+        val route = InkActionDispatcher.route(
+            Action.OpenArtifact("ART-001", "sword"), ContextAnchor,
+        ) as InkRoute.Artifact
+        assertEquals("ART-001", route.artifactId)
+        assertEquals("sword", route.type)
+        assertTrue(
+            InkActionDispatcher.canDispatch(Action.OpenArtifact("ART-001", "sword"), ContextAnchor),
+        )
+    }
+
+    @Test
+    fun `Artifact 路由装配 artifactId extra 且与详情页读取键一致`() {
+        // 纯路由层：动作主键 → 路由模型 artifactId（输入回显，不断言语料收录现状）。
+        val route = InkActionDispatcher.route(
+            Action.OpenArtifact("ART-001", "star"), ContextAnchor,
+        ) as InkRoute.Artifact
+        assertEquals("ART-001", route.artifactId)
+
+        // Intent 装配需 Android Context，JVM 单测不构造；按仓内既有源码走查缝核对 extra 键：
+        // Artifact 分支必须把 artifactId 写入详情页同一 extra 键，类目 id 走 registrationId 键。
+        val dispatcher = readMain("ui/book/read/ink/InkActionDispatcher.kt")
+        val activity = readMain("ui/main/library/ArtifactDetailActivity.kt")
+
+        val artifactBranch = branchOf(dispatcher, "is InkRoute.Artifact ->", "is InkRoute.CosmoView ->")
+        assertTrue(
+            "Artifact 分支必须 putExtra(EXTRA_ARTIFACT_ID, route.artifactId)",
+            artifactBranch.contains("putExtra(ArtifactDetailActivity.EXTRA_ARTIFACT_ID, route.artifactId)"),
+        )
+        assertTrue(
+            "Artifact 分支必须按 EXTRA_REGISTRATION_ID 透传类目登记 id",
+            artifactBranch.contains("EXTRA_REGISTRATION_ID"),
+        )
+        assertTrue(
+            "ArtifactDetailActivity 必须按 EXTRA_ARTIFACT_ID 读取条目主键",
+            activity.contains("intent.getStringExtra(EXTRA_ARTIFACT_ID)"),
+        )
+        assertTrue(
+            "ArtifactDetailActivity 必须按 EXTRA_REGISTRATION_ID 读取类目登记 id",
+            activity.contains("intent.getStringExtra(EXTRA_REGISTRATION_ID)"),
+        )
+    }
+
+    @Test
+    fun `五类动作均有接通消费方，canDispatch 为 true`() {
         val actions = listOf(
             Action.OpenMap("P1"),
             Action.OpenPerson("孔子"),
             Action.OpenTimeline(-722),
             Action.OpenRelation("孔子"),
+            Action.OpenArtifact("ART-001", "sword"),
         )
         actions.forEach { action ->
             assertTrue(InkActionDispatcher.canDispatch(action, ContextAnchor))

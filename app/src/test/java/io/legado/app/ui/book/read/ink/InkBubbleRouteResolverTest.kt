@@ -8,7 +8,6 @@ import io.legado.app.help.chrono.ContextAnchor
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -20,7 +19,7 @@ import org.junit.Test
  * 覆盖两类面：
  *  1. 冻结契约五子类（contract.Action：OpenMap / OpenPerson / OpenTimeline /
  *     OpenRelation / OpenArtifact）经 [InkActionDispatcher.route] 穷尽归类；
- *     OpenArtifact 名物详情 Sheet 消费方尚未接线，路由为空、chip 置灰。
+ *     OpenArtifact 已接通名物图鉴宿主 ArtifactDetailActivity，路由非空、chip 可点。
  *  2. 解析兜底：Provider 全空 / 未知符号 / 空段落落 Missing 兜底气泡，结构完整、不抛异常、
  *     不留空白态；越界字位先夹取到末位下标，再按正常优先级链解析（末位所在整词被词槽
  *     命中时出词气泡，未收录才回落单字 / Missing），夹取本身不抛异常；候选整词未收录
@@ -93,27 +92,29 @@ class InkBubbleRouteResolverTest {
     }
 
     @Test
-    fun `contract OpenArtifact 暂无接通消费方，路由为空且 chip 置灰`() {
+    fun `contract OpenArtifact 映射名物图鉴路由，主键与类别透传，chip 可点`() {
         val route = InkActionDispatcher.route(
             Action.OpenArtifact("ARTIFACT-1", "weapon"), ContextAnchor,
-        )
-        assertNull(route)
-        assertFalse(
+        ) as InkRoute.Artifact
+        assertEquals("ARTIFACT-1", route.artifactId)
+        assertEquals("weapon", route.type)
+        assertTrue(
             InkActionDispatcher.canDispatch(
                 Action.OpenArtifact("ARTIFACT-1", "weapon"), ContextAnchor,
             ),
         )
     }
 
-    // ---------- 已接通四类回归（OpenArtifact 未接通，单列上条断言） ----------
+    // ---------- 已接通五类回归 ----------
 
     @Test
-    fun `已接通四类动作均有消费方，路由非空`() {
+    fun `已接通五类动作均有消费方，路由非空`() {
         val legacyActions = listOf(
             Action.OpenMap("P1"),
             Action.OpenPerson("孔子"),
             Action.OpenTimeline(-722),
             Action.OpenRelation("孔子"),
+            Action.OpenArtifact("ARTIFACT-1", "weapon"),
         )
         legacyActions.forEach { action ->
             assertTrue(InkActionDispatcher.canDispatch(action, ContextAnchor))
