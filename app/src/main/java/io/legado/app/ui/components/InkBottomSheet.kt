@@ -33,10 +33,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.core.host.SheetHostContract
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui2.skin.compose.LocalSkin
 import kotlin.math.abs
@@ -200,7 +200,7 @@ fun InkBottomSheet(
                         // 旧 EasternTokens.ink 换组件库主文字 textPrimary；17sp 衬线版式保留。
                         color = ComponentTokens.textPrimary,
                         fontSize = 17.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                     ),
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 )
