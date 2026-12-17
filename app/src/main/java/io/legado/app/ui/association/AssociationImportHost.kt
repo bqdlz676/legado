@@ -27,12 +27,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -140,7 +140,7 @@ fun AssociationImportSheet(
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 17.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                 ),
                 modifier = Modifier.weight(1f),
             )
@@ -239,7 +239,7 @@ private fun ImportRow(
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
                 BasicText(
@@ -286,7 +286,7 @@ private fun CheckBoxGlyph(checked: Boolean, enabled: Boolean) {
                 style = TextStyle(
                     color = ComponentTokens.bgPage,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }

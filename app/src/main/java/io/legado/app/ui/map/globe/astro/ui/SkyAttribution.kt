@@ -12,9 +12,9 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.map.globe.GlobeTokens
 import io.legado.app.ui.map.globe.astro.contract.SkyParams
 
@@ -52,7 +52,7 @@ fun SkyAttribution(modifier: Modifier = Modifier) {
             style = TextStyle(
                 color = Color(GlobeTokens.textTertiary),
                 fontSize = SkyParams.SHEET_SOURCE_FONT_SP.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -75,7 +75,7 @@ private fun AttributionLinkRow(
         style = TextStyle(
             color = color,
             fontSize = SkyParams.SHEET_SOURCE_FONT_SP.sp,
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeFamily,
         ),
         modifier = Modifier
             .heightIn(min = SkyParams.HIT_ZONE_SIDE_DP.dp)
