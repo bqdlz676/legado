@@ -28,9 +28,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.contract.ComponentSystemParams
 
@@ -88,7 +88,7 @@ fun RelativityDemoOverlay(
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 16.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                     ),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -160,7 +160,7 @@ fun RelativityDemoOverlay(
                     style = TextStyle(
                         color = ComponentTokens.textTertiary,
                         fontSize = 14.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
             }
@@ -178,7 +178,7 @@ private fun ModeChip(label: String, active: Boolean, onClick: () -> Unit) {
         style = TextStyle(
             color = if (active) ComponentTokens.brandGold else ComponentTokens.textSecondary,
             fontSize = 14.sp,
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeFamily,
         ),
         modifier = Modifier
             .heightIn(min = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp)
@@ -201,7 +201,7 @@ private fun SatelliteChip(name: String, selected: Boolean, onClick: () -> Unit) 
         style = TextStyle(
             color = if (selected) ComponentTokens.brandGold else ComponentTokens.textSecondary,
             fontSize = 14.sp,
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeFamily,
         ),
         modifier = Modifier
             .background(bg)
@@ -220,7 +220,7 @@ private fun CloseButton(onDismiss: () -> Unit) {
         style = TextStyle(
             color = ComponentTokens.textAccent,
             fontSize = 14.sp,
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeFamily,
         ),
         modifier = Modifier
             .heightIn(min = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp)
@@ -252,7 +252,7 @@ private fun StageRow(row: StageRowView) {
                 style = TextStyle(
                     color = ComponentTokens.textSecondary.copy(alpha = alpha),
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
             if (row.formula.isNotBlank()) {
@@ -261,7 +261,7 @@ private fun StageRow(row: StageRowView) {
                     style = TextStyle(
                         color = ComponentTokens.textTertiary.copy(alpha = alpha),
                         fontSize = 12.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
             }
@@ -281,7 +281,7 @@ private fun StageRow(row: StageRowView) {
             style = TextStyle(
                 color = valueColor,
                 fontSize = 16.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
             ),
         )
         Spacer(Modifier.width(8.dp))
@@ -290,7 +290,7 @@ private fun StageRow(row: StageRowView) {
             style = TextStyle(
                 color = ComponentTokens.textTertiary.copy(alpha = alpha),
                 fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -303,7 +303,7 @@ private fun ExtraLine(label: String, value: String, alpha: Float) {
         style = TextStyle(
             color = ComponentTokens.textTertiary.copy(alpha = alpha),
             fontSize = 12.sp,
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeFamily,
         ),
     )
 }
@@ -314,7 +314,7 @@ private fun ControlButton(label: String, enabled: Boolean, onClick: () -> Unit) 
     val color = if (enabled) ComponentTokens.textAccent else ComponentTokens.textTertiary
     BasicText(
         text = label,
-        style = TextStyle(color = color, fontSize = 14.sp, fontFamily = FontFamily.Serif),
+        style = TextStyle(color = color, fontSize = 14.sp, fontFamily = InkFonts.composeFamily),
         modifier = Modifier
             .heightIn(min = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp)
             .pointerInput(label) { detectTapGestures { if (enabled) onClick() } }
@@ -335,7 +335,7 @@ private fun RedshiftSpectrum(row: StageRowView) {
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         androidx.compose.foundation.Canvas(
@@ -366,7 +366,7 @@ private fun RedshiftSpectrum(row: StageRowView) {
             style = TextStyle(
                 color = ComponentTokens.textTertiary,
                 fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -392,7 +392,7 @@ private fun DriftSeparationNote(separation: RelativitySeparation) {
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         if (ppm != null || driftSec != null) {
@@ -401,7 +401,7 @@ private fun DriftSeparationNote(separation: RelativitySeparation) {
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -411,7 +411,7 @@ private fun DriftSeparationNote(separation: RelativitySeparation) {
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -421,7 +421,7 @@ private fun DriftSeparationNote(separation: RelativitySeparation) {
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
