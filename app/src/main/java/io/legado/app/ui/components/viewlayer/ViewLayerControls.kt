@@ -30,10 +30,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.rememberInkGesture
 import io.legado.app.ui2.skin.compose.LocalSkin
@@ -78,7 +78,7 @@ fun InkSeekRow(
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 16.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
             ),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -103,7 +103,7 @@ fun InkSeekRow(
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
             modifier = Modifier.width(36.dp).padding(start = 8.dp),
         )
@@ -125,7 +125,7 @@ private fun StepButton(label: String, enabled: Boolean, onClick: () -> Unit) {
             style = TextStyle(
                 color = if (enabled) ComponentTokens.textPrimary else ComponentTokens.textTertiary,
                 fontSize = 18.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -221,7 +221,7 @@ fun InkLoadMoreFooter(
                     style = TextStyle(
                         color = ComponentTokens.brandGold,
                         fontSize = 14.sp,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = InkFonts.composeSansFamily,
                     ),
                 )
             }
@@ -230,7 +230,7 @@ fun InkLoadMoreFooter(
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
             LoadMoreState.GONE -> Unit
@@ -269,7 +269,7 @@ fun InkTabRow(
                     style = TextStyle(
                         color = if (selected) ComponentTokens.textAccent else ComponentTokens.textSecondary,
                         fontSize = 14.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
                 Spacer(Modifier.height(4.dp))
@@ -299,7 +299,7 @@ fun InkIntroParagraph(
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -345,7 +345,7 @@ fun InkActionGrid(
                             else -> ComponentTokens.textPrimary
                         },
                         fontSize = 14.sp,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = InkFonts.composeSansFamily,
                     ),
                 )
             }
@@ -391,7 +391,7 @@ fun InkKeyboardToolRow(
                     style = TextStyle(
                         color = if (action.enabled) ComponentTokens.textPrimary else ComponentTokens.textTertiary,
                         fontSize = 14.sp,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = InkFonts.composeSansFamily,
                     ),
                 )
             }
