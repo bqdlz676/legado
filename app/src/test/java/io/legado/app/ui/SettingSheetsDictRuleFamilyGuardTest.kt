@@ -15,6 +15,11 @@ import java.io.File
  */
 class SettingSheetsDictRuleFamilyGuardTest {
 
+    private val sourceRoot: File by lazy {
+        sequenceOf(File("src/main/java"), File("app/src/main/java"))
+            .first { it.isDirectory }
+    }
+
     private val settingsFile = File(
         sourceRoot,
         "io/legado/app/ui/config/settings/SettingSheets.kt"
@@ -41,9 +46,4 @@ class SettingSheetsDictRuleFamilyGuardTest {
 
     /** 读取源码文本：helper 必须返回 String，禁止对 File 直接 .contains。 */
     private fun sourceText(file: File): String = file.readText()
-
-    private val sourceRoot: File by lazy {
-        sequenceOf(File("src/main/java"), File("app/src/main/java"))
-            .first { it.isDirectory }
-    }
 }
