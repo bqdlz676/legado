@@ -31,12 +31,33 @@ class GlobeProjection(
     private val yawRad: Double = yawDeg * Geo.DEG2RAD
     private val pitchRad: Double = pitchDeg * Geo.DEG2RAD
 
-    /** 模型空间方向 → 世界空间方向（倾斜 + 偏航 + 俯仰）。 */
+    // 性能：三个轴角的 cos/sin 在本实例内恒定，构造时算一次即可；
+    // 原实现每次 project 都要调 3 次 helper、每次重算 cos/sin，且中间新建 4 个 Vec3。
+    private val cTilt = cos(tiltRad)
+    private val sTilt = sin(tiltRad)
+    private val cYaw = cos(yawRad)
+    private val sYaw = sin(yawRad)
+    private val cPitch = cos(pitchRad)
+    private val sPitch = sin(pitchRad)
+    private val centerX = viewportWidth / 2f
+    private val centerY = viewportHeight / 2f
+
+    /** 模型空间方向 → 世界空间方向（倾斜 + 偏航 + 俯仰）；标量直算。 */
     fun transform(dir: Vec3): Vec3 {
-        var v = Geo.tiltAroundX(dir.normalize(), tiltRad)
-        v = rotateY(v, yawRad)
-        v = rotateX(v, pitchRad)
-        return v
+        val len = sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z)
+        if (len < 1e-12) return Vec3.ZERO
+        val nx = dir.x / len
+        val ny = dir.y / len
+        val nz = dir.z / len
+        // tiltAroundX
+        val tx = nx
+        val ty = ny * cTilt - nz * sTilt
+        val tz = ny * sTilt + nz * cTilt
+        // rotateY
+        val yx = tx * cYaw + tz * sYaw
+        val yz = -tx * sYaw + tz * cYaw
+        // rotateX
+        return Vec3(yx, ty * cPitch - yz * sPitch, ty * sPitch + yz * cPitch)
     }
 
     /**
@@ -44,14 +65,35 @@ class GlobeProjection(
      * @param visible 该点是否在朝向相机的半球（depth > 0 为正面）。
      */
     fun project(dir: Vec3): ProjectedPoint {
-        val v = transform(dir)
-        val cx = viewportWidth / 2f
-        val cy = viewportHeight / 2f
-        val x = cx + (v.x * radiusPx).toFloat()
-        val y = cy - (v.y * radiusPx).toFloat()
+        // 性能：热点路径内联「归一化 → 倾斜 → 偏航 → 俯仰」，与 transform() 运算顺序逐项一致，
+        // 但不再落 4 个中间 Vec3，也不重算 cos/sin；只保留返回值 ProjectedPoint 这个必要对象。
+        val len = sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z)
+        val vx: Double
+        val vy: Double
+        val vz: Double
+        if (len < 1e-12) {
+            vx = 0.0; vy = 0.0; vz = 0.0
+        } else {
+            val nx = dir.x / len
+            val ny = dir.y / len
+            val nz = dir.z / len
+            // tiltAroundX
+            val tx = nx
+            val ty = ny * cTilt - nz * sTilt
+            val tz = ny * sTilt + nz * cTilt
+            // rotateY
+            val yx = tx * cYaw + tz * sYaw
+            val yz = -tx * sYaw + tz * cYaw
+            // rotateX
+            vx = yx
+            vy = ty * cPitch - yz * sPitch
+            vz = ty * sPitch + yz * cPitch
+        }
+        val x = centerX + (vx * radiusPx).toFloat()
+        val y = centerY - (vy * radiusPx).toFloat()
         // 背面半球保留极浅边缘色时也可画，但光针 / 路线 / 标签只画正面，避免球面穿帮。
-        val visible = v.z > -0.001
-        return ProjectedPoint(x, y, v.z.toFloat(), visible)
+        val visible = vz > -0.001
+        return ProjectedPoint(x, y, vz.toFloat(), visible)
     }
 
     /**
