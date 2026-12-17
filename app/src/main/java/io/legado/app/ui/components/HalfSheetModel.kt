@@ -27,8 +27,8 @@ object HalfSheetAnchors {
     /** Sheet 最大高度占屏高比例：屏幕 × 60%（单一源 core [SheetHostContract.Contract.MAX_HEIGHT_FRACTION]） */
     const val MAX_HEIGHT_FRACTION: Float = SheetHostContract.Contract.MAX_HEIGHT_FRACTION
 
-    /** 背后阅读页暗化程度：40% */
-    const val DIM_ALPHA: Float = 0.40f
+    /** 背后阅读页暗化程度：40%；单源 [HalfSheetParams.DIM_ALPHA] */
+    const val DIM_ALPHA: Float = HalfSheetParams.DIM_ALPHA
 
     /** 弹起时阅读页整体下沉量（dp） */
     const val HOST_SINK_DP: Int = 8
@@ -39,8 +39,8 @@ object HalfSheetAnchors {
     /** 快速下甩关闭速度阈值（px/s，正值向下）；单一源 core [SheetHostContract.Contract.DISMISS_VELOCITY_PX_PER_SEC] */
     const val DISMISS_VELOCITY_PX_PER_SEC: Float = SheetHostContract.Contract.DISMISS_VELOCITY_PX_PER_SEC
 
-    /** 金杠横杠高度（dp）：4dp 金色横杠，不是圆角条 */
-    const val GRABBER_BAR_HEIGHT_DP: Int = 4
+    /** 金杠横杠高度（dp）：4dp 金色横杠，不是圆角条；单源 [HalfSheetParams.GRABBER_BAR_HEIGHT_DP] */
+    const val GRABBER_BAR_HEIGHT_DP: Int = HalfSheetParams.GRABBER_BAR_HEIGHT_DP
 
     /** 金杠横杠宽度（dp） */
     const val GRABBER_BAR_WIDTH_DP: Int = 40

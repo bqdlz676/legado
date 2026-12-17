@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /**
  * S-11 半屏 Sheet 参数单源单测：纯 JVM，只用 org.junit 与 kotlin 语言层，
@@ -67,5 +68,29 @@ class HalfSheetParamsTest {
     fun `派生色不另造 RGB 只重算透明度`() {
         val tertiaryRgb = ComponentPalette.TEXT_TERTIARY and 0xFFFFFFL
         assertEquals(tertiaryRgb, HalfSheetParams.dividerColor and 0xFFFFFFL)
+    }
+
+    @Test
+    fun `Anchors 暗化比与横杠高与 Params 单源一致`() {
+        assertEquals(HalfSheetParams.DIM_ALPHA, HalfSheetAnchors.DIM_ALPHA, delta)
+        assertEquals(HalfSheetParams.GRABBER_BAR_HEIGHT_DP, HalfSheetAnchors.GRABBER_BAR_HEIGHT_DP)
+    }
+
+    @Test
+    fun `Model 源文件无独立暗化比与横杠高字面量`() {
+        val modelSource = File(
+            sourceRoot,
+            "io/legado/app/ui/components/HalfSheetModel.kt"
+        ).readText()
+        // 暗化比不得在 Model 侧另写 0.4 字面量，一律收口 Params 单源
+        assertTrue("Model 不得独立书写暗化比 0.4 字面量", !Regex("0\\.40?f").containsMatchIn(modelSource))
+        // 横杠高不得在 Model 侧另写独立 4，排除横杠宽 40 与词数 14 这类多位整数
+        val standaloneFour = Regex("""=\s*4(?![0-9])""")
+        assertTrue("Model 不得独立书写横杠高 4 字面量", !standaloneFour.containsMatchIn(modelSource))
+    }
+
+    private val sourceRoot: File by lazy {
+        sequenceOf(File("src/main/java"), File("app/src/main/java"))
+            .first { it.isDirectory }
     }
 }
