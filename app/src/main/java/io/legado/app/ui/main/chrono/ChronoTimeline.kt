@@ -29,10 +29,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import kotlin.math.roundToInt
 
 /**
@@ -132,7 +132,7 @@ private fun NodeHeader(node: ChronoNode) {
             style = TextStyle(
                 color = ChronoTokens.textPrimary,
                 fontSize = 22.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.SemiBold,
             ),
         )
@@ -166,7 +166,7 @@ private fun ChronoRowItem(row: ChronoRow) {
             style = TextStyle(
                 color = ChronoTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         BasicText(
@@ -174,7 +174,7 @@ private fun ChronoRowItem(row: ChronoRow) {
             style = TextStyle(
                 color = ChronoTokens.brandGold,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -195,7 +195,7 @@ private fun FallbackRow(dayGanzhi: String) {
             style = TextStyle(
                 color = ChronoTokens.textSecondary,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         BasicText(
