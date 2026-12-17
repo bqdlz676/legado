@@ -23,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -125,10 +124,9 @@ fun RelativityDemoOverlay(
                     .fillMaxHeight(0.34f),
             )
 
-            // 段3 广义段：引力红移 / 蓝移示意光谱（口径 derivation 第三段）。
-            val currentRow = controller.currentRow()
+            // 段3 广义段：引力红移 / 蓝移示意光谱（口径 derivation 第三段，波长比例定位）。
             if (controller.stage == 3) {
-                RedshiftSpectrum(row = currentRow)
+                RelativityRedshiftSpectrum(controller = controller)
             }
 
             // 四段数值面板：逐段点亮；数值只查 JSON。
@@ -321,55 +319,6 @@ private fun ControlButton(label: String, enabled: Boolean, onClick: () -> Unit) 
             .semantics { contentDescription = label }
             .padding(horizontal = 14.dp, vertical = 6.dp),
     )
-}
-
-/**
- * 段3 引力红移 / 蓝移示意光谱：静止谱线（暖金）与高势处观测谱线（朱砂）对照，
- * 谱线向蓝端（频率偏高方向）偏移；数值口径取 derivation 第三段，前端不换算波长。
- */
-@Composable
-private fun RedshiftSpectrum(row: StageRowView) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        BasicText(
-            text = "引力频移示意 · 高势处谱线蓝移（频率偏高）",
-            style = TextStyle(
-                color = ComponentTokens.textSecondary,
-                fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
-            ),
-        )
-        androidx.compose.foundation.Canvas(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 36.dp),
-        ) {
-            val bands = 7
-            val bandW = size.width / bands
-            // 七段纯色块（无渐变）：红端 → 蓝端低饱和分段。
-            for (i in 0 until bands) {
-                val t = i.toFloat() / (bands - 1)
-                val bandColor = ComponentTokens.bgSurface.copy(alpha = 0.55f + 0.35f * t)
-                drawRect(bandColor, topLeft = androidx.compose.ui.geometry.Offset(i * bandW, 0f),
-                    size = androidx.compose.ui.geometry.Size(bandW, size.height))
-            }
-            // 静止谱线（暖金）与蓝移后谱线（朱砂）：朱砂线整体向蓝端右移。
-            repeat(3) { k ->
-                val x = size.width * (0.25f + k * 0.22f)
-                drawLine(ComponentTokens.brandGold, Offset(x, 4f), Offset(x, size.height - 4f), 2f)
-                val shifted = x + size.width * 0.05f
-                drawLine(ComponentTokens.textAccent, Offset(shifted, 4f),
-                    Offset(shifted, size.height - 4f), 2f)
-            }
-        }
-        BasicText(
-            text = "广义分量 ${row.value} ${row.unit}（${row.explain}）",
-            style = TextStyle(
-                color = ComponentTokens.textTertiary,
-                fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
-            ),
-        )
-    }
 }
 
 /**
