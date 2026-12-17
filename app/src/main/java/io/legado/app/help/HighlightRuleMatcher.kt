@@ -1,5 +1,7 @@
 package io.legado.app.help
 
+import java.util.concurrent.ConcurrentHashMap
+
 object HighlightRuleMatcher {
 
     data class Rule(
@@ -102,12 +104,22 @@ object HighlightRuleMatcher {
         shouldContinue: () -> Boolean,
         maxMatches: Int
     ): Boolean {
-        val regex = try {
-            Regex(rule.pattern)
-        } catch (_: Exception) {
-            return true
-        } catch (_: StackOverflowError) {
-            return false
+        // 性能：同一条规则的正则在每段文本上都会复用；按 pattern 缓存已编译 Regex（上界 64，超限清空重来），
+        // 不再每段重复词法解析 + 编译语法树。java.util.regex.Pattern 线程安全，跨线程共享无状态风险。
+        val cached = regexCache[rule.pattern]
+        val regex = if (cached != null) {
+            cached
+        } else {
+            val compiled = try {
+                Regex(rule.pattern)
+            } catch (_: Exception) {
+                return true
+            } catch (_: StackOverflowError) {
+                return false
+            }
+            if (regexCache.size >= REGEX_CACHE_MAX) regexCache.clear()
+            regexCache[rule.pattern] = compiled
+            compiled
         }
         val timeoutNanos = rule.timeoutMs
             .coerceAtLeast(1L)
@@ -204,4 +216,8 @@ object HighlightRuleMatcher {
     private class RegexTimeoutException : RuntimeException()
 
     internal const val DEFAULT_MAX_MATCHES = 10_000
+
+    /** 已编译正则缓存上界：同时生效的规则远少于它，超限整表清空避免无界增长。 */
+    private const val REGEX_CACHE_MAX = 64
+    private val regexCache = ConcurrentHashMap<String, Regex>()
 }
