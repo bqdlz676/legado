@@ -27,12 +27,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
 import io.legado.app.data.entities.BookSourcePart
 import io.legado.app.model.CheckSource
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.source.SourceSheetExitHost
 import io.legado.app.ui.book.source.rememberSourceSheetExitController
 import io.legado.app.ui.components.InkButton
@@ -229,7 +229,7 @@ private fun GroupManageSheet(state: SourceManageUiState, callbacks: SourceManage
                         text = stringResource(R.string.source_empty_filter),
                         style = TextStyle(
                             color = Color(palette.textTertiary),
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontSize = 13.sp,
                         ),
                     )
@@ -251,7 +251,7 @@ private fun GroupManageSheet(state: SourceManageUiState, callbacks: SourceManage
                     ) {
                         androidx.compose.foundation.text.BasicText(
                             text = stringResource(R.string.group_edit),
-                            style = TextStyle(color = Color(palette.textSecondary), fontFamily = FontFamily.Serif, fontSize = 13.sp),
+                            style = TextStyle(color = Color(palette.textSecondary), fontFamily = InkFonts.composeFamily, fontSize = 13.sp),
                         )
                     }
                     Box(
@@ -262,7 +262,7 @@ private fun GroupManageSheet(state: SourceManageUiState, callbacks: SourceManage
                     ) {
                         androidx.compose.foundation.text.BasicText(
                             text = stringResource(R.string.delete),
-                            style = TextStyle(color = Color(palette.warn), fontFamily = FontFamily.Serif, fontSize = 13.sp),
+                            style = TextStyle(color = Color(palette.warn), fontFamily = InkFonts.composeFamily, fontSize = 13.sp),
                         )
                     }
                 }
@@ -335,7 +335,7 @@ private fun OnlineImportSheet(callbacks: SourceManageCallbacks, actions: SourceM
                     ) {
                         androidx.compose.foundation.text.BasicText(
                             text = "×",
-                            style = TextStyle(color = Color(palette.warn), fontFamily = FontFamily.Serif),
+                            style = TextStyle(color = Color(palette.warn), fontFamily = InkFonts.composeFamily),
                         )
                     }
                 }
@@ -539,18 +539,18 @@ private fun ExportResultSheet(
         Column {
             androidx.compose.foundation.text.BasicText(
                 text = sheet.fileName,
-                style = TextStyle(color = Color(palette.textPrimary), fontFamily = FontFamily.Serif, fontSize = 15.sp),
+                style = TextStyle(color = Color(palette.textPrimary), fontFamily = InkFonts.composeTitleFamily, fontSize = 15.sp),
             )
             Spacer(Modifier.height(6.dp))
             androidx.compose.foundation.text.BasicText(
                 text = sheet.uriText,
-                style = TextStyle(color = Color(palette.textSecondary), fontFamily = FontFamily.Serif, fontSize = 12.sp),
+                style = TextStyle(color = Color(palette.textSecondary), fontFamily = InkFonts.composeFamily, fontSize = 12.sp),
             )
             if (sheet.summary.isNotBlank()) {
                 Spacer(Modifier.height(6.dp))
                 androidx.compose.foundation.text.BasicText(
                     text = sheet.summary,
-                    style = TextStyle(color = Color(palette.textTertiary), fontFamily = FontFamily.Serif, fontSize = 12.sp),
+                    style = TextStyle(color = Color(palette.textTertiary), fontFamily = InkFonts.composeFamily, fontSize = 12.sp),
                 )
             }
             Spacer(Modifier.height(12.dp))
@@ -603,7 +603,7 @@ private fun SheetRow(
                         danger -> Color(palette.warn)
                         else -> Color(palette.textPrimary)
                     },
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 15.sp,
                 ),
                 modifier = Modifier.weight(1f),
@@ -611,7 +611,7 @@ private fun SheetRow(
             if (checked) {
                 androidx.compose.foundation.text.BasicText(
                     text = "✓",
-                    style = TextStyle(color = Color(palette.gold1), fontFamily = FontFamily.Serif),
+                    style = TextStyle(color = Color(palette.gold1), fontFamily = InkFonts.composeFamily),
                 )
             }
         }
@@ -638,13 +638,13 @@ private fun SheetTextField(value: String, onValueChange: (String) -> Unit, hint:
             onValueChange = onValueChange,
             singleLine = true,
             cursorBrush = SolidColor(Color(palette.accent)),
-            textStyle = TextStyle(color = Color(palette.textPrimary), fontFamily = FontFamily.Serif, fontSize = 15.sp),
+            textStyle = TextStyle(color = Color(palette.textPrimary), fontFamily = InkFonts.composeFamily, fontSize = 15.sp),
             modifier = Modifier.fillMaxWidth(),
             decorationBox = { inner ->
                 if (value.isEmpty()) {
                     androidx.compose.foundation.text.BasicText(
                         text = hint,
-                        style = TextStyle(color = Color(palette.textTertiary), fontFamily = FontFamily.Serif, fontSize = 15.sp),
+                        style = TextStyle(color = Color(palette.textTertiary), fontFamily = InkFonts.composeFamily, fontSize = 15.sp),
                     )
                 }
                 inner()
