@@ -18,12 +18,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
 import io.legado.app.core.host.dictpick.PickCandidate
 import io.legado.app.core.host.dictpick.PickSpan
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.InkButton
@@ -54,7 +54,7 @@ fun DictpickPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             BasicTextField(
                 value = raw,
                 onValueChange = { raw = it },
-                textStyle = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = FontFamily.Serif),
+                textStyle = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = InkFonts.composeFamily),
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 decorationBox = { inner ->
                     if (raw.isBlank()) {
@@ -111,7 +111,7 @@ fun DictionaryPopupPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                 value = query,
                 onValueChange = { query = it },
                 singleLine = true,
-                textStyle = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = FontFamily.Serif),
+                textStyle = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = InkFonts.composeFamily),
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 decorationBox = { inner ->
                     if (query.isBlank()) {
@@ -124,7 +124,7 @@ fun DictionaryPopupPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                 value = definitions,
                 onValueChange = { definitions = it },
                 singleLine = true,
-                textStyle = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = FontFamily.Serif),
+                textStyle = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = InkFonts.composeFamily),
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 decorationBox = { inner ->
                     if (definitions.isBlank()) {
@@ -177,7 +177,7 @@ fun DictionaryPopupPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             BasicText(
                 stringResource(R.string.dict_popup_rule_legend),
-                TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif),
+                TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily),
             )
         }
     }
@@ -202,7 +202,7 @@ fun TtsvoicePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                     value = language,
                     onValueChange = { language = it },
                     singleLine = true,
-                    textStyle = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = FontFamily.Serif),
+                    textStyle = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = InkFonts.composeFamily),
                     modifier = Modifier.weight(1f).padding(vertical = 8.dp),
                     decorationBox = { inner ->
                         if (language.isBlank()) {
@@ -215,7 +215,7 @@ fun TtsvoicePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                     value = gender,
                     onValueChange = { gender = it },
                     singleLine = true,
-                    textStyle = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = FontFamily.Serif),
+                    textStyle = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = InkFonts.composeFamily),
                     modifier = Modifier.weight(1f).padding(vertical = 8.dp),
                     decorationBox = { inner ->
                         if (gender.isBlank()) {
@@ -259,7 +259,7 @@ fun TtsvoicePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             BasicText(
                 stringResource(R.string.ttsvoice_diff_note),
-                TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif),
+                TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily),
             )
         }
     }
@@ -269,13 +269,13 @@ fun TtsvoicePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
 @Composable
 private fun PreviewRow(label: String, value: String, accent: Boolean = false) {
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        BasicText(label, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif))
+        BasicText(label, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily))
         BasicText(
             value,
             TextStyle(
                 color = if (accent) ComponentTokens.brandCopper else ComponentTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
