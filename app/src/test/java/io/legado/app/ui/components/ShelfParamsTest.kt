@@ -75,8 +75,8 @@ class ShelfParamsTest {
     @Test
     fun `书名作者进度竖线颜色分别取token单源`() {
         assertEquals(ComponentPalette.TEXT_PRIMARY, ShelfParams.titleColor)
-        // 裁定 §二.2：作者行石青 STONE_BLUE（旧口径云灰已废）。
-        assertEquals(ComponentPalette.STONE_BLUE, ShelfParams.authorColor)
+        // 切片-10:9：作者行云灰 TEXT_TERTIARY。
+        assertEquals(ComponentPalette.TEXT_TERTIARY, ShelfParams.authorColor)
         // 裁定 §二.3：进度字云灰 TEXT_TERTIARY；古铜只留在读强调态。
         assertEquals(ComponentPalette.TEXT_TERTIARY, ShelfParams.progressColor)
         assertEquals(ComponentPalette.TEXT_ACCENT, ShelfParams.progressLineColor)
