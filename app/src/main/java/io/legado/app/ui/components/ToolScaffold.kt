@@ -26,11 +26,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 
 /**
  * 落文 · 工具页共用骨架（词典 / 替换 / 自动任务 / 文件四域）。
@@ -94,7 +94,7 @@ fun ToolTopBar(
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 17.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.SemiBold,
             ),
             modifier = Modifier.weight(1f),
@@ -126,7 +126,7 @@ fun ToolActionButton(action: ToolAction, modifier: Modifier = Modifier) {
                     else -> ComponentTokens.textSecondary
                 },
                 fontSize = 14.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -154,7 +154,7 @@ fun ToolGlyphButton(
             style = TextStyle(
                 color = if (enabled) ComponentTokens.textPrimary else ComponentTokens.textTertiary,
                 fontSize = 20.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -223,7 +223,7 @@ fun ToolTextField(
                 style = TextStyle(
                     color = ComponentTokens.stoneBlue,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
                 modifier = Modifier.padding(bottom = 6.dp),
             )
@@ -237,7 +237,7 @@ fun ToolTextField(
             textStyle = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 textAlign = if (gravityTopStart) TextAlign.Start else TextAlign.Unspecified,
             ),
             cursorBrush = androidx.compose.ui.graphics.SolidColor(ComponentTokens.textAccent),
@@ -256,7 +256,7 @@ fun ToolTextField(
                             style = TextStyle(
                                 color = ComponentTokens.textTertiary,
                                 fontSize = 15.sp,
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = InkFonts.composeFamily,
                             ),
                         )
                     }
@@ -275,7 +275,7 @@ fun ToolSectionLabel(text: String, modifier: Modifier = Modifier) {
         style = TextStyle(
             color = ComponentTokens.stoneBlue,
             fontSize = 14.sp,
-            fontFamily = FontFamily.SansSerif,
+            fontFamily = InkFonts.composeSansFamily,
             fontWeight = FontWeight.Medium,
         ),
         modifier = modifier.padding(vertical = 8.dp),
