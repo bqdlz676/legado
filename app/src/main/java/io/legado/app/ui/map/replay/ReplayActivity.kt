@@ -31,9 +31,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 
 /**
@@ -115,7 +115,7 @@ private fun ReplayReplayScreen(onBack: () -> Unit) {
                 style = TextStyle(
                     color = Color(ReplayTokens.textPrimary),
                     fontSize = ReplayConfig.TITLE_SP.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                 ),
             )
             Spacer(Modifier.width(8.dp))
@@ -132,7 +132,7 @@ private fun ReplayReplayScreen(onBack: () -> Unit) {
                 style = TextStyle(
                     color = Color(ReplayTokens.brandGold),
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
