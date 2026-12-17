@@ -32,12 +32,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.sp
 import io.legado.app.help.bubble.NotebookStore
 import io.legado.app.help.dict.ChineseDict
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
@@ -104,7 +104,7 @@ private fun NotebookReviewScreen(onBack: () -> Unit) {
                 style = androidx.compose.ui.text.TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = CharTextSize,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier
                     .padding(end = ComponentTokens.spaceMd)
@@ -118,7 +118,7 @@ private fun NotebookReviewScreen(onBack: () -> Unit) {
                     color = ComponentTokens.textPrimary,
                     fontSize = CardTokens.text14,
                     fontWeight = FontWeight.SemiBold,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                 ),
             )
             Spacer(Modifier.weight(1f))
@@ -127,7 +127,7 @@ private fun NotebookReviewScreen(onBack: () -> Unit) {
                 style = androidx.compose.ui.text.TextStyle(
                     color = ComponentTokens.textTertiary,
                     fontSize = CardTokens.text10,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -139,7 +139,7 @@ private fun NotebookReviewScreen(onBack: () -> Unit) {
                     style = androidx.compose.ui.text.TextStyle(
                         color = ComponentTokens.textTertiary,
                         fontSize = CardTokens.text14,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
             }
@@ -209,7 +209,7 @@ private fun ReviewRow(entry: NotebookStore.Entry, onClick: () -> Unit) {
                     color = ComponentTokens.textPrimary,
                     fontSize = CharTextSize,
                     fontWeight = FontWeight.SemiBold,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                 ),
             )
             if (pinyin.isNotBlank()) {
@@ -219,7 +219,7 @@ private fun ReviewRow(entry: NotebookStore.Entry, onClick: () -> Unit) {
                     style = androidx.compose.ui.text.TextStyle(
                         color = ComponentTokens.stoneBlue,
                         fontSize = PinyinTextSize,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
             }
@@ -230,7 +230,7 @@ private fun ReviewRow(entry: NotebookStore.Entry, onClick: () -> Unit) {
                 text = source,
                 style = androidx.compose.ui.text.TextStyle(
                     fontSize = SourceTextSize,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -260,7 +260,7 @@ private fun ReviewDetailSheet(
                 color = ComponentTokens.textSecondary,
                 fontSize = SourceTextSize,
                 lineHeight = DetailLineHeight,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         Row(

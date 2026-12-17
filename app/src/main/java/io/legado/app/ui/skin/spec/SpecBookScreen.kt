@@ -22,9 +22,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
 
@@ -92,7 +92,7 @@ internal fun SpecBookScreen(onBack: () -> Unit) {
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 18.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             modifier = Modifier
                 .align(Alignment.TopStart)
@@ -112,7 +112,7 @@ private fun FamilyHeader(text: String) {
         style = TextStyle(
             color = ComponentTokens.brandCopper,
             fontSize = 15.sp,
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeTitleFamily,
         ),
         modifier = Modifier.padding(top = 16.dp, bottom = 6.dp),
     )
@@ -132,7 +132,7 @@ private fun EntryCard(entry: SpecEntry) {
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 15.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
             BasicText(
@@ -153,7 +153,7 @@ private fun EntryCard(entry: SpecEntry) {
                 style = TextStyle(
                     color = ComponentTokens.brandCopper,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier.padding(start = 12.dp, top = 2.dp),
             )
@@ -168,7 +168,7 @@ private fun PanelTitle(text: String) {
         style = TextStyle(
             color = ComponentTokens.textPrimary,
             fontSize = 18.sp,
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeTitleFamily,
         ),
         modifier = Modifier.padding(bottom = 8.dp),
     )
@@ -183,12 +183,12 @@ private val PanelText: TextStyle
     @Composable get() = TextStyle(
         color = ComponentTokens.textPrimary,
         fontSize = 15.sp,
-        fontFamily = FontFamily.Serif,
+        fontFamily = InkFonts.composeFamily,
     )
 
 private val PanelHintStyle: TextStyle
     @Composable get() = TextStyle(
         color = ComponentTokens.textTertiary,
         fontSize = 13.sp,
-        fontFamily = FontFamily.Serif,
+        fontFamily = InkFonts.composeFamily,
     )
