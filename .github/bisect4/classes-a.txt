@@ -1,0 +1,1 @@
+io.legado.app.core.host.readingtimer.ReadingTimerHostTest
