@@ -31,6 +31,14 @@ internal object PlaceDirectory {
     /** 归一化称呼 → 实体 id 列表（一个称呼可能对应同名 / 撞称多人，故为列表）。 */
     private var byName: Map<String, List<String>> = emptyMap()
 
+    /**
+     * 名称快照索引：placeId + NUL + name → PlaceNameRow。
+     * 性能：toEntry 原先对每个候选都线性扫 nameRows.firstOrNull；建索引后单次查找 O(1)。
+     */
+    private var nameRowIndex: Map<String, PlaceNameRow> = emptyMap()
+
+    private fun rowKey(placeId: String, name: String): String = placeId + '\u0000' + name
+
     init {
         rebuild()
     }
@@ -61,8 +69,10 @@ internal object PlaceDirectory {
         // 先在待合并集合上全量校验，任何一条不通过都不落盘，避免失败注册留下半份状态
         val mergedEntities = seedEntities + externalEntities + records
         records.forEach { requireValid(it) }
+        val mergedIds = HashSet<String>(mergedEntities.size * 2)
+        for (e in mergedEntities) mergedIds.add(e.placeId)
         names.forEach { row ->
-            require(mergedEntities.any { it.placeId == row.placeId }) {
+            require(mergedIds.contains(row.placeId)) {
                 "名称快照回指的实体不存在：${row.placeId} / ${row.name}"
             }
         }
@@ -79,8 +89,11 @@ internal object PlaceDirectory {
             .let { map -> map.values.toList() }
         val mergedNames = seedNameRows + externalNameRows
         mergedEntities.forEach { requireValid(it) }
+        // 性能：校验回指改 HashSet O(1)（原先 names × entities 双重循环全表扫）。
+        val mergedIds = HashSet<String>(mergedEntities.size * 2)
+        for (e in mergedEntities) mergedIds.add(e.placeId)
         mergedNames.forEach { row ->
-            require(mergedEntities.any { it.placeId == row.placeId }) {
+            require(mergedIds.contains(row.placeId)) {
                 "名称快照回指的实体不存在：${row.placeId} / ${row.name}"
             }
         }
@@ -88,6 +101,9 @@ internal object PlaceDirectory {
         entities = mergedEntities
         nameRows = mergedNames
         byId = mergedEntities.associateBy { it.placeId }
+        nameRowIndex = HashMap<String, PlaceNameRow>(mergedNames.size * 2).also { map ->
+            for (row in mergedNames) map.putIfAbsent(rowKey(row.placeId, row.name), row)
+        }
 
         val index = HashMap<String, MutableList<String>>()
         fun put(name: String, id: String) {
@@ -147,7 +163,7 @@ internal object PlaceDirectory {
         .thenBy { if (it.kind == PlaceKind.POINT) 0 else 1 }
 
     private fun toEntry(e: PlaceEntity, matchedName: String): PlaceEntry {
-        val snapshot = nameRows.firstOrNull { it.placeId == e.placeId && it.name == matchedName }
+        val snapshot = nameRowIndex[rowKey(e.placeId, matchedName)]
         val from = snapshot?.fromYear ?: e.fromYear
         val to = snapshot?.toYear ?: e.toYear
         val era = snapshot?.dynasty ?: PlaceLayers.overlaps(from..to).firstOrNull()?.era
