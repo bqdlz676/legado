@@ -2,6 +2,7 @@ package io.legado.app.ui.main.chrono
 
 import androidx.compose.ui.graphics.Color
 import io.legado.app.ui.components.ComponentPalette
+import io.legado.app.ui.components.InkParticleCaps
 
 /**
  * 落文 · 纪年页视觉 token（ui/main/chrono 独占）。
@@ -76,11 +77,15 @@ object ChronoTokens {
     /** 微交互 120ms */
     val BAR_PRESS_MS: Long = ComponentPalette.DURATION_MICRO.toLong()
 
-    // —— 粒子 / 帧率预算（纪年金环：环形粒子 + 流动数字粒子，上限 80，55fps）——
+    // —— 粒子 / 帧率预算（纪年金环：环形粒子 + 流动数字粒子，上限 80，55fps；档位转发切片-03 共享上限）——
     const val RING_COUNT: Int = 48
     const val FLOW_COUNT: Int = 32
-    const val PARTICLE_CAP: Int = 80
-    const val FPS_FLOOR: Int = 55
+
+    /** 环 48 + 流 32 = 80，对齐切片-03 纪年金环档 [InkParticleCaps.CHRONO]。 */
+    const val PARTICLE_CAP: Int = InkParticleCaps.CHRONO
+
+    /** 帧率底线 55fps，对齐切片-03 纪年金环档 [InkParticleCaps.CHRONO_FPS_FLOOR]。 */
+    const val FPS_FLOOR: Int = InkParticleCaps.CHRONO_FPS_FLOOR
     /** 单帧预算 16ms（源端 FRAME_BUDGET_MS 为 Long 档，本地按 Float 口径保留） */
     const val FRAME_BUDGET_MS: Float = 16f
 }
