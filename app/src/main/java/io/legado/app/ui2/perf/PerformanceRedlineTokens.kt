@@ -9,7 +9,7 @@ package io.legado.app.ui2.perf
  * 〔本件边界〕
  *  - 纯数值、零 Android / Compose 依赖，普通 JVM 单测可直接断言；
  *  - 只登记规格红线值，不在本件造运行时行为；尚未接到生产循环 / 生成器 / 池的项标记为
- *  「纸面」，接线状态逐条登记在 wip-PERFTOK-交付.md，不在件内臆造消费点；
+ *  「纸面」，接线状态逐条登记在本单交付报告，不在件内臆造消费点；
  *  - 与既有单源同口径的值不复制第二份：如金环 80/55 归 ChronoTokens、沙盘容量归
  *  SandboxConfig、启动墨 / 金分组上限归 SplashParams，本文件只补缺口径。
  *
