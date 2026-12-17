@@ -20,9 +20,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 
 /**
@@ -53,7 +53,7 @@ fun SearchHistoryPanel(
                 text = SearchTokens.HINT_GUIDE,
                 style = TextStyle(
                     color = SearchTokens.TEXT_TERTIARY,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 13.sp,
                 ),
             )
@@ -105,7 +105,7 @@ private fun HistorySection(
                     text = SearchTokens.CLEAR_HISTORY_LABEL,
                     style = TextStyle(
                         color = SearchTokens.TEXT_TERTIARY,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                         fontSize = 12.sp,
                     ),
                 )
@@ -158,7 +158,7 @@ private fun SectionTitle(text: String) {
         text = text,
         style = TextStyle(
             color = SearchTokens.TEXT_SECONDARY,
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeTitleFamily,
             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
             fontSize = 14.sp,
             letterSpacing = 0.06.sp,
@@ -180,7 +180,7 @@ private fun HistoryChip(text: String, onClick: () -> Unit, onRemove: () -> Unit)
             text = text,
             style = TextStyle(
                 color = SearchTokens.TEXT_PRIMARY,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 13.sp,
             ),
         )
@@ -214,7 +214,7 @@ private fun HotChip(text: String, dotColor: Color, onClick: () -> Unit) {
             text = text,
             style = TextStyle(
                 color = SearchTokens.TEXT_SECONDARY,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 13.sp,
             ),
         )
