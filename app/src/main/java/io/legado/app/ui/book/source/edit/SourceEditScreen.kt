@@ -33,11 +33,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.source.SourceSheetExitHost
 import io.legado.app.ui.book.source.rememberSourceSheetExitController
 import io.legado.app.ui.components.InkButton
@@ -266,7 +266,7 @@ private fun EditHeader(onBack: () -> Unit, onSave: () -> Unit, saving: Boolean, 
             style = TextStyle(
                 color = Color(palette.textPrimary),
                 fontSize = 19.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.SemiBold,
             ),
             modifier = Modifier.weight(1f),
@@ -290,7 +290,7 @@ private fun HeaderButton(label: String, onClick: () -> Unit) {
     ) {
         androidx.compose.foundation.text.BasicText(
             text = label,
-            style = TextStyle(color = Color(palette.textPrimary), fontFamily = FontFamily.Serif, fontSize = 20.sp),
+            style = TextStyle(color = Color(palette.textPrimary), fontFamily = InkFonts.composeFamily, fontSize = 20.sp),
         )
     }
 }
@@ -377,16 +377,16 @@ private fun OptionPanel(
             Column(Modifier.weight(1f)) {
                 androidx.compose.foundation.text.BasicText(
                     text = stringResource(R.string.setting),
-                    style = TextStyle(color = Color(palette.textPrimary), fontFamily = FontFamily.Serif, fontSize = 15.sp),
+                    style = TextStyle(color = Color(palette.textPrimary), fontFamily = InkFonts.composeTitleFamily, fontSize = 15.sp),
                 )
                 androidx.compose.foundation.text.BasicText(
                     text = summary,
-                    style = TextStyle(color = Color(palette.textTertiary), fontFamily = FontFamily.Serif, fontSize = 12.sp),
+                    style = TextStyle(color = Color(palette.textTertiary), fontFamily = InkFonts.composeFamily, fontSize = 12.sp),
                 )
             }
             androidx.compose.foundation.text.BasicText(
                 text = if (expanded) "−" else "+",
-                style = TextStyle(color = Color(palette.gold1), fontFamily = FontFamily.Serif, fontSize = 18.sp),
+                style = TextStyle(color = Color(palette.gold1), fontFamily = InkFonts.composeFamily, fontSize = 18.sp),
             )
         }
 
@@ -443,7 +443,7 @@ private fun TypeChip(label: String, selected: Boolean, onClick: () -> Unit) {
             text = label,
             style = TextStyle(
                 color = if (selected) Color(palette.paperBase) else Color(palette.textSecondary),
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 13.sp,
             ),
         )
@@ -463,7 +463,7 @@ private fun OptionToggle(label: String, checked: Boolean, onChange: (Boolean) ->
     ) {
         androidx.compose.foundation.text.BasicText(
             text = label,
-            style = TextStyle(color = Color(palette.textPrimary), fontFamily = FontFamily.Serif, fontSize = 14.sp),
+            style = TextStyle(color = Color(palette.textPrimary), fontFamily = InkFonts.composeFamily, fontSize = 14.sp),
             modifier = Modifier.weight(1f),
         )
         Box(
@@ -523,7 +523,7 @@ private fun FieldRow(
                 text = stringResource(field.labelRes),
                 style = TextStyle(
                     color = if (error != null) Color(palette.warn) else Color(palette.info),
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                 ),
@@ -535,7 +535,7 @@ private fun FieldRow(
             ) {
                 androidx.compose.foundation.text.BasicText(
                     text = "⛶",
-                    style = TextStyle(color = Color(palette.textSecondary), fontFamily = FontFamily.Serif, fontSize = 15.sp),
+                    style = TextStyle(color = Color(palette.textSecondary), fontFamily = InkFonts.composeFamily, fontSize = 15.sp),
                 )
             }
         }
@@ -548,7 +548,7 @@ private fun FieldRow(
             cursorBrush = SolidColor(Color(palette.accent)),
             textStyle = TextStyle(
                 color = Color(palette.textPrimary),
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 15.sp,
             ),
             modifier = Modifier
@@ -559,7 +559,7 @@ private fun FieldRow(
             Spacer(Modifier.height(6.dp))
             androidx.compose.foundation.text.BasicText(
                 text = error,
-                style = TextStyle(color = Color(palette.warn), fontFamily = FontFamily.Serif, fontSize = 12.sp),
+                style = TextStyle(color = Color(palette.warn), fontFamily = InkFonts.composeFamily, fontSize = 12.sp),
             )
         }
     }
@@ -626,13 +626,13 @@ private fun SheetAction(
         Row(verticalAlignment = Alignment.CenterVertically) {
             androidx.compose.foundation.text.BasicText(
                 text = label,
-                style = TextStyle(color = Color(palette.textPrimary), fontFamily = FontFamily.Serif, fontSize = 15.sp),
+                style = TextStyle(color = Color(palette.textPrimary), fontFamily = InkFonts.composeFamily, fontSize = 15.sp),
                 modifier = Modifier.weight(1f),
             )
             if (checked) {
                 androidx.compose.foundation.text.BasicText(
                     text = "✓",
-                    style = TextStyle(color = Color(palette.gold1), fontFamily = FontFamily.Serif),
+                    style = TextStyle(color = Color(palette.gold1), fontFamily = InkFonts.composeFamily),
                 )
             }
         }

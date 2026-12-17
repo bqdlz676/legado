@@ -35,12 +35,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import io.legado.app.constant.AppConst
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.ToolAction
@@ -146,7 +146,7 @@ fun ImportBookInkScreen(
                     style = TextStyle(
                         color = ComponentTokens.textSecondary,
                         fontSize = 13.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                     modifier = Modifier.weight(1f),
                 )
@@ -169,7 +169,7 @@ fun ImportBookInkScreen(
                         style = TextStyle(
                             color = ComponentTokens.textSecondary.copy(alpha = backAlpha),
                             fontSize = 13.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeTitleFamily,
                             fontWeight = FontWeight.SemiBold,
                         ),
                     )
@@ -216,7 +216,7 @@ fun ImportBookInkScreen(
                         style = TextStyle(
                             color = ComponentTokens.textTertiary,
                             fontSize = 14.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
                 }
@@ -292,7 +292,7 @@ private fun SearchBox(
             textStyle = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             cursorBrush = SolidColor(ComponentTokens.textAccent),
             decorationBox = { inner ->
@@ -302,7 +302,7 @@ private fun SearchBox(
                         style = TextStyle(
                             color = ComponentTokens.textTertiary,
                             fontSize = 14.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
                 }
@@ -326,7 +326,7 @@ private fun ScanningRow(text: String) {
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         Box(
@@ -405,7 +405,7 @@ private fun ImportRow(
                     else -> ComponentTokens.textTertiary
                 },
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             modifier = Modifier.width(26.dp),
         )
@@ -415,7 +415,7 @@ private fun ImportRow(
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 15.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                 ),
             )
             if (brief.isNotBlank()) {
@@ -424,7 +424,7 @@ private fun ImportRow(
                     style = TextStyle(
                         color = ComponentTokens.textTertiary,
                         fontSize = 12.sp,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = InkFonts.composeSansFamily,
                     ),
                 )
             }
@@ -435,7 +435,7 @@ private fun ImportRow(
                 style = TextStyle(
                     color = ComponentTokens.stoneBlue,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -474,7 +474,7 @@ private fun SelectionBar(
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
             Spacer(Modifier.weight(1f))
@@ -510,7 +510,7 @@ private fun BarTextButton(
             style = TextStyle(
                 color = if (danger) ComponentTokens.textAccent else ComponentTokens.textSecondary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -538,7 +538,7 @@ private fun GoldActionButton(text: String, onClick: () -> Unit) {
                 // R78：金底前景改深墨（金底 8.06），去掉纸白压金底（2.01 不达标）。
                 color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.Medium,
             ),
         )
@@ -601,7 +601,7 @@ private fun OverflowRow(
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             modifier = Modifier.weight(1f),
         )
@@ -611,7 +611,7 @@ private fun OverflowRow(
                 style = TextStyle(
                     color = ComponentTokens.stoneBlue,
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
