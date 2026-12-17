@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 
 /**
  * 发现页主题卡两类（切片-25 五「马克思/党史卡片」）。
@@ -47,8 +48,8 @@ private val MarxBorder = CardTokens.warmGold
 // 党史卡边框朱砂，取单源 TEXT_ACCENT（CardTokens.cinnabar）；两 kind 唯一差异即边框色与随边框走的时间线色，其余布局逐字一致。
 private val CpcBorder = CardTokens.cinnabar
 
-/** 标题 / 正文宋体兜底：字体子集由字体模块落地，此处统一 Serif，与包内其他卡片口径一致。 */
-private val HeroFont = FontFamily.Serif
+/** 标题 / 副标题 / 年份族：收口到 InkFonts 标题槽位；内置标题子集未注入时由槽位内部回落系统 serif。 */
+private val HeroFont: FontFamily get() = InkFonts.composeTitleFamily
 
 /**
  * 发现页 · 马克思/党史主题卡（切片-25 五，逐字落地）。
