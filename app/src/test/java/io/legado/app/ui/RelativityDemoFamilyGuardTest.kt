@@ -15,6 +15,11 @@ import java.io.File
  */
 class RelativityDemoFamilyGuardTest {
 
+    private val sourceRoot: File by lazy {
+        sequenceOf(File("src/main/java"), File("app/src/main/java"))
+            .first { it.isDirectory }
+    }
+
     private val overlayFile = File(
         sourceRoot,
         "io/legado/app/ui/map/globe/relativity/RelativityDemoOverlay.kt"
@@ -32,9 +37,4 @@ class RelativityDemoFamilyGuardTest {
 
     /** 读取源码文本：helper 必须返回 String，禁止对 File 直接 .contains。 */
     private fun sourceText(file: File): String = file.readText()
-
-    private val sourceRoot: File by lazy {
-        sequenceOf(File("src/main/java"), File("app/src/main/java"))
-            .first { it.isDirectory }
-    }
 }
