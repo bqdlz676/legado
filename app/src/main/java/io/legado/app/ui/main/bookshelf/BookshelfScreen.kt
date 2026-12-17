@@ -73,6 +73,7 @@ import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.emptyActionVisible
 import io.legado.app.ui.components.shelfColumnCount
 import io.legado.app.ui.card.EmptyKind
 import io.legado.app.ui.card.EmptyStateCard
@@ -434,12 +435,17 @@ fun BookshelfScreen(
     // 系统返回键：换源半屏优先收口；半屏关闭后再交搜索浮层与主壳槽位返回决策。
     // 后注册者先消费，因此半屏分支单独注册在浮层分支之前。
     val compareOpen = searchUiState.compareSheet != null
+    // 浮层收口单一口径：先把开合状态机归到关闭态，再清关键词并复位分页；返回键、浮层关闭键、
+    // 点选条目三条出口共用同一闭包，避免各处手抄两句导致顺序或语义漂移。
+    val closeOverlay: () -> Unit = {
+        searchState = ShelfSearch.close(searchState)
+        onClearQuery()
+    }
     BackHandler(enabled = compareOpen) {
         onDismissCompare()
     }
     BackHandler(enabled = searchState.isOpen && !compareOpen) {
-        searchState = ShelfSearch.close(searchState)
-        onClearQuery()
+        closeOverlay()
     }
 
     Box(
@@ -487,7 +493,7 @@ fun BookshelfScreen(
                 title = "书架暂不可用",
                 sub = "权限或存储尚未就绪，稍后再试",
                 actionText = "",
-                onAction = {},
+                onAction = null,
                 gate = shelfGateOf(ShelfState.DISABLED, recoveryEntry = false),
             )
 
@@ -592,8 +598,7 @@ fun BookshelfScreen(
                 onCompositionChange = { queryComposing = it },
                 onSubmit = onSubmitSearch,
                 onClose = {
-                    searchState = ShelfSearch.close(searchState)
-                    onClearQuery()
+                    closeOverlay()
                 },
                 onPickHistory = { key ->
                     // 点选历史 / 热门词条后先回填输入框本地态：否则检索已走被点词条，框内仍显示旧词，
@@ -609,8 +614,7 @@ fun BookshelfScreen(
                 },
                 onOpenItem = { item ->
                     onOpenSearchItem(item)
-                    searchState = ShelfSearch.close(searchState)
-                    onClearQuery()
+                    closeOverlay()
                 },
                 onRetry = onRetrySearch,
                 onLoadMore = onLoadMore,
@@ -1502,7 +1506,7 @@ private fun StateFallback(
     title: String,
     sub: String,
     actionText: String,
-    onAction: () -> Unit,
+    onAction: (() -> Unit)? = null,
     gate: ShelfGate,
     modifier: Modifier = Modifier,
 ) {
@@ -1550,12 +1554,12 @@ private fun StateFallback(
                     textAlign = TextAlign.Center,
                 ),
             )
-            if (actionText.isNotEmpty()) {
+            onAction?.takeIf { emptyActionVisible(it) }?.let { action ->
                 Spacer(Modifier.height(18.dp))
                 ShelfInkButton(
                     text = actionText,
                     accent = true,
-                    onClick = onAction,
+                    onClick = action,
                     enabled = gate.enabled,
                     loading = gate.loading,
                     empty = gate.empty,
