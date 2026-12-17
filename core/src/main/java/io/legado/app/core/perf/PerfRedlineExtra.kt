@@ -23,7 +23,9 @@ object PerfRedlineExtra {
 
     /**
      * 切片-03:324 阅读页背景帧率：保持 60fps，否则降级到静态。
-     * 常量已立，消费点待接线。
+     * 值 60，与通用 [io.legado.app.core.render.RenderBudgetContract.Contract.DEFAULT_TARGET_FPS]
+     * （通用默认目标帧率）同值异义：本常量是阅读背景场景的帧率底线，不与通用默认复用，
+     * 两处口径各自独立、不互相漂移；常量已立，消费点待接线。
      */
     const val READING_BG_TARGET_FPS: Int = 60
 
