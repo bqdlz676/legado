@@ -19,11 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.data.entities.StarEntity
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.map.globe.GlobeTokens
 import io.legado.app.ui.map.globe.astro.contract.SkyParams
 import io.legado.app.ui.map.globe.astro.data.StarStore
@@ -248,7 +248,7 @@ fun SkySheet(
                 style = TextStyle(
                     color = Color(GlobeTokens.brandGold),
                     fontSize = 16.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                 ),
             )
         }
@@ -279,7 +279,7 @@ fun SkySheet(
                 style = TextStyle(
                     color = Color(GlobeTokens.textTertiary),
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -298,7 +298,7 @@ fun SkySheet(
                 style = TextStyle(
                     color = Color(GlobeTokens.textSecondary),
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -314,7 +314,7 @@ private fun BodyRow(label: String, value: String) {
             style = TextStyle(
                 color = Color(GlobeTokens.textTertiary),
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         Spacer(Modifier.width(6.dp))
@@ -323,7 +323,7 @@ private fun BodyRow(label: String, value: String) {
             style = TextStyle(
                 color = Color(GlobeTokens.textPrimary),
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
