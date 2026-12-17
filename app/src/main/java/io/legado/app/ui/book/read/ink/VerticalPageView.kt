@@ -14,6 +14,7 @@ import android.view.Choreographer
 import android.view.View
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import io.legado.app.help.render.ReadDrawGate
 import io.legado.app.ui.book.read.vertical.CharCell
 import io.legado.app.ui.book.read.vertical.VerticalPage
 import io.legado.app.ui.book.read.vertical.VerticalTokens
@@ -293,6 +294,8 @@ class VerticalPageView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
+        // 地图前台期间抑制阅读绘制：空返回不做无畏绘制，不与地图抢 GPU 线程（21-5）。
+        if (ReadDrawGate.isSuppressed) return
         val drawStart = System.nanoTime()
         super.onDraw(canvas)
         val w = width

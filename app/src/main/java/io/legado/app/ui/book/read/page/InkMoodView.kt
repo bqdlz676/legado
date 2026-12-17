@@ -8,6 +8,7 @@ import android.util.AttributeSet
 import android.view.View
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import io.legado.app.help.render.ReadDrawGate
 import io.legado.app.ui2.skin.spec.SkinRegistry
 import kotlin.math.sin
 import kotlin.random.Random
@@ -79,6 +80,8 @@ class InkMoodView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
+        // 地图前台期间抑制阅读绘制：情绪粒子叠层同样停帧，不与地图抢 GPU 线程（21-5）。
+        if (ReadDrawGate.isSuppressed) return
         super.onDraw(canvas)
         if (mood == 0) return
         val t = SystemClock.uptimeMillis() / 1000f

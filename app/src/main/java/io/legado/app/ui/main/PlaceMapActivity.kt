@@ -29,6 +29,7 @@ import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.chrono.EraAnchorResult
 import io.legado.app.help.place.PlaceDict
 import io.legado.app.help.place.PlaceGeo
+import io.legado.app.help.render.ReadDrawGate
 import io.legado.app.help.sensor.GyroBridge
 import io.legado.app.help.webView.WebProfile
 import io.legado.app.help.webView.WebViewSecurityBaseline
@@ -304,9 +305,13 @@ class PlaceMapActivity : AppCompatActivity() {
         } else {
             GyroBridge.release(HOST_MAP)
         }
+        // 地图前台：置抑制闸，阅读页 onDraw 空返回，不与地图抢 GPU 线程（切片-21 · 21-5）。
+        ReadDrawGate.suppress(HOST_MAP)
     }
 
     override fun onPause() {
+        // 成对摘牌：地图退后台 / 关闭后解除抑制，阅读页切回首帧即恢复绘制。
+        ReadDrawGate.release(HOST_MAP)
         // 切后台交还持牌；引用计数下不打断仍在用桥的其他宿主（N5）
         GyroBridge.release(HOST_MAP)
         super.onPause()

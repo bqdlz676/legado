@@ -55,6 +55,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.help.render.ReadDrawGate
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkDivider
 import io.legado.app.ui.components.InkDividerVariant
@@ -122,6 +123,18 @@ class MapShellActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // 地图前台：置抑制闸，阅读页 onDraw 空返回，不与地图抢 GPU 线程（切片-21 · 21-5）。
+        ReadDrawGate.suppress(HOST_MAP_SHELL)
+    }
+
+    override fun onPause() {
+        // 成对摘牌：地图退后台 / 关闭后解除抑制，阅读页切回首帧即恢复绘制，不留空白态。
+        ReadDrawGate.release(HOST_MAP_SHELL)
+        super.onPause()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         // 只存标量：壳里的视图 / 区 / 专题都可从这三个字符串复原，不存对象引用，避免持 Activity 泄漏。
@@ -151,6 +164,9 @@ class MapShellActivity : AppCompatActivity() {
     }
 
     companion object {
+        /** 抑制闸宿主标识（21-5）：舆图单壳持牌，成对 onResume/onPause 调用。 */
+        private const val HOST_MAP_SHELL: String = "map-shell"
+
         /** 初始视图；取 [MapMode] 名或中文短签，非法值由 [MapShellEntry.resolve] 收口。 */
         const val EXTRA_VIEW: String = "map.extra.view"
 
