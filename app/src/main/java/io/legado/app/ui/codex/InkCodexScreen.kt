@@ -54,6 +54,7 @@ import io.legado.app.ui.config.diag.DiagnosticPanelHost
 import io.legado.app.ui.config.diag.DiagnosticPanelRoute
 import io.legado.app.ui.config.readercore.ReaderCorePanelHost
 import io.legado.app.ui.config.readercore.ReaderCorePanelRoute
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.main.library.LibraryCatalog
 import io.legado.app.ui.main.library.LibraryMode
 import io.legado.app.ui2.skin.compose.LocalSkin
