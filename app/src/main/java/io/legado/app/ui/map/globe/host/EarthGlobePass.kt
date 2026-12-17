@@ -116,23 +116,42 @@ internal fun EarthGlobePass(
 
     // 地表覆盖兜底叠层（切片-17 / 审计 17-3、17-5）：覆盖图栅格（缺件回退 fbm）逐格取覆盖色，
     // terrainCoverAlpha 按归一化高程 / 纬度压叠层透明度；雪线 / 冰盖 / 水体规则由分类器收口。
-    val coverSampler = LandCoverSampler(host.landCoverPixels)
-    for (lat in -60..60 step COVER_GRID_STEP) {
-        for (lng in -180..180 step COVER_GRID_STEP) {
-            val coverPt = proj.project(Geo.direction(lat.toDouble(), lng.toDouble()))
-            if (!coverPt.visible) continue
-            val coverSample = coverSampler.sample(lat.toDouble(), lng.toDouble())
-            val eNorm = (coverSample.elevationMeters / 6500.0).coerceIn(0.0, 1.0).toFloat()
-            val latNorm = (abs(lat) / 90.0).toFloat()
-            val coverAlpha = terrainCoverAlpha(eNorm, latNorm)
-            if (coverAlpha <= 0f) continue
-            val (cr, cg, cb) = surfaceChannels(coverSample.colorRgb)
-            drawCircle(
-                Color(cr, cg, cb).copy(alpha = coverAlpha),
-                radius = radiusPx * COVER_DOT_RADIUS,
-                center = Offset(coverPt.x, coverPt.y),
-            )
+    // 性能：格点方向 / 颜色 / alpha 只依赖固定经纬网格与 landCoverPixels，与相机姿态无关；
+    // 首次按像素数组引用预计算成单元格表缓存，此后每帧只做一次投影 + drawCircle，
+    // 不再每帧重跑 225 次采样、方向三角计算、Color/Triple 分配。
+    val coverPixels = host.landCoverPixels
+    if (!coverCacheReady || coverCachePixels !== coverPixels) {
+        val coverSampler = LandCoverSampler(coverPixels)
+        val cells = ArrayList<CoverCell>()
+        for (lat in -60..60 step COVER_GRID_STEP) {
+            for (lng in -180..180 step COVER_GRID_STEP) {
+                val coverSample = coverSampler.sample(lat.toDouble(), lng.toDouble())
+                val eNorm = (coverSample.elevationMeters / 6500.0).coerceIn(0.0, 1.0).toFloat()
+                val latNorm = (abs(lat) / 90.0).toFloat()
+                val coverAlpha = terrainCoverAlpha(eNorm, latNorm)
+                if (coverAlpha <= 0f) continue
+                val (cr, cg, cb) = surfaceChannels(coverSample.colorRgb)
+                cells.add(
+                    CoverCell(
+                        dir = Geo.direction(lat.toDouble(), lng.toDouble()),
+                        color = Color(cr, cg, cb).copy(alpha = coverAlpha),
+                    ),
+                )
+            }
         }
+        coverCells = cells
+        coverCachePixels = coverPixels
+        coverCacheReady = true
+    }
+    for (i in coverCells.indices) {
+        val cell = coverCells[i]
+        val coverPt = proj.project(cell.dir)
+        if (!coverPt.visible) continue
+        drawCircle(
+            cell.color,
+            radius = radiusPx * COVER_DOT_RADIUS,
+            center = Offset(coverPt.x, coverPt.y),
+        )
     }
 
     // 势力色块：贴球壳半透明多边形（己方金 / 敌方石青 / 盟友铜 / 中立灰褐）。
@@ -287,6 +306,14 @@ private fun projOf(host: GlobeHostController, w: Float, h: Float): GlobeProjecti
         pitchDeg = rotator.pitchDeg,
     )
 }
+
+/** 覆盖叠层单元格：固定经纬格点的球面方向 + 预混好 alpha 的填充色（只由像素数组决定）。 */
+private class CoverCell(val dir: Vec3, val color: Color)
+
+/** 覆盖叠层单元格表缓存：landCoverPixels 数组引用变化或首次绘制时重建；只在 UI 线程本 pass 内用。 */
+private var coverCacheReady: Boolean = false
+private var coverCachePixels: IntArray? = null
+private var coverCells: List<CoverCell> = emptyList()
 
 /** 路线采样点 / 粒子跨帧缓存：按 route 实例同一性 + 半径校验，变化即重算；只在 UI 线程本 pass 内用。 */
 private var cachedRoute: GlobeRoute? = null
