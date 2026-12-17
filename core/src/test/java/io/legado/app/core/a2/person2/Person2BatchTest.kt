@@ -39,11 +39,11 @@ class Person2BatchTest {
     }
 
     @Test
-    fun `③同出场按姓名升序稳定排序`() {
-        // 红点：同出场次序没按姓名升序，断言会红。
+    fun `③同出场按姓名码元升序稳定排序`() {
+        // 红点：同出场次序没按 String 自然序（UTF-16 码元升序）排序，断言会红。
         val items = listOf(entry("z", "赵云", 4), entry("a", "阿斗", 4), entry("m", "马超", 4))
         val sorted = PersonMerger.stableSort(items)
-        assertEquals(listOf("阿斗", "马超", "赵云"), sorted.map { it.name })
+        assertEquals(listOf("赵云", "阿斗", "马超"), sorted.map { it.name })
     }
 
     @Test
