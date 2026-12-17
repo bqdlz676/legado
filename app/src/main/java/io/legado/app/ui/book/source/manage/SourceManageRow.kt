@@ -26,7 +26,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -36,6 +35,7 @@ import io.legado.app.data.entities.BookSourceCheckState
 import io.legado.app.data.entities.BookSourcePart
 import io.legado.app.model.Debug
 import io.legado.app.ui.book.read.ink.InkIconButton
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkSwitch
 import io.legado.app.ui.components.contract.ComponentSystemParams
@@ -77,7 +77,7 @@ fun SourceManageRow(
                     // 分组标题取副文茶褐槽 textSecondary，与列表分组层级口径一致。
                     color = Color(palette.textSecondary),
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontWeight = FontWeight.Medium,
                 ),
                 // 归组标题上下间距走组件库间距档，几何值不内联。
@@ -139,7 +139,7 @@ fun SourceManageRow(
                         // 启用取正文墨 textPrimary；禁用退副文 textSecondary，禁用分级只改字色，不压整行透明度。
                         color = if (source.enabled) Color(palette.textPrimary) else Color(palette.textSecondary),
                         fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                         fontWeight = FontWeight.Medium,
                     ),
                     maxLines = 1,
@@ -153,7 +153,7 @@ fun SourceManageRow(
                         // 域名 / URL 取三级灰褐 textTertiary，层级低于标题与角标。
                         color = Color(palette.textTertiary),
                         fontSize = 11.sp,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = InkFonts.composeSansFamily,
                     ),
                     maxLines = 2,
                 )
@@ -205,7 +205,7 @@ private fun TagRow(
                 style = TextStyle(
                     color = checkStatusColor(source.checkStatus, palette),
                     fontSize = 11.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -229,7 +229,7 @@ private fun TagLabel(text: String, enabled: Boolean, palette: SkinPalette) {
                 // 启用取提示蓝 info（承接旧石青 stoneBlue 提示色职责）；禁用退三级 textTertiary，不压整行透明度。
                 color = if (enabled) Color(palette.info) else Color(palette.textTertiary),
                 fontSize = 11.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             maxLines = 1,
         )
