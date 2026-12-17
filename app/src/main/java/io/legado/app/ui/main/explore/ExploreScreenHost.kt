@@ -21,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.activity.compose.BackHandler
@@ -29,6 +28,7 @@ import io.legado.app.constant.AppLog
 import io.legado.app.help.bubble.NotebookStore
 import io.legado.app.ui.components.InkHalfSheet
 import io.legado.app.ui.notebook.NotebookReviewActivity
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.read.ink.InkSpec
 import io.legado.app.ui.map.replay.ReplayActivity
 import io.legado.app.ui.rss.subscribe.RssSubscribeScreen
@@ -221,7 +221,7 @@ private fun TopicDetailSheet(
                     BasicText(
                         text = if (topic.allusionCount > 0) "${topic.allusionCount} 则" else "待校",
                         style = androidx.compose.ui.text.TextStyle(
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontSize = 11.sp,
                             color = InkExploreTokens.BrandCopper,
                         ),
@@ -232,7 +232,7 @@ private fun TopicDetailSheet(
                     BasicText(
                         text = "条目正在汇编，更多内容将随数据包更新。",
                         style = androidx.compose.ui.text.TextStyle(
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontSize = 12.sp,
                             color = InkExploreTokens.TextTertiary,
                         ),
@@ -250,7 +250,7 @@ private fun TopicDetailSheet(
                             BasicText(
                                 text = word,
                                 style = androidx.compose.ui.text.TextStyle(
-                                    fontFamily = FontFamily.Serif,
+                                    fontFamily = InkFonts.composeFamily,
                                     fontSize = 13.sp,
                                     color = InkExploreTokens.TextSecondary,
                                 ),
@@ -261,7 +261,7 @@ private fun TopicDetailSheet(
                 BasicText(
                     text = "该专题目录随数据包逐步扩充，点击遮罩或返回即可关闭。",
                     style = androidx.compose.ui.text.TextStyle(
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                         fontSize = 10.sp,
                         color = InkExploreTokens.TextTertiary,
                     ),

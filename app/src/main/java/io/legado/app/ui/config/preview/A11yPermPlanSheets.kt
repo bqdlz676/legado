@@ -16,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.core.a11y.deepen.touch.TouchTarget
@@ -24,6 +23,7 @@ import io.legado.app.core.a11y.deepen.touch.TouchVerdict
 import io.legado.app.core.host.permplan.ask.AskDecision
 import io.legado.app.core.host.permplan.ask.AskTiming
 import io.legado.app.core.host.permplan.ask.PermKind
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.InkButton
@@ -218,7 +218,7 @@ fun A11yCheckPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             BasicText(
                 "口径：字号 ≥ 8sp、行距 1.0..2.0、对比度正文档 ≥4.5:1 / 大字档 ≥3.0:1；" +
                     "控件触达最小 48dp。判定与建议色均由 core a11y 规则件产出，本面板只读查看。",
-                TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif),
+                TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily),
             )
         }
     }
@@ -294,7 +294,7 @@ fun PermPlanPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             BasicText(
                 "口径：存储 / 网络首次用到再问，通知 / 定位 / 麦克风等主动触发才问；" +
                     "被拒一次非主动触发不重复弹，多次被拒转设置页引导。本面板只展示计划，不实际申请权限。",
-                TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif),
+                TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily),
             )
         }
     }
@@ -384,13 +384,13 @@ private fun AskDecision.label(): String = when (this) {
 @Composable
 private fun PreviewRow(label: String, value: String, accent: Boolean = false) {
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        BasicText(label, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif))
+        BasicText(label, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily))
         BasicText(
             value,
             TextStyle(
                 color = if (accent) ComponentTokens.brandCopper else ComponentTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
