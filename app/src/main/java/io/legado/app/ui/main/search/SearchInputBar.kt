@@ -32,11 +32,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 
 /**
  * 落文 · 搜索输入框（切片-13）
@@ -109,7 +109,7 @@ fun SearchInputBar(
                     singleLine = true,
                     textStyle = TextStyle(
                         color = SearchTokens.TEXT_PRIMARY,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                         fontSize = 16.sp,
                     ),
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
@@ -138,7 +138,7 @@ fun SearchInputBar(
             text = SearchTokens.HINT_GUIDE,
             style = TextStyle(
                 color = SearchTokens.TEXT_TERTIARY,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 12.sp,
                 letterSpacing = 0.04.sp,
             ),
