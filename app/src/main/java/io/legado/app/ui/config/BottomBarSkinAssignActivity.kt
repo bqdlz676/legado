@@ -40,6 +40,7 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import io.legado.app.R
 import io.legado.app.help.BottomBarSkinManager
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.config.settings.InkBottomSheetHost
 import io.legado.app.ui.config.settings.SettingRowShell
@@ -169,7 +170,7 @@ private fun AssignScreen(
                 textStyle = androidx.compose.ui.text.TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 16.sp(),
-                    fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }

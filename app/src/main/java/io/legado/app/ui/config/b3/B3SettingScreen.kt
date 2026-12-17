@@ -32,7 +32,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.legado.app.audio.InkSoundPool
@@ -505,7 +504,7 @@ private fun B3FontPreview(row: B3FontPreviewRow) {
                 color = Color(palette.textTertiary),
                 fontSize = CardTokens.text11,
                 // 出处 / 提示小字维持无衬线，不随预览正文宋体族切换。
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
