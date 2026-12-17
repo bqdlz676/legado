@@ -164,6 +164,13 @@ object ComponentPalette {
     /** 页面转场 350ms */
     const val DURATION_PAGE: Int = 350
 
+    /**
+     * 翻页掀角 400ms（切片-15：掀角 400ms，配 [PAGE_TURN_EASING] 0.4,0,0.2,1）。
+     * 与 [DURATION_PAGE] 语义分离：350ms 是页面 / 槽位转场档，400ms 是阅读页纸张掀角档；
+     * 既有转场仍走 350ms，本档只接翻页掀起动画，不就地改值破既有转场。
+     */
+    const val DURATION_PAGE_TURN: Int = 400
+
     /** 遮罩淡入淡出 200ms */
     const val DURATION_MASK: Int = 200
 

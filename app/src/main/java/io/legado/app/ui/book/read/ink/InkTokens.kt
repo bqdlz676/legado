@@ -132,8 +132,8 @@ object InkTokens {
     /** Sheet 弹起 250ms（ComponentPalette 未单列 Sheet 时长，本地保留同口径 250ms）。 */
     const val DURATION_SHEET: Int = 250
 
-    /** 翻页掀角 400ms（切片-09 §3.3「整页像真实纸张翻过去（400ms）」）。 */
-    const val DURATION_PEEL: Int = VerticalTokens.PAGE_PEEK_DURATION_MS
+    /** 翻页掀角 400ms（切片-15 掀角档；单源收口 ComponentPalette.DURATION_PAGE_TURN；VerticalTokens.PAGE_PEEK_DURATION_MS 旧镜像保留不删）。 */
+    const val DURATION_PEEL: Int = ComponentPalette.DURATION_PAGE_TURN
 
     /** 启动页粒子整段编排 2800ms（不拆分）。 */
     const val DURATION_BOOT: Int = ComponentPalette.DURATION_BOOT

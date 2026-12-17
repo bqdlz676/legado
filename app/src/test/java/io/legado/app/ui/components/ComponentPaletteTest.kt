@@ -40,8 +40,23 @@ class ComponentPaletteTest {
         assertEquals(250, ComponentPalette.DURATION_CARD)
         assertEquals(250, ComponentPalette.DURATION_BUBBLE)
         assertEquals(350, ComponentPalette.DURATION_PAGE)
+        assertEquals(400, ComponentPalette.DURATION_PAGE_TURN)
         assertEquals(200, ComponentPalette.DURATION_MASK)
         assertEquals(2800, ComponentPalette.DURATION_BOOT)
+    }
+
+    @Test
+    fun `翻页掀角曲线为 0 4 0 2 1 且两端锚定 0 0 到 1 1`() {
+        val easing = ComponentPalette.PAGE_TURN_EASING
+        assertEquals(4, easing.size)
+        // cubic-bezier(x1, y1, x2, y2) = (0.4, 0, 0.2, 1)：控制点逐值对齐；
+        // y1=0 / y2=1 即曲线起锚 (0,0)、终锚 (1,1)，x1/x2 落在 [0,1]。
+        assertEquals(0.4f, easing[0], 1e-6f)
+        assertEquals(0f, easing[1], 1e-6f)
+        assertEquals(0.2f, easing[2], 1e-6f)
+        assertEquals(1f, easing[3], 1e-6f)
+        assertTrue(easing[0] in 0f..1f)
+        assertTrue(easing[2] in 0f..1f)
     }
 
     @Test

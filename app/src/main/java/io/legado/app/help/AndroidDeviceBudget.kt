@@ -52,6 +52,17 @@ class AndroidDeviceBudget(context: Context) {
         )
     }
 
+    /**
+     * 低端档裁决（切片-08 统一入口）：快照整机总内存 + JVM 核数交 [DeviceLowSpec.evaluate]
+     * 判定——RAM <4GB 或核数 <4 即低端；内存缺失回落核数口径，两读皆缺保守返 false 不崩。
+     * 纯裁决不触碰渲染层；三开关策略由 [DeviceLowSpec.policy] 派生。
+     */
+    fun isLowSpec(): Boolean {
+        val memBytes = snapshot().totalMemBytes.takeIf { it > 0L }
+        val cores = runCatching { Runtime.getRuntime().availableProcessors() }.getOrNull()
+        return DeviceLowSpec.evaluate(totalMemBytes = memBytes, cores = cores)
+    }
+
     /** 堆上限：优先 JVM 运行时 maxMemory；回落 memoryClass（MB）换算；都取不到返 0。 */
     private fun readHeapLimit(am: ActivityManager?): Long {
         val runtimeHeap = runCatching { Runtime.getRuntime().maxMemory() }.getOrNull()
