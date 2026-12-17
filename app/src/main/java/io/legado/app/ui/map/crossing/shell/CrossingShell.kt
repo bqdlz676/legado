@@ -40,9 +40,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui.map.crossing.engine.CampaignController
 import io.legado.app.ui.map.crossing.model.BranchCompareAssembly
@@ -143,7 +143,7 @@ fun CrossingCampaignShell(
                     style = TextStyle(
                         color = Color(CrossingTokens.textPrimary),
                         fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
                 Spacer(Modifier.height(6.dp))
@@ -164,7 +164,7 @@ fun CrossingCampaignShell(
                 style = TextStyle(
                     color = Color(CrossingTokens.textSecondary),
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier
                     .align(Alignment.TopCenter)
@@ -185,7 +185,7 @@ fun CrossingCampaignShell(
                     style = TextStyle(
                         color = Color(CrossingTokens.textPrimary),
                         fontSize = 20.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                     ),
                 )
                 Spacer(Modifier.width(10.dp))
@@ -194,7 +194,7 @@ fun CrossingCampaignShell(
                     style = TextStyle(
                         color = Color(CrossingTokens.textSecondary),
                         fontSize = 12.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
                 if (host.degraded) {
@@ -214,7 +214,7 @@ fun CrossingCampaignShell(
                 style = TextStyle(
                     color = Color(CrossingTokens.brandGold),
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -336,7 +336,7 @@ fun BranchCompareShell(
                 style = TextStyle(
                     color = Color(CrossingTokens.textPrimary),
                     fontSize = 16.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                 ),
             )
             Spacer(Modifier.weight(1f))
@@ -377,7 +377,7 @@ private fun ReadyCompareBody(session: CompareSession.Ready) {
             style = TextStyle(
                 color = Color(CrossingTokens.brandGold),
                 fontSize = 13.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -427,7 +427,7 @@ private fun CompareSessionCard(title: String, body: String) {
             style = TextStyle(
                 color = Color(CrossingTokens.textSecondary),
                 fontSize = 13.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         BasicText(
@@ -457,7 +457,7 @@ private fun CompareColumn(
                 style = TextStyle(
                     color = Color(CrossingTokens.textPrimary),
                     fontSize = 15.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                 ),
             )
             Spacer(Modifier.width(8.dp))
@@ -504,7 +504,7 @@ private fun CompareColumn(
                     style = TextStyle(
                         color = Color(CrossingTokens.textSecondary),
                         fontSize = 11.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
             }
@@ -528,7 +528,7 @@ private fun ComparePlaceholderCard(modifier: Modifier = Modifier) {
             style = TextStyle(
                 color = Color(CrossingTokens.textSecondary),
                 fontSize = 13.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         BasicText(
@@ -545,7 +545,7 @@ private fun CompareEmptyNote() {
         style = TextStyle(
             color = Color(CrossingTokens.textTertiary),
             fontSize = 12.sp,
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeFamily,
         ),
     )
 }
@@ -575,7 +575,7 @@ private fun CompareCorpsRow(view: CorpsView, diff: CorpsDiff?) {
             style = TextStyle(
                 color = pieceColor(view.role),
                 fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             modifier = Modifier.width(64.dp),
         )
@@ -820,7 +820,7 @@ private fun EventLog(events: List<EventEntry>) {
                 style = TextStyle(
                     color = Color(CrossingTokens.textSecondary),
                     fontSize = 11.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -841,7 +841,7 @@ private fun CorpsRoster(
             style = TextStyle(
                 color = Color(CrossingTokens.textTertiary),
                 fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             modifier = Modifier.semantics {
                 contentDescription = "该回合无可选意图：军队列表为空或均已溃散"
@@ -922,7 +922,7 @@ private fun CorpsRoster(
                     style = TextStyle(
                         color = pieceColor(corps.role),
                         fontSize = 12.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                     modifier = Modifier.width(72.dp),
                 )
@@ -961,7 +961,7 @@ private fun CorpsRoster(
                             style = TextStyle(
                                 color = Color(CrossingTokens.textAccent),
                                 fontSize = 10.sp,
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = InkFonts.composeFamily,
                             ),
                         )
                     }
@@ -1080,7 +1080,7 @@ private fun ShellButton(text: String, enabled: Boolean, onClick: () -> Unit) {
     }
     BasicText(
         text = text,
-        style = TextStyle(color = color, fontSize = 13.sp, fontFamily = FontFamily.Serif),
+        style = TextStyle(color = color, fontSize = 13.sp, fontFamily = InkFonts.composeFamily),
         modifier = Modifier
             .pointerInput(text) { detectTapGestures(if (enabled) ({ onClick() }) else ({})) }
             .padding(horizontal = 12.dp, vertical = 6.dp),
