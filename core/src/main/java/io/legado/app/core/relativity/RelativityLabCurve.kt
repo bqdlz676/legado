@@ -47,6 +47,12 @@ class RelativityLabCurve(points: List<LabPoint>) {
     /** 指定高度净钟差（μs/日）；表内线性插值，端点外钳制。 */
     fun netAt(altitudeKm: Double): Double = interpolate(altitudeKm) { it.netUsPerDay }
 
+    /** 指定高度狭义项（μs/日）；表内线性插值，端点外钳制。 */
+    fun srAt(altitudeKm: Double): Double = interpolate(altitudeKm) { it.srUsPerDay }
+
+    /** 指定高度广义项（μs/日）；表内线性插值，端点外钳制。 */
+    fun grAt(altitudeKm: Double): Double = interpolate(altitudeKm) { it.grUsPerDay }
+
     /** 指定高度速度比 v/c；表内线性插值，端点外钳制。 */
     fun speedRatioAt(altitudeKm: Double): Double = interpolate(altitudeKm) { it.vOverC }
 
