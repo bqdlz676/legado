@@ -61,7 +61,6 @@ import io.legado.app.ui.components.SelectionState
 import io.legado.app.ui.components.ToolAction
 import io.legado.app.ui.components.ToolPageScaffold
 import io.legado.app.ui.components.ToolRow
-import io.legado.app.ui.book.read.ink.InkFonts
 import kotlinx.coroutines.delay
 
 /**

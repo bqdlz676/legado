@@ -58,7 +58,6 @@ import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.read.stats.ReadStatsActivity
 import io.legado.app.ui.annual.AnnualReportActivity
 import io.legado.app.ui.book.cache.CacheActivity
-import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.source.manage.BookSourceActivity
 import io.legado.app.ui.main.marks.MarksActivity
 import io.legado.app.ui.security.SecurityConsoleActivity

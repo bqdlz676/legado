@@ -47,7 +47,6 @@ import io.legado.app.ui.components.frostGlass
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
-import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.image.CoverImage
 import io.legado.app.ui2.skin.compose.LocalSkin
 
