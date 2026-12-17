@@ -1,5 +1,9 @@
 package io.legado.app.ui.map.replay
 
+import io.legado.app.core.campaign.CampaignMode
+import io.legado.app.core.campaign.CampaignGeoRange
+import io.legado.app.core.campaign.CampaignModeClassifier
+
 /**
  * 战役回放数据模型（纯 JVM，切片-07 军队棋子 / 箭头 / 麾下状态）。
  *
@@ -197,6 +201,11 @@ data class Campaign(
      * 胜方来源属战役静态口径，与 sides/armies 同层；运行态反推 / 投降事件反推在导演层收口。
      */
     val victorSideId: String? = null,
+    /**
+     * 资产显式推演模式标记："planar"（沙盘 A*）/ "sphere"（球面大圆）；
+     * null = 按棋子经纬度范围交 [CampaignModeClassifier] 自动推断。缺省字段不破坏既有构造。
+     */
+    val forcedMode: String? = null,
 ) {
 
     fun sideOf(army: ArmyPiece): BattleSide? = sides.firstOrNull { it.id == army.sideId }
@@ -216,6 +225,25 @@ data class Campaign(
      */
     fun fallbackVictorSideId(): String? =
         sides.firstOrNull { it.role == SideRole.OWN }?.id ?: sides.firstOrNull()?.id
+
+    /**
+     * 推断推演模式（纯函数）：资产显式 [forcedMode] 优先；否则取棋子经纬度极值交
+     * 核心 [CampaignModeClassifier] 裁决沙盘 A* / 球面大圆。不读时钟、网络与平台状态；
+     * 范围缺省时分类器兜底沙盘，上层补数据后可重判。
+     */
+    fun inferredMode(): CampaignMode {
+        when (forcedMode?.trim()?.lowercase()) {
+            "sphere", "great_circle", "globe" -> return CampaignMode.SPHERE
+            "planar", "sandbox", "plane" -> return CampaignMode.PLANAR
+        }
+        val range = CampaignGeoRange(
+            minLat = armies.minOfOrNull { it.lat },
+            maxLat = armies.maxOfOrNull { it.lat },
+            minLng = armies.minOfOrNull { it.lng },
+            maxLng = armies.maxOfOrNull { it.lng },
+        )
+        return CampaignModeClassifier.classify(range).mode
+    }
 
     /** 某回合所处阶段（turn ≥ phase.turn 的最后一个）；无阶段返回 null。 */
     fun phaseAt(turn: Int): BattlePhase? {
