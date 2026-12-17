@@ -41,11 +41,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui2.skin.compose.LocalSkin
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkDivider
@@ -295,7 +295,7 @@ private fun SummaryCard(label: String, value: String, modifier: Modifier) {
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         BasicText(
@@ -303,7 +303,7 @@ private fun SummaryCard(label: String, value: String, modifier: Modifier) {
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 20.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.SemiBold,
             ),
         )
@@ -361,7 +361,7 @@ private fun BucketRow(
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                         fontWeight = FontWeight.SemiBold,
                     ),
                 )
@@ -370,7 +370,7 @@ private fun BucketRow(
                     style = TextStyle(
                         color = ComponentTokens.textSecondary,
                         fontSize = 12.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
             }
@@ -379,7 +379,7 @@ private fun BucketRow(
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 15.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontWeight = FontWeight.SemiBold,
                 ),
             )
@@ -394,7 +394,7 @@ private fun BucketRow(
                 style = TextStyle(
                     color = boundaryColor,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
             CleanButton(
@@ -457,7 +457,7 @@ private fun CleanButton(label: String, enabled: Boolean, onClick: () -> Unit) {
     ) {
         BasicText(
             label,
-            style = TextStyle(color = foreground, fontSize = 13.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = foreground, fontSize = 13.sp, fontFamily = InkFonts.composeFamily),
         )
     }
 }
@@ -478,7 +478,7 @@ private fun NoticeBanner(msg: String) {
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -548,7 +548,7 @@ private fun BottomButton(
     ) {
         BasicText(
             label,
-            style = TextStyle(color = foreground, fontSize = 14.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = foreground, fontSize = 14.sp, fontFamily = InkFonts.composeFamily),
         )
     }
 }
@@ -571,7 +571,7 @@ private fun StorageTopBar(title: String, onBack: () -> Unit) {
                 color = ComponentTokens.textPrimary,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 17.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
             ),
             modifier = Modifier.weight(1f),
         )
@@ -600,7 +600,7 @@ private fun BackButton(onBack: () -> Unit) {
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 20.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -621,7 +621,7 @@ private fun BoundaryState(title: String, message: String, onRetry: () -> Unit) {
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 16.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.SemiBold,
             ),
         )
@@ -630,7 +630,7 @@ private fun BoundaryState(title: String, message: String, onRetry: () -> Unit) {
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         val interaction = remember { MutableInteractionSource() }
@@ -644,7 +644,7 @@ private fun BoundaryState(title: String, message: String, onRetry: () -> Unit) {
         ) {
             BasicText(
                 "重试",
-                style = TextStyle(color = ComponentTokens.bgPage, fontSize = 14.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = ComponentTokens.bgPage, fontSize = 14.sp, fontFamily = InkFonts.composeFamily),
             )
         }
     }
@@ -684,7 +684,7 @@ private fun ConfirmDialog(
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 16.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontWeight = FontWeight.SemiBold,
                 ),
             )
@@ -693,7 +693,7 @@ private fun ConfirmDialog(
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
             if (step == 2) {
@@ -702,7 +702,7 @@ private fun ConfirmDialog(
                     style = TextStyle(
                         color = ComponentTokens.textAccent,
                         fontSize = 13.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
             }
