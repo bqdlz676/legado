@@ -22,11 +22,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.core.timeline.topic.TimelineEntry
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.read.ink.InkTokens
 import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.InkEmptyState
@@ -203,7 +203,7 @@ private fun MarxTopBar(onBack: () -> Unit) {
             style = TextStyle(
                 color = InkTokens.TEXT_PRIMARY,
                 fontSize = 18.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 2.sp,
             ),
@@ -238,7 +238,7 @@ private fun MarxTabRow(tabIndex: Int, onSelect: (Int) -> Unit) {
                     style = TextStyle(
                         color = if (selected) InkTokens.BRAND_GOLD else InkTokens.TEXT_SECONDARY,
                         fontSize = 14.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                     ),
                 )
