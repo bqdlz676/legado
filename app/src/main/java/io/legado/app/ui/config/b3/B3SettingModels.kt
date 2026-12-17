@@ -266,7 +266,7 @@ data class B3EInkOption(val title: String, val key: String?, val landed: Boolean
  *
  * 键与消费方：
  *  - 关动画：[PreferKey.noAnimScrollPage]，阅读翻页动效门禁；
- *  - 关粒子：[PreferKey.noParticle]，墨爆画布 / 金粒层订阅 NoParticleRuntimeState 实时态，
+ *  - 关粒子：[PreferKey.noParticle]，墨爆画布 / 金粒层 / 关系图尘粒 / 地球仪航线粒子订阅 NoParticleRuntimeState 实时态，
  *    B3 设置桥落盘口同步刷新该流（见 B3SettingHost 的 SwitchToggle 分支）；
  *  - 关 3D：[PreferKey.no3D]，地球仪 / 沙盘 / 地图订阅 No3DRuntimeState 实时态，
  *    B3 设置桥落盘口同步刷新该流（见 B3SettingHost 的 SwitchToggle 分支）；

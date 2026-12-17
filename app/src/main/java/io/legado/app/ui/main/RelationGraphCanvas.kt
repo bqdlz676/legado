@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +30,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.help.config.AppConfig
+import io.legado.app.help.config.NoParticleRuntimeState
 import io.legado.app.ui.book.read.ink.InkTokens
 import io.legado.app.ui.card.PersonPopCard
 import kotlinx.coroutines.Dispatchers
@@ -66,6 +69,8 @@ fun RelationGraphCanvas(
     val textPaint = rememberTextPaint()
     // 非 DrawScope 的命中检测辅助函数没有 Density 接收者，由 Composable 作用域取当前密度传入。
     val density = LocalDensity.current
+    // 关粒子实时订阅：偏好落盘后已组合的尘粒层当场跳过，不待重组合（同 ChronoScreen 口径）。
+    val noParticle by NoParticleRuntimeState.particleDisabledState.collectAsState(initial = AppConfig.noParticle)
 
     // 布局计算：协程内做初始落环 + 力导向收敛，结果回主线程驱动绘制（路线 §三.5）。
     LaunchedEffect(view.centerId, view.nodes.size) {
@@ -104,8 +109,10 @@ fun RelationGraphCanvas(
             // 纸白底色（token: BG_PAGE）。
             drawRect(InkTokens.BG_PAGE)
 
-            // 极淡宣纸噪点：28 颗确定性散点，低 alpha，不抢正文视线。
-            drawDust(width = size.width, height = size.height)
+            // 极淡宣纸噪点：28 颗确定性散点，低 alpha，不抢正文视线；关粒子偏好下跳过尘粒层。
+            if (!noParticle) {
+                drawDust(width = size.width, height = size.height)
+            }
 
             val sx = size.width / DEFAULT_LAYOUT_WIDTH
             val sy = size.height / DEFAULT_LAYOUT_HEIGHT
