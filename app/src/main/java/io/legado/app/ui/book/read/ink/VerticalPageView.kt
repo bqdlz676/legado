@@ -149,6 +149,12 @@ class VerticalPageView @JvmOverloads constructor(
     private var noiseTile: Bitmap? = null
     private var noiseTileSizePx: Int = 0
 
+    /** 烛光两枚渐变 shader 缓存：尺寸不变跨帧复用，避免每帧 new RadialGradient / LinearGradient。 */
+    private var candleGlowShader: RadialGradient? = null
+    private var candleShadeShader: LinearGradient? = null
+    private var candleShaderW: Int = 0
+    private var candleShaderH: Int = 0
+
     /** 氛围粒子（归一化坐标 + 漂移速度比 + 明灭相位），种子固定。 */
     private var particles: List<Particle> = emptyList()
 
@@ -364,27 +370,30 @@ class VerticalPageView @JvmOverloads constructor(
 
     private fun drawCandlelight(canvas: Canvas, w: Int, h: Int) {
         // 左上 2800K 烛光：金辉自左上角径向淡出；右下叠一层墨色薄纱压暗。
-        val radius = hypot(w.toFloat(), h.toFloat()) * InkTokens.CANDLELIGHT_RADIUS_RATIO
-        val glow = RadialGradient(
-            0f, 0f, radius,
-            intArrayOf(
-                InkTokens.BRAND_GOLD.copy(alpha = InkTokens.CANDLELIGHT_ALPHA).toArgb(),
-                InkTokens.BRAND_GOLD.copy(alpha = 0f).toArgb(),
-            ),
-            null,
-            Shader.TileMode.CLAMP,
-        )
-        paperPaint.shader = glow
+        // 性能：两枚渐变 shader 按画幅缓存，尺寸不变跨帧复用，不再每帧 new 两枚 NativeAllocation 渐变。
+        if (candleGlowShader == null || candleShadeShader == null || candleShaderW != w || candleShaderH != h) {
+            val radius = hypot(w.toFloat(), h.toFloat()) * InkTokens.CANDLELIGHT_RADIUS_RATIO
+            candleGlowShader = RadialGradient(
+                0f, 0f, radius,
+                intArrayOf(
+                    InkTokens.BRAND_GOLD.copy(alpha = InkTokens.CANDLELIGHT_ALPHA).toArgb(),
+                    InkTokens.BRAND_GOLD.copy(alpha = 0f).toArgb(),
+                ),
+                null,
+                Shader.TileMode.CLAMP,
+            )
+            candleShadeShader = LinearGradient(
+                w.toFloat(), h.toFloat(), w.toFloat() * 0.55f, h.toFloat() * 0.55f,
+                InkTokens.TEXT_PRIMARY.copy(alpha = InkTokens.CORNER_SHADE_ALPHA).toArgb(),
+                InkTokens.TEXT_PRIMARY.copy(alpha = 0f).toArgb(),
+                Shader.TileMode.CLAMP,
+            )
+            candleShaderW = w
+            candleShaderH = h
+        }
+        paperPaint.shader = candleGlowShader
         canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), paperPaint)
-        paperPaint.shader = null
-
-        val shade = LinearGradient(
-            w.toFloat(), h.toFloat(), w.toFloat() * 0.55f, h.toFloat() * 0.55f,
-            InkTokens.TEXT_PRIMARY.copy(alpha = InkTokens.CORNER_SHADE_ALPHA).toArgb(),
-            InkTokens.TEXT_PRIMARY.copy(alpha = 0f).toArgb(),
-            Shader.TileMode.CLAMP,
-        )
-        paperPaint.shader = shade
+        paperPaint.shader = candleShadeShader
         canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), paperPaint)
         paperPaint.shader = null
     }
