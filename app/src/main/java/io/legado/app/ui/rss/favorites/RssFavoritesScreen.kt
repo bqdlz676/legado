@@ -23,11 +23,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.data.entities.RssStar
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.ToolAction
@@ -123,7 +123,7 @@ private fun GroupChips(
                         // R78：选中遮罩落在浅纸背板上，朱砂 1.61 不达 3.0；选中标签改深墨（遮罩浅纸 5.55），未选保持茶褐次级。
                         color = if (selected) ComponentTokens.textPrimary else ComponentTokens.textSecondary,
                         fontSize = 13.sp,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = InkFonts.composeSansFamily,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                     ),
                 )
@@ -153,7 +153,7 @@ private fun StarRow(
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 15.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
             if (!star.pubDate.isNullOrBlank()) {
@@ -163,7 +163,7 @@ private fun StarRow(
                     style = TextStyle(
                         color = ComponentTokens.textTertiary,
                         fontSize = 12.sp,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = InkFonts.composeSansFamily,
                     ),
                 )
             }
@@ -185,7 +185,7 @@ private fun ThumbnailPlaceholder(title: String) {
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 20.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
