@@ -210,6 +210,19 @@ class TtsEngineBridge(context: Context) {
             .getOrElse { TextToSpeech.ERROR }
     }
 
+    /**
+     * 提交一段静音 utterance，用于句段间按停顿策略留隙；未就绪 / 异常返回 [TextToSpeech.ERROR]。
+     * 仅透传系统引擎 `playSilentUtterance` 能力，不引入新依赖；部分引擎不支持时回执 ERROR，
+     * 合成侧按无停顿兜底，不崩。
+     */
+    @Synchronized
+    fun speakSilentUtterance(durationMs: Long, utteranceId: String, queueMode: Int): Int {
+        val tts = engine ?: return TextToSpeech.ERROR
+        if (state != BridgeState.READY) return TextToSpeech.ERROR
+        return runCatching { tts.playSilentUtterance(durationMs, queueMode, utteranceId) }
+            .getOrElse { TextToSpeech.ERROR }
+    }
+
     /** 停止当前队列合成；不释放引擎句柄。 */
     @Synchronized
     fun stop() {

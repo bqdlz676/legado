@@ -63,6 +63,9 @@ class TtsPlaybackController(private val bridge: TtsEngineBridge) {
             }
 
             override fun onUtteranceError(utteranceId: String, errorCode: Int) {
+                // 静音留隙 utterance 失败不影响正文朗读：部分引擎不支持 playSilentUtterance，
+                // 按无停顿兜底，不置停播放、不上抛错误。
+                if (utteranceId.startsWith("sil:")) return
                 val tag = utteranceTag(utteranceId)
                 synchronized(this@TtsPlaybackController) {
                     if (tag != null && tag.second != activeGeneration) return
@@ -87,10 +90,13 @@ class TtsPlaybackController(private val bridge: TtsEngineBridge) {
         })
     }
 
-    /** 灌入正文：断句并重置游标；正文为空时句段列表为空，面板显示空态兜底文案。 */
-    fun bind(content: String) {
+    /**
+     * 灌入正文：断句并重置游标；正文为空时句段列表为空，面板显示空态兜底文案。
+     * @param dictionary 可选数据词典注入（典故 / 人名 / 地名）；null 回落纯标点分段。
+     */
+    fun bind(content: String, dictionary: TtsPauseDictionary? = null) {
         synchronized(this) {
-            segments = TtsSegmenter.segment(content)
+            segments = TtsSegmenter.segment(content, dictionary)
             currentIndex = 0
             playing = false
             activeGeneration++
@@ -228,8 +234,19 @@ class TtsPlaybackController(private val bridge: TtsEngineBridge) {
             notifyPlaybackState()
             return
         }
+        val previous = currentSegment()
         currentIndex++
         val segment = currentSegment() ?: return
+        // 句段间留隙：取上一段后停顿与下一段前停顿的较大值；静音 utterance 排在句段之前。
+        // 其回执 id 前缀 sil，进度解析按非 seg 忽略，不串台。
+        val gapMs = maxOf(previous?.pauseAfterMs ?: 0, segment.pauseBeforeMs)
+        if (gapMs > 0) {
+            bridge.speakSilentUtterance(
+                gapMs.toLong(),
+                "sil:$currentIndex:$activeGeneration",
+                TextToSpeech.QUEUE_ADD,
+            )
+        }
         val result = bridge.speak(
             segment.text,
             utteranceId(currentIndex),
