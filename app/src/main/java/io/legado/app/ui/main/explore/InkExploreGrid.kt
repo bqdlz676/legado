@@ -19,10 +19,10 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 
 /**
  * 落文 · 发现页 bento 分区栅格
@@ -52,7 +52,7 @@ private fun SectionHeader(title: String, count: Int? = null) {
         BasicText(
             text = title,
             style = androidx.compose.ui.text.TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 15.sp,
                 color = InkExploreTokens.TextPrimary
@@ -63,7 +63,7 @@ private fun SectionHeader(title: String, count: Int? = null) {
             BasicText(
                 text = "$count",
                 style = androidx.compose.ui.text.TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 11.sp,
                     color = InkExploreTokens.TextTertiary
                 )
@@ -214,7 +214,7 @@ private fun SectionEmptyHint(text: String) {
         BasicText(
             text = text,
             style = androidx.compose.ui.text.TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 11.sp,
                 color = InkExploreTokens.TextTertiary
             )
