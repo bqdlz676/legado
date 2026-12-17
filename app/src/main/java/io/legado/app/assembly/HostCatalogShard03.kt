@@ -4,4476 +4,12 @@ package io.legado.app.assembly
 internal object HostCatalogShard03 {
     val entries: List<HostEntry> = listOf(
         HostEntry(
-            pkg = "io.legado.app.core.host.mandashblank",
-            domain = "blank",
-            displayName = "Dashblank",
-            modelFqcn = "io.legado.app.core.host.mandashblank.DashblankReason",
-            hostFqcn = "io.legado.app.core.host.mandashblank.DashblankHost",
-            statsFqcn = "io.legado.app.core.host.mandashblank.DashblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.mandashgap",
-            domain = "misc",
-            displayName = "Dashgap",
-            modelFqcn = "io.legado.app.core.host.mandashgap.DashgapInput",
-            hostFqcn = "io.legado.app.core.host.mandashgap.DashgapHost",
-            statsFqcn = "io.legado.app.core.host.mandashgap.DashgapStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.mandashlift",
-            domain = "misc",
-            displayName = "Dashlift",
-            modelFqcn = "io.legado.app.core.host.mandashlift.DashliftInput",
-            hostFqcn = "io.legado.app.core.host.mandashlift.DashliftHost",
-            statsFqcn = "io.legado.app.core.host.mandashlift.DashliftStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.mandashline",
-            domain = "misc",
-            displayName = "Dashline",
-            modelFqcn = "io.legado.app.core.host.mandashline.DashlineInput",
-            hostFqcn = "io.legado.app.core.host.mandashline.DashlineHost",
-            statsFqcn = "io.legado.app.core.host.mandashline.DashlineStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.mapbanner",
-            domain = "misc",
-            displayName = "Map Banner",
-            modelFqcn = "io.legado.app.core.host.mapbanner.Banner",
-            hostFqcn = "io.legado.app.core.host.mapbanner.MapBannerHost",
-            statsFqcn = "io.legado.app.core.host.mapbanner.MapBannerStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.mapparchment",
-            domain = "misc",
-            displayName = "Map Parchment",
-            modelFqcn = "io.legado.app.core.host.mapparchment.InkAge",
-            hostFqcn = "io.legado.app.core.host.mapparchment.MapParchmentHost",
-            statsFqcn = "io.legado.app.core.host.mapparchment.MapParchmentStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.maproute",
-            domain = "misc",
-            displayName = "Map Route",
-            modelFqcn = "io.legado.app.core.host.maproute.Waypoint",
-            hostFqcn = "io.legado.app.core.host.maproute.MapRouteHost",
-            statsFqcn = "io.legado.app.core.host.maproute.MapRouteStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.mapzoom",
-            domain = "misc",
-            displayName = "Map Zoom",
-            modelFqcn = "io.legado.app.core.host.mapzoom.ZoomState",
-            hostFqcn = "io.legado.app.core.host.mapzoom.MapZoomHost",
-            statsFqcn = "io.legado.app.core.host.mapzoom.MapZoomStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.marginblank",
-            domain = "blank",
-            displayName = "Marginblank",
-            modelFqcn = "io.legado.app.core.host.marginblank.MarginblankInput",
-            hostFqcn = "io.legado.app.core.host.marginblank.MarginblankHost",
-            statsFqcn = "io.legado.app.core.host.marginblank.MarginblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.marginclash",
-            domain = "misc",
-            displayName = "Marginclash",
-            modelFqcn = "io.legado.app.core.host.marginclash.MarginclashNote",
-            hostFqcn = "io.legado.app.core.host.marginclash.MarginclashHost",
-            statsFqcn = "io.legado.app.core.host.marginclash.MarginclashStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.marginlink",
-            domain = "ink",
-            displayName = "Marginlink",
-            modelFqcn = "io.legado.app.core.host.marginlink.MarginlinkInput",
-            hostFqcn = "io.legado.app.core.host.marginlink.MarginlinkHost",
-            statsFqcn = "io.legado.app.core.host.marginlink.MarginlinkStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.marginnote",
-            domain = "note",
-            displayName = "Marginnote",
-            modelFqcn = "io.legado.app.core.host.marginnote.MarginnoteInput",
-            hostFqcn = "io.legado.app.core.host.marginnote.MarginnoteHost",
-            statsFqcn = "io.legado.app.core.host.marginnote.MarginnoteStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.markbatch",
-            domain = "misc",
-            displayName = "Mark Batch",
-            modelFqcn = "io.legado.app.core.host.markbatch.BatchItem",
-            hostFqcn = "io.legado.app.core.host.markbatch.MarkBatchHost",
-            statsFqcn = "io.legado.app.core.host.markbatch.MarkBatchStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.marketstallform",
-            domain = "form",
-            displayName = "Marketstallform",
-            modelFqcn = "io.legado.app.core.host.marketstallform.FormInput",
-            hostFqcn = "io.legado.app.core.host.marketstallform.MarketstallformHost",
-            statsFqcn = "io.legado.app.core.host.marketstallform.MarketstallformStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.markweight",
-            domain = "weight",
-            displayName = "Mark Weight",
-            modelFqcn = "io.legado.app.core.host.markweight.MarkWeightModel",
-            hostFqcn = "io.legado.app.core.host.markweight.MarkWeightHost",
-            statsFqcn = "io.legado.app.core.host.markweight.MarkWeightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.maskfaceform",
-            domain = "form",
-            displayName = "Maskface Form",
-            modelFqcn = "io.legado.app.core.host.maskfaceform.MaskfaceFormCode",
-            hostFqcn = "io.legado.app.core.host.maskfaceform.MaskfaceFormHost",
-            statsFqcn = "io.legado.app.core.host.maskfaceform.MaskfaceFormStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.mastpoleform",
-            domain = "form",
-            displayName = "Mastpole Form",
-            modelFqcn = "io.legado.app.core.host.mastpoleform.MastpoleFormModel",
-            hostFqcn = "io.legado.app.core.host.mastpoleform.MastpoleFormHost",
-            statsFqcn = "io.legado.app.core.host.mastpoleform.MastpoleFormStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.meanderblank",
-            domain = "blank",
-            displayName = "Meander Blank",
-            modelFqcn = "io.legado.app.core.host.meanderblank.MeanderBlankModel",
-            hostFqcn = "io.legado.app.core.host.meanderblank.MeanderBlankHost",
-            statsFqcn = "io.legado.app.core.host.meanderblank.MeanderBlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.meandergap",
-            domain = "misc",
-            displayName = "Meander Gap",
-            modelFqcn = "io.legado.app.core.host.meandergap.MeanderGapModel",
-            hostFqcn = "io.legado.app.core.host.meandergap.MeanderGapHost",
-            statsFqcn = "io.legado.app.core.host.meandergap.MeanderGapStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.meanderjoin",
-            domain = "misc",
-            displayName = "Meander Join",
-            modelFqcn = "io.legado.app.core.host.meanderjoin.MeanderJoinModel",
-            hostFqcn = "io.legado.app.core.host.meanderjoin.MeanderJoinHost",
-            statsFqcn = "io.legado.app.core.host.meanderjoin.MeanderJoinStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.meanderline",
-            domain = "misc",
-            displayName = "Meander Line",
-            modelFqcn = "io.legado.app.core.host.meanderline.MeanderLineModel",
-            hostFqcn = "io.legado.app.core.host.meanderline.MeanderLineHost",
-            statsFqcn = "io.legado.app.core.host.meanderline.MeanderLineStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.medgeblank",
-            domain = "blank",
-            displayName = "Medgeblank",
-            modelFqcn = "io.legado.app.core.host.medgeblank.BlankKind",
-            hostFqcn = "io.legado.app.core.host.medgeblank.MedgeblankHost",
-            statsFqcn = "io.legado.app.core.host.medgeblank.MedgeblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.medgecut",
-            domain = "misc",
-            displayName = "Medgecut",
-            modelFqcn = "io.legado.app.core.host.medgecut.CutStyle",
-            hostFqcn = "io.legado.app.core.host.medgecut.MedgecutHost",
-            statsFqcn = "io.legado.app.core.host.medgecut.MedgecutStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.medgepierce",
-            domain = "misc",
-            displayName = "Medgepierce",
-            modelFqcn = "io.legado.app.core.host.medgepierce.MedgepierceOut",
-            hostFqcn = "io.legado.app.core.host.medgepierce.MedgepierceHost",
-            statsFqcn = "io.legado.app.core.host.medgepierce.MedgepierceStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.medgeseal",
-            domain = "seal",
-            displayName = "Medgeseal",
-            modelFqcn = "io.legado.app.core.host.medgeseal.MedgesealOut",
-            hostFqcn = "io.legado.app.core.host.medgeseal.MedgesealHost",
-            statsFqcn = "io.legado.app.core.host.medgeseal.MedgesealStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.memorialarchform",
-            domain = "form",
-            displayName = "Arch Form",
-            modelFqcn = "io.legado.app.core.host.memorialarchform.ArchFormModel",
-            hostFqcn = "io.legado.app.core.host.memorialarchform.ArchFormHost",
-            statsFqcn = "io.legado.app.core.host.memorialarchform.ArchFormStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.menublank",
-            domain = "blank",
-            displayName = "Menublank",
-            modelFqcn = "io.legado.app.core.host.menublank.BlankKind",
-            hostFqcn = "io.legado.app.core.host.menublank.MenublankHost",
-            statsFqcn = "io.legado.app.core.host.menublank.MenublankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.menugroup",
-            domain = "misc",
-            displayName = "Menugroup",
-            modelFqcn = "io.legado.app.core.host.menugroup.GroupDomain",
-            hostFqcn = "io.legado.app.core.host.menugroup.MenugroupHost",
-            statsFqcn = "io.legado.app.core.host.menugroup.MenugroupStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.menupick",
-            domain = "misc",
-            displayName = "Menupick",
-            modelFqcn = "io.legado.app.core.host.menupick.PickItem",
-            hostFqcn = "io.legado.app.core.host.menupick.MenupickHost",
-            statsFqcn = "io.legado.app.core.host.menupick.MenupickStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.menuplace",
-            domain = "misc",
-            displayName = "Menuplace",
-            modelFqcn = "io.legado.app.core.host.menuplace.PlaceRect",
-            hostFqcn = "io.legado.app.core.host.menuplace.MenuplaceHost",
-            statsFqcn = "io.legado.app.core.host.menuplace.MenuplaceStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.mercblank",
-            domain = "blank",
-            displayName = "Mercblank",
-            modelFqcn = "io.legado.app.core.host.mercblank.MercblankInput",
-            hostFqcn = "io.legado.app.core.host.mercblank.MercblankHost",
-            statsFqcn = "io.legado.app.core.host.mercblank.MercblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.mercproj",
-            domain = "misc",
-            displayName = "Mercproj",
-            modelFqcn = "io.legado.app.core.host.mercproj.MercprojFwdInput",
-            hostFqcn = "io.legado.app.core.host.mercproj.MercprojHost",
-            statsFqcn = "io.legado.app.core.host.mercproj.MercprojStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.mercscale",
-            domain = "misc",
-            displayName = "Mercscale",
-            modelFqcn = "io.legado.app.core.host.mercscale.MercscaleInput",
-            hostFqcn = "io.legado.app.core.host.mercscale.MercscaleHost",
-            statsFqcn = "io.legado.app.core.host.mercscale.MercscaleStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.merctile",
-            domain = "misc",
-            displayName = "Merctile",
-            modelFqcn = "io.legado.app.core.host.merctile.MerctileInput",
-            hostFqcn = "io.legado.app.core.host.merctile.MerctileHost",
-            statsFqcn = "io.legado.app.core.host.merctile.MerctileStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.meshholeblank",
-            domain = "blank",
-            displayName = "Mesh Hole",
-            modelFqcn = "io.legado.app.core.host.meshholeblank.MeshHoleInput",
-            hostFqcn = "io.legado.app.core.host.meshholeblank.MeshHoleHost",
-            statsFqcn = "io.legado.app.core.host.meshholeblank.MeshHoleStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.meshweavestep",
-            domain = "step",
-            displayName = "Mesh Weave",
-            modelFqcn = "io.legado.app.core.host.meshweavestep.MeshWeaveInput",
-            hostFqcn = "io.legado.app.core.host.meshweavestep.MeshWeaveHost",
-            statsFqcn = "io.legado.app.core.host.meshweavestep.MeshWeaveStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.meteorstep",
-            domain = "step",
-            displayName = "Meteor Step",
-            modelFqcn = "io.legado.app.core.host.meteorstep.MeteorStepLevel",
-            hostFqcn = "io.legado.app.core.host.meteorstep.MeteorStepHost",
-            statsFqcn = "io.legado.app.core.host.meteorstep.MeteorStepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.michelblank",
-            domain = "blank",
-            displayName = "Michelblank",
-            modelFqcn = "io.legado.app.core.host.michelblank.MichelblankModel",
-            hostFqcn = "io.legado.app.core.host.michelblank.MichelblankHost",
-            statsFqcn = "io.legado.app.core.host.michelblank.MichelblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.michelform",
-            domain = "form",
-            displayName = "Michelform",
-            modelFqcn = "io.legado.app.core.host.michelform.MichelformModel",
-            hostFqcn = "io.legado.app.core.host.michelform.MichelformHost",
-            statsFqcn = "io.legado.app.core.host.michelform.MichelformStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.michelstep",
-            domain = "step",
-            displayName = "Michelstep",
-            modelFqcn = "io.legado.app.core.host.michelstep.MichelstepModel",
-            hostFqcn = "io.legado.app.core.host.michelstep.MichelstepHost",
-            statsFqcn = "io.legado.app.core.host.michelstep.MichelstepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.michelweight",
-            domain = "weight",
-            displayName = "Michelweight",
-            modelFqcn = "io.legado.app.core.host.michelweight.MichelweightModel",
-            hostFqcn = "io.legado.app.core.host.michelweight.MichelweightHost",
-            statsFqcn = "io.legado.app.core.host.michelweight.MichelweightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.midnightblank",
-            domain = "blank",
-            displayName = "Midnightblank",
-            modelFqcn = "io.legado.app.core.host.midnightblank.BlankSample",
-            hostFqcn = "io.legado.app.core.host.midnightblank.MidnightblankHost",
-            statsFqcn = "io.legado.app.core.host.midnightblank.BlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.midnightweight",
-            domain = "weight",
-            displayName = "Solar Weight",
-            modelFqcn = "io.legado.app.core.host.midnightweight.WeightSegment",
-            hostFqcn = "io.legado.app.core.host.midnightweight.SolarWeightHost",
-            statsFqcn = "io.legado.app.core.host.midnightweight.SolarWeightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.milestonestep",
-            domain = "step",
-            displayName = "Milestone Step",
-            modelFqcn = "io.legado.app.core.host.milestonestep.MilestoneStepModel",
-            hostFqcn = "io.legado.app.core.host.milestonestep.MilestoneStepHost",
-            statsFqcn = "io.legado.app.core.host.milestonestep.MilestoneStepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.millroundstep",
-            domain = "step",
-            displayName = "Mill Round Step",
-            modelFqcn = "io.legado.app.core.host.millroundstep.StepError",
-            hostFqcn = "io.legado.app.core.host.millroundstep.MillRoundStepHost",
-            statsFqcn = "io.legado.app.core.host.millroundstep.StepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.millstoneform",
-            domain = "form",
-            displayName = "Millstone Form",
-            modelFqcn = "io.legado.app.core.host.millstoneform.FormError",
-            hostFqcn = "io.legado.app.core.host.millstoneform.MillstoneFormHost",
-            statsFqcn = "io.legado.app.core.host.millstoneform.FormStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.millstonepairblank",
-            domain = "blank",
-            displayName = "Millstonepairblank",
-            modelFqcn = "io.legado.app.core.host.millstonepairblank.BlankBound",
-            hostFqcn = "io.legado.app.core.host.millstonepairblank.MillstonepairblankHost",
-            statsFqcn = "io.legado.app.core.host.millstonepairblank.BlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.millweight",
-            domain = "weight",
-            displayName = "Mill Weight",
-            modelFqcn = "io.legado.app.core.host.millweight.MillWeightError",
-            hostFqcn = "io.legado.app.core.host.millweight.MillWeightHost",
-            statsFqcn = "io.legado.app.core.host.millweight.MillWeightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.mineshaftform",
-            domain = "form",
-            displayName = "Mineshaftform",
-            modelFqcn = "io.legado.app.core.host.mineshaftform.FormIssues",
-            hostFqcn = "io.legado.app.core.host.mineshaftform.MineshaftformHost",
-            statsFqcn = "io.legado.app.core.host.mineshaftform.FormStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.mintstep",
-            domain = "step",
-            displayName = "Mint Step",
-            modelFqcn = "io.legado.app.core.host.mintstep.MintStepGrade",
-            hostFqcn = "io.legado.app.core.host.mintstep.MintStepHost",
-            statsFqcn = "io.legado.app.core.host.mintstep.MintStepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.mirrorboxstep",
-            domain = "step",
-            displayName = "Mirrorboxstep",
-            modelFqcn = "io.legado.app.core.host.mirrorboxstep.MirrorboxstepModel",
-            hostFqcn = "io.legado.app.core.host.mirrorboxstep.MirrorboxstepHost",
-            statsFqcn = "io.legado.app.core.host.mirrorboxstep.MirrorboxstepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.moatstep",
-            domain = "step",
-            displayName = "Moat Step",
-            modelFqcn = "io.legado.app.core.host.moatstep.DefenseStage",
-            hostFqcn = "io.legado.app.core.host.moatstep.MoatStepHost",
-            statsFqcn = "io.legado.app.core.host.moatstep.MoatStepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.molasscaskblank",
-            domain = "blank",
-            displayName = "Molasscask Blank",
-            modelFqcn = "io.legado.app.core.host.molasscaskblank.MolasscaskBlankModel",
-            hostFqcn = "io.legado.app.core.host.molasscaskblank.MolasscaskBlankHost",
-            statsFqcn = "io.legado.app.core.host.molasscaskblank.MolasscaskBlankBatchStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.moldbreakblank",
-            domain = "blank",
-            displayName = "Mold Break Blank",
-            modelFqcn = "io.legado.app.core.host.moldbreakblank.BlankKind",
-            hostFqcn = "io.legado.app.core.host.moldbreakblank.MoldBreakBlankHost",
-            statsFqcn = "io.legado.app.core.host.moldbreakblank.BlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.moldcrackblank",
-            domain = "blank",
-            displayName = "Mold Crack Blank",
-            modelFqcn = "io.legado.app.core.host.moldcrackblank.BlankStickInput",
-            hostFqcn = "io.legado.app.core.host.moldcrackblank.MoldCrackBlankHost",
-            statsFqcn = "io.legado.app.core.host.moldcrackblank.MoldCrackBlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.moldpress",
-            domain = "misc",
-            displayName = "Moldpress",
-            modelFqcn = "io.legado.app.core.host.moldpress.MoldpressModel",
-            hostFqcn = "io.legado.app.core.host.moldpress.MoldpressHost",
-            statsFqcn = "io.legado.app.core.host.moldpress.MoldpressStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.moonphase",
-            domain = "misc",
-            displayName = "Moonphase",
-            modelFqcn = "io.legado.app.core.host.moonphase.MoonSpec",
-            hostFqcn = "io.legado.app.core.host.moonphase.MoonphaseHost",
-            statsFqcn = "io.legado.app.core.host.moonphase.MoonphaseStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.mortarjointstep",
-            domain = "step",
-            displayName = "Mortarjoint Step",
-            modelFqcn = "io.legado.app.core.host.mortarjointstep.MortarjointStepStage",
-            hostFqcn = "io.legado.app.core.host.mortarjointstep.MortarjointStepHost",
-            statsFqcn = "io.legado.app.core.host.mortarjointstep.MortarjointStepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.mortarstonestep",
-            domain = "step",
-            displayName = "Mortarstonestep",
-            modelFqcn = "io.legado.app.core.host.mortarstonestep.PressStage",
-            hostFqcn = "io.legado.app.core.host.mortarstonestep.MortarstonestepHost",
-            statsFqcn = "io.legado.app.core.host.mortarstonestep.MortarstonestepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.mortarwearblank",
-            domain = "blank",
-            displayName = "Mortar Wear Blank",
-            modelFqcn = "io.legado.app.core.host.mortarwearblank.BlankKind",
-            hostFqcn = "io.legado.app.core.host.mortarwearblank.MortarWearBlankHost",
-            statsFqcn = "io.legado.app.core.host.mortarwearblank.MortarWearBlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.mumeblank",
-            domain = "blank",
-            displayName = "Mumeblank",
-            modelFqcn = "io.legado.app.core.host.mumeblank.BlankKind",
-            hostFqcn = "io.legado.app.core.host.mumeblank.MumeblankHost",
-            statsFqcn = "io.legado.app.core.host.mumeblank.MumeblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.narcissusblank",
-            domain = "blank",
-            displayName = "Narcissusblank",
-            modelFqcn = "io.legado.app.core.host.narcissusblank.BlankReason",
-            hostFqcn = "io.legado.app.core.host.narcissusblank.NarcissusblankHost",
-            statsFqcn = "io.legado.app.core.host.narcissusblank.NarcissusblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.narcissusform",
-            domain = "form",
-            displayName = "Narcissusform",
-            modelFqcn = "io.legado.app.core.host.narcissusform.FormReason",
-            hostFqcn = "io.legado.app.core.host.narcissusform.NarcissusformHost",
-            statsFqcn = "io.legado.app.core.host.narcissusform.NarcissusformStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.narcissusstep",
-            domain = "step",
-            displayName = "Narcissusstep",
-            modelFqcn = "io.legado.app.core.host.narcissusstep.StepReason",
-            hostFqcn = "io.legado.app.core.host.narcissusstep.NarcissusstepHost",
-            statsFqcn = "io.legado.app.core.host.narcissusstep.NarcissusstepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.narcissusweight",
-            domain = "weight",
-            displayName = "Narcissusweight",
-            modelFqcn = "io.legado.app.core.host.narcissusweight.WeightReason",
-            hostFqcn = "io.legado.app.core.host.narcissusweight.NarcissusweightHost",
-            statsFqcn = "io.legado.app.core.host.narcissusweight.NarcissusweightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.nebulaweight",
-            domain = "weight",
-            displayName = "Nebula Weight",
-            modelFqcn = "io.legado.app.core.host.nebulaweight.NebulaEventRaw",
-            hostFqcn = "io.legado.app.core.host.nebulaweight.NebulaWeightHost",
-            statsFqcn = "io.legado.app.core.host.nebulaweight.NebulaWeightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.needlemagnetstep",
-            domain = "step",
-            displayName = "Needle Magnet Step",
-            modelFqcn = "io.legado.app.core.host.needlemagnetstep.NeedleMagnetStepStage",
-            hostFqcn = "io.legado.app.core.host.needlemagnetstep.NeedleMagnetStepHost",
-            statsFqcn = "io.legado.app.core.host.needlemagnetstep.NeedleMagnetStepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.needlestitchstep",
-            domain = "step",
-            displayName = "Needlestitchstep",
-            modelFqcn = "io.legado.app.core.host.needlestitchstep.StepReason",
-            hostFqcn = "io.legado.app.core.host.needlestitchstep.NeedlestitchstepHost",
-            statsFqcn = "io.legado.app.core.host.needlestitchstep.NeedlestitchstepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.netmeshstep",
-            domain = "step",
-            displayName = "Netmesh Step",
-            modelFqcn = "io.legado.app.core.host.netmeshstep.StepSpec",
-            hostFqcn = "io.legado.app.core.host.netmeshstep.NetmeshStepHost",
-            statsFqcn = "io.legado.app.core.host.netmeshstep.StepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.nibblank",
-            domain = "blank",
-            displayName = "Nibblank",
-            modelFqcn = "io.legado.app.core.host.nibblank.BlankKind",
-            hostFqcn = "io.legado.app.core.host.nibblank.NibblankHost",
-            statsFqcn = "io.legado.app.core.host.nibblank.NibblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.nodejointblank",
-            domain = "blank",
-            displayName = "Blank",
-            modelFqcn = "io.legado.app.core.host.nodejointblank.BlankKind",
-            hostFqcn = "io.legado.app.core.host.nodejointblank.BlankHost",
-            statsFqcn = "io.legado.app.core.host.nodejointblank.BlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.noonstep",
-            domain = "step",
-            displayName = "Solar Step",
-            modelFqcn = "io.legado.app.core.host.noonstep.SolarSegment",
-            hostFqcn = "io.legado.app.core.host.noonstep.SolarStepHost",
-            statsFqcn = "io.legado.app.core.host.noonstep.SolarStepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.noonweight",
-            domain = "weight",
-            displayName = "Noonweight",
-            modelFqcn = "io.legado.app.core.host.noonweight.WeightEntry",
-            hostFqcn = "io.legado.app.core.host.noonweight.NoonweightHost",
-            statsFqcn = "io.legado.app.core.host.noonweight.WeightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.notchrestblank",
-            domain = "blank",
-            displayName = "Notchrestblank",
-            modelFqcn = "io.legado.app.core.host.notchrestblank.NotchrestblankCode",
-            hostFqcn = "io.legado.app.core.host.notchrestblank.NotchrestblankHost",
-            statsFqcn = "io.legado.app.core.host.notchrestblank.NotchrestblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.noteanchor2",
-            domain = "misc",
-            displayName = "Note Anchor2",
-            modelFqcn = "io.legado.app.core.host.noteanchor2.Anchor2Span",
-            hostFqcn = "io.legado.app.core.host.noteanchor2.NoteAnchor2Host",
-            statsFqcn = "io.legado.app.core.host.noteanchor2.NoteAnchor2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.noteblank",
-            domain = "blank",
-            displayName = "Note Blank",
-            modelFqcn = "io.legado.app.core.host.noteblank.BlankCause",
-            hostFqcn = "io.legado.app.core.host.noteblank.NoteBlankHost",
-            statsFqcn = "io.legado.app.core.host.noteblank.NoteBlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.notecommonplace",
-            domain = "misc",
-            displayName = "Notecommonplace",
-            modelFqcn = "io.legado.app.core.host.notecommonplace.CommonplaceEntry",
-            hostFqcn = "io.legado.app.core.host.notecommonplace.NotecommonplaceHost",
-            statsFqcn = "io.legado.app.core.host.notecommonplace.NotecommonplaceStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.notefilter",
-            domain = "misc",
-            displayName = "Note Filter",
-            modelFqcn = "io.legado.app.core.host.notefilter.NoteFilterKind",
-            hostFqcn = "io.legado.app.core.host.notefilter.NoteFilterHost",
-            statsFqcn = "io.legado.app.core.host.notefilter.NoteFilterStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.noteflorilegium",
-            domain = "misc",
-            displayName = "Noteflorilegium",
-            modelFqcn = "io.legado.app.core.host.noteflorilegium.FlorilegiumEntry",
-            hostFqcn = "io.legado.app.core.host.noteflorilegium.NoteflorilegiumHost",
-            statsFqcn = "io.legado.app.core.host.noteflorilegium.NoteflorilegiumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.notepanel",
-            domain = "misc",
-            displayName = "Note Panel",
-            modelFqcn = "io.legado.app.core.host.notepanel.NoteEntry",
-            hostFqcn = "io.legado.app.core.host.notepanel.NotePanelHost",
-            statsFqcn = "io.legado.app.core.host.notepanel.NotePanelStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.notepanel2",
-            domain = "misc",
-            displayName = "Note Panel2",
-            modelFqcn = "io.legado.app.core.host.notepanel2.Panel2Entry",
-            hostFqcn = "io.legado.app.core.host.notepanel2.NotePanel2Host",
-            statsFqcn = "io.legado.app.core.host.notepanel2.NotePanel2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.notezibaldone",
-            domain = "misc",
-            displayName = "Notezibaldone",
-            modelFqcn = "io.legado.app.core.host.notezibaldone.PileSpec",
-            hostFqcn = "io.legado.app.core.host.notezibaldone.NotezibaldoneHost",
-            statsFqcn = "io.legado.app.core.host.notezibaldone.NotezibaldoneStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.notifybadge",
-            domain = "misc",
-            displayName = "Notify Badge",
-            modelFqcn = "io.legado.app.core.host.notifybadge.BadgeKind",
-            hostFqcn = "io.legado.app.core.host.notifybadge.NotifyBadgeHost",
-            statsFqcn = "io.legado.app.core.host.notifybadge.NotifyBadgeStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.numbatch",
-            domain = "misc",
-            displayName = "Numbatch",
-            modelFqcn = "io.legado.app.core.host.numbatch.BatchState",
-            hostFqcn = "io.legado.app.core.host.numbatch.NumbatchHost",
-            statsFqcn = "io.legado.app.core.host.numbatch.NumbatchStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.numblank",
-            domain = "blank",
-            displayName = "Numblank",
-            modelFqcn = "io.legado.app.core.host.numblank.BlankKind",
-            hostFqcn = "io.legado.app.core.host.numblank.NumblankHost",
-            statsFqcn = "io.legado.app.core.host.numblank.NumblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.numborder",
-            domain = "misc",
-            displayName = "Numborder",
-            modelFqcn = "io.legado.app.core.host.numborder.BorderEntry",
-            hostFqcn = "io.legado.app.core.host.numborder.NumborderHost",
-            statsFqcn = "io.legado.app.core.host.numborder.NumborderStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.numbrand",
-            domain = "misc",
-            displayName = "Numbrand",
-            modelFqcn = "io.legado.app.core.host.numbrand.BrandState",
-            hostFqcn = "io.legado.app.core.host.numbrand.NumbrandHost",
-            statsFqcn = "io.legado.app.core.host.numbrand.NumbrandStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.oasisstep",
-            domain = "step",
-            displayName = "Oasis Step",
-            modelFqcn = "io.legado.app.core.host.oasisstep.OasisStepLevel",
-            hostFqcn = "io.legado.app.core.host.oasisstep.OasisStepHost",
-            statsFqcn = "io.legado.app.core.host.oasisstep.OasisStepStatsHost",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.ocarinaform",
-            domain = "form",
-            displayName = "Ocarina Form",
-            modelFqcn = "io.legado.app.core.host.ocarinaform.FormErrorCode",
-            hostFqcn = "io.legado.app.core.host.ocarinaform.OcarinaFormHost",
-            statsFqcn = "io.legado.app.core.host.ocarinaform.OcarinaFormStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.offeringweight",
-            domain = "weight",
-            displayName = "Offeringweight",
-            modelFqcn = "io.legado.app.core.host.offeringweight.WeightScheme",
-            hostFqcn = "io.legado.app.core.host.offeringweight.OfferingweightHost",
-            statsFqcn = "io.legado.app.core.host.offeringweight.OfferingweightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.oiljarblank",
-            domain = "blank",
-            displayName = "Oiljarblank",
-            modelFqcn = "io.legado.app.core.host.oiljarblank.BlankCase",
-            hostFqcn = "io.legado.app.core.host.oiljarblank.OiljarblankHost",
-            statsFqcn = "io.legado.app.core.host.oiljarblank.OiljarblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.oilpaperumbrellaform",
-            domain = "form",
-            displayName = "Oilpaperumbrellaform",
-            modelFqcn = "io.legado.app.core.host.oilpaperumbrellaform.FormErrorCode",
-            hostFqcn = "io.legado.app.core.host.oilpaperumbrellaform.OilpaperumbrellaformHost",
-            statsFqcn = "io.legado.app.core.host.oilpaperumbrellaform.FormStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.oilpressform",
-            domain = "form",
-            displayName = "Oilpressform",
-            modelFqcn = "io.legado.app.core.host.oilpressform.FormSpec",
-            hostFqcn = "io.legado.app.core.host.oilpressform.OilpressformHost",
-            statsFqcn = "io.legado.app.core.host.oilpressform.OilpressformStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.omenchain",
-            domain = "misc",
-            displayName = "Omenchain",
-            modelFqcn = "io.legado.app.core.host.omenchain.ChainSegment",
-            hostFqcn = "io.legado.app.core.host.omenchain.OmenchainHost",
-            statsFqcn = "io.legado.app.core.host.omenchain.OmenchainStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.omenmark",
-            domain = "misc",
-            displayName = "Omenmark",
-            modelFqcn = "io.legado.app.core.host.omenmark.SkyMark",
-            hostFqcn = "io.legado.app.core.host.omenmark.OmenmarkHost",
-            statsFqcn = "io.legado.app.core.host.omenmark.OmenmarkStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.omennote",
-            domain = "note",
-            displayName = "Omennote",
-            modelFqcn = "io.legado.app.core.host.omennote.NoteItem",
-            hostFqcn = "io.legado.app.core.host.omennote.OmennoteHost",
-            statsFqcn = "io.legado.app.core.host.omennote.OmennoteStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.omenread",
-            domain = "misc",
-            displayName = "Omenread",
-            modelFqcn = "io.legado.app.core.host.omenread.OmenWord",
-            hostFqcn = "io.legado.app.core.host.omenread.OmenreadHost",
-            statsFqcn = "io.legado.app.core.host.omenread.OmenreadStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.oracleboneweight",
-            domain = "weight",
-            displayName = "Oraclebone Weight",
-            modelFqcn = "io.legado.app.core.host.oracleboneweight.WeightScheme",
-            hostFqcn = "io.legado.app.core.host.oracleboneweight.OracleboneWeightHost",
-            statsFqcn = "io.legado.app.core.host.oracleboneweight.OracleboneWeightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.orchidblank",
-            domain = "blank",
-            displayName = "Orchid Blank",
-            modelFqcn = "io.legado.app.core.host.orchidblank.BlankKind",
-            hostFqcn = "io.legado.app.core.host.orchidblank.OrchidBlankHost",
-            statsFqcn = "io.legado.app.core.host.orchidblank.OrchidBlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.orchidleaf",
-            domain = "misc",
-            displayName = "Orchid Leaf",
-            modelFqcn = "io.legado.app.core.host.orchidleaf.LeafResult",
-            hostFqcn = "io.legado.app.core.host.orchidleaf.OrchidLeafHost",
-            statsFqcn = "io.legado.app.core.host.orchidleaf.OrchidLeafStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.orchidstep",
-            domain = "step",
-            displayName = "Orchid Step",
-            modelFqcn = "io.legado.app.core.host.orchidstep.StepResult",
-            hostFqcn = "io.legado.app.core.host.orchidstep.OrchidStepHost",
-            statsFqcn = "io.legado.app.core.host.orchidstep.OrchidStepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.orchidweight",
-            domain = "weight",
-            displayName = "Orchid Weight",
-            modelFqcn = "io.legado.app.core.host.orchidweight.WeightResult",
-            hostFqcn = "io.legado.app.core.host.orchidweight.OrchidWeightHost",
-            statsFqcn = "io.legado.app.core.host.orchidweight.OrchidWeightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.orchisblank",
-            domain = "blank",
-            displayName = "Orchis Blank",
-            modelFqcn = "io.legado.app.core.host.orchisblank.BlankModel",
-            hostFqcn = "io.legado.app.core.host.orchisblank.OrchisBlankHost",
-            statsFqcn = "io.legado.app.core.host.orchisblank.OrchisBlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.orchisform",
-            domain = "form",
-            displayName = "Orchis Form",
-            modelFqcn = "io.legado.app.core.host.orchisform.FormModel",
-            hostFqcn = "io.legado.app.core.host.orchisform.OrchisFormHost",
-            statsFqcn = "io.legado.app.core.host.orchisform.OrchisFormStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.orchisstep",
-            domain = "step",
-            displayName = "Orchis Step",
-            modelFqcn = "io.legado.app.core.host.orchisstep.StepModel",
-            hostFqcn = "io.legado.app.core.host.orchisstep.OrchisStepHost",
-            statsFqcn = "io.legado.app.core.host.orchisstep.OrchisStepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.orchisweight",
-            domain = "weight",
-            displayName = "Orchis Weight",
-            modelFqcn = "io.legado.app.core.host.orchisweight.WeightModel",
-            hostFqcn = "io.legado.app.core.host.orchisweight.OrchisWeightHost",
-            statsFqcn = "io.legado.app.core.host.orchisweight.OrchisWeightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.orecartweight",
-            domain = "weight",
-            displayName = "Orecartweight",
-            modelFqcn = "io.legado.app.core.host.orecartweight.WeightScheme",
-            hostFqcn = "io.legado.app.core.host.orecartweight.OrecartweightHost",
-            statsFqcn = "io.legado.app.core.host.orecartweight.OrecartweightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.osmanthblank",
-            domain = "blank",
-            displayName = "Osmanthblank",
-            modelFqcn = "io.legado.app.core.host.osmanthblank.BlankReason",
-            hostFqcn = "io.legado.app.core.host.osmanthblank.OsmanthblankHost",
-            statsFqcn = "io.legado.app.core.host.osmanthblank.OsmanthblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.osmanthform",
-            domain = "form",
-            displayName = "Osmanthform",
-            modelFqcn = "io.legado.app.core.host.osmanthform.FormReason",
-            hostFqcn = "io.legado.app.core.host.osmanthform.OsmanthformHost",
-            statsFqcn = "io.legado.app.core.host.osmanthform.OsmanthformStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.osmanthstep",
-            domain = "step",
-            displayName = "Osmanthstep",
-            modelFqcn = "io.legado.app.core.host.osmanthstep.StepReason",
-            hostFqcn = "io.legado.app.core.host.osmanthstep.OsmanthstepHost",
-            statsFqcn = "io.legado.app.core.host.osmanthstep.OsmanthstepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.osmanthweight",
-            domain = "weight",
-            displayName = "Osmanthweight",
-            modelFqcn = "io.legado.app.core.host.osmanthweight.WeightReason",
-            hostFqcn = "io.legado.app.core.host.osmanthweight.OsmanthweightHost",
-            statsFqcn = "io.legado.app.core.host.osmanthweight.OsmanthweightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.overlaystack",
-            domain = "stack",
-            displayName = "Overlay Stack",
-            modelFqcn = "io.legado.app.core.host.overlaystack.OverlayKind",
-            hostFqcn = "io.legado.app.core.host.overlaystack.OverlayStackHost",
-            statsFqcn = "io.legado.app.core.host.overlaystack.OverlayStackStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.padlockform",
-            domain = "form",
-            displayName = "Padlockform",
-            modelFqcn = "io.legado.app.core.host.padlockform.FormReason",
-            hostFqcn = "io.legado.app.core.host.padlockform.PadlockformHost",
-            statsFqcn = "io.legado.app.core.host.padlockform.PadlockformStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pageblank2",
-            domain = "misc",
-            displayName = "Pageblank2",
-            modelFqcn = "io.legado.app.core.host.pageblank2.BlankKind",
-            hostFqcn = "io.legado.app.core.host.pageblank2.Pageblank2Host",
-            statsFqcn = "io.legado.app.core.host.pageblank2.Pageblank2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pageblankx",
-            domain = "misc",
-            displayName = "Pageblankx",
-            modelFqcn = "io.legado.app.core.host.pageblankx.BlankKind",
-            hostFqcn = "io.legado.app.core.host.pageblankx.PageblankxHost",
-            statsFqcn = "io.legado.app.core.host.pageblankx.BlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pagefold2",
-            domain = "misc",
-            displayName = "Pagefold2",
-            modelFqcn = "io.legado.app.core.host.pagefold2.FoldInput",
-            hostFqcn = "io.legado.app.core.host.pagefold2.Pagefold2Host",
-            statsFqcn = "io.legado.app.core.host.pagefold2.Pagefold2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pagefooter",
-            domain = "misc",
-            displayName = "Pagefooter",
-            modelFqcn = "io.legado.app.core.host.pagefooter.FooterSegment",
-            hostFqcn = "io.legado.app.core.host.pagefooter.PagefooterHost",
-            statsFqcn = "io.legado.app.core.host.pagefooter.FooterStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pageheader",
-            domain = "misc",
-            displayName = "Pageheader",
-            modelFqcn = "io.legado.app.core.host.pageheader.HeaderSegment",
-            hostFqcn = "io.legado.app.core.host.pageheader.PageheaderHost",
-            statsFqcn = "io.legado.app.core.host.pageheader.HeaderStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pagemini",
-            domain = "misc",
-            displayName = "Pagemini",
-            modelFqcn = "io.legado.app.core.host.pagemini.MiniState",
-            hostFqcn = "io.legado.app.core.host.pagemini.PageminiHost",
-            statsFqcn = "io.legado.app.core.host.pagemini.MiniStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pageruler",
-            domain = "misc",
-            displayName = "Pageruler",
-            modelFqcn = "io.legado.app.core.host.pageruler.RulerSpec",
-            hostFqcn = "io.legado.app.core.host.pageruler.PagerulerHost",
-            statsFqcn = "io.legado.app.core.host.pageruler.RulerStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pageshow",
-            domain = "misc",
-            displayName = "Pageshow",
-            modelFqcn = "io.legado.app.core.host.pageshow.ShowMode",
-            hostFqcn = "io.legado.app.core.host.pageshow.PageshowHost",
-            statsFqcn = "io.legado.app.core.host.pageshow.ShowStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pageslap",
-            domain = "misc",
-            displayName = "Pageslap",
-            modelFqcn = "io.legado.app.core.host.pageslap.SlapInput",
-            hostFqcn = "io.legado.app.core.host.pageslap.PageslapHost",
-            statsFqcn = "io.legado.app.core.host.pageslap.PageslapStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pageslider",
-            domain = "misc",
-            displayName = "Page Slider",
-            modelFqcn = "io.legado.app.core.host.pageslider.SliderState",
-            hostFqcn = "io.legado.app.core.host.pageslider.PageSliderHost",
-            statsFqcn = "io.legado.app.core.host.pageslider.PageSliderStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pagesound",
-            domain = "misc",
-            displayName = "Pagesound",
-            modelFqcn = "io.legado.app.core.host.pagesound.SoundInput",
-            hostFqcn = "io.legado.app.core.host.pagesound.PagesoundHost",
-            statsFqcn = "io.legado.app.core.host.pagesound.PagesoundStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pagestack",
-            domain = "stack",
-            displayName = "Pagestack",
-            modelFqcn = "io.legado.app.core.host.pagestack.StackPage",
-            hostFqcn = "io.legado.app.core.host.pagestack.PagestackHost",
-            statsFqcn = "io.legado.app.core.host.pagestack.PagestackStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pagetheme",
-            domain = "misc",
-            displayName = "Pagetheme",
-            modelFqcn = "io.legado.app.core.host.pagetheme.ThemeState",
-            hostFqcn = "io.legado.app.core.host.pagetheme.PagethemeHost",
-            statsFqcn = "io.legado.app.core.host.pagetheme.ThemeStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pagethumb",
-            domain = "misc",
-            displayName = "Pagethumb",
-            modelFqcn = "io.legado.app.core.host.pagethumb.ThumbMark",
-            hostFqcn = "io.legado.app.core.host.pagethumb.PagethumbHost",
-            statsFqcn = "io.legado.app.core.host.pagethumb.PagethumbStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pageturn",
-            domain = "misc",
-            displayName = "Pageturn",
-            modelFqcn = "io.legado.app.core.host.pageturn.TurnState",
-            hostFqcn = "io.legado.app.core.host.pageturn.PageturnHost",
-            statsFqcn = "io.legado.app.core.host.pageturn.TurnStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pageturneffect",
-            domain = "misc",
-            displayName = "Page Turn Effect",
-            modelFqcn = "io.legado.app.core.host.pageturneffect.TurnKind",
-            hostFqcn = "io.legado.app.core.host.pageturneffect.PageTurnEffectHost",
-            statsFqcn = "io.legado.app.core.host.pageturneffect.PageTurnEffectStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.paibanblank",
-            domain = "blank",
-            displayName = "Paiban Blank",
-            modelFqcn = "io.legado.app.core.host.paibanblank.PaibanBlankKind",
-            hostFqcn = "io.legado.app.core.host.paibanblank.PaibanBlankHost",
-            statsFqcn = "io.legado.app.core.host.paibanblank.PaibanBlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.palmfanform",
-            domain = "form",
-            displayName = "Palmfanform",
-            modelFqcn = "io.legado.app.core.host.palmfanform.PalmfanformModel",
-            hostFqcn = "io.legado.app.core.host.palmfanform.PalmfanformHost",
-            statsFqcn = "io.legado.app.core.host.palmfanform.PalmfanformStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.panblank",
-            domain = "blank",
-            displayName = "Pan Blank",
-            modelFqcn = "io.legado.app.core.host.panblank.PanBlankModel",
-            hostFqcn = "io.legado.app.core.host.panblank.PanBlankHost",
-            statsFqcn = "io.legado.app.core.host.panblank.PanBlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.papercutform",
-            domain = "form",
-            displayName = "Papercut Form",
-            modelFqcn = "io.legado.app.core.host.papercutform.FormSpec",
-            hostFqcn = "io.legado.app.core.host.papercutform.PapercutFormHost",
-            statsFqcn = "io.legado.app.core.host.papercutform.PapercutFormStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.paperfibreweight",
-            domain = "weight",
-            displayName = "Paperfibreweight",
-            modelFqcn = "io.legado.app.core.host.paperfibreweight.PaperfibreSample",
-            hostFqcn = "io.legado.app.core.host.paperfibreweight.PaperfibreweightHost",
-            statsFqcn = "io.legado.app.core.host.paperfibreweight.PaperfibreweightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.papergrain",
-            domain = "grain",
-            displayName = "Paper Grain",
-            modelFqcn = "io.legado.app.core.host.papergrain.GrainSpec",
-            hostFqcn = "io.legado.app.core.host.papergrain.PaperGrainHost",
-            statsFqcn = "io.legado.app.core.host.papergrain.PaperGrainStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.papermouldform",
-            domain = "form",
-            displayName = "Papermouldform",
-            modelFqcn = "io.legado.app.core.host.papermouldform.FormReason",
-            hostFqcn = "io.legado.app.core.host.papermouldform.PapermouldformHost",
-            statsFqcn = "io.legado.app.core.host.papermouldform.PapermouldformStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.paperpastestep",
-            domain = "step",
-            displayName = "Paper Paste Step",
-            modelFqcn = "io.legado.app.core.host.paperpastestep.PasteStep",
-            hostFqcn = "io.legado.app.core.host.paperpastestep.PaperPasteStepHost",
-            statsFqcn = "io.legado.app.core.host.paperpastestep.PaperPasteStepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.paperweightform",
-            domain = "form",
-            displayName = "Paperweight Form",
-            modelFqcn = "io.legado.app.core.host.paperweightform.PaperweightFormModel",
-            hostFqcn = "io.legado.app.core.host.paperweightform.PaperweightFormHost",
-            statsFqcn = "io.legado.app.core.host.paperweightform.PaperweightFormStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.passcheckblank",
-            domain = "blank",
-            displayName = "Passcheck Blank",
-            modelFqcn = "io.legado.app.core.host.passcheckblank.BlankKind",
-            hostFqcn = "io.legado.app.core.host.passcheckblank.PasscheckBlankHost",
-            statsFqcn = "io.legado.app.core.host.passcheckblank.PasscheckBlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.patinawearweight",
-            domain = "weight",
-            displayName = "Weight",
-            modelFqcn = "io.legado.app.core.host.patinawearweight.WeightScheme",
-            hostFqcn = "io.legado.app.core.host.patinawearweight.WeightHost",
-            statsFqcn = "io.legado.app.core.host.patinawearweight.WeightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.patinaweight",
-            domain = "weight",
-            displayName = "Sample Weight",
-            modelFqcn = "io.legado.app.core.host.patinaweight.SampleWeightModel",
-            hostFqcn = "io.legado.app.core.host.patinaweight.SampleWeightHost",
-            statsFqcn = "io.legado.app.core.host.patinaweight.SampleWeightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.patterncardform",
-            domain = "form",
-            displayName = "Patterncard Form",
-            modelFqcn = "io.legado.app.core.host.patterncardform.PatterncardFormInput",
-            hostFqcn = "io.legado.app.core.host.patterncardform.PatterncardFormHost",
-            statsFqcn = "io.legado.app.core.host.patterncardform.PatterncardFormStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.patternrepeatweight",
-            domain = "weight",
-            displayName = "Pattern Repeat Weight",
-            modelFqcn = "io.legado.app.core.host.patternrepeatweight.WeightCode",
-            hostFqcn = "io.legado.app.core.host.patternrepeatweight.PatternRepeatWeightHost",
-            statsFqcn = "io.legado.app.core.host.patternrepeatweight.RankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pavilionstep",
-            domain = "step",
-            displayName = "Step",
-            modelFqcn = "io.legado.app.core.host.pavilionstep.StepCode",
-            hostFqcn = "io.legado.app.core.host.pavilionstep.StepHost",
-            statsFqcn = "io.legado.app.core.host.pavilionstep.StepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.peachblank",
-            domain = "blank",
-            displayName = "Peachblank",
-            modelFqcn = "io.legado.app.core.host.peachblank.BlankReason",
-            hostFqcn = "io.legado.app.core.host.peachblank.PeachblankHost",
-            statsFqcn = "io.legado.app.core.host.peachblank.PeachblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.peachform",
-            domain = "form",
-            displayName = "Peachform",
-            modelFqcn = "io.legado.app.core.host.peachform.FormReason",
-            hostFqcn = "io.legado.app.core.host.peachform.PeachformHost",
-            statsFqcn = "io.legado.app.core.host.peachform.PeachformStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.peachstep",
-            domain = "step",
-            displayName = "Peachstep",
-            modelFqcn = "io.legado.app.core.host.peachstep.StepReason",
-            hostFqcn = "io.legado.app.core.host.peachstep.PeachstepHost",
-            statsFqcn = "io.legado.app.core.host.peachstep.PeachstepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.peachweight",
-            domain = "weight",
-            displayName = "Peachweight",
-            modelFqcn = "io.legado.app.core.host.peachweight.WeightReason",
-            hostFqcn = "io.legado.app.core.host.peachweight.PeachweightHost",
-            statsFqcn = "io.legado.app.core.host.peachweight.PeachweightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.peakform",
-            domain = "form",
-            displayName = "Peak Form",
-            modelFqcn = "io.legado.app.core.host.peakform.FormCell",
-            hostFqcn = "io.legado.app.core.host.peakform.PeakFormHost",
-            statsFqcn = "io.legado.app.core.host.peakform.PeakFormStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.peaktierweight",
-            domain = "weight",
-            displayName = "Peaktierweight",
-            modelFqcn = "io.legado.app.core.host.peaktierweight.PeaktierweightScheme",
-            hostFqcn = "io.legado.app.core.host.peaktierweight.PeaktierweightHost",
-            statsFqcn = "io.legado.app.core.host.peaktierweight.PeaktierweightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pearblank",
-            domain = "blank",
-            displayName = "Pearblank",
-            modelFqcn = "io.legado.app.core.host.pearblank.BlankReason",
-            hostFqcn = "io.legado.app.core.host.pearblank.PearblankHost",
-            statsFqcn = "io.legado.app.core.host.pearblank.PearblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pearform",
-            domain = "form",
-            displayName = "Pearform",
-            modelFqcn = "io.legado.app.core.host.pearform.FormReason",
-            hostFqcn = "io.legado.app.core.host.pearform.PearformHost",
-            statsFqcn = "io.legado.app.core.host.pearform.PearformStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pearstep",
-            domain = "step",
-            displayName = "Pearstep",
-            modelFqcn = "io.legado.app.core.host.pearstep.StepReason",
-            hostFqcn = "io.legado.app.core.host.pearstep.PearstepHost",
-            statsFqcn = "io.legado.app.core.host.pearstep.PearstepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pearweight",
-            domain = "weight",
-            displayName = "Pearweight",
-            modelFqcn = "io.legado.app.core.host.pearweight.WeightReason",
-            hostFqcn = "io.legado.app.core.host.pearweight.PearweightHost",
-            statsFqcn = "io.legado.app.core.host.pearweight.PearweightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.penrackform",
-            domain = "form",
-            displayName = "Penrackform",
-            modelFqcn = "io.legado.app.core.host.penrackform.PenrackformCode",
-            hostFqcn = "io.legado.app.core.host.penrackform.PenrackformHost",
-            statsFqcn = "io.legado.app.core.host.penrackform.PenrackformStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.peonyblank",
-            domain = "blank",
-            displayName = "Peonyblank",
-            modelFqcn = "io.legado.app.core.host.peonyblank.BlankResult",
-            hostFqcn = "io.legado.app.core.host.peonyblank.PeonyblankHost",
-            statsFqcn = "io.legado.app.core.host.peonyblank.PeonyblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.peonyform",
-            domain = "form",
-            displayName = "Peonyform",
-            modelFqcn = "io.legado.app.core.host.peonyform.FormResult",
-            hostFqcn = "io.legado.app.core.host.peonyform.PeonyformHost",
-            statsFqcn = "io.legado.app.core.host.peonyform.PeonyformStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.peonystep",
-            domain = "step",
-            displayName = "Peonystep",
-            modelFqcn = "io.legado.app.core.host.peonystep.StepResult",
-            hostFqcn = "io.legado.app.core.host.peonystep.PeonystepHost",
-            statsFqcn = "io.legado.app.core.host.peonystep.PeonystepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.peonyweight",
-            domain = "weight",
-            displayName = "Peonyweight",
-            modelFqcn = "io.legado.app.core.host.peonyweight.WeightResult",
-            hostFqcn = "io.legado.app.core.host.peonyweight.PeonyweightHost",
-            statsFqcn = "io.legado.app.core.host.peonyweight.PeonyweightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.perchringweight",
-            domain = "weight",
-            displayName = "Perchringweight",
-            modelFqcn = "io.legado.app.core.host.perchringweight.PerchringweightScheme",
-            hostFqcn = "io.legado.app.core.host.perchringweight.PerchringweightHost",
-            statsFqcn = "io.legado.app.core.host.perchringweight.PerchringweightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.permplan",
-            domain = "misc",
-            displayName = "permplan",
-            modelFqcn = null,
-            hostFqcn = null,
-            statsFqcn = null,
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.personpanel",
-            domain = "misc",
-            displayName = "Person Panel",
-            modelFqcn = "io.legado.app.core.host.personpanel.PersonRef",
-            hostFqcn = "io.legado.app.core.host.personpanel.PersonPanelHost",
-            statsFqcn = "io.legado.app.core.host.personpanel.PersonPanelStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.petalblank",
-            domain = "blank",
-            displayName = "Petalblank",
-            modelFqcn = "io.legado.app.core.host.petalblank.BlankReason",
-            hostFqcn = "io.legado.app.core.host.petalblank.PetalblankHost",
-            statsFqcn = "io.legado.app.core.host.petalblank.PetalblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.petalfoldstep",
-            domain = "step",
-            displayName = "Petalfoldstep",
-            modelFqcn = "io.legado.app.core.host.petalfoldstep.FoldStage",
-            hostFqcn = "io.legado.app.core.host.petalfoldstep.PetalfoldstepHost",
-            statsFqcn = "io.legado.app.core.host.petalfoldstep.StepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.petalloop",
-            domain = "misc",
-            displayName = "Petalloop",
-            modelFqcn = "io.legado.app.core.host.petalloop.LoopFlower",
-            hostFqcn = "io.legado.app.core.host.petalloop.PetalloopHost",
-            statsFqcn = "io.legado.app.core.host.petalloop.PetalloopStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.petalstep",
-            domain = "step",
-            displayName = "Petalstep",
-            modelFqcn = "io.legado.app.core.host.petalstep.StepResult",
-            hostFqcn = "io.legado.app.core.host.petalstep.PetalstepHost",
-            statsFqcn = "io.legado.app.core.host.petalstep.PetalstepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.petalweight",
-            domain = "weight",
-            displayName = "Petalweight",
-            modelFqcn = "io.legado.app.core.host.petalweight.WeightResult",
-            hostFqcn = "io.legado.app.core.host.petalweight.PetalweightHost",
-            statsFqcn = "io.legado.app.core.host.petalweight.PetalweightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pierweight",
-            domain = "weight",
-            displayName = "Pier Weight",
-            modelFqcn = "io.legado.app.core.host.pierweight.PierWeightItem",
-            hostFqcn = "io.legado.app.core.host.pierweight.PierWeightHost",
-            statsFqcn = "io.legado.app.core.host.pierweight.PierWeightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pileweight",
-            domain = "weight",
-            displayName = "Pile Weight",
-            modelFqcn = "io.legado.app.core.host.pileweight.PileWeightSample",
-            hostFqcn = "io.legado.app.core.host.pileweight.PileWeightHost",
-            statsFqcn = "io.legado.app.core.host.pileweight.PileWeightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pillweight",
-            domain = "weight",
-            displayName = "Pillweight",
-            modelFqcn = "io.legado.app.core.host.pillweight.WeightScheme",
-            hostFqcn = "io.legado.app.core.host.pillweight.PillweightHost",
-            statsFqcn = "io.legado.app.core.host.pillweight.PillweightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pinestep",
-            domain = "step",
-            displayName = "Pinestep",
-            modelFqcn = "io.legado.app.core.host.pinestep.StepReason",
-            hostFqcn = "io.legado.app.core.host.pinestep.PinestepHost",
-            statsFqcn = "io.legado.app.core.host.pinestep.PinestepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pinholeblank",
-            domain = "blank",
-            displayName = "Pin Hole Blank",
-            modelFqcn = "io.legado.app.core.host.pinholeblank.PinHoleBlankModel",
-            hostFqcn = "io.legado.app.core.host.pinholeblank.PinHoleBlankHost",
-            statsFqcn = "io.legado.app.core.host.pinholeblank.PinHoleBlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pinyinblank",
-            domain = "blank",
-            displayName = "Pinyin Blank",
-            modelFqcn = "io.legado.app.core.host.pinyinblank.BlankKind",
-            hostFqcn = "io.legado.app.core.host.pinyinblank.PinyinBlankHost",
-            statsFqcn = "io.legado.app.core.host.pinyinblank.PinyinBlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pinyingroup",
-            domain = "misc",
-            displayName = "Pinyin Group",
-            modelFqcn = "io.legado.app.core.host.pinyingroup.PinyinGroup",
-            hostFqcn = "io.legado.app.core.host.pinyingroup.PinyinGroupHost",
-            statsFqcn = "io.legado.app.core.host.pinyingroup.PinyinGroupStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pinyinindex",
-            domain = "misc",
-            displayName = "Pinyin Index",
-            modelFqcn = "io.legado.app.core.host.pinyinindex.PinyinIndexState",
-            hostFqcn = "io.legado.app.core.host.pinyinindex.PinyinIndexHost",
-            statsFqcn = "io.legado.app.core.host.pinyinindex.PinyinIndexStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pinyinmatch",
-            domain = "misc",
-            displayName = "Pinyin Match",
-            modelFqcn = "io.legado.app.core.host.pinyinmatch.PinyinMatchState",
-            hostFqcn = "io.legado.app.core.host.pinyinmatch.PinyinMatchHost",
-            statsFqcn = "io.legado.app.core.host.pinyinmatch.PinyinMatchStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pipebowlform",
-            domain = "form",
-            displayName = "Pipe Bowl Form",
-            modelFqcn = "io.legado.app.core.host.pipebowlform.FormInput",
-            hostFqcn = "io.legado.app.core.host.pipebowlform.PipeBowlFormHost",
-            statsFqcn = "io.legado.app.core.host.pipebowlform.FormStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pitchpipeweight",
-            domain = "weight",
-            displayName = "Pitchpipe Weight",
-            modelFqcn = "io.legado.app.core.host.pitchpipeweight.PitchpipeWeightItem",
-            hostFqcn = "io.legado.app.core.host.pitchpipeweight.PitchpipeWeightHost",
-            statsFqcn = "io.legado.app.core.host.pitchpipeweight.PitchpipeWeightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.plainwareblank",
-            domain = "blank",
-            displayName = "Plain Ware Blank",
-            modelFqcn = "io.legado.app.core.host.plainwareblank.PlainWareBlankModel",
-            hostFqcn = "io.legado.app.core.host.plainwareblank.PlainWareBlankHost",
-            statsFqcn = "io.legado.app.core.host.plainwareblank.PlainWareBlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.plaitweavestep",
-            domain = "step",
-            displayName = "Plaitweave Step",
-            modelFqcn = "io.legado.app.core.host.plaitweavestep.PlaitweaveStepConst",
-            hostFqcn = "io.legado.app.core.host.plaitweavestep.PlaitweaveStepHost",
-            statsFqcn = "io.legado.app.core.host.plaitweavestep.PlaitweaveStepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.plaquehangform",
-            domain = "form",
-            displayName = "Plaquehang Form",
-            modelFqcn = "io.legado.app.core.host.plaquehangform.PlaquehangFormModel",
-            hostFqcn = "io.legado.app.core.host.plaquehangform.PlaquehangFormHost",
-            statsFqcn = "io.legado.app.core.host.plaquehangform.PlaquehangFormStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.plinthstonestep",
-            domain = "step",
-            displayName = "Plinth Stone Step",
-            modelFqcn = "io.legado.app.core.host.plinthstonestep.StepModel",
-            hostFqcn = "io.legado.app.core.host.plinthstonestep.PlinthStoneStepHost",
-            statsFqcn = "io.legado.app.core.host.plinthstonestep.PlinthStoneStepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.plinthweight",
-            domain = "weight",
-            displayName = "Plinth Weight",
-            modelFqcn = "io.legado.app.core.host.plinthweight.WeightModel",
-            hostFqcn = "io.legado.app.core.host.plinthweight.PlinthWeightHost",
-            statsFqcn = "io.legado.app.core.host.plinthweight.PlinthWeightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.plowform",
-            domain = "form",
-            displayName = "Plow Form",
-            modelFqcn = "io.legado.app.core.host.plowform.PlowFormError",
-            hostFqcn = "io.legado.app.core.host.plowform.PlowFormHost",
-            statsFqcn = "io.legado.app.core.host.plowform.PlowFormStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.plumbdropweight",
-            domain = "weight",
-            displayName = "Plumbdropweight",
-            modelFqcn = "io.legado.app.core.host.plumbdropweight.PlumbdropweightItem",
-            hostFqcn = "io.legado.app.core.host.plumbdropweight.PlumbdropweightHost",
-            statsFqcn = "io.legado.app.core.host.plumbdropweight.PlumbdropweightBatchStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.plumblank",
-            domain = "blank",
-            displayName = "Plumblank",
-            modelFqcn = "io.legado.app.core.host.plumblank.BlankReason",
-            hostFqcn = "io.legado.app.core.host.plumblank.PlumblankHost",
-            statsFqcn = "io.legado.app.core.host.plumblank.PlumblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.plumbloom",
-            domain = "loom",
-            displayName = "Plumbloom",
-            modelFqcn = "io.legado.app.core.host.plumbloom.BloomReason",
-            hostFqcn = "io.legado.app.core.host.plumbloom.PlumbloomHost",
-            statsFqcn = "io.legado.app.core.host.plumbloom.PlumbloomStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.plumstem",
-            domain = "misc",
-            displayName = "Plumstem",
-            modelFqcn = "io.legado.app.core.host.plumstem.StemReason",
-            hostFqcn = "io.legado.app.core.host.plumstem.PlumstemHost",
-            statsFqcn = "io.legado.app.core.host.plumstem.PlumstemStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.plumweight",
-            domain = "weight",
-            displayName = "Plumweight",
-            modelFqcn = "io.legado.app.core.host.plumweight.WeightReason",
-            hostFqcn = "io.legado.app.core.host.plumweight.PlumweightHost",
-            statsFqcn = "io.legado.app.core.host.plumweight.PlumweightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.polebreakblank",
-            domain = "blank",
-            displayName = "Pole Break Blank",
-            modelFqcn = "io.legado.app.core.host.polebreakblank.BlankKind",
-            hostFqcn = "io.legado.app.core.host.polebreakblank.PoleBreakBlankHost",
-            statsFqcn = "io.legado.app.core.host.polebreakblank.PoleBreakBlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.polishyieldweight",
-            domain = "weight",
-            displayName = "Polishyield Weight",
-            modelFqcn = "io.legado.app.core.host.polishyieldweight.PolishyieldBatch",
-            hostFqcn = "io.legado.app.core.host.polishyieldweight.PolishyieldWeightHost",
-            statsFqcn = "io.legado.app.core.host.polishyieldweight.PolishyieldWeightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pomeblank",
-            domain = "blank",
-            displayName = "Pomeblank",
-            modelFqcn = "io.legado.app.core.host.pomeblank.BlankReason",
-            hostFqcn = "io.legado.app.core.host.pomeblank.PomeblankHost",
-            statsFqcn = "io.legado.app.core.host.pomeblank.PomeblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pomecount",
-            domain = "misc",
-            displayName = "Pomecount",
-            modelFqcn = "io.legado.app.core.host.pomecount.CountReason",
-            hostFqcn = "io.legado.app.core.host.pomecount.PomecountHost",
-            statsFqcn = "io.legado.app.core.host.pomecount.PomecountStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pomefruit",
-            domain = "fruit",
-            displayName = "Pomefruit",
-            modelFqcn = "io.legado.app.core.host.pomefruit.FruitReason",
-            hostFqcn = "io.legado.app.core.host.pomefruit.PomefruitHost",
-            statsFqcn = "io.legado.app.core.host.pomefruit.PomefruitStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pomeweight",
-            domain = "weight",
-            displayName = "Pomeweight",
-            modelFqcn = "io.legado.app.core.host.pomeweight.WeightReason",
-            hostFqcn = "io.legado.app.core.host.pomeweight.PomeweightHost",
-            statsFqcn = "io.legado.app.core.host.pomeweight.PomeweightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pondblank",
-            domain = "blank",
-            displayName = "Pondblank",
-            modelFqcn = "io.legado.app.core.host.pondblank.BlankKind",
-            hostFqcn = "io.legado.app.core.host.pondblank.PondblankHost",
-            statsFqcn = "io.legado.app.core.host.pondblank.PondblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pondcourtblank",
-            domain = "blank",
-            displayName = "Blank",
-            modelFqcn = "io.legado.app.core.host.pondcourtblank.BlankCode",
-            hostFqcn = "io.legado.app.core.host.pondcourtblank.BlankHost",
-            statsFqcn = "io.legado.app.core.host.pondcourtblank.BlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pontoonform",
-            domain = "form",
-            displayName = "Pontoon Form",
-            modelFqcn = "io.legado.app.core.host.pontoonform.PontoonFormInput",
-            hostFqcn = "io.legado.app.core.host.pontoonform.PontoonFormHost",
-            statsFqcn = "io.legado.app.core.host.pontoonform.PontoonFormStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.porcelainpillowform",
-            domain = "form",
-            displayName = "Porcelainpillowform",
-            modelFqcn = "io.legado.app.core.host.porcelainpillowform.PillowFormInput",
-            hostFqcn = "io.legado.app.core.host.porcelainpillowform.PorcelainpillowformHost",
-            statsFqcn = "io.legado.app.core.host.porcelainpillowform.PillowFormStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.postblank",
-            domain = "blank",
-            displayName = "Post Blank",
-            modelFqcn = "io.legado.app.core.host.postblank.BlankStop",
-            hostFqcn = "io.legado.app.core.host.postblank.PostBlankHost",
-            statsFqcn = "io.legado.app.core.host.postblank.BlankBatchStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.posthorseform",
-            domain = "form",
-            displayName = "Posthorseform",
-            modelFqcn = "io.legado.app.core.host.posthorseform.FormCode",
-            hostFqcn = "io.legado.app.core.host.posthorseform.PosthorseformHost",
-            statsFqcn = "io.legado.app.core.host.posthorseform.FormStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.potfigureform",
-            domain = "form",
-            displayName = "Potfigure Form",
-            modelFqcn = "io.legado.app.core.host.potfigureform.PotfigureBounds",
-            hostFqcn = "io.legado.app.core.host.potfigureform.PotfigureFormHost",
-            statsFqcn = "io.legado.app.core.host.potfigureform.PotfigureFormStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.potplanterform",
-            domain = "form",
-            displayName = "Potplanter Form",
-            modelFqcn = "io.legado.app.core.host.potplanterform.PotplanterFormInput",
-            hostFqcn = "io.legado.app.core.host.potplanterform.PotplanterFormHost",
-            statsFqcn = "io.legado.app.core.host.potplanterform.PotplanterFormStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.potterybowlform",
-            domain = "form",
-            displayName = "Potterybowlform",
-            modelFqcn = "io.legado.app.core.host.potterybowlform.PotterybowlformSpec",
-            hostFqcn = "io.legado.app.core.host.potterybowlform.PotterybowlformHost",
-            statsFqcn = "io.legado.app.core.host.potterybowlform.PotterybowlformStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.poundrateweight",
-            domain = "weight",
-            displayName = "Pound Rate Weight",
-            modelFqcn = "io.legado.app.core.host.poundrateweight.PoundRateScheme",
-            hostFqcn = "io.legado.app.core.host.poundrateweight.PoundRateWeightHost",
-            statsFqcn = "io.legado.app.core.host.poundrateweight.PoundRateWeightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.powderfineweight",
-            domain = "weight",
-            displayName = "Powderfineweight",
-            modelFqcn = "io.legado.app.core.host.powderfineweight.WeightBatch",
-            hostFqcn = "io.legado.app.core.host.powderfineweight.PowderfineweightHost",
-            statsFqcn = "io.legado.app.core.host.powderfineweight.PowderfineweightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.prefetchblank",
-            domain = "blank",
-            displayName = "Prefetchblank",
-            modelFqcn = "io.legado.app.core.host.prefetchblank.PfbKind",
-            hostFqcn = "io.legado.app.core.host.prefetchblank.PrefetchblankHost",
-            statsFqcn = "io.legado.app.core.host.prefetchblank.PrefetchblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.prefetchbudget",
-            domain = "misc",
-            displayName = "Prefetchbudget",
-            modelFqcn = "io.legado.app.core.host.prefetchbudget.MemTier",
-            hostFqcn = "io.legado.app.core.host.prefetchbudget.PrefetchbudgetHost",
-            statsFqcn = "io.legado.app.core.host.prefetchbudget.PrefetchbudgetStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.prefetchcalc",
-            domain = "misc",
-            displayName = "Prefetchcalc",
-            modelFqcn = "io.legado.app.core.host.prefetchcalc.EstimateRule",
-            hostFqcn = "io.legado.app.core.host.prefetchcalc.PrefetchcalcHost",
-            statsFqcn = "io.legado.app.core.host.prefetchcalc.PrefetchcalcStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.prefetchwin",
-            domain = "misc",
-            displayName = "Prefetchwin",
-            modelFqcn = "io.legado.app.core.host.prefetchwin.WinDirection",
-            hostFqcn = "io.legado.app.core.host.prefetchwin.PrefetchwinHost",
-            statsFqcn = "io.legado.app.core.host.prefetchwin.PrefetchwinStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.preserveform",
-            domain = "form",
-            displayName = "Preserve Form",
-            modelFqcn = "io.legado.app.core.host.preserveform.FormReason",
-            hostFqcn = "io.legado.app.core.host.preserveform.PreserveFormHost",
-            statsFqcn = "io.legado.app.core.host.preserveform.PreserveFormStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pressblank",
-            domain = "blank",
-            displayName = "Pressblank",
-            modelFqcn = "io.legado.app.core.host.pressblank.PressblankZone",
-            hostFqcn = "io.legado.app.core.host.pressblank.PressblankHost",
-            statsFqcn = "io.legado.app.core.host.pressblank.PressblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pressboardblank",
-            domain = "blank",
-            displayName = "Pressboardblank",
-            modelFqcn = "io.legado.app.core.host.pressboardblank.BlankKind",
-            hostFqcn = "io.legado.app.core.host.pressboardblank.PressboardblankHost",
-            statsFqcn = "io.legado.app.core.host.pressboardblank.PressboardblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pressgridweight",
-            domain = "weight",
-            displayName = "Pressgrid Weight",
-            modelFqcn = "io.legado.app.core.host.pressgridweight.PressgridWeightModel",
-            hostFqcn = "io.legado.app.core.host.pressgridweight.PressgridWeightHost",
-            statsFqcn = "io.legado.app.core.host.pressgridweight.PressgridWeightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pressmoldblank",
-            domain = "blank",
-            displayName = "Pressmold",
-            modelFqcn = "io.legado.app.core.host.pressmoldblank.PressmoldCase",
-            hostFqcn = "io.legado.app.core.host.pressmoldblank.PressmoldHost",
-            statsFqcn = "io.legado.app.core.host.pressmoldblank.PressmoldStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.presspowderstep",
-            domain = "step",
-            displayName = "Press Powder Step",
-            modelFqcn = "io.legado.app.core.host.presspowderstep.StepError",
-            hostFqcn = "io.legado.app.core.host.presspowderstep.PressPowderStepHost",
-            statsFqcn = "io.legado.app.core.host.presspowderstep.StepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.progressguard",
-            domain = "misc",
-            displayName = "Progress Guard",
-            modelFqcn = "io.legado.app.core.host.progressguard.ReadingProgress",
-            hostFqcn = "io.legado.app.core.host.progressguard.ProgressGuardHost",
-            statsFqcn = "io.legado.app.core.host.progressguard.ProgressGuardStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.progressmerge",
-            domain = "misc",
-            displayName = "progressmerge",
-            modelFqcn = null,
-            hostFqcn = null,
-            statsFqcn = null,
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.progressrepair",
-            domain = "misc",
-            displayName = "progressrepair",
-            modelFqcn = null,
-            hostFqcn = null,
-            statsFqcn = null,
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.proofsheetblank",
-            domain = "blank",
-            displayName = "Proofsheet Blank",
-            modelFqcn = "io.legado.app.core.host.proofsheetblank.BlankKind",
-            hostFqcn = "io.legado.app.core.host.proofsheetblank.ProofsheetBlankHost",
-            statsFqcn = "io.legado.app.core.host.proofsheetblank.ProofsheetBlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pugmillstep",
-            domain = "step",
-            displayName = "Pugmill Step",
-            modelFqcn = "io.legado.app.core.host.pugmillstep.StepCode",
-            hostFqcn = "io.legado.app.core.host.pugmillstep.PugmillStepHost",
-            statsFqcn = "io.legado.app.core.host.pugmillstep.StepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pulleyweight",
-            domain = "weight",
-            displayName = "Pulleyweight",
-            modelFqcn = "io.legado.app.core.host.pulleyweight.PulleyweightItem",
-            hostFqcn = "io.legado.app.core.host.pulleyweight.PulleyweightHost",
-            statsFqcn = "io.legado.app.core.host.pulleyweight.PulleyweightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.pulseform",
-            domain = "form",
-            displayName = "Pulseform",
-            modelFqcn = "io.legado.app.core.host.pulseform.PulseSite",
-            hostFqcn = "io.legado.app.core.host.pulseform.PulseformHost",
-            statsFqcn = "io.legado.app.core.host.pulseform.PulseformStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.puppetstep",
-            domain = "step",
-            displayName = "Puppet Step",
-            modelFqcn = "io.legado.app.core.host.puppetstep.PuppetStepCode",
-            hostFqcn = "io.legado.app.core.host.puppetstep.PuppetStepHost",
-            statsFqcn = "io.legado.app.core.host.puppetstep.PuppetStepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.quenchtankstep",
-            domain = "step",
-            displayName = "Quench Stage",
-            modelFqcn = "io.legado.app.core.host.quenchtankstep.QuenchStage",
-            hostFqcn = "io.legado.app.core.host.quenchtankstep.QuenchStageHost",
-            statsFqcn = "io.legado.app.core.host.quenchtankstep.StageStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.quetiweight",
-            domain = "weight",
-            displayName = "Queti Weight",
-            modelFqcn = "io.legado.app.core.host.quetiweight.QuetiComponent",
-            hostFqcn = "io.legado.app.core.host.quetiweight.QuetiWeightHost",
-            statsFqcn = "io.legado.app.core.host.quetiweight.QuetiWeightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.quiverblank",
-            domain = "blank",
-            displayName = "Quiver Blank",
-            modelFqcn = "io.legado.app.core.host.quiverblank.BlankBucket",
-            hostFqcn = "io.legado.app.core.host.quiverblank.QuiverBlankHost",
-            statsFqcn = "io.legado.app.core.host.quiverblank.QuiverBlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.quotecopy",
-            domain = "misc",
-            displayName = "Quotecopy",
-            modelFqcn = "io.legado.app.core.host.quotecopy.QuoteInput",
-            hostFqcn = "io.legado.app.core.host.quotecopy.QuotecopyHost",
-            statsFqcn = "io.legado.app.core.host.quotecopy.QuotecopyStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.quoteshelf",
-            domain = "shelf",
-            displayName = "Quote Shelf",
-            modelFqcn = "io.legado.app.core.host.quoteshelf.Quote",
-            hostFqcn = "io.legado.app.core.host.quoteshelf.QuoteShelfHost",
-            statsFqcn = "io.legado.app.core.host.quoteshelf.QuoteShelfStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.rackcarvestep",
-            domain = "step",
-            displayName = "Rackcarvestep",
-            modelFqcn = "io.legado.app.core.host.rackcarvestep.RackcarvestepCode",
-            hostFqcn = "io.legado.app.core.host.rackcarvestep.RackcarvestepHost",
-            statsFqcn = "io.legado.app.core.host.rackcarvestep.RackcarvestepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.rafterblank",
-            domain = "blank",
-            displayName = "Rafter Blank",
-            modelFqcn = "io.legado.app.core.host.rafterblank.BlankModel",
-            hostFqcn = "io.legado.app.core.host.rafterblank.RafterBlankHost",
-            statsFqcn = "io.legado.app.core.host.rafterblank.BlankSample",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.raincapeweight",
-            domain = "weight",
-            displayName = "Raincapeweight",
-            modelFqcn = "io.legado.app.core.host.raincapeweight.WeightScheme",
-            hostFqcn = "io.legado.app.core.host.raincapeweight.RaincapeweightHost",
-            statsFqcn = "io.legado.app.core.host.raincapeweight.RaincapeweightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.raincloakform",
-            domain = "form",
-            displayName = "Raincloakform",
-            modelFqcn = "io.legado.app.core.host.raincloakform.RaincloakformModel",
-            hostFqcn = "io.legado.app.core.host.raincloakform.RaincloakformHost",
-            statsFqcn = "io.legado.app.core.host.raincloakform.RaincloakformStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.ravineweight",
-            domain = "weight",
-            displayName = "Ravine Weight",
-            modelFqcn = "io.legado.app.core.host.ravineweight.PeakBody",
-            hostFqcn = "io.legado.app.core.host.ravineweight.RavineWeightHost",
-            statsFqcn = "io.legado.app.core.host.ravineweight.RavineWeightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.rawlatex",
-            domain = "misc",
-            displayName = "Rawlatex",
-            modelFqcn = "io.legado.app.core.host.rawlatex.RawlatexStatus",
-            hostFqcn = "io.legado.app.core.host.rawlatex.RawlatexHost",
-            statsFqcn = "io.legado.app.core.host.rawlatex.RawlatexStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.rawwhideform",
-            domain = "form",
-            displayName = "Form",
-            modelFqcn = "io.legado.app.core.host.rawwhideform.FormModel",
-            hostFqcn = "io.legado.app.core.host.rawwhideform.FormHost",
-            statsFqcn = "io.legado.app.core.host.rawwhideform.FormStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readerchrome",
-            domain = "misc",
-            displayName = "Reader Chrome",
-            modelFqcn = "io.legado.app.core.host.readerchrome.ChromeState",
-            hostFqcn = "io.legado.app.core.host.readerchrome.ReaderChromeHost",
-            statsFqcn = "io.legado.app.core.host.readerchrome.ReaderChromeStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readerscrollbar",
-            domain = "misc",
-            displayName = "Reader Scrollbar",
-            modelFqcn = "io.legado.app.core.host.readerscrollbar.ScrollbarState",
-            hostFqcn = "io.legado.app.core.host.readerscrollbar.ReaderScrollbarHost",
-            statsFqcn = "io.legado.app.core.host.readerscrollbar.ReaderScrollbarStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingaedicula",
-            domain = "misc",
-            displayName = "Readingaedicula",
-            modelFqcn = "io.legado.app.core.host.readingaedicula.AediculaSpec",
-            hostFqcn = "io.legado.app.core.host.readingaedicula.ReadingaediculaHost",
-            statsFqcn = "io.legado.app.core.host.readingaedicula.ReadingaediculaStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingalcove",
-            domain = "misc",
-            displayName = "Readingalcove",
-            modelFqcn = "io.legado.app.core.host.readingalcove.AlcoveSpec",
-            hostFqcn = "io.legado.app.core.host.readingalcove.ReadingalcoveHost",
-            statsFqcn = "io.legado.app.core.host.readingalcove.ReadingalcoveStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingalipterion",
-            domain = "misc",
-            displayName = "Readingalipterion",
-            modelFqcn = "io.legado.app.core.host.readingalipterion.AlipterionSpec",
-            hostFqcn = "io.legado.app.core.host.readingalipterion.ReadingalipterionHost",
-            statsFqcn = "io.legado.app.core.host.readingalipterion.ReadingalipterionStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingambulacrum",
-            domain = "misc",
-            displayName = "Readingambulacrum",
-            modelFqcn = "io.legado.app.core.host.readingambulacrum.AmbulacrumSpec",
-            hostFqcn = "io.legado.app.core.host.readingambulacrum.ReadingambulacrumHost",
-            statsFqcn = "io.legado.app.core.host.readingambulacrum.ReadingambulacrumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingambulatio",
-            domain = "misc",
-            displayName = "Readingambulatio",
-            modelFqcn = "io.legado.app.core.host.readingambulatio.AmbulatioSpec",
-            hostFqcn = "io.legado.app.core.host.readingambulatio.ReadingambulatioHost",
-            statsFqcn = "io.legado.app.core.host.readingambulatio.ReadingambulatioStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingambulatory",
-            domain = "misc",
-            displayName = "Readingambulatory",
-            modelFqcn = "io.legado.app.core.host.readingambulatory.AmbulatorySpec",
-            hostFqcn = "io.legado.app.core.host.readingambulatory.ReadingambulatoryHost",
-            statsFqcn = "io.legado.app.core.host.readingambulatory.ReadingambulatoryStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingandron",
-            domain = "misc",
-            displayName = "Readingandron",
-            modelFqcn = "io.legado.app.core.host.readingandron.AndronSpec",
-            hostFqcn = "io.legado.app.core.host.readingandron.ReadingandronHost",
-            statsFqcn = "io.legado.app.core.host.readingandron.ReadingandronStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingandron2",
-            domain = "misc",
-            displayName = "Reading Andron2",
-            modelFqcn = "io.legado.app.core.host.readingandron2.Andron2Spec",
-            hostFqcn = "io.legado.app.core.host.readingandron2.ReadingAndron2Host",
-            statsFqcn = "io.legado.app.core.host.readingandron2.ReadingAndron2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingapodyterium",
-            domain = "misc",
-            displayName = "Readingapodyterium",
-            modelFqcn = "io.legado.app.core.host.readingapodyterium.ApodyteriumSpec",
-            hostFqcn = "io.legado.app.core.host.readingapodyterium.ReadingapodyteriumHost",
-            statsFqcn = "io.legado.app.core.host.readingapodyterium.ReadingapodyteriumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingapotheca",
-            domain = "misc",
-            displayName = "Readingapotheca",
-            modelFqcn = "io.legado.app.core.host.readingapotheca.ApothecaSpec",
-            hostFqcn = "io.legado.app.core.host.readingapotheca.ReadingapothecaHost",
-            statsFqcn = "io.legado.app.core.host.readingapotheca.ReadingapothecaStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingapron",
-            domain = "misc",
-            displayName = "Readingapron",
-            modelFqcn = "io.legado.app.core.host.readingapron.ApronSpec",
-            hostFqcn = "io.legado.app.core.host.readingapron.ReadingapronHost",
-            statsFqcn = "io.legado.app.core.host.readingapron.ReadingapronStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingapse",
-            domain = "misc",
-            displayName = "Readingapse",
-            modelFqcn = "io.legado.app.core.host.readingapse.ApseSpec",
-            hostFqcn = "io.legado.app.core.host.readingapse.ReadingapseHost",
-            statsFqcn = "io.legado.app.core.host.readingapse.ReadingapseStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingarcade",
-            domain = "misc",
-            displayName = "Readingarcade",
-            modelFqcn = "io.legado.app.core.host.readingarcade.ArcadeSpec",
-            hostFqcn = "io.legado.app.core.host.readingarcade.ReadingarcadeHost",
-            statsFqcn = "io.legado.app.core.host.readingarcade.ReadingarcadeStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingarmarium",
-            domain = "misc",
-            displayName = "Readingarmarium",
-            modelFqcn = "io.legado.app.core.host.readingarmarium.ArmariumSpec",
-            hostFqcn = "io.legado.app.core.host.readingarmarium.ReadingarmariumHost",
-            statsFqcn = "io.legado.app.core.host.readingarmarium.ReadingarmariumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingatrium",
-            domain = "atrium",
-            displayName = "Readingatrium",
-            modelFqcn = "io.legado.app.core.host.readingatrium.AtriumSpec",
-            hostFqcn = "io.legado.app.core.host.readingatrium.ReadingatriumHost",
-            statsFqcn = "io.legado.app.core.host.readingatrium.ReadingatriumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingatrium2",
-            domain = "misc",
-            displayName = "Readingatrium2",
-            modelFqcn = "io.legado.app.core.host.readingatrium2.AtriumSpec",
-            hostFqcn = "io.legado.app.core.host.readingatrium2.Readingatrium2Host",
-            statsFqcn = "io.legado.app.core.host.readingatrium2.Readingatrium2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingatrium3",
-            domain = "misc",
-            displayName = "Readingatrium3",
-            modelFqcn = "io.legado.app.core.host.readingatrium3.Atrium3Spec",
-            hostFqcn = "io.legado.app.core.host.readingatrium3.Readingatrium3Host",
-            statsFqcn = "io.legado.app.core.host.readingatrium3.Readingatrium3Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingatrium4",
-            domain = "misc",
-            displayName = "Atrium",
-            modelFqcn = "io.legado.app.core.host.readingatrium4.AtriumModel",
-            hostFqcn = "io.legado.app.core.host.readingatrium4.AtriumHost",
-            statsFqcn = "io.legado.app.core.host.readingatrium4.AtriumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingatrium5",
-            domain = "misc",
-            displayName = "Column",
-            modelFqcn = "io.legado.app.core.host.readingatrium5.ColumnModel",
-            hostFqcn = "io.legado.app.core.host.readingatrium5.ColumnHost",
-            statsFqcn = "io.legado.app.core.host.readingatrium5.ColumnStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingauditorium",
-            domain = "misc",
-            displayName = "Readingauditorium",
-            modelFqcn = "io.legado.app.core.host.readingauditorium.AuditoriumSpec",
-            hostFqcn = "io.legado.app.core.host.readingauditorium.ReadingauditoriumHost",
-            statsFqcn = "io.legado.app.core.host.readingauditorium.ReadingauditoriumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingauditorium3",
-            domain = "misc",
-            displayName = "Reading Auditorium3",
-            modelFqcn = "io.legado.app.core.host.readingauditorium3.Auditorium3Spec",
-            hostFqcn = "io.legado.app.core.host.readingauditorium3.ReadingAuditorium3Host",
-            statsFqcn = "io.legado.app.core.host.readingauditorium3.ReadingAuditorium3Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingbalcony",
-            domain = "misc",
-            displayName = "Readingbalcony",
-            modelFqcn = "io.legado.app.core.host.readingbalcony.BalconySpec",
-            hostFqcn = "io.legado.app.core.host.readingbalcony.ReadingbalconyHost",
-            statsFqcn = "io.legado.app.core.host.readingbalcony.ReadingbalconyStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingbarrow",
-            domain = "arrow",
-            displayName = "Readingbarrow",
-            modelFqcn = "io.legado.app.core.host.readingbarrow.BarrowSpec",
-            hostFqcn = "io.legado.app.core.host.readingbarrow.ReadingbarrowHost",
-            statsFqcn = "io.legado.app.core.host.readingbarrow.ReadingbarrowStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingbartizan",
-            domain = "misc",
-            displayName = "Readingbartizan",
-            modelFqcn = "io.legado.app.core.host.readingbartizan.BartizanSpec",
-            hostFqcn = "io.legado.app.core.host.readingbartizan.ReadingbartizanHost",
-            statsFqcn = "io.legado.app.core.host.readingbartizan.ReadingbartizanStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingbasilica",
-            domain = "misc",
-            displayName = "Readingbasilica",
-            modelFqcn = "io.legado.app.core.host.readingbasilica.BasilicaSpec",
-            hostFqcn = "io.legado.app.core.host.readingbasilica.ReadingbasilicaHost",
-            statsFqcn = "io.legado.app.core.host.readingbasilica.ReadingbasilicaStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingbasilica2",
-            domain = "misc",
-            displayName = "Reading Basilica2",
-            modelFqcn = "io.legado.app.core.host.readingbasilica2.Basilica2Spec",
-            hostFqcn = "io.legado.app.core.host.readingbasilica2.ReadingBasilica2Host",
-            statsFqcn = "io.legado.app.core.host.readingbasilica2.Readingbasilica2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingbasilica3",
-            domain = "misc",
-            displayName = "Reading Basilica3",
-            modelFqcn = "io.legado.app.core.host.readingbasilica3.Basilica3Spec",
-            hostFqcn = "io.legado.app.core.host.readingbasilica3.ReadingBasilica3Host",
-            statsFqcn = "io.legado.app.core.host.readingbasilica3.ReadingBasilica3Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingbasis",
-            domain = "misc",
-            displayName = "Readingbasis",
-            modelFqcn = "io.legado.app.core.host.readingbasis.BasisSpec",
-            hostFqcn = "io.legado.app.core.host.readingbasis.ReadingbasisHost",
-            statsFqcn = "io.legado.app.core.host.readingbasis.ReadingbasisStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingbell",
-            domain = "misc",
-            displayName = "Readingbell",
-            modelFqcn = "io.legado.app.core.host.readingbell.BellSpec",
-            hostFqcn = "io.legado.app.core.host.readingbell.ReadingbellHost",
-            statsFqcn = "io.legado.app.core.host.readingbell.ReadingbellStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingbelvedere",
-            domain = "misc",
-            displayName = "Readingbelvedere",
-            modelFqcn = "io.legado.app.core.host.readingbelvedere.BelvedereSpec",
-            hostFqcn = "io.legado.app.core.host.readingbelvedere.ReadingbelvedereHost",
-            statsFqcn = "io.legado.app.core.host.readingbelvedere.ReadingbelvedereStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingbibliotheca",
-            domain = "bibliotheca",
-            displayName = "Readingbibliotheca",
-            modelFqcn = "io.legado.app.core.host.readingbibliotheca.BibliothecaSpec",
-            hostFqcn = "io.legado.app.core.host.readingbibliotheca.ReadingbibliothecaHost",
-            statsFqcn = "io.legado.app.core.host.readingbibliotheca.ReadingbibliothecaStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingbibliotheca2",
-            domain = "misc",
-            displayName = "Readingbibliotheca2",
-            modelFqcn = "io.legado.app.core.host.readingbibliotheca2.BibliothecaSpec",
-            hostFqcn = "io.legado.app.core.host.readingbibliotheca2.Readingbibliotheca2Host",
-            statsFqcn = "io.legado.app.core.host.readingbibliotheca2.Readingbibliotheca2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingbouleuterion",
-            domain = "misc",
-            displayName = "Readingbouleuterion",
-            modelFqcn = "io.legado.app.core.host.readingbouleuterion.BouleuterionSpec",
-            hostFqcn = "io.legado.app.core.host.readingbouleuterion.ReadingbouleuterionHost",
-            statsFqcn = "io.legado.app.core.host.readingbouleuterion.ReadingbouleuterionStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingbower",
-            domain = "misc",
-            displayName = "Readingbower",
-            modelFqcn = "io.legado.app.core.host.readingbower.BowerSpec",
-            hostFqcn = "io.legado.app.core.host.readingbower.ReadingbowerHost",
-            statsFqcn = "io.legado.app.core.host.readingbower.ReadingbowerStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcalefactory",
-            domain = "misc",
-            displayName = "Readingcalefactory",
-            modelFqcn = "io.legado.app.core.host.readingcalefactory.CalefactorySpec",
-            hostFqcn = "io.legado.app.core.host.readingcalefactory.ReadingcalefactoryHost",
-            statsFqcn = "io.legado.app.core.host.readingcalefactory.ReadingcalefactoryStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcancellus",
-            domain = "misc",
-            displayName = "Readingcancellus",
-            modelFqcn = "io.legado.app.core.host.readingcancellus.CancellusSpec",
-            hostFqcn = "io.legado.app.core.host.readingcancellus.ReadingcancellusHost",
-            statsFqcn = "io.legado.app.core.host.readingcancellus.ReadingcancellusStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcancellus3",
-            domain = "misc",
-            displayName = "Reading Cancellus3",
-            modelFqcn = "io.legado.app.core.host.readingcancellus3.Cancellus3Spec",
-            hostFqcn = "io.legado.app.core.host.readingcancellus3.ReadingCancellus3Host",
-            statsFqcn = "io.legado.app.core.host.readingcancellus3.Readingcancellus3Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcandle",
-            domain = "misc",
-            displayName = "Readingcandle",
-            modelFqcn = "io.legado.app.core.host.readingcandle.CandleSpec",
-            hostFqcn = "io.legado.app.core.host.readingcandle.ReadingcandleHost",
-            statsFqcn = "io.legado.app.core.host.readingcandle.ReadingcandleStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcapitulum",
-            domain = "misc",
-            displayName = "Readingcapitulum",
-            modelFqcn = "io.legado.app.core.host.readingcapitulum.CapitulumSpec",
-            hostFqcn = "io.legado.app.core.host.readingcapitulum.ReadingcapitulumHost",
-            statsFqcn = "io.legado.app.core.host.readingcapitulum.ReadingcapitulumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcarrel",
-            domain = "misc",
-            displayName = "Readingcarrel",
-            modelFqcn = "io.legado.app.core.host.readingcarrel.CarrelSpec",
-            hostFqcn = "io.legado.app.core.host.readingcarrel.ReadingcarrelHost",
-            statsFqcn = "io.legado.app.core.host.readingcarrel.ReadingcarrelStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcartularium",
-            domain = "misc",
-            displayName = "Readingcartularium",
-            modelFqcn = "io.legado.app.core.host.readingcartularium.CartulariumSpec",
-            hostFqcn = "io.legado.app.core.host.readingcartularium.ReadingcartulariumHost",
-            statsFqcn = "io.legado.app.core.host.readingcartularium.ReadingcartulariumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcartularium3",
-            domain = "misc",
-            displayName = "Reading Cartularium3",
-            modelFqcn = "io.legado.app.core.host.readingcartularium3.Cartularium3Spec",
-            hostFqcn = "io.legado.app.core.host.readingcartularium3.ReadingCartularium3Host",
-            statsFqcn = "io.legado.app.core.host.readingcartularium3.ReadingCartularium3Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcartulary",
-            domain = "misc",
-            displayName = "Readingcartulary",
-            modelFqcn = "io.legado.app.core.host.readingcartulary.CartularySpec",
-            hostFqcn = "io.legado.app.core.host.readingcartulary.ReadingcartularyHost",
-            statsFqcn = "io.legado.app.core.host.readingcartulary.ReadingcartularyStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcasement",
-            domain = "misc",
-            displayName = "Readingcasement",
-            modelFqcn = "io.legado.app.core.host.readingcasement.CasementSpec",
-            hostFqcn = "io.legado.app.core.host.readingcasement.ReadingcasementHost",
-            statsFqcn = "io.legado.app.core.host.readingcasement.ReadingcasementStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcavaedium",
-            domain = "misc",
-            displayName = "Readingcavaedium",
-            modelFqcn = "io.legado.app.core.host.readingcavaedium.CavaediumSpec",
-            hostFqcn = "io.legado.app.core.host.readingcavaedium.ReadingcavaediumHost",
-            statsFqcn = "io.legado.app.core.host.readingcavaedium.ReadingcavaediumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcavaedium2",
-            domain = "misc",
-            displayName = "Reading Cavaedium2",
-            modelFqcn = "io.legado.app.core.host.readingcavaedium2.Cavaedium2Spec",
-            hostFqcn = "io.legado.app.core.host.readingcavaedium2.ReadingCavaedium2Host",
-            statsFqcn = "io.legado.app.core.host.readingcavaedium2.ReadingCavaedium2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcella",
-            domain = "misc",
-            displayName = "Readingcella",
-            modelFqcn = "io.legado.app.core.host.readingcella.CellaSpec",
-            hostFqcn = "io.legado.app.core.host.readingcella.ReadingcellaHost",
-            statsFqcn = "io.legado.app.core.host.readingcella.ReadingcellaStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcellarium",
-            domain = "misc",
-            displayName = "Readingcellarium",
-            modelFqcn = "io.legado.app.core.host.readingcellarium.CellariumSpec",
-            hostFqcn = "io.legado.app.core.host.readingcellarium.ReadingcellariumHost",
-            statsFqcn = "io.legado.app.core.host.readingcellarium.ReadingcellariumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingchapel",
-            domain = "misc",
-            displayName = "Readingchapel",
-            modelFqcn = "io.legado.app.core.host.readingchapel.ChapelSpec",
-            hostFqcn = "io.legado.app.core.host.readingchapel.ReadingchapelHost",
-            statsFqcn = "io.legado.app.core.host.readingchapel.ReadingchapelStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingchapterhouse",
-            domain = "misc",
-            displayName = "Readingchapterhouse",
-            modelFqcn = "io.legado.app.core.host.readingchapterhouse.ChapterhouseSpec",
-            hostFqcn = "io.legado.app.core.host.readingchapterhouse.ReadingchapterhouseHost",
-            statsFqcn = "io.legado.app.core.host.readingchapterhouse.ReadingchapterhouseStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcharta",
-            domain = "misc",
-            displayName = "Readingcharta",
-            modelFqcn = "io.legado.app.core.host.readingcharta.ChartaSpec",
-            hostFqcn = "io.legado.app.core.host.readingcharta.ReadingchartaHost",
-            statsFqcn = "io.legado.app.core.host.readingcharta.ReadingchartaStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingchartarium",
-            domain = "misc",
-            displayName = "Readingchartarium",
-            modelFqcn = "io.legado.app.core.host.readingchartarium.ChartariumStage",
-            hostFqcn = "io.legado.app.core.host.readingchartarium.ReadingchartariumHost",
-            statsFqcn = "io.legado.app.core.host.readingchartarium.ReadingchartariumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingchartarium10",
-            domain = "misc",
-            displayName = "Sheet Arbitration",
-            modelFqcn = "io.legado.app.core.host.readingchartarium10.SheetArbitrationModel",
-            hostFqcn = "io.legado.app.core.host.readingchartarium10.SheetArbitrationHost",
-            statsFqcn = "io.legado.app.core.host.readingchartarium10.SheetArbitrationStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingchartarium11",
-            domain = "misc",
-            displayName = "Sheet Hold",
-            modelFqcn = "io.legado.app.core.host.readingchartarium11.SheetHoldModel",
-            hostFqcn = "io.legado.app.core.host.readingchartarium11.SheetHoldHost",
-            statsFqcn = "io.legado.app.core.host.readingchartarium11.SheetHoldStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingchartarium12",
-            domain = "misc",
-            displayName = "Sheet Ring",
-            modelFqcn = "io.legado.app.core.host.readingchartarium12.SheetRingModel",
-            hostFqcn = "io.legado.app.core.host.readingchartarium12.SheetRingHost",
-            statsFqcn = "io.legado.app.core.host.readingchartarium12.SheetRingStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingchartarium13",
-            domain = "misc",
-            displayName = "Sheet Saturation",
-            modelFqcn = "io.legado.app.core.host.readingchartarium13.SheetSaturationModel",
-            hostFqcn = "io.legado.app.core.host.readingchartarium13.SheetSaturationHost",
-            statsFqcn = "io.legado.app.core.host.readingchartarium13.SheetSaturationStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingchartarium14",
-            domain = "misc",
-            displayName = "Sheet Curvature",
-            modelFqcn = "io.legado.app.core.host.readingchartarium14.SheetCurvatureModel",
-            hostFqcn = "io.legado.app.core.host.readingchartarium14.SheetCurvatureHost",
-            statsFqcn = "io.legado.app.core.host.readingchartarium14.SheetCurvatureStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingchartarium15",
-            domain = "misc",
-            displayName = "Sheet Dual Window",
-            modelFqcn = "io.legado.app.core.host.readingchartarium15.SheetDualWindowModel",
-            hostFqcn = "io.legado.app.core.host.readingchartarium15.SheetDualWindowHost",
-            statsFqcn = "io.legado.app.core.host.readingchartarium15.SheetDualWindowStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingchartarium16",
-            domain = "misc",
-            displayName = "Sheet Saturate Curve",
-            modelFqcn = "io.legado.app.core.host.readingchartarium16.SheetSaturateCurveModel",
-            hostFqcn = "io.legado.app.core.host.readingchartarium16.SheetSaturateCurveHost",
-            statsFqcn = "io.legado.app.core.host.readingchartarium16.SheetSaturateCurveStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingchartarium17",
-            domain = "misc",
-            displayName = "readingchartarium17",
-            modelFqcn = null,
-            hostFqcn = null,
-            statsFqcn = null,
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingchartarium2",
-            domain = "misc",
-            displayName = "Chartarium",
-            modelFqcn = "io.legado.app.core.host.readingchartarium2.ChartariumModel",
-            hostFqcn = "io.legado.app.core.host.readingchartarium2.ChartariumHost",
-            statsFqcn = "io.legado.app.core.host.readingchartarium2.ChartariumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingchartarium3",
-            domain = "misc",
-            displayName = "Sheet",
-            modelFqcn = "io.legado.app.core.host.readingchartarium3.SheetModel",
-            hostFqcn = "io.legado.app.core.host.readingchartarium3.SheetHost",
-            statsFqcn = "io.legado.app.core.host.readingchartarium3.SheetStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingchartarium4",
-            domain = "misc",
-            displayName = "Sheet Seal",
-            modelFqcn = "io.legado.app.core.host.readingchartarium4.SheetSealModel",
-            hostFqcn = "io.legado.app.core.host.readingchartarium4.SheetSealHost",
-            statsFqcn = "io.legado.app.core.host.readingchartarium4.SheetSealStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingchartarium5",
-            domain = "misc",
-            displayName = "Sheet Density",
-            modelFqcn = "io.legado.app.core.host.readingchartarium5.SheetDensityModel",
-            hostFqcn = "io.legado.app.core.host.readingchartarium5.SheetDensityHost",
-            statsFqcn = "io.legado.app.core.host.readingchartarium5.SheetDensityStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingchartarium6",
-            domain = "misc",
-            displayName = "Sheet Margin Hysteresis",
-            modelFqcn = "io.legado.app.core.host.readingchartarium6.SheetMarginHysteresisModel",
-            hostFqcn = "io.legado.app.core.host.readingchartarium6.SheetMarginHysteresisHost",
-            statsFqcn = "io.legado.app.core.host.readingchartarium6.SheetMarginHysteresisStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingchartarium7",
-            domain = "misc",
-            displayName = "Sheet Bucket Histogram",
-            modelFqcn = "io.legado.app.core.host.readingchartarium7.SheetBucketHistogramModel",
-            hostFqcn = "io.legado.app.core.host.readingchartarium7.SheetBucketHistogramHost",
-            statsFqcn = "io.legado.app.core.host.readingchartarium7.SheetBucketHistogramStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingchartarium8",
-            domain = "misc",
-            displayName = "Sheet Band Ratio",
-            modelFqcn = "io.legado.app.core.host.readingchartarium8.SheetBandRatioModel",
-            hostFqcn = "io.legado.app.core.host.readingchartarium8.SheetBandRatioHost",
-            statsFqcn = "io.legado.app.core.host.readingchartarium8.SheetBandRatioStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingchartarium9",
-            domain = "misc",
-            displayName = "Sheet Deadband",
-            modelFqcn = "io.legado.app.core.host.readingchartarium9.SheetDeadbandModel",
-            hostFqcn = "io.legado.app.core.host.readingchartarium9.SheetDeadbandHost",
-            statsFqcn = "io.legado.app.core.host.readingchartarium9.SheetDeadbandStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingchartophylacium",
-            domain = "misc",
-            displayName = "Readingchartophylacium",
-            modelFqcn = "io.legado.app.core.host.readingchartophylacium.ChartophylaciumSpec",
-            hostFqcn = "io.legado.app.core.host.readingchartophylacium.ReadingchartophylaciumHost",
-            statsFqcn = "io.legado.app.core.host.readingchartophylacium.ReadingchartophylaciumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingchartophylax",
-            domain = "misc",
-            displayName = "Readingchartophylax",
-            modelFqcn = "io.legado.app.core.host.readingchartophylax.ChartophylaxSpec",
-            hostFqcn = "io.legado.app.core.host.readingchartophylax.ReadingchartophylaxHost",
-            statsFqcn = "io.legado.app.core.host.readingchartophylax.ReadingchartophylaxStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcimeliarchium",
-            domain = "misc",
-            displayName = "Readingcimeliarchium",
-            modelFqcn = "io.legado.app.core.host.readingcimeliarchium.CimeliarchiumSpec",
-            hostFqcn = "io.legado.app.core.host.readingcimeliarchium.ReadingcimeliarchiumHost",
-            statsFqcn = "io.legado.app.core.host.readingcimeliarchium.ReadingcimeliarchiumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcist",
-            domain = "misc",
-            displayName = "Readingcist",
-            modelFqcn = "io.legado.app.core.host.readingcist.CistSpec",
-            hostFqcn = "io.legado.app.core.host.readingcist.ReadingcistHost",
-            statsFqcn = "io.legado.app.core.host.readingcist.ReadingcistStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingclerestory",
-            domain = "misc",
-            displayName = "Readingclerestory",
-            modelFqcn = "io.legado.app.core.host.readingclerestory.ClerestorySpec",
-            hostFqcn = "io.legado.app.core.host.readingclerestory.ReadingclerestoryHost",
-            statsFqcn = "io.legado.app.core.host.readingclerestory.ReadingclerestoryStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcloister",
-            domain = "misc",
-            displayName = "Readingcloister",
-            modelFqcn = "io.legado.app.core.host.readingcloister.CloisterSpec",
-            hostFqcn = "io.legado.app.core.host.readingcloister.ReadingcloisterHost",
-            statsFqcn = "io.legado.app.core.host.readingcloister.ReadingcloisterStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcloister2",
-            domain = "misc",
-            displayName = "Readingcloister2",
-            modelFqcn = "io.legado.app.core.host.readingcloister2.Cloister2Spec",
-            hostFqcn = "io.legado.app.core.host.readingcloister2.Readingcloister2Host",
-            statsFqcn = "io.legado.app.core.host.readingcloister2.Readingcloister2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcoenaculum",
-            domain = "misc",
-            displayName = "Readingcoenaculum",
-            modelFqcn = "io.legado.app.core.host.readingcoenaculum.CoenaculumSpec",
-            hostFqcn = "io.legado.app.core.host.readingcoenaculum.ReadingcoenaculumHost",
-            statsFqcn = "io.legado.app.core.host.readingcoenaculum.ReadingcoenaculumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcoenatio",
-            domain = "misc",
-            displayName = "Readingcoenatio",
-            modelFqcn = "io.legado.app.core.host.readingcoenatio.CoenatioStage",
-            hostFqcn = "io.legado.app.core.host.readingcoenatio.ReadingcoenatioHost",
-            statsFqcn = "io.legado.app.core.host.readingcoenatio.ReadingcoenatioStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcoenatio2",
-            domain = "misc",
-            displayName = "Reading Coenatio2",
-            modelFqcn = "io.legado.app.core.host.readingcoenatio2.Coenatio2Spec",
-            hostFqcn = "io.legado.app.core.host.readingcoenatio2.ReadingCoenatio2Host",
-            statsFqcn = "io.legado.app.core.host.readingcoenatio2.ReadingCoenatio2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcoffer",
-            domain = "misc",
-            displayName = "Readingcoffer",
-            modelFqcn = "io.legado.app.core.host.readingcoffer.CofferSpec",
-            hostFqcn = "io.legado.app.core.host.readingcoffer.ReadingcofferHost",
-            statsFqcn = "io.legado.app.core.host.readingcoffer.ReadingcofferStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcollegium",
-            domain = "collegium",
-            displayName = "Readingcollegium",
-            modelFqcn = "io.legado.app.core.host.readingcollegium.CollegiumSpec",
-            hostFqcn = "io.legado.app.core.host.readingcollegium.ReadingcollegiumHost",
-            statsFqcn = "io.legado.app.core.host.readingcollegium.ReadingcollegiumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcollegium2",
-            domain = "misc",
-            displayName = "Readingcollegium",
-            modelFqcn = "io.legado.app.core.host.readingcollegium2.CollegiumSpec",
-            hostFqcn = "io.legado.app.core.host.readingcollegium2.ReadingcollegiumHost",
-            statsFqcn = "io.legado.app.core.host.readingcollegium2.ReadingcollegiumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcolophon",
-            domain = "misc",
-            displayName = "Readingcolophon",
-            modelFqcn = "io.legado.app.core.host.readingcolophon.ColophonEntry",
-            hostFqcn = "io.legado.app.core.host.readingcolophon.ReadingcolophonHost",
-            statsFqcn = "io.legado.app.core.host.readingcolophon.ReadingcolophonStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcortile",
-            domain = "misc",
-            displayName = "Readingcortile",
-            modelFqcn = "io.legado.app.core.host.readingcortile.CortileSpec",
-            hostFqcn = "io.legado.app.core.host.readingcortile.ReadingcortileHost",
-            statsFqcn = "io.legado.app.core.host.readingcortile.ReadingcortileStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcrypt",
-            domain = "misc",
-            displayName = "Readingcrypt",
-            modelFqcn = "io.legado.app.core.host.readingcrypt.CryptSpec",
-            hostFqcn = "io.legado.app.core.host.readingcrypt.ReadingcryptHost",
-            statsFqcn = "io.legado.app.core.host.readingcrypt.ReadingcryptStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcrypta",
-            domain = "misc",
-            displayName = "Readingcrypta",
-            modelFqcn = "io.legado.app.core.host.readingcrypta.CryptaSpec",
-            hostFqcn = "io.legado.app.core.host.readingcrypta.ReadingcryptaHost",
-            statsFqcn = "io.legado.app.core.host.readingcrypta.ReadingcryptaStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcryptoporticus",
-            domain = "cryptoporticus",
-            displayName = "Readingcryptoporticus",
-            modelFqcn = "io.legado.app.core.host.readingcryptoporticus.CryptoporticusSpec",
-            hostFqcn = "io.legado.app.core.host.readingcryptoporticus.ReadingcryptoporticusHost",
-            statsFqcn = "io.legado.app.core.host.readingcryptoporticus.ReadingcryptoporticusStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcryptoporticus2",
-            domain = "misc",
-            displayName = "Readingcryptoporticus2",
-            modelFqcn = "io.legado.app.core.host.readingcryptoporticus2.CryptoporticusSpec",
-            hostFqcn = "io.legado.app.core.host.readingcryptoporticus2.Readingcryptoporticus2Host",
-            statsFqcn = "io.legado.app.core.host.readingcryptoporticus2.Readingcryptoporticus2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcubicularium",
-            domain = "misc",
-            displayName = "Readingcubicularium",
-            modelFqcn = "io.legado.app.core.host.readingcubicularium.CubiculariumSpec",
-            hostFqcn = "io.legado.app.core.host.readingcubicularium.ReadingcubiculariumHost",
-            statsFqcn = "io.legado.app.core.host.readingcubicularium.ReadingcubiculariumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcubiculum",
-            domain = "cubiculum",
-            displayName = "Readingcubiculum",
-            modelFqcn = "io.legado.app.core.host.readingcubiculum.CubiculumSpec",
-            hostFqcn = "io.legado.app.core.host.readingcubiculum.ReadingcubiculumHost",
-            statsFqcn = "io.legado.app.core.host.readingcubiculum.ReadingcubiculumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcubiculum2",
-            domain = "misc",
-            displayName = "Readingcubiculum2",
-            modelFqcn = "io.legado.app.core.host.readingcubiculum2.CubiculumSpec",
-            hostFqcn = "io.legado.app.core.host.readingcubiculum2.Readingcubiculum2Host",
-            statsFqcn = "io.legado.app.core.host.readingcubiculum2.Readingcubiculum2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingcurio",
-            domain = "misc",
-            displayName = "Readingcurio",
-            modelFqcn = "io.legado.app.core.host.readingcurio.CurioSpec",
-            hostFqcn = "io.legado.app.core.host.readingcurio.ReadingcurioHost",
-            statsFqcn = "io.legado.app.core.host.readingcurio.ReadingcurioStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingdawn",
-            domain = "misc",
-            displayName = "Readingdawn",
-            modelFqcn = "io.legado.app.core.host.readingdawn.DawnSpec",
-            hostFqcn = "io.legado.app.core.host.readingdawn.ReadingdawnHost",
-            statsFqcn = "io.legado.app.core.host.readingdawn.ReadingdawnStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingdiaeta",
-            domain = "misc",
-            displayName = "Readingdiaeta",
-            modelFqcn = "io.legado.app.core.host.readingdiaeta.DiaetaSpec",
-            hostFqcn = "io.legado.app.core.host.readingdiaeta.ReadingdiaetaHost",
-            statsFqcn = "io.legado.app.core.host.readingdiaeta.ReadingdiaetaStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingdiaeta3",
-            domain = "misc",
-            displayName = "Reading Diaeta3",
-            modelFqcn = "io.legado.app.core.host.readingdiaeta3.Diaeta3Spec",
-            hostFqcn = "io.legado.app.core.host.readingdiaeta3.ReadingDiaeta3Host",
-            statsFqcn = "io.legado.app.core.host.readingdiaeta3.Readingdiaeta3Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingdiarium",
-            domain = "misc",
-            displayName = "Readingdiarium",
-            modelFqcn = "io.legado.app.core.host.readingdiarium.DiariumSpec",
-            hostFqcn = "io.legado.app.core.host.readingdiarium.ReadingdiariumHost",
-            statsFqcn = "io.legado.app.core.host.readingdiarium.ReadingdiariumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingdiplinthius",
-            domain = "misc",
-            displayName = "Readingdiplinthius",
-            modelFqcn = "io.legado.app.core.host.readingdiplinthius.DiplinthiusSpec",
-            hostFqcn = "io.legado.app.core.host.readingdiplinthius.ReadingdiplinthiusHost",
-            statsFqcn = "io.legado.app.core.host.readingdiplinthius.ReadingdiplinthiusStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingdiplois",
-            domain = "misc",
-            displayName = "Readingdiplois",
-            modelFqcn = "io.legado.app.core.host.readingdiplois.DiploisSpec",
-            hostFqcn = "io.legado.app.core.host.readingdiplois.ReadingdiploisHost",
-            statsFqcn = "io.legado.app.core.host.readingdiplois.ReadingdiploisStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingdormitorium",
-            domain = "misc",
-            displayName = "Readingdormitorium",
-            modelFqcn = "io.legado.app.core.host.readingdormitorium.DormitoriumSpec",
-            hostFqcn = "io.legado.app.core.host.readingdormitorium.ReadingdormitoriumHost",
-            statsFqcn = "io.legado.app.core.host.readingdormitorium.ReadingdormitoriumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingdusk",
-            domain = "misc",
-            displayName = "Readingdusk",
-            modelFqcn = "io.legado.app.core.host.readingdusk.DuskSpec",
-            hostFqcn = "io.legado.app.core.host.readingdusk.ReadingduskHost",
-            statsFqcn = "io.legado.app.core.host.readingdusk.ReadingduskStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingephebeum",
-            domain = "misc",
-            displayName = "Readingephebeum",
-            modelFqcn = "io.legado.app.core.host.readingephebeum.EphebeumSpec",
-            hostFqcn = "io.legado.app.core.host.readingephebeum.ReadingephebeumHost",
-            statsFqcn = "io.legado.app.core.host.readingephebeum.ReadingephebeumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingexedra",
-            domain = "misc",
-            displayName = "Readingexedra",
-            modelFqcn = "io.legado.app.core.host.readingexedra.ExedraSpec",
-            hostFqcn = "io.legado.app.core.host.readingexedra.ReadingexedraHost",
-            statsFqcn = "io.legado.app.core.host.readingexedra.ReadingexedraStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingexhedra",
-            domain = "misc",
-            displayName = "Readingexhedra",
-            modelFqcn = "io.legado.app.core.host.readingexhedra.ExhedraSpec",
-            hostFqcn = "io.legado.app.core.host.readingexhedra.ReadingexhedraHost",
-            statsFqcn = "io.legado.app.core.host.readingexhedra.ReadingexhedraStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingfauces",
-            domain = "misc",
-            displayName = "Readingfauces",
-            modelFqcn = "io.legado.app.core.host.readingfauces.FaucesSpec",
-            hostFqcn = "io.legado.app.core.host.readingfauces.ReadingfaucesHost",
-            statsFqcn = "io.legado.app.core.host.readingfauces.ReadingfaucesStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingfold",
-            domain = "misc",
-            displayName = "Readingfold",
-            modelFqcn = "io.legado.app.core.host.readingfold.FoldSpec",
-            hostFqcn = "io.legado.app.core.host.readingfold.ReadingfoldHost",
-            statsFqcn = "io.legado.app.core.host.readingfold.ReadingfoldStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingfontwizard",
-            domain = "misc",
-            displayName = "Reading Font Wizard",
-            modelFqcn = "io.legado.app.core.host.readingfontwizard.WizardStep",
-            hostFqcn = "io.legado.app.core.host.readingfontwizard.ReadingFontWizardHost",
-            statsFqcn = "io.legado.app.core.host.readingfontwizard.ReadingFontWizardStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readinggable",
-            domain = "misc",
-            displayName = "Readinggable",
-            modelFqcn = "io.legado.app.core.host.readinggable.GableSpec",
-            hostFqcn = "io.legado.app.core.host.readinggable.ReadinggableHost",
-            statsFqcn = "io.legado.app.core.host.readinggable.ReadinggableStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readinggallery",
-            domain = "misc",
-            displayName = "Readinggallery",
-            modelFqcn = "io.legado.app.core.host.readinggallery.GallerySpec",
-            hostFqcn = "io.legado.app.core.host.readinggallery.ReadinggalleryHost",
-            statsFqcn = "io.legado.app.core.host.readinggallery.ReadinggalleryStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readinggarderobe",
-            domain = "misc",
-            displayName = "Readinggarderobe",
-            modelFqcn = "io.legado.app.core.host.readinggarderobe.GarderobeSpec",
-            hostFqcn = "io.legado.app.core.host.readinggarderobe.ReadinggarderobeHost",
-            statsFqcn = "io.legado.app.core.host.readinggarderobe.ReadinggarderobeStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readinggarth",
-            domain = "misc",
-            displayName = "Readinggarth",
-            modelFqcn = "io.legado.app.core.host.readinggarth.GarthSpec",
-            hostFqcn = "io.legado.app.core.host.readinggarth.ReadinggarthHost",
-            statsFqcn = "io.legado.app.core.host.readinggarth.ReadinggarthStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readinggazebo",
-            domain = "misc",
-            displayName = "Readinggazebo",
-            modelFqcn = "io.legado.app.core.host.readinggazebo.GazeboSpec",
-            hostFqcn = "io.legado.app.core.host.readinggazebo.ReadinggazeboHost",
-            statsFqcn = "io.legado.app.core.host.readinggazebo.ReadinggazeboStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readinggazophylacium",
-            domain = "misc",
-            displayName = "Readinggazophylacium",
-            modelFqcn = "io.legado.app.core.host.readinggazophylacium.GazophylaciumSpec",
-            hostFqcn = "io.legado.app.core.host.readinggazophylacium.ReadinggazophylaciumHost",
-            statsFqcn = "io.legado.app.core.host.readinggazophylacium.ReadinggazophylaciumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readinggazophylacium2",
-            domain = "misc",
-            displayName = "Reading Gazophylacium2",
-            modelFqcn = "io.legado.app.core.host.readinggazophylacium2.Gazophylacium2Spec",
-            hostFqcn = "io.legado.app.core.host.readinggazophylacium2.ReadingGazophylacium2Host",
-            statsFqcn = "io.legado.app.core.host.readinggazophylacium2.ReadingGazophylacium2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingglebe",
-            domain = "misc",
-            displayName = "Readingglebe",
-            modelFqcn = "io.legado.app.core.host.readingglebe.GlebeSpec",
-            hostFqcn = "io.legado.app.core.host.readingglebe.ReadingglebeHost",
-            statsFqcn = "io.legado.app.core.host.readingglebe.ReadingglebeStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readinggoal",
-            domain = "misc",
-            displayName = "Reading Goal",
-            modelFqcn = "io.legado.app.core.host.readinggoal.GoalTarget",
-            hostFqcn = "io.legado.app.core.host.readinggoal.ReadingGoalHost",
-            statsFqcn = "io.legado.app.core.host.readinggoal.ReadingGoalStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingherbarium",
-            domain = "misc",
-            displayName = "Readingherbarium",
-            modelFqcn = "io.legado.app.core.host.readingherbarium.HerbariumSpec",
-            hostFqcn = "io.legado.app.core.host.readingherbarium.ReadingherbariumHost",
-            statsFqcn = "io.legado.app.core.host.readingherbarium.ReadingherbariumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readinghorreum",
-            domain = "misc",
-            displayName = "Readinghorreum",
-            modelFqcn = "io.legado.app.core.host.readinghorreum.HorreumSpec",
-            hostFqcn = "io.legado.app.core.host.readinghorreum.ReadinghorreumHost",
-            statsFqcn = "io.legado.app.core.host.readinghorreum.ReadinghorreumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readinghourglass",
-            domain = "misc",
-            displayName = "Readinghourglass",
-            modelFqcn = "io.legado.app.core.host.readinghourglass.HourglassSpec",
-            hostFqcn = "io.legado.app.core.host.readinghourglass.ReadinghourglassHost",
-            statsFqcn = "io.legado.app.core.host.readinghourglass.ReadinghourglassStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readinghud",
-            domain = "misc",
-            displayName = "Reading Hud",
-            modelFqcn = "io.legado.app.core.host.readinghud.HudInfo",
-            hostFqcn = "io.legado.app.core.host.readinghud.ReadingHudHost",
-            statsFqcn = "io.legado.app.core.host.readinghud.ReadingHudStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingimpluvium",
-            domain = "misc",
-            displayName = "Readingimpluvium",
-            modelFqcn = "io.legado.app.core.host.readingimpluvium.ImpluviumSpec",
-            hostFqcn = "io.legado.app.core.host.readingimpluvium.ReadingimpluviumHost",
-            statsFqcn = "io.legado.app.core.host.readingimpluvium.ReadingimpluviumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readinginfirmary",
-            domain = "infirmary",
-            displayName = "Readinginfirmary",
-            modelFqcn = "io.legado.app.core.host.readinginfirmary.InfirmarySpec",
-            hostFqcn = "io.legado.app.core.host.readinginfirmary.ReadinginfirmaryHost",
-            statsFqcn = "io.legado.app.core.host.readinginfirmary.ReadinginfirmaryStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readinglaconicum",
-            domain = "misc",
-            displayName = "Readinglaconicum",
-            modelFqcn = "io.legado.app.core.host.readinglaconicum.LaconicumSpec",
-            hostFqcn = "io.legado.app.core.host.readinglaconicum.ReadinglaconicumHost",
-            statsFqcn = "io.legado.app.core.host.readinglaconicum.ReadinglaconicumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readinglantern",
-            domain = "misc",
-            displayName = "Readinglantern",
-            modelFqcn = "io.legado.app.core.host.readinglantern.LanternSpec",
-            hostFqcn = "io.legado.app.core.host.readinglantern.ReadinglanternHost",
-            statsFqcn = "io.legado.app.core.host.readinglantern.ReadinglanternStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readinglavabo",
-            domain = "misc",
-            displayName = "Readinglavabo",
-            modelFqcn = "io.legado.app.core.host.readinglavabo.LavaboSpec",
-            hostFqcn = "io.legado.app.core.host.readinglavabo.ReadinglavaboHost",
-            statsFqcn = "io.legado.app.core.host.readinglavabo.ReadinglavaboStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingleaflet",
-            domain = "misc",
-            displayName = "Readingleaflet",
-            modelFqcn = "io.legado.app.core.host.readingleaflet.LeafStyle",
-            hostFqcn = "io.legado.app.core.host.readingleaflet.ReadingleafletHost",
-            statsFqcn = "io.legado.app.core.host.readingleaflet.ReadingleafletStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readinglectern",
-            domain = "misc",
-            displayName = "Readinglectern",
-            modelFqcn = "io.legado.app.core.host.readinglectern.LecternSpec",
-            hostFqcn = "io.legado.app.core.host.readinglectern.ReadinglecternHost",
-            statsFqcn = "io.legado.app.core.host.readinglectern.ReadinglecternStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingledge",
-            domain = "misc",
-            displayName = "Readingledge",
-            modelFqcn = "io.legado.app.core.host.readingledge.LedgeSpec",
-            hostFqcn = "io.legado.app.core.host.readingledge.ReadingledgeHost",
-            statsFqcn = "io.legado.app.core.host.readingledge.ReadingledgeStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readinglibrarium",
-            domain = "misc",
-            displayName = "Librarium",
-            modelFqcn = "io.legado.app.core.host.readinglibrarium.LibrariumStage",
-            hostFqcn = "io.legado.app.core.host.readinglibrarium.LibrariumHost",
-            statsFqcn = "io.legado.app.core.host.readinglibrarium.LibrariumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readinglibrarium3",
-            domain = "misc",
-            displayName = "Reading Librarium3",
-            modelFqcn = "io.legado.app.core.host.readinglibrarium3.Librarium3Spec",
-            hostFqcn = "io.legado.app.core.host.readinglibrarium3.ReadingLibrarium3Host",
-            statsFqcn = "io.legado.app.core.host.readinglibrarium3.ReadingLibrarium3Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readinglintel",
-            domain = "misc",
-            displayName = "Readinglintel",
-            modelFqcn = "io.legado.app.core.host.readinglintel.LintelSpec",
-            hostFqcn = "io.legado.app.core.host.readinglintel.ReadinglintelHost",
-            statsFqcn = "io.legado.app.core.host.readinglintel.ReadinglintelStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readinglocutory",
-            domain = "misc",
-            displayName = "Readinglocutory",
-            modelFqcn = "io.legado.app.core.host.readinglocutory.LocutorySpec",
-            hostFqcn = "io.legado.app.core.host.readinglocutory.ReadinglocutoryHost",
-            statsFqcn = "io.legado.app.core.host.readinglocutory.ReadinglocutoryStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingloft",
-            domain = "misc",
-            displayName = "Readingloft",
-            modelFqcn = "io.legado.app.core.host.readingloft.LoftSpec",
-            hostFqcn = "io.legado.app.core.host.readingloft.ReadingloftHost",
-            statsFqcn = "io.legado.app.core.host.readingloft.ReadingloftStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingloggia",
-            domain = "misc",
-            displayName = "Readingloggia",
-            modelFqcn = "io.legado.app.core.host.readingloggia.LoggiaSpec",
-            hostFqcn = "io.legado.app.core.host.readingloggia.ReadingloggiaHost",
-            statsFqcn = "io.legado.app.core.host.readingloggia.ReadingloggiaStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingloggia2",
-            domain = "misc",
-            displayName = "Readingloggia2",
-            modelFqcn = "io.legado.app.core.host.readingloggia2.Loggia2Spec",
-            hostFqcn = "io.legado.app.core.host.readingloggia2.Readingloggia2Host",
-            statsFqcn = "io.legado.app.core.host.readingloggia2.Readingloggia2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingmeridian",
-            domain = "misc",
-            displayName = "Readingmeridian",
-            modelFqcn = "io.legado.app.core.host.readingmeridian.MeridianSpec",
-            hostFqcn = "io.legado.app.core.host.readingmeridian.ReadingmeridianHost",
-            statsFqcn = "io.legado.app.core.host.readingmeridian.ReadingmeridianStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingmews",
-            domain = "misc",
-            displayName = "Readingmews",
-            modelFqcn = "io.legado.app.core.host.readingmews.MewsSpec",
-            hostFqcn = "io.legado.app.core.host.readingmews.ReadingmewsHost",
-            statsFqcn = "io.legado.app.core.host.readingmews.ReadingmewsStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingmirror",
-            domain = "misc",
-            displayName = "Readingmirror",
-            modelFqcn = "io.legado.app.core.host.readingmirror.MirrorSpec",
-            hostFqcn = "io.legado.app.core.host.readingmirror.ReadingmirrorHost",
-            statsFqcn = "io.legado.app.core.host.readingmirror.ReadingmirrorStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingmisericord",
-            domain = "cord",
-            displayName = "Readingmisericord",
-            modelFqcn = "io.legado.app.core.host.readingmisericord.MisericordSpec",
-            hostFqcn = "io.legado.app.core.host.readingmisericord.ReadingmisericordHost",
-            statsFqcn = "io.legado.app.core.host.readingmisericord.ReadingmisericordStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingmodius",
-            domain = "misc",
-            displayName = "Readingmodius",
-            modelFqcn = "io.legado.app.core.host.readingmodius.ModiusSpec",
-            hostFqcn = "io.legado.app.core.host.readingmodius.ReadingmodiusHost",
-            statsFqcn = "io.legado.app.core.host.readingmodius.ReadingmodiusStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingmuniment",
-            domain = "misc",
-            displayName = "Readingmuniment",
-            modelFqcn = "io.legado.app.core.host.readingmuniment.MunimentSpec",
-            hostFqcn = "io.legado.app.core.host.readingmuniment.ReadingmunimentHost",
-            statsFqcn = "io.legado.app.core.host.readingmuniment.ReadingmunimentStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingnarthex",
-            domain = "misc",
-            displayName = "Readingnarthex",
-            modelFqcn = "io.legado.app.core.host.readingnarthex.NarthexSpec",
-            hostFqcn = "io.legado.app.core.host.readingnarthex.ReadingnarthexHost",
-            statsFqcn = "io.legado.app.core.host.readingnarthex.ReadingnarthexStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingnook",
-            domain = "misc",
-            displayName = "Readingnook",
-            modelFqcn = "io.legado.app.core.host.readingnook.NookSpec",
-            hostFqcn = "io.legado.app.core.host.readingnook.ReadingnookHost",
-            statsFqcn = "io.legado.app.core.host.readingnook.ReadingnookStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingodeon",
-            domain = "misc",
-            displayName = "Readingodeon",
-            modelFqcn = "io.legado.app.core.host.readingodeon.OdeonSpec",
-            hostFqcn = "io.legado.app.core.host.readingodeon.ReadingodeonHost",
-            statsFqcn = "io.legado.app.core.host.readingodeon.ReadingodeonStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingorangery",
-            domain = "misc",
-            displayName = "Readingorangery",
-            modelFqcn = "io.legado.app.core.host.readingorangery.OrangerySpec",
-            hostFqcn = "io.legado.app.core.host.readingorangery.ReadingorangeryHost",
-            statsFqcn = "io.legado.app.core.host.readingorangery.ReadingorangeryStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingoratory",
-            domain = "misc",
-            displayName = "Readingoratory",
-            modelFqcn = "io.legado.app.core.host.readingoratory.OratorySpec",
-            hostFqcn = "io.legado.app.core.host.readingoratory.ReadingoratoryHost",
-            statsFqcn = "io.legado.app.core.host.readingoratory.ReadingoratoryStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingoriel",
-            domain = "misc",
-            displayName = "Readingoriel",
-            modelFqcn = "io.legado.app.core.host.readingoriel.OrielSpec",
-            hostFqcn = "io.legado.app.core.host.readingoriel.ReadingorielHost",
-            statsFqcn = "io.legado.app.core.host.readingoriel.ReadingorielStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpalaestra",
-            domain = "misc",
-            displayName = "Readingpalaestra",
-            modelFqcn = "io.legado.app.core.host.readingpalaestra.PalaestraSpec",
-            hostFqcn = "io.legado.app.core.host.readingpalaestra.ReadingpalaestraHost",
-            statsFqcn = "io.legado.app.core.host.readingpalaestra.ReadingpalaestraStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpantheon",
-            domain = "misc",
-            displayName = "Readingpantheon",
-            modelFqcn = "io.legado.app.core.host.readingpantheon.PantheonSpec",
-            hostFqcn = "io.legado.app.core.host.readingpantheon.ReadingpantheonHost",
-            statsFqcn = "io.legado.app.core.host.readingpantheon.ReadingpantheonStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingparlor",
-            domain = "misc",
-            displayName = "Readingparlor",
-            modelFqcn = "io.legado.app.core.host.readingparlor.ParlorSpec",
-            hostFqcn = "io.legado.app.core.host.readingparlor.ReadingparlorHost",
-            statsFqcn = "io.legado.app.core.host.readingparlor.ReadingparlorStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingparlour",
-            domain = "misc",
-            displayName = "Readingparlour",
-            modelFqcn = "io.legado.app.core.host.readingparlour.ParlourSpec",
-            hostFqcn = "io.legado.app.core.host.readingparlour.ReadingparlourHost",
-            statsFqcn = "io.legado.app.core.host.readingparlour.ReadingparlourStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpavement",
-            domain = "misc",
-            displayName = "Readingpavement",
-            modelFqcn = "io.legado.app.core.host.readingpavement.PavementSpec",
-            hostFqcn = "io.legado.app.core.host.readingpavement.ReadingpavementHost",
-            statsFqcn = "io.legado.app.core.host.readingpavement.ReadingpavementStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpavilion",
-            domain = "misc",
-            displayName = "Readingpavilion",
-            modelFqcn = "io.legado.app.core.host.readingpavilion.PavilionSpec",
-            hostFqcn = "io.legado.app.core.host.readingpavilion.ReadingpavilionHost",
-            statsFqcn = "io.legado.app.core.host.readingpavilion.ReadingpavilionStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpergola",
-            domain = "misc",
-            displayName = "Readingpergola",
-            modelFqcn = "io.legado.app.core.host.readingpergola.PergolaSpec",
-            hostFqcn = "io.legado.app.core.host.readingpergola.ReadingpergolaHost",
-            statsFqcn = "io.legado.app.core.host.readingpergola.ReadingpergolaStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpergula",
-            domain = "misc",
-            displayName = "Readingpergula",
-            modelFqcn = "io.legado.app.core.host.readingpergula.PergulaSpec",
-            hostFqcn = "io.legado.app.core.host.readingpergula.ReadingpergulaHost",
-            statsFqcn = "io.legado.app.core.host.readingpergula.ReadingpergulaStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpergula2",
-            domain = "misc",
-            displayName = "Readingpergula2",
-            modelFqcn = "io.legado.app.core.host.readingpergula2.Pergula2Spec",
-            hostFqcn = "io.legado.app.core.host.readingpergula2.Readingpergula2Host",
-            statsFqcn = "io.legado.app.core.host.readingpergula2.Readingpergula2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingperipteros",
-            domain = "misc",
-            displayName = "Readingperipteros",
-            modelFqcn = "io.legado.app.core.host.readingperipteros.PeripterosSpec",
-            hostFqcn = "io.legado.app.core.host.readingperipteros.ReadingperipterosHost",
-            statsFqcn = "io.legado.app.core.host.readingperipteros.ReadingperipterosStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingperistyle",
-            domain = "peristyle",
-            displayName = "Readingperistyle",
-            modelFqcn = "io.legado.app.core.host.readingperistyle.PeristyleSpec",
-            hostFqcn = "io.legado.app.core.host.readingperistyle.ReadingperistyleHost",
-            statsFqcn = "io.legado.app.core.host.readingperistyle.ReadingperistyleStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingperistyle2",
-            domain = "misc",
-            displayName = "Readingperistyle2",
-            modelFqcn = "io.legado.app.core.host.readingperistyle2.PeristyleSpec",
-            hostFqcn = "io.legado.app.core.host.readingperistyle2.Readingperistyle2Host",
-            statsFqcn = "io.legado.app.core.host.readingperistyle2.Readingperistyle2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingperistylium",
-            domain = "misc",
-            displayName = "Readingperistylium",
-            modelFqcn = "io.legado.app.core.host.readingperistylium.PeristyliumSpec",
-            hostFqcn = "io.legado.app.core.host.readingperistylium.ReadingperistyliumHost",
-            statsFqcn = "io.legado.app.core.host.readingperistylium.ReadingperistyliumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingperistylium3",
-            domain = "misc",
-            displayName = "Readingperistylium3",
-            modelFqcn = "io.legado.app.core.host.readingperistylium3.Peristylium3Spec",
-            hostFqcn = "io.legado.app.core.host.readingperistylium3.Readingperistylium3Host",
-            statsFqcn = "io.legado.app.core.host.readingperistylium3.Readingperistylium3Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingphrontisterion",
-            domain = "misc",
-            displayName = "Readingphrontisterion",
-            modelFqcn = "io.legado.app.core.host.readingphrontisterion.PhrontisterionSpec",
-            hostFqcn = "io.legado.app.core.host.readingphrontisterion.ReadingphrontisterionHost",
-            statsFqcn = "io.legado.app.core.host.readingphrontisterion.ReadingphrontisterionStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingphrontisterion2",
-            domain = "misc",
-            displayName = "Reading Phrontisterion2",
-            modelFqcn = "io.legado.app.core.host.readingphrontisterion2.Phrontisterion2Spec",
-            hostFqcn = "io.legado.app.core.host.readingphrontisterion2.ReadingPhrontisterion2Host",
-            statsFqcn = "io.legado.app.core.host.readingphrontisterion2.ReadingPhrontisterion2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpinacotheca",
-            domain = "pinacotheca",
-            displayName = "Readingpinacotheca",
-            modelFqcn = "io.legado.app.core.host.readingpinacotheca.PinacothecaSpec",
-            hostFqcn = "io.legado.app.core.host.readingpinacotheca.ReadingpinacothecaHost",
-            statsFqcn = "io.legado.app.core.host.readingpinacotheca.ReadingpinacothecaStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpinacotheca2",
-            domain = "misc",
-            displayName = "Readingpinacotheca",
-            modelFqcn = "io.legado.app.core.host.readingpinacotheca2.PinacothecaSpec",
-            hostFqcn = "io.legado.app.core.host.readingpinacotheca2.ReadingpinacothecaHost",
-            statsFqcn = "io.legado.app.core.host.readingpinacotheca2.ReadingpinacothecaStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpinax10",
-            domain = "misc",
-            displayName = "Slip Accumulate",
-            modelFqcn = "io.legado.app.core.host.readingpinax10.SlipAccumulateModel",
-            hostFqcn = "io.legado.app.core.host.readingpinax10.SlipAccumulateHost",
-            statsFqcn = "io.legado.app.core.host.readingpinax10.SlipAccumulateStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpinax11",
-            domain = "misc",
-            displayName = "Slip Median",
-            modelFqcn = "io.legado.app.core.host.readingpinax11.SlipMedianModel",
-            hostFqcn = "io.legado.app.core.host.readingpinax11.SlipMedianHost",
-            statsFqcn = "io.legado.app.core.host.readingpinax11.SlipMedianStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpinax12",
-            domain = "misc",
-            displayName = "Slip Jitter",
-            modelFqcn = "io.legado.app.core.host.readingpinax12.SlipJitterModel",
-            hostFqcn = "io.legado.app.core.host.readingpinax12.SlipJitterHost",
-            statsFqcn = "io.legado.app.core.host.readingpinax12.SlipJitterStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpinax13",
-            domain = "misc",
-            displayName = "Slip Bimodal",
-            modelFqcn = "io.legado.app.core.host.readingpinax13.SlipBimodalModel",
-            hostFqcn = "io.legado.app.core.host.readingpinax13.SlipBimodalHost",
-            statsFqcn = "io.legado.app.core.host.readingpinax13.SlipBimodalStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpinax14",
-            domain = "misc",
-            displayName = "Slip Monotonic",
-            modelFqcn = "io.legado.app.core.host.readingpinax14.SlipMonotonicModel",
-            hostFqcn = "io.legado.app.core.host.readingpinax14.SlipMonotonicHost",
-            statsFqcn = "io.legado.app.core.host.readingpinax14.SlipMonotonicStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpinax15",
-            domain = "misc",
-            displayName = "Slip Gap Product",
-            modelFqcn = "io.legado.app.core.host.readingpinax15.SlipGapProductModel",
-            hostFqcn = "io.legado.app.core.host.readingpinax15.SlipGapProductHost",
-            statsFqcn = "io.legado.app.core.host.readingpinax15.SlipGapProductStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpinax16",
-            domain = "misc",
-            displayName = "Slip Weighted Window",
-            modelFqcn = "io.legado.app.core.host.readingpinax16.SlipWeightedWindowModel",
-            hostFqcn = "io.legado.app.core.host.readingpinax16.SlipWeightedWindowHost",
-            statsFqcn = "io.legado.app.core.host.readingpinax16.SlipWeightedWindowStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpinax2",
-            domain = "misc",
-            displayName = "Readingpinax2",
-            modelFqcn = "io.legado.app.core.host.readingpinax2.Pinax2Spec",
-            hostFqcn = "io.legado.app.core.host.readingpinax2.Readingpinax2Host",
-            statsFqcn = "io.legado.app.core.host.readingpinax2.Readingpinax2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpinax3",
-            domain = "misc",
-            displayName = "Pinax",
-            modelFqcn = "io.legado.app.core.host.readingpinax3.PinaxModel",
-            hostFqcn = "io.legado.app.core.host.readingpinax3.PinaxHost",
-            statsFqcn = "io.legado.app.core.host.readingpinax3.PinaxStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpinax4",
-            domain = "misc",
-            displayName = "Slip",
-            modelFqcn = "io.legado.app.core.host.readingpinax4.SlipModel",
-            hostFqcn = "io.legado.app.core.host.readingpinax4.SlipHost",
-            statsFqcn = "io.legado.app.core.host.readingpinax4.SlipStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpinax5",
-            domain = "misc",
-            displayName = "Slip Gap",
-            modelFqcn = "io.legado.app.core.host.readingpinax5.SlipGapModel",
-            hostFqcn = "io.legado.app.core.host.readingpinax5.SlipGapHost",
-            statsFqcn = "io.legado.app.core.host.readingpinax5.SlipGapStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpinax6",
-            domain = "misc",
-            displayName = "Slip Step",
-            modelFqcn = "io.legado.app.core.host.readingpinax6.SlipStepModel",
-            hostFqcn = "io.legado.app.core.host.readingpinax6.SlipStepHost",
-            statsFqcn = "io.legado.app.core.host.readingpinax6.SlipStepStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpinax7",
-            domain = "misc",
-            displayName = "Slip Margin Window",
-            modelFqcn = "io.legado.app.core.host.readingpinax7.SlipMarginWindowModel",
-            hostFqcn = "io.legado.app.core.host.readingpinax7.SlipMarginWindowHost",
-            statsFqcn = "io.legado.app.core.host.readingpinax7.SlipMarginWindowStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpinax8",
-            domain = "misc",
-            displayName = "Slip Band Ema",
-            modelFqcn = "io.legado.app.core.host.readingpinax8.SlipBandEmaModel",
-            hostFqcn = "io.legado.app.core.host.readingpinax8.SlipBandEmaHost",
-            statsFqcn = "io.legado.app.core.host.readingpinax8.SlipBandEmaStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpinax9",
-            domain = "misc",
-            displayName = "Slip Gate Stage",
-            modelFqcn = "io.legado.app.core.host.readingpinax9.SlipGateStageModel",
-            hostFqcn = "io.legado.app.core.host.readingpinax9.SlipGateStageHost",
-            statsFqcn = "io.legado.app.core.host.readingpinax9.SlipGateStageStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingplatea",
-            domain = "misc",
-            displayName = "Reading Platea",
-            modelFqcn = "io.legado.app.core.host.readingplatea.PlateaSpec",
-            hostFqcn = "io.legado.app.core.host.readingplatea.ReadingPlateaHost",
-            statsFqcn = "io.legado.app.core.host.readingplatea.ReadingPlateaStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingplinth",
-            domain = "misc",
-            displayName = "Readingplinth",
-            modelFqcn = "io.legado.app.core.host.readingplinth.PlinthSpec",
-            hostFqcn = "io.legado.app.core.host.readingplinth.ReadingplinthHost",
-            statsFqcn = "io.legado.app.core.host.readingplinth.ReadingplinthStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpluteum",
-            domain = "misc",
-            displayName = "Readingpluteum",
-            modelFqcn = "io.legado.app.core.host.readingpluteum.PluteumSpec",
-            hostFqcn = "io.legado.app.core.host.readingpluteum.ReadingpluteumHost",
-            statsFqcn = "io.legado.app.core.host.readingpluteum.ReadingpluteumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingporch",
-            domain = "misc",
-            displayName = "Readingporch",
-            modelFqcn = "io.legado.app.core.host.readingporch.PorchSpec",
-            hostFqcn = "io.legado.app.core.host.readingporch.ReadingporchHost",
-            statsFqcn = "io.legado.app.core.host.readingporch.ReadingporchStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingporticus",
-            domain = "misc",
-            displayName = "Readingporticus",
-            modelFqcn = "io.legado.app.core.host.readingporticus.PorticusSpec",
-            hostFqcn = "io.legado.app.core.host.readingporticus.ReadingporticusHost",
-            statsFqcn = "io.legado.app.core.host.readingporticus.ReadingporticusStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpronaos",
-            domain = "misc",
-            displayName = "Readingpronaos",
-            modelFqcn = "io.legado.app.core.host.readingpronaos.PronaosSpec",
-            hostFqcn = "io.legado.app.core.host.readingpronaos.ReadingpronaosHost",
-            statsFqcn = "io.legado.app.core.host.readingpronaos.ReadingpronaosStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpropylaeum",
-            domain = "misc",
-            displayName = "Readingpropylaeum",
-            modelFqcn = "io.legado.app.core.host.readingpropylaeum.PropylaeumSpec",
-            hostFqcn = "io.legado.app.core.host.readingpropylaeum.ReadingpropylaeumHost",
-            statsFqcn = "io.legado.app.core.host.readingpropylaeum.ReadingpropylaeumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpulpit",
-            domain = "pit",
-            displayName = "Readingpulpit",
-            modelFqcn = "io.legado.app.core.host.readingpulpit.PulpitSpec",
-            hostFqcn = "io.legado.app.core.host.readingpulpit.ReadingpulpitHost",
-            statsFqcn = "io.legado.app.core.host.readingpulpit.ReadingpulpitStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpulpitum",
-            domain = "misc",
-            displayName = "Readingpulpitum",
-            modelFqcn = "io.legado.app.core.host.readingpulpitum.PulpitumSpec",
-            hostFqcn = "io.legado.app.core.host.readingpulpitum.ReadingpulpitumHost",
-            statsFqcn = "io.legado.app.core.host.readingpulpitum.ReadingpulpitumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpulpitum3",
-            domain = "misc",
-            displayName = "Readingpulpitum3",
-            modelFqcn = "io.legado.app.core.host.readingpulpitum3.Pulpitum3Spec",
-            hostFqcn = "io.legado.app.core.host.readingpulpitum3.Readingpulpitum3Host",
-            statsFqcn = "io.legado.app.core.host.readingpulpitum3.Readingpulpitum3Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingpyx",
-            domain = "misc",
-            displayName = "Readingpyx",
-            modelFqcn = "io.legado.app.core.host.readingpyx.PyxSpec",
-            hostFqcn = "io.legado.app.core.host.readingpyx.ReadingpyxHost",
-            statsFqcn = "io.legado.app.core.host.readingpyx.ReadingpyxStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingquires",
-            domain = "misc",
-            displayName = "Readingquires",
-            modelFqcn = "io.legado.app.core.host.readingquires.QuiresParagraph",
-            hostFqcn = "io.legado.app.core.host.readingquires.ReadingquiresHost",
-            statsFqcn = "io.legado.app.core.host.readingquires.ReadingquiresStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingrefectorium",
-            domain = "misc",
-            displayName = "Readingrefectorium",
-            modelFqcn = "io.legado.app.core.host.readingrefectorium.RefectoriumSpec",
-            hostFqcn = "io.legado.app.core.host.readingrefectorium.ReadingrefectoriumHost",
-            statsFqcn = "io.legado.app.core.host.readingrefectorium.ReadingrefectoriumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingrefectory",
-            domain = "misc",
-            displayName = "Readingrefectory",
-            modelFqcn = "io.legado.app.core.host.readingrefectory.RefectorySpec",
-            hostFqcn = "io.legado.app.core.host.readingrefectory.ReadingrefectoryHost",
-            statsFqcn = "io.legado.app.core.host.readingrefectory.ReadingrefectoryStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingribbon",
-            domain = "misc",
-            displayName = "Readingribbon",
-            modelFqcn = "io.legado.app.core.host.readingribbon.RibbonSpec",
-            hostFqcn = "io.legado.app.core.host.readingribbon.ReadingribbonHost",
-            statsFqcn = "io.legado.app.core.host.readingribbon.ReadingribbonStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingscalae2",
-            domain = "misc",
-            displayName = "Readingscalae2",
-            modelFqcn = "io.legado.app.core.host.readingscalae2.Scalae2Spec",
-            hostFqcn = "io.legado.app.core.host.readingscalae2.Readingscalae2Host",
-            statsFqcn = "io.legado.app.core.host.readingscalae2.Readingscalae2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingschola",
-            domain = "misc",
-            displayName = "Readingschola",
-            modelFqcn = "io.legado.app.core.host.readingschola.ScholaSpec",
-            hostFqcn = "io.legado.app.core.host.readingschola.ReadingscholaHost",
-            statsFqcn = "io.legado.app.core.host.readingschola.ReadingscholaStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingscriniolum",
-            domain = "misc",
-            displayName = "Readingscriniolum",
-            modelFqcn = "io.legado.app.core.host.readingscriniolum.ScriniolumSpec",
-            hostFqcn = "io.legado.app.core.host.readingscriniolum.ReadingscriniolumHost",
-            statsFqcn = "io.legado.app.core.host.readingscriniolum.ReadingscriniolumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingscrinium",
-            domain = "scrinium",
-            displayName = "Readingscrinium",
-            modelFqcn = "io.legado.app.core.host.readingscrinium.ScriniumSpec",
-            hostFqcn = "io.legado.app.core.host.readingscrinium.ReadingscriniumHost",
-            statsFqcn = "io.legado.app.core.host.readingscrinium.ReadingscriniumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingscrinium2",
-            domain = "misc",
-            displayName = "Readingscrinium2",
-            modelFqcn = "io.legado.app.core.host.readingscrinium2.ScriniumSpec",
-            hostFqcn = "io.legado.app.core.host.readingscrinium2.Readingscrinium2Host",
-            statsFqcn = "io.legado.app.core.host.readingscrinium2.Readingscrinium2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingscriptorium",
-            domain = "scriptorium",
-            displayName = "Readingscriptorium",
-            modelFqcn = "io.legado.app.core.host.readingscriptorium.ScriptoriumSpec",
-            hostFqcn = "io.legado.app.core.host.readingscriptorium.ReadingscriptoriumHost",
-            statsFqcn = "io.legado.app.core.host.readingscriptorium.ReadingscriptoriumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingscriptorium2",
-            domain = "misc",
-            displayName = "Readingscriptorium2",
-            modelFqcn = "io.legado.app.core.host.readingscriptorium2.Scriptorium2Spec",
-            hostFqcn = "io.legado.app.core.host.readingscriptorium2.Readingscriptorium2Host",
-            statsFqcn = "io.legado.app.core.host.readingscriptorium2.Readingscriptorium2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingscriptorium3",
-            domain = "misc",
-            displayName = "Reading Scriptorium3",
-            modelFqcn = "io.legado.app.core.host.readingscriptorium3.Scriptorium3Spec",
-            hostFqcn = "io.legado.app.core.host.readingscriptorium3.ReadingScriptorium3Host",
-            statsFqcn = "io.legado.app.core.host.readingscriptorium3.ReadingScriptorium3Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingsession",
-            domain = "misc",
-            displayName = "Reading Session",
-            modelFqcn = "io.legado.app.core.host.readingsession.SessionState",
-            hostFqcn = "io.legado.app.core.host.readingsession.ReadingSessionHost",
-            statsFqcn = "io.legado.app.core.host.readingsession.ReadingSessionStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingshadow",
-            domain = "misc",
-            displayName = "Readingshadow",
-            modelFqcn = "io.legado.app.core.host.readingshadow.ShadowSpec",
-            hostFqcn = "io.legado.app.core.host.readingshadow.ReadingshadowHost",
-            statsFqcn = "io.legado.app.core.host.readingshadow.ReadingshadowStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingsignature",
-            domain = "misc",
-            displayName = "Readingsignature",
-            modelFqcn = "io.legado.app.core.host.readingsignature.PageMark",
-            hostFqcn = "io.legado.app.core.host.readingsignature.ReadingsignatureHost",
-            statsFqcn = "io.legado.app.core.host.readingsignature.ReadingsignatureStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingsolarium",
-            domain = "solarium",
-            displayName = "Readingsolarium",
-            modelFqcn = "io.legado.app.core.host.readingsolarium.SolariumSpec",
-            hostFqcn = "io.legado.app.core.host.readingsolarium.ReadingsolariumHost",
-            statsFqcn = "io.legado.app.core.host.readingsolarium.ReadingsolariumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingspeed",
-            domain = "misc",
-            displayName = "Reading Speed",
-            modelFqcn = "io.legado.app.core.host.readingspeed.SpeedSample",
-            hostFqcn = "io.legado.app.core.host.readingspeed.ReadingSpeedHost",
-            statsFqcn = "io.legado.app.core.host.readingspeed.ReadingSpeedStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingsprint",
-            domain = "misc",
-            displayName = "Reading Sprint",
-            modelFqcn = "io.legado.app.core.host.readingsprint.SprintGoal",
-            hostFqcn = "io.legado.app.core.host.readingsprint.ReadingSprintHost",
-            statsFqcn = "io.legado.app.core.host.readingsprint.ReadingSprintStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingstair",
-            domain = "misc",
-            displayName = "Readingstair",
-            modelFqcn = "io.legado.app.core.host.readingstair.StairSpec",
-            hostFqcn = "io.legado.app.core.host.readingstair.ReadingstairHost",
-            statsFqcn = "io.legado.app.core.host.readingstair.ReadingstairStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingstatschart",
-            domain = "chart",
-            displayName = "Reading Stats Chart",
-            modelFqcn = "io.legado.app.core.host.readingstatschart.RangeKind",
-            hostFqcn = "io.legado.app.core.host.readingstatschart.ReadingStatsChartHost",
-            statsFqcn = "io.legado.app.core.host.readingstatschart.ReadingStatsChartStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingstele",
-            domain = "misc",
-            displayName = "Readingstele",
-            modelFqcn = "io.legado.app.core.host.readingstele.SteleSpec",
-            hostFqcn = "io.legado.app.core.host.readingstele.ReadingsteleHost",
-            statsFqcn = "io.legado.app.core.host.readingstele.ReadingsteleStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingstoa",
-            domain = "misc",
-            displayName = "Readingstoa",
-            modelFqcn = "io.legado.app.core.host.readingstoa.StoaSpec",
-            hostFqcn = "io.legado.app.core.host.readingstoa.ReadingstoaHost",
-            statsFqcn = "io.legado.app.core.host.readingstoa.ReadingstoaStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingstudy",
-            domain = "misc",
-            displayName = "Readingstudy",
-            modelFqcn = "io.legado.app.core.host.readingstudy.StudySpec",
-            hostFqcn = "io.legado.app.core.host.readingstudy.ReadingstudyHost",
-            statsFqcn = "io.legado.app.core.host.readingstudy.ReadingstudyStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingtaberna",
-            domain = "misc",
-            displayName = "Readingtaberna",
-            modelFqcn = "io.legado.app.core.host.readingtaberna.TabernaSpec",
-            hostFqcn = "io.legado.app.core.host.readingtaberna.ReadingtabernaHost",
-            statsFqcn = "io.legado.app.core.host.readingtaberna.ReadingtabernaStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingtablinum",
-            domain = "tablinum",
-            displayName = "Readingtablinum",
-            modelFqcn = "io.legado.app.core.host.readingtablinum.TablinumSpec",
-            hostFqcn = "io.legado.app.core.host.readingtablinum.ReadingtablinumHost",
-            statsFqcn = "io.legado.app.core.host.readingtablinum.ReadingtablinumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingtablinum2",
-            domain = "misc",
-            displayName = "Readingtablinum2",
-            modelFqcn = "io.legado.app.core.host.readingtablinum2.TablinumSpec",
-            hostFqcn = "io.legado.app.core.host.readingtablinum2.Readingtablinum2Host",
-            statsFqcn = "io.legado.app.core.host.readingtablinum2.Readingtablinum2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingtabularium",
-            domain = "misc",
-            displayName = "Readingtabularium",
-            modelFqcn = "io.legado.app.core.host.readingtabularium.TabulariumSpec",
-            hostFqcn = "io.legado.app.core.host.readingtabularium.ReadingtabulariumHost",
-            statsFqcn = "io.legado.app.core.host.readingtabularium.ReadingtabulariumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingtabularium3",
-            domain = "misc",
-            displayName = "Reading Tabularium3",
-            modelFqcn = "io.legado.app.core.host.readingtabularium3.Tabularium3Spec",
-            hostFqcn = "io.legado.app.core.host.readingtabularium3.ReadingTabularium3Host",
-            statsFqcn = "io.legado.app.core.host.readingtabularium3.Readingtabularium3Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingterrace",
-            domain = "misc",
-            displayName = "Readingterrace",
-            modelFqcn = "io.legado.app.core.host.readingterrace.TerraceSpec",
-            hostFqcn = "io.legado.app.core.host.readingterrace.ReadingterraceHost",
-            statsFqcn = "io.legado.app.core.host.readingterrace.ReadingterraceStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingtheme",
-            domain = "misc",
-            displayName = "Reading Theme",
-            modelFqcn = "io.legado.app.core.host.readingtheme.ReadingThemeModel",
-            hostFqcn = "io.legado.app.core.host.readingtheme.ReadingThemeHost",
-            statsFqcn = "io.legado.app.core.host.readingtheme.ReadingThemeStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingthermae",
-            domain = "misc",
-            displayName = "Readingthermae",
-            modelFqcn = "io.legado.app.core.host.readingthermae.ThermaeStage",
-            hostFqcn = "io.legado.app.core.host.readingthermae.ReadingthermaeHost",
-            statsFqcn = "io.legado.app.core.host.readingthermae.ReadingthermaeStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingthermae2",
-            domain = "misc",
-            displayName = "Reading Thermae2",
-            modelFqcn = "io.legado.app.core.host.readingthermae2.Thermae2Spec",
-            hostFqcn = "io.legado.app.core.host.readingthermae2.ReadingThermae2Host",
-            statsFqcn = "io.legado.app.core.host.readingthermae2.ReadingThermae2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingthermopolium",
-            domain = "misc",
-            displayName = "Readingthermopolium",
-            modelFqcn = "io.legado.app.core.host.readingthermopolium.ThermopoliumSpec",
-            hostFqcn = "io.legado.app.core.host.readingthermopolium.ReadingthermopoliumHost",
-            statsFqcn = "io.legado.app.core.host.readingthermopolium.ReadingthermopoliumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingtholos",
-            domain = "misc",
-            displayName = "Readingtholos",
-            modelFqcn = "io.legado.app.core.host.readingtholos.TholosSpec",
-            hostFqcn = "io.legado.app.core.host.readingtholos.ReadingtholosHost",
-            statsFqcn = "io.legado.app.core.host.readingtholos.ReadingtholosStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingtimer",
-            domain = "misc",
-            displayName = "Reading Timer",
-            modelFqcn = "io.legado.app.core.host.readingtimer.TimerState",
-            hostFqcn = "io.legado.app.core.host.readingtimer.ReadingTimerHost",
-            statsFqcn = "io.legado.app.core.host.readingtimer.ReadingTimerStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingtransom",
-            domain = "misc",
-            displayName = "Readingtransom",
-            modelFqcn = "io.legado.app.core.host.readingtransom.TransomSpec",
-            hostFqcn = "io.legado.app.core.host.readingtransom.ReadingtransomHost",
-            statsFqcn = "io.legado.app.core.host.readingtransom.ReadingtransomStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingtriclinium",
-            domain = "misc",
-            displayName = "Readingtriclinium",
-            modelFqcn = "io.legado.app.core.host.readingtriclinium.TricliniumSpec",
-            hostFqcn = "io.legado.app.core.host.readingtriclinium.ReadingtricliniumHost",
-            statsFqcn = "io.legado.app.core.host.readingtriclinium.ReadingtricliniumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingveranda",
-            domain = "veranda",
-            displayName = "Readingveranda",
-            modelFqcn = "io.legado.app.core.host.readingveranda.VerandaSpec",
-            hostFqcn = "io.legado.app.core.host.readingveranda.ReadingverandaHost",
-            statsFqcn = "io.legado.app.core.host.readingveranda.ReadingverandaStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingverge",
-            domain = "misc",
-            displayName = "Readingverge",
-            modelFqcn = "io.legado.app.core.host.readingverge.VergeSpec",
-            hostFqcn = "io.legado.app.core.host.readingverge.ReadingvergeHost",
-            statsFqcn = "io.legado.app.core.host.readingverge.ReadingvergeStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingvestiarium",
-            domain = "misc",
-            displayName = "Readingvestiarium",
-            modelFqcn = "io.legado.app.core.host.readingvestiarium.VestiariumSpec",
-            hostFqcn = "io.legado.app.core.host.readingvestiarium.ReadingvestiariumHost",
-            statsFqcn = "io.legado.app.core.host.readingvestiarium.ReadingvestiariumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingvestiarium2",
-            domain = "misc",
-            displayName = "Reading Vestiarium2",
-            modelFqcn = "io.legado.app.core.host.readingvestiarium2.Vestiarium2Spec",
-            hostFqcn = "io.legado.app.core.host.readingvestiarium2.ReadingVestiarium2Host",
-            statsFqcn = "io.legado.app.core.host.readingvestiarium2.ReadingVestiarium2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingvestibule",
-            domain = "misc",
-            displayName = "Readingvestibule",
-            modelFqcn = "io.legado.app.core.host.readingvestibule.VestibuleSpec",
-            hostFqcn = "io.legado.app.core.host.readingvestibule.ReadingvestibuleHost",
-            statsFqcn = "io.legado.app.core.host.readingvestibule.ReadingvestibuleStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingvestibulum",
-            domain = "misc",
-            displayName = "Readingvestibulum",
-            modelFqcn = "io.legado.app.core.host.readingvestibulum.VestibulumSpec",
-            hostFqcn = "io.legado.app.core.host.readingvestibulum.ReadingvestibulumHost",
-            statsFqcn = "io.legado.app.core.host.readingvestibulum.ReadingvestibulumStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingvestibulum2",
-            domain = "misc",
-            displayName = "Readingvestibulum2",
-            modelFqcn = "io.legado.app.core.host.readingvestibulum2.Vestibulum2Spec",
-            hostFqcn = "io.legado.app.core.host.readingvestibulum2.Readingvestibulum2Host",
-            statsFqcn = "io.legado.app.core.host.readingvestibulum2.Readingvestibulum2Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingvestry",
-            domain = "misc",
-            displayName = "Readingvestry",
-            modelFqcn = "io.legado.app.core.host.readingvestry.VestrySpec",
-            hostFqcn = "io.legado.app.core.host.readingvestry.ReadingvestryHost",
-            statsFqcn = "io.legado.app.core.host.readingvestry.ReadingvestryStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingxystus",
-            domain = "misc",
-            displayName = "Readingxystus",
-            modelFqcn = "io.legado.app.core.host.readingxystus.XystusSpec",
-            hostFqcn = "io.legado.app.core.host.readingxystus.ReadingxystusHost",
-            statsFqcn = "io.legado.app.core.host.readingxystus.ReadingxystusStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readingxystus3",
-            domain = "misc",
-            displayName = "Reading Xystus3",
-            modelFqcn = "io.legado.app.core.host.readingxystus3.Xystus3Spec",
-            hostFqcn = "io.legado.app.core.host.readingxystus3.ReadingXystus3Host",
-            statsFqcn = "io.legado.app.core.host.readingxystus3.Readingxystus3Stats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readpos",
-            domain = "misc",
-            displayName = "Read Pos",
-            modelFqcn = "io.legado.app.core.host.readpos.PosState",
-            hostFqcn = "io.legado.app.core.host.readpos.ReadPosHost",
-            statsFqcn = "io.legado.app.core.host.readpos.ReadPosStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readprogress",
-            domain = "misc",
-            displayName = "Read Progress",
-            modelFqcn = "io.legado.app.core.host.readprogress.VolumePlan",
-            hostFqcn = "io.legado.app.core.host.readprogress.ReadProgressHost",
-            statsFqcn = "io.legado.app.core.host.readprogress.ReadProgressStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readrestore",
-            domain = "misc",
-            displayName = "Read Restore",
-            modelFqcn = "io.legado.app.core.host.readrestore.Snapshot",
-            hostFqcn = "io.legado.app.core.host.readrestore.ReadRestoreHost",
-            statsFqcn = "io.legado.app.core.host.readrestore.ReadRestoreStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readseal",
-            domain = "seal",
-            displayName = "Readseal",
-            modelFqcn = "io.legado.app.core.host.readseal.SealDot",
-            hostFqcn = "io.legado.app.core.host.readseal.ReadsealHost",
-            statsFqcn = "io.legado.app.core.host.readseal.ReadsealStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readstats",
-            domain = "misc",
-            displayName = "readstats",
-            modelFqcn = null,
-            hostFqcn = null,
-            statsFqcn = null,
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.readtimer",
-            domain = "misc",
-            displayName = "Read Timer",
-            modelFqcn = "io.legado.app.core.host.readtimer.ReadTimerBounds",
-            hostFqcn = "io.legado.app.core.host.readtimer.ReadTimerHost",
-            statsFqcn = "io.legado.app.core.host.readtimer.ReadTimerStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.recycle2",
-            domain = "misc",
-            displayName = "recycle2",
-            modelFqcn = null,
-            hostFqcn = null,
-            statsFqcn = "io.legado.app.core.host.recycle2.RecycleStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.redpasteweight",
-            domain = "weight",
-            displayName = "Redpaste Weight",
-            modelFqcn = "io.legado.app.core.host.redpasteweight.WeightScheme",
-            hostFqcn = "io.legado.app.core.host.redpasteweight.RedpasteWeightHost",
-            statsFqcn = "io.legado.app.core.host.redpasteweight.RedpasteWeightStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.reedbundleblank",
-            domain = "blank",
-            displayName = "Reedbundle Blank",
-            modelFqcn = "io.legado.app.core.host.reedbundleblank.ReedbundleBlankConst",
-            hostFqcn = "io.legado.app.core.host.reedbundleblank.ReedbundleBlankHost",
-            statsFqcn = "io.legado.app.core.host.reedbundleblank.BlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.reedmouthblank",
-            domain = "blank",
-            displayName = "Reedmouth Blank",
-            modelFqcn = "io.legado.app.core.host.reedmouthblank.ReedmouthBlankStatus",
-            hostFqcn = "io.legado.app.core.host.reedmouthblank.ReedmouthBlankHost",
-            statsFqcn = "io.legado.app.core.host.reedmouthblank.ReedmouthBlankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.reflectblank",
-            domain = "blank",
-            displayName = "Blank Guard",
-            modelFqcn = "io.legado.app.core.host.reflectblank.BlankGuardModel",
-            hostFqcn = "io.legado.app.core.host.reflectblank.BlankGuardHost",
-            statsFqcn = "io.legado.app.core.host.reflectblank.BlankGuardStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.regexblank",
-            domain = "blank",
-            displayName = "Regexblank",
-            modelFqcn = "io.legado.app.core.host.regexblank.BlankCause",
-            hostFqcn = "io.legado.app.core.host.regexblank.RegexblankHost",
-            statsFqcn = "io.legado.app.core.host.regexblank.RegexblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.regexdebug",
-            domain = "misc",
-            displayName = "Regexdebug",
-            modelFqcn = "io.legado.app.core.host.regexdebug.DebugSpan",
-            hostFqcn = "io.legado.app.core.host.regexdebug.RegexdebugHost",
-            statsFqcn = "io.legado.app.core.host.regexdebug.RegexdebugStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.regexpick",
-            domain = "misc",
-            displayName = "Regexpick",
-            modelFqcn = "io.legado.app.core.host.regexpick.PickRule",
-            hostFqcn = "io.legado.app.core.host.regexpick.RegexpickHost",
-            statsFqcn = "io.legado.app.core.host.regexpick.RegexpickStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.regextest",
-            domain = "misc",
-            displayName = "Regextest",
-            modelFqcn = "io.legado.app.core.host.regextest.TestSpan",
-            hostFqcn = "io.legado.app.core.host.regextest.RegextestHost",
-            statsFqcn = "io.legado.app.core.host.regextest.RegextestStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.relativitylab",
-            domain = "misc",
-            displayName = "Relativity Lab",
-            modelFqcn = "io.legado.app.core.host.relativitylab.LabStep",
-            hostFqcn = "io.legado.app.core.host.relativitylab.RelativityLabHost",
-            statsFqcn = "io.legado.app.core.host.relativitylab.RelativityLabStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.relaystep",
-            domain = "step",
-            displayName = "Relay Step",
-            modelFqcn = "io.legado.app.core.host.relaystep.RelayTier",
-            hostFqcn = "io.legado.app.core.host.relaystep.RelayStepHost",
-            statsFqcn = "io.legado.app.core.host.relaystep.StepBatchStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.relichunt",
-            domain = "misc",
-            displayName = "Relichunt",
-            modelFqcn = "io.legado.app.core.host.relichunt.ClueSpec",
-            hostFqcn = "io.legado.app.core.host.relichunt.RelichuntHost",
-            statsFqcn = "io.legado.app.core.host.relichunt.RelichuntStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.relicmerge",
-            domain = "misc",
-            displayName = "Relicmerge",
-            modelFqcn = "io.legado.app.core.host.relicmerge.MergeRecord",
-            hostFqcn = "io.legado.app.core.host.relicmerge.RelicmergeHost",
-            statsFqcn = "io.legado.app.core.host.relicmerge.RelicmergeStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.relicnote",
-            domain = "note",
-            displayName = "Relicnote",
-            modelFqcn = "io.legado.app.core.host.relicnote.SourceRef",
-            hostFqcn = "io.legado.app.core.host.relicnote.RelicnoteHost",
-            statsFqcn = "io.legado.app.core.host.relicnote.RelicnoteStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.relicscan",
-            domain = "misc",
-            displayName = "Relicscan",
-            modelFqcn = "io.legado.app.core.host.relicscan.ScanEntry",
-            hostFqcn = "io.legado.app.core.host.relicscan.RelicscanHost",
-            statsFqcn = "io.legado.app.core.host.relicscan.RelicscanStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
             pkg = "io.legado.app.core.host.reliefblank",
             domain = "blank",
             displayName = "Reliefblank",
             modelFqcn = "io.legado.app.core.host.reliefblank.BlankKind",
             hostFqcn = "io.legado.app.core.host.reliefblank.ReliefblankHost",
             statsFqcn = "io.legado.app.core.host.reliefblank.ReliefblankStats",
-            dependsOnAndroid = false
-        ),
-        HostEntry(
-            pkg = "io.legado.app.core.host.reliefdepthweight",
-            domain = "weight",
-            displayName = "Reliefdepth Weight",
-            modelFqcn = "io.legado.app.core.host.reliefdepthweight.ReliefdepthWeightPiece",
-            hostFqcn = "io.legado.app.core.host.reliefdepthweight.ReliefdepthWeightHost",
-            statsFqcn = "io.legado.app.core.host.reliefdepthweight.ReliefdepthWeightStats",
             dependsOnAndroid = false
         ),
         HostEntry(
@@ -4501,6 +37,4461 @@ internal object HostCatalogShard03 {
             modelFqcn = "io.legado.app.core.host.reliefpress.PressKind",
             hostFqcn = "io.legado.app.core.host.reliefpress.ReliefpressHost",
             statsFqcn = "io.legado.app.core.host.reliefpress.ReliefpressStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.remindblank",
+            domain = "blank",
+            displayName = "Remindblank",
+            modelFqcn = "io.legado.app.core.host.remindblank.BlankKind",
+            hostFqcn = "io.legado.app.core.host.remindblank.RemindblankHost",
+            statsFqcn = "io.legado.app.core.host.remindblank.RemindblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.remindfreq",
+            domain = "misc",
+            displayName = "Remindfreq",
+            modelFqcn = "io.legado.app.core.host.remindfreq.FreqBand",
+            hostFqcn = "io.legado.app.core.host.remindfreq.RemindfreqHost",
+            statsFqcn = "io.legado.app.core.host.remindfreq.RemindfreqStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.remindpanel",
+            domain = "misc",
+            displayName = "Remindpanel",
+            modelFqcn = "io.legado.app.core.host.remindpanel.PanelPriority",
+            hostFqcn = "io.legado.app.core.host.remindpanel.RemindpanelHost",
+            statsFqcn = "io.legado.app.core.host.remindpanel.RemindpanelStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.remindsched",
+            domain = "misc",
+            displayName = "Remindsched",
+            modelFqcn = "io.legado.app.core.host.remindsched.SchedMark",
+            hostFqcn = "io.legado.app.core.host.remindsched.RemindschedHost",
+            statsFqcn = "io.legado.app.core.host.remindsched.RemindschedStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.restoreprogress",
+            domain = "misc",
+            displayName = "Restore Progress",
+            modelFqcn = "io.legado.app.core.host.restoreprogress.RestoreStep",
+            hostFqcn = "io.legado.app.core.host.restoreprogress.RestoreProgressHost",
+            statsFqcn = "io.legado.app.core.host.restoreprogress.RestoreProgressStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.reviewblank",
+            domain = "blank",
+            displayName = "Reviewblank",
+            modelFqcn = "io.legado.app.core.host.reviewblank.BlankCase",
+            hostFqcn = "io.legado.app.core.host.reviewblank.ReviewblankHost",
+            statsFqcn = "io.legado.app.core.host.reviewblank.ReviewblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.reviewcard",
+            domain = "card",
+            displayName = "Reviewcard",
+            modelFqcn = "io.legado.app.core.host.reviewcard.CardMark",
+            hostFqcn = "io.legado.app.core.host.reviewcard.ReviewcardHost",
+            statsFqcn = "io.legado.app.core.host.reviewcard.ReviewcardStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.reviewpanel",
+            domain = "misc",
+            displayName = "Review Panel",
+            modelFqcn = "io.legado.app.core.host.reviewpanel.Sentiment",
+            hostFqcn = "io.legado.app.core.host.reviewpanel.ReviewPanelHost",
+            statsFqcn = "io.legado.app.core.host.reviewpanel.ReviewPanelStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.reviewscore",
+            domain = "misc",
+            displayName = "Reviewscore",
+            modelFqcn = "io.legado.app.core.host.reviewscore.ScoreMark",
+            hostFqcn = "io.legado.app.core.host.reviewscore.ReviewscoreHost",
+            statsFqcn = "io.legado.app.core.host.reviewscore.ReviewscoreStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.reviewthread",
+            domain = "misc",
+            displayName = "Reviewthread",
+            modelFqcn = "io.legado.app.core.host.reviewthread.ThreadPost",
+            hostFqcn = "io.legado.app.core.host.reviewthread.ReviewthreadHost",
+            statsFqcn = "io.legado.app.core.host.reviewthread.ReviewthreadStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ribbonblank",
+            domain = "blank",
+            displayName = "Ribbonblank",
+            modelFqcn = "io.legado.app.core.host.ribbonblank.BlankKind",
+            hostFqcn = "io.legado.app.core.host.ribbonblank.RibbonblankHost",
+            statsFqcn = "io.legado.app.core.host.ribbonblank.RibbonblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ribbonblank2",
+            domain = "misc",
+            displayName = "Ribbonblank2",
+            modelFqcn = "io.legado.app.core.host.ribbonblank2.Blank2Kind",
+            hostFqcn = "io.legado.app.core.host.ribbonblank2.Ribbonblank2Host",
+            statsFqcn = "io.legado.app.core.host.ribbonblank2.Ribbonblank2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ribbonblank3",
+            domain = "misc",
+            displayName = "Ribbonblank3",
+            modelFqcn = "io.legado.app.core.host.ribbonblank3.Blank3Kind",
+            hostFqcn = "io.legado.app.core.host.ribbonblank3.Ribbonblank3Host",
+            statsFqcn = "io.legado.app.core.host.ribbonblank3.Ribbonblank3Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ribbonclip",
+            domain = "misc",
+            displayName = "Ribbonclip",
+            modelFqcn = "io.legado.app.core.host.ribbonclip.RibbonclipSpec",
+            hostFqcn = "io.legado.app.core.host.ribbonclip.RibbonclipHost",
+            statsFqcn = "io.legado.app.core.host.ribbonclip.RibbonclipStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ribbonknot",
+            domain = "misc",
+            displayName = "Ribbonknot",
+            modelFqcn = "io.legado.app.core.host.ribbonknot.KnotSnapshot",
+            hostFqcn = "io.legado.app.core.host.ribbonknot.RibbonknotHost",
+            statsFqcn = "io.legado.app.core.host.ribbonknot.RibbonknotStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ribbonmark",
+            domain = "misc",
+            displayName = "Ribbonmark",
+            modelFqcn = "io.legado.app.core.host.ribbonmark.IntPoint",
+            hostFqcn = "io.legado.app.core.host.ribbonmark.RibbonmarkHost",
+            statsFqcn = "io.legado.app.core.host.ribbonmark.RibbonmarkStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ribbonmark2",
+            domain = "misc",
+            displayName = "Ribbonmark2",
+            modelFqcn = "io.legado.app.core.host.ribbonmark2.Ribbonmark2Spec",
+            hostFqcn = "io.legado.app.core.host.ribbonmark2.Ribbonmark2Host",
+            statsFqcn = "io.legado.app.core.host.ribbonmark2.Ribbonmark2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ribbonplace",
+            domain = "misc",
+            displayName = "Ribbonplace",
+            modelFqcn = "io.legado.app.core.host.ribbonplace.PlaceResult",
+            hostFqcn = "io.legado.app.core.host.ribbonplace.RibbonplaceHost",
+            statsFqcn = "io.legado.app.core.host.ribbonplace.RibbonplaceStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ribbonsheart",
+            domain = "misc",
+            displayName = "Ribbonsheart",
+            modelFqcn = "io.legado.app.core.host.ribbonsheart.RibbonsheartSpec",
+            hostFqcn = "io.legado.app.core.host.ribbonsheart.RibbonsheartHost",
+            statsFqcn = "io.legado.app.core.host.ribbonsheart.RibbonsheartStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ribbonstack",
+            domain = "stack",
+            displayName = "Ribbonstack",
+            modelFqcn = "io.legado.app.core.host.ribbonstack.StackEntry",
+            hostFqcn = "io.legado.app.core.host.ribbonstack.RibbonstackHost",
+            statsFqcn = "io.legado.app.core.host.ribbonstack.RibbonstackStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ribbonsway",
+            domain = "misc",
+            displayName = "Ribbonsway",
+            modelFqcn = "io.legado.app.core.host.ribbonsway.SwaySnapshot",
+            hostFqcn = "io.legado.app.core.host.ribbonsway.RibbonswayHost",
+            statsFqcn = "io.legado.app.core.host.ribbonsway.RibbonswayStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ribbontail",
+            domain = "misc",
+            displayName = "Ribbontail",
+            modelFqcn = "io.legado.app.core.host.ribbontail.TailSnapshot",
+            hostFqcn = "io.legado.app.core.host.ribbontail.RibbontailHost",
+            statsFqcn = "io.legado.app.core.host.ribbontail.RibbontailStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ridgefold",
+            domain = "misc",
+            displayName = "Ridgefold",
+            modelFqcn = "io.legado.app.core.host.ridgefold.RidgePoint",
+            hostFqcn = "io.legado.app.core.host.ridgefold.RidgefoldHost",
+            statsFqcn = "io.legado.app.core.host.ridgefold.RidgefoldStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ringarc",
+            domain = "misc",
+            displayName = "Ringarc",
+            modelFqcn = "io.legado.app.core.host.ringarc.ArcSpec",
+            hostFqcn = "io.legado.app.core.host.ringarc.RingarcHost",
+            statsFqcn = "io.legado.app.core.host.ringarc.RingarcStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ringblank",
+            domain = "blank",
+            displayName = "Ringblank",
+            modelFqcn = "io.legado.app.core.host.ringblank.BlankCause",
+            hostFqcn = "io.legado.app.core.host.ringblank.RingblankHost",
+            statsFqcn = "io.legado.app.core.host.ringblank.RingblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ringblank2",
+            domain = "misc",
+            displayName = "Blank",
+            modelFqcn = "io.legado.app.core.host.ringblank2.BlankInput",
+            hostFqcn = "io.legado.app.core.host.ringblank2.BlankHost",
+            statsFqcn = "io.legado.app.core.host.ringblank2.BlankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ringfade",
+            domain = "misc",
+            displayName = "Fade",
+            modelFqcn = "io.legado.app.core.host.ringfade.FadeInput",
+            hostFqcn = "io.legado.app.core.host.ringfade.FadeHost",
+            statsFqcn = "io.legado.app.core.host.ringfade.FadeStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ringlabel",
+            domain = "misc",
+            displayName = "Ringlabel",
+            modelFqcn = "io.legado.app.core.host.ringlabel.LabelSpec",
+            hostFqcn = "io.legado.app.core.host.ringlabel.RinglabelHost",
+            statsFqcn = "io.legado.app.core.host.ringlabel.RinglabelStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ringspiral",
+            domain = "misc",
+            displayName = "Spiral",
+            modelFqcn = "io.legado.app.core.host.ringspiral.SpiralInput",
+            hostFqcn = "io.legado.app.core.host.ringspiral.SpiralHost",
+            statsFqcn = "io.legado.app.core.host.ringspiral.SpiralStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ringstep",
+            domain = "step",
+            displayName = "Step",
+            modelFqcn = "io.legado.app.core.host.ringstep.StepInput",
+            hostFqcn = "io.legado.app.core.host.ringstep.StepHost",
+            statsFqcn = "io.legado.app.core.host.ringstep.StepStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ringtick",
+            domain = "misc",
+            displayName = "Ringtick",
+            modelFqcn = "io.legado.app.core.host.ringtick.TickSpec",
+            hostFqcn = "io.legado.app.core.host.ringtick.RingtickHost",
+            statsFqcn = "io.legado.app.core.host.ringtick.RingtickStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.rubblank",
+            domain = "blank",
+            displayName = "Rubblank",
+            modelFqcn = "io.legado.app.core.host.rubblank.BlankKind",
+            hostFqcn = "io.legado.app.core.host.rubblank.RubblankHost",
+            statsFqcn = "io.legado.app.core.host.rubblank.RubblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.rubgrain",
+            domain = "grain",
+            displayName = "Rubgrain",
+            modelFqcn = "io.legado.app.core.host.rubgrain.GrainKind",
+            hostFqcn = "io.legado.app.core.host.rubgrain.RubgrainHost",
+            statsFqcn = "io.legado.app.core.host.rubgrain.RubgrainStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.rubinkpad",
+            domain = "misc",
+            displayName = "Rubinkpad",
+            modelFqcn = "io.legado.app.core.host.rubinkpad.PadKind",
+            hostFqcn = "io.legado.app.core.host.rubinkpad.RubinkpadHost",
+            statsFqcn = "io.legado.app.core.host.rubinkpad.RubinkpadStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.rubspread",
+            domain = "misc",
+            displayName = "Rubspread",
+            modelFqcn = "io.legado.app.core.host.rubspread.SpreadKind",
+            hostFqcn = "io.legado.app.core.host.rubspread.RubspreadHost",
+            statsFqcn = "io.legado.app.core.host.rubspread.RubspreadStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.rubyblank",
+            domain = "blank",
+            displayName = "Rubyblank",
+            modelFqcn = "io.legado.app.core.host.rubyblank.BlankKind",
+            hostFqcn = "io.legado.app.core.host.rubyblank.RubyblankHost",
+            statsFqcn = "io.legado.app.core.host.rubyblank.RubyblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.rubyclip",
+            domain = "misc",
+            displayName = "Rubyclip",
+            modelFqcn = "io.legado.app.core.host.rubyclip.RubyClipState",
+            hostFqcn = "io.legado.app.core.host.rubyclip.RubyclipHost",
+            statsFqcn = "io.legado.app.core.host.rubyclip.RubyclipStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.rubyline",
+            domain = "misc",
+            displayName = "Rubyline",
+            modelFqcn = "io.legado.app.core.host.rubyline.RubyLineRow",
+            hostFqcn = "io.legado.app.core.host.rubyline.RubylineHost",
+            statsFqcn = "io.legado.app.core.host.rubyline.RubylineStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.rubyseg",
+            domain = "misc",
+            displayName = "Rubyseg",
+            modelFqcn = "io.legado.app.core.host.rubyseg.RubySegment",
+            hostFqcn = "io.legado.app.core.host.rubyseg.RubysegHost",
+            statsFqcn = "io.legado.app.core.host.rubyseg.RubysegStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ruleblank",
+            domain = "blank",
+            displayName = "Rule Blank",
+            modelFqcn = "io.legado.app.core.host.ruleblank.RuleBlankModel",
+            hostFqcn = "io.legado.app.core.host.ruleblank.RuleBlankHost",
+            statsFqcn = "io.legado.app.core.host.ruleblank.RuleBlankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.rulefield",
+            domain = "misc",
+            displayName = "Rule Field",
+            modelFqcn = "io.legado.app.core.host.rulefield.RuleFieldModel",
+            hostFqcn = "io.legado.app.core.host.rulefield.RuleFieldHost",
+            statsFqcn = "io.legado.app.core.host.rulefield.RuleFieldStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.rulestep",
+            domain = "step",
+            displayName = "Rule Step",
+            modelFqcn = "io.legado.app.core.host.rulestep.RuleStepModel",
+            hostFqcn = "io.legado.app.core.host.rulestep.RuleStepHost",
+            statsFqcn = "io.legado.app.core.host.rulestep.RuleStepStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ruleweight",
+            domain = "weight",
+            displayName = "Rule Weight",
+            modelFqcn = "io.legado.app.core.host.ruleweight.RuleWeightModel",
+            hostFqcn = "io.legado.app.core.host.ruleweight.RuleWeightHost",
+            statsFqcn = "io.legado.app.core.host.ruleweight.RuleWeightStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ruyiblank",
+            domain = "blank",
+            displayName = "Ruyiblank",
+            modelFqcn = "io.legado.app.core.host.ruyiblank.BlankReason",
+            hostFqcn = "io.legado.app.core.host.ruyiblank.RuyiblankHost",
+            statsFqcn = "io.legado.app.core.host.ruyiblank.RuyiblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ruyiloop",
+            domain = "misc",
+            displayName = "Ruyiloop",
+            modelFqcn = "io.legado.app.core.host.ruyiloop.LoopReason",
+            hostFqcn = "io.legado.app.core.host.ruyiloop.RuyiloopHost",
+            statsFqcn = "io.legado.app.core.host.ruyiloop.RuyiloopStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ruyistep",
+            domain = "step",
+            displayName = "Ruyistep",
+            modelFqcn = "io.legado.app.core.host.ruyistep.StepReason",
+            hostFqcn = "io.legado.app.core.host.ruyistep.RuyistepHost",
+            statsFqcn = "io.legado.app.core.host.ruyistep.RuyistepStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ruyiweight",
+            domain = "weight",
+            displayName = "Ruyiweight",
+            modelFqcn = "io.legado.app.core.host.ruyiweight.WeightReason",
+            hostFqcn = "io.legado.app.core.host.ruyiweight.RuyiweightHost",
+            statsFqcn = "io.legado.app.core.host.ruyiweight.RuyiweightStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.sandboxturn",
+            domain = "misc",
+            displayName = "Sandbox Turn",
+            modelFqcn = "io.legado.app.core.host.sandboxturn.Faction",
+            hostFqcn = "io.legado.app.core.host.sandboxturn.SandboxTurnHost",
+            statsFqcn = "io.legado.app.core.host.sandboxturn.SandboxTurnStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.scaleblank",
+            domain = "blank",
+            displayName = "Scaleblank",
+            modelFqcn = "io.legado.app.core.host.scaleblank.BlankKind",
+            hostFqcn = "io.legado.app.core.host.scaleblank.ScaleblankHost",
+            statsFqcn = "io.legado.app.core.host.scaleblank.ScaleblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.scaledepth",
+            domain = "misc",
+            displayName = "Scaledepth",
+            modelFqcn = "io.legado.app.core.host.scaledepth.DepthResult",
+            hostFqcn = "io.legado.app.core.host.scaledepth.ScaledepthHost",
+            statsFqcn = "io.legado.app.core.host.scaledepth.ScaledepthStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.scalefield",
+            domain = "misc",
+            displayName = "Scalefield",
+            modelFqcn = "io.legado.app.core.host.scalefield.FieldRow",
+            hostFqcn = "io.legado.app.core.host.scalefield.ScalefieldHost",
+            statsFqcn = "io.legado.app.core.host.scalefield.ScalefieldStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.scaleshift",
+            domain = "misc",
+            displayName = "Scaleshift",
+            modelFqcn = "io.legado.app.core.host.scaleshift.ShiftResult",
+            hostFqcn = "io.legado.app.core.host.scaleshift.ScaleshiftHost",
+            statsFqcn = "io.legado.app.core.host.scaleshift.ScaleshiftStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.scribbleblank",
+            domain = "blank",
+            displayName = "Scribbleblank",
+            modelFqcn = "io.legado.app.core.host.scribbleblank.BlankKind",
+            hostFqcn = "io.legado.app.core.host.scribbleblank.ScribbleblankHost",
+            statsFqcn = "io.legado.app.core.host.scribbleblank.ScribbleblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.scribblecolor",
+            domain = "misc",
+            displayName = "Scribblecolor",
+            modelFqcn = "io.legado.app.core.host.scribblecolor.Tone",
+            hostFqcn = "io.legado.app.core.host.scribblecolor.ScribblecolorHost",
+            statsFqcn = "io.legado.app.core.host.scribblecolor.ScribblecolorStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.scribblepath",
+            domain = "misc",
+            displayName = "Scribblepath",
+            modelFqcn = "io.legado.app.core.host.scribblepath.PathPoint",
+            hostFqcn = "io.legado.app.core.host.scribblepath.ScribblepathHost",
+            statsFqcn = "io.legado.app.core.host.scribblepath.ScribblepathStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.scribbleundo",
+            domain = "misc",
+            displayName = "Scribbleundo",
+            modelFqcn = "io.legado.app.core.host.scribbleundo.StrokeRecord",
+            hostFqcn = "io.legado.app.core.host.scribbleundo.ScribbleundoHost",
+            statsFqcn = "io.legado.app.core.host.scribbleundo.ScribbleundoStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.scrollbeat",
+            domain = "misc",
+            displayName = "Scroll Beat",
+            modelFqcn = "io.legado.app.core.host.scrollbeat.BeatState",
+            hostFqcn = "io.legado.app.core.host.scrollbeat.ScrollBeatHost",
+            statsFqcn = "io.legado.app.core.host.scrollbeat.ScrollBeatStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.scrollblank",
+            domain = "blank",
+            displayName = "Scrollblank",
+            modelFqcn = "io.legado.app.core.host.scrollblank.BlankKind",
+            hostFqcn = "io.legado.app.core.host.scrollblank.ScrollblankHost",
+            statsFqcn = "io.legado.app.core.host.scrollblank.ScrollblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.scrollrod",
+            domain = "misc",
+            displayName = "Scrollrod",
+            modelFqcn = "io.legado.app.core.host.scrollrod.RodKind",
+            hostFqcn = "io.legado.app.core.host.scrollrod.ScrollrodHost",
+            statsFqcn = "io.legado.app.core.host.scrollrod.ScrollrodStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.scrollshadow",
+            domain = "misc",
+            displayName = "Scroll Shadow",
+            modelFqcn = "io.legado.app.core.host.scrollshadow.ShadowEdge",
+            hostFqcn = "io.legado.app.core.host.scrollshadow.ScrollShadowHost",
+            statsFqcn = "io.legado.app.core.host.scrollshadow.ScrollShadowStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.scrollsway",
+            domain = "misc",
+            displayName = "Scrollsway",
+            modelFqcn = "io.legado.app.core.host.scrollsway.SwayKind",
+            hostFqcn = "io.legado.app.core.host.scrollsway.ScrollswayHost",
+            statsFqcn = "io.legado.app.core.host.scrollsway.ScrollswayStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.scrollunroll",
+            domain = "misc",
+            displayName = "Scrollunroll",
+            modelFqcn = "io.legado.app.core.host.scrollunroll.UnrollKind",
+            hostFqcn = "io.legado.app.core.host.scrollunroll.ScrollunrollHost",
+            statsFqcn = "io.legado.app.core.host.scrollunroll.ScrollunrollStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.sealblank",
+            domain = "blank",
+            displayName = "Seal Blank",
+            modelFqcn = "io.legado.app.core.host.sealblank.BlankCase",
+            hostFqcn = "io.legado.app.core.host.sealblank.SealBlankHost",
+            statsFqcn = "io.legado.app.core.host.sealblank.SealBlankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.sealcase",
+            domain = "misc",
+            displayName = "Sealcase",
+            modelFqcn = "io.legado.app.core.host.sealcase.SealSlot",
+            hostFqcn = "io.legado.app.core.host.sealcase.SealcaseHost",
+            statsFqcn = "io.legado.app.core.host.sealcase.SealcaseStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.sealink",
+            domain = "ink",
+            displayName = "Seal Ink",
+            modelFqcn = "io.legado.app.core.host.sealink.InkInput",
+            hostFqcn = "io.legado.app.core.host.sealink.SealInkHost",
+            statsFqcn = "io.legado.app.core.host.sealink.SealInkStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.sealpulse",
+            domain = "misc",
+            displayName = "Seal Pulse",
+            modelFqcn = "io.legado.app.core.host.sealpulse.SealSpec",
+            hostFqcn = "io.legado.app.core.host.sealpulse.SealPulseHost",
+            statsFqcn = "io.legado.app.core.host.sealpulse.SealPulseStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.sealribbon",
+            domain = "misc",
+            displayName = "Sealribbon",
+            modelFqcn = "io.legado.app.core.host.sealribbon.RibbonDrop",
+            hostFqcn = "io.legado.app.core.host.sealribbon.SealribbonHost",
+            statsFqcn = "io.legado.app.core.host.sealribbon.SealribbonStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.sealrot",
+            domain = "misc",
+            displayName = "Seal Rot",
+            modelFqcn = "io.legado.app.core.host.sealrot.RotInput",
+            hostFqcn = "io.legado.app.core.host.sealrot.SealRotHost",
+            statsFqcn = "io.legado.app.core.host.sealrot.SealRotStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.sealstamp",
+            domain = "misc",
+            displayName = "Seal Stamp",
+            modelFqcn = "io.legado.app.core.host.sealstamp.StampInput",
+            hostFqcn = "io.legado.app.core.host.sealstamp.SealStampHost",
+            statsFqcn = "io.legado.app.core.host.sealstamp.SealStampStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.searchblank",
+            domain = "blank",
+            displayName = "Searchblank",
+            modelFqcn = "io.legado.app.core.host.searchblank.BlankScenario",
+            hostFqcn = "io.legado.app.core.host.searchblank.SearchblankHost",
+            statsFqcn = "io.legado.app.core.host.searchblank.SearchblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.searchenginelist",
+            domain = "list",
+            displayName = "Search Engine List",
+            modelFqcn = "io.legado.app.core.host.searchenginelist.EngineItem",
+            hostFqcn = "io.legado.app.core.host.searchenginelist.SearchEngineListHost",
+            statsFqcn = "io.legado.app.core.host.searchenginelist.SearchEngineListStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.searchfacet",
+            domain = "misc",
+            displayName = "Searchfacet",
+            modelFqcn = "io.legado.app.core.host.searchfacet.FacetItem",
+            hostFqcn = "io.legado.app.core.host.searchfacet.SearchfacetHost",
+            statsFqcn = "io.legado.app.core.host.searchfacet.SearchfacetStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.searchflip",
+            domain = "misc",
+            displayName = "Searchflip",
+            modelFqcn = "io.legado.app.core.host.searchflip.FlipState",
+            hostFqcn = "io.legado.app.core.host.searchflip.SearchflipHost",
+            statsFqcn = "io.legado.app.core.host.searchflip.SearchflipStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.searchhint",
+            domain = "misc",
+            displayName = "Searchhint",
+            modelFqcn = "io.legado.app.core.host.searchhint.HintTier",
+            hostFqcn = "io.legado.app.core.host.searchhint.SearchhintHost",
+            statsFqcn = "io.legado.app.core.host.searchhint.SearchhintStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.searchhistory",
+            domain = "misc",
+            displayName = "Search History",
+            modelFqcn = "io.legado.app.core.host.searchhistory.HistoryEntry",
+            hostFqcn = "io.legado.app.core.host.searchhistory.SearchHistoryHost",
+            statsFqcn = "io.legado.app.core.host.searchhistory.SearchHistoryStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.searchhitnav",
+            domain = "misc",
+            displayName = "Search Hit Nav",
+            modelFqcn = "io.legado.app.core.host.searchhitnav.Cursor",
+            hostFqcn = "io.legado.app.core.host.searchhitnav.SearchHitNavHost",
+            statsFqcn = "io.legado.app.core.host.searchhitnav.SearchHitNavStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.searchinput",
+            domain = "misc",
+            displayName = "Search Input",
+            modelFqcn = "io.legado.app.core.host.searchinput.QueryState",
+            hostFqcn = "io.legado.app.core.host.searchinput.SearchInputHost",
+            statsFqcn = "io.legado.app.core.host.searchinput.SearchInputStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.searchmerge",
+            domain = "misc",
+            displayName = "Searchmerge",
+            modelFqcn = "io.legado.app.core.host.searchmerge.MergeEntry",
+            hostFqcn = "io.legado.app.core.host.searchmerge.SearchmergeHost",
+            statsFqcn = "io.legado.app.core.host.searchmerge.SearchmergeStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.searchquotient",
+            domain = "misc",
+            displayName = "Searchquotient",
+            modelFqcn = "io.legado.app.core.host.searchquotient.QuotientInput",
+            hostFqcn = "io.legado.app.core.host.searchquotient.SearchquotientHost",
+            statsFqcn = "io.legado.app.core.host.searchquotient.SearchquotientStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.searchrecall",
+            domain = "misc",
+            displayName = "Searchrecall",
+            modelFqcn = "io.legado.app.core.host.searchrecall.RecallField",
+            hostFqcn = "io.legado.app.core.host.searchrecall.SearchrecallHost",
+            statsFqcn = "io.legado.app.core.host.searchrecall.SearchrecallStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.searchresult",
+            domain = "misc",
+            displayName = "Search Result",
+            modelFqcn = "io.legado.app.core.host.searchresult.Hit",
+            hostFqcn = "io.legado.app.core.host.searchresult.SearchResultHost",
+            statsFqcn = "io.legado.app.core.host.searchresult.SearchResultStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.searchshelf",
+            domain = "shelf",
+            displayName = "Searchshelf",
+            modelFqcn = "io.legado.app.core.host.searchshelf.ShelfPlacement",
+            hostFqcn = "io.legado.app.core.host.searchshelf.SearchshelfHost",
+            statsFqcn = "io.legado.app.core.host.searchshelf.SearchshelfStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.searchsuggest",
+            domain = "misc",
+            displayName = "Search Suggest",
+            modelFqcn = "io.legado.app.core.host.searchsuggest.SuggestItem",
+            hostFqcn = "io.legado.app.core.host.searchsuggest.SearchSuggestHost",
+            statsFqcn = "io.legado.app.core.host.searchsuggest.SearchSuggestStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.selectionmenu",
+            domain = "misc",
+            displayName = "Selection Menu",
+            modelFqcn = "io.legado.app.core.host.selectionmenu.MenuAction",
+            hostFqcn = "io.legado.app.core.host.selectionmenu.SelectionMenuHost",
+            statsFqcn = "io.legado.app.core.host.selectionmenu.SelectionMenuStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.settingblank",
+            domain = "blank",
+            displayName = "Settingblank",
+            modelFqcn = "io.legado.app.core.host.settingblank.BlankKind",
+            hostFqcn = "io.legado.app.core.host.settingblank.SettingblankHost",
+            statsFqcn = "io.legado.app.core.host.settingblank.SettingblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.settingfind",
+            domain = "misc",
+            displayName = "Settingfind",
+            modelFqcn = "io.legado.app.core.host.settingfind.FindField",
+            hostFqcn = "io.legado.app.core.host.settingfind.SettingfindHost",
+            statsFqcn = "io.legado.app.core.host.settingfind.SettingfindStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.settinggroup",
+            domain = "misc",
+            displayName = "Settinggroup",
+            modelFqcn = "io.legado.app.core.host.settinggroup.GroupEntry",
+            hostFqcn = "io.legado.app.core.host.settinggroup.SettinggroupHost",
+            statsFqcn = "io.legado.app.core.host.settinggroup.SettinggroupStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.settinghint",
+            domain = "misc",
+            displayName = "Settinghint",
+            modelFqcn = "io.legado.app.core.host.settinghint.HintSource",
+            hostFqcn = "io.legado.app.core.host.settinghint.SettinghintHost",
+            statsFqcn = "io.legado.app.core.host.settinghint.SettinghintStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.settingsrows",
+            domain = "misc",
+            displayName = "Settings Rows",
+            modelFqcn = "io.legado.app.core.host.settingsrows.RowKind",
+            hostFqcn = "io.legado.app.core.host.settingsrows.SettingsRowsHost",
+            statsFqcn = "io.legado.app.core.host.settingsrows.SettingsRowsStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.sfxqueue",
+            domain = "misc",
+            displayName = "Sfx Queue",
+            modelFqcn = "io.legado.app.core.host.sfxqueue.SfxKind",
+            hostFqcn = "io.legado.app.core.host.sfxqueue.SfxQueueHost",
+            statsFqcn = "io.legado.app.core.host.sfxqueue.SfxQueueStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shadowblank",
+            domain = "blank",
+            displayName = "Shadowblank",
+            modelFqcn = "io.legado.app.core.host.shadowblank.BlankKind",
+            hostFqcn = "io.legado.app.core.host.shadowblank.ShadowblankHost",
+            statsFqcn = "io.legado.app.core.host.shadowblank.ShadowblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shadowdepth",
+            domain = "misc",
+            displayName = "Shadowdepth",
+            modelFqcn = "io.legado.app.core.host.shadowdepth.LightDirection",
+            hostFqcn = "io.legado.app.core.host.shadowdepth.ShadowdepthHost",
+            statsFqcn = "io.legado.app.core.host.shadowdepth.ShadowdepthStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shadowedge",
+            domain = "misc",
+            displayName = "Shadowedge",
+            modelFqcn = "io.legado.app.core.host.shadowedge.Corner",
+            hostFqcn = "io.legado.app.core.host.shadowedge.ShadowedgeHost",
+            statsFqcn = "io.legado.app.core.host.shadowedge.ShadowedgeStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shadowwipe",
+            domain = "misc",
+            displayName = "Shadowwipe",
+            modelFqcn = "io.legado.app.core.host.shadowwipe.WipeBand",
+            hostFqcn = "io.legado.app.core.host.shadowwipe.ShadowwipeHost",
+            statsFqcn = "io.legado.app.core.host.shadowwipe.ShadowwipeStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.sharecardflow",
+            domain = "misc",
+            displayName = "Share Card Flow",
+            modelFqcn = "io.legado.app.core.host.sharecardflow.ShareTemplate",
+            hostFqcn = "io.legado.app.core.host.sharecardflow.ShareCardFlowHost",
+            statsFqcn = "io.legado.app.core.host.sharecardflow.ShareCardFlowStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfabacus",
+            domain = "misc",
+            displayName = "Shelfabacus",
+            modelFqcn = "io.legado.app.core.host.shelfabacus.AbacusSpec",
+            hostFqcn = "io.legado.app.core.host.shelfabacus.ShelfabacusHost",
+            statsFqcn = "io.legado.app.core.host.shelfabacus.ShelfabacusStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfabacus2",
+            domain = "misc",
+            displayName = "Shelfabacus2",
+            modelFqcn = "io.legado.app.core.host.shelfabacus2.Abacus2Spec",
+            hostFqcn = "io.legado.app.core.host.shelfabacus2.Shelfabacus2Host",
+            statsFqcn = "io.legado.app.core.host.shelfabacus2.Shelfabacus2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfabacus3",
+            domain = "misc",
+            displayName = "Shelfabacus3",
+            modelFqcn = "io.legado.app.core.host.shelfabacus3.Abacus3Spec",
+            hostFqcn = "io.legado.app.core.host.shelfabacus3.Shelfabacus3Host",
+            statsFqcn = "io.legado.app.core.host.shelfabacus3.Shelfabacus3Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfabacus5",
+            domain = "misc",
+            displayName = "Shelf Abacus5",
+            modelFqcn = "io.legado.app.core.host.shelfabacus5.Abacus5Spec",
+            hostFqcn = "io.legado.app.core.host.shelfabacus5.ShelfAbacus5Host",
+            statsFqcn = "io.legado.app.core.host.shelfabacus5.Shelfabacus5Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfabacus6",
+            domain = "misc",
+            displayName = "Bead",
+            modelFqcn = "io.legado.app.core.host.shelfabacus6.BeadModel",
+            hostFqcn = "io.legado.app.core.host.shelfabacus6.BeadHost",
+            statsFqcn = "io.legado.app.core.host.shelfabacus6.BeadStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfabacus7",
+            domain = "misc",
+            displayName = "Rail",
+            modelFqcn = "io.legado.app.core.host.shelfabacus7.RailModel",
+            hostFqcn = "io.legado.app.core.host.shelfabacus7.RailHost",
+            statsFqcn = "io.legado.app.core.host.shelfabacus7.RailStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfacanthus",
+            domain = "misc",
+            displayName = "Shelfacanthus",
+            modelFqcn = "io.legado.app.core.host.shelfacanthus.AcanthusSpec",
+            hostFqcn = "io.legado.app.core.host.shelfacanthus.ShelfacanthusHost",
+            statsFqcn = "io.legado.app.core.host.shelfacanthus.ShelfacanthusStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfacroter",
+            domain = "misc",
+            displayName = "Shelfacroter",
+            modelFqcn = "io.legado.app.core.host.shelfacroter.AcroterSpec",
+            hostFqcn = "io.legado.app.core.host.shelfacroter.ShelfacroterHost",
+            statsFqcn = "io.legado.app.core.host.shelfacroter.ShelfacroterStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfacroterion",
+            domain = "misc",
+            displayName = "Shelfacroterion",
+            modelFqcn = "io.legado.app.core.host.shelfacroterion.AcroterionSpec",
+            hostFqcn = "io.legado.app.core.host.shelfacroterion.ShelfacroterionHost",
+            statsFqcn = "io.legado.app.core.host.shelfacroterion.ShelfacroterionStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfact",
+            domain = "misc",
+            displayName = "Shelfact",
+            modelFqcn = "io.legado.app.core.host.shelfact.ShelfActBook",
+            hostFqcn = "io.legado.app.core.host.shelfact.ShelfactHost",
+            statsFqcn = "io.legado.app.core.host.shelfact.ShelfactStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfalure",
+            domain = "misc",
+            displayName = "Shelfalure",
+            modelFqcn = "io.legado.app.core.host.shelfalure.AlureSpec",
+            hostFqcn = "io.legado.app.core.host.shelfalure.ShelfalureHost",
+            statsFqcn = "io.legado.app.core.host.shelfalure.ShelfalureStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfancon",
+            domain = "misc",
+            displayName = "Shelfancon",
+            modelFqcn = "io.legado.app.core.host.shelfancon.AnconSpec",
+            hostFqcn = "io.legado.app.core.host.shelfancon.ShelfanconHost",
+            statsFqcn = "io.legado.app.core.host.shelfancon.ShelfanconStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfankon",
+            domain = "misc",
+            displayName = "Shelfankon",
+            modelFqcn = "io.legado.app.core.host.shelfankon.AnkonSpec",
+            hostFqcn = "io.legado.app.core.host.shelfankon.ShelfankonHost",
+            statsFqcn = "io.legado.app.core.host.shelfankon.ShelfankonStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfannex",
+            domain = "misc",
+            displayName = "Shelfannex",
+            modelFqcn = "io.legado.app.core.host.shelfannex.AnnexSpec",
+            hostFqcn = "io.legado.app.core.host.shelfannex.ShelfannexHost",
+            statsFqcn = "io.legado.app.core.host.shelfannex.ShelfannexStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfannulet",
+            domain = "misc",
+            displayName = "Shelfannulet",
+            modelFqcn = "io.legado.app.core.host.shelfannulet.AnnuletSpec",
+            hostFqcn = "io.legado.app.core.host.shelfannulet.ShelfannuletHost",
+            statsFqcn = "io.legado.app.core.host.shelfannulet.ShelfannuletStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfanta",
+            domain = "misc",
+            displayName = "Shelfanta",
+            modelFqcn = "io.legado.app.core.host.shelfanta.AntaSpec",
+            hostFqcn = "io.legado.app.core.host.shelfanta.ShelfantaHost",
+            statsFqcn = "io.legado.app.core.host.shelfanta.ShelfantaStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfantefix",
+            domain = "misc",
+            displayName = "Shelfantefix",
+            modelFqcn = "io.legado.app.core.host.shelfantefix.AntefixSpec",
+            hostFqcn = "io.legado.app.core.host.shelfantefix.ShelfantefixHost",
+            statsFqcn = "io.legado.app.core.host.shelfantefix.ShelfantefixStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfantefix2",
+            domain = "misc",
+            displayName = "Shelfantefix2",
+            modelFqcn = "io.legado.app.core.host.shelfantefix2.Antefix2Spec",
+            hostFqcn = "io.legado.app.core.host.shelfantefix2.Shelfantefix2Host",
+            statsFqcn = "io.legado.app.core.host.shelfantefix2.Shelfantefix2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfantefix5",
+            domain = "misc",
+            displayName = "Shelf Antefix5",
+            modelFqcn = "io.legado.app.core.host.shelfantefix5.Antefix5Spec",
+            hostFqcn = "io.legado.app.core.host.shelfantefix5.ShelfAntefix5Host",
+            statsFqcn = "io.legado.app.core.host.shelfantefix5.ShelfAntefix5Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfanthemia",
+            domain = "misc",
+            displayName = "Shelfanthemia",
+            modelFqcn = "io.legado.app.core.host.shelfanthemia.AnthemiaSpec",
+            hostFqcn = "io.legado.app.core.host.shelfanthemia.ShelfanthemiaHost",
+            statsFqcn = "io.legado.app.core.host.shelfanthemia.ShelfanthemiaStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfanthemion",
+            domain = "misc",
+            displayName = "Shelfanthemion",
+            modelFqcn = "io.legado.app.core.host.shelfanthemion.AnthemionSpec",
+            hostFqcn = "io.legado.app.core.host.shelfanthemion.ShelfanthemionHost",
+            statsFqcn = "io.legado.app.core.host.shelfanthemion.ShelfanthemionStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfanthemion2",
+            domain = "misc",
+            displayName = "Shelfanthemion2",
+            modelFqcn = "io.legado.app.core.host.shelfanthemion2.AnthemionSpec",
+            hostFqcn = "io.legado.app.core.host.shelfanthemion2.Shelfanthemion2Host",
+            statsFqcn = "io.legado.app.core.host.shelfanthemion2.Shelfanthemion2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfanthemion3",
+            domain = "misc",
+            displayName = "Shelfanthemion3",
+            modelFqcn = "io.legado.app.core.host.shelfanthemion3.Anthemion3Spec",
+            hostFqcn = "io.legado.app.core.host.shelfanthemion3.Shelfanthemion3Host",
+            statsFqcn = "io.legado.app.core.host.shelfanthemion3.Shelfanthemion3Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfanthemion5",
+            domain = "misc",
+            displayName = "Shelfanthemion5",
+            modelFqcn = "io.legado.app.core.host.shelfanthemion5.Anthemion5Spec",
+            hostFqcn = "io.legado.app.core.host.shelfanthemion5.Shelfanthemion5Host",
+            statsFqcn = "io.legado.app.core.host.shelfanthemion5.Shelfanthemion5Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfanthemion6",
+            domain = "misc",
+            displayName = "Anthemion",
+            modelFqcn = "io.legado.app.core.host.shelfanthemion6.AnthemionModel",
+            hostFqcn = "io.legado.app.core.host.shelfanthemion6.AnthemionHost",
+            statsFqcn = "io.legado.app.core.host.shelfanthemion6.AnthemionStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfanthemion7",
+            domain = "misc",
+            displayName = "Volute",
+            modelFqcn = "io.legado.app.core.host.shelfanthemion7.VoluteModel",
+            hostFqcn = "io.legado.app.core.host.shelfanthemion7.VoluteHost",
+            statsFqcn = "io.legado.app.core.host.shelfanthemion7.VoluteStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfapophyge",
+            domain = "misc",
+            displayName = "Shelfapophyge",
+            modelFqcn = "io.legado.app.core.host.shelfapophyge.ApophygeSpec",
+            hostFqcn = "io.legado.app.core.host.shelfapophyge.ShelfapophygeHost",
+            statsFqcn = "io.legado.app.core.host.shelfapophyge.ShelfapophygeStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfapron",
+            domain = "misc",
+            displayName = "Shelfapron",
+            modelFqcn = "io.legado.app.core.host.shelfapron.ShelfapronSpec",
+            hostFqcn = "io.legado.app.core.host.shelfapron.ShelfapronHost",
+            statsFqcn = "io.legado.app.core.host.shelfapron.ShelfapronStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfarchitrave",
+            domain = "misc",
+            displayName = "Shelfarchitrave",
+            modelFqcn = "io.legado.app.core.host.shelfarchitrave.ArchitraveSpec",
+            hostFqcn = "io.legado.app.core.host.shelfarchitrave.ShelfarchitraveHost",
+            statsFqcn = "io.legado.app.core.host.shelfarchitrave.ShelfarchitraveStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfarchivolt",
+            domain = "misc",
+            displayName = "Shelfarchivolt",
+            modelFqcn = "io.legado.app.core.host.shelfarchivolt.ArchivoltSpec",
+            hostFqcn = "io.legado.app.core.host.shelfarchivolt.ShelfarchivoltHost",
+            statsFqcn = "io.legado.app.core.host.shelfarchivolt.ShelfarchivoltStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfarmatura",
+            domain = "misc",
+            displayName = "Shelfarmatura",
+            modelFqcn = "io.legado.app.core.host.shelfarmatura.ArmaturaSpec",
+            hostFqcn = "io.legado.app.core.host.shelfarmatura.ShelfarmaturaHost",
+            statsFqcn = "io.legado.app.core.host.shelfarmatura.ShelfarmaturaStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfarmatura2",
+            domain = "misc",
+            displayName = "Shelf Armatura2",
+            modelFqcn = "io.legado.app.core.host.shelfarmatura2.Armatura2Spec",
+            hostFqcn = "io.legado.app.core.host.shelfarmatura2.ShelfArmatura2Host",
+            statsFqcn = "io.legado.app.core.host.shelfarmatura2.ShelfArmatura2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfarmilla",
+            domain = "misc",
+            displayName = "Shelfarmilla",
+            modelFqcn = "io.legado.app.core.host.shelfarmilla.ArmillaSpec",
+            hostFqcn = "io.legado.app.core.host.shelfarmilla.ShelfarmillaHost",
+            statsFqcn = "io.legado.app.core.host.shelfarmilla.ShelfarmillaStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfarmilla2",
+            domain = "misc",
+            displayName = "Shelf Armilla2",
+            modelFqcn = "io.legado.app.core.host.shelfarmilla2.Armilla2Spec",
+            hostFqcn = "io.legado.app.core.host.shelfarmilla2.ShelfArmilla2Host",
+            statsFqcn = "io.legado.app.core.host.shelfarmilla2.ShelfArmilla2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfastragal",
+            domain = "misc",
+            displayName = "Shelfastragal",
+            modelFqcn = "io.legado.app.core.host.shelfastragal.AstragalSpec",
+            hostFqcn = "io.legado.app.core.host.shelfastragal.ShelfastragalHost",
+            statsFqcn = "io.legado.app.core.host.shelfastragal.ShelfastragalStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfbackboard",
+            domain = "misc",
+            displayName = "Shelfbackboard",
+            modelFqcn = "io.legado.app.core.host.shelfbackboard.BackboardSpec",
+            hostFqcn = "io.legado.app.core.host.shelfbackboard.ShelfbackboardHost",
+            statsFqcn = "io.legado.app.core.host.shelfbackboard.ShelfbackboardStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfbaculus",
+            domain = "misc",
+            displayName = "Shelfbaculus",
+            modelFqcn = "io.legado.app.core.host.shelfbaculus.BaculusSpec",
+            hostFqcn = "io.legado.app.core.host.shelfbaculus.ShelfbaculusHost",
+            statsFqcn = "io.legado.app.core.host.shelfbaculus.ShelfbaculusStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfbalteus",
+            domain = "misc",
+            displayName = "Shelfbalteus",
+            modelFqcn = "io.legado.app.core.host.shelfbalteus.BalteusSpec",
+            hostFqcn = "io.legado.app.core.host.shelfbalteus.ShelfbalteusHost",
+            statsFqcn = "io.legado.app.core.host.shelfbalteus.ShelfbalteusStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfbead",
+            domain = "misc",
+            displayName = "Shelfbead",
+            modelFqcn = "io.legado.app.core.host.shelfbead.BeadSpec",
+            hostFqcn = "io.legado.app.core.host.shelfbead.ShelfbeadHost",
+            statsFqcn = "io.legado.app.core.host.shelfbead.ShelfbeadStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfbeading",
+            domain = "misc",
+            displayName = "Shelfbeading",
+            modelFqcn = "io.legado.app.core.host.shelfbeading.BeadingSpec",
+            hostFqcn = "io.legado.app.core.host.shelfbeading.ShelfbeadingHost",
+            statsFqcn = "io.legado.app.core.host.shelfbeading.ShelfbeadingStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfbeadreel",
+            domain = "misc",
+            displayName = "Shelfbeadreel",
+            modelFqcn = "io.legado.app.core.host.shelfbeadreel.BeadreelSpec",
+            hostFqcn = "io.legado.app.core.host.shelfbeadreel.ShelfbeadreelHost",
+            statsFqcn = "io.legado.app.core.host.shelfbeadreel.ShelfbeadreelStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfbevel",
+            domain = "misc",
+            displayName = "Shelfbevel",
+            modelFqcn = "io.legado.app.core.host.shelfbevel.BevelSpec",
+            hostFqcn = "io.legado.app.core.host.shelfbevel.ShelfbevelHost",
+            statsFqcn = "io.legado.app.core.host.shelfbevel.ShelfbevelStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfbillet",
+            domain = "misc",
+            displayName = "Shelfbillet",
+            modelFqcn = "io.legado.app.core.host.shelfbillet.BilletSpec",
+            hostFqcn = "io.legado.app.core.host.shelfbillet.ShelfbilletHost",
+            statsFqcn = "io.legado.app.core.host.shelfbillet.ShelfbilletStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfblank",
+            domain = "blank",
+            displayName = "Shelfblank",
+            modelFqcn = "io.legado.app.core.host.shelfblank.BlankScene",
+            hostFqcn = "io.legado.app.core.host.shelfblank.ShelfblankHost",
+            statsFqcn = "io.legado.app.core.host.shelfblank.ShelfblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfbookend",
+            domain = "misc",
+            displayName = "Shelfbookend",
+            modelFqcn = "io.legado.app.core.host.shelfbookend.BookendSpec",
+            hostFqcn = "io.legado.app.core.host.shelfbookend.ShelfbookendHost",
+            statsFqcn = "io.legado.app.core.host.shelfbookend.ShelfbookendStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfbroach",
+            domain = "misc",
+            displayName = "Shelfbroach",
+            modelFqcn = "io.legado.app.core.host.shelfbroach.BroachSpec",
+            hostFqcn = "io.legado.app.core.host.shelfbroach.ShelfbroachHost",
+            statsFqcn = "io.legado.app.core.host.shelfbroach.ShelfbroachStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcarrel",
+            domain = "misc",
+            displayName = "Shelfcarrel",
+            modelFqcn = "io.legado.app.core.host.shelfcarrel.CarrelSpec",
+            hostFqcn = "io.legado.app.core.host.shelfcarrel.ShelfcarrelHost",
+            statsFqcn = "io.legado.app.core.host.shelfcarrel.ShelfcarrelStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcartouche",
+            domain = "misc",
+            displayName = "Shelfcartouche",
+            modelFqcn = "io.legado.app.core.host.shelfcartouche.CartoucheSpec",
+            hostFqcn = "io.legado.app.core.host.shelfcartouche.ShelfcartoucheHost",
+            statsFqcn = "io.legado.app.core.host.shelfcartouche.ShelfcartoucheStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcatena",
+            domain = "misc",
+            displayName = "Shelfcatena",
+            modelFqcn = "io.legado.app.core.host.shelfcatena.CatenaSpec",
+            hostFqcn = "io.legado.app.core.host.shelfcatena.ShelfcatenaHost",
+            statsFqcn = "io.legado.app.core.host.shelfcatena.ShelfcatenaStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcatillus",
+            domain = "misc",
+            displayName = "Shelfcatillus",
+            modelFqcn = "io.legado.app.core.host.shelfcatillus.CatillusSpec",
+            hostFqcn = "io.legado.app.core.host.shelfcatillus.ShelfcatillusHost",
+            statsFqcn = "io.legado.app.core.host.shelfcatillus.ShelfcatillusStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcavetto",
+            domain = "misc",
+            displayName = "Shelfcavetto",
+            modelFqcn = "io.legado.app.core.host.shelfcavetto.CavettoSpec",
+            hostFqcn = "io.legado.app.core.host.shelfcavetto.ShelfcavettoHost",
+            statsFqcn = "io.legado.app.core.host.shelfcavetto.ShelfcavettoStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcavetto3",
+            domain = "misc",
+            displayName = "Shelfcavetto3",
+            modelFqcn = "io.legado.app.core.host.shelfcavetto3.Cavetto3Spec",
+            hostFqcn = "io.legado.app.core.host.shelfcavetto3.Shelfcavetto3Host",
+            statsFqcn = "io.legado.app.core.host.shelfcavetto3.Shelfcavetto3Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfchamfer",
+            domain = "misc",
+            displayName = "Shelfchamfer",
+            modelFqcn = "io.legado.app.core.host.shelfchamfer.ChamferSpec",
+            hostFqcn = "io.legado.app.core.host.shelfchamfer.ShelfchamferHost",
+            statsFqcn = "io.legado.app.core.host.shelfchamfer.ShelfchamferStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcolophon",
+            domain = "misc",
+            displayName = "Shelfcolophon",
+            modelFqcn = "io.legado.app.core.host.shelfcolophon.ColophonSpec",
+            hostFqcn = "io.legado.app.core.host.shelfcolophon.ShelfcolophonHost",
+            statsFqcn = "io.legado.app.core.host.shelfcolophon.ShelfcolophonStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcolumn",
+            domain = "misc",
+            displayName = "Shelfcolumn",
+            modelFqcn = "io.legado.app.core.host.shelfcolumn.ColumnSpec",
+            hostFqcn = "io.legado.app.core.host.shelfcolumn.ShelfcolumnHost",
+            statsFqcn = "io.legado.app.core.host.shelfcolumn.ShelfcolumnStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfconsole",
+            domain = "misc",
+            displayName = "Shelfconsole",
+            modelFqcn = "io.legado.app.core.host.shelfconsole.ConsoleSpec",
+            hostFqcn = "io.legado.app.core.host.shelfconsole.ShelfconsoleHost",
+            statsFqcn = "io.legado.app.core.host.shelfconsole.ShelfconsoleStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfconsole2",
+            domain = "misc",
+            displayName = "Shelfconsole2",
+            modelFqcn = "io.legado.app.core.host.shelfconsole2.Console2Spec",
+            hostFqcn = "io.legado.app.core.host.shelfconsole2.Shelfconsole2Host",
+            statsFqcn = "io.legado.app.core.host.shelfconsole2.Shelfconsole2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcorbel",
+            domain = "misc",
+            displayName = "Shelfcorbel",
+            modelFqcn = "io.legado.app.core.host.shelfcorbel.CorbelSpec",
+            hostFqcn = "io.legado.app.core.host.shelfcorbel.ShelfcorbelHost",
+            statsFqcn = "io.legado.app.core.host.shelfcorbel.ShelfcorbelStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcorner",
+            domain = "misc",
+            displayName = "Shelfcorner",
+            modelFqcn = "io.legado.app.core.host.shelfcorner.CornerSpec",
+            hostFqcn = "io.legado.app.core.host.shelfcorner.ShelfcornerHost",
+            statsFqcn = "io.legado.app.core.host.shelfcorner.ShelfcornerStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcornice",
+            domain = "misc",
+            displayName = "Shelfcornice",
+            modelFqcn = "io.legado.app.core.host.shelfcornice.CorniceSpec",
+            hostFqcn = "io.legado.app.core.host.shelfcornice.ShelfcorniceHost",
+            statsFqcn = "io.legado.app.core.host.shelfcornice.ShelfcorniceStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcorona",
+            domain = "misc",
+            displayName = "Shelfcorona",
+            modelFqcn = "io.legado.app.core.host.shelfcorona.CoronaSpec",
+            hostFqcn = "io.legado.app.core.host.shelfcorona.ShelfcoronaHost",
+            statsFqcn = "io.legado.app.core.host.shelfcorona.ShelfcoronaStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcorridor",
+            domain = "misc",
+            displayName = "Shelfcorridor",
+            modelFqcn = "io.legado.app.core.host.shelfcorridor.CorridorSpec",
+            hostFqcn = "io.legado.app.core.host.shelfcorridor.ShelfcorridorHost",
+            statsFqcn = "io.legado.app.core.host.shelfcorridor.ShelfcorridorStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcoverflow",
+            domain = "misc",
+            displayName = "Shelf Cover Flow",
+            modelFqcn = "io.legado.app.core.host.shelfcoverflow.ColumnCount",
+            hostFqcn = "io.legado.app.core.host.shelfcoverflow.ShelfCoverFlowHost",
+            statsFqcn = "io.legado.app.core.host.shelfcoverflow.ShelfCoverFlowStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcrepidoma",
+            domain = "misc",
+            displayName = "Shelfcrepidoma",
+            modelFqcn = "io.legado.app.core.host.shelfcrepidoma.CrepidomaStage",
+            hostFqcn = "io.legado.app.core.host.shelfcrepidoma.ShelfcrepidomaHost",
+            statsFqcn = "io.legado.app.core.host.shelfcrepidoma.ShelfcrepidomaStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcrepidoma2",
+            domain = "misc",
+            displayName = "Shelf Crepidoma2",
+            modelFqcn = "io.legado.app.core.host.shelfcrepidoma2.Crepidoma2Spec",
+            hostFqcn = "io.legado.app.core.host.shelfcrepidoma2.ShelfCrepidoma2Host",
+            statsFqcn = "io.legado.app.core.host.shelfcrepidoma2.ShelfCrepidoma2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcrepidoma3",
+            domain = "misc",
+            displayName = "Shelf Crepidoma3",
+            modelFqcn = "io.legado.app.core.host.shelfcrepidoma3.Crepidoma3Spec",
+            hostFqcn = "io.legado.app.core.host.shelfcrepidoma3.ShelfCrepidoma3Host",
+            statsFqcn = "io.legado.app.core.host.shelfcrepidoma3.ShelfCrepidoma3Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcrossette",
+            domain = "misc",
+            displayName = "Shelfcrossette",
+            modelFqcn = "io.legado.app.core.host.shelfcrossette.CrossetteSpec",
+            hostFqcn = "io.legado.app.core.host.shelfcrossette.ShelfcrossetteHost",
+            statsFqcn = "io.legado.app.core.host.shelfcrossette.ShelfcrossetteStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcupboard",
+            domain = "misc",
+            displayName = "Shelfcupboard",
+            modelFqcn = "io.legado.app.core.host.shelfcupboard.CupboardSpec",
+            hostFqcn = "io.legado.app.core.host.shelfcupboard.ShelfcupboardHost",
+            statsFqcn = "io.legado.app.core.host.shelfcupboard.ShelfcupboardStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcyma",
+            domain = "misc",
+            displayName = "Shelfcyma",
+            modelFqcn = "io.legado.app.core.host.shelfcyma.CymaSpec",
+            hostFqcn = "io.legado.app.core.host.shelfcyma.ShelfcymaHost",
+            statsFqcn = "io.legado.app.core.host.shelfcyma.ShelfcymaStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcymatium",
+            domain = "misc",
+            displayName = "Shelfcymatium",
+            modelFqcn = "io.legado.app.core.host.shelfcymatium.CymatiumSpec",
+            hostFqcn = "io.legado.app.core.host.shelfcymatium.ShelfcymatiumHost",
+            statsFqcn = "io.legado.app.core.host.shelfcymatium.ShelfcymatiumStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcymatium2",
+            domain = "misc",
+            displayName = "Shelfcymatium2",
+            modelFqcn = "io.legado.app.core.host.shelfcymatium2.CymatiumSpec",
+            hostFqcn = "io.legado.app.core.host.shelfcymatium2.Shelfcymatium2Host",
+            statsFqcn = "io.legado.app.core.host.shelfcymatium2.Shelfcymatium2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfcymatium5",
+            domain = "misc",
+            displayName = "Shelfcymatium5",
+            modelFqcn = "io.legado.app.core.host.shelfcymatium5.Cymatium5Spec",
+            hostFqcn = "io.legado.app.core.host.shelfcymatium5.Shelfcymatium5Host",
+            statsFqcn = "io.legado.app.core.host.shelfcymatium5.Shelfcymatium5Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfdentil",
+            domain = "misc",
+            displayName = "Shelfdentil",
+            modelFqcn = "io.legado.app.core.host.shelfdentil.DentilSpec",
+            hostFqcn = "io.legado.app.core.host.shelfdentil.ShelfdentilHost",
+            statsFqcn = "io.legado.app.core.host.shelfdentil.ShelfdentilStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfdentil2",
+            domain = "misc",
+            displayName = "Shelfdentil2",
+            modelFqcn = "io.legado.app.core.host.shelfdentil2.DentilSpec",
+            hostFqcn = "io.legado.app.core.host.shelfdentil2.Shelfdentil2Host",
+            statsFqcn = "io.legado.app.core.host.shelfdentil2.Shelfdentil2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfdivider",
+            domain = "misc",
+            displayName = "Shelfdivider",
+            modelFqcn = "io.legado.app.core.host.shelfdivider.DividerSpec",
+            hostFqcn = "io.legado.app.core.host.shelfdivider.ShelfdividerHost",
+            statsFqcn = "io.legado.app.core.host.shelfdivider.ShelfdividerStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfdrop",
+            domain = "misc",
+            displayName = "Shelf Drop",
+            modelFqcn = "io.legado.app.core.host.shelfdrop.DropItem",
+            hostFqcn = "io.legado.app.core.host.shelfdrop.ShelfDropHost",
+            statsFqcn = "io.legado.app.core.host.shelfdrop.ShelfDropStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfechinus",
+            domain = "misc",
+            displayName = "Shelfechinus",
+            modelFqcn = "io.legado.app.core.host.shelfechinus.EchinusSpec",
+            hostFqcn = "io.legado.app.core.host.shelfechinus.ShelfechinusHost",
+            statsFqcn = "io.legado.app.core.host.shelfechinus.ShelfechinusStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfechinus2",
+            domain = "misc",
+            displayName = "Shelfechinus2",
+            modelFqcn = "io.legado.app.core.host.shelfechinus2.Echinus2Spec",
+            hostFqcn = "io.legado.app.core.host.shelfechinus2.Shelfechinus2Host",
+            statsFqcn = "io.legado.app.core.host.shelfechinus2.Shelfechinus2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfemptyfill",
+            domain = "misc",
+            displayName = "Shelf Empty Fill",
+            modelFqcn = "io.legado.app.core.host.shelfemptyfill.EmptyReason",
+            hostFqcn = "io.legado.app.core.host.shelfemptyfill.ShelfEmptyFillHost",
+            statsFqcn = "io.legado.app.core.host.shelfemptyfill.ShelfEmptyFillStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfepistyle",
+            domain = "misc",
+            displayName = "Shelfepistyle",
+            modelFqcn = "io.legado.app.core.host.shelfepistyle.EpistyleSpec",
+            hostFqcn = "io.legado.app.core.host.shelfepistyle.ShelfepistyleHost",
+            statsFqcn = "io.legado.app.core.host.shelfepistyle.ShelfepistyleStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfepistyle3",
+            domain = "misc",
+            displayName = "Shelf Epistyle3",
+            modelFqcn = "io.legado.app.core.host.shelfepistyle3.Epistyle3Spec",
+            hostFqcn = "io.legado.app.core.host.shelfepistyle3.ShelfEpistyle3Host",
+            statsFqcn = "io.legado.app.core.host.shelfepistyle3.ShelfEpistyle3Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelffascia",
+            domain = "misc",
+            displayName = "Shelffascia",
+            modelFqcn = "io.legado.app.core.host.shelffascia.FasciaSpec",
+            hostFqcn = "io.legado.app.core.host.shelffascia.ShelffasciaHost",
+            statsFqcn = "io.legado.app.core.host.shelffascia.ShelffasciaStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelffillet",
+            domain = "misc",
+            displayName = "Shelffillet",
+            modelFqcn = "io.legado.app.core.host.shelffillet.FilletSpec",
+            hostFqcn = "io.legado.app.core.host.shelffillet.ShelffilletHost",
+            statsFqcn = "io.legado.app.core.host.shelffillet.ShelffilletStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelffleuron",
+            domain = "misc",
+            displayName = "Shelffleuron",
+            modelFqcn = "io.legado.app.core.host.shelffleuron.FleuronSpec",
+            hostFqcn = "io.legado.app.core.host.shelffleuron.ShelffleuronHost",
+            statsFqcn = "io.legado.app.core.host.shelffleuron.ShelffleuronStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelffoot",
+            domain = "misc",
+            displayName = "Shelffoot",
+            modelFqcn = "io.legado.app.core.host.shelffoot.FootSpec",
+            hostFqcn = "io.legado.app.core.host.shelffoot.ShelffootHost",
+            statsFqcn = "io.legado.app.core.host.shelffoot.ShelffootStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelffrieze",
+            domain = "misc",
+            displayName = "Shelffrieze",
+            modelFqcn = "io.legado.app.core.host.shelffrieze.FriezeSpec",
+            hostFqcn = "io.legado.app.core.host.shelffrieze.ShelffriezeHost",
+            statsFqcn = "io.legado.app.core.host.shelffrieze.ShelffriezeStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfglow",
+            domain = "misc",
+            displayName = "Shelfglow",
+            modelFqcn = "io.legado.app.core.host.shelfglow.GlowSpot",
+            hostFqcn = "io.legado.app.core.host.shelfglow.ShelfglowHost",
+            statsFqcn = "io.legado.app.core.host.shelfglow.ShelfglowStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfgorge",
+            domain = "misc",
+            displayName = "Shelfgorge",
+            modelFqcn = "io.legado.app.core.host.shelfgorge.GorgeSpec",
+            hostFqcn = "io.legado.app.core.host.shelfgorge.ShelfgorgeHost",
+            statsFqcn = "io.legado.app.core.host.shelfgorge.ShelfgorgeStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfgorge2",
+            domain = "misc",
+            displayName = "Shelf Gorge2",
+            modelFqcn = "io.legado.app.core.host.shelfgorge2.Gorge2Spec",
+            hostFqcn = "io.legado.app.core.host.shelfgorge2.ShelfGorge2Host",
+            statsFqcn = "io.legado.app.core.host.shelfgorge2.Shelfgorge2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfgorge3",
+            domain = "misc",
+            displayName = "Shelf Gorge3",
+            modelFqcn = "io.legado.app.core.host.shelfgorge3.Gorge3Spec",
+            hostFqcn = "io.legado.app.core.host.shelfgorge3.ShelfGorge3Host",
+            statsFqcn = "io.legado.app.core.host.shelfgorge3.Shelfgorge3Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfgorgerin",
+            domain = "misc",
+            displayName = "Shelfgorgerin",
+            modelFqcn = "io.legado.app.core.host.shelfgorgerin.GorgerinSpec",
+            hostFqcn = "io.legado.app.core.host.shelfgorgerin.ShelfgorgerinHost",
+            statsFqcn = "io.legado.app.core.host.shelfgorgerin.ShelfgorgerinStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfgorgoneion",
+            domain = "misc",
+            displayName = "Shelfgorgoneion",
+            modelFqcn = "io.legado.app.core.host.shelfgorgoneion.GorgoneionSpec",
+            hostFqcn = "io.legado.app.core.host.shelfgorgoneion.ShelfgorgoneionHost",
+            statsFqcn = "io.legado.app.core.host.shelfgorgoneion.ShelfgorgoneionStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfgroup",
+            domain = "misc",
+            displayName = "Shelf Group",
+            modelFqcn = "io.legado.app.core.host.shelfgroup.GroupKind",
+            hostFqcn = "io.legado.app.core.host.shelfgroup.ShelfGroupHost",
+            statsFqcn = "io.legado.app.core.host.shelfgroup.ShelfGroupStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfgutta",
+            domain = "misc",
+            displayName = "Shelfgutta",
+            modelFqcn = "io.legado.app.core.host.shelfgutta.GuttaSpec",
+            hostFqcn = "io.legado.app.core.host.shelfgutta.ShelfguttaHost",
+            statsFqcn = "io.legado.app.core.host.shelfgutta.ShelfguttaStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfguttae",
+            domain = "misc",
+            displayName = "Shelfguttae",
+            modelFqcn = "io.legado.app.core.host.shelfguttae.GuttaeSpec",
+            hostFqcn = "io.legado.app.core.host.shelfguttae.ShelfguttaeHost",
+            statsFqcn = "io.legado.app.core.host.shelfguttae.ShelfguttaeStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfhelix",
+            domain = "misc",
+            displayName = "Shelfhelix",
+            modelFqcn = "io.legado.app.core.host.shelfhelix.HelixSpec",
+            hostFqcn = "io.legado.app.core.host.shelfhelix.ShelfhelixHost",
+            statsFqcn = "io.legado.app.core.host.shelfhelix.ShelfhelixStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfhinge",
+            domain = "misc",
+            displayName = "Shelfhinge",
+            modelFqcn = "io.legado.app.core.host.shelfhinge.HingeSpec",
+            hostFqcn = "io.legado.app.core.host.shelfhinge.ShelfhingeHost",
+            statsFqcn = "io.legado.app.core.host.shelfhinge.ShelfhingeStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfhip",
+            domain = "misc",
+            displayName = "Shelfhip",
+            modelFqcn = "io.legado.app.core.host.shelfhip.HipSpec",
+            hostFqcn = "io.legado.app.core.host.shelfhip.ShelfhipHost",
+            statsFqcn = "io.legado.app.core.host.shelfhip.ShelfhipStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfhoop",
+            domain = "misc",
+            displayName = "Shelfhoop",
+            modelFqcn = "io.legado.app.core.host.shelfhoop.HoopSpec",
+            hostFqcn = "io.legado.app.core.host.shelfhoop.ShelfhoopHost",
+            statsFqcn = "io.legado.app.core.host.shelfhoop.ShelfhoopStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfhypotrachelium2",
+            domain = "misc",
+            displayName = "Shelfhypotrachelium2",
+            modelFqcn = "io.legado.app.core.host.shelfhypotrachelium2.Hypotrachelium2Spec",
+            hostFqcn = "io.legado.app.core.host.shelfhypotrachelium2.Shelfhypotrachelium2Host",
+            statsFqcn = "io.legado.app.core.host.shelfhypotrachelium2.Shelfhypotrachelium2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfimpost",
+            domain = "misc",
+            displayName = "Shelfimpost",
+            modelFqcn = "io.legado.app.core.host.shelfimpost.ImpostSpec",
+            hostFqcn = "io.legado.app.core.host.shelfimpost.ShelfimpostHost",
+            statsFqcn = "io.legado.app.core.host.shelfimpost.ShelfimpostStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfjamb",
+            domain = "misc",
+            displayName = "Shelfjamb",
+            modelFqcn = "io.legado.app.core.host.shelfjamb.JambSpec",
+            hostFqcn = "io.legado.app.core.host.shelfjamb.ShelfjambHost",
+            statsFqcn = "io.legado.app.core.host.shelfjamb.ShelfjambStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfkerf",
+            domain = "misc",
+            displayName = "Shelfkerf",
+            modelFqcn = "io.legado.app.core.host.shelfkerf.KerfSpec",
+            hostFqcn = "io.legado.app.core.host.shelfkerf.ShelfkerfHost",
+            statsFqcn = "io.legado.app.core.host.shelfkerf.ShelfkerfStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfkeystone",
+            domain = "stone",
+            displayName = "Shelfkeystone",
+            modelFqcn = "io.legado.app.core.host.shelfkeystone.KeystoneSpec",
+            hostFqcn = "io.legado.app.core.host.shelfkeystone.ShelfkeystoneHost",
+            statsFqcn = "io.legado.app.core.host.shelfkeystone.ShelfkeystoneStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfledge",
+            domain = "misc",
+            displayName = "Shelfledge",
+            modelFqcn = "io.legado.app.core.host.shelfledge.LedgeSpec",
+            hostFqcn = "io.legado.app.core.host.shelfledge.ShelfledgeHost",
+            statsFqcn = "io.legado.app.core.host.shelfledge.ShelfledgeStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfledgebeam",
+            domain = "misc",
+            displayName = "Shelfledgebeam",
+            modelFqcn = "io.legado.app.core.host.shelfledgebeam.LedgeBeamSpec",
+            hostFqcn = "io.legado.app.core.host.shelfledgebeam.ShelfledgebeamHost",
+            statsFqcn = "io.legado.app.core.host.shelfledgebeam.ShelfledgebeamStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfmantel",
+            domain = "misc",
+            displayName = "Shelfmantel",
+            modelFqcn = "io.legado.app.core.host.shelfmantel.MantelSpec",
+            hostFqcn = "io.legado.app.core.host.shelfmantel.ShelfmantelHost",
+            statsFqcn = "io.legado.app.core.host.shelfmantel.ShelfmantelStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfmeasure",
+            domain = "misc",
+            displayName = "Shelfmeasure",
+            modelFqcn = "io.legado.app.core.host.shelfmeasure.MeasureSpec",
+            hostFqcn = "io.legado.app.core.host.shelfmeasure.ShelfmeasureHost",
+            statsFqcn = "io.legado.app.core.host.shelfmeasure.ShelfmeasureStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfmeniscus2",
+            domain = "misc",
+            displayName = "Meniscus",
+            modelFqcn = "io.legado.app.core.host.shelfmeniscus2.MeniscusModel",
+            hostFqcn = "io.legado.app.core.host.shelfmeniscus2.MeniscusHost",
+            statsFqcn = "io.legado.app.core.host.shelfmeniscus2.MeniscusStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfmeniscus3",
+            domain = "misc",
+            displayName = "Rim",
+            modelFqcn = "io.legado.app.core.host.shelfmeniscus3.RimModel",
+            hostFqcn = "io.legado.app.core.host.shelfmeniscus3.RimHost",
+            statsFqcn = "io.legado.app.core.host.shelfmeniscus3.RimStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfmensa3",
+            domain = "misc",
+            displayName = "Shelf Mensa3",
+            modelFqcn = "io.legado.app.core.host.shelfmensa3.Mensa3Spec",
+            hostFqcn = "io.legado.app.core.host.shelfmensa3.ShelfMensa3Host",
+            statsFqcn = "io.legado.app.core.host.shelfmensa3.ShelfMensa3Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfmensula",
+            domain = "misc",
+            displayName = "Shelfmensula",
+            modelFqcn = "io.legado.app.core.host.shelfmensula.MensulaSpec",
+            hostFqcn = "io.legado.app.core.host.shelfmensula.ShelfmensulaHost",
+            statsFqcn = "io.legado.app.core.host.shelfmensula.ShelfmensulaStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfmetoche",
+            domain = "misc",
+            displayName = "Shelfmetoche",
+            modelFqcn = "io.legado.app.core.host.shelfmetoche.MetocheSpec",
+            hostFqcn = "io.legado.app.core.host.shelfmetoche.ShelfmetocheHost",
+            statsFqcn = "io.legado.app.core.host.shelfmetoche.ShelfmetocheStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfmetope",
+            domain = "misc",
+            displayName = "Shelfmetope",
+            modelFqcn = "io.legado.app.core.host.shelfmetope.MetopeSpec",
+            hostFqcn = "io.legado.app.core.host.shelfmetope.ShelfmetopeHost",
+            statsFqcn = "io.legado.app.core.host.shelfmetope.ShelfmetopeStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfmitre",
+            domain = "misc",
+            displayName = "Shelfmitre",
+            modelFqcn = "io.legado.app.core.host.shelfmitre.MitreSpec",
+            hostFqcn = "io.legado.app.core.host.shelfmitre.ShelfmitreHost",
+            statsFqcn = "io.legado.app.core.host.shelfmitre.ShelfmitreStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfmodillion",
+            domain = "misc",
+            displayName = "Shelfmodillion",
+            modelFqcn = "io.legado.app.core.host.shelfmodillion.ModillionSpec",
+            hostFqcn = "io.legado.app.core.host.shelfmodillion.ShelfmodillionHost",
+            statsFqcn = "io.legado.app.core.host.shelfmodillion.ShelfmodillionStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfmoulding",
+            domain = "misc",
+            displayName = "Shelfmoulding",
+            modelFqcn = "io.legado.app.core.host.shelfmoulding.MouldingSpec",
+            hostFqcn = "io.legado.app.core.host.shelfmoulding.ShelfmouldingHost",
+            statsFqcn = "io.legado.app.core.host.shelfmoulding.ShelfmouldingStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfmutule",
+            domain = "misc",
+            displayName = "Shelfmutule",
+            modelFqcn = "io.legado.app.core.host.shelfmutule.MutuleSpec",
+            hostFqcn = "io.legado.app.core.host.shelfmutule.ShelfmutuleHost",
+            statsFqcn = "io.legado.app.core.host.shelfmutule.ShelfmutuleStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfmutule5",
+            domain = "misc",
+            displayName = "Shelfmutule5",
+            modelFqcn = "io.legado.app.core.host.shelfmutule5.Mutule5Spec",
+            hostFqcn = "io.legado.app.core.host.shelfmutule5.Shelfmutule5Host",
+            statsFqcn = "io.legado.app.core.host.shelfmutule5.Shelfmutule5Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfmutulus",
+            domain = "misc",
+            displayName = "Shelfmutulus",
+            modelFqcn = "io.legado.app.core.host.shelfmutulus.MutulusSpec",
+            hostFqcn = "io.legado.app.core.host.shelfmutulus.ShelfmutulusHost",
+            statsFqcn = "io.legado.app.core.host.shelfmutulus.ShelfmutulusStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfnarthex",
+            domain = "misc",
+            displayName = "Shelfnarthex",
+            modelFqcn = "io.legado.app.core.host.shelfnarthex.NarthexSpec",
+            hostFqcn = "io.legado.app.core.host.shelfnarthex.ShelfnarthexHost",
+            statsFqcn = "io.legado.app.core.host.shelfnarthex.ShelfnarthexStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfnebris",
+            domain = "misc",
+            displayName = "Shelfnebris",
+            modelFqcn = "io.legado.app.core.host.shelfnebris.NebrisSpec",
+            hostFqcn = "io.legado.app.core.host.shelfnebris.ShelfnebrisHost",
+            statsFqcn = "io.legado.app.core.host.shelfnebris.ShelfnebrisStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfnebris2",
+            domain = "misc",
+            displayName = "Shelf Nebris2",
+            modelFqcn = "io.legado.app.core.host.shelfnebris2.Nebris2Spec",
+            hostFqcn = "io.legado.app.core.host.shelfnebris2.ShelfNebris2Host",
+            statsFqcn = "io.legado.app.core.host.shelfnebris2.ShelfNebris2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfnebule",
+            domain = "misc",
+            displayName = "Shelfnebule",
+            modelFqcn = "io.legado.app.core.host.shelfnebule.NebuleSpec",
+            hostFqcn = "io.legado.app.core.host.shelfnebule.ShelfnebuleHost",
+            statsFqcn = "io.legado.app.core.host.shelfnebule.ShelfnebuleStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfnebuly",
+            domain = "misc",
+            displayName = "Shelfnebuly",
+            modelFqcn = "io.legado.app.core.host.shelfnebuly.NebulySpec",
+            hostFqcn = "io.legado.app.core.host.shelfnebuly.ShelfnebulyHost",
+            statsFqcn = "io.legado.app.core.host.shelfnebuly.ShelfnebulyStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfnecking",
+            domain = "misc",
+            displayName = "Shelfnecking",
+            modelFqcn = "io.legado.app.core.host.shelfnecking.NeckingSpec",
+            hostFqcn = "io.legado.app.core.host.shelfnecking.ShelfneckingHost",
+            statsFqcn = "io.legado.app.core.host.shelfnecking.ShelfneckingStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfniche",
+            domain = "misc",
+            displayName = "Shelfniche",
+            modelFqcn = "io.legado.app.core.host.shelfniche.NicheSpec",
+            hostFqcn = "io.legado.app.core.host.shelfniche.ShelfnicheHost",
+            statsFqcn = "io.legado.app.core.host.shelfniche.ShelfnicheStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfogee",
+            domain = "misc",
+            displayName = "Shelfogee",
+            modelFqcn = "io.legado.app.core.host.shelfogee.OgeeSpec",
+            hostFqcn = "io.legado.app.core.host.shelfogee.ShelfogeeHost",
+            statsFqcn = "io.legado.app.core.host.shelfogee.ShelfogeeStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfoven",
+            domain = "misc",
+            displayName = "Shelfoven",
+            modelFqcn = "io.legado.app.core.host.shelfoven.OvenSpec",
+            hostFqcn = "io.legado.app.core.host.shelfoven.ShelfovenHost",
+            statsFqcn = "io.legado.app.core.host.shelfoven.ShelfovenStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfovolo",
+            domain = "misc",
+            displayName = "Shelfovolo",
+            modelFqcn = "io.legado.app.core.host.shelfovolo.OvoloSpec",
+            hostFqcn = "io.legado.app.core.host.shelfovolo.ShelfovoloHost",
+            statsFqcn = "io.legado.app.core.host.shelfovolo.ShelfovoloStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfpalmette",
+            domain = "misc",
+            displayName = "Shelfpalmette",
+            modelFqcn = "io.legado.app.core.host.shelfpalmette.PalmetteSpec",
+            hostFqcn = "io.legado.app.core.host.shelfpalmette.ShelfpalmetteHost",
+            statsFqcn = "io.legado.app.core.host.shelfpalmette.ShelfpalmetteStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfpedestal",
+            domain = "misc",
+            displayName = "Shelfpedestal",
+            modelFqcn = "io.legado.app.core.host.shelfpedestal.PedestalSpec",
+            hostFqcn = "io.legado.app.core.host.shelfpedestal.ShelfpedestalHost",
+            statsFqcn = "io.legado.app.core.host.shelfpedestal.ShelfpedestalStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfpediment",
+            domain = "misc",
+            displayName = "Shelfpediment",
+            modelFqcn = "io.legado.app.core.host.shelfpediment.PedimentStage",
+            hostFqcn = "io.legado.app.core.host.shelfpediment.ShelfpedimentHost",
+            statsFqcn = "io.legado.app.core.host.shelfpediment.ShelfpedimentStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfperibolos",
+            domain = "misc",
+            displayName = "Shelfperibolos",
+            modelFqcn = "io.legado.app.core.host.shelfperibolos.PeribolosSpec",
+            hostFqcn = "io.legado.app.core.host.shelfperibolos.ShelfperibolosHost",
+            statsFqcn = "io.legado.app.core.host.shelfperibolos.ShelfperibolosStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfperibolos2",
+            domain = "misc",
+            displayName = "Shelf Peribolos2",
+            modelFqcn = "io.legado.app.core.host.shelfperibolos2.Peribolos2Spec",
+            hostFqcn = "io.legado.app.core.host.shelfperibolos2.ShelfPeribolos2Host",
+            statsFqcn = "io.legado.app.core.host.shelfperibolos2.ShelfPeribolos2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfphiale",
+            domain = "misc",
+            displayName = "Shelfphiale",
+            modelFqcn = "io.legado.app.core.host.shelfphiale.PhialeSpec",
+            hostFqcn = "io.legado.app.core.host.shelfphiale.ShelfphialeHost",
+            statsFqcn = "io.legado.app.core.host.shelfphiale.ShelfphialeStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfplaque",
+            domain = "misc",
+            displayName = "Shelfplaque",
+            modelFqcn = "io.legado.app.core.host.shelfplaque.PlaqueSpec",
+            hostFqcn = "io.legado.app.core.host.shelfplaque.ShelfplaqueHost",
+            statsFqcn = "io.legado.app.core.host.shelfplaque.ShelfplaqueStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfplatband",
+            domain = "misc",
+            displayName = "Shelfplatband",
+            modelFqcn = "io.legado.app.core.host.shelfplatband.PlatbandSpec",
+            hostFqcn = "io.legado.app.core.host.shelfplatband.ShelfplatbandHost",
+            statsFqcn = "io.legado.app.core.host.shelfplatband.ShelfplatbandStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfplinth",
+            domain = "misc",
+            displayName = "Shelfplinth",
+            modelFqcn = "io.legado.app.core.host.shelfplinth.PlinthSpec",
+            hostFqcn = "io.legado.app.core.host.shelfplinth.ShelfplinthHost",
+            statsFqcn = "io.legado.app.core.host.shelfplinth.ShelfplinthStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfplinth2",
+            domain = "misc",
+            displayName = "Shelfplinth2",
+            modelFqcn = "io.legado.app.core.host.shelfplinth2.PlinthSpec",
+            hostFqcn = "io.legado.app.core.host.shelfplinth2.Shelfplinth2Host",
+            statsFqcn = "io.legado.app.core.host.shelfplinth2.Shelfplinth2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfplumb",
+            domain = "misc",
+            displayName = "Shelfplumb",
+            modelFqcn = "io.legado.app.core.host.shelfplumb.PlumbSpec",
+            hostFqcn = "io.legado.app.core.host.shelfplumb.ShelfplumbHost",
+            statsFqcn = "io.legado.app.core.host.shelfplumb.ShelfplumbStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfpluteus",
+            domain = "misc",
+            displayName = "Shelfpluteus",
+            modelFqcn = "io.legado.app.core.host.shelfpluteus.PluteusSpec",
+            hostFqcn = "io.legado.app.core.host.shelfpluteus.ShelfpluteusHost",
+            statsFqcn = "io.legado.app.core.host.shelfpluteus.ShelfpluteusStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfpolyspaston",
+            domain = "misc",
+            displayName = "Shelfpolyspaston",
+            modelFqcn = "io.legado.app.core.host.shelfpolyspaston.PolyspastonSpec",
+            hostFqcn = "io.legado.app.core.host.shelfpolyspaston.ShelfpolyspastonHost",
+            statsFqcn = "io.legado.app.core.host.shelfpolyspaston.ShelfpolyspastonStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfpost",
+            domain = "misc",
+            displayName = "Shelfpost",
+            modelFqcn = "io.legado.app.core.host.shelfpost.PostSpec",
+            hostFqcn = "io.legado.app.core.host.shelfpost.ShelfpostHost",
+            statsFqcn = "io.legado.app.core.host.shelfpost.ShelfpostStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfprogressring",
+            domain = "misc",
+            displayName = "Shelfprogressring",
+            modelFqcn = "io.legado.app.core.host.shelfprogressring.RingSpec",
+            hostFqcn = "io.legado.app.core.host.shelfprogressring.ShelfprogressringHost",
+            statsFqcn = "io.legado.app.core.host.shelfprogressring.ShelfprogressringStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfproscaenium",
+            domain = "misc",
+            displayName = "Shelfproscaenium",
+            modelFqcn = "io.legado.app.core.host.shelfproscaenium.ProscaeniumSpec",
+            hostFqcn = "io.legado.app.core.host.shelfproscaenium.ShelfproscaeniumHost",
+            statsFqcn = "io.legado.app.core.host.shelfproscaenium.ShelfproscaeniumStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfproscaenium3",
+            domain = "misc",
+            displayName = "Shelf Proscaenium3",
+            modelFqcn = "io.legado.app.core.host.shelfproscaenium3.Proscaenium3Spec",
+            hostFqcn = "io.legado.app.core.host.shelfproscaenium3.ShelfProscaenium3Host",
+            statsFqcn = "io.legado.app.core.host.shelfproscaenium3.Shelfproscaenium3Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfprothyrum",
+            domain = "misc",
+            displayName = "Shelfprothyrum",
+            modelFqcn = "io.legado.app.core.host.shelfprothyrum.ProthyrumSpec",
+            hostFqcn = "io.legado.app.core.host.shelfprothyrum.ShelfprothyrumHost",
+            statsFqcn = "io.legado.app.core.host.shelfprothyrum.ShelfprothyrumStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfprothyrum2",
+            domain = "misc",
+            displayName = "Shelf Prothyrum2",
+            modelFqcn = "io.legado.app.core.host.shelfprothyrum2.Prothyrum2Spec",
+            hostFqcn = "io.legado.app.core.host.shelfprothyrum2.ShelfProthyrum2Host",
+            statsFqcn = "io.legado.app.core.host.shelfprothyrum2.ShelfProthyrum2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfpteroma",
+            domain = "misc",
+            displayName = "Pteroma",
+            modelFqcn = "io.legado.app.core.host.shelfpteroma.PteromaStage",
+            hostFqcn = "io.legado.app.core.host.shelfpteroma.PteromaHost",
+            statsFqcn = "io.legado.app.core.host.shelfpteroma.PteromaStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfpulvinus",
+            domain = "misc",
+            displayName = "Shelfpulvinus",
+            modelFqcn = "io.legado.app.core.host.shelfpulvinus.PulvinusSpec",
+            hostFqcn = "io.legado.app.core.host.shelfpulvinus.ShelfpulvinusHost",
+            statsFqcn = "io.legado.app.core.host.shelfpulvinus.ShelfpulvinusStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfpulvinus2",
+            domain = "misc",
+            displayName = "Shelf Pulvinus2",
+            modelFqcn = "io.legado.app.core.host.shelfpulvinus2.Pulvinus2Spec",
+            hostFqcn = "io.legado.app.core.host.shelfpulvinus2.ShelfPulvinus2Host",
+            statsFqcn = "io.legado.app.core.host.shelfpulvinus2.Shelfpulvinus2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfquirk",
+            domain = "misc",
+            displayName = "Shelfquirk",
+            modelFqcn = "io.legado.app.core.host.shelfquirk.QuirkSpec",
+            hostFqcn = "io.legado.app.core.host.shelfquirk.ShelfquirkHost",
+            statsFqcn = "io.legado.app.core.host.shelfquirk.ShelfquirkStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfquoin",
+            domain = "misc",
+            displayName = "Shelfquoin",
+            modelFqcn = "io.legado.app.core.host.shelfquoin.QuoinSpec",
+            hostFqcn = "io.legado.app.core.host.shelfquoin.ShelfquoinHost",
+            statsFqcn = "io.legado.app.core.host.shelfquoin.ShelfquoinStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfrail",
+            domain = "misc",
+            displayName = "Shelfrail",
+            modelFqcn = "io.legado.app.core.host.shelfrail.RailSpec",
+            hostFqcn = "io.legado.app.core.host.shelfrail.ShelfrailHost",
+            statsFqcn = "io.legado.app.core.host.shelfrail.ShelfrailStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfregion",
+            domain = "misc",
+            displayName = "Shelfregion",
+            modelFqcn = "io.legado.app.core.host.shelfregion.RegionGrid",
+            hostFqcn = "io.legado.app.core.host.shelfregion.ShelfregionHost",
+            statsFqcn = "io.legado.app.core.host.shelfregion.ShelfregionStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfregula",
+            domain = "misc",
+            displayName = "Shelfregula",
+            modelFqcn = "io.legado.app.core.host.shelfregula.RegulaSpec",
+            hostFqcn = "io.legado.app.core.host.shelfregula.ShelfregulaHost",
+            statsFqcn = "io.legado.app.core.host.shelfregula.ShelfregulaStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfrelic",
+            domain = "misc",
+            displayName = "Shelfrelic",
+            modelFqcn = "io.legado.app.core.host.shelfrelic.RelicSpec",
+            hostFqcn = "io.legado.app.core.host.shelfrelic.ShelfrelicHost",
+            statsFqcn = "io.legado.app.core.host.shelfrelic.ShelfrelicStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfrelief",
+            domain = "misc",
+            displayName = "Shelfrelief",
+            modelFqcn = "io.legado.app.core.host.shelfrelief.ReliefSpec",
+            hostFqcn = "io.legado.app.core.host.shelfrelief.ShelfreliefHost",
+            statsFqcn = "io.legado.app.core.host.shelfrelief.ShelfreliefStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfreturn",
+            domain = "misc",
+            displayName = "Shelfreturn",
+            modelFqcn = "io.legado.app.core.host.shelfreturn.ReturnSpec",
+            hostFqcn = "io.legado.app.core.host.shelfreturn.ShelfreturnHost",
+            statsFqcn = "io.legado.app.core.host.shelfreturn.ShelfreturnStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfrosette",
+            domain = "misc",
+            displayName = "Shelfrosette",
+            modelFqcn = "io.legado.app.core.host.shelfrosette.RosetteSpec",
+            hostFqcn = "io.legado.app.core.host.shelfrosette.ShelfrosetteHost",
+            statsFqcn = "io.legado.app.core.host.shelfrosette.ShelfrosetteStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfrowlabel",
+            domain = "misc",
+            displayName = "Shelf Row Label",
+            modelFqcn = "io.legado.app.core.host.shelfrowlabel.RowLabel",
+            hostFqcn = "io.legado.app.core.host.shelfrowlabel.ShelfRowLabelHost",
+            statsFqcn = "io.legado.app.core.host.shelfrowlabel.ShelfRowLabelStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfscamillus",
+            domain = "misc",
+            displayName = "Shelfscamillus",
+            modelFqcn = "io.legado.app.core.host.shelfscamillus.ScamillusSpec",
+            hostFqcn = "io.legado.app.core.host.shelfscamillus.ShelfscamillusHost",
+            statsFqcn = "io.legado.app.core.host.shelfscamillus.ShelfscamillusStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfsconce",
+            domain = "misc",
+            displayName = "Shelfsconce",
+            modelFqcn = "io.legado.app.core.host.shelfsconce.SconceSpec",
+            hostFqcn = "io.legado.app.core.host.shelfsconce.ShelfsconceHost",
+            statsFqcn = "io.legado.app.core.host.shelfsconce.ShelfsconceStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfscotia",
+            domain = "misc",
+            displayName = "Shelfscotia",
+            modelFqcn = "io.legado.app.core.host.shelfscotia.ScotiaSpec",
+            hostFqcn = "io.legado.app.core.host.shelfscotia.ShelfscotiaHost",
+            statsFqcn = "io.legado.app.core.host.shelfscotia.ShelfscotiaStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfscotia5",
+            domain = "misc",
+            displayName = "Shelfscotia5",
+            modelFqcn = "io.legado.app.core.host.shelfscotia5.Scotia5Spec",
+            hostFqcn = "io.legado.app.core.host.shelfscotia5.Shelfscotia5Host",
+            statsFqcn = "io.legado.app.core.host.shelfscotia5.Shelfscotia5Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfsearchfilter",
+            domain = "misc",
+            displayName = "Shelf Search Filter",
+            modelFqcn = "io.legado.app.core.host.shelfsearchfilter.FilterKind",
+            hostFqcn = "io.legado.app.core.host.shelfsearchfilter.ShelfSearchFilterHost",
+            statsFqcn = "io.legado.app.core.host.shelfsearchfilter.ShelfSearchFilterStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfseat",
+            domain = "misc",
+            displayName = "Shelfseat",
+            modelFqcn = "io.legado.app.core.host.shelfseat.SeatSpec",
+            hostFqcn = "io.legado.app.core.host.shelfseat.ShelfseatHost",
+            statsFqcn = "io.legado.app.core.host.shelfseat.ShelfseatStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfsele",
+            domain = "misc",
+            displayName = "Shelsele",
+            modelFqcn = "io.legado.app.core.host.shelfsele.SeleSpec",
+            hostFqcn = "io.legado.app.core.host.shelfsele.ShelseleHost",
+            statsFqcn = "io.legado.app.core.host.shelfsele.ShelseleStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfsigillum",
+            domain = "misc",
+            displayName = "Shelfsigillum",
+            modelFqcn = "io.legado.app.core.host.shelfsigillum.SigillumSpec",
+            hostFqcn = "io.legado.app.core.host.shelfsigillum.ShelfsigillumHost",
+            statsFqcn = "io.legado.app.core.host.shelfsigillum.ShelfsigillumStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfsigma",
+            domain = "misc",
+            displayName = "Shelfsigma",
+            modelFqcn = "io.legado.app.core.host.shelfsigma.SigmaSpec",
+            hostFqcn = "io.legado.app.core.host.shelfsigma.ShelfsigmaHost",
+            statsFqcn = "io.legado.app.core.host.shelfsigma.ShelfsigmaStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfsill",
+            domain = "misc",
+            displayName = "Shelfsill",
+            modelFqcn = "io.legado.app.core.host.shelfsill.SillSpec",
+            hostFqcn = "io.legado.app.core.host.shelfsill.ShelfsillHost",
+            statsFqcn = "io.legado.app.core.host.shelfsill.ShelfsillStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfsima",
+            domain = "misc",
+            displayName = "Shelfsima",
+            modelFqcn = "io.legado.app.core.host.shelfsima.SimaSpec",
+            hostFqcn = "io.legado.app.core.host.shelfsima.ShelfsimaHost",
+            statsFqcn = "io.legado.app.core.host.shelfsima.ShelfsimaStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfsima2",
+            domain = "misc",
+            displayName = "Shelfsima2",
+            modelFqcn = "io.legado.app.core.host.shelfsima2.Shelfsima2Spec",
+            hostFqcn = "io.legado.app.core.host.shelfsima2.Shelfsima2Host",
+            statsFqcn = "io.legado.app.core.host.shelfsima2.Shelfsima2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfslat",
+            domain = "misc",
+            displayName = "Shelfslat",
+            modelFqcn = "io.legado.app.core.host.shelfslat.SlatSpec",
+            hostFqcn = "io.legado.app.core.host.shelfslat.ShelfslatHost",
+            statsFqcn = "io.legado.app.core.host.shelfslat.ShelfslatStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfsoccus",
+            domain = "misc",
+            displayName = "Shelfsoccus",
+            modelFqcn = "io.legado.app.core.host.shelfsoccus.SoccusSpec",
+            hostFqcn = "io.legado.app.core.host.shelfsoccus.ShelfsoccusHost",
+            statsFqcn = "io.legado.app.core.host.shelfsoccus.ShelfsoccusStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfsocle",
+            domain = "misc",
+            displayName = "Shelfsocle",
+            modelFqcn = "io.legado.app.core.host.shelfsocle.SocleSpec",
+            hostFqcn = "io.legado.app.core.host.shelfsocle.ShelfsocleHost",
+            statsFqcn = "io.legado.app.core.host.shelfsocle.ShelfsocleStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfsort",
+            domain = "misc",
+            displayName = "Shelf Sort",
+            modelFqcn = "io.legado.app.core.host.shelfsort.SortKey",
+            hostFqcn = "io.legado.app.core.host.shelfsort.ShelfSortHost",
+            statsFqcn = "io.legado.app.core.host.shelfsort.ShelfSortStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfspan",
+            domain = "misc",
+            displayName = "Shelfspan",
+            modelFqcn = "io.legado.app.core.host.shelfspan.SpanSpec",
+            hostFqcn = "io.legado.app.core.host.shelfspan.ShelfspanHost",
+            statsFqcn = "io.legado.app.core.host.shelfspan.ShelfspanStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfspicatum",
+            domain = "misc",
+            displayName = "Shelfspicatum",
+            modelFqcn = "io.legado.app.core.host.shelfspicatum.SpicatumSpec",
+            hostFqcn = "io.legado.app.core.host.shelfspicatum.ShelfspicatumHost",
+            statsFqcn = "io.legado.app.core.host.shelfspicatum.ShelfspicatumStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfspine",
+            domain = "misc",
+            displayName = "Shelfspine",
+            modelFqcn = "io.legado.app.core.host.shelfspine.SpineSpec",
+            hostFqcn = "io.legado.app.core.host.shelfspine.ShelfspineHost",
+            statsFqcn = "io.legado.app.core.host.shelfspine.ShelfspineStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfspira",
+            domain = "misc",
+            displayName = "Shelfspira",
+            modelFqcn = "io.legado.app.core.host.shelfspira.SpiraSpec",
+            hostFqcn = "io.legado.app.core.host.shelfspira.ShelfspiraHost",
+            statsFqcn = "io.legado.app.core.host.shelfspira.ShelfspiraStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfspira2",
+            domain = "misc",
+            displayName = "Shelf Spira2",
+            modelFqcn = "io.legado.app.core.host.shelfspira2.Spira2Spec",
+            hostFqcn = "io.legado.app.core.host.shelfspira2.ShelfSpira2Host",
+            statsFqcn = "io.legado.app.core.host.shelfspira2.ShelfSpira2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfstile",
+            domain = "misc",
+            displayName = "Shelfstile",
+            modelFqcn = "io.legado.app.core.host.shelfstile.StileSpec",
+            hostFqcn = "io.legado.app.core.host.shelfstile.ShelfstileHost",
+            statsFqcn = "io.legado.app.core.host.shelfstile.ShelfstileStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfstring",
+            domain = "misc",
+            displayName = "Shelfstring",
+            modelFqcn = "io.legado.app.core.host.shelfstring.StringSpec",
+            hostFqcn = "io.legado.app.core.host.shelfstring.ShelfstringHost",
+            statsFqcn = "io.legado.app.core.host.shelfstring.ShelfstringStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfstucco",
+            domain = "misc",
+            displayName = "Shelfstucco",
+            modelFqcn = "io.legado.app.core.host.shelfstucco.StuccoSpec",
+            hostFqcn = "io.legado.app.core.host.shelfstucco.ShelfstuccoHost",
+            statsFqcn = "io.legado.app.core.host.shelfstucco.ShelfstuccoStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfstylobate",
+            domain = "misc",
+            displayName = "Shelfstylobate",
+            modelFqcn = "io.legado.app.core.host.shelfstylobate.StylobateStage",
+            hostFqcn = "io.legado.app.core.host.shelfstylobate.ShelfstylobateHost",
+            statsFqcn = "io.legado.app.core.host.shelfstylobate.ShelfstylobateStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfstylobate2",
+            domain = "misc",
+            displayName = "Shelf Stylobate2",
+            modelFqcn = "io.legado.app.core.host.shelfstylobate2.Stylobate2Spec",
+            hostFqcn = "io.legado.app.core.host.shelfstylobate2.ShelfStylobate2Host",
+            statsFqcn = "io.legado.app.core.host.shelfstylobate2.ShelfStylobate2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfswing",
+            domain = "misc",
+            displayName = "Shelfswing",
+            modelFqcn = "io.legado.app.core.host.shelfswing.SwingSpec",
+            hostFqcn = "io.legado.app.core.host.shelfswing.ShelfswingHost",
+            statsFqcn = "io.legado.app.core.host.shelfswing.ShelfswingStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelftaenia",
+            domain = "misc",
+            displayName = "Shelftaenia",
+            modelFqcn = "io.legado.app.core.host.shelftaenia.TaeniaSpec",
+            hostFqcn = "io.legado.app.core.host.shelftaenia.ShelftaeniaHost",
+            statsFqcn = "io.legado.app.core.host.shelftaenia.ShelftaeniaStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelftholus",
+            domain = "misc",
+            displayName = "Shelftholus",
+            modelFqcn = "io.legado.app.core.host.shelftholus.TholusSpec",
+            hostFqcn = "io.legado.app.core.host.shelftholus.ShelftholusHost",
+            statsFqcn = "io.legado.app.core.host.shelftholus.ShelftholusStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelftier",
+            domain = "misc",
+            displayName = "Shelftier",
+            modelFqcn = "io.legado.app.core.host.shelftier.TierSpec",
+            hostFqcn = "io.legado.app.core.host.shelftier.ShelftierHost",
+            statsFqcn = "io.legado.app.core.host.shelftier.ShelftierStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelftorus",
+            domain = "misc",
+            displayName = "Shelftorus",
+            modelFqcn = "io.legado.app.core.host.shelftorus.TorusSpec",
+            hostFqcn = "io.legado.app.core.host.shelftorus.ShelftorusHost",
+            statsFqcn = "io.legado.app.core.host.shelftorus.ShelftorusStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelftorus2",
+            domain = "misc",
+            displayName = "Shelftorus2",
+            modelFqcn = "io.legado.app.core.host.shelftorus2.Torus2Spec",
+            hostFqcn = "io.legado.app.core.host.shelftorus2.Shelftorus2Host",
+            statsFqcn = "io.legado.app.core.host.shelftorus2.Shelftorus2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelftriglyph",
+            domain = "misc",
+            displayName = "Shelftriglyph",
+            modelFqcn = "io.legado.app.core.host.shelftriglyph.TriglyphSpec",
+            hostFqcn = "io.legado.app.core.host.shelftriglyph.ShelftriglyphHost",
+            statsFqcn = "io.legado.app.core.host.shelftriglyph.ShelftriglyphStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelftriglyph2",
+            domain = "misc",
+            displayName = "Shelftriglyph",
+            modelFqcn = "io.legado.app.core.host.shelftriglyph2.TriglyphSpec",
+            hostFqcn = "io.legado.app.core.host.shelftriglyph2.ShelftriglyphHost",
+            statsFqcn = "io.legado.app.core.host.shelftriglyph2.ShelftriglyphStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelftriglyph4",
+            domain = "misc",
+            displayName = "Shelftriglyph4",
+            modelFqcn = "io.legado.app.core.host.shelftriglyph4.Triglyph4Spec",
+            hostFqcn = "io.legado.app.core.host.shelftriglyph4.Shelftriglyph4Host",
+            statsFqcn = "io.legado.app.core.host.shelftriglyph4.Shelftriglyph4Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelftrochilus",
+            domain = "misc",
+            displayName = "Shelftrochilus",
+            modelFqcn = "io.legado.app.core.host.shelftrochilus.TrochilusSpec",
+            hostFqcn = "io.legado.app.core.host.shelftrochilus.ShelftrochilusHost",
+            statsFqcn = "io.legado.app.core.host.shelftrochilus.ShelftrochilusStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelftympanum",
+            domain = "misc",
+            displayName = "Shelftympanum",
+            modelFqcn = "io.legado.app.core.host.shelftympanum.TympanumSpec",
+            hostFqcn = "io.legado.app.core.host.shelftympanum.ShelftympanumHost",
+            statsFqcn = "io.legado.app.core.host.shelftympanum.ShelftympanumStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfvalance",
+            domain = "misc",
+            displayName = "Shelfvalance",
+            modelFqcn = "io.legado.app.core.host.shelfvalance.ValanceSpec",
+            hostFqcn = "io.legado.app.core.host.shelfvalance.ShelfvalanceHost",
+            statsFqcn = "io.legado.app.core.host.shelfvalance.ShelfvalanceStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfvellum",
+            domain = "misc",
+            displayName = "Shelfvellum",
+            modelFqcn = "io.legado.app.core.host.shelfvellum.VellumSpec",
+            hostFqcn = "io.legado.app.core.host.shelfvellum.ShelfvellumHost",
+            statsFqcn = "io.legado.app.core.host.shelfvellum.ShelfvellumStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfverge",
+            domain = "misc",
+            displayName = "Shelfverge",
+            modelFqcn = "io.legado.app.core.host.shelfverge.VergeSpec",
+            hostFqcn = "io.legado.app.core.host.shelfverge.ShelfvergeHost",
+            statsFqcn = "io.legado.app.core.host.shelfverge.ShelfvergeStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfvitta",
+            domain = "misc",
+            displayName = "Shelfvitta",
+            modelFqcn = "io.legado.app.core.host.shelfvitta.VittaSpec",
+            hostFqcn = "io.legado.app.core.host.shelfvitta.ShelfvittaHost",
+            statsFqcn = "io.legado.app.core.host.shelfvitta.ShelfvittaStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfvitta2",
+            domain = "misc",
+            displayName = "Shelf Vitta2",
+            modelFqcn = "io.legado.app.core.host.shelfvitta2.Vitta2Spec",
+            hostFqcn = "io.legado.app.core.host.shelfvitta2.ShelfVitta2Host",
+            statsFqcn = "io.legado.app.core.host.shelfvitta2.ShelfVitta2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfvolute",
+            domain = "misc",
+            displayName = "Shelfvolute",
+            modelFqcn = "io.legado.app.core.host.shelfvolute.VoluteSpec",
+            hostFqcn = "io.legado.app.core.host.shelfvolute.ShelfvoluteHost",
+            statsFqcn = "io.legado.app.core.host.shelfvolute.ShelfvoluteStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfvolute2",
+            domain = "misc",
+            displayName = "Shelfvolute2",
+            modelFqcn = "io.legado.app.core.host.shelfvolute2.VoluteSpec",
+            hostFqcn = "io.legado.app.core.host.shelfvolute2.Shelfvolute2Host",
+            statsFqcn = "io.legado.app.core.host.shelfvolute2.Shelfvolute2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfvolute3",
+            domain = "misc",
+            displayName = "Shelfvolute3",
+            modelFqcn = "io.legado.app.core.host.shelfvolute3.Volute3Spec",
+            hostFqcn = "io.legado.app.core.host.shelfvolute3.Shelfvolute3Host",
+            statsFqcn = "io.legado.app.core.host.shelfvolute3.Shelfvolute3Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfvoussoir",
+            domain = "misc",
+            displayName = "Shelfvoussoir",
+            modelFqcn = "io.legado.app.core.host.shelfvoussoir.VoussoirSpec",
+            hostFqcn = "io.legado.app.core.host.shelfvoussoir.ShelfvoussoirHost",
+            statsFqcn = "io.legado.app.core.host.shelfvoussoir.ShelfvoussoirStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelfweight",
+            domain = "weight",
+            displayName = "Shelfweight",
+            modelFqcn = "io.legado.app.core.host.shelfweight.WeightSpec",
+            hostFqcn = "io.legado.app.core.host.shelfweight.ShelfweightHost",
+            statsFqcn = "io.legado.app.core.host.shelfweight.ShelfweightStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelpane",
+            domain = "misc",
+            displayName = "Shelfpane",
+            modelFqcn = "io.legado.app.core.host.shelpane.PaneCell",
+            hostFqcn = "io.legado.app.core.host.shelpane.ShelfpaneHost",
+            statsFqcn = "io.legado.app.core.host.shelpane.ShelfpaneStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelpatera",
+            domain = "misc",
+            displayName = "Shelpatera",
+            modelFqcn = "io.legado.app.core.host.shelpatera.PateraSpec",
+            hostFqcn = "io.legado.app.core.host.shelpatera.ShelpateraHost",
+            statsFqcn = "io.legado.app.core.host.shelpatera.ShelpateraStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelpinnacle",
+            domain = "misc",
+            displayName = "Shelpinnacle",
+            modelFqcn = "io.legado.app.core.host.shelpinnacle.PinnacleSpec",
+            hostFqcn = "io.legado.app.core.host.shelpinnacle.ShelpinnacleHost",
+            statsFqcn = "io.legado.app.core.host.shelpinnacle.ShelpinnacleStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelvesconcheon",
+            domain = "misc",
+            displayName = "Shelvesconcheon",
+            modelFqcn = "io.legado.app.core.host.shelvesconcheon.EscutcheonSpec",
+            hostFqcn = "io.legado.app.core.host.shelvesconcheon.ShelvesconcheonHost",
+            statsFqcn = "io.legado.app.core.host.shelvesconcheon.ShelvesconcheonStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shelvespline",
+            domain = "misc",
+            displayName = "Shelvespline",
+            modelFqcn = "io.legado.app.core.host.shelvespline.SplineSpec",
+            hostFqcn = "io.legado.app.core.host.shelvespline.ShelvesplineHost",
+            statsFqcn = "io.legado.app.core.host.shelvespline.ShelvesplineStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shortcutblank",
+            domain = "blank",
+            displayName = "Shortcutblank",
+            modelFqcn = "io.legado.app.core.host.shortcutblank.BlankKind",
+            hostFqcn = "io.legado.app.core.host.shortcutblank.ShortcutblankHost",
+            statsFqcn = "io.legado.app.core.host.shortcutblank.ShortcutblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shortcutconflict",
+            domain = "misc",
+            displayName = "Shortcutconflict",
+            modelFqcn = "io.legado.app.core.host.shortcutconflict.ConflictPair",
+            hostFqcn = "io.legado.app.core.host.shortcutconflict.ShortcutconflictHost",
+            statsFqcn = "io.legado.app.core.host.shortcutconflict.ShortcutconflictStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shortcuthint",
+            domain = "misc",
+            displayName = "Shortcuthint",
+            modelFqcn = "io.legado.app.core.host.shortcuthint.HintState",
+            hostFqcn = "io.legado.app.core.host.shortcuthint.ShortcuthintHost",
+            statsFqcn = "io.legado.app.core.host.shortcuthint.ShortcuthintStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.shortcutmap",
+            domain = "map",
+            displayName = "Shortcutmap",
+            modelFqcn = "io.legado.app.core.host.shortcutmap.MapHit",
+            hostFqcn = "io.legado.app.core.host.shortcutmap.ShortcutmapHost",
+            statsFqcn = "io.legado.app.core.host.shortcutmap.ShortcutmapStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.sigalign",
+            domain = "misc",
+            displayName = "Sigalign",
+            modelFqcn = "io.legado.app.core.host.sigalign.AlignResult",
+            hostFqcn = "io.legado.app.core.host.sigalign.SigalignHost",
+            statsFqcn = "io.legado.app.core.host.sigalign.SigalignStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.sigblank",
+            domain = "blank",
+            displayName = "Sigblank",
+            modelFqcn = "io.legado.app.core.host.sigblank.BlankKind",
+            hostFqcn = "io.legado.app.core.host.sigblank.SigblankHost",
+            statsFqcn = "io.legado.app.core.host.sigblank.SigblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.sigmark",
+            domain = "misc",
+            displayName = "Sigmark",
+            modelFqcn = "io.legado.app.core.host.sigmark.MarkTier",
+            hostFqcn = "io.legado.app.core.host.sigmark.SigmarkHost",
+            statsFqcn = "io.legado.app.core.host.sigmark.SigmarkStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.sigorder",
+            domain = "misc",
+            displayName = "Sigorder",
+            modelFqcn = "io.legado.app.core.host.sigorder.OrderEntry",
+            hostFqcn = "io.legado.app.core.host.sigorder.SigorderHost",
+            statsFqcn = "io.legado.app.core.host.sigorder.SigorderStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.silkblank",
+            domain = "blank",
+            displayName = "Silk Blank",
+            modelFqcn = "io.legado.app.core.host.silkblank.BlankKind",
+            hostFqcn = "io.legado.app.core.host.silkblank.SilkBlankHost",
+            statsFqcn = "io.legado.app.core.host.silkblank.SilkBlankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.silkgap",
+            domain = "misc",
+            displayName = "Silk Gap",
+            modelFqcn = "io.legado.app.core.host.silkgap.GapSpec",
+            hostFqcn = "io.legado.app.core.host.silkgap.SilkGapHost",
+            statsFqcn = "io.legado.app.core.host.silkgap.SilkGapStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.silktexture",
+            domain = "misc",
+            displayName = "Silk Texture",
+            modelFqcn = "io.legado.app.core.host.silktexture.SilkSpec",
+            hostFqcn = "io.legado.app.core.host.silktexture.SilkTextureHost",
+            statsFqcn = "io.legado.app.core.host.silktexture.SilkTextureStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.silkwarp",
+            domain = "misc",
+            displayName = "Silk Warp",
+            modelFqcn = "io.legado.app.core.host.silkwarp.WarpSpec",
+            hostFqcn = "io.legado.app.core.host.silkwarp.SilkWarpHost",
+            statsFqcn = "io.legado.app.core.host.silkwarp.SilkWarpStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.silkweft",
+            domain = "misc",
+            displayName = "Silk Weft",
+            modelFqcn = "io.legado.app.core.host.silkweft.WeftSpec",
+            hostFqcn = "io.legado.app.core.host.silkweft.SilkWeftHost",
+            statsFqcn = "io.legado.app.core.host.silkweft.SilkWeftStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.silverblank",
+            domain = "blank",
+            displayName = "Silver Blank",
+            modelFqcn = "io.legado.app.core.host.silverblank.BlankInput",
+            hostFqcn = "io.legado.app.core.host.silverblank.SilverBlankHost",
+            statsFqcn = "io.legado.app.core.host.silverblank.SilverBlankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.silverrule",
+            domain = "misc",
+            displayName = "Silver Rule",
+            modelFqcn = "io.legado.app.core.host.silverrule.RuleInput",
+            hostFqcn = "io.legado.app.core.host.silverrule.SilverRuleHost",
+            statsFqcn = "io.legado.app.core.host.silverrule.SilverRuleStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.silverseg",
+            domain = "misc",
+            displayName = "Silver Seg",
+            modelFqcn = "io.legado.app.core.host.silverseg.SegInput",
+            hostFqcn = "io.legado.app.core.host.silverseg.SilverSegHost",
+            statsFqcn = "io.legado.app.core.host.silverseg.SilverSegStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.silverwear",
+            domain = "misc",
+            displayName = "Silver Wear",
+            modelFqcn = "io.legado.app.core.host.silverwear.WearInput",
+            hostFqcn = "io.legado.app.core.host.silverwear.SilverWearHost",
+            statsFqcn = "io.legado.app.core.host.silverwear.SilverWearStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.skeletonpulse",
+            domain = "misc",
+            displayName = "Skeletonpulse",
+            modelFqcn = "io.legado.app.core.host.skeletonpulse.PulseState",
+            hostFqcn = "io.legado.app.core.host.skeletonpulse.SkeletonpulseHost",
+            statsFqcn = "io.legado.app.core.host.skeletonpulse.SkeletonpulseStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.skeletonspec",
+            domain = "misc",
+            displayName = "Skeletonspec",
+            modelFqcn = "io.legado.app.core.host.skeletonspec.SpecPageKind",
+            hostFqcn = "io.legado.app.core.host.skeletonspec.SkeletonspecHost",
+            statsFqcn = "io.legado.app.core.host.skeletonspec.SkeletonspecStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.skeltonblank",
+            domain = "blank",
+            displayName = "Skeltonblank",
+            modelFqcn = "io.legado.app.core.host.skeltonblank.SkipReason",
+            hostFqcn = "io.legado.app.core.host.skeltonblank.SkeltonblankHost",
+            statsFqcn = "io.legado.app.core.host.skeltonblank.SkeltonblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.skeltonswap",
+            domain = "misc",
+            displayName = "Skeltonswap",
+            modelFqcn = "io.legado.app.core.host.skeltonswap.SwapState",
+            hostFqcn = "io.legado.app.core.host.skeltonswap.SkeltonswapHost",
+            statsFqcn = "io.legado.app.core.host.skeltonswap.SkeltonswapStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.skinblend",
+            domain = "misc",
+            displayName = "Skinblend",
+            modelFqcn = "io.legado.app.core.host.skinblend.BlendSpec",
+            hostFqcn = "io.legado.app.core.host.skinblend.SkinblendHost",
+            statsFqcn = "io.legado.app.core.host.skinblend.SkinblendStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.skincontrast",
+            domain = "misc",
+            displayName = "Skincontrast",
+            modelFqcn = "io.legado.app.core.host.skincontrast.ContrastSpec",
+            hostFqcn = "io.legado.app.core.host.skincontrast.SkincontrastHost",
+            statsFqcn = "io.legado.app.core.host.skincontrast.SkincontrastStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.skinmigrate",
+            domain = "misc",
+            displayName = "Skinmigrate",
+            modelFqcn = "io.legado.app.core.host.skinmigrate.MigrateToken",
+            hostFqcn = "io.legado.app.core.host.skinmigrate.SkinmigrateHost",
+            statsFqcn = "io.legado.app.core.host.skinmigrate.SkinmigrateStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.skintoken",
+            domain = "misc",
+            displayName = "Skintoken",
+            modelFqcn = "io.legado.app.core.host.skintoken.TokenKind",
+            hostFqcn = "io.legado.app.core.host.skintoken.SkintokenHost",
+            statsFqcn = "io.legado.app.core.host.skintoken.SkintokenStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.slatbind",
+            domain = "misc",
+            displayName = "Slatbind",
+            modelFqcn = "io.legado.app.core.host.slatbind.SlatbindMark",
+            hostFqcn = "io.legado.app.core.host.slatbind.SlatbindHost",
+            statsFqcn = "io.legado.app.core.host.slatbind.SlatbindStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.slatblank",
+            domain = "blank",
+            displayName = "Slatblank",
+            modelFqcn = "io.legado.app.core.host.slatblank.BlankCase",
+            hostFqcn = "io.legado.app.core.host.slatblank.SlatblankHost",
+            statsFqcn = "io.legado.app.core.host.slatblank.SlatblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.slatgap",
+            domain = "misc",
+            displayName = "Slatgap",
+            modelFqcn = "io.legado.app.core.host.slatgap.SlatgapMark",
+            hostFqcn = "io.legado.app.core.host.slatgap.SlatgapHost",
+            statsFqcn = "io.legado.app.core.host.slatgap.SlatgapStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.slatorder",
+            domain = "misc",
+            displayName = "Slatorder",
+            modelFqcn = "io.legado.app.core.host.slatorder.SlatorderMark",
+            hostFqcn = "io.legado.app.core.host.slatorder.SlatorderHost",
+            statsFqcn = "io.legado.app.core.host.slatorder.SlatorderStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.sleeveblank",
+            domain = "blank",
+            displayName = "Sleeveblank",
+            modelFqcn = "io.legado.app.core.host.sleeveblank.SleeveblankInput",
+            hostFqcn = "io.legado.app.core.host.sleeveblank.SleeveblankHost",
+            statsFqcn = "io.legado.app.core.host.sleeveblank.SleeveblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.sleevefit",
+            domain = "misc",
+            displayName = "Sleevefit",
+            modelFqcn = "io.legado.app.core.host.sleevefit.SleevefitInput",
+            hostFqcn = "io.legado.app.core.host.sleevefit.SleevefitHost",
+            statsFqcn = "io.legado.app.core.host.sleevefit.SleevefitStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.sleevegrip",
+            domain = "misc",
+            displayName = "Sleevegrip",
+            modelFqcn = "io.legado.app.core.host.sleevegrip.SleevegripInput",
+            hostFqcn = "io.legado.app.core.host.sleevegrip.SleevegripHost",
+            statsFqcn = "io.legado.app.core.host.sleevegrip.SleevegripStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.sleeveopen",
+            domain = "misc",
+            displayName = "Sleeveopen",
+            modelFqcn = "io.legado.app.core.host.sleeveopen.SleeveopenInput",
+            hostFqcn = "io.legado.app.core.host.sleeveopen.SleeveopenHost",
+            statsFqcn = "io.legado.app.core.host.sleeveopen.SleeveopenStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.slipcaseblank",
+            domain = "blank",
+            displayName = "Slipcaseblank",
+            modelFqcn = "io.legado.app.core.host.slipcaseblank.SlipcaseblankInput",
+            hostFqcn = "io.legado.app.core.host.slipcaseblank.SlipcaseblankHost",
+            statsFqcn = "io.legado.app.core.host.slipcaseblank.SlipcaseblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.slipcasedraw",
+            domain = "misc",
+            displayName = "Slipcasedraw",
+            modelFqcn = "io.legado.app.core.host.slipcasedraw.SlipcasedrawInput",
+            hostFqcn = "io.legado.app.core.host.slipcasedraw.SlipcasedrawHost",
+            statsFqcn = "io.legado.app.core.host.slipcasedraw.SlipcasedrawStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.slipcasefit",
+            domain = "misc",
+            displayName = "Slipcasefit",
+            modelFqcn = "io.legado.app.core.host.slipcasefit.SlipcasefitInput",
+            hostFqcn = "io.legado.app.core.host.slipcasefit.SlipcasefitHost",
+            statsFqcn = "io.legado.app.core.host.slipcasefit.SlipcasefitStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.slipcasetab",
+            domain = "misc",
+            displayName = "Slipcasetab",
+            modelFqcn = "io.legado.app.core.host.slipcasetab.SlipcasetabInput",
+            hostFqcn = "io.legado.app.core.host.slipcasetab.SlipcasetabHost",
+            statsFqcn = "io.legado.app.core.host.slipcasetab.SlipcasetabStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.sourceblank",
+            domain = "blank",
+            displayName = "Sourceblank",
+            modelFqcn = "io.legado.app.core.host.sourceblank.BlankKind",
+            hostFqcn = "io.legado.app.core.host.sourceblank.SourceblankHost",
+            statsFqcn = "io.legado.app.core.host.sourceblank.SourceblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.sourcehealth",
+            domain = "misc",
+            displayName = "Sourcehealth",
+            modelFqcn = "io.legado.app.core.host.sourcehealth.HealthRecord",
+            hostFqcn = "io.legado.app.core.host.sourcehealth.SourcehealthHost",
+            statsFqcn = "io.legado.app.core.host.sourcehealth.SourcehealthStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.sourcesort",
+            domain = "misc",
+            displayName = "Sourcesort",
+            modelFqcn = "io.legado.app.core.host.sourcesort.SortableSource",
+            hostFqcn = "io.legado.app.core.host.sourcesort.SourcesortHost",
+            statsFqcn = "io.legado.app.core.host.sourcesort.SourcesortStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.sourcestate",
+            domain = "misc",
+            displayName = "Sourcestate",
+            modelFqcn = "io.legado.app.core.host.sourcestate.SourceToggle",
+            hostFqcn = "io.legado.app.core.host.sourcestate.SourcestateHost",
+            statsFqcn = "io.legado.app.core.host.sourcestate.SourcestateStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.speckarea",
+            domain = "misc",
+            displayName = "Speckarea",
+            modelFqcn = "io.legado.app.core.host.speckarea.SpeckareaMark",
+            hostFqcn = "io.legado.app.core.host.speckarea.SpeckareaHost",
+            statsFqcn = "io.legado.app.core.host.speckarea.SpeckareaStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.speckblank",
+            domain = "blank",
+            displayName = "Speckblank",
+            modelFqcn = "io.legado.app.core.host.speckblank.SpeckblankMark",
+            hostFqcn = "io.legado.app.core.host.speckblank.SpeckblankHost",
+            statsFqcn = "io.legado.app.core.host.speckblank.SpeckblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.speckmerge",
+            domain = "misc",
+            displayName = "Speckmerge",
+            modelFqcn = "io.legado.app.core.host.speckmerge.SpeckmergeMark",
+            hostFqcn = "io.legado.app.core.host.speckmerge.SpeckmergeHost",
+            statsFqcn = "io.legado.app.core.host.speckmerge.SpeckmergeStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.speckseed",
+            domain = "misc",
+            displayName = "Speckseed",
+            modelFqcn = "io.legado.app.core.host.speckseed.SpeckseedMark",
+            hostFqcn = "io.legado.app.core.host.speckseed.SpeckseedHost",
+            statsFqcn = "io.legado.app.core.host.speckseed.SpeckseedStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.spineblank",
+            domain = "blank",
+            displayName = "Spineblank",
+            modelFqcn = "io.legado.app.core.host.spineblank.SpineblankOutcome",
+            hostFqcn = "io.legado.app.core.host.spineblank.SpineblankHost",
+            statsFqcn = "io.legado.app.core.host.spineblank.SpineblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.spineblank2",
+            domain = "misc",
+            displayName = "Spineblank2",
+            modelFqcn = "io.legado.app.core.host.spineblank2.Spineblank2Outcome",
+            hostFqcn = "io.legado.app.core.host.spineblank2.Spineblank2Host",
+            statsFqcn = "io.legado.app.core.host.spineblank2.Spineblank2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.spinecurve",
+            domain = "misc",
+            displayName = "Spinecurve",
+            modelFqcn = "io.legado.app.core.host.spinecurve.SpinecurveSpec",
+            hostFqcn = "io.legado.app.core.host.spinecurve.SpinecurveHost",
+            statsFqcn = "io.legado.app.core.host.spinecurve.SpinecurveStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.spineflat",
+            domain = "misc",
+            displayName = "Spineflat",
+            modelFqcn = "io.legado.app.core.host.spineflat.SpineflatSpec",
+            hostFqcn = "io.legado.app.core.host.spineflat.SpineflatHost",
+            statsFqcn = "io.legado.app.core.host.spineflat.SpineflatStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.spinelight",
+            domain = "misc",
+            displayName = "Spinelight",
+            modelFqcn = "io.legado.app.core.host.spinelight.SpinelightOutcome",
+            hostFqcn = "io.legado.app.core.host.spinelight.SpinelightHost",
+            statsFqcn = "io.legado.app.core.host.spinelight.SpinelightStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.spineshadow",
+            domain = "misc",
+            displayName = "Spineshadow",
+            modelFqcn = "io.legado.app.core.host.spineshadow.SpineshadowRect",
+            hostFqcn = "io.legado.app.core.host.spineshadow.SpineshadowHost",
+            statsFqcn = "io.legado.app.core.host.spineshadow.SpineshadowStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.spinetext",
+            domain = "text",
+            displayName = "Spinetext",
+            modelFqcn = "io.legado.app.core.host.spinetext.SpinetextOutcome",
+            hostFqcn = "io.legado.app.core.host.spinetext.SpinetextHost",
+            statsFqcn = "io.legado.app.core.host.spinetext.SpinetextStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.spinetik",
+            domain = "misc",
+            displayName = "Spinetik",
+            modelFqcn = "io.legado.app.core.host.spinetik.SpinetikOutcome",
+            hostFqcn = "io.legado.app.core.host.spinetik.SpinetikHost",
+            statsFqcn = "io.legado.app.core.host.spinetik.SpinetikStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.springmotion",
+            domain = "misc",
+            displayName = "Spring Motion",
+            modelFqcn = "io.legado.app.core.host.springmotion.SpringSpec",
+            hostFqcn = "io.legado.app.core.host.springmotion.SpringMotionHost",
+            statsFqcn = "io.legado.app.core.host.springmotion.SpringMotionStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.srcbudget",
+            domain = "misc",
+            displayName = "Srcbudget",
+            modelFqcn = "io.legado.app.core.host.srcbudget.BudgetRule",
+            hostFqcn = "io.legado.app.core.host.srcbudget.SrcbudgetHost",
+            statsFqcn = "io.legado.app.core.host.srcbudget.SrcbudgetStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.srcdigest",
+            domain = "misc",
+            displayName = "Srcdigest",
+            modelFqcn = "io.legado.app.core.host.srcdigest.SourceRule",
+            hostFqcn = "io.legado.app.core.host.srcdigest.SrcdigestHost",
+            statsFqcn = "io.legado.app.core.host.srcdigest.SrcdigestStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.srcprobe",
+            domain = "misc",
+            displayName = "Srcprobe",
+            modelFqcn = "io.legado.app.core.host.srcprobe.ProbeKind",
+            hostFqcn = "io.legado.app.core.host.srcprobe.SrcprobeHost",
+            statsFqcn = "io.legado.app.core.host.srcprobe.SrcprobeStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.srcrepair",
+            domain = "misc",
+            displayName = "Srcrepair",
+            modelFqcn = "io.legado.app.core.host.srcrepair.RepairDraft",
+            hostFqcn = "io.legado.app.core.host.srcrepair.SrcrepairHost",
+            statsFqcn = "io.legado.app.core.host.srcrepair.SrcrepairStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.starblank",
+            domain = "blank",
+            displayName = "Starblank",
+            modelFqcn = "io.legado.app.core.host.starblank.BlankKind",
+            hostFqcn = "io.legado.app.core.host.starblank.StarblankHost",
+            statsFqcn = "io.legado.app.core.host.starblank.StarblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.starburst",
+            domain = "misc",
+            displayName = "Starburst",
+            modelFqcn = "io.legado.app.core.host.starburst.BurstSpec",
+            hostFqcn = "io.legado.app.core.host.starburst.StarburstHost",
+            statsFqcn = "io.legado.app.core.host.starburst.StarburstStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.starcount",
+            domain = "misc",
+            displayName = "Starcount",
+            modelFqcn = "io.legado.app.core.host.starcount.CountSpec",
+            hostFqcn = "io.legado.app.core.host.starcount.StarcountHost",
+            statsFqcn = "io.legado.app.core.host.starcount.StarcountStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.starray",
+            domain = "misc",
+            displayName = "Starray",
+            modelFqcn = "io.legado.app.core.host.starray.RaySpec",
+            hostFqcn = "io.legado.app.core.host.starray.StarrayHost",
+            statsFqcn = "io.legado.app.core.host.starray.StarrayStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.statblank",
+            domain = "blank",
+            displayName = "Statblank",
+            modelFqcn = "io.legado.app.core.host.statblank.BlankKind",
+            hostFqcn = "io.legado.app.core.host.statblank.StatblankHost",
+            statsFqcn = "io.legado.app.core.host.statblank.StatblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.statgazette",
+            domain = "misc",
+            displayName = "Statgazette",
+            modelFqcn = "io.legado.app.core.host.statgazette.GazetteRecord",
+            hostFqcn = "io.legado.app.core.host.statgazette.StatgazetteHost",
+            statsFqcn = "io.legado.app.core.host.statgazette.StatgazetteStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.statreport",
+            domain = "misc",
+            displayName = "Statreport",
+            modelFqcn = "io.legado.app.core.host.statreport.ReportMetric",
+            hostFqcn = "io.legado.app.core.host.statreport.StatreportHost",
+            statsFqcn = "io.legado.app.core.host.statreport.StatreportStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.statsheet",
+            domain = "misc",
+            displayName = "statsheet",
+            modelFqcn = null,
+            hostFqcn = null,
+            statsFqcn = null,
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.statspan",
+            domain = "misc",
+            displayName = "Statspan",
+            modelFqcn = "io.legado.app.core.host.statspan.SpanDay",
+            hostFqcn = "io.legado.app.core.host.statspan.StatspanHost",
+            statsFqcn = "io.legado.app.core.host.statspan.StatspanStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.statstreak",
+            domain = "misc",
+            displayName = "Statstreak",
+            modelFqcn = "io.legado.app.core.host.statstreak.StreakDay",
+            hostFqcn = "io.legado.app.core.host.statstreak.StatstreakHost",
+            statsFqcn = "io.legado.app.core.host.statstreak.StatstreakStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.statusbatt",
+            domain = "misc",
+            displayName = "Status Batt",
+            modelFqcn = "io.legado.app.core.host.statusbatt.BattOutcome",
+            hostFqcn = "io.legado.app.core.host.statusbatt.StatusBattHost",
+            statsFqcn = "io.legado.app.core.host.statusbatt.StatusBattStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.statusblank",
+            domain = "blank",
+            displayName = "Status Blank",
+            modelFqcn = "io.legado.app.core.host.statusblank.BlankKind",
+            hostFqcn = "io.legado.app.core.host.statusblank.StatusBlankHost",
+            statsFqcn = "io.legado.app.core.host.statusblank.StatusBlankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.statusclock",
+            domain = "misc",
+            displayName = "Status Clock",
+            modelFqcn = "io.legado.app.core.host.statusclock.ClockOutcome",
+            hostFqcn = "io.legado.app.core.host.statusclock.StatusClockHost",
+            statsFqcn = "io.legado.app.core.host.statusclock.StatusClockStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.statustip",
+            domain = "misc",
+            displayName = "Status Tip",
+            modelFqcn = "io.legado.app.core.host.statustip.TipOutcome",
+            hostFqcn = "io.legado.app.core.host.statustip.StatusTipHost",
+            statsFqcn = "io.legado.app.core.host.statustip.StatusTipStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.swiperule",
+            domain = "misc",
+            displayName = "Swiperule",
+            modelFqcn = "io.legado.app.core.host.swiperule.RuleDir",
+            hostFqcn = "io.legado.app.core.host.swiperule.SwiperuleHost",
+            statsFqcn = "io.legado.app.core.host.swiperule.SwiperuleStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.syncclock",
+            domain = "misc",
+            displayName = "Syncclock",
+            modelFqcn = "io.legado.app.core.host.syncclock.ClockState",
+            hostFqcn = "io.legado.app.core.host.syncclock.SyncclockHost",
+            statsFqcn = "io.legado.app.core.host.syncclock.ClockStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.syncconflict",
+            domain = "misc",
+            displayName = "Syncconflict",
+            modelFqcn = "io.legado.app.core.host.syncconflict.ConflictEntry",
+            hostFqcn = "io.legado.app.core.host.syncconflict.SyncconflictHost",
+            statsFqcn = "io.legado.app.core.host.syncconflict.ConflictStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.syncmark",
+            domain = "misc",
+            displayName = "Sync Mark",
+            modelFqcn = "io.legado.app.core.host.syncmark.MarkKind",
+            hostFqcn = "io.legado.app.core.host.syncmark.SyncMarkHost",
+            statsFqcn = "io.legado.app.core.host.syncmark.SyncMarkStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.syncpull",
+            domain = "misc",
+            displayName = "Syncpull",
+            modelFqcn = "io.legado.app.core.host.syncpull.PullEntry",
+            hostFqcn = "io.legado.app.core.host.syncpull.SyncpullHost",
+            statsFqcn = "io.legado.app.core.host.syncpull.PullStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.syncpush",
+            domain = "misc",
+            displayName = "Syncpush",
+            modelFqcn = "io.legado.app.core.host.syncpush.PushEntry",
+            hostFqcn = "io.legado.app.core.host.syncpush.SyncpushHost",
+            statsFqcn = "io.legado.app.core.host.syncpush.PushStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tabbar",
+            domain = "misc",
+            displayName = "Tabbar",
+            modelFqcn = "io.legado.app.core.host.tabbar.TabSlot",
+            hostFqcn = "io.legado.app.core.host.tabbar.TabbarHost",
+            statsFqcn = "io.legado.app.core.host.tabbar.TabbarStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tabblank",
+            domain = "blank",
+            displayName = "Tabblank",
+            modelFqcn = "io.legado.app.core.host.tabblank.TabblankPresentation",
+            hostFqcn = "io.legado.app.core.host.tabblank.TabblankHost",
+            statsFqcn = "io.legado.app.core.host.tabblank.TabblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tabblank2",
+            domain = "misc",
+            displayName = "Tabblank2",
+            modelFqcn = "io.legado.app.core.host.tabblank2.Tabblank2Resolution",
+            hostFqcn = "io.legado.app.core.host.tabblank2.Tabblank2Host",
+            statsFqcn = "io.legado.app.core.host.tabblank2.Tabblank2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tabindex",
+            domain = "misc",
+            displayName = "Tabindex",
+            modelFqcn = "io.legado.app.core.host.tabindex.TabSlot",
+            hostFqcn = "io.legado.app.core.host.tabindex.TabindexHost",
+            statsFqcn = "io.legado.app.core.host.tabindex.TabindexStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tablecite",
+            domain = "misc",
+            displayName = "Tablecite",
+            modelFqcn = "io.legado.app.core.host.tablecite.CellRef",
+            hostFqcn = "io.legado.app.core.host.tablecite.TableciteHost",
+            statsFqcn = "io.legado.app.core.host.tablecite.TableciteStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tablefold",
+            domain = "misc",
+            displayName = "Tablefold",
+            modelFqcn = "io.legado.app.core.host.tablefold.FoldedCell",
+            hostFqcn = "io.legado.app.core.host.tablefold.TablefoldHost",
+            statsFqcn = "io.legado.app.core.host.tablefold.TablefoldStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tablegloss",
+            domain = "misc",
+            displayName = "Tablegloss",
+            modelFqcn = "io.legado.app.core.host.tablegloss.GlossPlacement",
+            hostFqcn = "io.legado.app.core.host.tablegloss.TableglossHost",
+            statsFqcn = "io.legado.app.core.host.tablegloss.TableglossStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tablepin",
+            domain = "pin",
+            displayName = "Tablepin",
+            modelFqcn = "io.legado.app.core.host.tablepin.PinnedColumn",
+            hostFqcn = "io.legado.app.core.host.tablepin.TablepinHost",
+            statsFqcn = "io.legado.app.core.host.tablepin.TablepinStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tablerank",
+            domain = "rank",
+            displayName = "Tablerank",
+            modelFqcn = "io.legado.app.core.host.tablerank.TableFrame",
+            hostFqcn = "io.legado.app.core.host.tablerank.TablerankHost",
+            statsFqcn = "io.legado.app.core.host.tablerank.TablerankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tableread",
+            domain = "misc",
+            displayName = "Tableread",
+            modelFqcn = "io.legado.app.core.host.tableread.RawRow",
+            hostFqcn = "io.legado.app.core.host.tableread.TablereadHost",
+            statsFqcn = "io.legado.app.core.host.tableread.TablereadStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tablespan",
+            domain = "misc",
+            displayName = "Tablespan",
+            modelFqcn = "io.legado.app.core.host.tablespan.SpanInput",
+            hostFqcn = "io.legado.app.core.host.tablespan.TablespanHost",
+            statsFqcn = "io.legado.app.core.host.tablespan.TablespanStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tablewrap",
+            domain = "misc",
+            displayName = "Tablewrap",
+            modelFqcn = "io.legado.app.core.host.tablewrap.WrapLine",
+            hostFqcn = "io.legado.app.core.host.tablewrap.TablewrapHost",
+            statsFqcn = "io.legado.app.core.host.tablewrap.TablewrapStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tablift",
+            domain = "misc",
+            displayName = "Tablift",
+            modelFqcn = "io.legado.app.core.host.tablift.TabliftState",
+            hostFqcn = "io.legado.app.core.host.tablift.TabliftHost",
+            statsFqcn = "io.legado.app.core.host.tablift.TabliftStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tabroute",
+            domain = "misc",
+            displayName = "Tabroute",
+            modelFqcn = "io.legado.app.core.host.tabroute.TabrouteMark",
+            hostFqcn = "io.legado.app.core.host.tabroute.TabrouteHost",
+            statsFqcn = "io.legado.app.core.host.tabroute.TabrouteStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tabsearch",
+            domain = "search",
+            displayName = "Tabsearch",
+            modelFqcn = "io.legado.app.core.host.tabsearch.TabsearchDecision",
+            hostFqcn = "io.legado.app.core.host.tabsearch.TabsearchHost",
+            statsFqcn = "io.legado.app.core.host.tabsearch.TabsearchStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tabstack2",
+            domain = "misc",
+            displayName = "Tabstack2",
+            modelFqcn = "io.legado.app.core.host.tabstack2.StackSlot",
+            hostFqcn = "io.legado.app.core.host.tabstack2.Tabstack2Host",
+            statsFqcn = "io.legado.app.core.host.tabstack2.Tabstack2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tagblank",
+            domain = "blank",
+            displayName = "Tagblank",
+            modelFqcn = "io.legado.app.core.host.tagblank.BlankKind",
+            hostFqcn = "io.legado.app.core.host.tagblank.TagblankHost",
+            statsFqcn = "io.legado.app.core.host.tagblank.TagblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tagfold",
+            domain = "misc",
+            displayName = "Tagfold",
+            modelFqcn = "io.legado.app.core.host.tagfold.FoldResult",
+            hostFqcn = "io.legado.app.core.host.tagfold.TagfoldHost",
+            statsFqcn = "io.legado.app.core.host.tagfold.TagfoldStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tagpeel",
+            domain = "misc",
+            displayName = "Tagpeel",
+            modelFqcn = "io.legado.app.core.host.tagpeel.PeelResult",
+            hostFqcn = "io.legado.app.core.host.tagpeel.TagpeelHost",
+            statsFqcn = "io.legado.app.core.host.tagpeel.TagpeelStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tagstrip",
+            domain = "misc",
+            displayName = "Tagstrip",
+            modelFqcn = "io.legado.app.core.host.tagstrip.StripResult",
+            hostFqcn = "io.legado.app.core.host.tagstrip.TagstripHost",
+            statsFqcn = "io.legado.app.core.host.tagstrip.TagstripStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tapgrid",
+            domain = "misc",
+            displayName = "Tapgrid",
+            modelFqcn = "io.legado.app.core.host.tapgrid.TapgridCol",
+            hostFqcn = "io.legado.app.core.host.tapgrid.TapgridHost",
+            statsFqcn = "io.legado.app.core.host.tapgrid.TapgridStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tapzone",
+            domain = "misc",
+            displayName = "Tap Zone",
+            modelFqcn = "io.legado.app.core.host.tapzone.Zone",
+            hostFqcn = "io.legado.app.core.host.tapzone.TapZoneHost",
+            statsFqcn = "io.legado.app.core.host.tapzone.TapZoneStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.terraincontour",
+            domain = "misc",
+            displayName = "Terrain Contour",
+            modelFqcn = "io.legado.app.core.host.terraincontour.ContourLevel",
+            hostFqcn = "io.legado.app.core.host.terraincontour.TerrainContourHost",
+            statsFqcn = "io.legado.app.core.host.terraincontour.TerrainContourStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.terrainrelief",
+            domain = "misc",
+            displayName = "Terrain Relief",
+            modelFqcn = "io.legado.app.core.host.terrainrelief.ReliefSpec",
+            hostFqcn = "io.legado.app.core.host.terrainrelief.TerrainReliefHost",
+            statsFqcn = "io.legado.app.core.host.terrainrelief.TerrainReliefStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.texttransform",
+            domain = "form",
+            displayName = "Text Transform",
+            modelFqcn = "io.legado.app.core.host.texttransform.TransformKind",
+            hostFqcn = "io.legado.app.core.host.texttransform.TextTransformHost",
+            statsFqcn = "io.legado.app.core.host.texttransform.TextTransformStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.themeblank",
+            domain = "blank",
+            displayName = "Themeblank",
+            modelFqcn = "io.legado.app.core.host.themeblank.BkReason",
+            hostFqcn = "io.legado.app.core.host.themeblank.ThemeblankHost",
+            statsFqcn = "io.legado.app.core.host.themeblank.ThemeblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.themecontrast",
+            domain = "misc",
+            displayName = "Themecontrast",
+            modelFqcn = "io.legado.app.core.host.themecontrast.TcSpec",
+            hostFqcn = "io.legado.app.core.host.themecontrast.ThemecontrastHost",
+            statsFqcn = "io.legado.app.core.host.themecontrast.ThemecontrastStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.themedye",
+            domain = "misc",
+            displayName = "Themedye",
+            modelFqcn = "io.legado.app.core.host.themedye.DyeSpec",
+            hostFqcn = "io.legado.app.core.host.themedye.ThemedyeHost",
+            statsFqcn = "io.legado.app.core.host.themedye.ThemedyeStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.themepal",
+            domain = "misc",
+            displayName = "Themepal",
+            modelFqcn = "io.legado.app.core.host.themepal.PalSpec",
+            hostFqcn = "io.legado.app.core.host.themepal.ThemepalHost",
+            statsFqcn = "io.legado.app.core.host.themepal.ThemepalStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.themepresets",
+            domain = "misc",
+            displayName = "Theme Presets",
+            modelFqcn = "io.legado.app.core.host.themepresets.PresetItem",
+            hostFqcn = "io.legado.app.core.host.themepresets.ThemePresetsHost",
+            statsFqcn = "io.legado.app.core.host.themepresets.ThemePresetsStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.thumb",
+            domain = "misc",
+            displayName = "thumb",
+            modelFqcn = null,
+            hostFqcn = null,
+            statsFqcn = null,
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.thumbblank",
+            domain = "blank",
+            displayName = "Thumbblank",
+            modelFqcn = "io.legado.app.core.host.thumbblank.BlankKind",
+            hostFqcn = "io.legado.app.core.host.thumbblank.ThumbblankHost",
+            statsFqcn = "io.legado.app.core.host.thumbblank.ThumbblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.thumbgap",
+            domain = "misc",
+            displayName = "Thumbgap",
+            modelFqcn = "io.legado.app.core.host.thumbgap.GapConfig",
+            hostFqcn = "io.legado.app.core.host.thumbgap.ThumbgapHost",
+            statsFqcn = "io.legado.app.core.host.thumbgap.ThumbgapStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.thumbgrip",
+            domain = "misc",
+            displayName = "Thumbgrip",
+            modelFqcn = "io.legado.app.core.host.thumbgrip.GripConfig",
+            hostFqcn = "io.legado.app.core.host.thumbgrip.ThumbgripHost",
+            statsFqcn = "io.legado.app.core.host.thumbgrip.ThumbgripStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.thumbslide",
+            domain = "misc",
+            displayName = "Thumbslide",
+            modelFqcn = "io.legado.app.core.host.thumbslide.SlideTrackConfig",
+            hostFqcn = "io.legado.app.core.host.thumbslide.ThumbslideHost",
+            statsFqcn = "io.legado.app.core.host.thumbslide.ThumbslideStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.timeblank",
+            domain = "blank",
+            displayName = "Timeblank",
+            modelFqcn = "io.legado.app.core.host.timeblank.BlankKind",
+            hostFqcn = "io.legado.app.core.host.timeblank.TimeblankHost",
+            statsFqcn = "io.legado.app.core.host.timeblank.TimeblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.timeestimate",
+            domain = "misc",
+            displayName = "Timeestimate",
+            modelFqcn = "io.legado.app.core.host.timeestimate.EstimateRule",
+            hostFqcn = "io.legado.app.core.host.timeestimate.TimeestimateHost",
+            statsFqcn = "io.legado.app.core.host.timeestimate.TimeestimateStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.timefmt",
+            domain = "misc",
+            displayName = "Timefmt",
+            modelFqcn = "io.legado.app.core.host.timefmt.FmtRule",
+            hostFqcn = "io.legado.app.core.host.timefmt.TimefmtHost",
+            statsFqcn = "io.legado.app.core.host.timefmt.TimefmtStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.timelinelegend",
+            domain = "misc",
+            displayName = "Timeline Legend",
+            modelFqcn = "io.legado.app.core.host.timelinelegend.LegendBand",
+            hostFqcn = "io.legado.app.core.host.timelinelegend.TimelineLegendHost",
+            statsFqcn = "io.legado.app.core.host.timelinelegend.TimelineLegendStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.timeread",
+            domain = "misc",
+            displayName = "Timeread",
+            modelFqcn = "io.legado.app.core.host.timeread.ReadRule",
+            hostFqcn = "io.legado.app.core.host.timeread.TimereadHost",
+            statsFqcn = "io.legado.app.core.host.timeread.TimereadStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.titleplate",
+            domain = "misc",
+            displayName = "Titleplate",
+            modelFqcn = "io.legado.app.core.host.titleplate.PlateSpec",
+            hostFqcn = "io.legado.app.core.host.titleplate.TitleplateHost",
+            statsFqcn = "io.legado.app.core.host.titleplate.TitleplateStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tocbadge",
+            domain = "misc",
+            displayName = "Toc Badge",
+            modelFqcn = "io.legado.app.core.host.tocbadge.BadgeVolume",
+            hostFqcn = "io.legado.app.core.host.tocbadge.TocBadgeHost",
+            statsFqcn = "io.legado.app.core.host.tocbadge.TocBadgeStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tocblank2",
+            domain = "misc",
+            displayName = "Toc Blank2",
+            modelFqcn = "io.legado.app.core.host.tocblank2.Blank2Row",
+            hostFqcn = "io.legado.app.core.host.tocblank2.TocBlank2Host",
+            statsFqcn = "io.legado.app.core.host.tocblank2.TocBlank2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.toccurrent",
+            domain = "misc",
+            displayName = "Toc Current",
+            modelFqcn = "io.legado.app.core.host.toccurrent.ChapterRef",
+            hostFqcn = "io.legado.app.core.host.toccurrent.TocCurrentHost",
+            statsFqcn = "io.legado.app.core.host.toccurrent.TocCurrentStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tocdepth",
+            domain = "misc",
+            displayName = "Toc Depth",
+            modelFqcn = "io.legado.app.core.host.tocdepth.DepthScheme",
+            hostFqcn = "io.legado.app.core.host.tocdepth.TocDepthHost",
+            statsFqcn = "io.legado.app.core.host.tocdepth.TocDepthStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tocdepth2",
+            domain = "misc",
+            displayName = "Toc Depth2",
+            modelFqcn = "io.legado.app.core.host.tocdepth2.Depth2Row",
+            hostFqcn = "io.legado.app.core.host.tocdepth2.TocDepth2Host",
+            statsFqcn = "io.legado.app.core.host.tocdepth2.TocDepth2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tocfloat",
+            domain = "misc",
+            displayName = "Tocfloat",
+            modelFqcn = "io.legado.app.core.host.tocfloat.FloatEntry",
+            hostFqcn = "io.legado.app.core.host.tocfloat.TocfloatHost",
+            statsFqcn = "io.legado.app.core.host.tocfloat.TocfloatStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tocfold",
+            domain = "misc",
+            displayName = "Toc Fold",
+            modelFqcn = "io.legado.app.core.host.tocfold.TocNode",
+            hostFqcn = "io.legado.app.core.host.tocfold.TocFoldHost",
+            statsFqcn = "io.legado.app.core.host.tocfold.TocFoldStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tocfold2",
+            domain = "misc",
+            displayName = "Toc Fold2",
+            modelFqcn = "io.legado.app.core.host.tocfold2.TocFold2Row",
+            hostFqcn = "io.legado.app.core.host.tocfold2.TocFold2Host",
+            statsFqcn = "io.legado.app.core.host.tocfold2.TocFold2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tochit",
+            domain = "misc",
+            displayName = "Toc Hit",
+            modelFqcn = "io.legado.app.core.host.tochit.TocHitEntry",
+            hostFqcn = "io.legado.app.core.host.tochit.TocHitHost",
+            statsFqcn = "io.legado.app.core.host.tochit.TocHitStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tocmark2",
+            domain = "misc",
+            displayName = "Toc Mark2",
+            modelFqcn = "io.legado.app.core.host.tocmark2.Mark2Row",
+            hostFqcn = "io.legado.app.core.host.tocmark2.TocMark2Host",
+            statsFqcn = "io.legado.app.core.host.tocmark2.TocMark2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tocsearch",
+            domain = "search",
+            displayName = "Toc Search",
+            modelFqcn = "io.legado.app.core.host.tocsearch.TocRow",
+            hostFqcn = "io.legado.app.core.host.tocsearch.TocSearchHost",
+            statsFqcn = "io.legado.app.core.host.tocsearch.TocSearchStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tocshut",
+            domain = "misc",
+            displayName = "Toc Shut",
+            modelFqcn = "io.legado.app.core.host.tocshut.ShutKind",
+            hostFqcn = "io.legado.app.core.host.tocshut.TocShutHost",
+            statsFqcn = "io.legado.app.core.host.tocshut.TocShutStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.touranchor",
+            domain = "misc",
+            displayName = "Touranchor",
+            modelFqcn = "io.legado.app.core.host.touranchor.TouranchorRect",
+            hostFqcn = "io.legado.app.core.host.touranchor.TouranchorHost",
+            statsFqcn = "io.legado.app.core.host.touranchor.TouranchorStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tourblank",
+            domain = "blank",
+            displayName = "Tourblank",
+            modelFqcn = "io.legado.app.core.host.tourblank.TourblankKind",
+            hostFqcn = "io.legado.app.core.host.tourblank.TourblankHost",
+            statsFqcn = "io.legado.app.core.host.tourblank.TourblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tourmask",
+            domain = "misc",
+            displayName = "Tourmask",
+            modelFqcn = "io.legado.app.core.host.tourmask.TourmaskRect",
+            hostFqcn = "io.legado.app.core.host.tourmask.TourmaskHost",
+            statsFqcn = "io.legado.app.core.host.tourmask.TourmaskStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.tourstep",
+            domain = "step",
+            displayName = "Tourstep",
+            modelFqcn = "io.legado.app.core.host.tourstep.TourstepSpec",
+            hostFqcn = "io.legado.app.core.host.tourstep.TourstepHost",
+            statsFqcn = "io.legado.app.core.host.tourstep.TourstepStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.transblankz",
+            domain = "misc",
+            displayName = "Transblankz",
+            modelFqcn = "io.legado.app.core.host.transblankz.BlankKind",
+            hostFqcn = "io.legado.app.core.host.transblankz.TransblankzHost",
+            statsFqcn = "io.legado.app.core.host.transblankz.TransblankzStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.translayer",
+            domain = "misc",
+            displayName = "Translayer",
+            modelFqcn = "io.legado.app.core.host.translayer.LayerRow",
+            hostFqcn = "io.legado.app.core.host.translayer.TranslayerHost",
+            statsFqcn = "io.legado.app.core.host.translayer.TranslayerStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.transpair",
+            domain = "misc",
+            displayName = "Transpair",
+            modelFqcn = "io.legado.app.core.host.transpair.SentencePair",
+            hostFqcn = "io.legado.app.core.host.transpair.TranspairHost",
+            statsFqcn = "io.legado.app.core.host.transpair.TranspairStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.transstack",
+            domain = "stack",
+            displayName = "Transstack",
+            modelFqcn = "io.legado.app.core.host.transstack.EngineEntry",
+            hostFqcn = "io.legado.app.core.host.transstack.TransstackHost",
+            statsFqcn = "io.legado.app.core.host.transstack.TransstackStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.trimblank",
+            domain = "blank",
+            displayName = "Trimblank",
+            modelFqcn = "io.legado.app.core.host.trimblank.TrimBlankOut",
+            hostFqcn = "io.legado.app.core.host.trimblank.TrimblankHost",
+            statsFqcn = "io.legado.app.core.host.trimblank.TrimblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.trimcorner",
+            domain = "misc",
+            displayName = "Trimcorner",
+            modelFqcn = "io.legado.app.core.host.trimcorner.CornerArc",
+            hostFqcn = "io.legado.app.core.host.trimcorner.TrimcornerHost",
+            statsFqcn = "io.legado.app.core.host.trimcorner.TrimcornerStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.trimedge",
+            domain = "misc",
+            displayName = "Trimedge",
+            modelFqcn = "io.legado.app.core.host.trimedge.TrimEdgeRect",
+            hostFqcn = "io.legado.app.core.host.trimedge.TrimedgeHost",
+            statsFqcn = "io.legado.app.core.host.trimedge.TrimedgeStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.trimshadow",
+            domain = "misc",
+            displayName = "Trimshadow",
+            modelFqcn = "io.legado.app.core.host.trimshadow.ShadowLayer",
+            hostFqcn = "io.legado.app.core.host.trimshadow.TrimshadowHost",
+            statsFqcn = "io.legado.app.core.host.trimshadow.TrimshadowStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ttsblank",
+            domain = "blank",
+            displayName = "Ttsblank",
+            modelFqcn = "io.legado.app.core.host.ttsblank.BlankCause",
+            hostFqcn = "io.legado.app.core.host.ttsblank.TtsblankHost",
+            statsFqcn = "io.legado.app.core.host.ttsblank.TtsblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ttspara",
+            domain = "misc",
+            displayName = "Ttspara",
+            modelFqcn = "io.legado.app.core.host.ttspara.ParaSentence",
+            hostFqcn = "io.legado.app.core.host.ttspara.TtsparaHost",
+            statsFqcn = "io.legado.app.core.host.ttspara.TtsparaStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ttsqueue",
+            domain = "misc",
+            displayName = "Ttsqueue",
+            modelFqcn = "io.legado.app.core.host.ttsqueue.QueueItem",
+            hostFqcn = "io.legado.app.core.host.ttsqueue.TtsqueueHost",
+            statsFqcn = "io.legado.app.core.host.ttsqueue.TtsqueueStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ttsrate",
+            domain = "misc",
+            displayName = "Ttsrate",
+            modelFqcn = "io.legado.app.core.host.ttsrate.RateContext",
+            hostFqcn = "io.legado.app.core.host.ttsrate.TtsrateHost",
+            statsFqcn = "io.legado.app.core.host.ttsrate.TtsrateStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ttsseek",
+            domain = "misc",
+            displayName = "Ttsseek",
+            modelFqcn = "io.legado.app.core.host.ttsseek.SeekRange",
+            hostFqcn = "io.legado.app.core.host.ttsseek.TtsseekHost",
+            statsFqcn = "io.legado.app.core.host.ttsseek.TtsseekStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ttssplit",
+            domain = "misc",
+            displayName = "Ttssplit",
+            modelFqcn = "io.legado.app.core.host.ttssplit.SplitChunk",
+            hostFqcn = "io.legado.app.core.host.ttssplit.TtssplitHost",
+            statsFqcn = "io.legado.app.core.host.ttssplit.TtssplitStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ttsvoice",
+            domain = "misc",
+            displayName = "Ttsvoice",
+            modelFqcn = "io.legado.app.core.host.ttsvoice.VoiceCandidate",
+            hostFqcn = "io.legado.app.core.host.ttsvoice.TtsvoiceHost",
+            statsFqcn = "io.legado.app.core.host.ttsvoice.TtsvoiceStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.ttsword",
+            domain = "word",
+            displayName = "Ttsword",
+            modelFqcn = "io.legado.app.core.host.ttsword.WordSegment",
+            hostFqcn = "io.legado.app.core.host.ttsword.TtswordHost",
+            statsFqcn = "io.legado.app.core.host.ttsword.TtswordStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.typeblank2",
+            domain = "misc",
+            displayName = "Typeblank2",
+            modelFqcn = "io.legado.app.core.host.typeblank2.Typeblank2Scene",
+            hostFqcn = "io.legado.app.core.host.typeblank2.Typeblank2Host",
+            statsFqcn = "io.legado.app.core.host.typeblank2.Typeblank2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.typeline2",
+            domain = "misc",
+            displayName = "Typeline2",
+            modelFqcn = "io.legado.app.core.host.typeline2.Typeline2HostState",
+            hostFqcn = "io.legado.app.core.host.typeline2.Typeline2Host",
+            statsFqcn = "io.legado.app.core.host.typeline2.Typeline2Stats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.typescale",
+            domain = "misc",
+            displayName = "Typescale",
+            modelFqcn = "io.legado.app.core.host.typescale.TypescaleHostState",
+            hostFqcn = "io.legado.app.core.host.typescale.TypescaleHost",
+            statsFqcn = "io.legado.app.core.host.typescale.TypescaleStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.typetrack",
+            domain = "misc",
+            displayName = "Typetrack",
+            modelFqcn = "io.legado.app.core.host.typetrack.TrackMode",
+            hostFqcn = "io.legado.app.core.host.typetrack.TypetrackHost",
+            statsFqcn = "io.legado.app.core.host.typetrack.TypetrackStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.voiceread",
+            domain = "misc",
+            displayName = "Voice Read",
+            modelFqcn = "io.legado.app.core.host.voiceread.SpeakPhase",
+            hostFqcn = "io.legado.app.core.host.voiceread.VoiceReadHost",
+            statsFqcn = "io.legado.app.core.host.voiceread.VoiceReadStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.volumetristate",
+            domain = "misc",
+            displayName = "Volume Tri State",
+            modelFqcn = "io.legado.app.core.host.volumetristate.VolumeMode",
+            hostFqcn = "io.legado.app.core.host.volumetristate.VolumeTriStateHost",
+            statsFqcn = "io.legado.app.core.host.volumetristate.VolumeTriStateStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.wanblank",
+            domain = "blank",
+            displayName = "Wanblank",
+            modelFqcn = "io.legado.app.core.host.wanblank.BlankReason",
+            hostFqcn = "io.legado.app.core.host.wanblank.WanblankHost",
+            statsFqcn = "io.legado.app.core.host.wanblank.WanblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.wanjoin",
+            domain = "misc",
+            displayName = "Wanjoin",
+            modelFqcn = "io.legado.app.core.host.wanjoin.JoinReason",
+            hostFqcn = "io.legado.app.core.host.wanjoin.WanjoinHost",
+            statsFqcn = "io.legado.app.core.host.wanjoin.WanjoinStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.wanloop",
+            domain = "misc",
+            displayName = "Wanloop",
+            modelFqcn = "io.legado.app.core.host.wanloop.LoopReason",
+            hostFqcn = "io.legado.app.core.host.wanloop.WanloopHost",
+            statsFqcn = "io.legado.app.core.host.wanloop.WanloopStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.wanstep",
+            domain = "step",
+            displayName = "Wanstep",
+            modelFqcn = "io.legado.app.core.host.wanstep.StepReason",
+            hostFqcn = "io.legado.app.core.host.wanstep.WanstepHost",
+            statsFqcn = "io.legado.app.core.host.wanstep.WanstepStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.warmblank",
+            domain = "blank",
+            displayName = "Warmblank",
+            modelFqcn = "io.legado.app.core.host.warmblank.WarmblankKind",
+            hostFqcn = "io.legado.app.core.host.warmblank.WarmblankHost",
+            statsFqcn = "io.legado.app.core.host.warmblank.WarmblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.warmqueue",
+            domain = "misc",
+            displayName = "Warmqueue",
+            modelFqcn = "io.legado.app.core.host.warmqueue.WarmqueueState",
+            hostFqcn = "io.legado.app.core.host.warmqueue.WarmqueueHost",
+            statsFqcn = "io.legado.app.core.host.warmqueue.WarmqueueStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.warmstat",
+            domain = "misc",
+            displayName = "Warmstat",
+            modelFqcn = "io.legado.app.core.host.warmstat.WarmstatState",
+            hostFqcn = "io.legado.app.core.host.warmstat.WarmstatHost",
+            statsFqcn = "io.legado.app.core.host.warmstat.WarmstatStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.warmwin",
+            domain = "misc",
+            displayName = "Warmwin",
+            modelFqcn = "io.legado.app.core.host.warmwin.WarmwinState",
+            hostFqcn = "io.legado.app.core.host.warmwin.WarmwinHost",
+            statsFqcn = "io.legado.app.core.host.warmwin.WarmwinStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.waveblank",
+            domain = "blank",
+            displayName = "Waveblank",
+            modelFqcn = "io.legado.app.core.host.waveblank.WaveblankMark",
+            hostFqcn = "io.legado.app.core.host.waveblank.WaveblankHost",
+            statsFqcn = "io.legado.app.core.host.waveblank.WaveblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.wavecrest",
+            domain = "misc",
+            displayName = "Wavecrest",
+            modelFqcn = "io.legado.app.core.host.wavecrest.WavecrestMark",
+            hostFqcn = "io.legado.app.core.host.wavecrest.WavecrestHost",
+            statsFqcn = "io.legado.app.core.host.wavecrest.WavecrestStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.wavedamp",
+            domain = "misc",
+            displayName = "Wavedamp",
+            modelFqcn = "io.legado.app.core.host.wavedamp.WavedampMark",
+            hostFqcn = "io.legado.app.core.host.wavedamp.WavedampHost",
+            statsFqcn = "io.legado.app.core.host.wavedamp.WavedampStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.waveform",
+            domain = "form",
+            displayName = "Waveform",
+            modelFqcn = "io.legado.app.core.host.waveform.WaveMode",
+            hostFqcn = "io.legado.app.core.host.waveform.WaveformHost",
+            statsFqcn = "io.legado.app.core.host.waveform.WaveformStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.wavefreq",
+            domain = "misc",
+            displayName = "Wavefreq",
+            modelFqcn = "io.legado.app.core.host.wavefreq.WavefreqMark",
+            hostFqcn = "io.legado.app.core.host.wavefreq.WavefreqHost",
+            statsFqcn = "io.legado.app.core.host.wavefreq.WavefreqStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.wavemeter",
+            domain = "misc",
+            displayName = "Wavemeter",
+            modelFqcn = "io.legado.app.core.host.wavemeter.MeterState",
+            hostFqcn = "io.legado.app.core.host.wavemeter.WavemeterHost",
+            statsFqcn = "io.legado.app.core.host.wavemeter.WavemeterStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.wavemix",
+            domain = "misc",
+            displayName = "Wavemix",
+            modelFqcn = "io.legado.app.core.host.wavemix.MixSegment",
+            hostFqcn = "io.legado.app.core.host.wavemix.WavemixHost",
+            statsFqcn = "io.legado.app.core.host.wavemix.WavemixStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.wavetrace",
+            domain = "misc",
+            displayName = "Wavetrace",
+            modelFqcn = "io.legado.app.core.host.wavetrace.TracePoint",
+            hostFqcn = "io.legado.app.core.host.wavetrace.WavetraceHost",
+            statsFqcn = "io.legado.app.core.host.wavetrace.WavetraceStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.windowlattice",
+            domain = "misc",
+            displayName = "Window Lattice",
+            modelFqcn = "io.legado.app.core.host.windowlattice.LatticeCell",
+            hostFqcn = "io.legado.app.core.host.windowlattice.WindowLatticeHost",
+            statsFqcn = "io.legado.app.core.host.windowlattice.WindowLatticeStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.wisterblank",
+            domain = "blank",
+            displayName = "Wisterblank",
+            modelFqcn = "io.legado.app.core.host.wisterblank.BlankReason",
+            hostFqcn = "io.legado.app.core.host.wisterblank.WisterblankHost",
+            statsFqcn = "io.legado.app.core.host.wisterblank.WisterblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.wisterform",
+            domain = "form",
+            displayName = "Wisterform",
+            modelFqcn = "io.legado.app.core.host.wisterform.FormReason",
+            hostFqcn = "io.legado.app.core.host.wisterform.WisterformHost",
+            statsFqcn = "io.legado.app.core.host.wisterform.WisterformStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.wisterstep",
+            domain = "step",
+            displayName = "Wisterstep",
+            modelFqcn = "io.legado.app.core.host.wisterstep.StepReason",
+            hostFqcn = "io.legado.app.core.host.wisterstep.WisterstepHost",
+            statsFqcn = "io.legado.app.core.host.wisterstep.WisterstepStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.wisterweight",
+            domain = "weight",
+            displayName = "Wisterweight",
+            modelFqcn = "io.legado.app.core.host.wisterweight.WeightReason",
+            hostFqcn = "io.legado.app.core.host.wisterweight.WisterweightHost",
+            statsFqcn = "io.legado.app.core.host.wisterweight.WisterweightStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.wmarkblank",
+            domain = "blank",
+            displayName = "Wmarkblank",
+            modelFqcn = "io.legado.app.core.host.wmarkblank.BlankPresentation",
+            hostFqcn = "io.legado.app.core.host.wmarkblank.WmarkblankHost",
+            statsFqcn = "io.legado.app.core.host.wmarkblank.WmarkblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.wmarkfade",
+            domain = "misc",
+            displayName = "Wmarkfade",
+            modelFqcn = "io.legado.app.core.host.wmarkfade.FadeSpec",
+            hostFqcn = "io.legado.app.core.host.wmarkfade.WmarkfadeHost",
+            statsFqcn = "io.legado.app.core.host.wmarkfade.WmarkfadeStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.wmarkpos",
+            domain = "misc",
+            displayName = "Wmarkpos",
+            modelFqcn = "io.legado.app.core.host.wmarkpos.PosSpec",
+            hostFqcn = "io.legado.app.core.host.wmarkpos.WmarkposHost",
+            statsFqcn = "io.legado.app.core.host.wmarkpos.WmarkposStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.wmarktile",
+            domain = "misc",
+            displayName = "Wmarktile",
+            modelFqcn = "io.legado.app.core.host.wmarktile.TileSpec",
+            hostFqcn = "io.legado.app.core.host.wmarktile.WmarktileHost",
+            statsFqcn = "io.legado.app.core.host.wmarktile.WmarktileStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.woodblank",
+            domain = "blank",
+            displayName = "Woodblank",
+            modelFqcn = "io.legado.app.core.host.woodblank.WoodblankMark",
+            hostFqcn = "io.legado.app.core.host.woodblank.WoodblankHost",
+            statsFqcn = "io.legado.app.core.host.woodblank.WoodblankStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.woodgrain",
+            domain = "grain",
+            displayName = "Woodgrain",
+            modelFqcn = "io.legado.app.core.host.woodgrain.WoodgrainMark",
+            hostFqcn = "io.legado.app.core.host.woodgrain.WoodgrainHost",
+            statsFqcn = "io.legado.app.core.host.woodgrain.WoodgrainStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.woodhang",
+            domain = "misc",
+            displayName = "Woodhang",
+            modelFqcn = "io.legado.app.core.host.woodhang.WoodhangMark",
+            hostFqcn = "io.legado.app.core.host.woodhang.WoodhangHost",
+            statsFqcn = "io.legado.app.core.host.woodhang.WoodhangStats",
+            dependsOnAndroid = false
+        ),
+        HostEntry(
+            pkg = "io.legado.app.core.host.woodtag",
+            domain = "tag",
+            displayName = "Woodtag",
+            modelFqcn = "io.legado.app.core.host.woodtag.WoodtagMark",
+            hostFqcn = "io.legado.app.core.host.woodtag.WoodtagHost",
+            statsFqcn = "io.legado.app.core.host.woodtag.WoodtagStats",
             dependsOnAndroid = false
         )
     )

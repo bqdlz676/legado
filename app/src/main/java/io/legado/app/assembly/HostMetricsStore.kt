@@ -163,7 +163,7 @@ class HostMetricsStore(private val file: File) {
         /** schema 版本：字段增删时加一，旧快照自动作废回落空表。 */
         const val VERSION = 1
 
-        /** 失败明细最多留 200 条，避免文件被 2236 条失败撑大。 */
+        /** 失败明细最多留 200 条，避免文件被全表失败明细撑大。 */
         const val MAX_FAILURES = 200
 
         private val DOMAIN_PAIR = Regex("\"([^\"]+)\"\\s*:\\s*(\\d+)")

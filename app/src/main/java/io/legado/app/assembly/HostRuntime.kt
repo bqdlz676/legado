@@ -9,7 +9,7 @@ import java.lang.reflect.Modifier
  *
  * 设计约束：
  * - 懒加载：目录表 [HostCatalog] 是静态列表，但类只在 [instantiate] / [smokeAll]
- *   被调到时才 ``Class.forName``；启动路径不做全表反射，避免 2236 个类压主线程。
+ *   被调到时才 ``Class.forName``；启动路径不做全表反射，避免全表类压主线程。
  * - 隔离失败：任何单个包的反射异常都收口进 [HostInstantiation.Failed]，不外抛、不拖垮整体；
  *   Stats 构造失败只记警告，不影响 Host 装配结论。
  * - 纯 JVM：只用 java.lang.reflect 与 kotlin stdlib，不依赖 Android 类、不依赖协程。

@@ -3,7 +3,7 @@ package io.legado.app.assembly
 /**
  * 目录表中的一条 host 状态机记录。
  *
- * 形状事实（T14 抽样核对 core/host 2236 包得出）：
+ * 形状事实（T14 抽样核对 core/host 各包得出）：
  * - Host 绝大多数是无参普通类，少量是 Kotlin `object` 单例，极少数构造器必填参数；
  * - Stats 既有可变计数器普通类，也有全参 data class 快照，还有部分 Stats 类型落在 Model.kt；
  * - Model.kt 一般是一组 data class / enum / object 的集合，没有统一的可实例化主类，

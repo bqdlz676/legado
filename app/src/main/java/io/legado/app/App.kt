@@ -16,6 +16,7 @@ import com.script.rhino.ReadOnlyJavaObject
 import com.script.rhino.RhinoScriptEngine
 import com.script.rhino.RhinoWrapFactory
 import io.legado.app.api.ShortCuts
+import io.legado.app.assembly.HostPreheat
 import io.legado.app.audio.AudioBootstrap
 import io.legado.app.base.AppContextWrapper
 import io.legado.app.constant.AppLog
@@ -145,6 +146,10 @@ class App : Application() {
             // D27 音效生产接线（patch2xx-音效可听）：真 SoundPool + 三态偏好 + 音量档 + 铃声态闸门
             // 一次绑定并预加载 12 条随包资产。放启动异步段，不进 onCreate 主体，不碰 1.8s 冷启红线。
             launch { io.legado.app.audio.SfxPlaybackWiring.ensure(appCtx) }
+            // 装配层预热：按 HostPreheat 的设计口径放在 Application 后台段（Coroutine.async 默认 IO），
+            // 让名册里的 host 状态机真的被执行一次并把指标落盘；内部 6 小时节流、单条失败由
+            // HostBus 收口，整批异常再 runCatching 兜底，不进 onCreate 主体、不碰冷启红线。
+            launch { runCatching { HostPreheat.run(appCtx) }.onFailure { AppLog.put("装配层预热失败", it) } }
             //初始化封面
             BookCover.toString()
             //清除过期数据

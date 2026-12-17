@@ -5,7 +5,7 @@ import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 
 /**
- * host 运行期总线：把 2236 个 host 从「名册登记」推进到「真的被执行一次」。
+ * host 运行期总线：把名册登记的全部 host 从「只登记」推进到「真的被执行一次」。
  *
  * 为什么需要它：目录表 [HostCatalog] 只有描述，[HostRuntime] 只做装配与冒烟；
  * 二者都没有让 host 的业务方法真正跑起来。没有执行就没有状态机产出，

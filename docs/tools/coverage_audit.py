@@ -13,7 +13,9 @@ REF = sys.argv[1] if len(sys.argv) > 1 else "39ba1f9fb"
 def git(*a):
     return subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout
 
-# 1) 内核：core/host/<pkg>/<X>Host.kt -> FQCN
+PATTERN = r"io\.legado\.app\.core\.host\.[a-z0-9_]+\.[A-Za-z0-9_]+"
+
+# 1) 内核：core/host/<pkg>/<X>Host.kt -> 包名（键与引用面统一为目录包名，不能用类名前缀）
 core = git("ls-tree", "-r", "--name-only", REF, "--", "core/src/main/java/io/legado/app/core/host")
 hosts = {}
 for p in core.splitlines():
@@ -21,29 +23,37 @@ for p in core.splitlines():
         continue
     m = re.match(r"core/src/main/java/(.*)/([^/]+)Host\.kt$", p)
     if m:
-        hosts[m.group(2).lower()] = m.group(1).replace("/", ".") + "." + m.group(2) + "Host"
+        pkg = m.group(1).split("/")[-1].lower()
+        # core/host 根目录直接放的 Host.kt（如 ReadingHost）不属于任何子包，别造出 "host" 伪键
+        if pkg == "host":
+            continue
+        hosts[pkg] = m.group(1).replace("/", ".") + "." + m.group(2) + "Host"
 
-# 2) 业务/界面引用面：app 侧出现过的 core.host.* 类名（排除装配层）
-refs = git("grep", "-h", "-o", "-E",
-           r"io\.legado\.app\.core\.host\.[a-z0-9_]+\.[A-Za-z0-9_]+", REF,
-           "--", "app/src/main/java")
-seen = set()
-for line in refs.splitlines():
-    pkg = line.split(".")[-2]
-    seen.add(pkg.lower())
+# 2) 业务/界面引用面：app 侧出现过的 core.host.* 包名，必须排除装配层自身，
+#    否则名册里的 2236 条登记会把真实引用面淹没（旧口径因此恒判 0）。
+refs = git("grep", "-h", "-o", "-E", PATTERN, REF,
+           "--", "app/src/main/java", ":(exclude)app/src/main/java/io/legado/app/assembly")
+seen = {line.split(".")[-2].lower() for line in refs.splitlines()}
 
-# 装配层登记不算"接进界面"：单列一遍装配登记，仅作区分
-asm = git("grep", "-h", "-o", "-E",
-          r"io\.legado\.app\.core\.host\.[a-z0-9_]+\.[A-Za-z0-9_]+", REF,
+# 装配层登记单列，仅作区分，不参与"是否接进界面"的判定
+asm = git("grep", "-h", "-o", "-E", PATTERN, REF,
           "--", "app/src/main/java/io/legado/app/assembly")
 asm_pkgs = {l.split(".")[-2].lower() for l in asm.splitlines()}
 
-wired = sorted(p for p in hosts if p in seen and p not in asm_pkgs)
-catalog_only = sorted(p for p in hosts if p in asm_pkgs and p not in (seen - asm_pkgs))
+wired = sorted(p for p in hosts if p in seen)
+catalog_only = sorted(p for p in hosts if p in asm_pkgs and p not in seen)
 orphan = sorted(p for p in hosts if p not in seen and p not in asm_pkgs)
+# 名册登记了、但 core/host 下没有 *Host.kt 的条目：反射装配必然走 descriptor/missing-fqcn 失败分支
+no_host = sorted(p for p in asm_pkgs if p not in hosts)
 
-print("== 内核 Host 件 %d ==" % len(hosts))
+print("== 内核 Host 件 %d | 名册登记包 %d ==" % (len(hosts), len(asm_pkgs)))
 print("接进业务/界面 %d | 仅装配登记 %d | 完全孤立 %d" % (len(wired), len(catalog_only), len(orphan)))
+print("业务侧引用但未登记 %d | 名册登记但无 Host.kt %d" %
+      (len(sorted(p for p in seen if p in hosts and p not in asm_pkgs)), len(no_host)))
+print("\n-- 接进业务/界面（内核真被消费）前 40 --")
+print("  " + "  ".join(wired[:40]))
+print("\n-- 名册登记但无 Host.kt（反射装配必失败）前 40 --")
+print("  " + "  ".join(no_host[:40]))
 print("\n-- 仅装配登记（内核已建、界面未消费，最容易漏报的一类）前 40 --")
 print("  " + "  ".join(catalog_only[:40]))
 print("\n-- 完全孤立（连装配都没登记）前 40 --")
