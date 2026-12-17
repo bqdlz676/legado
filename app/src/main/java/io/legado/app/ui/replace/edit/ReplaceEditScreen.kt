@@ -17,11 +17,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import io.legado.app.data.entities.ReplaceRule
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.InkHalfSheet
@@ -161,7 +161,7 @@ fun ReplaceEditScreen(
                         style = TextStyle(
                             color = Color(palette.textPrimary),
                             fontSize = 14.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             lineHeight = 22.sp,
                         ),
                         modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -176,7 +176,7 @@ fun ReplaceEditScreen(
             Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 androidx.compose.foundation.text.BasicText(
                     "放弃未保存的修改？",
-                    style = TextStyle(color = Color(palette.textPrimary), fontSize = 16.sp, fontFamily = FontFamily.Serif),
+                    style = TextStyle(color = Color(palette.textPrimary), fontSize = 16.sp, fontFamily = InkFonts.composeTitleFamily),
                 )
                 Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                     InkButton("继续编辑", onDismissConfirmExit, variant = InkButtonVariant.GHOST)
@@ -200,7 +200,7 @@ fun ReplaceEditScreen(
                             style = TextStyle(
                                 color = Color(palette.textSecondary),
                                 fontSize = 13.sp,
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = InkFonts.composeFamily,
                                 lineHeight = 20.sp,
                             ),
                         )
