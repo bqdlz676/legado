@@ -8,9 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 
 /**
@@ -50,7 +50,7 @@ fun DownloadChoiceDialog(
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 16.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                 ),
             )
             DialogTextField(
@@ -65,7 +65,7 @@ fun DownloadChoiceDialog(
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 16.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                 ),
             )
             DialogTextField(
