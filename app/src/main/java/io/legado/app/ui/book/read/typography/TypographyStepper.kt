@@ -29,9 +29,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.contract.ComponentSystemParams
 
@@ -141,7 +141,7 @@ internal fun TypoToggleRow(
                 if (checked) checkedLabel else uncheckedLabel,
                 style = TextStyle(
                     color = if (checked) ComponentTokens.brandGold else ComponentTokens.textPrimary,
-                    fontSize = 13.sp, fontFamily = FontFamily.SansSerif,
+                    fontSize = 13.sp, fontFamily = InkFonts.composeSansFamily,
                 ),
             )
         }
@@ -164,9 +164,9 @@ private fun progressOf(x: Float, trackWidth: Int, range: Int): Int =
     (x / trackWidth.toFloat() * range).toInt().coerceIn(0, range)
 
 private val rowLabelStyle: TextStyle = TextStyle(
-    color = ComponentTokens.textSecondary, fontSize = 14.sp, fontFamily = FontFamily.Serif,
+    color = ComponentTokens.textSecondary, fontSize = 14.sp, fontFamily = InkFonts.composeFamily,
 )
 
 private val rowValueStyle: TextStyle = TextStyle(
-    color = ComponentTokens.textPrimary, fontSize = 14.sp, fontFamily = FontFamily.SansSerif,
+    color = ComponentTokens.textPrimary, fontSize = 14.sp, fontFamily = InkFonts.composeSansFamily,
 )
