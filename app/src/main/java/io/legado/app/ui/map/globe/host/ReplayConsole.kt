@@ -28,9 +28,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.map.SimControl
 import io.legado.app.ui.map.SimControlIcons
 import io.legado.app.ui.map.globe.GlobeTokens
@@ -84,7 +84,7 @@ private fun CampaignInfo(host: GlobeHostController) {
                 style = TextStyle(
                     color = Color(GlobeTokens.brandGold),
                     fontSize = 15.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                 ),
             )
             Spacer(Modifier.width(8.dp))
@@ -95,7 +95,7 @@ private fun CampaignInfo(host: GlobeHostController) {
                     // 14sp 是字号下限（§4.2.4）：回放控制台的信息密度不能靠压字号换，
                     // 12sp 在 200% 系统字号下仍会比正文小一档、并且读屏与视觉都吃亏。
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -105,7 +105,7 @@ private fun CampaignInfo(host: GlobeHostController) {
             style = TextStyle(
                 color = Color(GlobeTokens.textSecondary),
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         BasicText(
@@ -113,7 +113,7 @@ private fun CampaignInfo(host: GlobeHostController) {
             style = TextStyle(
                 color = Color(GlobeTokens.textTertiary),
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -149,7 +149,7 @@ private fun PowerLegend() {
                 style = TextStyle(
                     color = Color(GlobeTokens.textTertiary),
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -172,7 +172,7 @@ private fun CampaignChips(host: GlobeHostController) {
                 style = TextStyle(
                     color = Color(if (active) GlobeTokens.brandGold else GlobeTokens.textSecondary),
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier
                     .padding(end = 12.dp)
@@ -196,7 +196,7 @@ private fun TimelineRow(host: GlobeHostController, snapshot: FrameSnapshot) {
                 style = TextStyle(
                     color = Color(GlobeTokens.brandGold),
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
             Spacer(Modifier.width(12.dp))
@@ -205,7 +205,7 @@ private fun TimelineRow(host: GlobeHostController, snapshot: FrameSnapshot) {
                 style = TextStyle(
                     color = Color(GlobeTokens.textTertiary),
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -306,7 +306,7 @@ private fun ControlRow(host: GlobeHostController, snapshot: FrameSnapshot) {
                 style = TextStyle(
                     color = Color(if (host.autoRotate) GlobeTokens.brandGold else GlobeTokens.textTertiary),
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -327,7 +327,7 @@ private fun ControlRow(host: GlobeHostController, snapshot: FrameSnapshot) {
                 style = TextStyle(
                     color = Color(GlobeTokens.textTertiary),
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
