@@ -21,10 +21,12 @@ import java.io.File
  */
 class EmptyStateFallbackContractTest {
 
-    private val emptyCardFile: File =
+    private val emptyCardFile: File by lazy {
         File(sourceRoot, "io/legado/app/ui/card/EmptyStateCard.kt")
-    private val emptyStateDataFile: File =
+    }
+    private val emptyStateDataFile: File by lazy {
         File(sourceRoot, "io/legado/app/ui/components/EmptyStateData.kt")
+    }
 
     private val cardCodeLines: List<String> by lazy { codeLines(emptyCardFile) }
     private val dataCodeLines: List<String> by lazy { codeLines(emptyStateDataFile) }
