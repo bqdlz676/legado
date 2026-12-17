@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
@@ -39,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
 import io.legado.app.data.entities.SearchBook
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkDivider
 import io.legado.app.ui.components.InkDividerVariant
@@ -217,7 +217,7 @@ private fun CategoryChips(
                                     color = if (selected) ComponentTokens.textPrimary
                                     else ComponentTokens.textSecondary,
                                     fontSize = 13.sp,
-                                    fontFamily = FontFamily.SansSerif,
+                                    fontFamily = InkFonts.composeSansFamily,
                                 ),
                             )
                             Spacer(Modifier.height(3.dp))
@@ -300,7 +300,7 @@ private fun BookRow(
                         style = TextStyle(
                             color = ComponentTokens.textPrimary,
                             fontSize = 15.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeTitleFamily,
                             fontWeight = FontWeight.SemiBold,
                         ),
                         maxLines = 1,
@@ -313,7 +313,7 @@ private fun BookRow(
                     style = TextStyle(
                         color = ComponentTokens.textSecondary,
                         fontSize = 13.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
                 if (kinds.isNotEmpty()) {
@@ -327,7 +327,7 @@ private fun BookRow(
                         style = TextStyle(
                             color = ComponentTokens.textTertiary,
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
                 }
@@ -338,7 +338,7 @@ private fun BookRow(
                         style = TextStyle(
                             color = ComponentTokens.textTertiary,
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                         maxLines = rowState.introMaxLines,
                         overflow = TextOverflow.Ellipsis,
@@ -367,7 +367,7 @@ private fun OriginBadge(count: Int) {
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 11.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -406,7 +406,7 @@ private fun LoadMoreRow(
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier.clickable(enabled = enabled, onClick = onClick),
             )
@@ -415,7 +415,7 @@ private fun LoadMoreRow(
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
             else -> androidx.compose.foundation.text.BasicText(
@@ -423,7 +423,7 @@ private fun LoadMoreRow(
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
