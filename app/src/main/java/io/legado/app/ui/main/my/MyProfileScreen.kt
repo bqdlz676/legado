@@ -42,7 +42,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -55,6 +54,7 @@ import io.legado.app.ui.about.AboutInkActivity
 import io.legado.app.ui.credits.DataCreditsActivity
 import io.legado.app.ui.about.ReadRecordActivity
 import io.legado.app.ui.book.import.local.ImportBookActivity
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.read.stats.ReadStatsActivity
 import io.legado.app.ui.annual.AnnualReportActivity
 import io.legado.app.ui.book.cache.CacheActivity
@@ -419,7 +419,7 @@ private fun ProfileGroupHeader(title: String) {
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontWeight = FontWeight.Medium,
             ),
         )
@@ -463,7 +463,7 @@ private fun ProfileRowCard(entry: ProfileEntry, showDivider: Boolean, onClick: (
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -475,7 +475,7 @@ private fun ProfileRowCard(entry: ProfileEntry, showDivider: Boolean, onClick: (
                         style = TextStyle(
                             color = ComponentTokens.textSecondary,
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = InkFonts.composeSansFamily,
                         ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -620,7 +620,7 @@ private fun MyAccountHeader(
                     text = "客",
                     style = TextStyle(
                         color = ComponentTokens.brandGoldDeep,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                         fontSize = 18.sp,
                     ),
                 )
@@ -631,7 +631,7 @@ private fun MyAccountHeader(
                     text = "访客",
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                         fontSize = 17.sp,
                     ),
                 )
@@ -640,7 +640,7 @@ private fun MyAccountHeader(
                     text = if (online) "未登录 · 本地阅读" else "离线模式 · 未登录",
                     style = TextStyle(
                         color = ComponentTokens.textSecondary,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = InkFonts.composeSansFamily,
                         fontSize = 12.sp,
                     ),
                 )
@@ -657,7 +657,7 @@ private fun MyAccountHeader(
                     text = "读取中",
                     style = TextStyle(
                         color = ComponentTokens.textTertiary,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = InkFonts.composeSansFamily,
                         fontSize = 12.sp,
                     ),
                 )
@@ -703,7 +703,7 @@ private fun StatBlock(label: String, value: String) {
             text = label,
             style = TextStyle(
                 color = ComponentTokens.textTertiary,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
                 fontSize = 11.sp,
             ),
         )
@@ -711,7 +711,7 @@ private fun StatBlock(label: String, value: String) {
             text = value,
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontSize = 15.sp,
             ),
         )
@@ -746,7 +746,7 @@ private fun ExitConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
                 text = "退出落文",
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontSize = 16.sp,
                 ),
             )
@@ -754,7 +754,7 @@ private fun ExitConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
                 text = "确认退出应用？阅读进度已自动保留。",
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                     fontSize = 13.sp,
                 ),
             )
