@@ -29,10 +29,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.InkSwitch
@@ -97,7 +97,7 @@ fun SettingRow(
                 style = TextStyle(
                     color = Color(spec.palette.textPrimary),
                     fontSize = SettingsRowTokens.TITLE_FONT_SP.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontWeight = FontWeight.Medium,
                 ),
                 maxLines = 1,
@@ -109,7 +109,7 @@ fun SettingRow(
                     style = TextStyle(
                         color = Color(spec.palette.textSecondary),
                         fontSize = SettingsRowTokens.VALUE_FONT_SP.sp,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = InkFonts.composeSansFamily,
                     ),
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
