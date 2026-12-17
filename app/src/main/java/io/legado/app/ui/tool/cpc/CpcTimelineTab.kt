@@ -24,11 +24,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.core.timeline.topic.TimelineEntry
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.read.ink.InkTokens
 
 /**
@@ -66,7 +66,7 @@ fun CpcTimelineTab(
                 style = TextStyle(
                     color = InkTokens.TEXT_PRIMARY,
                     fontSize = 16.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontWeight = FontWeight.Bold,
                 ),
             )
@@ -208,7 +208,7 @@ internal fun EventSheetContent(entry: TimelineEntry) {
         Spacer(Modifier.height(10.dp))
         BasicText(
             text = "史事摘要",
-            style = TextStyle(color = InkTokens.TEXT_SECONDARY, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = InkTokens.TEXT_SECONDARY, fontSize = 12.sp, fontFamily = InkFonts.composeFamily),
         )
         BasicText(
             text = entry.detail?.takeIf { it.isNotBlank() } ?: "摘要待核（公开史料回源后补录）",
