@@ -144,6 +144,15 @@ class B18ShelfGateTest {
             screen.contains("resolveEventsAllowed("))
     }
 
+    @Test
+    fun `离线空架宿主层不再渲染绕闸重复重试按钮`() {
+        // EMPTY-RETRY-GATE：卡内离线重试经 B17 standalone 分闸放行后，宿主不得再挂绕开 OFFLINE
+        // 契约闸的次按钮 ShelfSecondaryTextButton；同屏只保留卡内一枚可点重试。
+        val screen = File(sourceRoot, "io/legado/app/ui/main/bookshelf/BookshelfScreen.kt").readText()
+        assertFalse("宿主不得残留绕闸次按钮 ShelfSecondaryTextButton",
+            screen.contains("ShelfSecondaryTextButton"))
+    }
+
     // ─────────────────────────── 判据 3：componentStateOf 已删除 ───────────────────────────
 
     @Test

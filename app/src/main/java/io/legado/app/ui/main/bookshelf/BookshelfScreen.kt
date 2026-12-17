@@ -1370,17 +1370,13 @@ private fun EmptyShelf(
         EmptyStateCard(
             kind = if (offline) EmptyKind.Offline else EmptyKind.EmptyShelf,
             // R-V-1329：离线空架主按钮降级为次按钮（重试为文字按钮）；在线空架保留导入主按钮。
-            // 契约 OFFLINE 事件闸不允许卡片内自绘按钮触发（eventsAllowed=false），重试次按钮挂宿主层，
-            // 不走卡片契约闸；按钮回调即 onRetry（刷新书架）。
+            // B17 分闸：离线重试作为独立恢复入口在卡内经 standaloneInteractive 墨触闸放行自身点击，
+            // 宿主层不再挂绕开 OFFLINE 契约闸的重复次按钮；回调即 onRetry（刷新书架）。
             onAction = if (offline) onRetry else onImport,
             actionLabel = if (offline) "重试" else "导入书卷",
             detailText = if (offline) "本地已有 $bookCount 本书可离线阅读" else null,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
-        if (offline) {
-            // 离线次按钮：文字按钮（云灰二级字），R-V-1327 次按钮口径；宿主层渲染绕开 OFFLINE 事件闸。
-            ShelfSecondaryTextButton(label = "重试", onClick = onRetry)
-        }
     }
 }
 
@@ -1693,35 +1689,6 @@ private fun ShelfInkButton(
                     .background(ShelfTokens.textPrimary.copy(alpha = ShelfTokens.PRESS_ALPHA)),
             )
         }
-    }
-}
-
-/**
- * 次按钮（文字按钮）：R-V-1327 次按钮口径，透明底 + 二级灰字，不描边不填充。
- * 挂宿主层使用：契约 OFFLINE 事件闸下卡片内按钮不触发，离线重试次按钮由宿主渲染绕开闸口。
- */
-@Composable
-private fun ShelfSecondaryTextButton(
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val gesture = rememberInkGesture(enabled = true, onClick = onClick)
-    Box(
-        modifier = modifier
-            .then(gesture.gestureModifier)
-            .clip(RoundedCornerShape(CardTokens.buttonRadius))
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        BasicText(
-            text = label,
-            style = TextStyle(
-                color = ShelfTokens.textSecondary,
-                fontSize = 13.sp,
-                fontFamily = ShelfTokens.serifBody,
-            ),
-        )
     }
 }
 

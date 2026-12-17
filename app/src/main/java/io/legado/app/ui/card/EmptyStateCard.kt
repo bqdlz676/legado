@@ -36,6 +36,7 @@ import io.legado.app.ui.components.emptyActionVisible
 import io.legado.app.ui.components.offlineBookCountText
 import io.legado.app.ui.components.rememberInkGesture
 import io.legado.app.ui.components.resolveEmptyRecommendations
+import io.legado.app.ui.components.resolveEventsAllowed
 import io.legado.app.ui.components.contract.ComponentVisualState
 
 /**
@@ -292,11 +293,24 @@ private fun EmptyActionButton(
     onClick: () -> Unit,
     standaloneInteractive: Boolean = false,
 ) {
-    val eventsAllowed = visual.eventsAllowed || standaloneInteractive
+    // B17 分闸：硬闸只认禁用 / 加载；契约 OFFLINE 禁点不并入硬闸，独立入口（离线重试）
+    // 在未禁用、未加载时经 standaloneInteractive 分闸放行自身点击；接线对照 InkButton / ShelfInkButton。
+    val disabled = visual == ComponentVisualState.DISABLED
+    val loading = visual == ComponentVisualState.LOADING
+    val offline = visual == ComponentVisualState.OFFLINE
+    val enabled = !disabled && !loading
     val gesture = rememberInkGesture(
-        enabled = visual.eventsAllowed,
+        enabled = enabled,
+        loading = loading,
+        offline = offline,
         standaloneInteractive = standaloneInteractive,
         onClick = onClick,
+    )
+    val eventsAllowed = resolveEventsAllowed(
+        visual = visual,
+        standaloneInteractive = standaloneInteractive,
+        enabled = enabled,
+        loading = loading,
     )
     val background = if (eventsAllowed) CardTokens.warmGold else CardTokens.cloudGray
     val foreground = if (eventsAllowed) CardTokens.cardPaper else CardTokens.ink
