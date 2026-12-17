@@ -3,7 +3,6 @@ package io.legado.app.core.campaign
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
-import kotlin.math.toRadians
 
 /**
  * 战役推演双模式裁决内核（纯 JVM）。
@@ -96,7 +95,7 @@ object CampaignModeClassifier {
         private fun estimateSpanKm(minLat: Double, maxLat: Double, minLng: Double, maxLng: Double): Double {
             val midLat = (minLat + maxLat) / 2.0
             val dLat = (maxLat - minLat) * KM_PER_DEG_LAT
-            val dLng = (maxLng - minLng) * KM_PER_DEG_LNG_EQUATOR * cos(midLat.toRadians())
+            val dLng = (maxLng - minLng) * KM_PER_DEG_LNG_EQUATOR * cos(Math.toRadians(midLat))
             return hypot(dLat, dLng)
         }
     }
