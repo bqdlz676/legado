@@ -15,60 +15,51 @@ import java.io.File
  *  - 两屏源码均已引用 InkFonts. 槽位；
  *  - 字号 / 字重 / 行高 / 颜色 / 文案 / 逻辑不动，本守卫不复制数字副本。
  *
- * 路径解析：候选含 app/src/main/java（CI cwd 为仓库根 /home/runner/work/legado/legado），
- * 同时兼容 cwd 落在 app/ 子目录的本地情形；不引用 android、不使用 Assume。
+ * 路径解析：从 user.dir 向上逐级查找含 app/src/main/java 的目录，再兜底 CI 常见路径
+ * /home/runner/work/legado/legado；断言作用在 readText() 取出的源码字符串上，
+ * 不引用 android、不使用 Assume。
  */
 class RssReplaceEditFamilyGuardTest {
 
-    private val replaceEditScreen = projectFile(
-        "src/main/java/io/legado/app/ui/replace/edit/ReplaceEditScreen.kt"
-    )
-    private val ruleSubScreen = projectFile(
-        "src/main/java/io/legado/app/ui/rss/subscription/RuleSubScreen.kt"
+    private val targets = listOf(
+        "app/src/main/java/io/legado/app/ui/replace/edit/ReplaceEditScreen.kt",
+        "app/src/main/java/io/legado/app/ui/rss/subscription/RuleSubScreen.kt",
     )
 
     @Test
     fun `replaceEditScreen 不再直写 serif 裸族且已接入 InkFonts 槽位`() {
-        assertFalse(
-            "ReplaceEditScreen 不得残留 FontFamily.Serif",
-            replaceEditScreen.contains("FontFamily.Serif"),
-        )
-        assertFalse(
-            "ReplaceEditScreen 不得残留 FontFamily.SansSerif",
-            replaceEditScreen.contains("FontFamily.SansSerif"),
-        )
-        assertTrue(
-            "ReplaceEditScreen 必须引用 InkFonts. 字体槽位",
-            replaceEditScreen.contains("InkFonts."),
-        )
+        assertGuarded(targets.first())
     }
 
     @Test
     fun `ruleSubScreen 不再直写 serif 裸族且已接入 InkFonts 槽位`() {
-        assertFalse(
-            "RuleSubScreen 不得残留 FontFamily.Serif",
-            ruleSubScreen.contains("FontFamily.Serif"),
-        )
-        assertFalse(
-            "RuleSubScreen 不得残留 FontFamily.SansSerif",
-            ruleSubScreen.contains("FontFamily.SansSerif"),
-        )
-        assertTrue(
-            "RuleSubScreen 必须引用 InkFonts. 字体槽位",
-            ruleSubScreen.contains("InkFonts."),
-        )
+        assertGuarded(targets.last())
     }
 
-    /**
-     * 按候选根解析源码文件；候选顺序：仓库根（app/src/main/java/...）、
-     * cwd 即 app/（src/main/java/...）、父目录 app/（../app/src/main/java/...）。
-     */
-    private fun projectFile(pathInApp: String): File {
-        val candidates = listOf(
-            File("app/$pathInApp"),
-            File(pathInApp),
-            File("../app/$pathInApp"),
-        )
-        return candidates.first { it.isFile }
+    /** 对单个源码文件做存在性 + 裸族缺席 + InkFonts 槽位在场三重断言，断言对象为源码文本。 */
+    private fun assertGuarded(relative: String) {
+        val file = File(resolveRepositoryRoot(), relative)
+        assertTrue("源码文件必须可读: ${file.absolutePath}", file.isFile)
+        val text = file.readText()
+        assertFalse("不得残留 FontFamily.Serif: $relative", text.contains("FontFamily.Serif"))
+        assertFalse("不得残留 FontFamily.SansSerif: $relative", text.contains("FontFamily.SansSerif"))
+        assertTrue("必须引用 InkFonts. 槽位: $relative", text.contains("InkFonts."))
+    }
+
+    /** 候选：user.dir 逐级向上 + CI 工作区兜底；判定标记目录为 app/src/main/java。 */
+    private fun resolveRepositoryRoot(): File {
+        val candidates = LinkedHashSet<File>()
+        val cwd = System.getProperty("user.dir")
+        if (!cwd.isNullOrBlank()) {
+            var dir: File? = File(cwd).absoluteFile
+            while (dir != null) {
+                candidates += dir
+                dir = dir.parentFile
+            }
+        }
+        candidates += File("/home/runner/work/legado/legado")
+        candidates += File(".")
+        return candidates.firstOrNull { File(it, "app/src/main/java").isDirectory }
+            ?: error("未解析到仓根（候选须含 app/src/main/java）")
     }
 }
