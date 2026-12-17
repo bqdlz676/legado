@@ -129,7 +129,8 @@ class ScrollRollView(context: Context) : View(context) {
             gestureActive = false
             val settled = ScrollZoomContract.settle(scale, zoomContext(gestureBaseScale).copy(phase = ZoomPhase.SETTLED))
             when (settled) {
-                is ZoomResult.Snapped, is ZoomResult.Clamped -> scale = settled.scale
+                is ZoomResult.Snapped -> scale = settled.scale
+                is ZoomResult.Clamped -> scale = settled.scale
                 is ZoomResult.Zoomed, is ZoomResult.InsufficientData -> Unit
             }
             relayout()
@@ -279,7 +280,7 @@ class ScrollRollView(context: Context) : View(context) {
             val colLeft = rightEdge - ScrollRollGeometry.COLUMN_WIDTH_CELLS * cellPx
             for (r in 0 until layout.linesPerColumn) {
                 val idx = c * layout.linesPerColumn + r
-                if (idx >= chars.size) break
+                if (idx >= chars.length) break
                 val ch = chars[idx].toString()
                 val cx = colLeft + cellPx / 2f
                 val baseline = bodyTop + r * lineHeightPx + (lineHeightPx - fontSizePx) / 2f + fontSizePx * 0.82f
