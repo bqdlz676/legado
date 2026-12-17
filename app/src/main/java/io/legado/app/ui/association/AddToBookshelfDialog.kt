@@ -19,7 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.DialogFragment
@@ -35,6 +34,7 @@ import io.legado.app.exception.NoStackTraceException
 import io.legado.app.model.analyzeRule.AnalyzeUrl
 import io.legado.app.model.webBook.WebBook
 import io.legado.app.ui.book.info.BookInfoActivity
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -127,7 +127,7 @@ class AddToBookshelfDialog() : DialogFragment() {
                             style = TextStyle(
                                 color = ComponentTokens.textTertiary,
                                 fontSize = 14.sp,
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = InkFonts.composeFamily,
                             ),
                         )
                     }

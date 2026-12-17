@@ -15,7 +15,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
@@ -24,6 +23,7 @@ import io.legado.app.data.entities.AutoTaskRule
 import io.legado.app.model.AutoTask
 import io.legado.app.model.AutoTaskRunner
 import io.legado.app.model.Debug
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.ToolAction
@@ -82,7 +82,7 @@ class AutoTaskDebugActivity : FragmentActivity(), Debug.Callback {
                             style = TextStyle(
                                 color = ComponentTokens.textPrimary,
                                 fontSize = 13.sp,
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = InkFonts.composeFamily,
                                 lineHeight = 20.sp,
                             ),
                         )
