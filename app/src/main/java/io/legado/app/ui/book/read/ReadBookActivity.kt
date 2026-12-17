@@ -100,6 +100,11 @@ import io.legado.app.help.AllusionDict
 import io.legado.app.help.ChineseDict
 import io.legado.app.help.EnDict
 import io.legado.app.help.annot.AnnotationKeywordRouter
+import io.legado.app.help.annot.AnnotationProvider
+import io.legado.app.ui.book.read.annot.AnnotationBarState
+import io.legado.app.ui.book.read.annot.AnnotationBottomBar
+import io.legado.app.ui.book.read.annot.AnnotationEditionPanel
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.help.source.getSourceType
 import io.legado.app.help.storage.Backup
@@ -405,6 +410,12 @@ class ReadBookActivity : BaseReadBookActivity(),
     private var chromeBrightnessAuto by mutableStateOf(chromeBrightnessAuto())
     /** 亮度条贴边方位镜像：true 贴右，false 贴左。 */
     private var chromeBrightnessVwPosRight by mutableStateOf(AppConfig.brightnessVwPos)
+
+    /**
+     * 章句注释条壳层状态（规格 §8）：开合 / 注本勾选 / 当前注文；注释表与偏移真值在 ReadBook /
+     * 引擎，本状态件只持 Compose 可观察态，命中与拼接经 [refreshAnnotationBar] 回灌。
+     */
+    private val annotationBarState = AnnotationBarState()
 
     /**
      * B30 宿主级批注弹窗离场闸：弹窗在场（OPEN）或离场动画段（EXITING）内，宿主再次发起
@@ -760,6 +771,10 @@ class ReadBookActivity : BaseReadBookActivity(),
                     onBack = { onBackPressedDispatcher.onBackPressed() },
                     onBookInfo = { openBookInfoActivity() },
                     onMore = { InkReaderMenuBridge.openMoreMenu() },
+                    annotationEnabled = annotationBarState.enabled,
+                    annotationHasNote = annotationBarState.hasNote,
+                    onAnnotationToggle = { annotationBarState.toggleEnabled() },
+                    onAnnotationLongClick = { annotationBarState.togglePanel() },
                     modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
                 )
 
@@ -834,6 +849,30 @@ class ReadBookActivity : BaseReadBookActivity(),
                         showBookMemo()
                     },
                     modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+                )
+
+                // 章句注释条（规格 §8）：注文随首行偏移轮替；关键词点击走既有词典链路，不新造气泡协议。
+                AnnotationBottomBar(
+                    text = annotationBarState.barText,
+                    visible = annotationBarState.enabled,
+                    onTextClick = {
+                        AnnotationKeywordRouter.openDict(
+                            this@ReadBookActivity,
+                            annotationBarState.barText,
+                        )
+                    },
+                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+                )
+
+                // 注本多选小面板：长按右上角「注」图标弹出；勾选回写状态件，空集默认全选。
+                AnnotationEditionPanel(
+                    available = annotationBarState.availableEditions,
+                    selected = annotationBarState.selectedEditions,
+                    onToggle = { annotationBarState.toggleEdition(it) },
+                    visible = annotationBarState.panelVisible,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = ComponentTokens.space2Xl, end = ComponentTokens.spaceMd),
                 )
 
                 // 旧 ll_brightness 竖向亮度条：偏好门控在场，贴边方位随 AppConfig.brightnessVwPos。
@@ -2520,6 +2559,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             chromeBookTitle = ReadBook.book?.name.orEmpty()
             chromeChapterTitle = ReadBook.curTextChapter?.title.orEmpty()
             chromeProgressFraction = chromeFraction()
+            refreshAnnotationBar()
             refreshChromeMenuState()
         }
     }
@@ -2679,6 +2719,8 @@ class ReadBookActivity : BaseReadBookActivity(),
             aloudControls.onMovement(-offset * 100f / ChapterProvider.visibleHeight.coerceAtLeast(1))
             scheduleAloudFollowCheck()
         }
+        // 滚动后首行偏移变化：重查当前偏移注释；注释表按章缓存，不每帧重读 assets。
+        refreshAnnotationBar()
     }
 
     fun showReadAloudControls(resetPosition: Boolean = false) {
@@ -2721,6 +2763,35 @@ class ReadBookActivity : BaseReadBookActivity(),
         }
         readMenu.setSeekPage(progress)
         chromeProgressFraction = chromeFraction()
+        refreshAnnotationBar()
+    }
+
+    /** 注释表章级缓存键：书名 / 章节名；换章才重读 assets，滚动帧内只跑纯命中过滤。 */
+    private var annotationCacheKey: String = ""
+    private var annotationCache: List<io.legado.app.help.annot.ChapterAnnotation> = emptyList()
+
+    /**
+     * 刷新注释条（规格 §8）：当前章注释表 + 首行偏移回灌 [annotationBarState]；
+     * 无注 / 无命中 / 排版未就绪由状态件兜底空条，不崩、不占位。注释表按章缓存，不每帧读 assets。
+     */
+    private fun refreshAnnotationBar() {
+        val book = ReadBook.book?.name.orEmpty()
+        val title = ReadBook.curTextChapter?.title.orEmpty()
+        val key = "$book/$title"
+        val annotations = if (key == annotationCacheKey) {
+            annotationCache
+        } else {
+            AnnotationProvider.loadChapter(this, book, title)
+                .also { annotationCache = it; annotationCacheKey = key }
+        }
+        annotationBarState.refresh(annotations, currentFirstLineOffset())
+    }
+
+    /** 当前屏幕首行章节偏移；章节 / 页 / 行缺失回落 null，不猜最近行。 */
+    private fun currentFirstLineOffset(): Int? {
+        val chapter = ReadBook.curTextChapter ?: return null
+        val page = chapter.getPage(ReadBook.durPageIndex) ?: return null
+        return page.lines.firstOrNull()?.chapterPosition
     }
 
     /** 进度 0..1 镜像：页口径按章页数，章口径按模拟章数；分母缺失回落 0，不除零。 */

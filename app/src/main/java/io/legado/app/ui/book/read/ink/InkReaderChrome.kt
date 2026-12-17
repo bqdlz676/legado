@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
+import io.legado.app.ui.book.read.annot.AnnotationCornerIcon
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.contract.ComponentSystemParams
@@ -77,6 +78,10 @@ fun ReaderTopBar(
     onBack: () -> Unit,
     onBookInfo: () -> Unit,
     onMore: () -> Unit,
+    annotationEnabled: Boolean = false,
+    annotationHasNote: Boolean = false,
+    onAnnotationToggle: (() -> Unit)? = null,
+    onAnnotationLongClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     if (!visible) return
@@ -136,6 +141,15 @@ fun ReaderTopBar(
                     Color(palette.textTertiary),
                     sizeSp = 12f,
                 ),
+            )
+        }
+        // 章句注释入口（规格 §8）：无注置灰 / 有注石青；长按弹注本选择面板。
+        if (onAnnotationToggle != null) {
+            AnnotationCornerIcon(
+                enabled = annotationEnabled,
+                hasNote = annotationHasNote,
+                onClick = onAnnotationToggle,
+                onLongClick = onAnnotationLongClick ?: onAnnotationToggle,
             )
         }
         BarLabel(
