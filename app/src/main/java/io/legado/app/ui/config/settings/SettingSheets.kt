@@ -21,9 +21,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -70,7 +70,7 @@ fun NumberPickerSheet(
                         // 旧 EasternTokens.ink 正文墨 → 当前皮肤 textPrimary，随明暗皮肤切换。
                         color = Color(spec.palette.textPrimary),
                         fontSize = 24.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                     ),
                 )
                 Spacer(Modifier.width(28.dp))
@@ -123,7 +123,7 @@ fun TextEditSheet(
                     // 旧 EasternTokens.ink 正文墨 → 当前皮肤 textPrimary。
                     color = Color(spec.palette.textPrimary),
                     fontSize = 16.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -178,7 +178,7 @@ fun ListPickSheet(
                             // 旧 EasternTokens.accent 选中强调 → palette.accent；未选 ink → textPrimary。
                             color = if (selected) Color(spec.palette.accent) else Color(spec.palette.textPrimary),
                             fontSize = 16.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
                     Spacer(Modifier.weight(1f))
@@ -218,7 +218,7 @@ fun MultiChoiceSheet(
                     BasicText(
                         text = label,
                         // 旧 EasternTokens.ink 正文墨 → 当前皮肤 textPrimary。
-                        style = TextStyle(color = Color(spec.palette.textPrimary), fontSize = 16.sp, fontFamily = FontFamily.Serif),
+                        style = TextStyle(color = Color(spec.palette.textPrimary), fontSize = 16.sp, fontFamily = InkFonts.composeFamily),
                     )
                     Spacer(Modifier.weight(1f))
                     InkSwitch(checked = state[index], enabled = true, onCheckedChange = { state[index] = it })
@@ -258,7 +258,7 @@ fun ConfirmSheet(
                     // 旧 EasternTokens.muted 次阶墨 → 当前皮肤 textSecondary 说明字。
                     color = Color(spec.palette.textSecondary),
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
             Spacer(Modifier.height(20.dp))
