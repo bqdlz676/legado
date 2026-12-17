@@ -50,12 +50,15 @@ object ProviderAbilityStats {
             }
         }
 
-        /** 计入一条排队回执；降级条数并入 degraded 桶。 */
+        /**
+         * 计入一条排队回执；排队支路只把降级条数并入 degraded 桶，
+         * Assumed / Invalid 不进能力评估的三态桶（evaluated / invalid 只记能力判定）。
+         */
         fun recordQueue(outcome: SourceQueue.QueueOutcome) {
             when (outcome) {
                 is SourceQueue.QueueOutcome.Assumed -> Unit
                 is SourceQueue.QueueOutcome.Clamped -> degraded += outcome.degradedCount
-                is SourceQueue.QueueOutcome.Invalid -> invalid += 1
+                is SourceQueue.QueueOutcome.Invalid -> Unit
             }
         }
 

@@ -111,7 +111,8 @@ class Caption2BatchTest {
     /** 正常：超长注文按行宽切片，续行标溢出。 */
     @Test
     fun longNoteSplitsIntoOverflowLines() {
-        val lines = CaptionWrapper.wrap("一二三四五六七八九十", maxChars = 4)
+        // 注文 9 字：按 4 字切片得 4 / 4 / 1 三行（与续行文本「六七八九」「十」自洽）。
+        val lines = CaptionWrapper.wrap("一二三四六七八九十", maxChars = 4)
         assertEquals(3, lines.size)
         assertFalse(lines[0].overflow)
         assertTrue(lines[1].overflow)
