@@ -21,10 +21,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.contract.ComponentSystemParams
 import io.legado.app.ui.components.dialog.DialogCheckRow
@@ -291,7 +291,7 @@ private fun EngineRow(
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 16.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         BasicText(
@@ -300,7 +300,7 @@ private fun EngineRow(
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         BasicText(
@@ -308,7 +308,7 @@ private fun EngineRow(
             style = TextStyle(
                 color = ComponentTokens.textTertiary,
                 fontSize = 12.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
         BasicText(
@@ -316,7 +316,7 @@ private fun EngineRow(
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 12.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -389,7 +389,7 @@ private fun TransportButton(
             style = TextStyle(
                 color = contentColor,
                 fontSize = 11.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -417,7 +417,7 @@ private fun EntryButton(
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 16.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         BasicText(
@@ -425,7 +425,7 @@ private fun EntryButton(
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 12.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -451,7 +451,7 @@ private fun PanelTextButton(
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 12.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
