@@ -27,12 +27,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.core.host.card.CardExportName
+import io.legado.app.ui.book.read.ink.InkFonts
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -162,7 +162,7 @@ fun ShareCard(
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Normal,
                             // 宋体衬线：与阅读页东方排印口径一致；适用：书摘正文，不做粗体压韵。
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
                 }
@@ -179,7 +179,7 @@ fun ShareCard(
                             color = sourceColor,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Normal,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
 
@@ -214,7 +214,7 @@ private fun ShareVerticalText(
                     color = color,
                     fontSize = fontSize,
                     fontWeight = FontWeight.Normal,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
