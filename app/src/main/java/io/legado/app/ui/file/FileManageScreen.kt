@@ -28,10 +28,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -126,7 +126,7 @@ fun FileManageScreen(
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 16.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
                 androidx.compose.foundation.text.BasicText(
@@ -185,7 +185,7 @@ private fun Crumb(label: String, onClick: () -> Unit) {
             style = TextStyle(
                 color = ComponentTokens.stoneBlue,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -210,7 +210,7 @@ private fun SearchBox(query: String, onQueryChange: (String) -> Unit) {
             textStyle = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             cursorBrush = androidx.compose.ui.graphics.SolidColor(ComponentTokens.textAccent),
             decorationBox = { inner ->
@@ -245,7 +245,7 @@ private fun FileRow(
                     // R78：浅绢帛底上的目录箭头图标走加深金变体（绢帛 4.99），主品牌金在绢帛仅 1.85 不达图标 3.0。
                     color = ComponentTokens.brandGoldDeep,
                     fontSize = 15.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier.width(24.dp),
             )
@@ -255,7 +255,7 @@ private fun FileRow(
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
                 if (!isParent && !file.isDirectory) {

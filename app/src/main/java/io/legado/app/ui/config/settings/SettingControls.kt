@@ -40,7 +40,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -101,7 +100,7 @@ fun SettingScaffold(
                 style = TextStyle(
                     color = Color(palette.textPrimary),
                     fontSize = 18.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 2.sp,
                 ),
@@ -178,7 +177,7 @@ fun InkSearchField(
                         TextStyle(
                             color = Color(palette.textTertiary),
                             fontSize = 14.sp,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = InkFonts.composeSansFamily,
                         ),
                     )
                 }
@@ -317,7 +316,7 @@ fun RowTitleBlock(
             style = TextStyle(
                 color = if (danger) Color(palette.accent) else Color(palette.textPrimary),
                 fontSize = 16.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         if (!summary.isNullOrBlank()) {
@@ -327,7 +326,7 @@ fun RowTitleBlock(
                 style = TextStyle(
                     color = Color(palette.textSecondary),
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
         }
@@ -356,7 +355,7 @@ fun RowValueText(text: String?, arrow: Boolean = true) {
                 style = TextStyle(
                     color = Color(palette.textTertiary),
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
             Spacer(Modifier.width(8.dp))
