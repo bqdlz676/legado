@@ -30,12 +30,12 @@
       "method": "bookshelfContent",
       "frameName": "io.legado.app.ci.screenshot_BookshelfSnapshotTest_bookshelfContent.png",
       "goldenPath": "screenshot/src/test/snapshots/images/io.legado.app.ci.screenshot_BookshelfSnapshotTest_bookshelfContent.png",
-      "status": "bootstrapped-2026-12-14",
+      "status": "refreshed-2026-12-17",
       "width": 562,
       "height": 1000,
-      "sha256": "7e1509fa558497a192ac3d23a275218d52f535d3a48e77608b6a894c47fd707c",
-      "bytes": 56519,
-      "bootstrappedFrom": "workflow_dispatch run 49303058736 (pixel-current artifact)"
+      "sha256": "5bf71350cded607e79048ed5ace7963bbe0c9c60d5462c3847366ae66828dc66",
+      "bytes": 56318,
+      "bootstrappedFrom": "push run 49967996665 pixel-current (PixelVerify record 车道；与 screenshot run 49967996814 screenshot-frames 逐字节一致，main 19817ed5b)；52273dccc9 书架卡呼吸辉光/掀角纸感、df54191ae6 5°倾角/云灰作者、19817ed5b 搜索图标改切片-24 vector 规格对齐后刷新，非回归"
     },
     {
       "domain": "bookshelf",
