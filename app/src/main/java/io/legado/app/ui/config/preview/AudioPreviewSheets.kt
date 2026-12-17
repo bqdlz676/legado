@@ -17,9 +17,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.InkButton
@@ -96,7 +96,7 @@ fun TtsqueuePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             BasicText(
                 "app 既有朗读链路按段落顺序播报；core 队列按章下标 + 偏移排序，支持打断挂起与跨章出队。本面板只做对照查看，不改写既有播放链。",
-                TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif),
+                TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily),
             )
         }
     }
@@ -161,7 +161,7 @@ fun AudiofadePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             BasicText(
                 "增益口径：淡入段 0→1000，保持段 1000，淡出段 1000→0；包络之外夹紧到 0。本面板只预览 core 包络取样结果，不改写既有播放器淡入淡出设置。",
-                TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif),
+                TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily),
             )
         }
     }
@@ -239,7 +239,7 @@ fun AudioResumeBookmarkPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             BasicText(
                 "续听口径：位置越界钳到章内，本章读完跳到下一章起点；书签口径：同章同位去重，临近书签合并留位置更早者。本面板只做规则对照，不改写既有播放进度持久化。",
-                TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif),
+                TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily),
             )
         }
     }
@@ -249,13 +249,13 @@ fun AudioResumeBookmarkPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
 @Composable
 private fun PreviewRow(label: String, value: String, accent: Boolean = false) {
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        BasicText(label, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif))
+        BasicText(label, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily))
         BasicText(
             value,
             TextStyle(
                 color = if (accent) ComponentTokens.brandCopper else ComponentTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
