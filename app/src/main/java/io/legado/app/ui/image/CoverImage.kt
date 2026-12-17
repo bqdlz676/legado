@@ -23,7 +23,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,6 +36,7 @@ import com.bumptech.glide.request.target.Target
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.glide.ImageLoader
 import io.legado.app.help.glide.OkHttpModelLoader
+import io.legado.app.ui.book.read.ink.InkFonts
 // 为什么保留 ComponentTokens：圆角阶梯 cardRadius 仍走组件库尺寸契约，不随皮肤色板切换
 import io.legado.app.ui.components.ComponentTokens
 // 为什么引 LocalSkin：纸底/墨/金/次阶字色一律走当前皮肤色板，旧东方四色 token 整体退出，不再硬编码旧绢帛底色
@@ -233,7 +233,7 @@ private fun SilkSurface(
                     // 占位/标题次阶字取 textSecondary：随皮肤明暗自适应，替代旧 mutedSoft 柔次阶墨
                     color = Color(palette.textSecondary),
                     fontSize = if (title != null) 12.sp else 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontWeight = FontWeight.Normal,
                 ),
             )
@@ -245,7 +245,7 @@ private fun SilkSurface(
                     // 重试引导金句取 gold2（与印章环同主暖金阶），替代旧 gold 暖金前景
                     color = Color(palette.gold2),
                     fontSize = 11.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
