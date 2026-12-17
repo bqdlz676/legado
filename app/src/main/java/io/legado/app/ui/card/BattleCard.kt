@@ -32,13 +32,13 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
+import io.legado.app.ui.book.read.ink.InkFonts
 
 /**
  * 落文 · 发现页「战役精选横卡」（切片-25「二、发现页 · 战役精选横卡」逐字落地）。
@@ -200,7 +200,7 @@ fun BattleCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         style = TextStyle(
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeTitleFamily,
                             fontWeight = FontWeight.Bold,
                             // 16sp：规格战役横卡标题字号；适用：卡内一级标题，与 CardTokens.text16 同值。
                             fontSize = CardTokens.text16,
@@ -237,7 +237,7 @@ fun BattleCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         style = TextStyle(
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             // 12sp：规格副标题字号；与 CardTokens.text12 同值。
                             fontSize = CardTokens.text12,
                             color = CardTokens.stoneBlue,
@@ -253,7 +253,7 @@ fun BattleCard(
                         // 省略号收尾：硬裁会切出半个字，看不清是截断还是文案本身缺字。
                         overflow = TextOverflow.Ellipsis,
                         style = TextStyle(
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             // 11sp：规格一句话描述字号；与 CardTokens.text11 同值。
                             fontSize = CardTokens.text11,
                             color = CardTokens.cloudGray,

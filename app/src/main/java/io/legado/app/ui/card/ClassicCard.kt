@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 
 /**
  * 典籍竖卡数据模型。
@@ -119,6 +120,7 @@ fun ClassicCard(
                             fontSize = 10.sp,
                             color = CardTokens.stoneBlue,
                             fontWeight = null,
+                            family = InkFonts.composeFamily,
                         )
                     }
                     if (book.wordCount.isNotBlank()) {
@@ -128,6 +130,7 @@ fun ClassicCard(
                             fontSize = 8.sp,
                             color = CardTokens.cloudGray,
                             fontWeight = null,
+                            family = InkFonts.composeFamily,
                         )
                     }
                     if (book.title.isNotBlank()) {
@@ -137,6 +140,7 @@ fun ClassicCard(
                             fontSize = 16.sp,
                             color = CardTokens.ink,
                             fontWeight = FontWeight.Bold,
+                            family = InkFonts.composeTitleFamily,
                         )
                     }
                 }
@@ -194,6 +198,7 @@ fun ClassicGrid(
  * @param fontSize 字号；适用：由调用方按规格档位传入 16 / 10 / 8sp。
  * @param color 文字色；适用：取基座语义色，不在此函数内定色。
  * @param fontWeight 字重；适用：仅书名传 [FontWeight.Bold]，其余列为常规。
+ * @param family 字体槽位；书名取标题槽，朝代 / 字数注记取正文槽，随调用方语义角色传入。
  */
 @Composable
 private fun VerticalText(
@@ -201,6 +206,7 @@ private fun VerticalText(
     fontSize: TextUnit,
     color: Color,
     fontWeight: FontWeight?,
+    family: FontFamily,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -215,7 +221,7 @@ private fun VerticalText(
                     fontSize = fontSize,
                     fontWeight = fontWeight,
                     // 宋体族：典籍竖卡走东方印刷字口径；平台 Serif 兜底，未注入定制字体时不崩。
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = family,
                     textAlign = TextAlign.Center,
                     // 行高 = 字号 × 1.25 兜底；适用：竖排字距不过挤也不过松，规格未给具体行距。
                     lineHeight = fontSize * 1.25f,

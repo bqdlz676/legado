@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 
 /**
  * 书架页 · 书籍卡片（切片-25「一、书架页 · 书籍卡片」逐字落地）。
@@ -198,18 +199,21 @@ fun BookCard(
                         fontSize = 22.sp,
                         color = CardTokens.ink,
                         fontWeight = FontWeight.Bold,
+                        family = InkFonts.composeTitleFamily,
                     )
                     BookVerticalText(
                         text = author,
                         fontSize = 11.sp,
                         color = CardTokens.stoneBlue,
                         fontWeight = FontWeight.Normal,
+                        family = InkFonts.composeFamily,
                     )
                     BookVerticalText(
                         text = wordCount,
                         fontSize = 10.sp,
                         color = CardTokens.cloudGray,
                         fontWeight = FontWeight.Normal,
+                        family = InkFonts.composeFamily,
                     )
                 }
 
@@ -254,6 +258,8 @@ fun BookCard(
  * 竖排文字：逐字拆成单列 BasicText 纵向堆叠。
  * 为什么不用横排自动换行：规格要求书名 / 作者 / 字数均竖排，CJK 逐字下排即传统书脊排版；
  * 适用：仅本卡三段竖排文字，其他横排卡片不要复用。
+ *
+ * @param family 字体槽位；书名取标题槽，作者 / 字数标注取正文槽，随调用方语义角色传入。
  */
 @Composable
 private fun BookVerticalText(
@@ -261,6 +267,7 @@ private fun BookVerticalText(
     fontSize: TextUnit,
     color: Color,
     fontWeight: FontWeight,
+    family: FontFamily,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         text.forEach { ch ->
@@ -271,7 +278,7 @@ private fun BookVerticalText(
                     fontSize = fontSize,
                     fontWeight = fontWeight,
                     // 宋体衬线：与阅读页东方排印口径一致；适用：书籍标题与标注文字。
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = family,
                 ),
             )
         }
