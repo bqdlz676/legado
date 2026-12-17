@@ -40,10 +40,10 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 
 /**
  * 落文 · 纪年页毛玻璃底栏 + 升起面板（微交互契约第 3 项）。
@@ -200,7 +200,7 @@ private fun ChronoGlassBar(
                 style = TextStyle(
                     color = ChronoTokens.textPrimary,
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontWeight = FontWeight.Medium,
                 ),
             )
@@ -307,7 +307,7 @@ private fun ChronoGlassPanel(
             style = TextStyle(
                 color = ChronoTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.SemiBold,
             ),
             modifier = Modifier.padding(start = 22.dp, top = 16.dp, bottom = 10.dp),
@@ -330,7 +330,7 @@ private fun ChronoGlassPanel(
                 ) {
                     BasicText(
                         "${row.hourGanzhi}${row.zhi}时",
-                        style = TextStyle(color = ChronoTokens.textPrimary, fontSize = 14.sp, fontFamily = FontFamily.Serif),
+                        style = TextStyle(color = ChronoTokens.textPrimary, fontSize = 14.sp, fontFamily = InkFonts.composeFamily),
                     )
                     BasicText(
                         row.range,
