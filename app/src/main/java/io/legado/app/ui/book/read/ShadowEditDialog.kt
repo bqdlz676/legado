@@ -33,7 +33,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -41,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import androidx.fragment.app.DialogFragment
 import io.legado.app.R
 import io.legado.app.help.HighlightStyle.Shadow
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -147,7 +147,7 @@ private fun ShadowEditContent(
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 17.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.SemiBold,
             ),
         )
@@ -230,7 +230,7 @@ internal fun InkStyleSlider(
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier.weight(1f),
             )
@@ -239,7 +239,7 @@ internal fun InkStyleSlider(
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
         }
