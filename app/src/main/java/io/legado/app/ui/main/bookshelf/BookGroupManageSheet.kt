@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
@@ -39,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookGroup
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -217,7 +217,7 @@ private fun GroupListBody(
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                         fontWeight = FontWeight.SemiBold,
                     ),
                 )
@@ -227,7 +227,7 @@ private fun GroupListBody(
                         // 辅助说明走三级字色：装饰 / 占位档，不承担正文阅读。
                         color = ComponentTokens.textTertiary,
                         fontSize = 11.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
             }
@@ -328,7 +328,7 @@ private fun GroupRow(
                     style = TextStyle(
                         color = Color(palette.gold1),
                         fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                         fontWeight = FontWeight.SemiBold,
                     ),
                 )
@@ -343,7 +343,7 @@ private fun GroupRow(
                         style = TextStyle(
                             color = ComponentTokens.textPrimary,
                             fontSize = 15.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontWeight = FontWeight.Medium,
                         ),
                     )
@@ -353,7 +353,7 @@ private fun GroupRow(
                             style = TextStyle(
                                 color = ComponentTokens.textTertiary,
                                 fontSize = 10.sp,
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = InkFonts.composeFamily,
                             ),
                         )
                     }
@@ -364,7 +364,7 @@ private fun GroupRow(
                         // 元信息走二级字色，与主文拉开层级。
                         color = ComponentTokens.textSecondary,
                         fontSize = 11.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
             }
@@ -418,7 +418,7 @@ private fun GroupEditorRow(
             textStyle = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             // 光标与错误提示同取朱砂强调槽：输入态可辨，错误态不另造色值。
             cursorBrush = SolidColor(ComponentTokens.textAccent),
@@ -431,7 +431,7 @@ private fun GroupEditorRow(
                 style = TextStyle(
                     color = ComponentTokens.textAccent,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -474,7 +474,7 @@ private fun DeleteConfirmRow(
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.SemiBold,
             ),
         )
@@ -483,7 +483,7 @@ private fun DeleteConfirmRow(
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -518,7 +518,7 @@ private fun EmptyGroupHint(modifier: Modifier = Modifier) {
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 15.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontWeight = FontWeight.Medium,
                 ),
             )
@@ -527,7 +527,7 @@ private fun EmptyGroupHint(modifier: Modifier = Modifier) {
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -562,7 +562,7 @@ private fun MembershipBody(
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 16.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontWeight = FontWeight.SemiBold,
                 ),
             )
@@ -571,7 +571,7 @@ private fun MembershipBody(
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -617,7 +617,7 @@ private fun MembershipSection(
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontWeight = FontWeight.Medium,
             ),
         )
@@ -627,7 +627,7 @@ private fun MembershipSection(
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         } else {
@@ -721,7 +721,7 @@ private fun MembershipBookRow(
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 14.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                         fontWeight = FontWeight.Medium,
                     ),
                 )
@@ -730,7 +730,7 @@ private fun MembershipBookRow(
                     style = TextStyle(
                         color = ComponentTokens.textSecondary,
                         fontSize = 11.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
             }
@@ -762,7 +762,7 @@ private fun CheckboxBox(checked: Boolean) {
                     // 勾形取主字色：金底上暗 / 亮皮肤都保持可读，不取死纸色。
                     color = Color(palette.textPrimary),
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontWeight = FontWeight.SemiBold,
                 ),
             )
@@ -809,7 +809,7 @@ private fun RowActionLink(
                     else -> Color(palette.textSecondary)
                 },
                 fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }

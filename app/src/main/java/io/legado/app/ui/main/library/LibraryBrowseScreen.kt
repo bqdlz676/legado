@@ -38,10 +38,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.motion.InkMotion
@@ -119,7 +119,7 @@ fun LibraryBrowseScreen(
                 BasicText(
                     text = "未找到条目「${initialEntryId.trim()}」，已退回目录",
                     style = TextStyle(
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                         fontSize = 12.sp,
                         color = ComponentTokens.textTertiary,
                     ),
@@ -205,7 +205,7 @@ private fun LibraryTopBar(
             BasicText(
                 text = "‹",
                 style = TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontSize = 20.sp,
                     color = ComponentTokens.textPrimary,
                 ),
@@ -215,7 +215,7 @@ private fun LibraryTopBar(
         BasicText(
             text = title,
             style = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = ComponentTokens.textPrimary,
@@ -252,7 +252,7 @@ private fun SearchField(
             onValueChange = onQueryChange,
             singleLine = true,
             textStyle = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 13.sp,
                 color = ComponentTokens.textPrimary,
             ),
@@ -261,7 +261,7 @@ private fun SearchField(
                     BasicText(
                         text = "检索字头 / 词形 / 地名 / 典故",
                         style = TextStyle(
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontSize = 13.sp,
                             color = ComponentTokens.textTertiary,
                         ),
@@ -340,7 +340,7 @@ private fun Chip(
             BasicText(
                 text = title,
                 style = TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 13.sp,
                     color = if (selected) ComponentTokens.brandGoldDeep else ComponentTokens.textPrimary,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
@@ -350,7 +350,7 @@ private fun Chip(
             BasicText(
                 text = count.toString(),
                 style = TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 11.sp,
                     color = ComponentTokens.textTertiary,
                 ),
@@ -410,7 +410,7 @@ private fun EntryCard(
                 BasicText(
                     text = ref.title,
                     style = TextStyle(
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = ComponentTokens.textPrimary,
@@ -421,7 +421,7 @@ private fun EntryCard(
                     BasicText(
                         text = ref.pinyin,
                         style = TextStyle(
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontSize = 12.sp,
                             color = ComponentTokens.textSecondary,
                         ),
@@ -432,7 +432,7 @@ private fun EntryCard(
             BasicText(
                 text = ref.subtitle,
                 style = TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 12.sp,
                     color = ComponentTokens.textSecondary,
                 ),
@@ -475,7 +475,7 @@ private fun DetailSheet(
                 BasicText(
                     text = ref.title,
                     style = TextStyle(
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = ComponentTokens.textPrimary,
@@ -486,7 +486,7 @@ private fun DetailSheet(
                     BasicText(
                         text = ref.pinyin,
                         style = TextStyle(
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontSize = 13.sp,
                             color = ComponentTokens.textSecondary,
                         ),
@@ -550,7 +550,7 @@ private fun DetailBody(ref: LibraryEntryRef) {
                 BasicText(
                     text = ref.detail,
                     style = TextStyle(
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                         fontSize = 13.sp,
                         lineHeight = 20.sp,
                         color = ComponentTokens.textSecondary,
@@ -568,7 +568,7 @@ private fun FieldLine(label: String, value: String) {
         BasicText(
             text = label,
             style = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 12.sp,
                 color = ComponentTokens.textSecondary,
             ),
@@ -577,7 +577,7 @@ private fun FieldLine(label: String, value: String) {
         BasicText(
             text = value,
             style = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 13.sp,
                 color = ComponentTokens.textPrimary,
             ),
@@ -591,7 +591,7 @@ private fun SectionLabel(text: String) {
     BasicText(
         text = text,
         style = TextStyle(
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeTitleFamily,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             color = ComponentTokens.brandGoldDeep,
@@ -651,7 +651,7 @@ private fun RelatedChip(title: String, onClick: () -> Unit) {
         BasicText(
             text = title,
             style = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 13.sp,
                 color = ComponentTokens.textPrimary,
             ),
@@ -682,7 +682,7 @@ private fun JumpButton(title: String, onClick: () -> Unit) {
         BasicText(
             text = title,
             style = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = ComponentTokens.brandGoldDeep,
@@ -696,7 +696,7 @@ private fun SourceLine(source: String) {
     BasicText(
         text = "出处：${source.ifBlank { "无载" }}",
         style = TextStyle(
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeFamily,
             fontSize = 11.sp,
             lineHeight = 16.sp,
             color = ComponentTokens.textTertiary,
