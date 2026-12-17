@@ -185,8 +185,14 @@ object PersonAssets {
      * person.txt（CBDB 兜底全量）→ 档案列表。有生卒判 L2，生卒缺判 L3；
      * 不伪造收录号，出处标注为兜底索引。批量灌入前由调用方按需加载（全量库只兜底，不堆进启动路径）。
      */
-    fun parseBulk(lines: List<String>): List<PersonProfile> {
-        val out = ArrayList<PersonProfile>(lines.size)
+    fun parseBulk(lines: List<String>): List<PersonProfile> = parseBulk(lines.asSequence())
+
+    /**
+     * 流式版（04-6 性能红线）：[loadBulk] 用 `useLines` 逐行喂入，不先把 8.8 万行落成整张 List；
+     * 解析口径与 List 版逐字一致（List 版转调本函数）。
+     */
+    fun parseBulk(lines: Sequence<String>): List<PersonProfile> {
+        val out = ArrayList<PersonProfile>(256)
         lines.forEach { ln ->
             if (ln.isBlank()) return@forEach
             val p = ln.split('\t')
@@ -246,9 +252,15 @@ object PersonAssets {
         if (rows.isNotEmpty()) PersonDirectory.registerDuplicates(rows)
     }
 
-    /** 灌入 CBDB 兜底全量（L2/L3 候选池；按需调用，不走启动热路径）。 */
+    /**
+     * 灌入 CBDB 兜底全量（L2/L3 候选池；按需调用，不走启动热路径）。
+     * 04-6：`bufferedReader().useLines` 流式喂 [parseBulk]，不再先 readLines 落整张行表；
+     * 缺件 / 读失败 runCatching 兜空，不崩。
+     */
     fun loadBulk(context: Context) {
-        val records = parseBulk(readAsset(context, "person.txt"))
+        val records = runCatching {
+            context.assets.open("person.txt").bufferedReader().useLines { parseBulk(it) }
+        }.getOrDefault(emptyList<PersonProfile>())
         if (records.isNotEmpty()) PersonDirectory.register(records)
     }
 

@@ -129,6 +129,7 @@ class WorldPlacesTsvTest {
 
         val storeHits = WorldPlacesLoader.store().queryByName("长崎")
         assertTrue("PlaceStore 分域口应可查长崎", storeHits.isNotEmpty())
+        assertTrue("PlaceStore 分域口为共享单例（21-3）", WorldPlacesLoader.store() === WorldPlacesLoader.store())
         assertEquals(129.87370, storeHits.first().longitude!!, 0.00001)
         assertFalse(idx.findByName("Nagasaki").isEmpty())
     }

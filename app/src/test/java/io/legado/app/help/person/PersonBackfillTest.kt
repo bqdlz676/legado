@@ -336,6 +336,20 @@ class PersonBackfillTest {
     }
 
     @Test
+    fun `bulk 流式解析与列表版逐条等价（04-6 useLines 通路）`() {
+        val lines = listOf(
+            " bulk客甲\t子长\t700\t750\t唐\t文学家",
+            "bulk客乙\t\t\t\t宋\t",
+            "坏行\t列数不足",
+            "",
+        )
+        val listVer = PersonAssets.parseBulk(lines)
+        val seqVer = PersonAssets.parseBulk(lines.asSequence())
+        assertEquals(listVer, seqVer)
+        assertEquals(listVer.map { it.personId }, seqVer.map { it.personId })
+    }
+
+    @Test
     fun `alias 解析 占位君主条目保留类型 普通人名归并`() {
         val entries = PersonAssets.parseAlias(readAsset("person_alias.txt"))
         assertTrue(entries.isNotEmpty())

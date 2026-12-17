@@ -47,8 +47,11 @@ object WorldPlacesLoader {
     /** 当前内存索引；未载入或空表返回 null。 */
     fun index(): WorldPlacesIndex? = index
 
-    /** D16 城池标签分域读取口：世界地名索引的 [PlaceStore] 实现；未载入返空列表，不抛。 */
-    fun store(): PlaceStore = WorldPlaceStore(index)
+    /**
+     * D16 城池标签分域读取口：世界地名索引的 [PlaceStore] 单例（21-3）。
+     * 阅读/地图双引擎拿到的是同一个实例（`===` 恒等），不各 new、不各存一份 place 缓存；未载入返空列表，不抛。
+     */
+    fun store(): PlaceStore = sharedStore
 
     // ---- WorldPlace → D3 PlaceEntity ----
 
@@ -89,11 +92,13 @@ object WorldPlacesLoader {
         return if (negative) -value else value
     }
 
-    /** [PlaceStore] 薄实现：转发到世界地名索引，字段对齐 D16 条目契约。 */
-    private class WorldPlaceStore(private val idx: WorldPlacesIndex?) : PlaceStore {
-
+    /**
+     * [PlaceStore] 唯一实例（21-3）：转发到世界地名索引，字段对齐 D16 条目契约。
+     * 查询时读当前 [index]（不在构造时抓快照）——早于 [ensureLoaded] 取到的手柄，预载后同样能查到。
+     */
+    private val sharedStore: PlaceStore = object : PlaceStore {
         override fun queryByName(name: String): List<PlaceEntry> {
-            val hits = idx?.find(name).orEmpty()
+            val hits = index?.find(name).orEmpty()
             return hits.map { p ->
                 PlaceEntry(
                     id = "WP:${p.name}|${p.lon}|${p.lat}",
