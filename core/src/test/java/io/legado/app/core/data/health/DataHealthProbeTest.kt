@@ -164,10 +164,10 @@ class DataHealthProbeTest {
         // 25 条同因缺件：聚合后明细必须全量保留，count 与 samples 长度一致；
         // 改回 take(20) 截断时本用例红（第二十一条丢失 / 长度缩到二十）。
         val entries = (1..25).joinToString(",") { i ->
-            "{"path": "dict/word_$i.tsv", "domain": "DICT", "rows": 1, "bytes": 10," +
-            "               "sha256": "x", "generator": "g", "snapshot": null}"
+            "{\"path\": \"dict/word_$i.tsv\", \"domain\": \"DICT\", \"rows\": 1, \"bytes\": 10," +
+            "               \"sha256\": \"x\", \"generator\": \"g\", \"snapshot\": null}"
         }
-        val manifest = "{"entries": [$entries]}"
+        val manifest = "{\"entries\": [$entries]}"
         val source = MapAssetSource { path ->
             if (path == ManifestCatalog.MANIFEST_PATH) manifest.toByteArray(Charsets.UTF_8) else null
         }
