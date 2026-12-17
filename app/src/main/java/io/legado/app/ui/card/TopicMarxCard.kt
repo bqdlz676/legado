@@ -192,14 +192,22 @@ private fun TimelineRow(
     }
 }
 
+/** 竖排标题最多占的格数：≤6 字直排；超出时前五字 + 省略号，省略号占最后一格。 */
+private const val VERTICAL_TITLE_MAX_CHARS = 6
+
 /**
- * 竖排标题：逐字以换行连接；超过 6 字截断前五字加省略号（口径同典籍竖卡，规格未另给上限）。
+ * 竖排标题分格：按码点拆成逐字列表，供竖排逐字渲染；纯 JVM 可测，无 Compose / Android 依赖。
+ *
+ * 为什么抽成 internal：截断与拆分必须同一把码点尺子（[CardTextFit]），private 函数单测够不到；
+ * 最小暴露到 internal，只供同包纯 JVM 测试取用，不对外公开 API。
  */
-private fun verticalTitle(title: String): String {
-    val chars = title.trim().toCharArray()
-    return if (chars.size <= 6) chars.joinToString("\n")
-    else chars.take(5).joinToString("\n") + "\n…"
+internal fun verticalTitleUnits(title: String): List<String> {
+    val capped = CardTextFit.ellipsize(title.trim(), VERTICAL_TITLE_MAX_CHARS)
+    return CardTextFit.units(capped)
 }
+
+/** 竖排标题：逐字以换行连接；超长按码点截断前五字加省略号（口径同典籍竖卡，规格未另给上限）。 */
+private fun verticalTitle(title: String): String = verticalTitleUnits(title).joinToString("\n")
 
 /**
  * API 31+ 层模糊磨砂（Compose [BlurEffect]）；旧版 / 低端机不挂模糊层，由深墨 15% 半透明底兜底，
