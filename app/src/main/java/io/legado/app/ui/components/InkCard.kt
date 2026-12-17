@@ -24,10 +24,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.compat.toVisualState
 
 /**
@@ -117,7 +117,7 @@ fun InkCard(
                         style = TextStyle(
                             color = ComponentTokens.textPrimary,
                             fontSize = 17.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeTitleFamily,
                             fontWeight = FontWeight.SemiBold,
                         ),
                     )
@@ -128,7 +128,7 @@ fun InkCard(
                         style = TextStyle(
                             color = ComponentTokens.textSecondary,
                             fontSize = 13.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
                 }
@@ -147,7 +147,7 @@ fun InkCard(
                             style = TextStyle(
                                 color = ComponentTokens.textTertiary,
                                 fontSize = 12.sp,
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = InkFonts.composeFamily,
                             ),
                         )
                     }
@@ -182,7 +182,7 @@ private fun CardLoadingSkeleton() {
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
