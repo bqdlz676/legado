@@ -23,10 +23,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.InkLoadingDots
@@ -85,7 +85,7 @@ fun InkTitleBar(
                     // 箭头：dark 档反白主文字 textPrimary；明档次阶文字 textSecondary（承旧 muted）
                     color = if (dark) Color(palette.textPrimary) else Color(palette.textSecondary),
                     fontSize = 18.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
         }
@@ -95,7 +95,7 @@ fun InkTitleBar(
                 // 标题：dark 档反白 textPrimary；明档主文字沿用 ComponentTokens.textPrimary
                 color = if (dark) Color(palette.textPrimary) else ComponentTokens.textPrimary,
                 fontSize = 17.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
             ),
             maxLines = 1,
@@ -122,7 +122,7 @@ fun InkTitleBar(
                             else -> if (dark) Color(palette.textPrimary) else ComponentTokens.textSecondary
                         },
                         fontSize = 14.sp,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = InkFonts.composeSansFamily,
                     ),
                 )
             }
@@ -212,7 +212,7 @@ private fun BarAction(label: String, onClick: () -> Unit, danger: Boolean = fals
             style = TextStyle(
                 color = if (danger) ComponentTokens.textAccent else ComponentTokens.textSecondary,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -271,7 +271,7 @@ fun InkFastScroller(
                 BasicText(
                     text = sectionLabel,
                     // 气泡文案：反白主文字 textPrimary（承旧 paper），衬线
-                    style = TextStyle(color = Color(palette.textPrimary), fontSize = 14.sp, fontFamily = FontFamily.Serif),
+                    style = TextStyle(color = Color(palette.textPrimary), fontSize = 14.sp, fontFamily = InkFonts.composeFamily),
                 )
             }
         }
@@ -314,7 +314,7 @@ fun InkDynamicSlot(
                     style = TextStyle(
                         color = ComponentTokens.textTertiary,
                         fontSize = 13.sp,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = InkFonts.composeSansFamily,
                     ),
                 )
             }
