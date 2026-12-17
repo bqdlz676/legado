@@ -20,10 +20,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.read.ink.InkTokens
 import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.InkEmptyState
@@ -135,7 +135,7 @@ private fun MarchSection(
                 style = TextStyle(
                     color = InkTokens.TEXT_PRIMARY,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontWeight = FontWeight.Bold,
                 ),
             )
@@ -281,7 +281,7 @@ internal fun SegmentSheetContent(segment: CpcMarchSegmentView) {
             style = TextStyle(
                 color = InkTokens.TEXT_SECONDARY,
                 fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         if (segment.nodes.isEmpty()) {
@@ -325,7 +325,7 @@ internal fun PhaseSheetContent(phase: CpcPhaseView) {
         Spacer(Modifier.height(10.dp))
         BasicText(
             text = "参战部队",
-            style = TextStyle(color = InkTokens.TEXT_SECONDARY, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = InkTokens.TEXT_SECONDARY, fontSize = 12.sp, fontFamily = InkFonts.composeFamily),
         )
         phase.armies.forEach { army ->
             Column(Modifier.padding(vertical = 3.dp)) {
@@ -369,7 +369,7 @@ private fun PhaseBlock(label: String, body: String) {
     Column(Modifier.padding(vertical = 4.dp)) {
         BasicText(
             text = label,
-            style = TextStyle(color = InkTokens.TEXT_SECONDARY, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            style = TextStyle(color = InkTokens.TEXT_SECONDARY, fontSize = 12.sp, fontFamily = InkFonts.composeFamily),
         )
         BasicText(
             text = body,
