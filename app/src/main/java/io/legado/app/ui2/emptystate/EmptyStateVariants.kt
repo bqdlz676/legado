@@ -26,11 +26,11 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.EmptyAction
 import io.legado.app.ui.components.EMPTY_RECOMMENDATION_LIMIT
@@ -207,7 +207,7 @@ fun EmptyStateVariants(
             text = resolvedTitle,
             style = TextStyle(
                 color = titleColor,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = CardTokens.text18,
             ),
@@ -218,7 +218,7 @@ fun EmptyStateVariants(
                 text = resolvedDescription,
                 style = TextStyle(
                     color = Color(palette.textSecondary),
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = CardTokens.text12,
                     textAlign = TextAlign.Center,
                 ),
@@ -236,7 +236,7 @@ fun EmptyStateVariants(
                 text = offlineBookCountText(localBookCount, null),
                 style = TextStyle(
                     color = Color(palette.warn),
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = CardTokens.text12,
                     textAlign = TextAlign.Center,
                 ),
@@ -266,7 +266,7 @@ private fun RecommendationLines(titles: List<String>) {
                 overflow = TextOverflow.Ellipsis,
                 style = TextStyle(
                     color = Color(LocalSkin.current.palette.textPrimary),
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = CardTokens.text14,
                     textAlign = TextAlign.Center,
                 ),
@@ -347,7 +347,7 @@ private fun VariantActionButton(
             text = label,
             style = TextStyle(
                 color = Color(palette.textPrimary),
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = CardTokens.text14,
             ),
         )
