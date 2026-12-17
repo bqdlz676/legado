@@ -751,6 +751,11 @@
     <string name="import_rss_source">导入订阅源</string>
     <string name="read_record">阅读记录</string>
     <string name="read_record_summary">阅读时间记录</string>
+    <string name="annual_report_channel">年度书单</string>
+    <string name="annual_report_notify_title">落文年度书单已生成</string>
+    <string name="annual_report_notify_text">点开看看这一年读过的书与查过的字</string>
+    <string name="annual_report_title">年度阅读年报</string>
+    <string name="annual_report_empty">这一年还没有留下阅读记录，翻开第一本书再来看看吧</string>
     <string name="show_search_read_record">标识读过的书籍</string>
     <string name="thread_count">线程数</string>
     <string name="import_str">导入</string>

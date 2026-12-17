@@ -23,7 +23,9 @@ import io.legado.app.constant.AppConst.channelIdDownload
 import io.legado.app.constant.AppConst.channelIdReadAloud
 import io.legado.app.constant.AppConst.channelIdWeb
 import io.legado.app.constant.AppConst.channelIdNotebook
+import io.legado.app.constant.AppConst.channelIdAnnualReport
 import io.legado.app.constant.PreferKey
+import io.legado.app.help.annual.AnnualReportScheduler
 import io.legado.app.core.data.health.HealthBootstrap
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.Book
@@ -119,6 +121,8 @@ class App : Application() {
                     .onFailure { AppLog.put("预下载Cronet失败", it) }
             }
             createNotificationChannels()
+            // 年报年度推送：12/31 20:00 一次性任务，失败收口不阻启动。
+            AnnualReportScheduler.ensure(this@App)
             LiveEventBus.config()
                 .lifecycleObserverAlwaysActive(true)
                 .autoClear(false)
@@ -294,13 +298,25 @@ class App : Application() {
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
 
+        val annualReportChannel = NotificationChannel(
+            channelIdAnnualReport,
+            getString(R.string.annual_report_channel),
+            NotificationManager.IMPORTANCE_DEFAULT
+        ).apply {
+            enableLights(false)
+            enableVibration(false)
+            setSound(null, null)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        }
+
         //向notification manager 提交channel
         notificationManager.createNotificationChannels(
             listOf(
                 downloadChannel,
                 readAloudChannel,
                 webChannel,
-                notebookChannel
+                notebookChannel,
+                annualReportChannel
             )
         )
     }

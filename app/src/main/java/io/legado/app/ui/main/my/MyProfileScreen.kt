@@ -56,6 +56,7 @@ import io.legado.app.ui.credits.DataCreditsActivity
 import io.legado.app.ui.about.ReadRecordActivity
 import io.legado.app.ui.book.import.local.ImportBookActivity
 import io.legado.app.ui.book.read.stats.ReadStatsActivity
+import io.legado.app.ui.annual.AnnualReportActivity
 import io.legado.app.ui.book.cache.CacheActivity
 import io.legado.app.ui.book.source.manage.BookSourceActivity
 import io.legado.app.ui.main.marks.MarksActivity
@@ -240,6 +241,7 @@ fun MyProfileScreen(
 private enum class ProfileTarget {
     READ_RECORD,
     READ_STATS,
+    ANNUAL_REPORT,
     MARKS,
     SETTINGS,
     ABOUT,
@@ -281,6 +283,11 @@ private fun profileManagedEntries(): List<ProfileEntry> = listOf(
         title = "阅读统计",
         summary = "时长 · 书目 · 留痕图表",
         target = ProfileTarget.READ_STATS,
+    ),
+    ProfileEntry(
+        title = "年度书单",
+        summary = "这一年读过的书 · 查过的字",
+        target = ProfileTarget.ANNUAL_REPORT,
     ),
     ProfileEntry(
         title = "书摘书签与划线",
@@ -516,6 +523,9 @@ private fun Context.dispatchProfileTarget(target: ProfileTarget) {
 
         ProfileTarget.READ_STATS ->
             launchProfileIntent(Intent(this, ReadStatsActivity::class.java), "阅读统计")
+
+        ProfileTarget.ANNUAL_REPORT ->
+            launchProfileIntent(Intent(this, AnnualReportActivity::class.java), "年度书单")
 
         ProfileTarget.MARKS ->
             launchProfileIntent(Intent(this, MarksActivity::class.java), "书摘书签与划线")
