@@ -13,11 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.data.entities.RuleSub
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.ToolAction
@@ -93,7 +93,7 @@ private fun RuleSubRow(
                             style = TextStyle(
                                 color = ComponentTokens.stoneBlue,
                                 fontSize = 12.sp,
-                                fontFamily = FontFamily.SansSerif,
+                                fontFamily = InkFonts.composeSansFamily,
                             ),
                         )
                         Spacer(Modifier.width(ComponentTokens.spaceXs))
@@ -102,7 +102,7 @@ private fun RuleSubRow(
                             style = TextStyle(
                                 color = ComponentTokens.textPrimary,
                                 fontSize = 15.sp,
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = InkFonts.composeTitleFamily,
                                 fontWeight = FontWeight.SemiBold,
                             ),
                         )
@@ -113,7 +113,7 @@ private fun RuleSubRow(
                         style = TextStyle(
                             color = ComponentTokens.textSecondary,
                             fontSize = 13.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
                     val updateSummary = buildList {
@@ -127,7 +127,7 @@ private fun RuleSubRow(
                             style = TextStyle(
                                 color = ComponentTokens.textTertiary,
                                 fontSize = 12.sp,
-                                fontFamily = FontFamily.SansSerif,
+                                fontFamily = InkFonts.composeSansFamily,
                             ),
                         )
                     }
