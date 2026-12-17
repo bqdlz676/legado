@@ -26,10 +26,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.contract.ComponentSystemParams
 import io.legado.app.ui2.skin.modifier.inkGlow
@@ -105,7 +105,7 @@ fun SkinPreviewCard(
                             style = TextStyle(
                                 color = Color(palette.textPrimary),
                                 fontSize = 15.sp,
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = InkFonts.composeTitleFamily,
                                 fontWeight = FontWeight(ComponentSystemParams.WEIGHT_TITLE),
                             ),
                         )
@@ -115,7 +115,7 @@ fun SkinPreviewCard(
                         style = TextStyle(
                             color = Color(palette.textSecondary),
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontWeight = FontWeight(ComponentSystemParams.WEIGHT_BODY),
                         ),
                     )
@@ -124,7 +124,7 @@ fun SkinPreviewCard(
                         style = TextStyle(
                             color = Color(palette.textTertiary),
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontWeight = FontWeight(ComponentSystemParams.WEIGHT_BODY),
                         ),
                     )
@@ -142,7 +142,7 @@ fun SkinPreviewCard(
                     style = TextStyle(
                         color = Color(palette.textTertiary),
                         fontSize = 11.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
                 Spacer(Modifier.weight(1f))
