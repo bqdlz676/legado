@@ -9,7 +9,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui.components.ReaderColorPresetState
 import kotlin.random.Random
@@ -69,26 +74,42 @@ fun Modifier.frostedSurface(
         )
 }
 
-/** API 26-30 兜底磨砂：固定种子噪点颗粒，跨组合稳定不闪烁。 */
-private fun Modifier.frostGrain(): Modifier = this.drawBehind {
-    val rand = Random(FROST_NOISE_SEED)
+/**
+ * API 26-30 兜底磨砂：固定种子噪点颗粒，跨组合稳定不闪烁。
+ * 性能（25-7 滚动零分配口径）：走 [drawWithCache] 把整面颗粒一次性烘焙成一张位图，尺寸不变就复用；
+ * 每帧只贴一张图，不再每帧新掷 Random 并逐粒 drawCircle（1080p 一面两万多次绘制调用）。
+ */
+private fun Modifier.frostGrain(): Modifier = this.drawWithCache {
     val grid = InkTokens.FROST_NOISE_GRID_DP.dp.toPx().coerceAtLeast(1f)
+    val w = size.width.toInt().coerceAtLeast(1)
+    val h = size.height.toInt().coerceAtLeast(1)
+    val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bmp)
+    val paint = Paint().apply {
+        isAntiAlias = true
+        color = InkTokens.textPrimary.toArgb()
+    }
+    val rand = Random(FROST_NOISE_SEED)
     var y = 0f
     while (y < size.height) {
         var x = 0f
         while (x < size.width) {
             if (rand.nextFloat() < GRAIN_PROBABILITY) {
                 val alpha = InkTokens.FROST_NOISE_ALPHA * rand.nextFloat()
-                drawCircle(
-                    color = InkTokens.textPrimary.copy(alpha = alpha),
-                    radius = 1f + 0.6f * rand.nextFloat(),
-                    center = androidx.compose.ui.geometry.Offset(x + grid / 2f, y + grid / 2f),
+                paint.alpha = (alpha * 255f).toInt().coerceIn(0, 255)
+                canvas.drawCircle(
+                    x + grid / 2f,
+                    y + grid / 2f,
+                    1f + 0.6f * rand.nextFloat(),
+                    paint,
                 )
             }
             x += grid
         }
         y += grid
     }
+    val grain = bmp.asImageBitmap()
+    onDrawBehind { drawImage(grain) }
 }
 
 private const val FROST_NOISE_SEED: Long = 90210317L
