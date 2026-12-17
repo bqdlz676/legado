@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.constant.EventBus
@@ -30,6 +29,7 @@ import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.help.config.ReadTipConfig
 import io.legado.app.ui.book.read.ink.ChromeRegion
 import io.legado.app.ui.book.read.ink.ChromeSlot
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.utils.postEvent
 
@@ -511,7 +511,7 @@ private fun PanelSectionCaption(text: String) {
         style = TextStyle(
             color = ComponentTokens.textTertiary,
             fontSize = 12.sp,
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeFamily,
         ),
     )
 }
@@ -532,7 +532,7 @@ private fun HeaderModeRow(
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             modifier = Modifier.weight(1f),
         )
@@ -568,7 +568,7 @@ private fun ModeChip(label: String, active: Boolean, onClick: () -> Unit) {
             style = TextStyle(
                 color = if (active) ComponentTokens.brandGold else ComponentTokens.textPrimary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -591,7 +591,7 @@ private fun MasterSwitchRow(
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             modifier = Modifier.weight(1f),
         )
@@ -611,7 +611,7 @@ private fun MasterSwitchRow(
                 style = TextStyle(
                     color = if (checked) ComponentTokens.brandGold else ComponentTokens.textPrimary,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
         }
@@ -635,7 +635,7 @@ private fun SwitchRow(
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             modifier = Modifier.weight(1f),
         )
@@ -655,7 +655,7 @@ private fun SwitchRow(
                 style = TextStyle(
                     color = if (checked) ComponentTokens.brandGold else ComponentTokens.textPrimary,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
         }
@@ -680,7 +680,7 @@ private fun ItemChipRow(
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             modifier = Modifier
                 .weight(1f)
@@ -704,7 +704,7 @@ private fun ItemChipRow(
                 style = TextStyle(
                     color = if (checked) ComponentTokens.brandGold else ComponentTokens.textPrimary,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
         }
@@ -733,7 +733,7 @@ private fun TemplateEditorRow(
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         BasicTextField(
@@ -743,7 +743,7 @@ private fun TemplateEditorRow(
             textStyle = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -755,7 +755,7 @@ private fun TemplateEditorRow(
             style = TextStyle(
                 color = ComponentTokens.textTertiary,
                 fontSize = 11.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -780,7 +780,7 @@ private fun PaddingStepperRow(
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             modifier = Modifier.weight(1f),
         )
@@ -798,7 +798,7 @@ private fun PaddingStepperRow(
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
             modifier = Modifier.padding(horizontal = 10.dp),
         )
@@ -839,7 +839,7 @@ private fun StepperButton(
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 16.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
