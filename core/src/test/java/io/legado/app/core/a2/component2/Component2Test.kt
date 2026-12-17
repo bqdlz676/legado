@@ -40,7 +40,7 @@ class Component2Test {
     fun missingRoleAssumed() {
         val outcome = deriver().derive(null)
         assertTrue(outcome is SpecOutcome.Assumed)
-        assertFalse(outcome.reason.isEmpty())
+        assertFalse((outcome as SpecOutcome.Assumed).reason.isEmpty())
         assertEquals(24, outcome.spec.sizeDp)
     }
 
@@ -66,7 +66,7 @@ class Component2Test {
     fun negativeOverrideInvalid() {
         val outcome = deriver().derive(RoleKind.STANDARD, overrideSize = -4)
         assertTrue(outcome is SpecOutcome.Invalid)
-        assertFalse(outcome.reason.isEmpty())
+        assertFalse((outcome as SpecOutcome.Invalid).reason.isEmpty())
         assertEquals(24, outcome.spec.sizeDp)
     }
 

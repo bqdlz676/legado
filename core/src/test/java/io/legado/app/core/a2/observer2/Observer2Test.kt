@@ -111,7 +111,7 @@ class Observer2Test {
             ),
         )
         assertTrue(result is ObserveOutcome.Invalid)
-        assertFalse(result.reason.isEmpty())
+        assertFalse((result as ObserveOutcome.Invalid).reason.isEmpty())
         assertEquals(50.0, result.baselineUsed, 1e-9)
     }
 
