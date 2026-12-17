@@ -26,7 +26,7 @@ sealed interface B3SettingAction {
     /** 主题模式单选落盘（值 0–3，与 [B3SettingUiState.themeMode] 同序）。 */
     data class PickThemeMode(val value: String) : B3SettingAction
 
-    /** 阅读字体档位落盘（三选一，文案与值同形）。 */
+    /** 阅读字体档位落盘（三选一；[value] 为 b3FontValues 语义键，落盘前经归一化）。 */
     data class PickFontFolder(val value: String) : B3SettingAction
 
     /** 字体大小步进盘确认落盘（8–16，宿主侧再钳制）。 */

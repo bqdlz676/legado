@@ -56,8 +56,9 @@ fun B3SettingHost(
     val fontScaleRaw = rememberB3Int(PreferKey.fontScale, 0)
     // O-15：读取路径越界高值一并钳制到 8–16；非正回落默认 10，再走区间钳制。
     val fontScale = clampB3Int(fontScaleRaw.takeIf { it > 0 } ?: 10, 8, 16)
-    val fontStored = rememberB3String(PreferKey.fontFolder, b3FontEntries.first())
-    val fontFolder = b3FontEntryFor(fontStored, b3FontEntries, b3FontEntries.first())
+    val fontStored = rememberB3String(PreferKey.fontFolder, b3FontValues.first())
+    // 旧占位文案 / 旧字体路径 / 空值归一到内置默认档；旧值不回读正文 typeface（缺口归阅读排版批次）。
+    val fontFolder = b3NormalizeFontPreset(fontStored)
     val webDavUrl = rememberB3String(PreferKey.webDavUrl, null)
     val webDavAccount = rememberB3String(PreferKey.webDavAccount, null)
     val webDavPassword = rememberB3String(PreferKey.webDavPassword, null)
@@ -136,7 +137,8 @@ fun B3SettingHost(
 
             is B3SettingAction.PickThemeMode -> context.putPrefString(PreferKey.themeMode, action.value)
 
-            is B3SettingAction.PickFontFolder -> context.putPrefString(PreferKey.fontFolder, action.value)
+            is B3SettingAction.PickFontFolder ->
+                context.putPrefString(PreferKey.fontFolder, b3NormalizeFontPreset(action.value))
 
             is B3SettingAction.ConfirmFontScale -> context.putPrefInt(PreferKey.fontScale, action.value)
 

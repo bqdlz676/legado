@@ -7,29 +7,39 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
+import io.legado.app.ui.book.read.ink.InkFonts
+import io.legado.app.ui.card.CardTextFit
+import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.card.SettingRowCard
 import io.legado.app.ui.codex.InkCodexScreen
 import io.legado.app.ui.config.backuptool.BackupToolPanelHost
@@ -435,6 +445,68 @@ private fun B3RowCard(
             title = row.title,
             value = row.summary,
             showDivider = showDivider,
+        )
+
+        // 字体预览块：竖排《左传》样文；未下载档回落内置宋体并附首次下载提示（见 b3FontDownloadHint）。
+        is B3FontPreviewRow -> B3FontPreview(row = row)
+    }
+}
+
+/**
+ * 阅读字体预览块：按当前档位即时渲染一段《左传》竖排样文。
+ *
+ * 口径（切片-03 §5）：点选即预览；Noto Serif SC 内置直取字体系统宋体族；霞鹜文楷 / 志安瘦金体
+ * 未下载期间回落内置宋体，提示「首次选择时下载」，不联网、不自带字库。注音 / 批注小字不在本预览内，
+ * 实际阅读时维持无衬线（InkFonts 注音槽独立解析，不随正文族切换）。
+ */
+@Composable
+private fun B3FontPreview(row: B3FontPreviewRow) {
+    val palette = LocalSkin.current.palette
+    val hint = b3FontDownloadHint(row.presetValue)
+    val columns = b3PreviewColumns()
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = ComponentTokens.spaceLg, vertical = ComponentTokens.spaceSm),
+    ) {
+        // 竖排：列序即自右向左的阅读次序；每列逐字自上而下堆叠，字形正立不旋转。
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.Top,
+        ) {
+            columns.forEach { column ->
+                Column(
+                    modifier = Modifier.padding(horizontal = ComponentTokens.spaceXs),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    CardTextFit.units(column).forEach { unit ->
+                        BasicText(
+                            text = unit,
+                            style = TextStyle(
+                                color = CardTokens.ink,
+                                fontSize = CardTokens.text14,
+                                // 预览正文回字体系统宋体族槽；平台 Serif 兜底，未注入定制字体时不崩。
+                                fontFamily = InkFonts.composeFamily,
+                                textAlign = TextAlign.Center,
+                                // 竖排行距口径同卡片标题：字号 ×1.25，全站竖排单一行距。
+                                lineHeight = CardTokens.text14 * 1.25f,
+                            ),
+                        )
+                    }
+                }
+            }
+        }
+
+        BasicText(
+            text = B3_PREVIEW_SOURCE + (hint?.let { " · $it" } ?: ""),
+            style = TextStyle(
+                color = Color(palette.textTertiary),
+                fontSize = CardTokens.text11,
+                // 出处 / 提示小字维持无衬线，不随预览正文宋体族切换。
+                fontFamily = FontFamily.SansSerif,
+            ),
         )
     }
 }

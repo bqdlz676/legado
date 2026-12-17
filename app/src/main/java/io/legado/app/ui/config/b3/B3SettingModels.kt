@@ -1,6 +1,7 @@
 package io.legado.app.ui.config.b3
 
 import io.legado.app.constant.PreferKey
+import io.legado.app.ui.card.CardTextFit
 import io.legado.app.ui.config.backuptool.BackupToolRoute
 import io.legado.app.ui.config.configPreferenceMatches
 import io.legado.app.ui.config.diag.DiagnosticPanelRoute
@@ -100,6 +101,19 @@ data class B3InfoRow(
     val keywords: List<String> = emptyList(),
 ) : B3Row
 
+/**
+ * 阅读字体预览行：紧随「阅读字体」单选行，按当前档位即时预览一段《左传》竖排文字。
+ *
+ * @param presetValue 归一化后的落盘值（[b3NormalizeFontPreset] 结果）；预览字体与下载提示据此判定。
+ * @param label 当前档位展示文案；未下载档预览回落内置宋体并附首次下载提示。
+ * @param keywords 搜索别名：字体 / 预览 / 左传等兜底命中。
+ */
+data class B3FontPreviewRow(
+    val presetValue: String,
+    val label: String,
+    val keywords: List<String> = emptyList(),
+) : B3Row
+
 /** 分组：[title] 为空时不渲染分组标题行（对齐实例卡空标题口径）。 */
 data class B3SettingGroup(
     val title: String?,
@@ -117,6 +131,7 @@ fun B3Row.matchesB3Query(query: String): Boolean = when (this) {
     is B3BackupToolRow -> configPreferenceMatches(query, title, summary, keywords)
     is B3DiagPanelRow -> configPreferenceMatches(query, title, summary, keywords)
     is B3InfoRow -> configPreferenceMatches(query, title, summary, keywords)
+    is B3FontPreviewRow -> configPreferenceMatches(query, label, B3_PREVIEW_EXCERPT, keywords)
 }
 
 /**
@@ -206,17 +221,53 @@ fun b3WebDavTestSummary(ok: Boolean?): String? = when (ok) {
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-// R11 阅读字体档位：已存值回落口径（落盘键位取值依据见返工报告 §R11）。
+// R11 / 切片-03 §5 阅读字体三档：落盘值归一、文案映射、内置与按需下载口径。
 // ────────────────────────────────────────────────────────────────────────────
 
-/**
- * R11 字体档位回落：已存值命中条目则原样返回；未知名 / 空串 / null 回落 [fallback]。
- * 坏值防御：SP 被写成档位之外的字符串时不崩、不落错档。
- */
-fun b3FontEntryFor(stored: String?, entries: List<String>, fallback: String): String {
-    if (stored.isNullOrBlank()) return fallback
-    return entries.firstOrNull { it == stored } ?: fallback
+/** 字体预览样文出处：《左传·隐公元年·郑伯克段于鄢》（公版原文）。 */
+const val B3_PREVIEW_SOURCE = "《左传·郑伯克段于鄢》"
+
+/** 字体预览样文片段：公版原文，竖排逐字渲染；不混入注音 / 批注。 */
+const val B3_PREVIEW_EXCERPT =
+    "初，郑武公娶于申，曰武姜。生庄公及共叔段。庄公寤生，惊姜氏，遂恶之。"
+
+/** 预览样文竖分列：按码点切 [charsPerColumn] 字一列；列序即自右向左的阅读次序。纯函数可单测。 */
+fun b3PreviewColumns(charsPerColumn: Int = 10): List<String> {
+    val units = CardTextFit.units(B3_PREVIEW_EXCERPT)
+    return units.chunked(charsPerColumn).map { it.joinToString("") }
 }
+
+/**
+ * 内置档判定：仅 Noto Serif SC 随 APK 内置；霞鹜文楷、志安瘦金体不在 APK 自带，
+ * 首次选择时下载并缓存本地（下载 / 缓存位在宿主桥接层预留，本单不联网取字库）。
+ */
+fun b3FontPresetBuiltIn(value: String): Boolean = value == b3FontValues.first()
+
+/**
+ * 已存档位归一化：命中新落盘值原样返回；空串 / null / 旧占位文案 / 旧字体文件路径 /
+ * 未知名一律回落默认内置档。坏值防御：SP 被写成档位之外的字符串时不崩、不落错档。
+ *
+ * 边界：旧 fontFolder 曾存外部字体文件路径；本函数不做路径回读（正文 typeface 回读缺口
+ * 归后续阅读排版批次，本单不捆绑），旧路径统一归一到默认档。
+ */
+fun b3NormalizeFontPreset(stored: String?): String {
+    if (stored.isNullOrBlank()) return b3FontValues.first()
+    return b3FontValues.firstOrNull { it == stored.trim() } ?: b3FontValues.first()
+}
+
+/** 落盘值 → 展示文案；未知名经归一化回落默认档文案。 */
+fun b3FontLabelFor(value: String): String {
+    val normalized = b3NormalizeFontPreset(value)
+    val index = b3FontValues.indexOf(normalized)
+    return b3FontEntries[index]
+}
+
+/**
+ * 未下载档位的提示文案；内置档返回 null（不提示下载）。
+ * 口径：按需下载档首次选择时下载，下载完缓存本地；APK 不自带三款字体。
+ */
+fun b3FontDownloadHint(value: String): String? =
+    if (b3FontPresetBuiltIn(value)) null else "首次选择时下载，下载后缓存本地"
 
 // ────────────────────────────────────────────────────────────────────────────
 // R13 备份内容清单与冲突合并口径（原文-03:11-15 / :22）。

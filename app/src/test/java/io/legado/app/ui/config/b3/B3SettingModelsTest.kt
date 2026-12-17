@@ -136,12 +136,51 @@ class B3SettingModelsTest {
     }
 
     @Test
-    fun `R11 font entry resolves stored value and falls back on unknown blank`() {
-        val entries = listOf("默认宋体", "外部目录字体", "应用目录字体")
-        assertEquals("外部目录字体", b3FontEntryFor("外部目录字体", entries, entries.first()))
-        assertEquals(entries.first(), b3FontEntryFor("不存在的档", entries, entries.first()))
-        assertEquals(entries.first(), b3FontEntryFor(null, entries, entries.first()))
-        assertEquals(entries.first(), b3FontEntryFor("   ", entries, entries.first()))
+    fun `R11 font entries match spec labels and values in order`() {
+        assertEquals(listOf("Noto Serif SC", "霞鹜文楷", "志安瘦金体"), b3FontEntries)
+        assertEquals(listOf("noto-serif-sc", "lxgw-wenkai", "zhian-slender-gold"), b3FontValues)
+        assertEquals(b3FontEntries.size, b3FontValues.size)
+    }
+
+    @Test
+    fun `R11 default preset is built in Noto Serif SC`() {
+        assertEquals("noto-serif-sc", b3FontValues.first())
+        assertEquals("Noto Serif SC", b3FontLabelFor(b3FontValues.first()))
+        assertTrue(b3FontPresetBuiltIn(b3FontValues.first()))
+    }
+
+    @Test
+    fun `R11 normalize keeps known key and falls back default on legacy blank unknown`() {
+        assertEquals("lxgw-wenkai", b3NormalizeFontPreset("lxgw-wenkai"))
+        assertEquals(b3FontValues.first(), b3NormalizeFontPreset(null))
+        assertEquals(b3FontValues.first(), b3NormalizeFontPreset("   "))
+        assertEquals(b3FontValues.first(), b3NormalizeFontPreset("不存在的档"))
+        // 旧占位文案 / 旧字体文件路径归一到默认，不回读路径。
+        assertEquals(b3FontValues.first(), b3NormalizeFontPreset("默认宋体"))
+        assertEquals(b3FontValues.first(), b3NormalizeFontPreset("/sdcard/fonts/old.ttf"))
+    }
+
+    @Test
+    fun `R11 label maps value and unknown falls back default label`() {
+        assertEquals("霞鹜文楷", b3FontLabelFor("lxgw-wenkai"))
+        assertEquals("志安瘦金体", b3FontLabelFor("zhian-slender-gold"))
+        assertEquals("Noto Serif SC", b3FontLabelFor(""))
+        assertEquals("Noto Serif SC", b3FontLabelFor("old-path.ttf"))
+    }
+
+    @Test
+    fun `R11 download hint is null for built in and text for on demand`() {
+        assertNull(b3FontDownloadHint(b3FontValues.first()))
+        assertTrue(requireNotNull(b3FontDownloadHint("lxgw-wenkai")).contains("首次选择时下载"))
+        assertTrue(requireNotNull(b3FontDownloadHint("zhian-slender-gold")).contains("首次选择时下载"))
+    }
+
+    @Test
+    fun `R11 preview columns split excerpt by code point`() {
+        val columns = b3PreviewColumns(10)
+        assertTrue(columns.size > 1)
+        assertEquals(B3_PREVIEW_EXCERPT, columns.joinToString(""))
+        assertEquals(10, columns.first().codePointCount(0, columns.first().length))
     }
 
     @Test
