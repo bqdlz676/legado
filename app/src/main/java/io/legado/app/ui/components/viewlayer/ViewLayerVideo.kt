@@ -34,10 +34,10 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.frostGlass
 import io.legado.app.ui.components.InkBottomSheet
@@ -125,7 +125,7 @@ fun VideoPlayerShell(
                     // 顶栏标题取皮肤主字色，随明暗皮肤切换
                     color = Color(palette.textPrimary),
                     fontSize = 16.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                 ),
             )
             Spacer(Modifier.weight(1f))
@@ -238,7 +238,7 @@ private fun VideoControllerBar(
                     // 当前时间取皮肤主字色
                     color = Color(palette.textPrimary),
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
             Spacer(Modifier.width(ComponentTokens.spaceSm))
@@ -254,7 +254,7 @@ private fun VideoControllerBar(
                     // 总时长取皮肤主字色
                     color = Color(palette.textPrimary),
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
         }
@@ -398,7 +398,7 @@ private fun BarTextEntry(
             style = TextStyle(
                 color = Color(palette.textPrimary),
                 fontSize = 14.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -427,7 +427,7 @@ private fun ResolutionBadge(
                 // 烙印文案取皮肤主字色
                 color = Color(palette.textPrimary),
                 fontSize = 12.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -456,7 +456,7 @@ private fun VideoLoadingOverlay(
                 // 缓冲提示取皮肤三级辅助字色
                 color = Color(palette.textTertiary),
                 fontSize = 13.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -550,7 +550,7 @@ private fun VideoChapterSheet(
                         style = TextStyle(
                             color = if (selected) ComponentTokens.brandGold else ComponentTokens.textPrimary,
                             fontSize = 14.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
                 }
