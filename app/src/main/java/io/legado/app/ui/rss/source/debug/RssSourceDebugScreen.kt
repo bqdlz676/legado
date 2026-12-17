@@ -20,10 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.ToolAction
@@ -102,7 +102,7 @@ fun RssSourceDebugScreen(
                         style = TextStyle(
                             color = ComponentTokens.textTertiary,
                             fontSize = 13.sp,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = InkFonts.composeSansFamily,
                         ),
                     )
                 }
@@ -133,7 +133,7 @@ private fun SearchRow(
             textStyle = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
             decorationBox = { inner ->
                 if (query.isEmpty()) {
@@ -142,7 +142,7 @@ private fun SearchRow(
                         style = TextStyle(
                             color = ComponentTokens.textTertiary,
                             fontSize = 12.sp,
-                            fontFamily = FontFamily.SansSerif,
+                            fontFamily = InkFonts.composeSansFamily,
                         ),
                     )
                 }
@@ -155,7 +155,7 @@ private fun SearchRow(
             style = TextStyle(
                 color = ComponentTokens.textAccent,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
                 fontWeight = FontWeight.SemiBold,
             ),
         )
@@ -203,7 +203,7 @@ private fun HelpPanel(
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
         }
@@ -225,7 +225,7 @@ private fun HelpPanel(
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
         }
@@ -246,7 +246,7 @@ private fun QuickChip(label: String, onClick: () -> Unit) {
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -262,7 +262,7 @@ private fun LogLine(line: String) {
         style = TextStyle(
             color = ComponentTokens.textSecondary,
             fontSize = 12.sp,
-            fontFamily = FontFamily.SansSerif,
+            fontFamily = InkFonts.composeSansFamily,
         ),
     )
 }
