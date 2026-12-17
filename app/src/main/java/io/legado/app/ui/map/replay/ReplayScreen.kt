@@ -46,7 +46,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -60,6 +59,7 @@ import io.legado.app.help.sim.MoveRecord
 import io.legado.app.help.sim.TurnResult
 import io.legado.app.help.sim.VictoryResult
 import io.legado.app.service.AudioPlayService
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
@@ -289,7 +289,7 @@ fun ReplayScreenHost(
                 style = TextStyle(
                     color = Color(palette.textTertiary),
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier
                     .align(Alignment.TopEnd)
@@ -326,7 +326,7 @@ fun ReplayScreenHost(
                     style = TextStyle(
                         color = Color(palette.textPrimary),
                         fontSize = ReplayConfig.TITLE_SP.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                     ),
                 )
                 Spacer(Modifier.width(ComponentTokens.spaceMd))
@@ -348,7 +348,7 @@ fun ReplayScreenHost(
                 style = TextStyle(
                     color = Color(palette.warn),
                     fontSize = 11.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier
                     .align(Alignment.TopStart)
@@ -381,7 +381,7 @@ fun ReplayScreenHost(
                 style = TextStyle(
                     color = Color(palette.textPrimary),
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier
                     .align(Alignment.Center)
@@ -409,7 +409,7 @@ private fun DashboardRow(director: ReplayDirector) {
                     style = TextStyle(
                         color = Color(palette.gold1),
                         fontSize = 12.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
                 Spacer(Modifier.width(ComponentTokens.spaceLg))
@@ -615,7 +615,7 @@ private fun BgmSpeakerButton(modifier: Modifier = Modifier) {
             style = TextStyle(
                 color = Color(palette.textTertiary),
                 fontSize = 11.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         Spacer(Modifier.width(ComponentTokens.spaceSm))
