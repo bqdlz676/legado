@@ -29,6 +29,12 @@ object MemoryProbe {
     /** APK 内置资源上限（MB）。 */
     const val BUILTIN_ASSETS_LIMIT_MB: Int = 25
 
+    /** bench 放行线（MB）：进程峰值 ≤100 判「过」（与 [PROCESS_PEAK_LIMIT_MB] 同口径）。 */
+    const val BENCH_PASS_LIMIT_MB: Int = PROCESS_PEAK_LIMIT_MB
+
+    /** bench 待优化线（MB）：100–120 判「待优化」并登记优化项；>120 判「打回」。 */
+    const val BENCH_WATCH_LIMIT_MB: Int = 120
+
     /** 三档。 */
     enum class Kind(val label: String, val limitMb: Int) {
         READING_CACHE("阅读缓存（前后各 3 章）", READING_CACHE_LIMIT_MB),
@@ -101,5 +107,52 @@ object MemoryProbe {
             else -> "OK"
         }
         return "${r.kind.label} ${r.usedMb}/${r.kind.limitMb}MB ${"%.2f".format(r.ratio)} $state"
+    }
+
+    /**
+     * bench 三档判定结论（切片-21 内存三档：≤100 过 / 100–120 待优化 / >120 打回）。
+     * 取代旧版高内存红线；旧口径在代码 / 注释 / 门禁均无残留。
+     *
+     * @param label 中文结论文案，与 CI 报告行逐字对齐
+     */
+    enum class BenchVerdict(val label: String) {
+        /** ≤100MB：放行。 */
+        PASS("过"),
+
+        /** 100–120MB：登记优化项，待优化。 */
+        WATCH("待优化"),
+
+        /** >120MB：打回。 */
+        REJECT("打回"),
+
+        /** 读数非法（负数 / 缺测）：不进任何一档，不许按超限或正常处理。 */
+        INVALID("读数无效"),
+    }
+
+    /**
+     * 按进程峰值 MB 判 bench 三档：≤[BENCH_PASS_LIMIT_MB] 过；≤[BENCH_WATCH_LIMIT_MB] 待优化；
+     * 其余打回；负读数按 [BenchVerdict.INVALID] 兜底。边界取整：100 归过、120 归待优化、121 归打回。
+     */
+    fun benchVerdict(peakMb: Int): BenchVerdict {
+        if (peakMb < 0) return BenchVerdict.INVALID
+        return when {
+            peakMb <= BENCH_PASS_LIMIT_MB -> BenchVerdict.PASS
+            peakMb <= BENCH_WATCH_LIMIT_MB -> BenchVerdict.WATCH
+            else -> BenchVerdict.REJECT
+        }
+    }
+
+    /**
+     * 一行 bench 报告：`peakMb=91MB tier=PASS 过`，供 CI bench 报告逐行粘贴。
+     * 待优化档附「登记优化项」口径；无效读数不编数值结论。
+     */
+    fun benchLine(peakMb: Int, verdict: BenchVerdict): String {
+        val tail = when (verdict) {
+            BenchVerdict.PASS -> verdict.label
+            BenchVerdict.WATCH -> "${verdict.label}，登记优化项"
+            BenchVerdict.REJECT -> verdict.label
+            BenchVerdict.INVALID -> verdict.label
+        }
+        return "peakMb=${peakMb}MB tier=${verdict.name} $tail"
     }
 }

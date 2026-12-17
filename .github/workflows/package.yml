@@ -753,3 +753,36 @@ jobs:
               sys.exit('::error::lane=%s 不在非码变车道枚举内（docs-only / scripts-only）' % lane)
           print('lane=%s 非码变车道：本轮改动不触达 APK 构建面，出包链不拉起；APK 产物对应上一条码变车道包。' % lane)
           PY
+
+  # ---------- 内置资源体积报告（源码树 assets，非阻断）：PackageBudget 内核接 CI 出包报告 ----------
+  # 为什么独立成 job：与 APK 字节预算（check-apk-budget.py，出包后判产物）并行——本件在源码树侧
+  # 统计 app/src/main/assets 内置条目，按 25MiB 上限出报告行与超限 Top 明细；不依赖 APK 产物，
+  # 不挂 build-shard 的 needs，避免把体积报告绑死在长构建杆上。
+  # 非阻断口径：当前内置资源未转按需下载，源码树口径超预算属存量债；本步只把实测字节数与明细
+  # 写进 step summary（continue-on-error），资源迁移收口后再翻转为阻断闸（同 APK 预算报告口径）。
+  assets-budget-report:
+    name: Assets built-in budget report (source tree, non-blocking)
+    needs: [classify-paths]
+    if: ${{ needs.classify-paths.outputs.code_changed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # 本步要在文件系统上 stat 源码树条目字节数，不能用 blob:none 部分克隆（文件不落盘）。
+          fetch-depth: 1
+
+      - name: Assets built-in budget report
+        continue-on-error: true
+        run: |
+          set +e
+          echo "### D24 内置资源体积报告（源码树 assets；预算 25 MiB = 26,214,400 B）" >> "$GITHUB_STEP_SUMMARY"
+          python3 docs/tools/package_budget_report.py --assets app/src/main/assets 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          RC=${PIPESTATUS[0]}
+          case "$RC" in
+            0)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：PASS（源码树内置 assets ≤ 25 MiB）；明细见上方行。**" >> "$GITHUB_STEP_SUMMARY" ;;
+            1)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：FAIL（源码树内置 assets 超 25 MiB；超支字节与 Top 明细见上方行；存量债，非阻断）。**" >> "$GITHUB_STEP_SUMMARY" ;;
+            2)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：EMPTY（源码树 assets 无条目；空集不判 PASS）。**" >> "$GITHUB_STEP_SUMMARY" ;;
+            *)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：ENV（assets 目录缺失/非目录；验不了）。**" >> "$GITHUB_STEP_SUMMARY" ;;
+          esac
