@@ -135,7 +135,8 @@ class PullPanelPortTest {
     fun `settle argument order is offsetPx then velocity then sheet`() {
         val (panel, sheet) = fakePanel()
         val next = panel.settle(180, 120f, sheet)
-        assertEquals(180, next.offsetPx)
+        // 180 < 锚点 200：落半屏停靠，offsetPx 取吸附后的锚点像素 200（不是拖拽中 180）。
+        assertEquals(200, next.offsetPx)
         assertEquals(PullPanelMode.ANCHORED, next.mode)
     }
 

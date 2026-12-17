@@ -126,8 +126,10 @@ class SimHostPortTest {
         val subject = FakeSimHostPort()
         subject.advance(1, "甲", emptyList())
         subject.advance(2, "乙", emptyList())
-        assertEquals("甲", subject.seek(1).log.single())
-        assertEquals("乙", subject.seek(2).log.single())
+        assertEquals(1, subject.seek(1).round)
+        assertEquals(listOf("甲"), subject.seek(1).log)
+        assertEquals(2, subject.seek(2).round)
+        assertEquals(listOf("甲", "乙"), subject.seek(2).log)
     }
 
     @Test

@@ -67,11 +67,20 @@ data class FactionDelta(
 /**
  * 内存假件：按注入结算函数推演，纯函数式，非生产实现。
  *
- * @param settle 结算函数；测试缝用，不做势力归并 / 角色裁决。
+ * 空白阵营 id 按契约直接落显式失败态（不调用注入的结算函数）；其余状态原样委托。
+ *
+ * @param onSettle 结算函数；测试缝用，不做势力归并 / 角色裁决。参数不复用 `settle`
+ *   这个名字：与成员 [settle] 同名时 Kotlin 把 `settle(state)` 解析成成员函数自身，
+ *   调用即无限递归（StackOverflowError）。
  */
 class FakeFactionSettlePort(
-    private val settle: (FactionState) -> FactionDelta,
+    private val onSettle: (FactionState) -> FactionDelta,
 ) : FactionSettlePort {
 
-    override fun settle(state: FactionState): FactionDelta = settle(state)
+    override fun settle(state: FactionState): FactionDelta =
+        if (state.factionId.isBlank()) {
+            FactionDelta(state.factionId, emptyList(), failed = true)
+        } else {
+            onSettle(state)
+        }
 }

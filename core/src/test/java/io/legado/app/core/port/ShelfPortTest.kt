@@ -162,7 +162,8 @@ class ShelfPortTest {
         val first = ref("b", "同名", "", 10L)
         val second = ref("a", "同名", "", 10L)
         val out = ShelfOrder.stableSort(listOf(second, first), ShelfSort.TITLE_ASC)
-        assertEquals(listOf("b", "a"), out.map { it.id })
+        // 标题同、加入时间同：按 id 升序兜底 → a 在 b 前（与 KDoc 一致）。
+        assertEquals(listOf("a", "b"), out.map { it.id })
     }
 
     @Test

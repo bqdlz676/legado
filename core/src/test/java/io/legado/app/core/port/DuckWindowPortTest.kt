@@ -70,7 +70,7 @@ class DuckWindowPortTest {
     fun `non positive duration converges to minimum window`() {
         val port = FakeDuck()
         val range = port.duckWindow(500L, 0L)
-        assertEquals(DuckWindowPort.MIN_WINDOW_MS.toInt(), range.last - range.first + 1)
+        assertEquals(DuckWindowPort.MIN_WINDOW_MS, range.last - range.first + 1)
     }
 
     @Test

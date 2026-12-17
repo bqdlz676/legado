@@ -34,10 +34,11 @@ class SheetPortTest {
 
     @Test
     fun `offsetPx carries pixel value as Int not dp`() {
-        // 单位硬闸：offsetPx 为像素 Int；传入 120 原样回读 120，不经 dp / sp 换算。
+        // 单位硬闸：offsetPx 为像素 Int；高于锚点时传入 300 原样回读 300，不经 dp / sp 换算。
+        // （低于锚点落 PARTIAL 时按吸附口径回锚点像素 ANCHOR_PX，见下方 part 断言。）
         val subject = port()
-        val next = subject.settle(offsetPx = 120, velocityPxPerSec = 0f)
-        assertEquals(120, next.offsetPx)
+        val next = subject.settle(offsetPx = 300, velocityPxPerSec = 0f)
+        assertEquals(300, next.offsetPx)
         assertTrue(next.offsetPx is Int)
     }
 
