@@ -68,6 +68,7 @@ import io.legado.app.model.AutoTask
 import io.legado.app.model.bookshelf.BundledBooksBootstrap
 import io.legado.app.model.contentgate.GateRuleBootstrap
 import io.legado.app.service.AutoTaskScheduler
+import io.legado.app.ui2.dailyquote.DailyQuoteScheduler
 import io.legado.app.utils.ChineseUtils
 import io.legado.app.utils.LogUtils
 import io.legado.app.utils.defaultSharedPreferences
@@ -192,6 +193,8 @@ class App : Application() {
             SourceHelp.adjustSortNumber()
             AutoTask.all()
             AutoTaskScheduler.refresh(this@App)
+            // 每日一句：WorkManager 周期任务，每天 08:00 推当日句；失败收口不阻启动。
+            runCatching { DailyQuoteScheduler.schedule(this@App) }
             //同步阅读记录
             if (AppConfig.syncBookProgress) {
                 AppWebDav.downloadAllBookProgress()

@@ -251,6 +251,13 @@
             android:exported="false"
             android:label="数据馆"
             android:theme="@style/AppTheme.Light" />
+        <!-- 每日一句半屏 Sheet：通知 PendingIntent 显式 Intent 拉起，不导出 -->
+        <activity
+            android:name="io.legado.app.ui2.dailyquote.DailyQuoteActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize"
+            android:exported="false"
+            android:label="每日一句"
+            android:theme="@style/AppTheme.Light" />
 
         <!-- 纪年 / 日课页（ui/main/chrono 宿主；接收公元年 + 星象日级快照，回跳星象） -->
         <activity

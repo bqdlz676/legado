@@ -24,6 +24,7 @@ object AppConst {
     const val channelIdReadAloud = "channel_read_aloud"
     const val channelIdWeb = "channel_web"
     const val channelIdNotebook = "channel_notebook_review"
+    const val channelIdDailyQuote = "channel_daily_quote"
     const val channelIdAnnualReport = "channel_annual_report"
 
     const val UA_NAME = "User-Agent"

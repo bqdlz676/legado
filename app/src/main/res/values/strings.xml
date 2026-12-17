@@ -1616,4 +1616,5 @@
     <string name="widget_poem_placeholder">今日诗句待展卷</string>
     <string name="widget_progress_placeholder">暂无在读</string>
     <string name="widget_chars_placeholder">暂无点过的生字</string>
+    <string name="channel_daily_quote">每日一句</string>
 </resources>
