@@ -18,9 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.rememberInkGesture
 import io.legado.app.ui2.skin.compose.LocalSkin
@@ -72,7 +72,7 @@ fun InkChoiceListSheet(
                 // 面板标题：暗面次阶字 textSecondary（承旧绢帛 70% 标题口径）
                 color = Color(palette.textSecondary),
                 fontSize = 13.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
         )
@@ -93,7 +93,7 @@ fun InkChoiceListSheet(
                         // 常态条目：暗面主字 textPrimary（承旧绢帛正文）；选中仍取品牌金 brandGold
                         color = if (option.selected) ComponentTokens.brandGold else Color(palette.textPrimary),
                         fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
                 if (option.selected) {
@@ -119,7 +119,7 @@ fun InkChoiceListSheet(
                     // 关闭入口：暗面三级字 textTertiary（承旧绢帛 60% 弱化文案口径）
                     color = Color(palette.textTertiary),
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
                 modifier = Modifier
                     .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
