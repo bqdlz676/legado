@@ -15,10 +15,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import io.legado.app.help.config.AppConfig
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.contract.ComponentSystemParams
 import io.legado.app.ui2.skin.model.SkinId
@@ -99,7 +99,7 @@ private fun Header(
             style = TextStyle(
                 color = Color(palette.textPrimary),
                 fontSize = 22.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight(ComponentSystemParams.WEIGHT_TITLE),
             ),
         )
@@ -108,7 +108,7 @@ private fun Header(
             style = TextStyle(
                 color = Color(palette.textSecondary),
                 fontSize = 13.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontWeight = FontWeight(ComponentSystemParams.WEIGHT_BODY),
             ),
         )
