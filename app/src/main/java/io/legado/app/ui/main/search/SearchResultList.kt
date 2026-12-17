@@ -32,10 +32,10 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 
 /**
  * 落文 · 搜索结果列表（切片-13：纯文本列表，不配图；命中片段朱砂高亮）
@@ -151,7 +151,7 @@ private fun SearchResultRow(
             text = annotatedTitle,
             style = androidx.compose.ui.text.TextStyle(
                 color = SearchTokens.TEXT_PRIMARY,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 // 结果标题：1x 档 text14；2.0x 档同步抬到 18sp（规格 R-V-248 字阶全档同步放大）。
                 fontSize = if (large) {
                     SearchTokens.RESULT_TITLE_FONT_SIZE_SP_LARGE.sp
@@ -195,7 +195,7 @@ private fun SearchResultRow(
                 text = annotatedSecondary,
                 style = androidx.compose.ui.text.TextStyle(
                     color = SearchTokens.TEXT_SECONDARY,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 12.sp,
                 ),
                 maxLines = 2,
@@ -300,7 +300,7 @@ private fun PagingHintColumn(dots: Boolean, text: String, color: Color) {
             text = text,
             style = androidx.compose.ui.text.TextStyle(
                 color = color,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 12.sp,
             ),
         )
@@ -320,7 +320,7 @@ private fun PagingErrorColumn(message: String, onRetry: () -> Unit) {
             text = message,
             style = androidx.compose.ui.text.TextStyle(
                 color = SearchTokens.TEXT_ACCENT,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 12.sp,
             ),
         )
@@ -335,7 +335,7 @@ private fun PagingErrorColumn(message: String, onRetry: () -> Unit) {
                 text = SearchTokens.RETRY_LABEL,
                 style = androidx.compose.ui.text.TextStyle(
                     color = SearchTokens.TEXT_ACCENT,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 13.sp,
                 ),
             )
@@ -356,7 +356,7 @@ private fun SearchListFallback(modifier: Modifier = Modifier) {
             text = SearchTokens.HINT_GUIDE,
             style = androidx.compose.ui.text.TextStyle(
                 color = SearchTokens.TEXT_TERTIARY,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 13.sp,
             ),
         )
