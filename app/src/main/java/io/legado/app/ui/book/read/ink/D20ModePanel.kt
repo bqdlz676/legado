@@ -42,6 +42,8 @@ fun D20ModePanel(
     onToggle: () -> Unit,
     verticalEnabled: Boolean,
     onToggleVertical: () -> Unit,
+    scrollEnabled: Boolean = false,
+    onToggleScroll: () -> Unit = {},
     fallbackHint: String? = null,
     modifier: Modifier = Modifier,
 ) {
@@ -68,6 +70,10 @@ fun D20ModePanel(
             verticalEnabled = verticalEnabled,
             onToggle = onToggleVertical,
             fallbackHint = fallbackHint,
+        )
+        ScrollSwitchRow(
+            scrollEnabled = scrollEnabled,
+            onToggle = onToggleScroll,
         )
         state.position?.let { pos ->
             BasicText(
@@ -127,6 +133,52 @@ private fun VerticalSwitchRow(
             )
         }
         SwitchKnob(checked = verticalEnabled)
+    }
+}
+
+/**
+ * §3.4 卷轴模式开关行：左文右栓，与竖排行同口径；触达区 ≥48dp，不引 material / material3。
+ *
+ * @param scrollEnabled 卷轴模式当前值（true = 横向长卷）。
+ * @param onToggle 点击栓体回调；翻转交控制器会话落偏好并切正文面。
+ */
+@Composable
+private fun ScrollSwitchRow(
+    scrollEnabled: Boolean,
+    onToggle: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .sizeIn(minHeight = 48.dp)
+            .semantics {
+                role = Role.Switch
+                contentDescription = "卷轴模式"
+            }
+            .clickable(onClick = onToggle),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            BasicText(
+                text = "卷轴模式",
+                style = TextStyle(
+                    color = ComponentTokens.textPrimary,
+                    fontSize = 14.sp,
+                    fontFamily = FontFamily.Serif,
+                    fontWeight = FontWeight.Medium,
+                ),
+            )
+            BasicText(
+                text = "横向长卷，横划展开；默认竖排，卷轴为可选支线",
+                style = TextStyle(
+                    color = ComponentTokens.textTertiary,
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+            )
+        }
+        SwitchKnob(checked = scrollEnabled)
     }
 }
 

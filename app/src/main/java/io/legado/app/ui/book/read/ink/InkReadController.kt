@@ -32,6 +32,7 @@ import io.legado.app.ui.book.read.vertical.VerticalPage
 import io.legado.app.ui.book.read.vertical.VerticalPxResolver
 import io.legado.app.ui.book.read.vertical.verticalBodyText
 import io.legado.app.ui.book.read.vertical.verticalTitle
+import io.legado.app.ui.book.read.ink.scroll.ScrollModeSession
 import io.legado.app.utils.dpToPx
 import io.legado.app.utils.getPrefBoolean
 import io.legado.app.utils.getPrefString
@@ -185,6 +186,20 @@ class InkReadController(
             prefsContext.putPrefBoolean(D20PrefKeys.MODERN_HORIZONTAL_ENABLED, enabled)
         },
     )
+
+    /**
+     * 卷轴模式会话（§3.4，可选支线）：默认关闭回落竖排；进入 / 退出事件交 core 卷轴匣状态机，
+     * 持久化布尔走偏好端口。列数在翻转时按当前章字数估算上报，挤压判定由内核收口。
+     */
+    val scrollSession: ScrollModeSession = ScrollModeSession(
+        initialEnabled = prefsContext.getPrefBoolean(D20PrefKeys.SCROLL_MODE_ENABLED, false),
+        onPersist = { enabled ->
+            prefsContext.putPrefBoolean(D20PrefKeys.SCROLL_MODE_ENABLED, enabled)
+        },
+    )
+
+    /** 当前是否卷轴模式；壳层按此分支正文面。 */
+    val isScrollMode: Boolean get() = scrollSession.isEnabled
 
     /**
      * 支线开关当前值（阅读设置面板装配读取；真值归 [ReadBookConfig.verticalEnabled]，默认 false）。
@@ -748,6 +763,26 @@ class InkReadController(
         verticalFallbackHint = null
         layoutIfNeeded(pageView.width, pageView.height)
     }
+
+    /**
+     * 翻转卷轴模式（§3.4，可选支线）：进卷轴按当前章字数估算列数上报内核匣位；退出复位回落
+     * 既有竖排。返回翻转后是否卷轴。
+     */
+    fun toggleScrollMode(): Boolean {
+        val chapter = ReadBook.curTextChapter
+        val chars = (chapter?.verticalBodyText().orEmpty().length +
+            (chapter?.verticalTitle()?.length ?: 0)).coerceAtLeast(1)
+        return scrollSession.toggle(chars)
+    }
+
+    // ── 卷轴模式出缝（ReaderShellHost 实现侧）：文本 / 字号均回源 ReadBook，不另存镜像 ──
+
+    override fun chapterBodyText(): String =
+        ReadBook.curTextChapter?.verticalBodyText().orEmpty()
+
+    override fun chapterTitle(): String? = ReadBook.curTextChapter?.verticalTitle()
+
+    override fun currentBodySizePx(): Float = resolveBodySizePx()
 
     /** 目录章节行回灌：宿主从 BookChapterDao 读取后折成原始行灌入，状态层映射目录条目。 */
     fun setTocChapters(rows: List<D20TocPanelModel.RawChapter>) {

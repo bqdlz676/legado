@@ -20,6 +20,11 @@ internal object D20PrefKeys {
     const val MODERN_HORIZONTAL_THEME = "inkD20.modernHorizontalTheme"
 
     /**
+     * 卷轴模式开关（§3.4，可选支线）：`true` = 横向长卷卷轴模式；缺省 / 缺失回落 `false`（竖排）。
+     */
+    const val SCROLL_MODE_ENABLED = "inkD20.scrollModeEnabled"
+
+    /**
      * 烛光观感三参数裸串（`e1,b600,w500,v500,g250`，见 `CandlelightTuning.encode`）。
      * 缺失 / 认不出回落 `CandlelightTuning.DEFAULT`（= 旧写死常量那一组，观感不跳变）。
      */

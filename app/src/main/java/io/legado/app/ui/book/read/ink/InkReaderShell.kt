@@ -34,6 +34,7 @@ import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.bubble.BubbleContent
 import io.legado.app.help.candlelight.CandlelightParams
 import io.legado.app.model.ReadBook
+import io.legado.app.ui.book.read.ink.scroll.ScrollRollSurface
 import io.legado.app.ui.book.read.stats.ReadStatsRecorder
 
 /**
@@ -122,6 +123,7 @@ fun InkReaderShell(
     topSafePx: Dp = 0.dp,
     bottomSafePx: Dp = 0.dp,
     autoCollapse: Boolean = false,
+    scrollMode: Boolean = false,
 ) {
     val density = LocalDensity.current
     val bottomBarPx = with(density) { InkTokens.BOTTOM_BAR_HEIGHT.toPx() }
@@ -409,18 +411,27 @@ fun InkReaderShell(
             bottomDp = footerRow.bottomDp.toInt(),
         )
 
-        // 1) 分页引擎自绘 View（底层，不动）
-        AndroidView(
-            factory = { engineView },
-            modifier = Modifier.fillMaxSize(),
-        )
+        // 1) 正文面：卷轴模式（§3.4）走横向长卷自绘面；否则挂分页引擎自绘 View（底层，不动）。
+        if (scrollMode) {
+            ScrollRollSurface(
+                bodyText = shellHost.chapterBodyText(),
+                title = shellHost.chapterTitle(),
+                bodySizePx = shellHost.currentBodySizePx(),
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            AndroidView(
+                factory = { engineView },
+                modifier = Modifier.fillMaxSize(),
+            )
 
-        // 1b) 引擎文字面：ContentTextView AndroidView，吃控制器出页缝 currentTextPage()；
-        // 透明背景只画字，空态文案由本层兜底（R6 图层顺序，B4-07）。
-        InkTextPageSurface(
-            host = shellHost,
-            pageTick = pageTick,
-        )
+            // 1b) 引擎文字面：ContentTextView AndroidView，吃控制器出页缝 currentTextPage()；
+            // 透明背景只画字，空态文案由本层兜底（R6 图层顺序，B4-07）。
+            InkTextPageSurface(
+                host = shellHost,
+                pageTick = pageTick,
+            )
+        }
 
         // 1c) 页眉页脚六槽对位浮层（patch233：六槽 + 占位符真替换；patch235：样式 / 边距接线）；
         // 空白段不落字，不遮翻页手势区。未给六槽快照时回落旧四段口径（patch210 视觉不回退）。
@@ -501,11 +512,14 @@ fun InkReaderShell(
                     .pointerInput(shellHost, bottomBarPx) {
                         detectTapGestures(
                             onTap = { offset ->
+                                // 卷轴模式正文面自管横划 / 捏合；遮罩不路由翻页 / 查字，避免手势打架。
+                                if (scrollMode) return@detectTapGestures
                                 (engineView as? VerticalPageView)?.notifyInteraction()
                                 // 经桥接侧分区 + 路由；桥内并行喂 core 手势桥，可见结论不变。
                                 bridge.tap(offset.x, offset.y, viewW, viewH)
                             },
                             onLongPress = { offset ->
+                                if (scrollMode) return@detectTapGestures
                                 (engineView as? VerticalPageView)?.notifyInteraction()
                                 bridge.longPress(offset.x, offset.y, viewW, viewH)
                                 // X4：长按正文区域抬起「更多」轻菜单；翻页动画中 / 已有文字选区时

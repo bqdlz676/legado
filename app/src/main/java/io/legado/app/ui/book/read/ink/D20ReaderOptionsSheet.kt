@@ -71,6 +71,8 @@ fun D20ReaderOptionsSheet(
                     onToggle = { controller.toggleMode() },
                     verticalEnabled = controller.verticalEnabled,
                     onToggleVertical = { controller.toggleVertical() },
+                    scrollEnabled = controller.isScrollMode,
+                    onToggleScroll = { controller.toggleScrollMode() },
                     fallbackHint = controller.verticalFallbackHint,
                 )
                 // 对照阅读入口（双列 overlay 未建期间置灰；available 判据待数据通道接入）。

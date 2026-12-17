@@ -379,6 +379,7 @@ fun InkReaderBook(
         modifier = modifier,
         chromeSegments = controller.chromeSegments,
         candlelight = controller.themeState.theme.toCandlelightParams(),
+        scrollMode = controller.isScrollMode,
     )
 
     // 脚注正文浮层宿主（X43 接线二）：点上标后在正文页直接可见，不依赖阅读设置半屏；

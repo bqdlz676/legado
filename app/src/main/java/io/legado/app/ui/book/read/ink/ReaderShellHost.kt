@@ -76,6 +76,18 @@ interface ReaderShellHost {
      * 供 Compose 文字面判定就绪态或展示明确空态文案；不持有第二份章 / 页文本。
      */
     fun textPageState(): InkTextPageState
+
+    /**
+     * 卷轴模式（§3.4）正文出缝：取当前章清洗后正文；空章回落空串。默认空实现兜底，
+     * 未接卷轴的宿主 / 测试桩不受影响。文本真值仍在 ReadBook，本方法只回源读取。
+     */
+    fun chapterBodyText(): String = ""
+
+    /** 卷轴模式章节标题出缝；null = 无标题。默认 null 兜底。 */
+    fun chapterTitle(): String? = null
+
+    /** 卷轴模式正文字号 px（阅读配置 sp 换算口径）；≤ 0 时渲染层按基准字号兜底。 */
+    fun currentBodySizePx(): Float = 0f
 }
 
 /**
