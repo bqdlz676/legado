@@ -15,21 +15,26 @@ import java.io.File
  *
  * 口径：断言一律作用于源码字符串；helper 必须返回 String（readText()），
  * 严禁对 java.io.File 对象直接调 `.contains(...)`。
+ *
+ * 路径约定（与仓库内 SelectionIntervalGuardTest 对齐）：
+ *  sourceRoot 是源码根候选（`src/main/java` / `app/src/main/java`），
+ *  relPath 是相对源码根的包路径（`io/legado/...`），不带 `app/src/main/java/` 全前缀；
+ *  根与 relPath 只拼接一次，避免前缀翻倍导致 CI（仓库根 cwd）下文件定位失败。
  */
 class CalendarPlateShellBarFamilyGuardTest {
 
-    /** 被测源码：仓库根相对路径（CI cwd = /home/runner/work/legado/legado）。 */
+    /** 被测源码：相对源码根的包路径（不含 app/src/main/java/ 前缀）。 */
     private data class Target(val relPath: String)
 
     private val targets: List<Target> = listOf(
-        Target("app/src/main/java/io/legado/app/ui/map/globe/astro/ui/cosmo/CalendarPlate.kt"),
-        Target("app/src/main/java/io/legado/app/ui/main/shell/ShellBottomBar.kt"),
+        Target("io/legado/app/ui/map/globe/astro/ui/cosmo/CalendarPlate.kt"),
+        Target("io/legado/app/ui/main/shell/ShellBottomBar.kt"),
     )
 
-    // 根解析候选：先仓库根口径 app/src/main/java（CI 与本机仓库根启动均命中），
-    // 再 app/ 子目录口径 src/main/java；任一存在即采用，避免 cwd 不同导致守卫空转。
+    // 根解析候选：先 app/ 子目录口径 src/main/java，再仓库根口径 app/src/main/java；
+    // 任一存在即采用，兼容 CI 仓库根 cwd 与本机在 app/ 下启动两种口径。
     private val sourceRoot: File by lazy {
-        sequenceOf(File("app/src/main/java"), File("src/main/java"))
+        sequenceOf(File("src/main/java"), File("app/src/main/java"))
             .first { it.isDirectory }
     }
 
