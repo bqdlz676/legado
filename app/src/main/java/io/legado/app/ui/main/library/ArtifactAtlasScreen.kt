@@ -41,11 +41,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.help.artifact.ArtifactTaxonomy
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.InkHalfSheet
@@ -210,7 +210,7 @@ private fun AtlasTopBar(
             BasicText(
                 text = "‹",
                 style = TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 20.sp,
                     color = ComponentTokens.textPrimary,
                 ),
@@ -220,7 +220,7 @@ private fun AtlasTopBar(
         BasicText(
             text = title,
             style = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = ComponentTokens.textPrimary,
@@ -253,7 +253,7 @@ private fun SearchField(
             onValueChange = onQueryChange,
             singleLine = true,
             textStyle = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 13.sp,
                 color = ComponentTokens.textPrimary,
             ),
@@ -262,7 +262,7 @@ private fun SearchField(
                     BasicText(
                         text = "检索名物 / 别称 / 本事",
                         style = TextStyle(
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontSize = 13.sp,
                             color = ComponentTokens.textSecondary.copy(alpha = 0.82f),
                         ),
@@ -367,7 +367,7 @@ private fun Chip(
             BasicText(
                 text = title,
                 style = TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 13.sp,
                     color = if (selected) ComponentTokens.brandGoldDeep else ComponentTokens.textPrimary,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
@@ -377,7 +377,7 @@ private fun Chip(
             BasicText(
                 text = count.toString(),
                 style = TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 11.sp,
                     color = ComponentTokens.textTertiary,
                 ),
@@ -438,7 +438,7 @@ private fun EntryCard(
                 BasicText(
                     text = item.name,
                     style = TextStyle(
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = ComponentTokens.textPrimary,
@@ -449,7 +449,7 @@ private fun EntryCard(
                     BasicText(
                         text = category,
                         style = TextStyle(
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontSize = 11.sp,
                             color = ComponentTokens.brandGoldDeep,
                         ),
@@ -460,7 +460,7 @@ private fun EntryCard(
             BasicText(
                 text = item.headline.ifBlank { item.body },
                 style = TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 12.sp,
                     color = ComponentTokens.textSecondary,
                 ),
@@ -520,7 +520,7 @@ private fun DetailSheet(
                     BasicText(
                         text = "名物名缺载，关系图无法定位",
                         style = TextStyle(
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontSize = 12.sp,
                             color = ComponentTokens.textSecondary.copy(alpha = 0.82f),
                         ),
@@ -547,7 +547,7 @@ private fun DetailBody(item: ArtifactItemRef) {
         BasicText(
             text = item.body,
             style = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 13.sp,
                 lineHeight = 20.sp,
                 color = ComponentTokens.textPrimary.copy(alpha = 0.72f),
@@ -560,7 +560,7 @@ private fun DetailBody(item: ArtifactItemRef) {
         BasicText(
             text = item.detail,
             style = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 13.sp,
                 lineHeight = 20.sp,
                 color = ComponentTokens.textPrimary.copy(alpha = 0.72f),
@@ -585,7 +585,7 @@ private fun FieldLine(label: String, value: String) {
         BasicText(
             text = label,
             style = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 12.sp,
                 color = ComponentTokens.textSecondary,
             ),
@@ -594,7 +594,7 @@ private fun FieldLine(label: String, value: String) {
         BasicText(
             text = value,
             style = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 13.sp,
                 color = ComponentTokens.textPrimary,
             ),
@@ -608,7 +608,7 @@ private fun SectionLabel(text: String) {
     BasicText(
         text = text,
         style = TextStyle(
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeTitleFamily,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             color = ComponentTokens.brandGoldDeep,
@@ -629,7 +629,7 @@ private fun Badge(text: String) {
         BasicText(
             text = text,
             style = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 11.sp,
                 color = ComponentTokens.brandGoldDeep,
             ),
@@ -674,7 +674,7 @@ private fun NeighborRow(
                         BasicText(
                             text = node.name,
                             style = TextStyle(
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = InkFonts.composeFamily,
                                 fontSize = 13.sp,
                                 color = ComponentTokens.textPrimary,
                             ),
@@ -723,7 +723,7 @@ private fun PathRow(
                     BasicText(
                         text = path.sentence.ifBlank { path.target },
                         style = TextStyle(
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontSize = 12.sp,
                             lineHeight = 18.sp,
                             color = ComponentTokens.textPrimary,
@@ -734,7 +734,7 @@ private fun PathRow(
                     BasicText(
                         text = "${path.length} 跳",
                         style = TextStyle(
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontSize = 11.sp,
                             color = ComponentTokens.textTertiary,
                         ),
@@ -778,7 +778,7 @@ private fun AllusionRow(
                 BasicText(
                     text = node.title,
                     style = TextStyle(
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                         fontSize = 13.sp,
                         color = ComponentTokens.textPrimary,
                     ),
@@ -814,7 +814,7 @@ private fun GraphButton(title: String, reduced: Boolean, onClick: () -> Unit) {
         BasicText(
             text = title,
             style = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = ComponentTokens.brandGoldDeep,
@@ -829,7 +829,7 @@ private fun SourceLine(source: String, anchor: String?) {
     BasicText(
         text = "出处：${source.ifBlank { "无载" }}$anchorText",
         style = TextStyle(
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeFamily,
             fontSize = 11.sp,
             lineHeight = 16.sp,
             color = ComponentTokens.textTertiary,
