@@ -38,13 +38,13 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import io.legado.app.data.entities.Book
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.FrostPanel
@@ -421,7 +421,7 @@ private fun MetaBlock(
                 color = ComponentTokens.textPrimary,
                 // 书名正文族较作者 / 来源加大一档（20sp 衬线半粗），层级先于装饰色。
                 fontSize = 20.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.SemiBold,
             ),
             maxLines = 2,
@@ -459,7 +459,7 @@ private fun MetaBlock(
                         style = TextStyle(
                             color = ComponentTokens.textSecondary,
                             fontSize = 11.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
                 }
@@ -502,7 +502,7 @@ private fun InfoRow(
                 // 元信息次级文字取二级墨色 token：作者 / 来源值 / 最新章节 / 分组等次级行；适用条件：非首行主信息，可读但弱于书名。
                 color = ComponentTokens.textSecondary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             modifier = Modifier.weight(1f),
             onClick = onClick ?: {},
@@ -535,7 +535,7 @@ private fun OriginTag(text: String, onClick: () -> Unit) {
             style = TextStyle(
                 color = ComponentTokens.stoneBlue,
                 fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -590,7 +590,7 @@ private fun IntroBlock(
                         // R78：浅绢帛底上的金色可点文字走加深金变体 token（brandGoldDeep，纸面 5.42），主品牌金在纸面仅 2.01 不达 3.0。
                         color = ComponentTokens.brandGoldDeep,
                         fontSize = 14.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                     modifier = Modifier.heightIn(min = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp),
                     onClick = onToggleIntro,
@@ -695,7 +695,7 @@ private fun OverflowRow(
                 // 菜单项正文取主字墨色 token：菜单行主文案层级；适用条件：可点条目名，不含右侧勾选标记。
                 color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
             modifier = Modifier.weight(1f),
         )
@@ -706,7 +706,7 @@ private fun OverflowRow(
                     // 选中勾取石青辅助功能色 token（非 12 色主 token，多场景共用）：此处不与正文墨色混用；适用条件：仅 checked=true 的右置 ✓。
                     color = ComponentTokens.stoneBlue,
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -744,7 +744,7 @@ private fun TrailChip(text: String, onClick: () -> Unit) {
                 // 芯片文字取石青辅助色 token：与微光金底配套；适用条件：chip 内次阶入口文案，主操作按钮文字另走深墨档。
                 color = ComponentTokens.stoneBlue,
                 fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -815,7 +815,7 @@ private fun GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = M
                 // R78：金底前景改深墨（契约金底 5.80），纸白压金底仅 2.79 不达正文 4.5。本处保持 R78 修回，不回退。
                 color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontWeight = FontWeight.Medium,
             ),
         )

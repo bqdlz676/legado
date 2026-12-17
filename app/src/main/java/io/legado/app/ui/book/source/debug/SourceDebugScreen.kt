@@ -37,6 +37,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.source.SourceSheetExitHost
 import io.legado.app.ui.book.source.rememberSourceSheetExitController
 import io.legado.app.ui.components.InkHalfSheet
@@ -188,7 +189,7 @@ private fun DebugHeader(
                 style = TextStyle(
                     color = Color(palette.textPrimary),
                     fontSize = 19.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     fontWeight = FontWeight.SemiBold,
                 ),
                 modifier = Modifier.weight(1f),
@@ -212,7 +213,7 @@ private fun DebugHeader(
                 cursorBrush = SolidColor(Color(palette.accent)),
                 textStyle = TextStyle(
                     color = Color(palette.textPrimary),
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 15.sp,
                 ),
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = ImeAction.Search),
@@ -223,7 +224,7 @@ private fun DebugHeader(
                             text = stringResource(R.string.search_book_key),
                             style = TextStyle(
                                 color = Color(palette.textTertiary),
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = InkFonts.composeFamily,
                                 fontSize = 15.sp,
                             ),
                         )
@@ -249,7 +250,7 @@ private fun HeaderButton(label: String, onClick: () -> Unit) {
             style = TextStyle(
                 color = Color(palette.textPrimary),
                 fontSize = 20.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
             ),
         )
     }
@@ -336,7 +337,7 @@ private fun HelpSection(title: String, content: @Composable () -> Unit) {
             text = title,
             style = TextStyle(
                 color = Color(palette.textSecondary),
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 13.sp,
             ),
         )
@@ -374,7 +375,7 @@ private fun ExampleChip(
             text = label,
             style = TextStyle(
                 color = if (enabled) Color(palette.textSecondary) else Color(palette.textTertiary),
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 13.sp,
             ),
         )
@@ -430,7 +431,7 @@ private fun ErrorBanner(message: String, onRetry: () -> Unit) {
             text = message,
             style = TextStyle(
                 color = Color(palette.warn),
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 13.sp,
             ),
             modifier = Modifier.weight(1f),
@@ -440,7 +441,7 @@ private fun ErrorBanner(message: String, onRetry: () -> Unit) {
             text = stringResource(R.string.retry),
             style = TextStyle(
                 color = Color(palette.gold1),
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 13.sp,
             ),
             modifier = Modifier.clickable(onClick = onRetry),
@@ -499,7 +500,7 @@ private fun SheetRow(label: String, onClick: () -> Unit) {
             text = label,
             style = TextStyle(
                 color = Color(palette.textPrimary),
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 15.sp,
             ),
         )
