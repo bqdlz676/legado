@@ -33,7 +33,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bumptech.glide.Glide
@@ -43,6 +42,7 @@ import com.bumptech.glide.request.transition.Transition
 import io.legado.app.constant.AppLog
 import io.legado.app.help.glide.ImageLoader
 import io.legado.app.model.analyzeRule.AnalyzeUrl
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -226,7 +226,7 @@ fun DictRichContent(
                         style = TextStyle(
                             color = ComponentTokens.textPrimary,
                             fontSize = 15.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             lineHeight = 24.sp,
                         ),
                     )
@@ -416,7 +416,7 @@ private fun DictImageFailure(
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         BasicText(
@@ -424,7 +424,7 @@ private fun DictImageFailure(
             style = TextStyle(
                 color = ComponentTokens.textTertiary,
                 fontSize = 10.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
         InkButton("重试", onRetry, variant = InkButtonVariant.GHOST)
