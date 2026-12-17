@@ -13,6 +13,7 @@ import io.legado.app.ui.map.globe.GlobeTokens
 import io.legado.app.ui.map.globe.geo.Geo
 import io.legado.app.ui.map.globe.math.Vec3
 import io.legado.app.ui.map.globe.replay.FactionPalette
+import io.legado.app.ui.map.globe.replay.power.PowerPolygon
 import io.legado.app.ui.map.globe.render.FieldGlowOverlay
 import io.legado.app.ui.map.globe.replay.route.GlobeRoute
 import io.legado.app.ui.map.globe.render.FrameSnapshot
@@ -155,13 +156,26 @@ internal fun EarthGlobePass(
     }
 
     // 势力色块：贴球壳半透明多边形（己方金 / 敌方石青 / 盟友铜 / 中立灰褐）。
-    snapshot.powerLayer.powers.forEach { power ->
-        val corners = power.pts.map { (lat, lng) -> proj.project(Geo.direction(lat, lng)) }
-        if (corners.all { it.visible }) {
-            val path = Path()
-            corners.forEachIndexed { i, c ->
-                if (i == 0) path.moveTo(c.x, c.y) else path.lineTo(c.x, c.y)
-            }
+    // 性能：多边形顶点经纬度固定，方向向量按 powers 列表实例同一性缓存；
+    // 每帧边投影边填 Path，遇背面角点即止（放弃该多边形，与原 all{visible} 判定等价），
+    // 不再每帧为每个角点 new Geo.direction Vec3 并先落一张 corners 中间表。
+    val powers = snapshot.powerLayer.powers
+    if (cachedPowerList !== powers) {
+        cachedPowerList = powers
+        cachedPowerDirs = powers.map { p -> p.pts.map { (lat, lng) -> Geo.direction(lat, lng) } }
+    }
+    for (pi in powers.indices) {
+        val power = powers[pi]
+        val dirs = cachedPowerDirs[pi]
+        if (dirs.isEmpty()) continue
+        val path = Path()
+        var allVisible = true
+        for (i in dirs.indices) {
+            val c = proj.project(dirs[i])
+            if (!c.visible) { allVisible = false; break }
+            if (i == 0) path.moveTo(c.x, c.y) else path.lineTo(c.x, c.y)
+        }
+        if (allVisible) {
             path.close()
             val (r, g, b) = FactionPalette.channels(power.colorHex)
             drawPath(
@@ -306,6 +320,10 @@ private fun projOf(host: GlobeHostController, w: Float, h: Float): GlobeProjecti
         pitchDeg = rotator.pitchDeg,
     )
 }
+
+/** 势力多边形顶点方向缓存：按 powers 列表实例同一性，列表换了即重建；只在 UI 线程本 pass 内用。 */
+private var cachedPowerList: List<PowerPolygon>? = null
+private var cachedPowerDirs: List<List<Vec3>> = emptyList()
 
 /** 覆盖叠层单元格：固定经纬格点的球面方向 + 预混好 alpha 的填充色（只由像素数组决定）。 */
 private class CoverCell(val dir: Vec3, val color: Color)
