@@ -20,11 +20,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -122,7 +122,7 @@ private fun HeaderRow(
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -175,7 +175,7 @@ private fun TypeChips(selectedIndex: Int, onSelect: (Int) -> Unit) {
                     style = TextStyle(
                         color = if (selected) ComponentTokens.textPrimary else ComponentTokens.textSecondary,
                         fontSize = 13.sp,
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = InkFonts.composeSansFamily,
                         fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
                     ),
                     modifier = Modifier
