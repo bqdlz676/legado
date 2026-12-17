@@ -60,7 +60,7 @@ object CosmoProvider : BubbleProvider {
     }
 
     private fun sourceText(category: CosmoCategory): String = when (category) {
-        CosmoCategory.JIEQI -> "《淮南子·天文训》；Jieqi 定气锚表（切片-27 T2）"
+        CosmoCategory.JIEQI -> "节气 · 《淮南子·天文训》定气锚表"
         CosmoCategory.YUELING -> "《礼记·月令》十二月段；Yueling 全谱表（切片-27 T4）"
         CosmoCategory.GANZHI -> "干支纪法（Chronology 天文纪年公式）"
         CosmoCategory.XIUXIU -> "《史记·天官书》；asterisms.csv 星官表"

@@ -27,6 +27,16 @@ object FieldGlowOverlay {
     /** 脉冲存活窗口：4 个 1200ms 周期，之后不再描边，避免常驻光圈抢地球本体。 */
     private const val PULSE_WINDOW_MS: Long = SkyParams.FIELD_PULSE_MS * 4
 
+    /** 脉冲环 Pen/Path 跨帧复用；lazy 保证纯 JVM 单测触碰本 object 时不初始化 Android 对象。 */
+    private class RingScratch {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 1.5f
+        }
+        val path = Path()
+    }
+    private val ringScratch by lazy { RingScratch() }
+
     /**
      * @param regionName 选中州域名；null / 空串不绘制
      * @param pulseStartMs 脉冲起算时刻（UTC 毫秒，与帧时钟一致）
@@ -49,11 +59,11 @@ object FieldGlowOverlay {
         if (elapsed < 0L || elapsed > PULSE_WINDOW_MS) return
 
         val breath = (1f + 0.12f * sin(elapsed * 2.0 * PI / SkyParams.FIELD_PULSE_MS)).toFloat()
-        val ring = Paint(Paint.ANTI_ALIAS_FLAG)
+        val scratch = ringScratch
+        val ring = scratch.paint
         ring.color = skyArgb(GlobeTokens.colorGlow)
-        ring.style = Paint.Style.STROKE
-        ring.strokeWidth = 1.5f
-        val path = Path()
+        val path = scratch.path
+        path.reset()
         path.addCircle(w / 2f, h / 2f, PULSE_RADIUS_PX * breath, Path.Direction.CW)
         canvas.drawPath(path, ring)
 

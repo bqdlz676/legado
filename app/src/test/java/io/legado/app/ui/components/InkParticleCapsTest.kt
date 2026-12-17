@@ -29,7 +29,7 @@ class InkParticleCapsTest {
     }
 
     @Test
-    fun `caps and floors are positive and distinct`() {
+    fun `caps and floors are positive and match slice-03`() {
         val caps = InkParticleCaps.allCaps.map { it.second }
         val floors = InkParticleCaps.allFpsFloors.map { it.second }
         assertEquals(4, caps.size)
@@ -37,7 +37,8 @@ class InkParticleCapsTest {
         assertTrue(caps.all { it > 0 })
         assertTrue(floors.all { it > 0 })
         assertEquals(caps.toSet().size, caps.size)
-        assertEquals(floors.toSet().size, floors.size)
+        // 切片-03 表：启动页与纪年金环底线同为 55fps，逐档锁表而不做去重断言。
+        assertEquals(listOf(55, 60, 45, 55), floors)
     }
 
     @Test

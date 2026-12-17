@@ -97,8 +97,8 @@ class OnDemandResourcesTest {
     fun `登记入口键对齐真实读取点`() {
         // globe offline 族：入口键 = TextureKind 枚举名。
         assertEquals("DAY_SATELLITE", OnDemandResources.byEntryKey("DAY_SATELLITE")?.entryKey)
-        assertEquals("SKY_DENSITY_L9", OnDemandResources.byEntryKey("SKY_DENSITY_L9")?.id)
-        assertEquals("SKY_DENSITY_L11", OnDemandResources.byEntryKey("SKY_DENSITY_L11")?.id)
+        assertEquals("sky_density_l9", OnDemandResources.byEntryKey("SKY_DENSITY_L9")?.id)
+        assertEquals("sky_density_l11", OnDemandResources.byEntryKey("SKY_DENSITY_L11")?.id)
 
         // DataAssets 族：入口键 = assets 相对路径。
         assertEquals(
