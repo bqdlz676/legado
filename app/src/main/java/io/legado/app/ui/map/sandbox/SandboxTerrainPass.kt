@@ -1,6 +1,5 @@
 package io.legado.app.ui.map.sandbox
 
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -19,50 +18,6 @@ import kotlin.math.sin
  * 投影为正交（无透视除法）：近大远小的纵深由「分层视差 + 坡面明暗」模拟，取舍理由见
  * `docs/研究/接线/接线-3D.md` 透视取舍节；本 pass 不改 core/globe 共用投影契约。
  */
-
-/** 相机姿态 → 局部 km 坐标上屏投影；网格顶点与路线站点共用同一换算，不造第二份口径。 */
-private class SandboxRigProjection(
-    viewportWidth: Float,
-    viewportHeight: Float,
-    rig: CameraRig,
-) {
-    private val cx = viewportWidth / 2f
-    private val cy = viewportHeight / 2f
-
-    /** 距离 → 缩放：距离越近比例尺越大；基准距离取 [CameraRig.DEFAULT_DISTANCE]。 */
-    private val scale = viewportHeight * RIG_HEIGHT_RATIO *
-        (CameraRig.DEFAULT_DISTANCE / rig.distance).coerceIn(0.6, 1.8)
-
-    private val yawRad = Math.toRadians(rig.yawDeg)
-    private val tiltRad = Math.toRadians(rig.tiltDeg)
-    private val sinY = sin(yawRad)
-    private val cosY = cos(yawRad)
-    private val sinT = sin(tiltRad)
-    private val cosT = cos(tiltRad)
-
-    /** 平移偏移（世界 km → 屏幕 px）：双指同滑平移量直接扣到屏幕原点。 */
-    private val panX = (-rig.panEastKm * scale).toFloat()
-    private val panY = (-rig.panNorthKm * scale).toFloat()
-
-    /**
-     * 局部世界坐标 → 屏幕偏移。返回值附带视图深度 [depth]（沿视线方向分量，画家算法排序用）。
-     * yaw 绕上轴旋转，tilt 绕东轴俯仰；正交投影不做 Z 透视除法。
-     * 隆起抬升先乘垂直夸张系数（仅展示层拉伸，水平位置与高程取数不变）。
-     */
-    fun project(east: Double, north: Double, up: Double): ProjectedPoint {
-        val lift = up * SandboxConfig.TERRAIN_LIFT_EXAGGERATION
-        val e1 = east * cosY - north * sinY
-        val n1 = east * sinY + north * cosY
-        val n2 = n1 * cosT - lift * sinT
-        val depth = n1 * sinT + lift * cosT
-        val x = cx + e1 * scale + panX
-        val y = cy - n2 * scale + panY
-        return ProjectedPoint(Offset(x.toFloat(), y.toFloat()), depth)
-    }
-}
-
-/** 单点投影结果：屏幕坐标 + 视图深度。 */
-private data class ProjectedPoint(val offset: Offset, val depth: Double)
 
 /** 太阳光方向（东 / 北 / 上单位分量），由配置方位角 / 高度角在首次装配时算定一份。 */
 private val SUN_DIR: SandboxVec3 = SandboxVec3(
@@ -101,9 +56,9 @@ fun DrawScope.drawSandboxTerrain(mesh: SandboxTerrainMesh, rig: CameraRig) {
     entries.sortBy { it.depth }
 
     entries.forEach { entry ->
-        val pa = projected[entry.a].offset
-        val pb = projected[entry.b].offset
-        val pc = projected[entry.c].offset
+        val pa = projected[entry.a]
+        val pb = projected[entry.b]
+        val pc = projected[entry.c]
         val lit = faceLighting(mesh, entry.a, entry.b, entry.c)
         val path = Path().apply {
             moveTo(pa.x, pa.y)
@@ -152,8 +107,8 @@ fun DrawScope.drawSandboxTrails(scene: SandboxScene, rig: CameraRig) {
         if (points.size < 2) return@forEach
         points.zipWithNext { pa, pb ->
             val segment = Path().apply {
-                moveTo(pa.offset.x, pa.offset.y)
-                lineTo(pb.offset.x, pb.offset.y)
+                moveTo(pa.x, pa.y)
+                lineTo(pb.x, pb.y)
             }
             drawPath(
                 segment,
@@ -164,9 +119,6 @@ fun DrawScope.drawSandboxTrails(scene: SandboxScene, rig: CameraRig) {
         }
     }
 }
-
-/** 画面纵向占比：地形贴片按视口高度的比例落位，避免远近缩放时贴片飘出屏。 */
-private const val RIG_HEIGHT_RATIO: Float = 0.42f
 
 /** 行军路线线宽（dp）。 */
 private const val ROUTE_STROKE_DP: Int = 2

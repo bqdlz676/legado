@@ -154,6 +154,8 @@ fun SandboxScreenHost(
                         vYaw = 0f
                         vTilt = 0f
                     } else {
+                        // 双指转单指：先解锁旋转，否则剩下一根手指拖到全抬起前都转不动（旋转锁死）。
+                        rig.endPan()
                         // 单指拖动 → 旋转；1:1 跟手，任何平滑都会让手觉得画面黏在糖浆里。
                         rig.rotateBy((pan.x * ROTATE_SPEED_DEG).toDouble(), (pan.y * ROTATE_SPEED_DEG).toDouble())
                         val instYaw = pan.x * ROTATE_SPEED_DEG / dt
@@ -189,7 +191,8 @@ fun SandboxScreenHost(
                 }
             },
     ) {
-        // 绢帛暗底 + 势力面 + 河流贴地 + 地形隆起 + 城池光柱 + 战役路线叠加；[tick] 驱动帧节拍。
+        // 绢帛暗底 → 地形隆起 → 势力面 → 河流贴地 → 尾迹 → 城池光柱/标签；[tick] 驱动帧节拍。
+        // 地形是不透明填色面必须垫底：先前势力面/河流画在它前面，一有起伏就被整片盖没（层级倒置）。
         Canvas(modifier = Modifier.fillMaxSize()) {
             // tick 在这里被读：Compose 只重绘「读过且变了」的 State——此前 tick 只写不读，
             // 手势 / 惯性改完相机姿态画面纹丝不动。这一行把状态与画面接成一条线。
@@ -197,11 +200,11 @@ fun SandboxScreenHost(
             val frameTick = tick
             val frameStart = System.nanoTime()
             with(MapSilkWeave) { drawDarkSilkBase() }
-            drawSandboxPowers(activeScene, rig)
-            drawSandboxRivers(activeScene, rig.focus)
             drawSandboxTerrain(mesh, rig)
-            drawSandboxCities(activeScene, rig, System.currentTimeMillis(), labelPaint)
+            drawSandboxPowers(activeScene, rig)
+            drawSandboxRivers(activeScene, rig)
             drawSandboxTrails(activeScene, rig)
+            drawSandboxCities(activeScene, rig, System.currentTimeMillis(), labelPaint)
 
             val elapsedMs = (System.nanoTime() - frameStart) / 1_000_000.0
             // 最低档不再计数：否则每帧 slowFrames 自增 → 状态失效 → 立刻再重绘，成一圈自激空转。

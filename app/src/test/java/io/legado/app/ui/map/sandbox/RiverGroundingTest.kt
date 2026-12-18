@@ -104,34 +104,6 @@ class RiverGroundingTest {
     }
 
     @Test
-    fun `投影把锚点收进视口，高度越高落点越靠上`() {
-        val focus = LatLng(35.0, 110.0)
-        val anchors = listOf(LatLng(35.0, 105.0), LatLng(35.0, 115.0))
-        val proj = SandboxProjection.from(anchors, viewportW = 400f, viewportH = 400f, focus = focus)
-
-        val low = proj.project(35.0, 110.0, height = 0.0)
-        val high = proj.project(35.0, 110.0, height = 10.0)
-
-        assertTrue(low.x in 18f..382f)
-        assertTrue(low.y in 18f..382f)
-        assertTrue("高处向上浮（y 减小）", high.y < low.y)
-        assertNear(10.0, high.height, 1e-9)
-    }
-
-    @Test
-    fun `空锚点投影回落画布中心不抛异常`() {
-        val proj = SandboxProjection.from(
-            emptyList(),
-            viewportW = 400f,
-            viewportH = 400f,
-            focus = LatLng(35.0, 110.0),
-        )
-        val p = proj.project(35.0, 110.0, 0.0)
-        assertNear(200f.toDouble(), p.x.toDouble(), 1e-6)
-        assertNear(200f.toDouble(), p.y.toDouble(), 1e-6)
-    }
-
-    @Test
     fun `箭头净空对齐 30 米 × 零点零零九 夸张系数口径`() {
         assertNear(
             30.0 * DemTerrainElevation.VERTICAL_EXAGGERATION,

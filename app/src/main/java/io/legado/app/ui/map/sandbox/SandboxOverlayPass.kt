@@ -13,36 +13,13 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.sp
 import kotlin.math.PI
-import kotlin.math.cos
 import kotlin.math.sin
 
 /** 叠加实体 pass：势力贴地表色块 + 三级城池光柱 / 圆点 + 标签；颜色只走 [SandboxTokens]。 */
 
-/** 相机姿态 → 屏幕偏移；投影公式与地形 pass 同一口径，不造第二份。 */
-private class OverlayProjection(viewportWidth: Float, viewportHeight: Float, rig: CameraRig) {
-    private val cx = viewportWidth / 2f
-    private val cy = viewportHeight / 2f
-    private val scale = viewportHeight * RIG_HEIGHT_RATIO *
-        (CameraRig.DEFAULT_DISTANCE / rig.distance).coerceIn(0.6, 1.8)
-    private val yawRad = Math.toRadians(rig.yawDeg)
-    private val tiltRad = Math.toRadians(rig.tiltDeg)
-    private val sinY = sin(yawRad); private val cosY = cos(yawRad)
-    private val sinT = sin(tiltRad); private val cosT = cos(tiltRad)
-    private val panX = (-rig.panEastKm * scale).toFloat()
-    private val panY = (-rig.panNorthKm * scale).toFloat()
-
-    fun project(east: Double, north: Double, up: Double): Offset {
-        val lift = up * SandboxConfig.TERRAIN_LIFT_EXAGGERATION
-        val e1 = east * cosY - north * sinY
-        val n1 = east * sinY + north * cosY
-        val n2 = n1 * cosT - lift * sinT
-        return Offset((cx + e1 * scale + panX).toFloat(), (cy - n2 * scale + panY).toFloat())
-    }
-}
-
 /** 势力范围：多边形顶点采样地表高度，贴地表拼半透明色块 + 1px 虚线边界。 */
 fun DrawScope.drawSandboxPowers(scene: SandboxScene, rig: CameraRig) {
-    val proj = OverlayProjection(size.width, size.height, rig)
+    val proj = SandboxRigProjection(size.width, size.height, rig)
     scene.visiblePowers().forEach { power ->
         val surface = power.sampleSurface(scene.elevation)
         if (surface.size < 3) return@forEach
@@ -68,13 +45,14 @@ fun DrawScope.drawSandboxPowers(scene: SandboxScene, rig: CameraRig) {
 fun DrawScope.drawSandboxCities(
     scene: SandboxScene, rig: CameraRig, nowMs: Long, textPaint: Paint,
 ) {
-    val proj = OverlayProjection(size.width, size.height, rig)
+    val proj = SandboxRigProjection(size.width, size.height, rig)
     scene.cityRender().forEach { render ->
         val city = render.city
         val h = runCatching { scene.elevation.heightAt(city.lat, city.lng) }.getOrElse { 0.0 }
         val safeH = if (h.isFinite()) h.coerceAtLeast(0.0) else 0.0
         val (east, north) = LatLng(city.lat, city.lng).toLocalKm(rig.focus)
-        val ground = proj.project(east, north, safeH)
+        val projected = proj.project(east, north, safeH)
+        val ground = Offset(projected.x, projected.y)
         val color = Color(city.pillarColor())
         when {
             city.tier == CityTier.PASS_FERRY -> drawPassDot(ground, color, nowMs)
@@ -94,10 +72,11 @@ private fun DrawScope.drawPassDot(center: Offset, color: Color, nowMs: Long) {
 
 /** 都城光柱：底粗顶细半透明灯柱 + 柱顶印章点 + 预算内金粉（占领态下落）。 */
 private fun DrawScope.drawCapitalPillar(
-    scene: SandboxScene, city: CityNode, ground: Offset, proj: OverlayProjection,
+    scene: SandboxScene, city: CityNode, ground: Offset, proj: SandboxRigProjection,
     east: Double, north: Double, baseHeight: Double, color: Color, nowMs: Long,
 ) {
-    val top = proj.project(east, north, baseHeight + city.baseLift + city.pillarHeight())
+    val topPoint = proj.project(east, north, baseHeight + city.baseLift + city.pillarHeight())
+    val top = Offset(topPoint.x, topPoint.y)
     val column = Path().apply {
         moveTo(ground.x - BASE_R, ground.y); lineTo(top.x - TOP_R, top.y)
         lineTo(top.x + TOP_R, top.y); lineTo(ground.x + BASE_R, ground.y); close()
@@ -143,4 +122,3 @@ private const val TOP_R: Float = 2f
 private const val SHORT_PILLAR_PX_PER_UNIT: Float = 4.0f
 private const val PARTICLE_CYCLE_MS: Long = 1400L
 private const val LABEL_GAP_PX: Float = 6f
-private const val RIG_HEIGHT_RATIO: Float = 0.42f

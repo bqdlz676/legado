@@ -7,8 +7,6 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
  * 沙盘河流贴地绘制 pass（JVM 软渲染 / Compose Canvas 自绘，非 GLES shader；U10 D10）。
@@ -18,25 +16,22 @@ import kotlin.math.sin
  * 不做状态裁决。分层顺序：河道金线垫底 → 流向箭头压其上；颜色只走 [SandboxTokens]
  * 既有 token，不在本层另写色号。
  *
- * 贴地口径：河道每一点都带地形高度，投影时按 [SandboxConfig.GROUND_LIFT_PX_PER_UNIT]
- * 换算成屏幕抬升；箭头落点在地表高度之上再叠加 [RiverGrounding.ARROW_LIFT_UNITS]
- * 净空，不埋进地形褶皱。
+ * 投影口径：与地形 / 势力面 / 城池同一份 [SandboxRigProjection]（yaw / tilt / distance / pan
+ * 全跟），河道落点 = 局部 km 坐标 + 地表高度；箭头方向也按相机 yaw / tilt 旋到屏幕系，
+ * 地图转了箭头跟着转，不留静态投影的第二套数。
  */
-internal fun DrawScope.drawSandboxRivers(scene: SandboxScene, focus: LatLng) {
+internal fun DrawScope.drawSandboxRivers(scene: SandboxScene, rig: CameraRig) {
     val rivers = scene.visibleRivers()
     if (rivers.isEmpty()) return
-
-    val anchors = buildList {
-        rivers.forEach { river -> river.pts.forEach { add(it) } }
-    }
-    val proj = SandboxProjection.from(anchors, size.width, size.height, focus)
+    val proj = SandboxRigProjection(size.width, size.height, rig)
 
     rivers.forEach { river ->
         val (ground, flow) = RiverGrounding.groundAndAnchors(river, scene.elevation)
         if (ground.size < 2) return@forEach
 
-        val pts = ground.map {
-            val p = proj.project(it.lat, it.lng, it.height)
+        val pts = ground.map { s ->
+            val (east, north) = LatLng(s.lat, s.lng).toLocalKm(rig.focus)
+            val p = proj.project(east, north, s.height)
             Offset(p.x, p.y)
         }
         val strokeWidth = (river.valleyWidth * RIVER_STROKE_UNIT_PX.toDouble())
@@ -52,8 +47,9 @@ internal fun DrawScope.drawSandboxRivers(scene: SandboxScene, focus: LatLng) {
 
         flow.forEach { anchor ->
             val liftedHeight = anchor.sample.height + RiverGrounding.ARROW_LIFT_UNITS
-            val p = proj.project(anchor.sample.lat, anchor.sample.lng, liftedHeight)
-            drawFlowArrow(Offset(p.x, p.y), anchor.bearingDeg)
+            val (east, north) = LatLng(anchor.sample.lat, anchor.sample.lng).toLocalKm(rig.focus)
+            val p = proj.project(east, north, liftedHeight)
+            drawFlowArrow(Offset(p.x, p.y), proj.screenDirectionOf(anchor.bearingDeg))
         }
     }
 }
@@ -66,12 +62,11 @@ private fun pathThrough(pts: List<Offset>): Path = Path().apply {
 }
 
 /**
- * 流向箭头：以落点为中心的 V 形锋翼，朝向沿线方位角。
- * 屏幕方向由方位角换算：正北 → 向上（-y），正东 → 向右（+x）。
+ * 流向箭头：以落点为中心的 V 形锋翼，朝向由调用方从相机姿态旋出的屏幕单位向量给。
+ * 不在这里再算三角：方向只认 [SandboxRigProjection.screenDirectionOf] 一份。
  */
-private fun DrawScope.drawFlowArrow(center: Offset, bearingDeg: Double) {
-    val beta = Math.toRadians(bearingDeg)
-    val dir = Offset(sin(beta).toFloat(), -cos(beta).toFloat())
+private fun DrawScope.drawFlowArrow(center: Offset, dirUnit: Pair<Float, Float>) {
+    val dir = Offset(dirUnit.first, dirUnit.second)
     val size = ARROW_HEAD_SIZE_DP.dp.toPx()
     val tip = center + dir * size * 0.5f
     val back = center - dir * size * 0.5f
