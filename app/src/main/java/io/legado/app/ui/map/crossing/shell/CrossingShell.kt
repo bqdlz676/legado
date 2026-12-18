@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.audio.sfx.SfxPlaybackEntry
 import io.legado.app.help.audio.bgm.BgmController
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentPalette
@@ -198,6 +199,7 @@ fun CrossingCampaignShell(
     // 不挂「动画播完再下一步」的栅栏——快速连点/快进时弹簧直接改追新目标，不会错位。
     LaunchedEffect(autoPlay, host, briefOpen) {
         while (autoAdvanceAllowed(briefOpen, autoPlay)) {
+            val prev = history.lastOrNull()
             val next = host.step(overrides)
             // 推进前 history 末份即 prev；cue 只做两帧只读 diff，不改快照与结算口径。
             feedbackCues = feedbackCuesForAdvance(history, next)
@@ -206,6 +208,8 @@ fun CrossingCampaignShell(
             history = history + next
             // P1-5 阶段喂入：新快照交控制器裁决（分流委托分类器既有口径，壳层不反推胜败）。
             BgmController.checkSnapshotPhase(next, host.ownSideId)
+            // P2-12 推演反馈音：cue 逐条映射既有键，null 静音；闸门 / 去抖沿用既有播放链。
+            playAdvanceCues(prev, feedbackCues, next)
             if (snapshot.status != io.legado.app.ui.map.crossing.model.BattleStatus.ONGOING) {
                 autoPlay = false
                 break
@@ -384,6 +388,7 @@ fun CrossingCampaignShell(
                 onOpenPicker = { pickerOpen = true },
                 onPickCampaign = onPickCampaign,
                 onNext = {
+                    val prev = history.lastOrNull()
                     val next = host.step(overrides)
                     feedbackCues = feedbackCuesForAdvance(history, next)
                     snapshot = next
@@ -391,6 +396,8 @@ fun CrossingCampaignShell(
                     history = history + next
                     // P1-5 阶段喂入：新快照交控制器裁决（分流委托分类器既有口径，壳层不反推胜败）。
                     BgmController.checkSnapshotPhase(next, host.ownSideId)
+                    // P2-12 推演反馈音：cue 逐条映射既有键，null 静音；闸门 / 去抖沿用既有播放链。
+                    playAdvanceCues(prev, feedbackCues, next)
                 },
                 onToggleAuto = { autoPlay = !autoPlay },
                 onReset = {
@@ -499,6 +506,31 @@ internal fun feedbackCuesForAdvance(
     history: List<TurnSnapshot>,
     current: TurnSnapshot?,
 ): List<FeedbackCues.FeedbackCue> = FeedbackCues.cues(history.lastOrNull(), current)
+
+/**
+ * P2-12 推进点播放：cue 列表 + 终局边沿逐条映射可播键；null 键不触发。
+ * 三态 / 铃声态 / 音量 / 连点去抖全部在既有 SfxPlaybackEntry → InkSoundPool 链内裁决，
+ * 本函数不另写闸门、不手写时间窗；缺资产由播放层静默 no-op。
+ *
+ * 终局音只在「进行中 → 终局」那一边沿触发一次：终局后再点下一步控制器回吐同一快照，
+ * 由 prev 已终局的状态挡住重复重播，与 BGM finale 边沿口径对齐。
+ *
+ * @param prev 上一回合快照（history 末份）；首帧 / 重置后首步为 null。
+ * @param cues 本回合反馈提示（[feedbackCuesForAdvance] 产出）。
+ * @param next 新快照。
+ */
+internal fun playAdvanceCues(
+    prev: TurnSnapshot?,
+    cues: List<FeedbackCues.FeedbackCue>,
+    next: TurnSnapshot?,
+) {
+    CuePlaybackPlan.keys(cues).forEach { SfxPlaybackEntry.trigger(it) }
+    val prevTerminal = prev != null && prev.status != io.legado.app.ui.map.crossing.model.BattleStatus.ONGOING
+    val nextTerminal = next != null && next.status != io.legado.app.ui.map.crossing.model.BattleStatus.ONGOING
+    if (!prevTerminal && nextTerminal) {
+        CuePlaybackPlan.terminalKey(next)?.let { SfxPlaybackEntry.trigger(it) }
+    }
+}
 
 // ── GOTY-26 开场简报：投影展示态映射 + 自动推演门控（纯 JVM，表驱动单测覆盖） ──
 
