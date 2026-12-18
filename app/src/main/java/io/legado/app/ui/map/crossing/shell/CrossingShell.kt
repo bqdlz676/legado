@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentPalette
+import io.legado.app.ui.map.crossing.engine.CampaignBrief
 import io.legado.app.ui.map.crossing.engine.CampaignController
 import io.legado.app.ui.map.crossing.engine.FeedbackCues
 import io.legado.app.ui.map.crossing.model.BranchCompareAssembly
@@ -91,12 +92,16 @@ fun CrossingCampaignShell(
     var feedbackCues by remember { mutableStateOf<List<FeedbackCues.FeedbackCue>>(emptyList()) }
     var archived by remember { mutableStateOf<List<BranchSnapshot>>(emptyList()) }
     var compareSession by remember { mutableStateOf<CompareSession?>(null) }
+    // GOTY-26 开场简报：首帧（首次 host.step 之前）对静态定义取只读投影；弹层存续期间门控
+    // 自动推演（手动下一步不受门控），关闭弹层后门控解除。重置战局时重新取简报并再开弹层。
+    var brief by remember { mutableStateOf(CampaignBrief.brief(host.definition)) }
+    var briefOpen by remember { mutableStateOf(true) }
 
     // 自动推演：单一协程逐回合驱动（不为每步另起 sleep，避免长局 N 个协程堆积）。
     // 节拍由纯函数 [beatDelayMs] 按事件档位 + 回合进度计算；状态先推进，弹簧动画跟随新状态，
     // 不挂「动画播完再下一步」的栅栏——快速连点/快进时弹簧直接改追新目标，不会错位。
-    LaunchedEffect(autoPlay, host) {
-        while (autoPlay) {
+    LaunchedEffect(autoPlay, host, briefOpen) {
+        while (autoAdvanceAllowed(briefOpen, autoPlay)) {
             val next = host.step(overrides)
             // 推进前 history 末份即 prev；cue 只做两帧只读 diff，不改快照与结算口径。
             feedbackCues = feedbackCuesForAdvance(history, next)
@@ -116,6 +121,8 @@ fun CrossingCampaignShell(
         archivedCount = archived.size,
         currentAlive = snapshot.corps.isNotEmpty(),
     )
+    // GOTY-26 简报视图：标题 / 年代等缺项经投影置 null，顶栏与弹层共用这份展示态。
+    val briefView = mapBriefToView(brief)
 
     Box(
         modifier = modifier
@@ -188,7 +195,7 @@ fun CrossingCampaignShell(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BasicText(
-                    text = host.definition.title.ifBlank { "推演战场" },
+                    text = briefView.title ?: "推演战场",
                     style = TextStyle(
                         color = Color(CrossingTokens.textPrimary),
                         fontSize = 20.sp,
@@ -197,7 +204,7 @@ fun CrossingCampaignShell(
                 )
                 Spacer(Modifier.width(10.dp))
                 BasicText(
-                    text = host.definition.era,
+                    text = briefBlank(briefView.era),
                     style = TextStyle(
                         color = Color(CrossingTokens.textSecondary),
                         fontSize = 12.sp,
@@ -264,6 +271,8 @@ fun CrossingCampaignShell(
                     history = listOf(host.snapshot())
                     feedbackCues = emptyList()
                     compareSession = null
+                    brief = CampaignBrief.brief(host.definition)
+                    briefOpen = true
                 },
                 onSaveBranch = { archived = archived + host.saveBranch() },
                 onCompare = {
@@ -286,6 +295,15 @@ fun CrossingCampaignShell(
             BranchCompareShell(
                 session = session,
                 onClose = { compareSession = null },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
+        // GOTY-26 开场简报弹层：首帧入场展示双方兵力 / 胜利条件 / 地形天候；关闭前不进入自动推演。
+        if (briefOpen) {
+            BriefOverlay(
+                brief = brief,
+                onClose = { briefOpen = false },
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -313,6 +331,67 @@ internal fun feedbackCuesForAdvance(
     history: List<TurnSnapshot>,
     current: TurnSnapshot?,
 ): List<FeedbackCues.FeedbackCue> = FeedbackCues.cues(history.lastOrNull(), current)
+
+// ── GOTY-26 开场简报：投影展示态映射 + 自动推演门控（纯 JVM，表驱动单测覆盖） ──
+
+/** 简报侧别展示态：兵力 / 军数取自 [CampaignBrief.SideBrief]；name 为 null 表示阵营名缺失。 */
+internal data class BriefSideView(
+    val sideId: String,
+    val name: String?,
+    val strength: Double,
+    val armyCount: Int,
+)
+
+/** 简报弹层展示态：缺项一律置 null，弹层按 [BRIEF_PLACEHOLDER] 留白，不编假文案。 */
+internal data class BriefView(
+    val title: String?,
+    val era: String?,
+    val context: String?,
+    val sides: List<BriefSideView>,
+    val victoryText: String?,
+    val maxTurns: Int?,
+    val focusLabel: String?,
+    val weatherLabel: String?,
+    val ridgeCount: Int,
+    val riverCount: Int,
+    val missing: List<String>,
+)
+
+/** 缺项统一占位灰字：标题 / 年代 / 天候等空白槽位只出「—」，不补默认数字或文案。 */
+internal const val BRIEF_PLACEHOLDER = "—"
+
+/** 投影结果 → 弹层展示态纯映射：只读入参、不回写；同一份结果两次映射逐字相等。 */
+internal fun mapBriefToView(brief: CampaignBrief.CampaignBriefResult): BriefView = BriefView(
+    title = brief.title,
+    era = brief.era,
+    context = brief.context,
+    sides = brief.sides.map { side ->
+        BriefSideView(
+            sideId = side.sideId,
+            name = side.name,
+            strength = side.initialStrength,
+            armyCount = side.armyCount,
+        )
+    },
+    victoryText = brief.victory?.text,
+    maxTurns = brief.maxTurns,
+    focusLabel = brief.terrain.focusLabel,
+    weatherLabel = brief.terrain.weatherLabel,
+    ridgeCount = brief.terrain.ridgeCount,
+    riverCount = brief.terrain.riverCount,
+    missing = brief.missing,
+)
+
+/** 空标量 → 占位灰字：null / 空白串统一回落 [BRIEF_PLACEHOLDER]，不留空白槽。 */
+internal fun briefBlank(value: String?): String =
+    value?.takeIf { it.isNotBlank() } ?: BRIEF_PLACEHOLDER
+
+/**
+ * 自动推演门控：弹层存续期间不进入自动推演；关闭后门控解除，按 [autoPlay] 原口径。
+ * 手动下一步不受本门控约束（规格仅约束自动推进）。
+ */
+internal fun autoAdvanceAllowed(briefOpen: Boolean, autoPlay: Boolean): Boolean =
+    !briefOpen && autoPlay
 
 /**
  * 回合下标钳制纯函数：线长异步由 0 变非 0 时下标不得越界；maxTurns=0 时回落到 0，
@@ -1127,6 +1206,125 @@ private fun ShellButton(text: String, enabled: Boolean, onClick: () -> Unit) {
             .pointerInput(text) { detectTapGestures(if (enabled) ({ onClick() }) else ({})) }
             .padding(horizontal = 12.dp, vertical = 6.dp),
     )
+}
+
+/**
+ * GOTY-26 开场简报弹层：首帧入场展示双方兵力 / 胜利条件 / 地形天候。
+ * 缺项经投影置 null，按 [BRIEF_PLACEHOLDER] 留白；不编兵力、胜利条件或天候文案。
+ * 纯展示子组件：不持有引擎状态、不回写控制器；关闭只回写弹层显隐。
+ */
+@Composable
+private fun BriefOverlay(
+    brief: CampaignBrief.CampaignBriefResult,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val view = mapBriefToView(brief)
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color(CrossingTokens.bgPage).copy(alpha = 0.86f))
+            .padding(20.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color(CrossingTokens.bgSurface).copy(alpha = 0.92f))
+                .border(1.dp, Color(CrossingTokens.colorDivider), RoundedCornerShape(10.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BasicText(
+                    text = briefBlank(view.title),
+                    style = TextStyle(
+                        color = Color(CrossingTokens.textPrimary),
+                        fontSize = 18.sp,
+                        fontFamily = InkFonts.composeTitleFamily,
+                    ),
+                )
+                Spacer(Modifier.weight(1f))
+                BasicText(
+                    text = briefBlank(view.era),
+                    style = TextStyle(
+                        color = Color(CrossingTokens.textSecondary),
+                        fontSize = 12.sp,
+                        fontFamily = InkFonts.composeFamily,
+                    ),
+                )
+            }
+            BasicText(
+                text = briefBlank(view.context),
+                style = TextStyle(
+                    color = Color(CrossingTokens.textSecondary),
+                    fontSize = 12.sp,
+                    fontFamily = InkFonts.composeFamily,
+                ),
+            )
+
+            // 双方兵力：名称缺失按 sideId 兜底（引擎口径）；兵力 / 军数不编默认值。
+            view.sides.forEach { side ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    BasicText(
+                        text = side.name ?: side.sideId,
+                        style = TextStyle(
+                            color = Color(CrossingTokens.textPrimary),
+                            fontSize = 13.sp,
+                            fontFamily = InkFonts.composeFamily,
+                        ),
+                        modifier = Modifier.width(96.dp),
+                    )
+                    BasicText(
+                        text = "兵力 ${side.strength.round1()}｜${side.armyCount} 支",
+                        style = TextStyle(
+                            color = Color(CrossingTokens.textSecondary),
+                            fontSize = 12.sp,
+                            fontFamily = InkFonts.composeFamily,
+                        ),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+
+            BriefRow(label = "胜利条件", value = view.victoryText)
+            BriefRow(
+                label = "地形天候",
+                value = listOfNotNull(view.focusLabel, view.weatherLabel)
+                    .ifEmpty { listOf("山脊 ${view.ridgeCount}｜河流 ${view.riverCount}") }
+                    .joinToString("；"),
+            )
+
+            Spacer(Modifier.height(2.dp))
+            ShellButton("开始推演", enabled = true, onClick = onClose)
+        }
+    }
+}
+
+/** 简报弹层一行：左标签暖金，右文案缺项回落占位灰字。 */
+@Composable
+private fun BriefRow(label: String, value: String?) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        BasicText(
+            text = label,
+            style = TextStyle(
+                color = Color(CrossingTokens.brandGold),
+                fontSize = 12.sp,
+                fontFamily = InkFonts.composeFamily,
+            ),
+            modifier = Modifier.width(72.dp),
+        )
+        BasicText(
+            text = briefBlank(value),
+            style = TextStyle(
+                color = Color(CrossingTokens.textSecondary),
+                fontSize = 12.sp,
+                fontFamily = InkFonts.composeFamily,
+            ),
+            modifier = Modifier.weight(1f),
+        )
+    }
 }
 
 // ── 取色与小工具 ────────────────────────────────────────────
