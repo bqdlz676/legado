@@ -13,7 +13,7 @@
 
 | 角色 | 字体 | 策略 | 打包子集 | 体积 | 兜底 |
 |---|---|---|---|---|---|
-| 正文宋体 | Noto Serif CJK SC Regular | 预载，font-display: swap | `NotoSerifSC-Regular.otf` | 146.2KB | 系统 serif |
+| 正文宋体 | Noto Serif CJK SC Regular | 预载，font-display: swap | `NotoSerifSC-Regular.otf` | 196.0KiB | 系统 serif |
 | 标题 | Noto Serif CJK SC SemiBold | 首屏阻塞，swap，不允许 FOIT | `NotoSerifSC-SemiBold.otf` | 147.9KB | 系统 serif 加粗 |
 | 注音小字 | Noto Sans CJK SC Light 10sp | 延迟加载 | `NotoSansSC-Light.otf` | 104.1KB | 系统 sans |
 | 数字 / 年份 | Inter Regular（tnum） | numbers only 极小子集，按需 | `Inter-TabularNumbers.ttf` | 2.9KB | 系统 sans |
@@ -21,12 +21,14 @@
 
 ## 字表口径
 
-- 字表文件：`chars/luowen-core.txt`，由内置读物词频 top550 汉字 + 灵魂闭环 /
-  纪年 / 气泡 / 启动落款 / 搜索页必覆盖字 + ASCII 与中文标点组成（共 653 个可用字符）。
-- 规格目标「正文常用 2500 字」是 web 端 woff2 口径；Android 内嵌 OTF 在 200KB
-  红线内裁不下 2500 个 CJK 字形，故按体积红线取核心高频字表，生僻字回落系统
-  全量 CJK 字。后续如需扩字，调 `subset_generate.py --top-n` 并重跑，体积超红线
-  脚本会直接报错拒绝打包。
+- 正文字表：`chars/luowen-body.txt`，保核心 583 汉字 + 真实 UI 文案词频 top170
+  补字，共 753 汉字 + ASCII/中文标点 = 823 个可用字符；标题 / 注音两角色仍用
+  `chars/luowen-core.txt`（653 字符）。
+- 规格目标「正文常用 2500 字」是 web 端 woff2 口径。2026-12-18 fontTools 4.68.0
+  实测：2500 常用字 OTF/CFF 726196B（709.2KiB）、TTF/glyf 906908B（885.7KiB），
+  Android 不能直接加载 woff2，两格式均超 200KiB 红线，2500 字不可达；OTF 在红线内
+  约可装 900 常用字。故正文按体积红线取核心高频字表，生僻字回落系统全量 CJK 字。
+  后续如需扩字，调 `subset_generate.py --top-n` 并重跑，体积超红线脚本会直接报错拒绝打包。
 - 重写字表：`python3 subset_generate.py --refresh-chars --books-dir ../../books`。
 
 ## 许可红线
@@ -64,12 +66,12 @@ python3 subset_generate.py --noto-dir /usr/share/fonts/opentype/noto \
 全绿 `exit 0`，任一不符 `exit 1` 并打印差在哪。**重建前后各跑一次**：前一次证明
 「基线没被动过」，后一次证明「重建结果与账一致」——这就是「重建一次不改变体积与覆盖」的自证闭环。
 
-## 654 与 653 差的那 1 个是什么（glyphUnmapped）
+## glyphs 与 coveredChars 差的那 1 个是什么（glyphUnmapped）
 
-正文子集 `glyphs=654`、`coveredChars=653`，差 1 个不是丢字，是 `.notdef`：子集器在
-`notdef_outline=True` 下强制保留的轮廓占位字形，设计上永远不进 cmap。同理
-`Inter-TabularNumbers.ttf` 有 14 个、`JetBrainsMono-Regular.ttf` 有 3 个「无名字形」，
-那是 GSUB `tnum` / `kern` 的替代形，只能经特性触达。逐角色拆解已写进
-`coverage.json` 的 `jobs[].glyphUnmapped`（schema v2）。
+正文子集 `glyphs=824`、`coveredChars=823`（标题 / 注音两角色为 654 / 653），差 1 个
+不是丢字，是 `.notdef`：子集器在 `notdef_outline=True` 下强制保留的轮廓占位字形，
+设计上永远不进 cmap。同理 `Inter-TabularNumbers.ttf` 有 14 个、
+`JetBrainsMono-Regular.ttf` 有 3 个「无名字形」，那是 GSUB `tnum` / `kern` 的替代形，
+只能经特性触达。逐角色拆解已写进 `coverage.json` 的 `jobs[].glyphUnmapped`（schema v2）。
 
 **判缺字只看 `missingChars`，不看 `glyphs - coveredChars`**——后者永远差至少 1。

@@ -5,12 +5,12 @@
     {
       "role": "BODY_SERIF",
       "file": "NotoSerifSC-Regular.otf",
-      "bytes": 149760,
+      "bytes": 200680,
       "budgetBytes": 204800,
-      "glyphs": 654,
+      "glyphs": 824,
       "source": "Noto Serif CJK SC Regular (SIL OFL 1.1)",
       "license": "OFL-1.1",
-      "coveredChars": 653,
+      "coveredChars": 823,
       "missingChars": "",
       "glyphUnmapped": {
         "notdef": 1,
