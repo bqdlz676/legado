@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui.map.crossing.engine.CampaignController
+import io.legado.app.ui.map.crossing.engine.FeedbackCues
 import io.legado.app.ui.map.crossing.model.BranchCompareAssembly
 import io.legado.app.ui.map.crossing.model.BranchSnapshot
 import io.legado.app.ui.map.crossing.model.CompareEntry
@@ -85,6 +86,9 @@ fun CrossingCampaignShell(
     // B10 接线：当前线逐回合不可变快照留档（对比装配只消费这份历史，不回写活控制器）；
     // archived 为手动分支存档；compareSession 非空时双栏对比面板覆盖在军图之上。
     var history by remember { mutableStateOf(listOf(host.snapshot())) }
+    // GOTY-33 接线：本回合两帧 diff 产出的反馈提示（只读留档，供下方提示条与下游演出/音效消费）。
+    // 仅由两处推进点覆写，不参与结算与播放判定；重置战局时一并清空，避免旧 cue 残留到新局。
+    var feedbackCues by remember { mutableStateOf<List<FeedbackCues.FeedbackCue>>(emptyList()) }
     var archived by remember { mutableStateOf<List<BranchSnapshot>>(emptyList()) }
     var compareSession by remember { mutableStateOf<CompareSession?>(null) }
 
@@ -93,9 +97,12 @@ fun CrossingCampaignShell(
     // 不挂「动画播完再下一步」的栅栏——快速连点/快进时弹簧直接改追新目标，不会错位。
     LaunchedEffect(autoPlay, host) {
         while (autoPlay) {
-            snapshot = host.step(overrides)
+            val next = host.step(overrides)
+            // 推进前 history 末份即 prev；cue 只做两帧只读 diff，不改快照与结算口径。
+            feedbackCues = feedbackCuesForAdvance(history, next)
+            snapshot = next
             overrides = emptyMap()
-            history = history + snapshot
+            history = history + next
             if (snapshot.status != io.legado.app.ui.map.crossing.model.BattleStatus.ONGOING) {
                 autoPlay = false
                 break
@@ -227,6 +234,7 @@ fun CrossingCampaignShell(
                 .padding(12.dp),
         ) {
             EventLog(snapshot.events)
+            FeedbackCueStrip(feedbackCues)
             Spacer(Modifier.height(8.dp))
             CorpsRoster(
                 snapshot = snapshot,
@@ -241,9 +249,11 @@ fun CrossingCampaignShell(
                 canCompare = entry.canCompare,
                 archivedCount = archived.size,
                 onNext = {
-                    snapshot = host.step(overrides)
+                    val next = host.step(overrides)
+                    feedbackCues = feedbackCuesForAdvance(history, next)
+                    snapshot = next
                     overrides = emptyMap()
-                    history = history + snapshot
+                    history = history + next
                 },
                 onToggleAuto = { autoPlay = !autoPlay },
                 onReset = {
@@ -252,6 +262,7 @@ fun CrossingCampaignShell(
                     overrides = emptyMap()
                     autoPlay = false
                     history = listOf(host.snapshot())
+                    feedbackCues = emptyList()
                     compareSession = null
                 },
                 onSaveBranch = { archived = archived + host.saveBranch() },
@@ -292,6 +303,16 @@ internal fun compareRenderMode(snapshot: TurnSnapshot?): CompareRender = when {
     snapshot.corps.isEmpty() -> CompareRender.EMPTY_NOTE
     else -> CompareRender.ROWS
 }
+
+/**
+ * GOTY-33 推进点接线：以历史线末份快照为 prev、新快照为 current，算本回合反馈提示。
+ * 纯函数，不读 Compose 状态、不改入参；历史为空（首帧 / 重置后首步）时 prev 为 null，
+ * [FeedbackCues.cues] 回落空列表不抛。两处推进点（自动 / 手动下一步）共用本口径。
+ */
+internal fun feedbackCuesForAdvance(
+    history: List<TurnSnapshot>,
+    current: TurnSnapshot?,
+): List<FeedbackCues.FeedbackCue> = FeedbackCues.cues(history.lastOrNull(), current)
 
 /**
  * 回合下标钳制纯函数：线长异步由 0 变非 0 时下标不得越界；maxTurns=0 时回落到 0，
@@ -821,6 +842,27 @@ private fun EventLog(events: List<EventEntry>) {
                     color = Color(CrossingTokens.textSecondary),
                     fontSize = 11.sp,
                     fontFamily = InkFonts.composeFamily,
+                ),
+            )
+        }
+    }
+}
+
+/**
+ * 反馈提示只读条（GOTY-33）：只复述两帧快照间可核对的事实（兵力 / 士气 / 存亡 / 暴露转折），
+ * 不拼说教句、不反推未观测事实；空列表不占位，取末三条与事件条同档视觉层级。
+ */
+@Composable
+private fun FeedbackCueStrip(cues: List<FeedbackCues.FeedbackCue>) {
+    if (cues.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        cues.takeLast(3).forEach { cue ->
+            BasicText(
+                text = "· ${cue.corpsName}｜${cue.kind.cueLabel()}",
+                style = TextStyle(
+                    color = Color(CrossingTokens.textSecondary),
+                    fontSize = 11.sp,
+                    fontFamily = FontFamily.Serif,
                 ),
             )
         }
@@ -1360,6 +1402,17 @@ private fun Intent.label(): String = when (this) {
     Intent.RAPID -> "急行军"
     Intent.CONTINUE -> "续进"
     Intent.HOLD -> "据守"
+}
+
+/** 反馈提示类别中文短标：仅用于只读条复述事实，不映射颜色 / 音色。 */
+private fun FeedbackCues.CueKind.cueLabel(): String = when (this) {
+    FeedbackCues.CueKind.STRENGTH_LOSS -> "兵力损失"
+    FeedbackCues.CueKind.MORALE_DROP -> "士气下降"
+    FeedbackCues.CueKind.ROUTED -> "溃散"
+    FeedbackCues.CueKind.SURRENDERED -> "投降"
+    FeedbackCues.CueKind.CORPS_LOST_IN_ORDER -> "缺编"
+    FeedbackCues.CueKind.CORPS_APPEARED -> "归建"
+    FeedbackCues.CueKind.CONTACT_EXPOSED -> "暴露接敌"
 }
 
 private fun io.legado.app.ui.map.crossing.model.Morale.label(): String = when (this) {
