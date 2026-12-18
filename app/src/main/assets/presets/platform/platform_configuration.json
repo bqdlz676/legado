@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "default_tier": "balanced",
+  "tiers": {
+    "low": {
+      "render_backend": "gles",
+      "material_bundle": "bundle_low",
+      "shadow": false,
+      "volumetric_fog": false,
+      "bloom": false,
+      "point_lights": false,
+      "reflections": false
+    },
+    "balanced": {
+      "render_backend": "gles",
+      "material_bundle": "bundle_balanced",
+      "shadow": true,
+      "volumetric_fog": true,
+      "bloom": false,
+      "point_lights": true,
+      "reflections": false
+    },
+    "high": {
+      "render_backend": "vulkan",
+      "material_bundle": "bundle_high",
+      "shadow": true,
+      "volumetric_fog": true,
+      "bloom": true,
+      "point_lights": true,
+      "reflections": true
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "grand_view_garden",
+  "temperature": 16.0,
+  "rainfall": 0.35,
+  "snow_cover": 0.0,
+  "surface_material": "grass_mixed",
+  "generation_rule": "rule_grand_view",
+  "weather": {
+    "skybox": "skybox_mild",
+    "sun_angle_deg": 55.0,
+    "fog_key": null,
+    "ibl": "ibl_mild",
+    "water_material": "water_pond",
+    "intensity": 0.5
+  }
+}

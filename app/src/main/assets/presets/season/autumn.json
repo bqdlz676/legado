@@ -5,6 +5,19 @@
   "fog_start": 240.0,
   "fog_end": 820.0,
   "fog_color": "#EADFC6",
+  "fog_transition": {
+    "initial_fog": 0.1,
+    "mid_duration_ms": 500,
+    "max_time_ms": 1800
+  },
+  "weather": {
+    "skybox": "skybox_autumn",
+    "sun_angle_deg": 48.0,
+    "fog_key": null,
+    "ibl": "ibl_autumn",
+    "water_material": "water_autumn",
+    "intensity": 0.5
+  },
   "flora_tokens": [
     { "token": "chrysanthemum", "label": "秋菊" }
   ],
