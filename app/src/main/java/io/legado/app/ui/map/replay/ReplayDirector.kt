@@ -67,6 +67,12 @@ class ReplayDirector(
     private val appliedEvents = mutableSetOf<String>()
     private val routStartMs = mutableMapOf<String, Long>()
 
+    /**
+     * 阈值条件被兜底拒绝（阈值缺失 / 非法）的事件去重键：条件事件每帧重判，
+     * 告警只登记一次，避免不满足条件的事件每刷一帧就往台账里灌一条。
+     */
+    private val conditionRejectedKeys = mutableSetOf<String>()
+
     // ── 推演时钟 ──
 
     var playing: Boolean = false
@@ -251,7 +257,7 @@ class ReplayDirector(
         campaign.events.forEachIndexed { index, event ->
             val key = "${event.targetId}#$index"
             if (appliedEvents.contains(key)) return@forEachIndexed
-            val triggered = event.turn?.let { current >= it } ?: conditionTriggered(event)
+            val triggered = event.turn?.let { current >= it } ?: conditionTriggered(key, event)
             if (!triggered) return@forEachIndexed
 
             // 边界：目标棋子 id 在战役中不存在；记告警不抛异常，事件仍登记为已点燃，不重复结算。
@@ -348,8 +354,33 @@ class ReplayDirector(
         }
     }
 
-    /** 条件触发事件（如兵力低于阈值）：本版本种子无兵力衰减，兜底为不触发。 */
-    private fun conditionTriggered(event: BattleEvent): Boolean = false
+    /**
+     * 条件触发事件（`turn = null`，按兵力阈值判定；口径对齐活栈 TriggerEngine.matches）。
+     *
+     * 条件字段真实 schema：回放事件模型无独立 trigger 子对象，阈值走事件 [BattleEvent.value]
+     * 整数字串承载（与 STRENGTH_CHANGE 的数值 value 同口径）；`turn` 为 null 即表示
+     * 「按兵力条件触发」（见 BattleModels.BattleEvent 的 turn 注释）。
+     *
+     * 判定语义：目标兵力 **严格低于** 阈值（`strength < threshold`）才点燃，等于 / 高于
+     * 均不触发——对齐活栈 `subject.strength >= strengthBelow` 即不命中的既有口径，不另造数值。
+     * 兜底：阈值缺失 / 非整数、目标棋子查不到时回落不触发（不误点燃）；非法阈值告警只记一次
+     * （[conditionRejectedKeys] 去重），条件事件每帧重判不会刷屏。一次性语义由派发层
+     * [appliedEvents] 去重键兜底，点燃后不重复结算。
+     */
+    private fun conditionTriggered(key: String, event: BattleEvent): Boolean {
+        val threshold = event.value?.trim()?.toIntOrNull()
+        if (threshold == null) {
+            if (conditionRejectedKeys.add(key)) {
+                recordWarning(
+                    "事件「${event.reason}」：兵力阈值条件缺失或非法" +
+                        "（value=${event.value}），目标 ${event.targetId} 未生效",
+                )
+            }
+            return false
+        }
+        val target = armies.firstOrNull { it.id == event.targetId } ?: return false
+        return target.strength < threshold
+    }
 
     /**
      * 解析 SET_TARGET 的 value 坐标串，格式 "lat,lng"；非法 / 缺项返回 null，由调用方记告警。

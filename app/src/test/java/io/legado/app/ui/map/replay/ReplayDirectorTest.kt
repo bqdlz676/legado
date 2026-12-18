@@ -247,6 +247,93 @@ class ReplayDirectorTest {
         assertFalse(BattleArrow.fromPiece(ambush, SideRole.OWN) != null)
     }
 
+    // ── 兵力阈值条件触发（GOTY 单 4，审计第五节单 4：回放条件触发事件落地）──
+
+    /**
+     * 构造一条 `turn = null` 的兵力阈值条件事件战役；阈值走事件 value 整数字串承载，
+     * 与活栈 TriggerEngine 的 strengthBelow 口径对齐，不另造平衡数值。
+     */
+    private fun conditionDirector(
+        strength: Int,
+        threshold: String?,
+        action: EventAction = EventAction.SURRENDER,
+    ): ReplayDirector {
+        val piece = ArmyPiece("c1", "条件军", "a", 35.0, 112.0, strength, "regular",
+            Morale.STEADY, Intent.ADVANCE)
+        val campaign = Campaign(
+            id = "cond-test", title = "阈值条件", era = "", context = "",
+            rounds = 10,
+            sides = listOf(
+                BattleSide("a", "甲", SideRole.OWN),
+                BattleSide("b", "乙", SideRole.ENEMY),
+            ),
+            armies = listOf(piece),
+            phases = emptyList(),
+            events = listOf(
+                BattleEvent(turn = null, targetId = "c1", action = action,
+                    value = threshold, reason = "兵力跌破阈值"),
+            ),
+            dailyLi = 50,
+        )
+        return director(campaign = campaign).first
+    }
+
+    @Test
+    fun `阈值条件：兵力高于或等于阈值不触发`() {
+        val above = conditionDirector(strength = 10, threshold = "5")
+        above.update(0)
+        var piece = above.armies().first { it.id == "c1" }
+        assertEquals("兵力高于阈值不得点燃", Morale.STEADY, piece.morale)
+        assertTrue("未触发不应产生告警", above.warnings.isEmpty())
+
+        // 严格低于语义：兵力等于阈值同样不触发（对齐活栈 strength >= 阈值即不命中）。
+        val equal = conditionDirector(strength = 5, threshold = "5")
+        equal.update(0)
+        piece = equal.armies().first { it.id == "c1" }
+        assertEquals("兵力等于阈值不属于跌破，不得点燃", Morale.STEADY, piece.morale)
+        assertTrue(equal.warnings.isEmpty())
+    }
+
+    @Test
+    fun `阈值条件：兵力跌破阈值当回合触发`() {
+        val director = conditionDirector(strength = 4, threshold = "5")
+        director.update(0)
+        val piece = director.armies().first { it.id == "c1" }
+        assertEquals("跌破阈值当回合即点燃投降动作", Morale.ROUT, piece.morale)
+        assertTrue(piece.isRout)
+        assertTrue("触发落地不应产生告警", director.warnings.isEmpty())
+    }
+
+    @Test
+    fun `阈值条件：已触发不重复结算`() {
+        val director = conditionDirector(strength = 4, threshold = "5", action = EventAction.CAPTURE)
+        director.update(0)
+        director.update(0)
+        val piece = director.armies().first { it.id == "c1" }
+        assertTrue("条件点燃后被俘位落地", piece.surrendered)
+        assertTrue("被俘未死，alive 仍为 true", piece.alive)
+        assertTrue("重复帧不得二次结算告警", director.warnings.isEmpty())
+    }
+
+    @Test
+    fun `阈值条件：字段缺失或非法回落兜底不崩不误触发`() {
+        val missing = conditionDirector(strength = 10, threshold = null)
+        missing.update(0)
+        var piece = missing.armies().first { it.id == "c1" }
+        assertEquals("缺阈值不得误触发", Morale.STEADY, piece.morale)
+        assertTrue(
+            "缺失阈值应登记一条兜底告警：${missing.warnings}",
+            missing.warnings.any { it.contains("兵力阈值") && it.contains("value=null") },
+        )
+
+        val illegal = conditionDirector(strength = 10, threshold = "below")
+        illegal.update(0)
+        illegal.update(0)
+        piece = illegal.armies().first { it.id == "c1" }
+        assertEquals("非法阈值不得误触发", Morale.STEADY, piece.morale)
+        assertEquals("非法阈值告警每事件只记一次，不得逐帧刷屏", 1, illegal.warnings.size)
+    }
+
     private class MutableLongClock(var value: Long) {
         fun get(): Long = value
         fun set(v: Long) { value = v }
