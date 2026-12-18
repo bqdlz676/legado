@@ -362,6 +362,7 @@ fun CrossingCampaignShell(
             FeedbackCueStrip(feedbackCues)
             Spacer(Modifier.height(8.dp))
             CorpsRoster(
+                host = host,
                 snapshot = snapshot,
                 overrides = overrides,
                 weatherCondition = host.definition.weather?.condition,
@@ -1253,6 +1254,7 @@ private fun FeedbackCueStrip(cues: List<FeedbackCues.FeedbackCue>) {
 
 @Composable
 private fun CorpsRoster(
+    host: CampaignController,
     snapshot: TurnSnapshot,
     overrides: Map<String, Intent>,
     weatherCondition: String?,
@@ -1418,6 +1420,29 @@ private fun CorpsRoster(
             // 长按展开的意图面板：12 意图命中区全列，点选直改，不再走点按循环。
             val selected = overrides[corpsId]
                 ?: aliveCorps.firstOrNull { it.id == corpsId }?.intent
+            // 只读风险预演（GOTY-37）：选中军快照 + 其余在册军队交 RiskPreview 估算；
+            // 只展示档位 / 旗标文案，不改算军队状态、不推进回合。天候与投影沿用控制器既有口径，
+            // 缺省（null）由预演层按晴朗基准与跳过距离核验兜底，壳层不另补默认值。
+            val selectedCorps = aliveCorps.firstOrNull { it.id == corpsId }
+            val riskPreview = RiskPreviewWire.assessSelection(
+                selected = selectedCorps,
+                all = snapshot.corps,
+                weatherCondition = host.definition.weather?.condition,
+                projection = host.projection,
+            )
+            BasicText(
+                text = RiskPreviewWire.summarize(riskPreview),
+                style = TextStyle(
+                    color = Color(CrossingTokens.textSecondary),
+                    fontSize = 10.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+                modifier = Modifier
+                    .padding(horizontal = 4.dp, vertical = 2.dp)
+                    .semantics {
+                        contentDescription = "风险预演：${RiskPreviewWire.summarize(riskPreview)}"
+                    },
+            )
             IntentPalette(
                 selected = selected,
                 onPick = { intent ->
