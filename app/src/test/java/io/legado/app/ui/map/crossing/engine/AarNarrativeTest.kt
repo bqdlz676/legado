@@ -16,6 +16,9 @@ import org.junit.Test
  * AAR 复盘叙述纯函数单测（纯 JVM）。
  * 把守：确定性逐字复现、刻度与夹具数值一致、空链 / 缺胜负不崩、
  * 未观测敌军不进叙述、入参快照不被改写、文案不含金句说教词。
+ *
+ * 类型锚点：叙述成品为 AarNarrative.AarNarrativeText（旧名 AarReport 因与 GOTY-05
+ * AarScorer.kt 顶层同名类型冲突而更名），下方夹具变量显式标注该类型。
  */
 class AarNarrativeTest {
 
@@ -78,15 +81,15 @@ class AarNarrativeTest {
     @Test
     fun `同输入两次输出逐字相等`() {
         val snapshots = twoTurnChain()
-        val first = AarNarrative.narrate(snapshots, "red")
-        val second = AarNarrative.narrate(snapshots, "red")
+        val first: AarNarrative.AarNarrativeText = AarNarrative.narrate(snapshots, "red")
+        val second: AarNarrative.AarNarrativeText = AarNarrative.narrate(snapshots, "red")
         assertEquals(first.lines, second.lines)
         assertEquals(first, second)
     }
 
     @Test
     fun `正常快照含关键刻度且与夹具数值一致`() {
-        val report = AarNarrative.narrate(twoTurnChain(), "red")
+        val report: AarNarrative.AarNarrativeText = AarNarrative.narrate(twoTurnChain(), "red")
         assertEquals(2, report.turnCount)
         assertEquals(10, report.ownOpeningStrength)
         assertEquals(7, report.ownClosingStrength)
@@ -98,11 +101,11 @@ class AarNarrativeTest {
 
     @Test
     fun `空链与缺胜负字段不崩，返回兜底或克制文案`() {
-        val empty = AarNarrative.narrate(emptyList(), "red")
+        val empty: AarNarrative.AarNarrativeText = AarNarrative.narrate(emptyList(), "red")
         assertTrue("空链应回空或一句兜底", empty.lines.isEmpty() || empty.lines.size == 1)
         assertEquals(0, empty.turnCount)
 
-        val noWinner = AarNarrative.narrate(
+        val noWinner: AarNarrative.AarNarrativeText = AarNarrative.narrate(
             listOf(snap(1, listOf(own("r1", "红一军团", 10.0)), winnerSide = null)),
             "red",
         )
@@ -124,7 +127,7 @@ class AarNarrativeTest {
             snap(1, listOf(own("r1", "红一军团", 10.0), hidden)),
             snap(2, listOf(own("r1", "红一军团", 10.0), hidden)),
         )
-        val report = AarNarrative.narrate(snapshots, "red")
+        val report: AarNarrative.AarNarrativeText = AarNarrative.narrate(snapshots, "red")
         val joined = report.lines.joinToString(" ")
         assertFalse("未观测敌军军名不得出现在叙述中", joined.contains("隐匿纵队"))
         assertFalse("未观测敌军掩码兵力 999 不得出现在叙述中", joined.contains("999"))
@@ -147,7 +150,7 @@ class AarNarrativeTest {
     @Test
     fun `文案不含励志金句与说教词`() {
         val banned = listOf("必胜", "命运", "奇迹", "加油", "必将", "宿命", "天意")
-        val report = AarNarrative.narrate(twoTurnChain(), "red")
+        val report: AarNarrative.AarNarrativeText = AarNarrative.narrate(twoTurnChain(), "red")
         report.lines.forEach { line ->
             banned.forEach { word ->
                 assertFalse("禁用词「$word」出现在：$line", line.contains(word))

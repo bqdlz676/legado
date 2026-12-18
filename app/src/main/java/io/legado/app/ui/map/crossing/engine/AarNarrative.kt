@@ -25,8 +25,11 @@ object AarNarrative {
     /**
      * 复盘成品。[lines] 为终稿短句；刻度原值另存，供壳层按需排版或二次比对，
      * 不强迫壳层从文案里反推数字。
+     *
+     * 更名为 [AarNarrativeText]：GOTY-05 分支 AarScorer.kt 已在本 engine 包顶层占用
+     * `AarReport`，两支并入 main 会触发同名重复声明，故叙述成品改用新名；字段与口径不变。
      */
-    data class AarReport(
+    data class AarNarrativeText(
         val lines: List<String>,
         val turnCount: Int,
         val ownOpeningStrength: Int?,
@@ -41,9 +44,9 @@ object AarNarrative {
      * @param snapshots 回合快照链；空链返回一句克制兜底，不抛。
      * @param ownSideId 己方阵营 id；仅用于划分己方 / 敌方，不参与文案贴标签。
      */
-    fun narrate(snapshots: List<TurnSnapshot>, ownSideId: String): AarReport {
+    fun narrate(snapshots: List<TurnSnapshot>, ownSideId: String): AarNarrativeText {
         if (snapshots.isEmpty()) {
-            return AarReport(
+            return AarNarrativeText(
                 lines = listOf("尚无回合快照。"),
                 turnCount = 0,
                 ownOpeningStrength = null,
@@ -75,7 +78,7 @@ object AarNarrative {
         contact?.let { lines += contactLine(it) }
         lines += closingLine(closing, ownClosing)
 
-        return AarReport(
+        return AarNarrativeText(
             lines = lines,
             turnCount = ordered.size,
             ownOpeningStrength = ownOpening,
