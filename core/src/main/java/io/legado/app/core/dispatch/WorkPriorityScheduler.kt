@@ -21,6 +21,12 @@ class WorkPriorityScheduler {
 
     private var activeBackgroundId: String? = null
 
+    /** 在跑后台任务对象；冻结退回队首与异常释放槽时按 id 对账，避免工作丢失。 */
+    private var activeBackgroundTask: WorkTask? = null
+
+    /** fail-safe 冻结标志：冻结期间后台一律让路，阅读 / 首帧 / 可见 3D 照常执行。 */
+    private var frozen: Boolean = false
+
     private val internalCounters: Map<WorkPriority, Counters> =
         WorkPriority.entries.associateWith { Counters() }
 
@@ -66,13 +72,48 @@ class WorkPriorityScheduler {
     /** 取消：按 id 移出队列，并解除暂停标记与在跑后台槽标记。 */
     fun cancel(id: String) {
         pausedIds.remove(id)
-        if (activeBackgroundId == id) activeBackgroundId = null
+        if (activeBackgroundId == id) {
+            activeBackgroundId = null
+            activeBackgroundTask = null
+        }
         queues.values.forEach { list -> list.removeAll { it.id == id } }
     }
 
     /** 后台任务跑完：释放串行槽；id 与当前在跑不符时幂等，不改槽。 */
     fun completeBackground(id: String) {
-        if (activeBackgroundId == id) activeBackgroundId = null
+        if (activeBackgroundId == id) {
+            activeBackgroundId = null
+            activeBackgroundTask = null
+        }
+    }
+
+    /**
+     * fail-safe：调度异常时立即冻结后台（保前台）。
+     *
+     * 做三件事：置冻结标志；在跑后台任务退回队首（保留在队列、不丢工作）并释放串行槽；
+     * 队列条目与既有暂停标记一律不动。冻结期间 [decide] 只服务阅读 / 首帧 / 可见 3D，
+     * 后台一律 Yield [YieldReason.BACKGROUND_FROZEN]。
+     *
+     * 为什么：调度器自身异常时先切断后台对前台资源的挤占，而不是继续派发可能失序的后台任务；
+     * 冻结不阻塞阅读与 3D，故「保前台」。重复调用幂等。
+     */
+    fun freezeBackgroundOnSchedulerFault() {
+        frozen = true
+        activeBackgroundTask?.let { task ->
+            queues.getValue(WorkPriority.BACKGROUND).add(0, task)
+        }
+        activeBackgroundId = null
+        activeBackgroundTask = null
+    }
+
+    /**
+     * 解除冻结：恢复后台调度。
+     *
+     * 冻结只影响放行，不改动任务暂停态：被冻结前已暂停的任务解冻后仍处暂停，待逐条 [resume]。
+     * 重复调用幂等；解冻不自动恢复在跑槽，下一拍由 [decide] 按规则重新选中。
+     */
+    fun unfreezeBackground() {
+        frozen = false
     }
 
     /** 某档当前队列快照（id 序，含暂停条目）；供观测与断言。 */
@@ -83,7 +124,9 @@ class WorkPriorityScheduler {
      * 决策：依据运行时状态快照返回下一步执行任务，或「让路无动作」。
      *
      * 规则顺序：阅读 / 首帧未有结论 → 3D 与后台一律让路；3D 不可见停绘（不产出绘制帧动作）；
-     * 转场 / 翻页期间后台让路；后台串行槽被占则新后台让路；其余按优先级取队首未暂停任务。
+     * 转场 / 翻页期间后台让路；fail-safe 冻结期间后台一律让路；后台闸口（WiFi / 充电 / 空闲）
+     * 未全满足时让路；后台串行槽被占则新后台让路；其余按优先级取队首未暂停任务。
+     * 闸口与冻结只压后台，阅读 / 首帧 / 可见 3D 不受影响。
      */
     fun decide(state: RuntimeState): Decision {
         // 1. 阅读 / 首帧未有结论：最高档未消化前，3D 与后台一律让路。
@@ -106,10 +149,17 @@ class WorkPriorityScheduler {
             firstEligible(WorkPriority.SCENE_3D)?.let { return execute(it) }
         }
 
-        // 4. 后台：转场 / 翻页期间让路；串行槽占用时让路；否则取队首未暂停任务。
+        // 4. 后台：冻结期间一律让路；转场 / 翻页期间让路；三闸未全满足让路；串行槽占用让路；
+        //    否则取队首未暂停任务。闸口与冻结只压后台，不影响前台。
         val backgroundQueue = queues.getValue(WorkPriority.BACKGROUND)
+        if (frozen && backgroundQueue.isNotEmpty()) {
+            return yield(YieldReason.BACKGROUND_FROZEN, WorkPriority.BACKGROUND)
+        }
         if (state.transitionActive && backgroundQueue.isNotEmpty()) {
             return yield(YieldReason.TRANSITION_YIELD, WorkPriority.BACKGROUND)
+        }
+        if ((!state.onWifi || !state.charging || !state.idle) && backgroundQueue.isNotEmpty()) {
+            return yield(YieldReason.BACKGROUND_GATED, WorkPriority.BACKGROUND)
         }
         if (activeBackgroundId != null) {
             return yield(YieldReason.BACKGROUND_BUSY, WorkPriority.BACKGROUND)
@@ -117,6 +167,7 @@ class WorkPriorityScheduler {
         val background = firstEligible(WorkPriority.BACKGROUND)
         if (background != null) {
             activeBackgroundId = background.id
+            activeBackgroundTask = background
             return execute(background)
         }
         // 无可执行后台：不可见且场景有积压记停绘；后台全暂停记暂停；其余记空队列。
@@ -214,12 +265,18 @@ data class WorkTask(
  * @param firstFramePending 首帧是否未有结论（未结论前最高档持续占位）。
  * @param transitionActive 是否处于转场 / 翻页期间。
  * @param scene3dVisible 当前 3D 页面是否可见；不可见时停绘，不产出绘制帧动作。
+ * @param onWifi 是否处于 WiFi 环境；后台闸口之一，仅压后台，默认 true 兼容既有状态。
+ * @param charging 是否处于充电态；后台闸口之一，仅压后台，默认 true 兼容既有状态。
+ * @param idle 设备是否处于空闲；后台闸口之一，仅压后台，默认 true 兼容既有状态。
  */
 data class RuntimeState(
     val inReading: Boolean = false,
     val firstFramePending: Boolean = false,
     val transitionActive: Boolean = false,
     val scene3dVisible: Boolean = false,
+    val onWifi: Boolean = true,
+    val charging: Boolean = true,
+    val idle: Boolean = true,
 )
 
 /**
@@ -265,6 +322,12 @@ enum class YieldReason {
 
     /** 队首任务处于暂停状态，本拍不执行。 */
     PAUSED,
+
+    /** 后台闸口未全满足（非 WiFi / 未充电 / 非空闲），后台让路；前台阅读与 3D 不受影响。 */
+    BACKGROUND_GATED,
+
+    /** fail-safe 冻结期间后台一律让路；阅读 / 首帧 / 可见 3D 照常执行，保前台。 */
+    BACKGROUND_FROZEN,
 }
 
 /**

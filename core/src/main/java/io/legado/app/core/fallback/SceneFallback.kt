@@ -38,6 +38,8 @@ enum class FallbackReason {
  * @param configAvailable 配置是否可用（false 回落内置默认值）。
  * @param textReadable 原文是否可读（缺包时决定是否伴随原文）。
  * @param ink2dAvailable 2D 水墨资源是否可用；作为最差兜底边界位，默认 true。
+ * @param inkModeUserChosen 是否用户主动选择水墨图模式；为真时与 GL 自动兜底在状态与决策上区分，
+ *        不启用后台 3D 重试、不出自动兜底轻提示，默认 false。
  */
 data class SceneAvailabilitySnapshot(
     val packAvailable: Boolean,
@@ -45,6 +47,7 @@ data class SceneAvailabilitySnapshot(
     val configAvailable: Boolean,
     val textReadable: Boolean,
     val ink2dAvailable: Boolean = true,
+    val inkModeUserChosen: Boolean = false,
 )
 
 /**
@@ -101,10 +104,12 @@ data class FallbackCounters(
  *
  * @param mode 出图模式。
  * @param textAccompanies 原文是否伴随展示（INK_2D 下随原文可读位；TEXT_ONLY 下即仅剩原文）。
- * @param shouldRetry3D 是否应发起后台 3D 探针（重试中且未耗尽、冷却已到）。
+ * @param shouldRetry3D 是否应发起后台 3D 探针（重试中且未耗尽、冷却已到；用户自选水墨不重试）。
  * @param configFellBackToDefaults 配置是否回落到内置默认值（不影响出图模式）。
  * @param reasons 本次决策命中的兜底原因（按分类顺序）。
  * @param retryState 当前重试状态快照。
+ * @param hint 上层轻提示文案；仅 GL 丢失自动兜底（非用户主动选择）时展示自动重试提示，
+ *        用户自选水墨与正常 3D 均为 null。放末尾带默认值，不破坏既有构造调用。
  */
 data class SceneDecision(
     val mode: SceneMode,
@@ -113,4 +118,12 @@ data class SceneDecision(
     val configFellBackToDefaults: Boolean,
     val reasons: List<FallbackReason>,
     val retryState: RetryState,
-)
+    val hint: String? = null,
+) {
+
+    companion object {
+
+        /** GL 丢失自动兜底轻提示：告知用户已切水墨图并在后台重试 3D；用户自选水墨不展示此文案。 */
+        const val HINT_GL_AUTO_FALLBACK = "已切水墨图，正在重试 3D"
+    }
+}
