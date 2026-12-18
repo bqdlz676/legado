@@ -255,6 +255,23 @@ data class CorpsView(
      * 未观测敌军随决策信息一并掩码为 false，不下发真实暴露姿态；缺省 false 保证旧构造点不破。
      */
     val exposed: Boolean = false,
+    /**
+     * 剩余补给等级 0..5（口径同 [Corps.supply]，解析层钳制 0..5）；null = 未探明。
+     * 补给属敌方后勤机密：未观测敌军随意图 / 路线一并掩码为 null，不以 0 冒充断粮或满补，
+     * 避免从缺省值反推敌方后勤；缺省 null 保证旧构造点不破。
+     */
+    val supply: Int? = null,
+    /**
+     * 断粮连续回合数（口径同 [Corps.supplyCutTurns]，>3 疲劳加速）；null = 未探明，
+     * 掩码条件与 [supply] 同源；缺省 null 保证旧构造点不破。
+     */
+    val supplyCutTurns: Int? = null,
+    /**
+     * 本回合是否据制高点（口径同 [Corps.highGround]，位置派生地形姿态）。
+     * 未观测敌军位置本身已掩码，高地标志随位置一并掩码为 false，不下发真实据高状态；
+     * 缺省 false 保证旧构造点不破。
+     */
+    val highGround: Boolean = false,
 )
 
 /**

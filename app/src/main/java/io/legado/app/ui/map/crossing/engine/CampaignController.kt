@@ -1084,7 +1084,8 @@ class CampaignController private constructor(
      *        且 report 为空跳过绘子（壳层门控属交接项）；禁止此处回填 [latLng] 真实坐标。
      * @param blurRoute 为 true 时清空规划路线 / 降级标识，并掩码敌方意图与目标点：未观测敌军的
      *        行军计划、决策意图、objective 方位都属机密，不随位置一起下发；意图置 null（未知态）、
-     *        目标点置 null，不以缺省意图或假坐标冒充情报。判定「未观测」沿用 [snapshot] 单一闸门
+     *        目标点置 null，不以缺省意图或假坐标冒充情报。补给等级 / 断粮回合数同属后勤机密，
+     *        高地为位置派生姿态，一并掩码（见下文字段）。判定「未观测」沿用 [snapshot] 单一闸门
      *        （`observed` / `blurRoute` 同源），本方法不另建视野判断。
      */
     private fun Corps.toView(
@@ -1116,6 +1117,14 @@ class CampaignController private constructor(
         routeDegraded = if (blurRoute) false else routeDegraded,
         // B10：暴露姿态同属回合级决策信息，未观测敌军掩码为 false，不下发真实暴露状态。
         exposed = if (blurRoute) false else exposed,
+        // 补给等级 0..5（解析层 SUPPLY_FULL=5 钳制，运行态只递减）；投影再兜底钳一次，
+        // 防止内部态越界把壳层详情卡带出等级表外。未观测敌军后勤机密随意图一并掩码为 null，
+        // 不以 0 冒充断粮，避免从缺省值反推敌方补给。
+        supply = if (blurRoute) null else supply.coerceIn(0, 5),
+        // 断粮连续回合数：未观测与 [supply] 同源掩码为 null；可观测方如实透出运行态计数。
+        supplyCutTurns = if (blurRoute) null else supplyCutTurns,
+        // 高地是位置派生地形姿态：未观测敌军位置已掩码，标志随位置一并掩码为 false。
+        highGround = if (blurRoute) false else highGround,
     )
 
     /**
