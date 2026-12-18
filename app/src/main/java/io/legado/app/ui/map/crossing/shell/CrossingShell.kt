@@ -40,13 +40,16 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.audio.SfxMode
 import io.legado.app.audio.sfx.SfxPlaybackEntry
+import io.legado.app.audio.sfx.SfxRingerMode
 import io.legado.app.help.audio.bgm.BgmController
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentPalette
@@ -55,6 +58,11 @@ import io.legado.app.ui.map.crossing.engine.BgmShellWire
 import io.legado.app.ui.map.crossing.engine.CampaignBrief
 import io.legado.app.ui.map.crossing.engine.CampaignController
 import io.legado.app.ui.map.crossing.engine.FeedbackCues
+import io.legado.app.ui.map.crossing.engine.HapticCues
+import io.legado.app.ui.map.crossing.engine.HapticDispatcher
+import io.legado.app.ui.map.crossing.engine.HapticEvent
+import io.legado.app.ui.map.crossing.engine.HapticGate
+import io.legado.app.ui.map.crossing.engine.HapticKind
 import io.legado.app.ui.map.crossing.engine.RiskPreview
 import io.legado.app.ui.map.crossing.engine.RiskPreviewCardView
 import io.legado.app.ui.map.crossing.engine.buildRiskPreviewCard
@@ -77,6 +85,7 @@ import android.content.ComponentCallbacks2
 import android.content.res.Configuration
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.view.HapticFeedbackConstants
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.atan2
@@ -121,6 +130,13 @@ fun CrossingCampaignShell(
     var campaignEntries by remember { mutableStateOf(emptyList<CampaignEntryView>()) }
     var pickerOpen by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    // 卡13 壳层触感挂载：会话级闸门随 host 重建（选仗装配 / 重置换新控制器时终局去重标记随之复位）；
+    // 分发走 View 级 performHapticFeedback（免 VIBRATE 权限），档位常数映射见 hapticFeedbackConstant。
+    val hapticGate = remember(host) { HapticGate() }
+    val hostView = LocalView.current
+    val hapticDispatcher = remember(hostView) {
+        HapticDispatcher { kind -> hostView.performHapticFeedback(hapticFeedbackConstant(kind)) }
+    }
     // P1-5 BGM 接线：交战帧数 / 终局边沿 / 后台停轨标记 / 用户音乐沿 / 恢复令牌。
     // 口径镜像 replay 域既有挂法（ReplayScreen.kt:135-145），壳层不另造播放状态。
     var lastClashCount by remember { mutableStateOf(0) }
@@ -190,6 +206,12 @@ fun CrossingCampaignShell(
         val finished = BgmShellWire.isFinished(snapshot)
         if (BgmShellWire.shouldFinishNow(lastFinished, finished)) {
             BgmController.finale()
+            // 卡13 终局触感：与 BGM finale 同一边沿；闸门 finaleAlreadyEmitted 二次兜底去重。
+            hapticGate.evaluate(
+                HapticEvent.FINALE,
+                SfxPlaybackEntry.currentMode(),
+                SfxPlaybackEntry.ringerMode(),
+            )?.let(hapticDispatcher::dispatch)
         }
         lastFinished = finished
     }
@@ -210,6 +232,14 @@ fun CrossingCampaignShell(
             BgmController.checkSnapshotPhase(next, host.ownSideId)
             // P2-12 推演反馈音：cue 逐条映射既有键，null 静音；闸门 / 去抖沿用既有播放链。
             playAdvanceCues(prev, feedbackCues, next)
+            // 卡13 触感挂载：与音效同源 cue 链（交战重触 / 溃散轻触），闸门读三态与铃态后经 View 级分发。
+            emitCueHaptics(
+                cues = feedbackCues,
+                gate = hapticGate,
+                mode = SfxPlaybackEntry.currentMode(),
+                ringer = SfxPlaybackEntry.ringerMode(),
+                dispatch = hapticDispatcher::dispatch,
+            )
             if (snapshot.status != io.legado.app.ui.map.crossing.model.BattleStatus.ONGOING) {
                 autoPlay = false
                 break
@@ -398,6 +428,14 @@ fun CrossingCampaignShell(
                     BgmController.checkSnapshotPhase(next, host.ownSideId)
                     // P2-12 推演反馈音：cue 逐条映射既有键，null 静音；闸门 / 去抖沿用既有播放链。
                     playAdvanceCues(prev, feedbackCues, next)
+                    // 卡13 触感挂载：同源 cue 链，与自动推进点同口径。
+                    emitCueHaptics(
+                        cues = feedbackCues,
+                        gate = hapticGate,
+                        mode = SfxPlaybackEntry.currentMode(),
+                        ringer = SfxPlaybackEntry.ringerMode(),
+                        dispatch = hapticDispatcher::dispatch,
+                    )
                 },
                 onToggleAuto = { autoPlay = !autoPlay },
                 onReset = {
@@ -415,7 +453,16 @@ fun CrossingCampaignShell(
                     brief = CampaignBrief.brief(host.definition)
                     briefOpen = true
                 },
-                onSaveBranch = { archived = archived + host.saveBranch() },
+                onSaveBranch = {
+                    archived = archived + host.saveBranch()
+                    // 卡13 存档成功触感：saveBranch 为内存深拷贝无失败分支，按成功回执口径评估。
+                    hapticGate.evaluate(
+                        HapticEvent.SAVE_OK,
+                        SfxPlaybackEntry.currentMode(),
+                        SfxPlaybackEntry.ringerMode(),
+                        saveSucceeded = true,
+                    )?.let(hapticDispatcher::dispatch)
+                },
                 onCompare = {
                     // 打开对比即暂停自动推演：对照线是装配时刻的冻结快照，后台继续推进会让
                     // 活控制器与对照线漂移；关闭面板后用户可再手动续推。
@@ -530,6 +577,41 @@ internal fun playAdvanceCues(
     if (!prevTerminal && nextTerminal) {
         CuePlaybackPlan.terminalKey(next)?.let { SfxPlaybackEntry.trigger(it) }
     }
+}
+
+/**
+ * 卡13 触感分发桥（纯 JVM）：cue 逐条经 [HapticCues.eventForCue] 适配事件，命中则交 [HapticGate]
+ * 按当前三态 / 铃态裁决，非 null 档位经 [dispatch] 回调落 View 级触感；贴不上的 cue 静默跳过。
+ * 闸门拦截 / 终局单次全部在 [HapticGate]，本函数不另写闸门、不触 Android API。
+ *
+ * @param cues 本回合反馈提示（[feedbackCuesForAdvance] 产出）。
+ * @param gate 会话级触感闸门（壳层 remember(host) 持有，换局即重建）。
+ * @param mode 当前三态（[SfxPlaybackEntry.currentMode]）。
+ * @param ringer 当前系统铃声态（[SfxPlaybackEntry.ringerMode]）。
+ * @param dispatch 档位分发回调（壳层接 View.performHapticFeedback）。
+ */
+internal fun emitCueHaptics(
+    cues: List<FeedbackCues.FeedbackCue>,
+    gate: HapticGate,
+    mode: SfxMode,
+    ringer: SfxRingerMode,
+    dispatch: (HapticKind) -> Unit,
+) {
+    cues.forEach { cue ->
+        val event = HapticCues.eventForCue(cue) ?: return@forEach
+        gate.evaluate(event, mode, ringer)?.let(dispatch)
+    }
+}
+
+/**
+ * 触感档位 → 系统触感常数：四档互斥，重触走长按、轻触走滴答、存档走虚拟键确认、终局走上下文收束。
+ * 常数选择属真机复测项（规格未定）；全为 API 23 及以下既有常数，minSdk 26 无版本门槛、免 VIBRATE 权限。
+ */
+private fun hapticFeedbackConstant(kind: HapticKind): Int = when (kind) {
+    HapticKind.COMBAT_HEAVY -> HapticFeedbackConstants.LONG_PRESS
+    HapticKind.LOSS_ROUT -> HapticFeedbackConstants.CLOCK_TICK
+    HapticKind.SAVE_OK -> HapticFeedbackConstants.VIRTUAL_KEY
+    HapticKind.FINALE -> HapticFeedbackConstants.CONTEXT_CLICK
 }
 
 // ── GOTY-26 开场简报：投影展示态映射 + 自动推演门控（纯 JVM，表驱动单测覆盖） ──
