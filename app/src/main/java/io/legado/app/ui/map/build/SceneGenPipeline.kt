@@ -1,5 +1,8 @@
 package io.legado.app.ui.map.build
 
+import io.legado.app.core.world.Season
+import io.legado.app.ui.map.build.kit.FeatureRuleSet
+
 /**
  * 单阶段纯函数条目：读上一阶段产物（首阶段为 null）、区块坐标与区块专属 RNG，产出本阶段产物。
  *
@@ -14,9 +17,14 @@ typealias StageEntry = (previous: StageArtifact?, coord: ChunkCoord, rng: Determ
  * 全程无 Ok 块时 kill switch 返回 [SceneResult.PrebakedFallback]，不落空白、不穿透崩溃。
  */
 class SceneGenPipeline(
-    private val entries: List<StageEntry> = defaultEntries(),
+    entries: List<StageEntry>? = null,
     private val chunkFault: (ChunkCoord) -> Boolean = { false },
+    private val season: Season = Season.SPRING,
+    private val rules: FeatureRuleSet = FeatureRuleSet.defaults(),
 ) {
+
+    /** 默认条目表：未注入条目时，特征与结构阶段接入 [FeatureBuildingStage]，其余阶段纯 RNG 派生。 */
+    private val entries: List<StageEntry> = entries ?: defaultEntries(season, rules)
 
     /**
      * 按种子与区块范围生成。
@@ -77,8 +85,26 @@ class SceneGenPipeline(
 
     companion object {
 
-        /** 默认五阶段条目：纯 RNG 派生令牌，顺序与 [Stage.ORDER] 一一对应。 */
-        fun defaultEntries(): List<StageEntry> = Stage.ORDER.map { stage ->
+        /**
+         * 默认五阶段条目：特征与结构接入 [FeatureBuildingStage]（真实放置器 + 组件库 + 季节变体），
+         * 其余阶段维持纯 RNG 派生；季节与规则集可由装配层注入。
+         */
+        fun defaultEntries(season: Season, rules: FeatureRuleSet): List<StageEntry> =
+            Stage.ORDER.map { stage ->
+                when (stage) {
+                    Stage.FEATURES_STRUCTURES -> FeatureBuildingStage.entry(season, rules)
+                    else -> genericEntry(stage)
+                }
+            }
+
+        /**
+         * 无参默认条目：五阶段纯 RNG 占位，保留给条目覆盖与既有断言使用；
+         * 不接 kit，行为与单 A 原版一致。
+         */
+        fun defaultEntries(): List<StageEntry> = Stage.ORDER.map { genericEntry(it) }
+
+        /** 单条纯 RNG 占位条目：锚点 / 细节 / 坐标令牌，顺序与 [Stage.ORDER] 一一对应。 */
+        private fun genericEntry(stage: Stage): StageEntry =
             { previous: StageArtifact?, coord: ChunkCoord, rng: DeterministicRng ->
                 val a = rng.nextLong()
                 val b = rng.nextLong()
@@ -90,6 +116,5 @@ class SceneGenPipeline(
                 )
                 StageArtifact(stage, tokens, note = "${stage.label}@${coord.summaryKey}")
             }
-        }
     }
 }
