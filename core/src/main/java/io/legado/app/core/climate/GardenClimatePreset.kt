@@ -94,7 +94,7 @@ object GardenClimateDefaults {
     /** 合法降水档：无 / 小雨 / 中雨 / 大雨 / 雪。未知档回落 `none` 并留痕。 */
     val PRECIPITATION_LEVELS: Set<String> = setOf("none", "light_rain", "moderate_rain", "heavy_rain", "snow")
 
-    /** 合法 Bloom 档：低 / 中 / 高。未知档回落 `medium` 并留痕。 */
+    /** 合法 Bloom 档：低 / 中 / 高。未知档回落该平台默认档（GL3 为 high，GL2 为 medium）并留痕。 */
     val BLOOM_TIERS: Set<String> = setOf("low", "medium", "high")
 
     /** 温度合法区间（摄氏度）：越界按最近端点收束并留痕。 */

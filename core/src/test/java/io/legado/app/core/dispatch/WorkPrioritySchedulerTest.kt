@@ -160,6 +160,7 @@ class WorkPrioritySchedulerTest {
         scheduler.enqueue(background("b1", BackgroundKind.DOWNLOAD))
         scheduler.enqueue(background("b2", BackgroundKind.EXTRACT))
         scheduler.pause("b1")
+        scheduler.pause("b2")
         val decision = scheduler.decide(RuntimeState())
         assertTrue(decision is Decision.Yield)
         assertEquals(YieldReason.PAUSED, (decision as Decision.Yield).reason)

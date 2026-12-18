@@ -145,6 +145,8 @@ class WorkPriorityScheduler {
     }
 
     private fun execute(task: WorkTask): Decision {
+        // 执行即出队（按 id 移除）：同一任务不会在下一拍被重复放行，后台任务跑完才能轮到下一条。
+        queues.getValue(task.priority).removeAll { it.id == task.id }
         internalCounters.getValue(task.priority).executed++
         lastYieldReason = null
         lastExecutedPriority = task.priority

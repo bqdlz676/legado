@@ -212,7 +212,8 @@ class GardenClimateParserTest {
     fun unknownBloomTier_fallsBack() {
         val json = """{"platform_render": {"android_gl3": {"bloom": "ultra"}}}"""
         val preset = parse(json)
-        assertEquals("medium", preset.platformRender.getValue("android_gl3").bloom)
+        // 未知 Bloom 档：回落该平台默认档（android_gl3 默认 high）并留痕。
+        assertEquals("high", preset.platformRender.getValue("android_gl3").bloom)
         assertTrue(preset.fallbackFields.contains("platform_render.android_gl3.bloom"))
     }
 

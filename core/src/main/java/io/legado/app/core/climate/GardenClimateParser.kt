@@ -239,7 +239,10 @@ private object JsonLite {
         private fun obj(): Map<String, Any?> {
             val out = LinkedHashMap<String, Any?>()
             i++; skipWs()
-            if (peek('}')) return out
+            if (peek('}')) {
+                i++
+                return out
+            }
             while (true) {
                 skipWs()
                 val k = str()
@@ -259,7 +262,10 @@ private object JsonLite {
         private fun arr(): List<Any?> {
             val out = mutableListOf<Any?>()
             i++; skipWs()
-            if (peek(']')) return out
+            if (peek(']')) {
+                i++
+                return out
+            }
             while (true) {
                 out += value()
                 skipWs()
