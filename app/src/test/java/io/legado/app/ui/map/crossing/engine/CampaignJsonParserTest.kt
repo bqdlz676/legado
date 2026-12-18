@@ -311,8 +311,8 @@ class CampaignJsonParserTest {
     }
 
     @Test
-    fun `06 出处键类型错位回落 null 且 reason 兜底空串不变`() {
-        // source/confidence/quote 写成对象 / 数字 / 布尔，strOrNull 守卫回落 null；
+    fun `06 出处键数字与布尔按守卫转字符串 对象数组空白回落 null 且 reason 兜底空串不变`() {
+        // source/confidence/quote：对象 / 数组 / 空白错位回落 null；数字 / 布尔按既有守卫转字符串；
         // 缺 reason 仍走既有 str 兜底空串，不新增必填键。
         val json = """
         {
@@ -332,8 +332,8 @@ class CampaignJsonParserTest {
         assertEquals(1, def.events.size)
         val event = def.events.first()
         assertEquals(null, event.source)
-        assertEquals(null, event.confidence)
-        assertEquals(null, event.quote)
+        assertEquals("7", event.confidence)
+        assertEquals("true", event.quote)
         assertEquals("", event.reason)
     }
 }
