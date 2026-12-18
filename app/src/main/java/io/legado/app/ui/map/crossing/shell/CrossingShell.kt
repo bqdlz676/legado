@@ -22,10 +22,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,14 +39,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.help.audio.bgm.BgmController
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentPalette
+import io.legado.app.service.AudioPlayService
+import io.legado.app.ui.map.crossing.engine.BgmShellWire
 import io.legado.app.ui.map.crossing.engine.CampaignBrief
 import io.legado.app.ui.map.crossing.engine.CampaignController
 import io.legado.app.ui.map.crossing.engine.FeedbackCues
@@ -65,9 +72,12 @@ import io.legado.app.ui.map.crossing.model.TerrainKind
 import io.legado.app.ui.map.crossing.model.TurnSnapshot
 import io.legado.app.ui.map.MapSilkWeave
 import io.legado.app.ui.map.crossing.terrain.GeoProjection
+import android.content.ComponentCallbacks2
+import android.content.res.Configuration
 import android.graphics.Paint
 import android.graphics.Typeface
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.atan2
 import kotlin.math.hypot
 
@@ -106,6 +116,79 @@ fun CrossingCampaignShell(
     // 目录不缓存控制器，每次 load 重新装配；枚举与读取走注入的资产口（生产 DataAssets）。
     var campaignEntries by remember { mutableStateOf(emptyList<CampaignEntryView>()) }
     var pickerOpen by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    // P1-5 BGM 接线：交战帧数 / 终局边沿 / 后台停轨标记 / 用户音乐沿 / 恢复令牌。
+    // 口径镜像 replay 域既有挂法（ReplayScreen.kt:135-145），壳层不另造播放状态。
+    var lastClashCount by remember { mutableStateOf(0) }
+    var lastFinished by remember { mutableStateOf(false) }
+    var bgStopped by remember { mutableStateOf(false) }
+    var wasUserMusic by remember { mutableStateOf(false) }
+    var restoreToken by remember { mutableStateOf(0) }
+    val scope = rememberCoroutineScope()
+
+    // 进入壳层绑定己方阵营；宿主被目录装配 / 重置替换时按新控制器重绑。首帧喂入当前快照，
+    // 后续新快照在两处推进点交控制器裁决；阶段分流委托 PaceClassifier 既有口径，壳层不反推。
+    LaunchedEffect(host) {
+        BgmController.bindPlayerSide(BgmShellWire.sideToBind(host.ownSideId))
+        BgmController.checkSnapshotPhase(host.snapshot(), host.ownSideId)
+    }
+
+    // 切后台停轨：TRIM_MEMORY_UI_HIDDEN 是官方「UI 已不可见」时机；只停轨不置 OFF，
+    // 阶段记忆留给控制器，回前台原位补一次。回前台 / 用户音乐上下沿在下方 SideEffect 收口。
+    DisposableEffect(context) {
+        val callbacks = object : ComponentCallbacks2 {
+            override fun onTrimMemory(level: Int) {
+                if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+                    BgmController.pauseForBackground()
+                    bgStopped = true
+                }
+            }
+
+            override fun onConfigurationChanged(newConfig: Configuration) = Unit
+
+            override fun onLowMemory() = Unit
+        }
+        context.applicationContext.registerComponentCallbacks(callbacks)
+        onDispose { context.applicationContext.unregisterComponentCallbacks(callbacks) }
+    }
+
+    SideEffect {
+        // 回前台首帧：后台停过才按阶段记忆补一次原位恢复；用户音乐在播时不叠播。
+        if (BgmShellWire.shouldResumeAfterBackground(bgStopped) &&
+            BgmShellWire.canPlayBgm(AudioPlayService.isPlaying)
+        ) {
+            bgStopped = false
+            BgmController.resumeFromBackground()
+        }
+        // 用户音乐上下沿：起播让位、停播接管；只记布尔沿，不另存播放状态。
+        val userMusic = AudioPlayService.isPlaying
+        when (BgmShellWire.musicEdge(userMusic, wasUserMusic)) {
+            BgmShellWire.MusicEdge.YIELD -> BgmController.yieldToUserMusic()
+            BgmShellWire.MusicEdge.RESTORE -> BgmController.resumeFromBackground()
+            BgmShellWire.MusicEdge.STEADY -> Unit
+        }
+        wasUserMusic = userMusic
+
+        // 交战帧 duck：新遭遇战条目出现即下压；音效尾后按令牌恢复，避免短间隔交战提前解除 duck。
+        val clashes = BgmShellWire.clashCount(snapshot.events)
+        if (clashes > lastClashCount) {
+            BgmController.duckBgm()
+            val token = restoreToken + 1
+            restoreToken = token
+            scope.launch {
+                delay(BgmController.CLASH_SFX_TAIL_MS.toLong())
+                if (restoreToken == token) BgmController.restoreBgm()
+            }
+        }
+        lastClashCount = clashes
+
+        // 终局定格：进入终局的单边沿显式通知一次；控制器内幂等，重复调用不重播。
+        val finished = BgmShellWire.isFinished(snapshot)
+        if (BgmShellWire.shouldFinishNow(lastFinished, finished)) {
+            BgmController.finale()
+        }
+        lastFinished = finished
+    }
 
     // 自动推演：单一协程逐回合驱动（不为每步另起 sleep，避免长局 N 个协程堆积）。
     // 节拍由纯函数 [beatDelayMs] 按事件档位 + 回合进度计算；状态先推进，弹簧动画跟随新状态，
@@ -118,6 +201,8 @@ fun CrossingCampaignShell(
             snapshot = next
             overrides = emptyMap()
             history = history + next
+            // P1-5 阶段喂入：新快照交控制器裁决（分流委托分类器既有口径，壳层不反推胜败）。
+            BgmController.checkSnapshotPhase(next, host.ownSideId)
             if (snapshot.status != io.legado.app.ui.map.crossing.model.BattleStatus.ONGOING) {
                 autoPlay = false
                 break
@@ -151,6 +236,8 @@ fun CrossingCampaignShell(
         autoPlay = false
         history = listOf(next.snapshot())
         feedbackCues = emptyList()
+        lastClashCount = 0
+        lastFinished = false
         compareSession = null
         detailFor = null
         brief = CampaignBrief.brief(next.definition)
@@ -296,6 +383,8 @@ fun CrossingCampaignShell(
                     snapshot = next
                     overrides = emptyMap()
                     history = history + next
+                    // P1-5 阶段喂入：新快照交控制器裁决（分流委托分类器既有口径，壳层不反推胜败）。
+                    BgmController.checkSnapshotPhase(next, host.ownSideId)
                 },
                 onToggleAuto = { autoPlay = !autoPlay },
                 onReset = {
@@ -305,6 +394,8 @@ fun CrossingCampaignShell(
                     autoPlay = false
                     history = listOf(host.snapshot())
                     feedbackCues = emptyList()
+                    lastClashCount = 0
+                    lastFinished = false
                     compareSession = null
                     detailFor = null
                     brief = CampaignBrief.brief(host.definition)
