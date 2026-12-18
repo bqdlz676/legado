@@ -5,6 +5,11 @@
     "low": {
       "render_backend": "gles",
       "material_bundle": "bundle_low",
+      "material_bundles": {
+        "ogles3": "bundle_low_ogles3",
+        "ogles2": "bundle_low_ogles2"
+      },
+      "preload": "lazy",
       "shadow": false,
       "volumetric_fog": false,
       "bloom": false,
@@ -14,6 +19,11 @@
     "balanced": {
       "render_backend": "gles",
       "material_bundle": "bundle_balanced",
+      "material_bundles": {
+        "ogles3": "bundle_balanced_ogles3",
+        "ogles2": "bundle_balanced_ogles2"
+      },
+      "preload": "balanced",
       "shadow": true,
       "volumetric_fog": true,
       "bloom": false,
@@ -23,6 +33,11 @@
     "high": {
       "render_backend": "vulkan",
       "material_bundle": "bundle_high",
+      "material_bundles": {
+        "ogles3": "bundle_high_ogles3",
+        "ogles2": "bundle_high_ogles2"
+      },
+      "preload": "aggressive",
       "shadow": true,
       "volumetric_fog": true,
       "bloom": true,
