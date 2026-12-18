@@ -54,7 +54,7 @@ enum class FireAttackRule(val label: String) {
  * @param moraleDrops 目标是否降一级士气；BACKFIRE 为 false
  * @param note 可读说明（风 / 温取值与裁决理由，进事件日志）
  */
-internal data class FireAttackOutcome(
+data class FireAttackOutcome(
     val rule: FireAttackRule,
     val damageFrac: Double,
     val moraleDrops: Boolean,

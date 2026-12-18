@@ -16,7 +16,7 @@ import org.junit.Test
 class CampaignCorpsViewDetailTest {
 
     @Test
-    fun `详情投影 本方快照带补给且等级钳制在 0..5`() {
+    fun `详情投影 本方快照带补给且等级钳制在 0到5`() {
         val controller = CampaignController.load(DETAIL_JSON, flatPlainRaster())
         controller.step()
         val own = controller.corps.first { it.id == "a1" }

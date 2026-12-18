@@ -95,7 +95,7 @@ class RiskPreviewTest {
     }
 
     @Test
-    fun `单调性：疲劳升高 / 士气走低，风险档位不降低`() {
+    fun `单调性：疲劳升高 士气走低，风险档位不降低`() {
         val ownGeo = projection.toGeo(Cell(16, 16))
         val enemyGeo = projection.toGeo(Cell(17, 16))
         val enemy = view(

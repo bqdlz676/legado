@@ -132,7 +132,7 @@ class CampaignTurnResultMapperTest {
     }
 
     @Test
-    fun `④ victory.winner 等于绑定己方命中 POST_WIN，不等命中 POST_LOSE`() {
+    fun `④ victory winner 等于绑定己方命中 POST_WIN，不等命中 POST_LOSE`() {
         val result = CampaignTurnResultMapper.toTurnResult(
             snapshot(turn = 3, winnerSide = "red", status = BattleStatus.VICTORY),
         )

@@ -88,7 +88,7 @@ class CombatResolverMatrixTest {
 
     // ④ 高地据守沿用既有 ×1.5，不被新表覆盖（M5 验收④）。
     @Test
-    fun `矩阵-04 高地守方沿用 1.5 倍率`() {
+    fun `矩阵-04 高地守方沿用 1·5 倍率`() {
         val attacker = corps("a", strength = 10.0)
         val defender = corps("d", strength = 10.0)
 

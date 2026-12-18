@@ -152,7 +152,7 @@ class AarScorerTest {
     }
 
     @Test
-    fun `③ 空快照与单回合快照降级不抛，分数钳制 0..100`() {
+    fun `③ 空快照与单回合快照降级不抛，分数钳制 0到100`() {
         val empty = AarScorer.score(emptyList())
         assertTrue("空链应标记降级", empty.degraded)
         assertClamped(empty)

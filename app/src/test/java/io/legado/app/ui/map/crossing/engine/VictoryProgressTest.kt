@@ -91,7 +91,7 @@ class VictoryProgressTest {
     )
 
     @Test
-    fun `① 事实推进时进度单调不降低（占点 / 防守回合 / 敌军溃散）`() {
+    fun `① 事实推进时进度单调不降低（占点、防守回合、敌军溃散）`() {
         // CAPTURE：0 回合 → 已守 2 回合 → 守满 3 回合，占点进度只升不降。
         val captureDef = VictoryDef(VictoryType.CAPTURE, null, "a", point, 3, "AND", emptyList())
         val captureEarly = project(captureDef, emptyList(), turn = 2, captureHold = emptyMap())
@@ -132,7 +132,7 @@ class VictoryProgressTest {
     }
 
     @Test
-    fun `③ 空表 / 缺字段输入不崩，进度回落 0 且不臆造胜者`() {
+    fun `③ 空表 缺字段输入不崩，进度回落 0 且不臆造胜者`() {
         val routDef = VictoryDef(VictoryType.ROUT, null, "a", null, 3, "AND", emptyList())
         val p = project(routDef, emptyList(), turn = 5, snapshot = null)
 
