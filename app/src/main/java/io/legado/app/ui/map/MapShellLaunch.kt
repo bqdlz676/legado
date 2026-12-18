@@ -27,6 +27,9 @@ object MapShellLaunch {
      * @param region 分区（CN / WORLD 或中国 / 世界）
      * @param subject 专题意图（MARX / PARTY / CAMPAIGN / PERSON / BOOK）
      * @param lat / lng 定位键，必须成对；只给一个按没给处理（不猜经度）
+     * @param bookKey 名著场景书名分量；缺省 / 非法回落内置 honglou 场景
+     * @param chapter 回跳阅读页章节锚点（纯标量，可空）
+     * @param placeId 回跳阅读页地点锚点（纯标量，可空）
      */
     fun launch(
         context: Context,
@@ -35,8 +38,42 @@ object MapShellLaunch {
         subject: String? = null,
         lat: Double? = null,
         lng: Double? = null,
+        bookKey: String? = null,
+        chapter: String? = null,
+        placeId: String? = null,
     ) {
-        val request = MapShellEntry.resolve(view, region, subject, lat, lng)
+        val request = MapShellEntry.resolve(
+            view = view,
+            region = region,
+            subject = subject,
+            lat = lat,
+            lng = lng,
+            bookKey = bookKey,
+            chapter = chapter,
+            placeId = placeId,
+        )
+        context.startActivity(intent(context, request))
+    }
+
+    /**
+     * 阅读页「入景」唯一发射口：直开沙盘名著场景，带书名 / 章节 / 地点锚点。
+     *
+     * 视图固定沙盘、专题固定「本书地理」；分量非法或缺省由 [MapShellEntry.resolve]
+     * 收口成安全默认，不抛、不开白屏。阅读页侧只调这一处进 3D，不再各自拼 Intent。
+     */
+    fun launchBookScene(
+        context: Context,
+        bookKey: String? = null,
+        chapter: String? = null,
+        placeId: String? = null,
+    ) {
+        val request = MapShellEntry.resolve(
+            view = MapMode.SANDBOX.name,
+            subject = MapShellEntry.Subject.BOOK_PLACES.name,
+            bookKey = bookKey,
+            chapter = chapter,
+            placeId = placeId,
+        )
         context.startActivity(intent(context, request))
     }
 
@@ -55,5 +92,9 @@ object MapShellLaunch {
                 putExtra(MapShellActivity.EXTRA_LAT, request.lat!!)
                 putExtra(MapShellActivity.EXTRA_LNG, request.lng!!)
             }
+            // 名著场景分量：空值不写 extra，解析侧按没给处理，回落内置默认场景。
+            request.bookKey?.let { putExtra(MapShellActivity.EXTRA_BOOK_KEY, it) }
+            request.chapter?.let { putExtra(MapShellActivity.EXTRA_CHAPTER, it) }
+            request.placeId?.let { putExtra(MapShellActivity.EXTRA_PLACE_ID, it) }
         }
 }

@@ -41,6 +41,9 @@ object MapShellEntry {
      * @param view 初始视图（非法值已在 [resolve] 内收口成 [MapMode.GLOBE]）
      * @param subject 专题意图（决定是否预载马克思行迹 / 根据地 / 战役图元）
      * @param lat / lng 定位键；两者必须同时给出才算有效，只给一个视为没给
+     * @param bookKey 名著场景书名分量（入口侧携带；缺省 / 非法回落内置 honglou 场景）
+     * @param chapter 回跳阅读页章节锚点（纯标量，可空）
+     * @param placeId 回跳阅读页地点锚点（纯标量，可空）
      */
     data class Request(
         val region: Region,
@@ -48,12 +51,31 @@ object MapShellEntry {
         val subject: Subject,
         val lat: Double? = null,
         val lng: Double? = null,
+        val bookKey: String? = null,
+        val chapter: String? = null,
+        val placeId: String? = null,
     ) {
         /** 是否有可用定位键：经纬度同时存在且在合法范围内。 */
         val hasFocus: Boolean
             get() = lat != null && lng != null &&
                 lat in -90.0..90.0 && lng in -180.0..180.0
     }
+
+    /**
+     * 「回原文」回跳契约：沙盘地点卡 → 阅读页章节锚点。
+     *
+     * 纯数据记录，不带 Android / Compose 类型，阅读页消费方在阅读线接入；
+     * 本侧只负责把地点主键 / 章节 / 原典引文原样交回宿主，不解析章节落点。
+     *
+     * @param placeId 地点主键（对应名著场景 DTO 的 placeId）
+     * @param sourceChapter 原典回目序号；场景缺出处时为 null
+     * @param sourceQuote 原典引文短句；场景缺引文时为 null
+     */
+    data class SourceReturnRoute(
+        val placeId: String,
+        val sourceChapter: Int?,
+        val sourceQuote: String?,
+    )
 
     /**
      * 解析入口标量。全部参数可空——任何入口只要有一个字段没传，都必须落到一个能成图的默认值，
@@ -68,6 +90,9 @@ object MapShellEntry {
         subject: String? = null,
         lat: Double? = null,
         lng: Double? = null,
+        bookKey: String? = null,
+        chapter: String? = null,
+        placeId: String? = null,
     ): Request {
         val resolvedSubject = parseSubject(subject)
         val resolvedRegion = parseRegion(region) ?: defaultRegionFor(resolvedSubject)
@@ -78,8 +103,26 @@ object MapShellEntry {
             subject = resolvedSubject,
             lat = lat?.takeIf { it in -90.0..90.0 },
             lng = lng?.takeIf { it in -180.0..180.0 },
+            bookKey = sanitizeBookKey(bookKey),
+            chapter = sanitizeScalar(chapter),
+            placeId = sanitizeScalar(placeId),
         )
     }
+
+    /**
+     * 书名分量收口：空白 → null；含目录分隔符或路径穿越段 → null。
+     * bookKey 只作内置资产文件名分量（sandbox/<bookKey>.json），不拼目录，
+     * 带 `/` 或 `..` 的入口值一律按没给处理，不顺着分量开流。
+     */
+    private fun sanitizeBookKey(raw: String?): String? {
+        val text = raw?.trim().orEmpty()
+        if (text.isEmpty() || text.contains("/") || text.contains("..")) return null
+        return text
+    }
+
+    /** 章节 / 地点标量收口：空白 → null，其余原样保留（不做目录或穿越校验，纯锚点串）。 */
+    private fun sanitizeScalar(raw: String?): String? =
+        raw?.trim()?.takeIf { it.isNotEmpty() }
 
     private fun parseRegion(raw: String?): Region? {
         val text = raw?.trim()?.uppercase()

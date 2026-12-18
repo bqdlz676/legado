@@ -72,6 +72,7 @@ import io.legado.app.ui.map.globe.host.MapLayerToggles
 import io.legado.app.ui.map.globe.offline.TextureKind
 import io.legado.app.ui.map.planar.relativity.RelativityPlanarPanel
 import io.legado.app.utils.NetworkUtils
+import io.legado.app.ui.map.sandbox.LiteratureSceneLoader
 import io.legado.app.ui.map.sandbox.SandboxScreenHost
 import io.legado.app.ui2.skin.compose.LocalSkin
 
@@ -105,6 +106,9 @@ class MapShellActivity : AppCompatActivity() {
                     subject = intent?.getStringExtra(EXTRA_SUBJECT),
                     lat = intent?.let { if (it.hasExtra(EXTRA_LAT)) it.getDoubleExtra(EXTRA_LAT, Double.NaN) else null },
                     lng = intent?.let { if (it.hasExtra(EXTRA_LNG)) it.getDoubleExtra(EXTRA_LNG, Double.NaN) else null },
+                    bookKey = intent?.getStringExtra(EXTRA_BOOK_KEY),
+                    chapter = intent?.getStringExtra(EXTRA_CHAPTER),
+                    placeId = intent?.getStringExtra(EXTRA_PLACE_ID),
                 ),
             )
         } else {
@@ -112,6 +116,9 @@ class MapShellActivity : AppCompatActivity() {
                 view = savedInstanceState.getString(STATE_VIEW),
                 region = savedInstanceState.getString(STATE_REGION),
                 subject = savedInstanceState.getString(STATE_SUBJECT),
+                bookKey = savedInstanceState.getString(STATE_BOOK_KEY),
+                chapter = savedInstanceState.getString(STATE_CHAPTER),
+                placeId = savedInstanceState.getString(STATE_PLACE_ID),
             )
         }
         setContent {
@@ -144,6 +151,9 @@ class MapShellActivity : AppCompatActivity() {
         outState.putString(STATE_VIEW, lastView)
         outState.putString(STATE_REGION, lastRegion)
         outState.putString(STATE_SUBJECT, lastSubject)
+        outState.putString(STATE_BOOK_KEY, lastBookKey)
+        outState.putString(STATE_CHAPTER, lastChapter)
+        outState.putString(STATE_PLACE_ID, lastPlaceId)
     }
 
     /** 当前视图 / 区名 / 专题的最近一次读数（切换时经 [onStateChanged] 回填，供重建复原）。 */
@@ -151,10 +161,18 @@ class MapShellActivity : AppCompatActivity() {
     private var lastRegion: String = MapShellEntry.Region.CN.name
     private var lastSubject: String = MapShellEntry.Subject.NONE.name
 
+    /** 名著场景分量读数：壳内 chip 不回写，入口解析落一次即供重建复原。 */
+    private var lastBookKey: String? = null
+    private var lastChapter: String? = null
+    private var lastPlaceId: String? = null
+
     private fun sanitize(request: MapShellEntry.Request): MapShellEntry.Request {
         sanitizeState(request.view, request.region)
         // 专题在壳内不随 chip 变化（chip 只切视图 / 区），所以入口解析完就落一次读数即可。
         lastSubject = request.subject.name
+        lastBookKey = request.bookKey
+        lastChapter = request.chapter
+        lastPlaceId = request.placeId
         return request
     }
 
@@ -182,9 +200,21 @@ class MapShellActivity : AppCompatActivity() {
         /** 定位键经度；与 [EXTRA_LAT] 必须成对给出。 */
         const val EXTRA_LNG: String = "map.extra.lng"
 
+        /** 名著场景书名分量；缺省 / 非法回落内置 honglou 场景（见 LiteratureSceneLoader）。 */
+        const val EXTRA_BOOK_KEY: String = "map.extra.book_key"
+
+        /** 回跳阅读页章节锚点（纯标量，可空）。 */
+        const val EXTRA_CHAPTER: String = "map.extra.chapter"
+
+        /** 回跳阅读页地点锚点（纯标量，可空）。 */
+        const val EXTRA_PLACE_ID: String = "map.extra.place_id"
+
         private const val STATE_VIEW: String = "map.state.view"
         private const val STATE_REGION: String = "map.state.region"
         private const val STATE_SUBJECT: String = "map.state.subject"
+        private const val STATE_BOOK_KEY: String = "map.state.book_key"
+        private const val STATE_CHAPTER: String = "map.state.chapter"
+        private const val STATE_PLACE_ID: String = "map.state.place_id"
     }
 }
 
@@ -514,7 +544,13 @@ private fun MapPane(
 
         MapMode.SANDBOX -> {
             // 沙盘入口：3D 地形沙盘自绘壳，相机 / 焦点随槽位 remember 保留，切回不重置姿态。
-            SandboxScreenHost(modifier = Modifier.fillMaxSize())
+            // bookKey 取入口分量，缺省回落内置 honglou 场景；回原文回调宿主侧先给无动作兜底：
+            // 阅读页章节回跳路由归阅读线交接（见交付报告跨域交接条目），本侧未接路由时点击不崩、不留白。
+            SandboxScreenHost(
+                modifier = Modifier.fillMaxSize(),
+                bookKey = request.bookKey ?: LiteratureSceneLoader.DEFAULT_BOOK_KEY,
+                onReturnToSource = { /* 阅读页回跳路由交接给阅读线；本侧无路由时不动作 */ },
+            )
         }
 
         MapMode.SKY -> {

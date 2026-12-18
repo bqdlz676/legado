@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -52,6 +53,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.map.MapShellEntry
 import io.legado.app.ui.map.MapSilkWeave
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.motion.InkMotion
@@ -85,6 +87,8 @@ fun SandboxScreenHost(
     rig: CameraRig = remember { CameraRig(focus = LatLng(33.5, 117.2)) },
     literature: LiteratureScene? = null,
     bookKey: String = LiteratureSceneLoader.DEFAULT_BOOK_KEY,
+    /** 「回原文」回调：地点卡点击时带地点主键 / 章节 / 原典引文交回宿主；缺省为空不崩。 */
+    onReturnToSource: ((MapShellEntry.SourceReturnRoute) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalSkin.current.palette
@@ -188,6 +192,7 @@ fun SandboxScreenHost(
                     selectedPlaceId = id
                     interaction.showDetail(id)
                 },
+                onReturnToSource = onReturnToSource,
                 context = context,
             )
         }
@@ -357,6 +362,7 @@ private fun LiteratureOverlay(
     onMarkTap: (String) -> Unit,
     onDismiss: () -> Unit,
     onLongPressDetail: (String) -> Unit,
+    onReturnToSource: ((MapShellEntry.SourceReturnRoute) -> Unit)? = null,
     context: Context,
 ) {
     val palette = LocalSkin.current.palette
@@ -548,11 +554,38 @@ private fun LiteratureOverlay(
                         ),
                     )
                 }
-                // 回原文占位：本单只留按钮位与出处口径，不接阅读页路由（小单2 接线）。
+                // 回原文：地点卡选中时常驻可见；点击把地点主键 / 章节 / 原典引文交回宿主路由。
+                // 宿主未接路由（回调为空）时按钮仍在，点击不动作、不崩；路由异常回落同样不崩。
                 Spacer(Modifier.height(ComponentTokens.spaceMd))
+                val returnSource = onReturnToSource
+                val returnSourceInteraction = remember { MutableInteractionSource() }
+                val returnSourcePressed by returnSourceInteraction.collectIsPressedAsState()
+                val returnSourceScale by animateFloatAsState(
+                    targetValue = if (returnSourcePressed) 0.96f else 1f,
+                    animationSpec = InkMotion.pressSpring(),
+                    label = "sandbox-return-source-press",
+                )
                 Box(
                     modifier = Modifier
-                        .height(48.dp)
+                        .heightIn(min = 48.dp)
+                        .clickable(
+                            interactionSource = returnSourceInteraction,
+                            indication = null,
+                        ) {
+                            if (returnSource != null) {
+                                try {
+                                    returnSource.invoke(
+                                        MapShellEntry.SourceReturnRoute(
+                                            placeId = info.placeId,
+                                            sourceChapter = info.sourceChapter,
+                                            sourceQuote = info.sourceQuote,
+                                        ),
+                                    )
+                                } catch (_: Throwable) {
+                                    // kill switch：回跳路由异常回落不崩，留在沙盘页。
+                                }
+                            }
+                        }
                         .padding(horizontal = ComponentTokens.spaceMd),
                 ) {
                     BasicText(
@@ -562,7 +595,14 @@ private fun LiteratureOverlay(
                             fontSize = 12.sp,
                             fontFamily = FontFamily.Serif,
                         ),
+                        modifier = Modifier.graphicsLayer(scaleX = returnSourceScale, scaleY = returnSourceScale),
                     )
+                    if (returnSourcePressed) {
+                        Box(
+                            Modifier.matchParentSize()
+                                .background(Color(palette.gold1).copy(alpha = 0.10f)),
+                        )
+                    }
                 }
             }
         }
