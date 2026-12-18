@@ -108,6 +108,9 @@ fun CrossingCampaignShell(
     // P1-6 棋子点选详情卡：独立于名册长按意图面板（paletteFor）的第二套选中态，互不覆盖；
     // 只存部队 id，展示态由纯函数 buildCorpsDetail 按情报掩码分支投影，不回写控制器。
     var detailFor by remember { mutableStateOf<String?>(null) }
+    // P1-7 战后结算：终局（status != ONGOING）时结算弹层自动升起；关闭只记收回态、本次终局内
+    // 不再自动复弹，可由控制栏「战后结算」重开；重置 / 换战役时清回初态。只读状态，不回写控制器。
+    var settlementDismissed by remember { mutableStateOf(false) }
     // GOTY-26 开场简报：首帧（首次 host.step 之前）对静态定义取只读投影；弹层存续期间门控
     // 自动推演（手动下一步不受门控），关闭弹层后门控解除。重置战局时重新取简报并再开弹层。
     var brief by remember { mutableStateOf(CampaignBrief.brief(host.definition)) }
@@ -240,6 +243,7 @@ fun CrossingCampaignShell(
         lastFinished = false
         compareSession = null
         detailFor = null
+        settlementDismissed = false
         brief = CampaignBrief.brief(next.definition)
         briefOpen = true
         pickerOpen = false
@@ -376,6 +380,7 @@ fun CrossingCampaignShell(
                 canSave = entry.canSave,
                 canCompare = entry.canCompare,
                 archivedCount = archived.size,
+                onOpenSettlement = { settlementDismissed = false },
                 onOpenPicker = { pickerOpen = true },
                 onPickCampaign = onPickCampaign,
                 onNext = {
@@ -399,6 +404,7 @@ fun CrossingCampaignShell(
                     lastFinished = false
                     compareSession = null
                     detailFor = null
+                    settlementDismissed = false
                     brief = CampaignBrief.brief(host.definition)
                     briefOpen = true
                 },
@@ -457,6 +463,17 @@ fun CrossingCampaignShell(
                         .padding(12.dp),
                 )
             }
+        }
+
+        // P1-7 战后结算弹层：终局态升起，读 history 快照链 + 控制器只读进度投影；关闭只收回本层。
+        if (snapshot.status != io.legado.app.ui.map.crossing.model.BattleStatus.ONGOING && !settlementDismissed) {
+            SettlementOverlay(
+                snapshots = history,
+                ownSideId = host.ownSideId,
+                projection = host.victoryProgressNow(),
+                onClose = { settlementDismissed = true },
+                modifier = Modifier.fillMaxSize(),
+            )
         }
     }
 }
@@ -1523,6 +1540,7 @@ private fun ControlRow(
     canSave: Boolean,
     canCompare: Boolean,
     archivedCount: Int,
+    onOpenSettlement: () -> Unit,
     onOpenPicker: () -> Unit,
     onPickCampaign: (String) -> Unit,
     onNext: () -> Unit,
@@ -1532,7 +1550,12 @@ private fun ControlRow(
     onCompare: () -> Unit,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        ShellButton(if (finished) "已终局" else "下一步", enabled = !finished, onClick = onNext)
+        // 终局后「下一步」位改挂「战后结算」重开入口：复用同一槽位，不增按钮不挤窄屏。
+        if (finished) {
+            ShellButton("战后结算", enabled = true, onClick = onOpenSettlement)
+        } else {
+            ShellButton("下一步", enabled = true, onClick = onNext)
+        }
         ShellButton(if (autoPlay) "暂停推演" else "自动推演", enabled = !finished, onClick = onToggleAuto)
         ShellButton("选仗", enabled = true, onClick = onOpenPicker)
         ShellButton("重置", enabled = true, onClick = onReset)
