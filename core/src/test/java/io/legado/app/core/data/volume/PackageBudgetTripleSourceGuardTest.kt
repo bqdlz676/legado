@@ -26,17 +26,32 @@ class PackageBudgetTripleSourceGuardTest {
     )
 
     /**
-     * 沿 user.dir 向上最多六级找仓库根；命中根的判据是 Python 脚本、基线 JSON 与 Kotlin 源
-     * 双候选之一同时就位。找不到返回 null，由测试断言红并报出 cwd。
+     * 依次从 user.dir、GITHUB_WORKSPACE、当前目录绝对路径、PWD 环境变量等候选起点，各自向上最多
+     * 八级找仓库根；命中根的判据是 Python 脚本、基线 JSON 与 Kotlin 源双候选之一同时就位。
+     * 找不到返回 null，由调用方直接报错（不再静默跳过）。
      */
     private fun locateRepoRoot(): File? {
-        var dir = File(System.getProperty("user.dir"))
-        repeat(6) {
-            val kotlinPresent = kotlinSourceCandidates.any { File(dir, it).isFile }
-            val pythonPresent = File(dir, PYTHON_REL).isFile
-            val jsonPresent = File(dir, JSON_REL).isFile
-            if (kotlinPresent && pythonPresent && jsonPresent) return dir
-            dir = dir.parentFile ?: return null
+        val rawStarts = listOfNotNull(
+            System.getProperty("user.dir")?.takeIf { it.isNotBlank() },
+            System.getenv("GITHUB_WORKSPACE")?.takeIf { it.isNotBlank() },
+            File("").absoluteFile.path,
+            System.getenv("PWD")?.takeIf { it.isNotBlank() },
+        )
+        val starts = rawStarts.map { File(it).absoluteFile }.distinctBy { it.absolutePath }
+
+        val visited = HashSet<String>()
+        for (start in starts) {
+            var dir: File? = start
+            repeat(8) {
+                val current = dir ?: return@repeat
+                if (visited.add(current.absolutePath)) {
+                    val kotlinPresent = kotlinSourceCandidates.any { File(current, it).isFile }
+                    val pythonPresent = File(current, PYTHON_REL).isFile
+                    val jsonPresent = File(current, JSON_REL).isFile
+                    if (kotlinPresent && pythonPresent && jsonPresent) return current
+                }
+                dir = current.parentFile
+            }
         }
         return null
     }
