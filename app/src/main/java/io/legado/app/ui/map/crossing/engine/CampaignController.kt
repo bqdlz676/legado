@@ -14,7 +14,6 @@ import io.legado.app.ui.map.crossing.model.Geo
 import io.legado.app.ui.map.crossing.model.Intent
 import io.legado.app.ui.map.crossing.model.Morale
 import io.legado.app.ui.map.crossing.model.PivotEntry
-import io.legado.app.ui.map.crossing.model.Relation
 import io.legado.app.ui.map.crossing.model.TerrainDef
 import io.legado.app.ui.map.crossing.model.TerrainFocus
 import io.legado.app.ui.map.crossing.model.TurnSnapshot
@@ -194,21 +193,19 @@ class CampaignController private constructor(
     private val weatherNotes: MutableList<String> = mutableListOf()
 
     /**
-     * 阵营 → 盟友 sideId 双向映射（外交关系一场战役内静态不变，构造期算一次）。
-     * 为什么缓存：[enemiesOf] / [alliesOf] 每回合对每支军队各调多次，原实现每次都重跑
-     * diplomacy filter + map + toSet；改为构造期预建映射，查询走 O(1) 查表，集合口径与原实现一致。
-     * 为什么声明在 init 之前：Kotlin 按声明顺序初始化属性并穿插 init 块，构造期 instantiateCorps →
-     * seedIntel → enemiesOf 会查这张表；只有先赋值才不是未初始化值（by lazy 的委托字段同样晚于 init，故不用 lazily）。
+     * 外交关系状态（P2-11 子单 B）：构造期按既有静态 `definition.diplomacy` 经
+     * [DiplomacySystem.fromDefs] 播种；外交定义为空时回落 [DiplomacySystem.empty]，
+     * 与改前静态空盟友表逐字节等价（回归红线：既有战役 / 战力口径不得漂）。
+     *
+     * 卡 11 边界：不入快照、不进分支存档（存档格式变更另立单）；不新增构造函数参、不改既有
+     * 构造签名。状态为不可变对称关系表，命令转移时整体替换本成员，不回写旧实例。
+     * 为什么声明在 init 之前：Kotlin 按声明顺序初始化属性并穿插 init 块，构造期
+     * instantiateCorps → alliesOf/enemiesOf 会查这张表；只有先赋值才不是未初始化值（by lazy
+     * 的委托字段同样晚于 init，故不用 lazily）。
      */
-    private val alliedSidesBySide: Map<String, Set<String>> = run {
-        val acc = HashMap<String, MutableSet<String>>()
-        for (d in definition.diplomacy) {
-            if (d.relation != Relation.ALLIED) continue
-            acc.getOrPut(d.a) { HashSet() } += d.b
-            acc.getOrPut(d.b) { HashSet() } += d.a
-        }
-        acc
-    }
+    private var diplomacyState: DiplomacySystem.DiplomacyState =
+        if (definition.diplomacy.isEmpty()) DiplomacySystem.empty()
+        else DiplomacySystem.fromDefs(definition.diplomacy)
 
     init {
         val rawWind = definition.weather?.windMps
@@ -402,6 +399,27 @@ class CampaignController private constructor(
             return null
         }
         return applyFireAttack(target, eventFrac, "命令", "玩家火攻命令")
+    }
+
+    /**
+     * 玩家主动下令外交（P2-11 子单 B；玩法深度缺口：盟友关系原先只由静态 JSON 声明，玩家无法缔盟 / 背盟）。
+     *
+     * 裁决复用纯函数层 [DiplomacySystem.applyCommand]：缔盟 / 背盟转移、重复结盟与非盟约背盟
+     * 拒绝、空侧 / 同方 / 未知阵营回落全部收口在该纯函数，控制器不另造关系表与拒绝规则。
+     *
+     * 与回合主循环解耦：本入口不推进回合、不改意图、不回写兵力 / 疲劳；仅当 `outcome.changed`
+     * 为 true 时把内部 [diplomacyState] 整体换成 `outcome.state`，拒绝 / 空操作路径状态不变。
+     * 可读条目记入既有事件日志通道（与 [issueFireAttack] 同记法）；结构化事件随返回结论上送，
+     * 供壳层 / 回放逐条对账。命令体只取 [DiplomacySystem.DiplomacyCommand.FormAlliance] /
+     * [DiplomacySystem.DiplomacyCommand.BreakAlliance]，不造新枚举档。
+     */
+    fun issueDiplomacyCommand(command: DiplomacySystem.DiplomacyCommand): DiplomacySystem.DiplomacyOutcome {
+        val outcome = DiplomacySystem.applyCommand(diplomacyState, command)
+        if (outcome.changed) {
+            diplomacyState = outcome.state
+        }
+        outcome.entries.forEach(::appendEntry)
+        return outcome
     }
 
     /**
@@ -863,10 +881,10 @@ class CampaignController private constructor(
         return holder?.let { mapOf(pointKey(point) to it.sideId) } ?: emptyMap()
     }
 
-    /** 与 [sideId] 结盟的阵营 id 集合（diplomacy ALLIED 对的另一方）；sideId 为 null 时返回空集。 */
+    /** 与 [sideId] 结盟的阵营 id 集合（当前外交状态 ALLIED 对的另一方；含命令动态转移后的盟约）；sideId 为 null 时返回空集。 */
     private fun alliedSidesWith(sideId: String?): Set<String> {
         if (sideId == null) return emptySet()
-        return alliedSidesBySide[sideId] ?: emptySet()
+        return diplomacyState.alliesOf(sideId)
     }
 
     private fun pointKey(point: Geo): String =
@@ -992,6 +1010,9 @@ class CampaignController private constructor(
     /** 与胜利方结盟的阵营 id 只读拷贝（独立集合，外部强转 MutableSet 改写不污染内部盟友表）；胜利方缺失回落空集。 */
     val alliedSideIdsView: Set<String> get() = alliedSidesWith(definition.victory.side).toSet()
 
+    /** 当前外交状态下与胜利方结盟的阵营 id 只读拷贝（含命令动态转移后的盟约；独立集合，外部改写不污染内部状态）；胜利方缺失回落空集。 */
+    val diplomacyAlliesView: Set<String> get() = diplomacyState.alliesOf(definition.victory.side).toSet()
+
     /**
      * 汇总本方 / 盟友观察者对目标军的最新目睹 / 接触报告（B9）；从未目睹返回 null。
      * 取各观察者记录中 seenTurn 最大的一条：多支部队侦察时以最新情报为准；
@@ -1094,15 +1115,14 @@ class CampaignController private constructor(
     // 适用条件：入参是被审视的那支部队自身，全集一律取成员 corps。
     private fun enemiesOf(self: Corps): List<Corps> =
         corps.filter {
-            it.id != self.id && it.sideId != self.sideId &&
-                it.sideId !in alliedSidesWith(self.sideId) && it.combatReady()
+            it.id != self.id &&
+                diplomacyState.shouldSettleDamage(self.sideId, it.sideId) && it.combatReady()
         }
 
     private fun alliesOf(self: Corps): List<Corps> =
         corps.filter {
             it.id != self.id &&
-                (it.sideId == self.sideId || it.sideId in alliedSidesWith(self.sideId)) &&
-                it.combatReady()
+                !diplomacyState.shouldSettleDamage(self.sideId, it.sideId) && it.combatReady()
         }
 
     /** 测试口径出口：同包单测直接断言敌 / 友集合划分；生产代码一律走私有 [enemiesOf] / [alliesOf]。 */
@@ -1171,7 +1191,7 @@ class CampaignController private constructor(
      */
     private fun isFriendlySide(side: String?, otherSide: String?): Boolean =
         side != null && otherSide != null &&
-            (side == otherSide || otherSide in alliedSidesWith(side))
+            (side == otherSide || diplomacyState.isAllied(side, otherSide))
 
     private fun dailyMaxCells(corps: Corps): Int {
         val kind = map.kindAt(corps.position)
