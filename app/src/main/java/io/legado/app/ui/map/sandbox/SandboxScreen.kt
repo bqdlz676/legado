@@ -75,6 +75,8 @@ fun SandboxScreenHost(
     var tick by remember { mutableStateOf(0L) }
     // 帧驱动令牌：每次起惯性/转场自增一次，LaunchedEffect 据此启动一轮逐帧推进。
     var motionToken by remember { mutableStateOf(0) }
+    // 实时按下的手指数（观察者单记）：只看 zoom != 1 会把「双指平移不捏合」误判成单指旋转。
+    val pointersDown = remember { intArrayOf(0) }
 
     val campaign = rememberCampaignTerrain()
     LaunchedEffect(campaign) { campaign?.let { rig.focus = it.focus } }
@@ -140,12 +142,14 @@ fun SandboxScreenHost(
                     }
                     // 手指一落立刻掐掉惯性与转场：手感第一原则是永远听手指的。
                     rig.cancelMotion()
-                    val twoFinger = zoom != 1.0f
+                    val twoFinger = pointersDown[0] >= 2 || zoom != 1.0f
                     if (twoFinger) {
-                        // 双指捏合 → 缩放；双指同滑 → 平移并锁旋转。
-                        rig.pinchZoom(zoom.toDouble())
+                        // 双指捏开 = 放大（镜头拉近）：Compose 的 zoom>1 是放大，pinchZoom 的 factor>1 是拉远，
+                        // 故走 onPinchGesture 取倒数。手势必须跟手，不能让用户反过来学。
+                        rig.onPinchGesture(zoom)
                         rig.panBy((pan.x * PAN_SPEED_KM).toDouble(), (pan.y * PAN_SPEED_KM).toDouble())
-                        val instZoom = (ln(zoom.toDouble()) / dt).toFloat()
+                        // 对数空间速度：取倒数后 ln(1/zoom) = -ln(zoom)。
+                        val instZoom = (-ln(zoom.toDouble()) / dt).toFloat()
                         vZoom = vZoom * (1 - VELOCITY_EMA) + instZoom * VELOCITY_EMA
                         vYaw = 0f
                         vTilt = 0f
@@ -174,10 +178,23 @@ fun SandboxScreenHost(
             .pointerInput(Unit) {
                 // 双击空地：走弹簧回默认位，不瞬移。
                 detectTapGestures(onDoubleTap = { rig.resetAnimated(); motionToken++ })
+            }
+            .pointerInput(Unit) {
+                // 指针计数观察者：只数按下的手指数，不消费事件。
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        pointersDown[0] = event.changes.count { it.pressed }
+                    }
+                }
             },
     ) {
         // 绢帛暗底 + 势力面 + 河流贴地 + 地形隆起 + 城池光柱 + 战役路线叠加；[tick] 驱动帧节拍。
         Canvas(modifier = Modifier.fillMaxSize()) {
+            // tick 在这里被读：Compose 只重绘「读过且变了」的 State——此前 tick 只写不读，
+            // 手势 / 惯性改完相机姿态画面纹丝不动。这一行把状态与画面接成一条线。
+            @Suppress("UNUSED_VARIABLE")
+            val frameTick = tick
             val frameStart = System.nanoTime()
             with(MapSilkWeave) { drawDarkSilkBase() }
             drawSandboxPowers(activeScene, rig)
@@ -187,9 +204,10 @@ fun SandboxScreenHost(
             drawSandboxTrails(activeScene, rig)
 
             val elapsedMs = (System.nanoTime() - frameStart) / 1_000_000.0
-            if (elapsedMs > SandboxConfig.FRAME_BUDGET_MS.toDouble()) {
+            // 最低档不再计数：否则每帧 slowFrames 自增 → 状态失效 → 立刻再重绘，成一圈自激空转。
+            if (elapsedMs > SandboxConfig.FRAME_BUDGET_MS.toDouble() && tier != SandboxMeshTier.LOW) {
                 slowFrames += 1
-                if (slowFrames >= SLOW_FRAME_THRESHOLD && tier != SandboxMeshTier.LOW) {
+                if (slowFrames >= SLOW_FRAME_THRESHOLD) {
                     tier = tier.downTier()
                     slowFrames = 0
                     tick++

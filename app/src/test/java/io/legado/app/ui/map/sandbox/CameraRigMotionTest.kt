@@ -104,4 +104,17 @@ class CameraRigMotionTest {
         assertEquals(0.0, r.yawDeg, 0.05)
         assertFalse("应从 359 直接过缝到 0，不应反向绕大圈", tookLongWay)
     }
+
+    @Test
+    fun `捏开手指是放大 距离取倒数`() {
+        val r = rig()
+        val d0 = r.distance
+        r.onPinchGesture(2.0f)
+        assertEquals(d0 / 2.0, r.distance, 1e-6)
+        r.onPinchGesture(0.5f)
+        assertEquals(d0, r.distance, 1e-6)
+        // 非法输入不改变距离。
+        r.onPinchGesture(0f)
+        assertEquals(d0, r.distance, 1e-6)
+    }
 }

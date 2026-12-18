@@ -75,6 +75,15 @@ class CameraRig(
         )
     }
 
+    /**
+     * 双指捏合手势入口（Compose 的 zoom 语义）：zoom > 1 是捏开＝放大。
+     * 屏幕缩放与镜头距离反向，这里取倒数交给 [pinchZoom]；跟手是底线，不能让用户反过来学。
+     */
+    fun onPinchGesture(gestureZoom: Float) {
+        if (gestureZoom <= 0f) return
+        pinchZoom(1.0 / gestureZoom.toDouble())
+    }
+
     /** 双指同滑平移：进入平移态锁旋转，结束后由 [endPan] 解锁。 */
     fun panBy(deltaEastKm: Double, deltaNorthKm: Double) {
         rotationLocked = true
