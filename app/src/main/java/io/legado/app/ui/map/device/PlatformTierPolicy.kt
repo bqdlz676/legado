@@ -153,13 +153,14 @@ object PlatformTierPolicy {
         val defaultTier = readString(root, "default_tier").ifEmpty { DEFAULT_TIER }
         val requested = tier?.trim().orEmpty()
 
-        val picked = if (requested.isNotEmpty()) {
-            tiers.getAsJsonObject(requested)
-        } else {
-            null
-        } ?: tiers.getAsJsonObject(defaultTier) ?: return FALLBACK
+        // 请求档行：仅当 tier 非空且在 tiers 表中命中时才取该行；未命中为 null。
+        val requestedRow = if (requested.isNotEmpty()) tiers.getAsJsonObject(requested) else null
+        val picked = requestedRow ?: tiers.getAsJsonObject(defaultTier) ?: return FALLBACK
 
-        val pickedKey = requested.takeIf { it.isNotEmpty() } ?: defaultTier
+        // 标签必须跟随实际生效的行：请求档命中时用 requested；未命中回落到默认行时，
+        // 后端 / 材质包 / 预加载 / 特效开关也全部来自默认行，tier 标签须随行一起回落，
+        // 否则标签与画像错配（例如未知档位被标成请求键，却套 balanced 画像）。
+        val pickedKey = if (requestedRow != null) requested else defaultTier
         return parseTier(picked, pickedKey, api)
     }
 

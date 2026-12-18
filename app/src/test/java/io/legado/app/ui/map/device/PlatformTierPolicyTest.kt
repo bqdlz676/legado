@@ -185,4 +185,25 @@ class PlatformTierPolicyTest {
         val strategy = PlatformTierPolicy.resolve(weirdPreload, "balanced")
         assertEquals(PreloadPolicy.BALANCED, strategy.preload)
     }
+
+    @Test
+    fun `根对象缺 tiers 表整体回落兜底画像`() {
+        val noTiers = """
+            {
+              "schema_version": 1,
+              "default_tier": "balanced"
+            }
+        """
+        val strategy = PlatformTierPolicy.resolve(noTiers, "balanced")
+        // 守卫行 152：根为对象但无 tiers 表，整体回落 FALLBACK 兜底画像，逐字段钉住。
+        assertEquals("balanced", strategy.tier)
+        assertEquals("gles", strategy.renderBackend)
+        assertEquals(PlatformTierPolicy.FALLBACK_BUNDLE, strategy.materialBundle)
+        assertEquals(PreloadPolicy.BALANCED, strategy.preload)
+        assertTrue(strategy.effects.shadow)
+        assertTrue(strategy.effects.volumetricFog)
+        assertTrue(strategy.effects.pointLights)
+        assertFalse(strategy.effects.bloom)
+        assertFalse(strategy.effects.reflections)
+    }
 }
