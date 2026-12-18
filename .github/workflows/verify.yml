@@ -1441,6 +1441,9 @@ jobs:
             /app/src/main/assets/map/heightmaps/world/z4/**
             /app/src/main/assets/map/heightmaps/world/z5/**
             /app/src/main/assets/map/heightmaps/battle/z10/actium/**
+            /app/src/main/assets/presets/season/**
+            /app/src/main/assets/presets/biome/**
+            /app/src/main/assets/presets/platform/**
 
       - name: Detect preinstalled JDK 21 (fallback to setup-java when absent)
         id: jdk

@@ -91,6 +91,7 @@ class PackManagerTest {
         val member = "大观园正门".toByteArray(utf8)
         val archive = buildZip(mapOf("scene/gate.json" to member))
         stageMember(disk, "dayuan", "scene/gate.json", member)
+        disk.openWrite(PackLayout.part("dayuan"))!!.use { it.write(archive) }
         val s = spec("dayuan", archive, listOf("scene/gate.json"), mapOf("scene/gate.json" to member))
 
         val out = manager.mount("scene", s)
@@ -117,6 +118,7 @@ class PackManagerTest {
         val goodBody = "春桃".toByteArray(utf8)
         val goodArchive = buildZip(mapOf("good.json" to goodBody))
         stageMember(disk, "good", "good.json", goodBody)
+        disk.openWrite(PackLayout.part("good"))!!.use { it.write(goodArchive) }
         val good = spec("good", goodArchive, listOf("good.json"), mapOf("good.json" to goodBody))
         manager.mount("scene", good)
 
@@ -141,6 +143,7 @@ class PackManagerTest {
         val body = "大观园四季长文内容".toByteArray(utf8)
         val goodArchive = buildZip(mapOf("good.json" to body))
         stageMember(disk, "good", "good.json", body)
+        disk.openWrite(PackLayout.part("good"))!!.use { it.write(goodArchive) }
         val good = spec("good", goodArchive, listOf("good.json"), mapOf("good.json" to body))
         manager.mount("scene", good)
 

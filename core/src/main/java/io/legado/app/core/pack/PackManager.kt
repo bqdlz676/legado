@@ -116,7 +116,13 @@ class PackManager(
         if (digests is VerifyResult.Failure) reasons.add(digests.reason)
 
         if (reasons.isNotEmpty()) {
-            val restored = rollback(entryId)
+            // 拒收不改写健康活动包：候选未落位，活动包仍是上一完整包（无则历史最近健康包或内置兜底）。
+            // 只有被拒的正是当前活动包同 id（重挂覆盖失败）时才弹出它，回退到上一健康包。
+            val restored = if (active[entryId] == spec.packId) {
+                rollback(entryId)
+            } else {
+                active[entryId] ?: history[entryId]?.lastOrNull() ?: builtinForEntry[entryId]
+            }
             rejected[spec.packId] = reasons
             return MountOutcome.Rejected(spec.packId, reasons, restored, entryClosed = false)
         }

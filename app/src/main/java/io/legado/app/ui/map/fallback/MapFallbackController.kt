@@ -131,6 +131,8 @@ class MapFallbackController(
     }
 
     private fun onUnavailable() {
+        // 每次探活失败都计入 failureCount（连触发兜底那一次）；连续失败段由 recordTrigger 清零重算。
+        metrics.recordFailure()
         if (state == MapFallbackState.NORMAL) {
             state = MapFallbackState.INK_FALLBACK
             source = MapFallbackSource.AUTO
@@ -142,7 +144,8 @@ class MapFallbackController(
             scheduleNextRetry(retryIndex = 1)
             return
         }
-        metrics.recordFailure()
+        // RETRYING 探活仍不可用：收口回水墨兜底态，否则状态机停在 RETRYING，快照与文案失真。
+        state = MapFallbackState.INK_FALLBACK
         if (source == MapFallbackSource.USER_SELECTED) return
         if (exhausted) return
         attempt += 1
