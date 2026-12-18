@@ -41,13 +41,17 @@ DEFAULT_PATHS = ("app", "core", "help")
 # 密钥文件后缀（文件指纹，与内容无关）。
 KEYSTORE_SUFFIXES = (".jks", ".keystore")
 
-# 内容指纹：带引号字面量的口令赋值。值占位符由 _PLACEHOLDER_RE 二次剔除。
+# 内容指纹：前三条为带引号取值的口令赋值；第 4 条为 PEM 私钥块（无取值分组）。
 SECRET_LINE_RES = (
     re.compile(r'(?i)\b(storepass|keypass|storePassword|keyPassword)\s*=\s*["\']([^"\']+)["\']'),
     re.compile(r'(?i)\bpassword\s*=\s*["\']([^"\']{3,})["\']'),
     re.compile(r'(?i)signingConfig\s*\.\s*storePassword\s*=\s*["\']([^"\']+)["\']'),
-    re.compile(r'-----BEGIN\s+(RSA\s+|OPENSSH\s+|EC\s+|DSA\s+)?PRIVATE\s*KEY-----'),
+    # 类型段用非捕获括号：私钥块不解析取值，避免被占位符规则剔除或误挂口令标签。
+    re.compile(r'-----BEGIN\s+(?:RSA\s+|OPENSSH\s+|EC\s+|DSA\s+)?PRIVATE\s*KEY-----'),
 )
+
+# PEM 私钥块在 SECRET_LINE_RES 中的序号：_scan_text_line 按序号直判私钥块口径。
+_PEM_PATTERN_INDEX = 3
 
 # 占位符 / 环境取值：不是硬编码口令，剔除命中以免误报。
 _PLACEHOLDER_RE = re.compile(
@@ -96,12 +100,12 @@ def _enumerate_tracked(repo: str, paths):
 
 def _scan_text_line(line: str):
     """返回命中说明；非命中返回 None。占位符赋值不判命中。"""
-    for pattern in SECRET_LINE_RES:
+    for idx, pattern in enumerate(SECRET_LINE_RES):
         m = pattern.search(line)
         if not m:
             continue
-        # 私钥块无取值分组，直接命中。
-        if m.lastindex is None:
+        # 私钥块无取值分组：直接按 PEM 私钥块口径命中，不参与占位符剔除，也不挂口令标签。
+        if idx == _PEM_PATTERN_INDEX:
             return "PEM 私钥块"
         value = m.group(m.lastindex) or ""
         if _is_placeholder(value):
@@ -178,16 +182,24 @@ def selftest() -> int:
                "object Signing {\n"
                "    const val storePass = \"s3cr3t-plain-123\"\n"
                "}\n")
+        # 含带类型前缀与无前缀两种私钥块写法，覆盖旧版误分类与裸块漏报两条路径。
         _write(bad, "help/key.pem",
                "-----BEGIN RSA PRIVATE KEY-----\n"
                "dummy\n"
-               "-----END RSA PRIVATE KEY-----\n")
+               "-----END RSA PRIVATE KEY-----\n"
+               "-----BEGIN PRIVATE KEY-----\n"
+               "dummy\n"
+               "-----END PRIVATE KEY-----\n")
         rc, hits = audit(bad, DEFAULT_PATHS)
         assert rc == 1, "负样本应 FAIL，rc=%s" % rc
         rels = {h[0] for h in hits}
         assert "app/release.jks" in rels, "密钥文件后缀指纹漏报：%s" % rels
-        assert any("Signing.kt" in h[0] for h in hits), "口令字面量漏报：%s" % rels
-        assert any("key.pem" in h[0] for h in hits), "PEM 私钥块漏报：%s" % rels
+        kt_hits = [h for h in hits if "Signing.kt" in h[0]]
+        assert kt_hits, "口令字面量漏报：%s" % rels
+        assert all(h[2] == "硬编码口令字面量" for h in kt_hits), "口令字面量标签错误：%s" % kt_hits
+        pem_hits = [h for h in hits if "key.pem" in h[0]]
+        assert pem_hits, "PEM 私钥块漏报：%s" % rels
+        assert all(h[2] == "PEM 私钥块" for h in pem_hits), "PEM 私钥块标签错误：%s" % pem_hits
         print("[selftest] 负样本（密钥文件 / 硬编码口令 / PEM 私钥）红通路 OK，命中 %d 处" % len(hits))
     finally:
         shutil.rmtree(bad, ignore_errors=True)
