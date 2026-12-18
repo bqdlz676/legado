@@ -93,7 +93,7 @@ object VictoryProgress {
             winnerSide = winnerSide,
             turn = outTurn,
             duration = duration,
-            conditions = root.children ?: listOf(root),
+            conditions = listOf(root),
             overallPercent = root.percent,
         )
     }
