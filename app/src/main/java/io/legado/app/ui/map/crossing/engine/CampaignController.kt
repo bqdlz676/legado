@@ -13,6 +13,7 @@ import io.legado.app.ui.map.crossing.model.FactionRole
 import io.legado.app.ui.map.crossing.model.Geo
 import io.legado.app.ui.map.crossing.model.Intent
 import io.legado.app.ui.map.crossing.model.Morale
+import io.legado.app.ui.map.crossing.model.PivotEntry
 import io.legado.app.ui.map.crossing.model.Relation
 import io.legado.app.ui.map.crossing.model.TerrainDef
 import io.legado.app.ui.map.crossing.model.TerrainFocus
@@ -115,6 +116,13 @@ class CampaignController private constructor(
     // B8R6：条目为结构化 EventEntry（阵营归属 + 文案）；脚本 / 结算类系统条目归属 NEUTRAL，
     // 军队自主行动条目经 logFor 按相对玩家阵营标注 FRIENDLY / ENEMY。
     private val _eventLog: MutableList<EventEntry> = mutableListOf()
+
+    /**
+     * 决策转折点台账（M4）：玩家手动覆盖意图逐条入账；规则裁决不入账。
+     * 同回合同 corps 重复覆盖只保留最终项（去重口径见 [recordPivot]）；随 [saveBranch] 快照、
+     * [restoreBranch] 归位。条目为不可变 [PivotEntry]，入账即拷贝，不持有可变引用。
+     */
+    private val pivots: MutableList<PivotEntry> = mutableListOf()
 
     /** 本回合每支军队的行军格数（士气推进消费）。 */
     private val marchCells: MutableMap<String, Int> = mutableMapOf()
@@ -304,7 +312,10 @@ class CampaignController private constructor(
 
         for (corps in ordered) {
             updateIntelligence(corps)
+            val override = overrides?.get(corps.id)
             val decision = resolveIntent(corps, overrides)
+            // M4：仅玩家手动覆盖入账；规则裁决路径 override 为 null，台账无新增。
+            if (override != null) recordPivot(corps, override)
             corps.intent = decision.intent
             val targetCell = decision.target ?: corps.target?.let { projection.toCell(it) }
             corps.route = planRoute(corps, decision.intent, targetCell)
@@ -609,6 +620,29 @@ class CampaignController private constructor(
         )
     }
 
+    /**
+     * 入账一条玩家手动覆盖（M4；internal 供同包单测直调去重口径）。规则裁决路径不调本方法，
+     * 故规则回合台账无新增。
+     *
+     * 去重口径：同回合同 corpsId 只留最终项——壳层可能在相邻两次下令间累积多次覆盖，
+     * 时间轴对同军同回合重复打点会让复盘误读为多个分叉；先移除旧条目再追加，保留最新 from/to 与目标。
+     */
+    internal fun recordPivot(corps: Corps, override: Intent) {
+        pivots.removeAll { it.turn == turn && it.corpsId == corps.id }
+        pivots += PivotEntry(
+            turn = turn,
+            corpsId = corps.id,
+            corpsName = corps.name,
+            fromIntent = corps.intent,
+            toIntent = override,
+            targetLat = corps.target?.lat,
+            targetLng = corps.target?.lng,
+        )
+    }
+
+    /** 测试口径出口：当前决策转折点台账（M4，只读拷贝）；生产代码不直接读本成员。 */
+    internal fun pivotLedger(): List<PivotEntry> = pivots.toList()
+
     private fun planRoute(corps: Corps, intent: Intent, target: io.legado.app.ui.map.crossing.model.Cell?): List<io.legado.app.ui.map.crossing.model.Cell> {
         // 每回合先清零降级标志：上一回合的侧翼降级不得串到本回合的其它意图（HOLD / ADVANCE 等）；
         // 置于 target 空判之前，无目标格的回合同样不得残留旧标志。
@@ -800,6 +834,13 @@ class CampaignController private constructor(
             }
             c.toView(observed = seen, report = report, emitGeo = emitGeo, blurRoute = !seen)
         }
+        // M4：台账条目按既有情报掩码闸门投影——未观测敌军的意图 / 目标点随 CorpsView 一并置 null，
+        // 名称 / id 作为存在性线索保留；可见性判定与本方法 corps 视图同源，不另建视野判断。
+        val pivotViews = pivots.map { p ->
+            val c = corps.firstOrNull { it.id == p.corpsId }
+            val seen = c != null && (isFriendlySide(playerSide, c.sideId) || c.id in observedIds)
+            if (seen) p else p.copy(fromIntent = null, toIntent = null, targetLat = null, targetLng = null)
+        }
         return TurnSnapshot(
             turn = turn,
             elapsedDays = elapsedDays,
@@ -807,6 +848,7 @@ class CampaignController private constructor(
             winnerSide = winnerSide,
             corps = views,
             events = _eventLog.takeLast(LOG_TAIL),
+            pivots = pivotViews,
         )
     }
 
@@ -836,6 +878,7 @@ class CampaignController private constructor(
         captureHold = captureHold.toMap(),
         pointHolders = pointHolders.toMap(),
         eventLog = _eventLog.toList(),
+        pivots = pivots.toList(),
     )
 
     /** 恢复分支：时间 / 兵力 / 已触发事件一并回滚；状态重置为进行中。 */
@@ -854,6 +897,9 @@ class CampaignController private constructor(
         // 兵力 / 归属 / 回合对不上）。恢复路径末尾另补一条「已恢复分支存档」系统行，不在本表内。
         _eventLog.clear()
         _eventLog += branch.eventLog
+        // M4：决策转折点台账随存档整表回滚；先清空运行态台账再回写快照，被丢弃时间线的转折不残留。
+        pivots.clear()
+        pivots += branch.pivots
         // B9：情报随存档回滚——按恢复后的军位重新播种决策层情报；视图目睹记录清空，需重新侦察。
         // 存档兼容（DoD-4）：旧版 BranchSnapshot 不含任何情报表字段（情报是可由军位重建的派生状态），
         // 此处一律重建而非读取存档；空军队 / 缺字段旧档循环自然空转，降级为"位置未知"，不抛异常。
