@@ -316,19 +316,22 @@ class ReplayDirector(
                     EventAction.FLANK -> piece.withIntent(Intent.FLANK)
                     EventAction.RETREAT -> piece.withIntent(Intent.RETREAT)
 
-                    // ── 显式拒绝：回放模型缺 alive / surrendered / exposed 位，写明理由不静默 ──
-                    EventAction.DEFEND_FALL -> rejectMissingField(
-                        piece, event, "模型缺 alive 出局位：城破殉国的阵亡 / 出局态在回放棋子上无法落地",
-                    )
-                    EventAction.CAPTURE -> rejectMissingField(
-                        piece, event, "模型缺 surrendered 被俘位：被俘收编态在回放棋子上无法落地",
-                    )
-                    EventAction.ANNIHILATE -> rejectMissingField(
-                        piece, event, "模型缺 alive 出局位：全军覆没的阵亡态在回放棋子上无法落地",
-                    )
-                    EventAction.FEIGNED_RETREAT -> rejectMissingField(
-                        piece, event, "模型缺 exposed 暴露位：佯退诱敌的位置暴露态在回放棋子上无法落地",
-                    )
+                    // ── 本批补接：失守 / 被俘 / 全歼 / 暴露，状态位在 ArmyPiece 上落地 ──
+                    // 口径来源：审计第五节「单 3：回放模型补位，接通被拒 4 动作」；
+                    // 不引新枚举，复用既有 Morale / Intent 与本批补入的状态位。
+                    EventAction.DEFEND_FALL ->
+                        // 守方城破失守：出局位落 false；已出局不重复结算。失守≠当场覆没，
+                        // 残余兵力 / 士气保留，与全歼（兵力清零）区分。
+                        if (piece.alive) piece.withAlive(false) else piece
+                    EventAction.CAPTURE ->
+                        // 被俘收编：标记被俘；被俘未死，alive 仍为 true；已被俘不二次标记。
+                        if (piece.surrendered) piece else piece.withSurrendered(true)
+                    EventAction.ANNIHILATE ->
+                        // 全军覆没：出局 + 兵力清零；已出局或已无兵不重复结算。
+                        if (piece.alive || piece.strength > 0) piece.withAnnihilated() else piece
+                    EventAction.FEIGNED_RETREAT ->
+                        // 佯退诱敌：位置暴露；已暴露不重复标记。
+                        if (piece.exposed) piece else piece.withExposed(true)
 
                     else -> {
                         // 兜底：部分缺失动作（ROUT / FIRE_ATTACK / SIEGE_ENGINE / BREAKTHROUGH /
@@ -358,14 +361,6 @@ class ReplayDirector(
         val lat = parts[0].toDoubleOrNull() ?: return null
         val lng = parts[1].toDoubleOrNull() ?: return null
         return lat to lng
-    }
-
-    /** 缺字段动作的显式拒绝：登记告警写明缺哪个状态位，棋子原样返回、状态不变。 */
-    private fun rejectMissingField(piece: ArmyPiece, event: BattleEvent, missing: String): ArmyPiece {
-        recordWarning(
-            "事件「${event.reason}」：动作 ${event.action} 回放栈显式拒绝——$missing（目标 ${piece.id}），未生效",
-        )
-        return piece
     }
 
     // ══════════════════════════ 交战 / 遭遇检测 ══════════════════════════

@@ -66,8 +66,9 @@ enum class Intent {
  *   [SET_INTENT] / [SET_TARGET] / [STRENGTH_CHANGE] / [AMBUSH] / [FLANK] / [RETREAT]
  *   ——这六种所需 intent / targetLat / targetLng / strength 状态位在 [ArmyPiece] 上已存在，
  *   且已被 PieceVisual / BattleArrow 渲染层消费。
- * - 显式拒绝 4 种：[DEFEND_FALL] / [CAPTURE] / [ANNIHILATE] / [FEIGNED_RETREAT]，
- *   回放模型缺 alive / surrendered / exposed 位，派发层逐条告警写明缺哪个位，不静默。
+ * - 落地 4 种（GOTY 单 3 补位）：[DEFEND_FALL] / [CAPTURE] / [ANNIHILATE] /
+ *   [FEIGNED_RETREAT]，所需 alive / surrendered / exposed 状态位在 [ArmyPiece] 上补入；
+ *   派发层按位落地，重复派发不二次结算。渲染层（PieceVisual / BattleArrow）本批先不消费。
  * - 部分缺失 6 种（ROUT / FIRE_ATTACK / SIEGE_ENGINE / BREAKTHROUGH / NAVAL_ROUT /
  *   ESCAPE）：兵力 / 士气位在，但缺损耗裁决、ROUT/BREAKOUT 意图位，暂落 Director 兜底
  *   告警分支；待双栈合并 / 数据管道落地时再裁。
@@ -104,6 +105,11 @@ data class BattleSide(
  *        回放棋子原无补给字段，D2 修复补入：断粮事件据此清零补给，不再错降士气。
  *        消费点：PieceVisual.of 读 [isStarved]，断粮棋子压暗、顶光缩短（即时视觉后果）；
  *        活栈的断粮回合计数 / 疲劳撤退长尾链不在回放静态镜像范围内。
+ * @param alive 出局位：true = 仍在阵，false = 阵亡 / 失守 / 全歼出局。GOTY 单 3 补入，
+ *        对齐审计第五节「单 3：回放模型补位」；渲染层后续据此隐去棋子，本批先落状态不消费。
+ * @param surrendered 被俘 / 收编位：true = 被敌方俘获（CAPTURE）。与投降溃散（[Morale.ROUT]）
+ *        区分——被俘未死，alive 仍为 true。
+ * @param exposed 暴露位：true = 佯退诱敌后位置已暴露（FEIGNED_RETREAT）。
  */
 data class ArmyPiece(
     val id: String,
@@ -118,6 +124,9 @@ data class ArmyPiece(
     val targetLat: Double? = null,
     val targetLng: Double? = null,
     val supply: Int = SUPPLY_FULL,
+    val alive: Boolean = true,
+    val surrendered: Boolean = false,
+    val exposed: Boolean = false,
 ) {
 
     val isRout: Boolean get() = morale == Morale.ROUT
@@ -126,6 +135,9 @@ data class ArmyPiece(
 
     /** 是否断粮（supply 0）：视觉层据此给疲弱态，口径对齐活栈 supply ≤ 0 的疲弱判定。 */
     val isStarved: Boolean get() = supply <= 0
+
+    /** 是否已出局（阵亡 / 失守 / 全歼）：渲染层与胜利反推后续消费的出局判定位。 */
+    val isOut: Boolean get() = !alive
 
     /** 复制并替换士气（事件触发用）。 */
     fun withMorale(next: Morale): ArmyPiece = copy(morale = next)
@@ -145,6 +157,18 @@ data class ArmyPiece(
 
     /** 复制并替换位置（回放推进 / 落点用）。 */
     fun withPosition(lat: Double, lng: Double): ArmyPiece = copy(lat = lat, lng = lng)
+
+    /** 复制并替换出局位（DEFEND_FALL 失守出局用）。 */
+    fun withAlive(next: Boolean): ArmyPiece = copy(alive = next)
+
+    /** 复制并替换被俘位（CAPTURE 用）。 */
+    fun withSurrendered(next: Boolean): ArmyPiece = copy(surrendered = next)
+
+    /** 复制并替换暴露位（FEIGNED_RETREAT 用）。 */
+    fun withExposed(next: Boolean): ArmyPiece = copy(exposed = next)
+
+    /** 全歼出局：出局 + 兵力清零（ANNIHILATE 用）；兵力清零对齐活栈覆没口径，不允许负兵力。 */
+    fun withAnnihilated(): ArmyPiece = copy(alive = false, strength = 0)
 
     companion object {
         /** 满补给等级 0..5，口径对齐 crossing 活栈 CampaignJsonParser.SUPPLY_FULL。 */
