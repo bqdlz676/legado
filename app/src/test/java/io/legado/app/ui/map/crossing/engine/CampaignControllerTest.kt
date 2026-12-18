@@ -738,6 +738,77 @@ class CampaignControllerTest {
         assertTrue("贴边目睹两支敌军均标记观测", enemyViews.all { it.observed })
     }
 
+    @Test
+    fun `P1-7 胜利进度投影与直算一致，只读访问器不改内部状态`() {
+        val controller = CampaignController.demo()
+        controller.step()
+
+        // 快照前留底：据点两表与盟友集合，调访问器前后必须逐键相同。
+        val holdBefore = controller.captureHoldView
+        val holdersBefore = controller.pointHoldersView
+        val alliesBefore = controller.alliedSideIdsView
+
+        val projection = controller.victoryProgressNow()
+
+        // 直算：用同一入参池手搓 VictoryProgress.project，逐字段对账。
+        val direct = VictoryProgress.project(
+            def = controller.definition.victory,
+            corps = controller.corps,
+            turn = controller.turn,
+            duration = controller.definition.duration,
+            captureHoldTurns = holdBefore,
+            pointHolders = holdersBefore,
+            alliedSideIds = alliesBefore,
+            snapshot = controller.snapshot(),
+        )
+        assertEquals(direct.status, projection.status)
+        assertEquals(direct.winnerSide, projection.winnerSide)
+        assertEquals(direct.turn, projection.turn)
+        assertEquals(direct.duration, projection.duration)
+        assertEquals(direct.overallPercent, projection.overallPercent)
+        assertEquals(direct.conditions.size, projection.conditions.size)
+        direct.conditions.zip(projection.conditions).forEach { (d, p) ->
+            assertEquals(d.type, p.type)
+            assertEquals(d.met, p.met)
+            assertEquals(d.percent, p.percent)
+            assertEquals(d.detail, p.detail)
+            assertEquals(d.children?.size, p.children?.size)
+        }
+
+        // 不改写内部状态：调后关键表与留底逐键一致。
+        assertEquals(holdBefore, controller.captureHoldView)
+        assertEquals(holdersBefore, controller.pointHoldersView)
+        assertEquals(alliesBefore, controller.alliedSideIdsView)
+    }
+
+    @Test
+    fun `P1-7 据点只读视图为拷贝，外部改动不污染控制器内部表`() {
+        val controller = CampaignController.demo()
+        controller.step()
+        val holdView = controller.captureHoldView
+        val holderView = controller.pointHoldersView
+
+        (holdView as MutableMap<String, Int>)["spoof-key"] = 99
+        (holderView as MutableMap<String, String>)["spoof-key"] = "spoof-side"
+
+        assertFalse("回写拷贝表不得进入内部据守计数", controller.captureHoldView.containsKey("spoof-key"))
+        assertFalse("回写拷贝表不得进入内部归属表", controller.pointHoldersView.containsKey("spoof-key"))
+        // 内部表原有键值不被外部改动波及。
+        controller.captureHoldView.forEach { (k, v) -> assertEquals(v, holdView[k] ?: v) }
+    }
+
+    @Test
+    fun `P1-7 终局投影档位与胜者透传快照，不另反推`() {
+        val controller = CampaignController.demo()
+        controller.runToEnd()
+        val snapshot = controller.snapshot()
+        val projection = controller.victoryProgressNow()
+        assertEquals(snapshot.status, projection.status)
+        assertEquals(snapshot.winnerSide, projection.winnerSide)
+        assertEquals(snapshot.turn, projection.turn)
+        assertEquals(projection.finished, snapshot.status != BattleStatus.ONGOING)
+    }
+
     /** 平场栅格：全域同高程，通视恒真、无水面 / 关隘，供半径用例确定性布位。 */
     private fun flatPlainRaster(): HeightRaster =
         HeightRaster.create(
