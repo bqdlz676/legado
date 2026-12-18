@@ -45,7 +45,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.minDimension
 import androidx.compose.ui.unit.sp
 import io.legado.app.audio.sfx.SfxPlaybackEntry
 import io.legado.app.help.audio.bgm.BgmController
@@ -903,7 +902,7 @@ private fun MapCanvas(
         modifier = modifier.pointerInput(projection, snapshot) {
             detectTapGestures { pos ->
                 // 像素 → 格 → geo 反投影；命中判定在纯函数层走米制距离，不做像素比较。
-                val geo = offsetToGeo(pos.x, pos.y, size.minDimension, projection)
+                val geo = offsetToGeo(pos.x, pos.y, minOf(size.width, size.height).toFloat(), projection)
                 val pick = geo?.let {
                     pickCorps(it, snapshot.corps, projection, PICK_RADIUS_CELLS * projection.cellSizeMeters)
                 }
