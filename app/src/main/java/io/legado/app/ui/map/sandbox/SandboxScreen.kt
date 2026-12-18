@@ -184,6 +184,10 @@ fun SandboxScreenHost(
                 card = litCard,
                 onMarkTap = { selectedPlaceId = it },
                 onDismiss = { selectedPlaceId = null },
+                onLongPressDetail = { id ->
+                    selectedPlaceId = id
+                    interaction.showDetail(id)
+                },
                 context = context,
             )
         }
@@ -352,6 +356,7 @@ private fun LiteratureOverlay(
     card: LiteraturePlaceCard?,
     onMarkTap: (String) -> Unit,
     onDismiss: () -> Unit,
+    onLongPressDetail: (String) -> Unit,
     context: Context,
 ) {
     val palette = LocalSkin.current.palette
@@ -368,13 +373,73 @@ private fun LiteratureOverlay(
         modifier = Modifier
             .fillMaxSize()
             .pointerInput(marks) {
-                detectTapGestures { offset ->
-                    val rx = offset.x / size.width.toFloat().coerceAtLeast(1f)
-                    val ry = offset.y / size.height.toFloat().coerceAtLeast(1f)
-                    val hit = LiteratureSceneAdapter.hitMark(marks, rx, ry)
-                    // 点中标记 → 选中；点空地 → 收起当前卡（对齐既有沙盘点空地取消选中口径）。
-                    if (hit != null) onMarkTap(hit.id) else onDismiss()
-                }
+                // 四边 24dp 防误触带：壳层把 dp 换算成像素后注入仲裁件；带内丢弃选点 / 详情。
+                val edgePadPx = with(density) { 24.dp.toPx() }
+                val thresholds = SandboxGestureThresholds.DEFAULT.copy(edgePadPx = edgePadPx)
+                detectTapGestures(
+                    onTap = { offset ->
+                        val rx = offset.x / size.width.toFloat().coerceAtLeast(1f)
+                        val ry = offset.y / size.height.toFloat().coerceAtLeast(1f)
+                        val hit = LiteratureSceneAdapter.hitMark(marks, rx, ry)
+                        try {
+                            val decision = SandboxGestureArbiter.resolve(
+                                SandboxGestureInput(
+                                    x = offset.x,
+                                    y = offset.y,
+                                    width = size.width.toFloat(),
+                                    height = size.height.toFloat(),
+                                    pointerCount = 1,
+                                    elapsedMs = thresholds.tapMaxMs,
+                                    dx = 0f,
+                                    dy = 0f,
+                                    hitMarkId = hit?.id,
+                                ),
+                                thresholds,
+                            )
+                            when (decision.channel) {
+                                SandboxGestureChannel.TAP_SELECT -> decision.markId?.let(onMarkTap)
+                                SandboxGestureChannel.EDGE_GUARDED -> Unit // 边缘带丢弃选点
+                                SandboxGestureChannel.LONG_PRESS_DETAIL,
+                                SandboxGestureChannel.PINCH_ZOOM,
+                                SandboxGestureChannel.DRAG_ROTATE,
+                                SandboxGestureChannel.IGNORED -> if (hit == null) onDismiss()
+                            }
+                        } catch (_: Throwable) {
+                            // kill switch：仲裁异常回落既有直连口径，不新增崩溃路径。
+                            if (hit != null) onMarkTap(hit.id) else onDismiss()
+                        }
+                    },
+                    onLongPress = { offset ->
+                        val rx = offset.x / size.width.toFloat().coerceAtLeast(1f)
+                        val ry = offset.y / size.height.toFloat().coerceAtLeast(1f)
+                        val hit = LiteratureSceneAdapter.hitMark(marks, rx, ry)
+                        try {
+                            val decision = SandboxGestureArbiter.resolve(
+                                SandboxGestureInput(
+                                    x = offset.x,
+                                    y = offset.y,
+                                    width = size.width.toFloat(),
+                                    height = size.height.toFloat(),
+                                    pointerCount = 1,
+                                    elapsedMs = thresholds.longPressMs,
+                                    dx = 0f,
+                                    dy = 0f,
+                                    hitMarkId = hit?.id,
+                                ),
+                                thresholds,
+                            )
+                            when (decision.channel) {
+                                SandboxGestureChannel.LONG_PRESS_DETAIL ->
+                                    decision.markId?.let(onLongPressDetail)
+                                SandboxGestureChannel.EDGE_GUARDED -> Unit // 边缘带丢弃详情
+                                else -> Unit
+                            }
+                        } catch (_: Throwable) {
+                            // kill switch：仲裁异常回落既有直连口径，不新增崩溃路径。
+                            hit?.id?.let(onLongPressDetail)
+                        }
+                    },
+                )
             },
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
