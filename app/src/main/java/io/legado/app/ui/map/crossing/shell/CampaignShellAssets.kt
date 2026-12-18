@@ -78,13 +78,15 @@ object CampaignShellAssets {
             .sorted()
 
     /**
-     * 文件名 → 战役 key 归一化：去扩展名、去空白、小写；空白 / 扩展名缺失返 null。
+     * 文件名 → 战役 key 归一化：去扩展名、去空白、小写；空白 / 仅扩展名（如「.json」）返 null。
      * 与 [CampaignJsonSource.read] 入参口径一致，避免 key 归一不一致导致整表静默缺资产。
+     * 无扩展名的入参（已是归一化 key，如 catalog 条目 key 回传 jsonSource）按整串归一，
+     * 不能回落空串误判为 null——否则 jsonSource("empty") 静默返 null 整表缺资产。
      */
     internal fun normalizeCampaignKey(fileName: String?): String? {
         val trimmed = fileName?.trim().orEmpty()
         if (trimmed.isEmpty()) return null
-        val base = trimmed.substringBeforeLast('.', missingDelimiterValue = "")
+        val base = trimmed.substringBeforeLast('.', missingDelimiterValue = trimmed)
         val key = base.trim().lowercase()
         return key.ifBlank { null }
     }

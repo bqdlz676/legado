@@ -1001,17 +1001,24 @@ class CampaignController private constructor(
      */
     fun budgetReportNow(): CrossingBudget.CrossingBudgetReport = CrossingBudget.analyze(snapshot())
 
-    /** 据点据守回合表只读拷贝（key = 据点标识）；壳层取参旁路，回写只走控制器内部链路。 */
-    val captureHoldView: Map<String, Int> get() = captureHold.toMap()
+    /**
+     * 据点据守回合表只读拷贝（key = 据点标识）；壳层取参旁路，回写只走控制器内部链路。
+     * 用 toMutableMap 而非 toMap：空表 / 单条时 toMap 返回不可变单例，外部按「独立拷贝」口径
+     * 强转 MutableMap 写回会抛 ClassCastException 或 UnsupportedOperationException；可变副本按表长同口径。
+     */
+    val captureHoldView: Map<String, Int> get() = captureHold.toMutableMap()
 
-    /** 据点当前占据方表只读拷贝（key = 据点标识，value = 占据方 sideId）。 */
-    val pointHoldersView: Map<String, String> get() = pointHolders.toMap()
+    /** 据点当前占据方表只读拷贝（key = 据点标识，value = 占据方 sideId）；拷贝隔离口径同 [captureHoldView]。 */
+    val pointHoldersView: Map<String, String> get() = pointHolders.toMutableMap()
 
-    /** 与胜利方结盟的阵营 id 只读拷贝（独立集合，外部强转 MutableSet 改写不污染内部盟友表）；胜利方缺失回落空集。 */
-    val alliedSideIdsView: Set<String> get() = alliedSidesWith(definition.victory.side).toSet()
+    /**
+     * 与胜利方结盟的阵营 id 只读拷贝（独立集合，外部强转 MutableSet 改写不污染内部盟友表）；胜利方缺失回落空集。
+     * 用 toMutableSet 而非 toSet：零 / 单元素时 toSet 返回不可变单例，外部强转写回会抛 UnsupportedOperationException。
+     */
+    val alliedSideIdsView: Set<String> get() = alliedSidesWith(definition.victory.side).toMutableSet()
 
     /** 当前外交状态下与胜利方结盟的阵营 id 只读拷贝（含命令动态转移后的盟约；独立集合，外部改写不污染内部状态）；胜利方缺失回落空集。 */
-    val diplomacyAlliesView: Set<String> get() = diplomacyState.alliesOf(definition.victory.side).toSet()
+    val diplomacyAlliesView: Set<String> get() = diplomacyState.alliesOf(definition.victory.side).toMutableSet()
 
     /**
      * 汇总本方 / 盟友观察者对目标军的最新目睹 / 接触报告（B9）；从未目睹返回 null。
