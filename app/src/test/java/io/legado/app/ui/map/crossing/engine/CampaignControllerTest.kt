@@ -798,6 +798,21 @@ class CampaignControllerTest {
     }
 
     @Test
+    fun `P1-7 盟友只读集合为拷贝，外部强转回写不污染内部盟友表`() {
+        val controller = CampaignController.load(ALLIED_JSON, null)
+        val alliesView = controller.alliedSideIdsView
+        val original = alliesView.toSet()
+
+        // 模拟外部强转为可变集合回写伪造 sideId；拷贝隔离下内部盟友表不得被波及。
+        (alliesView as MutableSet<String>).add("spoof-side")
+
+        val reread = controller.alliedSideIdsView
+        assertFalse("回写拷贝集合不得进入内部盟友表", reread.contains("spoof-side"))
+        assertEquals("内部盟友表原有盟友不得被外部改动波及", original, reread)
+        assertEquals("二次读取仍为独立只读快照", original, controller.alliedSideIdsView)
+    }
+
+    @Test
     fun `P1-7 终局投影档位与胜者透传快照，不另反推`() {
         val controller = CampaignController.demo()
         controller.runToEnd()

@@ -978,8 +978,8 @@ class CampaignController private constructor(
     /** 据点当前占据方表只读拷贝（key = 据点标识，value = 占据方 sideId）。 */
     val pointHoldersView: Map<String, String> get() = pointHolders.toMap()
 
-    /** 与胜利方结盟的阵营 id 只读集合；胜利方缺失回落空集。 */
-    val alliedSideIdsView: Set<String> get() = alliedSidesWith(definition.victory.side)
+    /** 与胜利方结盟的阵营 id 只读拷贝（独立集合，外部强转 MutableSet 改写不污染内部盟友表）；胜利方缺失回落空集。 */
+    val alliedSideIdsView: Set<String> get() = alliedSidesWith(definition.victory.side).toSet()
 
     /**
      * 汇总本方 / 盟友观察者对目标军的最新目睹 / 接触报告（B9）；从未目睹返回 null。
