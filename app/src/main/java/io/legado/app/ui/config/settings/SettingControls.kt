@@ -270,7 +270,7 @@ fun GroupHeader(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** 行容器：最小高 56dp（≥48dp 点击目标），强调色浸染按压反馈，底部暖灰细线。
+/** 行容器：最小高 48dp（规格切片-25 §十二「每行 48dp」点击目标），强调色浸染按压反馈，底部暖灰细线。
  *  content 带 [RowScope] 接收者，槽内才能用 [RowScope.weight] 等分标题列与右侧控件。 */
 @Composable
 fun SettingRowShell(
@@ -284,7 +284,8 @@ fun SettingRowShell(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
+            // 48dp：规格设置行常态节奏下限；字号 200% 等极端情形由 heightIn 放行增长，不裁切标题。
+            .heightIn(min = 48.dp)
             .then(gesture.modifier)
             .padding(horizontal = 20.dp, vertical = ComponentTokens.spaceLg)
             .alpha(if (enabled) 1f else ComponentTokens.disabledAlpha),
@@ -400,10 +401,14 @@ fun InkSwitch(
             ),
         )
     }
+    // 规格切片-25 §十二：开关行 on=暖金（gold1）/ off=云灰（textTertiary 三级灰，不压淡）。
+    // 禁用态两档与常态一一对应压淡；系数只取 [ComponentTokens.disabledAlpha] 单源，不在开关内另写 alpha 字面量，
+    // 避免父子两处禁用系数日后漂移。
     val trackColor = when {
-        !enabled -> Color(palette.textTertiary).copy(alpha = 0.35f)
+        !enabled && checked -> Color(palette.gold1).copy(alpha = ComponentTokens.disabledAlpha)
+        !enabled -> Color(palette.textTertiary).copy(alpha = ComponentTokens.disabledAlpha)
         checked -> Color(palette.gold1)
-        else -> Color(palette.textTertiary).copy(alpha = 0.35f)
+        else -> Color(palette.textTertiary)
     }
     Box(
         modifier = modifier
