@@ -120,6 +120,20 @@ class VoiceSearchControllerTest {
     }
 
     @Test
+    fun `录音中直接回识别结果按失败降级不落成功查询`() {
+        // 红点：录音中（尚未提交识别）就收到结果回调，被误收口成 DONE 并写 recognizedQuery，本用例红。
+        val controller = newController()
+        controller.onEntryClicked(MicPermission.GRANTED, serviceAvailable = true)
+        assertEquals(State.RECORDING, controller.state)
+        val decision = controller.onRecognized("三国演义")
+        assertTrue(decision is EntryDecision.OpenTextSearch)
+        assertNull(controller.recognizedQuery)
+        assertEquals(State.FAILED, controller.state)
+        assertNotNull(controller.lastFallback)
+        assertTrue(controller.lastFallback!!.explanation.isNotBlank())
+    }
+
+    @Test
     fun `超时落失败态并自动切文本`() {
         // 红点：超时没落 FAILED，或没自动出文本降级，本用例红。
         val controller = newController()

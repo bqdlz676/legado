@@ -94,13 +94,19 @@ class VoiceSearchController {
         machine.transition(VoiceSearchStateMachine.State.RECOGNIZING)
 
     /**
-     * 收到识别结果：非空 trim 后收口完成态并交查询；空结果按空音频失败，自动切文本。
+     * 收到识别结果：仅识别中态收口完成态并交查询；非识别阶段回传属于乱序回调，不落成功查询，
+     * 按失败分支落 FAILED 并自动切文本搜索；空结果按空音频失败，自动切文本。
      * @param raw 识别服务回传的原始文本，可为 null。
      */
     fun onRecognized(raw: String?): EntryDecision {
         val query = TextSearchFallback.sanitizeQuery(raw)
         if (query == null) {
             return fail(VoiceFailureReason.EMPTY_AUDIO, "识别结果为空或全空白")
+        }
+        // 收口只允许在 RECOGNIZING 态：录音中 / 未开始 / 已完成 / 已失败回传的结果不可信，
+        // 不写 recognizedQuery，走失败分支落 FAILED 并产出文本搜索降级模型。
+        if (machine.state != VoiceSearchStateMachine.State.RECOGNIZING) {
+            return fail(VoiceFailureReason.UNKNOWN, "识别结果在非识别阶段回传，按失败降级")
         }
         machine.transition(VoiceSearchStateMachine.State.DONE)
         recognizedQuery = query
