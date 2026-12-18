@@ -24,8 +24,12 @@ object MoraleSystem {
      *
      * @param marchCells 本回合实际行军格数
      * @param dailyMaxCells 日行上限（格），由兵种速度与地形折算
+     * @param fatigueRelief 据点疲劳缓解量（P3-17）：来自控制器据点增益缓存，缺省 0.0 不缓解；
+     *        与行军 / 断粮加速在同一疲劳通道内合并，钳在 0.0..[FATIGUE_MAX]，收尾再钳状态不出负疲劳。
+     *        注意：缓解与断粮追加同取 [SUPPLY_CUT_FATIGUE_ADD] 档位，合格据守者断粮惩罚会被等额
+     *        抵消；该档位属经验值，重标定时实现与测试同批改。
      */
-    fun advance(corps: Corps, marchCells: Int, dailyMaxCells: Int): TurnEffect {
+    fun advance(corps: Corps, marchCells: Int, dailyMaxCells: Int, fatigueRelief: Double = 0.0): TurnEffect {
         if (!corps.combatReady()) {
             return TurnEffect(0.0, false, false, false)
         }
@@ -36,7 +40,10 @@ object MoraleSystem {
         val supplyCutAccelerated = corps.supplyCutTurns > SUPPLY_CUT_TURNS
 
         val marchRatio = if (dailyMaxCells > 0) marchCells.toDouble() / dailyMaxCells else 0.0
-        val fatigueAdded = marchRatio + if (supplyCutAccelerated) SUPPLY_CUT_FATIGUE_ADD else 0.0
+        // 据点缓解量先钳位再合入：不允许坏入参把缓解抬出上限、或压成负缓解。
+        val relief = fatigueRelief.coerceIn(0.0, FATIGUE_MAX)
+        val fatigueAdded = (marchRatio + if (supplyCutAccelerated) SUPPLY_CUT_FATIGUE_ADD else 0.0) - relief
+        // 收尾钳制：缓解不得把疲劳压成负值，上限仍锁 [FATIGUE_MAX]。
         corps.fatigue = (corps.fatigue + fatigueAdded).coerceIn(0.0, FATIGUE_MAX)
 
         var moraleDropped = false
