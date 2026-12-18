@@ -60,6 +60,7 @@ import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
 import io.legado.app.ui2.skin.compose.LocalSkin
+import kotlinx.coroutines.CancellationException
 
 /**
  * 3D 沙盘自绘壳（ui/map/sandbox 独占，切片-06）。
@@ -197,6 +198,20 @@ fun SandboxScreenHost(
             )
         }
 
+        // 恒在「回原文」（MAP-ENTER-01 F4）：地点卡收起时仍常驻沙盘右上；未选中取场景默认锚点。
+        // 宿主未接回调（onReturnToSource 为空）不渲染；剧场模式归入「退出剧场」唯一出口，不重复出口。
+        val persistentReturnSource = onReturnToSource
+        if (persistentReturnSource != null && !interaction.theaterMode) {
+            val persistentRoute = SourceRouteSelector.resolve(litCard, literatureState, bookKey)
+            PersistentReturnSourceButton(
+                route = persistentRoute,
+                onReturnToSource = persistentReturnSource,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(ComponentTokens.space2Xl),
+            )
+        }
+
         // 顶栏：无背景，字浮画面上方；标题取战役 JSON，夸张倍数与实测高程由 minEl/maxEl 读出。
         if (!interaction.theaterMode) {
             Column(
@@ -309,6 +324,64 @@ private fun TheaterExitButton(interaction: SandboxInteraction, modifier: Modifie
                 fontFamily = FontFamily.Serif,
             ),
             modifier = Modifier.graphicsLayer(scaleX = exitScale, scaleY = exitScale),
+        )
+    }
+}
+
+/**
+ * 恒在「回原文」悬浮控件（MAP-ENTER-01 F4）：不依附地点卡，无选中锚点时也常驻沙盘。
+ * 视觉口径与剧场退出 / 地点卡内回原文一致：色板走 [LocalSkin]，间距走 [ComponentTokens]，
+ * 按压走 [InkMotion.pressSpring] 微缩放 + 金辉泛色，`indication = null` 不挂 Material ripple。
+ * 热区 ≥48dp；路由异常回落不崩，协程取消异常按 DemTerrainLoader 先例先重抛。
+ */
+@Composable
+private fun PersistentReturnSourceButton(
+    route: MapShellEntry.SourceReturnRoute,
+    onReturnToSource: ((MapShellEntry.SourceReturnRoute) -> Unit)?,
+    modifier: Modifier,
+) {
+    val palette = LocalSkin.current.palette
+    val returnSourceInteraction = remember { MutableInteractionSource() }
+    val returnSourcePressed by returnSourceInteraction.collectIsPressedAsState()
+    val returnSourceScale by animateFloatAsState(
+        targetValue = if (returnSourcePressed) 0.96f else 1f,
+        animationSpec = InkMotion.pressSpring(),
+        label = "sandbox-persistent-return-press",
+    )
+    Box(
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .clickable(
+                interactionSource = returnSourceInteraction,
+                indication = null,
+            ) {
+                onReturnToSource?.let { callback ->
+                    try {
+                        callback.invoke(route)
+                    } catch (c: CancellationException) {
+                        throw c
+                    } catch (_: Throwable) {
+                        // kill switch：回跳路由异常回落不崩，留在沙盘页。
+                    }
+                }
+            }
+            .background(Color(palette.surfaceOverlay))
+            .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm),
+    ) {
+        if (returnSourcePressed) {
+            Box(
+                Modifier.matchParentSize()
+                    .background(Color(palette.gold1).copy(alpha = 0.10f)),
+            )
+        }
+        BasicText(
+            text = "回原文",
+            style = TextStyle(
+                color = Color(palette.gold1),
+                fontSize = 12.sp,
+                fontFamily = FontFamily.Serif,
+            ),
+            modifier = Modifier.graphicsLayer(scaleX = returnSourceScale, scaleY = returnSourceScale),
         )
     }
 }
