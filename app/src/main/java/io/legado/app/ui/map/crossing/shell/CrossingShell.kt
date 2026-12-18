@@ -47,6 +47,9 @@ import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui.map.crossing.engine.CampaignBrief
 import io.legado.app.ui.map.crossing.engine.CampaignController
 import io.legado.app.ui.map.crossing.engine.FeedbackCues
+import io.legado.app.ui.map.crossing.engine.RiskPreview
+import io.legado.app.ui.map.crossing.engine.RiskPreviewCardView
+import io.legado.app.ui.map.crossing.engine.buildRiskPreviewCard
 import io.legado.app.ui.map.crossing.model.BranchCompareAssembly
 import io.legado.app.ui.map.crossing.model.BranchSnapshot
 import io.legado.app.ui.map.crossing.model.CompareEntry
@@ -274,6 +277,8 @@ fun CrossingCampaignShell(
             CorpsRoster(
                 snapshot = snapshot,
                 overrides = overrides,
+                weatherCondition = host.definition.weather?.condition,
+                projection = host.projection,
                 onPickIntent = { id, intent -> overrides = overrides + (id to intent) },
             )
             Spacer(Modifier.height(8.dp))
@@ -1042,6 +1047,82 @@ private fun CorpsDetailCard(
     }
 }
 
+/**
+ * P2-9 风险预演只读卡：只读展示预演结论（档位 / 接触预判 / 疲劳走向 / 士气风险 / 日行预算 /
+ * 敌我观测计数 / 旗标）；不持有引擎状态、不回写控制器。关闭只清 paletteFor 长按选中态，
+ * 不动 detailFor 点选详情态。无障碍描述与可见文案同口径（[RiskPreviewCardView.semantics]）。
+ */
+@Composable
+private fun RiskPreviewCard(
+    card: RiskPreviewCardView,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(Color(CrossingTokens.bgSurface).copy(alpha = 0.94f))
+            .border(1.dp, Color(CrossingTokens.colorDivider), RoundedCornerShape(10.dp))
+            .padding(12.dp)
+            .semantics { contentDescription = card.semantics },
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = card.tierLabel,
+                style = TextStyle(
+                    color = Color(CrossingTokens.brandGold),
+                    fontSize = 15.sp,
+                    fontFamily = InkFonts.composeTitleFamily,
+                ),
+            )
+            Spacer(Modifier.weight(1f))
+            BasicText(
+                text = "关闭",
+                style = TextStyle(
+                    color = Color(CrossingTokens.textSecondary),
+                    fontSize = 11.sp,
+                    fontFamily = InkFonts.composeFamily,
+                ),
+                modifier = Modifier.pointerInput(Unit) {
+                    detectTapGestures { onDismiss() }
+                },
+            )
+        }
+        card.lines.forEach { line ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BasicText(
+                    text = line.label,
+                    style = TextStyle(
+                        color = Color(CrossingTokens.brandGold),
+                        fontSize = 11.sp,
+                        fontFamily = InkFonts.composeFamily,
+                    ),
+                    modifier = Modifier.width(72.dp),
+                )
+                BasicText(
+                    text = line.value,
+                    style = TextStyle(
+                        color = Color(CrossingTokens.textSecondary),
+                        fontSize = 12.sp,
+                        fontFamily = InkFonts.composeFamily,
+                    ),
+                )
+            }
+        }
+        if (card.flagLabels.isNotEmpty()) {
+            BasicText(
+                text = "旗标：${card.flagLabels.joinToString("、")}",
+                style = TextStyle(
+                    color = Color(CrossingTokens.textAccent),
+                    fontSize = 11.sp,
+                    fontFamily = InkFonts.composeFamily,
+                ),
+            )
+        }
+    }
+}
+
 @Composable
 private fun EventLog(events: List<EventEntry>) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -1083,6 +1164,8 @@ private fun FeedbackCueStrip(cues: List<FeedbackCues.FeedbackCue>) {
 private fun CorpsRoster(
     snapshot: TurnSnapshot,
     overrides: Map<String, Intent>,
+    weatherCondition: String?,
+    projection: GeoProjection,
     onPickIntent: (String, Intent) -> Unit,
 ) {
     // 空/缺失兜底：军队列表为空或全部溃散 → 明示「该回合无可选意图」，不崩不空白。
@@ -1221,8 +1304,27 @@ private fun CorpsRoster(
             }
         }
 
-        // 长按展开的意图面板：12 意图命中区全列，点选直改，不再走点按循环。
+        // P2-9 风险预演只读卡：挂长按面板通道（与 paletteFor 同一选中军），只读投影——
+        // 不写快照、不触 host.step、不改意图；与点选详情卡（detailFor）是第三套独立选中态，
+        // 互不覆盖。预演卡在面板层级之上并列陈列，意图面板紧随其后。
         paletteFor?.let { corpsId ->
+            val previewCard = aliveCorps.firstOrNull { it.id == corpsId }
+                ?: snapshot.corps.firstOrNull { it.id == corpsId }
+            val riskCard = previewCard?.let { selected ->
+                buildRiskPreviewCard(
+                    RiskPreview.preview(
+                        selected = selected,
+                        enemies = snapshot.corps.filter { it.id != selected.id },
+                        weatherCondition = weatherCondition,
+                        projection = projection,
+                    ),
+                )
+            }
+            riskCard?.let { card ->
+                RiskPreviewCard(card = card, onDismiss = { paletteFor = null })
+            }
+
+            // 长按展开的意图面板：12 意图命中区全列，点选直改，不再走点按循环。
             val selected = overrides[corpsId]
                 ?: aliveCorps.firstOrNull { it.id == corpsId }?.intent
             IntentPalette(
