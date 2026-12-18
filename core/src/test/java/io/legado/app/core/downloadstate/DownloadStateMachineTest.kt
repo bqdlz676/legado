@@ -1,7 +1,6 @@
 package io.legado.app.core.downloadstate
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -135,6 +134,6 @@ class DownloadStateMachineTest {
         assertEquals(0L, machine.bytesDone)
         assertEquals(0L, machine.totalBytes)
         assertNull(machine.failure)
-        assertFalse(machine.protectedBytes != 0L)
+        assertEquals(0L, machine.protectedBytes)
     }
 }
