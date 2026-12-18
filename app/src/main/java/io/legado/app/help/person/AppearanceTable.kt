@@ -3,6 +3,9 @@ package io.legado.app.help.person
 import io.legado.app.utils.DebugLog
 import java.io.File
 import java.io.FileOutputStream
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.concurrent.Executors
 
 /**
@@ -251,8 +254,16 @@ internal object AppearanceTable {
         val lines = dumpAppearanceLines()
         val tmp = File(file.parentFile, "${file.name}.tmp")
         tmp.bufferedWriter().use { w -> lines.forEach { w.write(it); w.newLine() } }
-        if (file.exists()) file.delete()
-        tmp.renameTo(file)
+        try {
+            try {
+                Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+            } catch (e: AtomicMoveNotSupportedException) {
+                Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            }
+        } catch (t: Throwable) {
+            runCatching { tmp.delete() }
+            throw t
+        }
     }
 
     /** 压实：全量写主表 → 删 journal → 计数归零；任一步失败只记日志，不向调用链路抛崩。 */

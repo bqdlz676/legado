@@ -1,6 +1,8 @@
 *.iml
 .gradle
 local.properties
+# 签名密钥库不入库（安全审计 C1/LOW）：*.jks 一律忽略
+*.jks
 .DS_Store
 /build
 build/

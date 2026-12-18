@@ -53,7 +53,8 @@ def main(repo: str) -> int:
         for a in missing_agents:
             print(f'  未登记判废代理：{a}')
         return 1
-    print(f'INCIDENT-REG: PASS（清单含 {len(re.findall(r"- \*\*[KASD]-", reg_text))} 条事故，CI 失败与判废代理均已登记）')
+    incident_count = len(re.findall(r'- \*\*[KASD]-', reg_text))
+    print(f'INCIDENT-REG: PASS（清单含 {incident_count} 条事故，CI 失败与判废代理均已登记）')
     return 0
 
 

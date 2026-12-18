@@ -22,20 +22,14 @@ on:
 permissions:
   contents: read
 
-# 并发口径（2026-11-27 Q472 定稿，取代旧 K-20 注释）：
-# - group 带 github.ref：同分支串行排队，跨分支互不进同一组、不互斥打断；组键不含事件名，
-#   workflow_run 与 workflow_dispatch 落到同一 ref 时也排在同一队里，避免手动包插队在飞自动包。
-# - cancel-in-progress: false（排队，不取消在飞）：APK 是全链最长杆（实测成功轮 ~10 分钟，
-#   JDK/SDK/Gradle 依赖解析预热占前段），打断在飞构建等于整段预热作废且零产物落地；连推场景下
-#   若取 true（新推取消旧跑），每个新提交都掐掉上一轮在飞包，推送不断则包永远跑不完——
-#   3cf24a5 同批次两次 cancelled 即此形态。排队代价只是最多等一轮出包；Verify 车道已按 ref
-#   排队（verify.yml 同口径 false），package 积压至多一条等待。
-# - 用户视角保证：排队语义下每个码变提交的 package run 都跑到终态，队尾那条对应当前 HEAD 所验证
-#   的提交，最后必有一个完成态 APK；不会出现"跑到一半被取消、没有可用包"。
+# 并发口径（2026-12-18 审计 H3 对齐实际值；取代 11-27 排队口径旧注释）：
+# - group 带 github.ref：同分支串行，跨分支互不进同一组、不互斥打断；组键不含事件名，
+#   workflow_run 与 workflow_dispatch 落到同一 ref 时排在同一队里，避免手动包插队在飞自动包。
+# - cancel-in-progress: true（同 ref 后推取消旧包）：Verify 完成事件频繁时，排队语义会形成
+#   无限积压且每轮都是 ~10 分钟长杆；改为只保留最新一次尝试，队尾那条始终对应当前 HEAD，
+#   最终落地的 APK 对应当前 HEAD 所验证的提交。
 concurrency:
   group: package-${{ github.ref }}
-  # 同 ref 后推取消旧包：排队语义在"verify 完成事件频繁"时会形成无限积压，
-  # 且每轮都是 ~10 分钟长杆；只保留最新一次尝试，队尾那条始终对应当前 HEAD。
   cancel-in-progress: true
 
 # 口径与护栏（改动前先读）：

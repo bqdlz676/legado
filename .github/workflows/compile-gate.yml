@@ -97,9 +97,14 @@ jobs:
           restore-keys: gradle-
 
       - name: Compile
+        env:
+          TARGETS_INPUT: ${{ inputs.targets }}
         run: |
-          set -o pipefail
+          set -euo pipefail
           chmod +x gradlew
-          TARGETS="${{ inputs.targets }}"
+          TARGETS="$TARGETS_INPUT"
           [ -n "$TARGETS" ] || TARGETS=":app:compileAppDebugKotlin :app:compileAppDebugUnitTestKotlin :core:compileDebugKotlin :screenshot:compileDebugUnitTestKotlin"
+          if ! [[ "$TARGETS" =~ ^:[A-Za-z0-9_:-]+( *:[A-Za-z0-9_:-]+)*$ ]]; then
+            echo "::error::非法 targets 输入（仅允许冒号开头的 Gradle 任务路径，空格分隔）"; exit 1
+          fi
           ./gradlew $TARGETS --no-daemon --stacktrace 2>&1 | tee compile-gate.log
