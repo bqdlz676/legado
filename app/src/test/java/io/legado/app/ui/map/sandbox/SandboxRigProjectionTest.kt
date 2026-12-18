@@ -53,11 +53,13 @@ class SandboxRigProjectionTest {
         val base = proj.project(0.0, 0.0, 0.0)
         val peak = proj.project(0.0, 0.0, 10.0)
         val scale = 400.0 * SandboxRigProjection.RIG_HEIGHT_RATIO
+        val lift = 10.0 * SandboxConfig.TERRAIN_LIFT_EXAGGERATION
 
         assertTrue("高处向上浮（y 减小）", peak.y < base.y)
-        near((base.y - peak.y).toDouble(), 10.0 * sin(Math.toRadians(tilt)) * scale)
+        near((base.y - peak.y).toDouble(), lift * sin(Math.toRadians(tilt)) * scale)
         assertTrue("高处离俯视相机更近（depth 更小）", peak.depth < base.depth)
-        near(base.depth - peak.depth, 10.0 * cos(Math.toRadians(tilt)) * scale)
+        // depth 是视图空间距离（km，未乘屏幕比例尺），只用于画家算法排序。
+        near(base.depth - peak.depth, lift * cos(Math.toRadians(tilt)))
     }
 
     @Test
