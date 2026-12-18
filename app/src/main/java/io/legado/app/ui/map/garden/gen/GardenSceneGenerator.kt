@@ -123,7 +123,9 @@ object GardenSceneGenerator {
 
     /** 区块子种子：与全局种子异或一个位置相关常量，保证区块间序列独立。 */
     private fun chunkSeedMixer(index: Int): Long =
-        index.toLong() * 0x9E3779B97F4A7C15L
+        // 黄金比例常量 0x9E3779B97F4A7C15 超 Long.MAX_VALUE，Kotlin 十六进制字面量不接受，
+        // 改写为其二进制补码等值的负 Long，位模式完全相同。
+        index.toLong() * -0x61C8864680B583EBL
 
     /** 在局部边界内随机选锚点；按旋转后尺寸收敛范围，避免锚点直接越界被拒。 */
     private fun randomAnchor(
