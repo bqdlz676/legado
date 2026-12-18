@@ -94,6 +94,10 @@ data class EventDef(
     val value: String?,
     val targetPos: Geo?,
     val reason: String,
+    // 06 出处字段：全可空带默认值，追加在尾部，旧定义文件 / 旧档回档兼容；reason 既有非空口径不动。
+    val source: String? = null,
+    val confidence: String? = null,
+    val quote: String? = null,
 )
 
 /** 山脊（归一化 0..1 坐标，procedural 地形用）。 */
