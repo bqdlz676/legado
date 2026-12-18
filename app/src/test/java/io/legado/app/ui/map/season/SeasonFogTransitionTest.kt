@@ -73,4 +73,25 @@ class SeasonFogTransitionTest {
         assertFalse(model(start = 260.0, end = 260.0).isValid)
         assertTrue(model(start = 260.0, end = 900.0).isValid)
     }
+
+    @Test
+    fun `max equal intermediate duration is still valid`() {
+        // 相等即无平台段：at() 退化为整段起升，口径合法，isValid 不应判否。
+        assertTrue(model(mid = 800L, max = 800L).isValid)
+    }
+
+    @Test
+    fun `max below intermediate duration is flagged invalid`() {
+        assertFalse(model(mid = 1000L, max = 800L).isValid)
+    }
+
+    @Test
+    fun `at stays safe when max below intermediate or progress NaN`() {
+        // 非法时长组合不进渲染，但 at() 仍须兜底不抛、浓度钳在 0..1。
+        val m = model(mid = 1000L, max = 800L)
+        listOf(0f, 0.5f, 1f, 2f, -1f, Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY).forEach { raw ->
+            val c = m.at(raw).concentration
+            assertTrue("concentration out of range for $raw", c in 0.0..1.0)
+        }
+    }
 }

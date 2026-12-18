@@ -11,7 +11,7 @@ import kotlin.math.roundToInt
  *
  * 不变量：
  * - fogStart 必须小于 fogEnd，否则曲线视为非法，由构造侧回落；
- * - 两档时长非负；initialFog 钳在 0..1；颜色为任意合法 Int（ARGB 打包）。
+ * - 两档时长非负，且最大持续时间不得小于中间持续时间；initialFog 钳在 0..1；颜色为任意合法 Int（ARGB 打包）。
  *
  * 纯 JVM：不读时钟、不持可变状态、不接渲染管线。
  */
@@ -26,7 +26,7 @@ data class SeasonFogTransition(
     val initialFog: Double,
     /** 中间持续时间（毫秒）：起点浓度平台保持段。 */
     val intermediateDurationMs: Long,
-    /** 最大时间（毫秒）：雾浓度收敛到满雾的总时长，必须大于中间持续时间。 */
+    /** 最大时间（毫秒）：雾浓度收敛到满雾的总时长，不得小于中间持续时间；相等即无平台段，视为合法。 */
     val maxDurationMs: Long,
 ) {
     /** 进度采样结果：当前雾浓度与当前雾色。 */
@@ -37,9 +37,10 @@ data class SeasonFogTransition(
         val colorArgb: Int,
     )
 
-    /** 不变量自检：起点小于终点、时长非负；false 表示该曲线不能直接进渲染。 */
+    /** 不变量自检：起点小于终点、时长非负、最大时长不小于中间时长；false 表示该曲线不能直接进渲染。 */
     val isValid: Boolean
-        get() = fogStart < fogEnd && intermediateDurationMs >= 0L && maxDurationMs >= 0L
+        get() = fogStart < fogEnd && intermediateDurationMs >= 0L && maxDurationMs >= 0L &&
+            maxDurationMs >= intermediateDurationMs
 
     /**
      * 按进度采样雾曲线。
