@@ -93,6 +93,23 @@ class SandboxInteraction(
         return infoCard
     }
 
+    // ── 长按详情卡（MAP-GESTURE-01）──
+
+    /** 长按选中的地点详情卡 id；null 表示无详情。 */
+    var detailPlaceId: String? = null
+        private set
+
+    /** 长按地点 → 挂详情卡；剧场模式锁定期间不生效。 */
+    fun showDetail(placeId: String) {
+        if (theaterMode) return
+        detailPlaceId = placeId
+    }
+
+    /** 收起详情卡。 */
+    fun clearDetail() {
+        detailPlaceId = null
+    }
+
     // ── 双棋子测距 ──
 
     fun measure(a: LatLng, b: LatLng, dailyLi: Int = SandboxConfig.DAILY_LI_MARCH): MeasureResult {
@@ -157,6 +174,7 @@ class SandboxInteraction(
         // 剧场模式锁定所有交互，只保留左下「退出剧场」出口。
         clearSelection()
         infoCard = null
+        detailPlaceId = null
     }
 
     fun exitTheater() {
