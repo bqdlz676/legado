@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.sp
 import kotlin.math.PI
+import kotlin.math.hypot
 import kotlin.math.sin
 
 /** 叠加实体 pass：势力贴地表色块 + 三级城池光柱 / 圆点 + 标签；颜色只走 [SandboxTokens]。 */
@@ -44,9 +45,15 @@ fun DrawScope.drawSandboxPowers(scene: SandboxScene, rig: CameraRig) {
 /** 三级城池：都城光柱 + 金粉 / 郡邑短铜柱 / 关隘脉冲圆点；超额都城降级地面亮点。 */
 fun DrawScope.drawSandboxCities(
     scene: SandboxScene, rig: CameraRig, nowMs: Long, textPaint: Paint,
+    labelsReduced: Boolean = false, selectedId: String? = null,
+    labelFader: SandboxLabelFader? = null,
 ) {
     val proj = SandboxRigProjection(size.width, size.height, rig)
-    scene.cityRender().forEach { render ->
+    val renders = scene.cityRender()
+    // 标签可见集：未压档全集；压档按密度确定性挑选。绘制门与 Fader 可见集共用同一 helper，
+    // 压档被裁掉的标签不会留在 Fader active 集里再淡出乱闪；光柱 / 圆点 / 短柱一律不裁。
+    val labelVisibleIds = sandboxLabelVisibleIds(scene, rig, labelsReduced, selectedId)
+    renders.forEach { render ->
         val city = render.city
         val h = runCatching { scene.elevation.heightAt(city.lat, city.lng) }.getOrElse { 0.0 }
         val safeH = if (h.isFinite()) h.coerceAtLeast(0.0) else 0.0
@@ -60,8 +67,50 @@ fun DrawScope.drawSandboxCities(
             city.tier == CityTier.COUNTY -> drawShortPillar(ground, color, city.pillarHeight())
             else -> drawCircle(color, radius = 3f, center = ground)
         }
-        drawCityLabel(city.name, ground, textPaint)
+        // 只裁标签文本：未压档时全集可见；压档时仅挑选保留的标签上屏，光柱 / 圆点不受影响。
+        if (!labelsReduced || city.id in labelVisibleIds) {
+            // 透明度只取自 Fader；未接 Fader（测试 / 其他调用点）兜底全透，位置 / 颜色 / 避让不动。
+            val labelAlpha = labelFader?.alphaOf(city.id) ?: 1f
+            drawCityLabel(city.name, ground, textPaint, labelAlpha)
+        }
     }
+}
+
+/**
+ * 本帧应保留标签的城池 id 列表（标签可见集的唯一口径）。
+ *
+ * 未压档：全部城池；压档：role 按城池级别映射、距离取到镜头焦点的局部平面公里数，
+ * 经 [SandboxLabelDensity.pick] 确定性挑选。绘制门（[drawSandboxCities]）与帧循环里的
+ * Fader update 都调本函数，两侧可见集必须一致：压档被裁掉的标签不计入 Fader active，
+ * 避免它在机内挂着半透标签再淡出乱闪。
+ */
+internal fun sandboxLabelVisibleIds(
+    scene: SandboxScene, rig: CameraRig, labelsReduced: Boolean, selectedId: String?,
+): List<String> {
+    val renders = scene.cityRender()
+    if (!labelsReduced) return renders.map { it.city.id }
+    val candidates = renders.map { render ->
+        val city = render.city
+        val (east, north) = LatLng(city.lat, city.lng).toLocalKm(rig.focus)
+        LabelCandidate(
+            id = city.id,
+            role = city.labelRole(),
+            distanceToCamera = hypot(east, north).toFloat(),
+            isSelected = city.id == selectedId,
+        )
+    }
+    return SandboxLabelDensity.pick(
+        candidates,
+        SandboxLabelDensity.Density.NO_OTHER,
+        budget = 0,
+    )
+}
+
+/** 城池级别 → 标签 density role：都城=主体，郡邑=辅助，关隘渡口=其他（与 roleRank 口径对齐）。 */
+private fun CityNode.labelRole(): String = when (tier) {
+    CityTier.CAPITAL -> "protagonist"
+    CityTier.COUNTY -> "supporting"
+    CityTier.PASS_FERRY -> "other"
 }
 
 /** 关隘 / 渡口：1200ms 呼吸脉冲圆点，不打柱。 */
@@ -107,12 +156,16 @@ private fun DrawScope.drawShortPillar(ground: Offset, color: Color, heightUnits:
     drawCircle(color, radius = 2f, center = top)
 }
 
-/** 标签：柱身中段偏右 8sp 墨色 serif，画笔宿主跨帧复用。 */
-private fun DrawScope.drawCityLabel(name: String, anchor: Offset, textPaint: Paint) {
+/** 标签：柱身中段偏右 8sp 墨色 serif，画笔宿主跨帧复用；[alpha] 只乘在字色透明度上，不动位置 / 字号 / 颜色。 */
+private fun DrawScope.drawCityLabel(
+    name: String, anchor: Offset, textPaint: Paint, alpha: Float = 1f,
+) {
     if (name.isBlank()) return
+    val a = alpha.coerceIn(0f, 1f)
+    if (a <= 0f) return
     drawIntoCanvas { canvas ->
         textPaint.textSize = SandboxConfig.LABEL_TEXT_SP.sp.toPx()
-        textPaint.color = Color(SandboxTokens.textPrimary).toArgb()
+        textPaint.color = Color(SandboxTokens.textPrimary).copy(alpha = a).toArgb()
         canvas.nativeCanvas.drawText(name, anchor.x + LABEL_GAP_PX, anchor.y - 4f, textPaint)
     }
 }

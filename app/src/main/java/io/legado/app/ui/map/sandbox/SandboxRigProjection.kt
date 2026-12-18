@@ -24,11 +24,8 @@ internal class SandboxRigProjection(
     private val cy = viewportHeight / 2f
     private val yawDeg = rig.yawDeg
 
-    /** 距离 → 比例尺：越近越大；基准取 [CameraRig.DEFAULT_DISTANCE]；坏距离（0 / NaN / 负）回落 1:1。 */
-    private val scale: Double = viewportHeight * RIG_HEIGHT_RATIO * run {
-        val ratio = CameraRig.DEFAULT_DISTANCE / rig.distance
-        if (ratio.isFinite() && ratio > 0.0) ratio.coerceIn(SCALE_MIN, SCALE_MAX) else 1.0
-    }
+    /** 距离 → 比例尺：与壳层手势换算共用 [scaleOf] 一份公式。 */
+    private val scale: Double = scaleOf(viewportHeight, rig.distance)
 
     private val sinY = sin(Math.toRadians(yawDeg))
     private val cosY = cos(Math.toRadians(yawDeg))
@@ -71,7 +68,23 @@ internal class SandboxRigProjection(
     companion object {
         /** 画面纵向占比：贴片按视口高度的比例落位，避免远近缩放时贴片飘出屏。 */
         const val RIG_HEIGHT_RATIO: Float = 0.42f
-        private const val SCALE_MIN: Double = 0.6
-        private const val SCALE_MAX: Double = 1.8
+
+        // 夹取界由 CameraRig 距离量程推导，不写死数值：
+        // 最远距离 MAX → ratio = DEFAULT/MAX（画面最小，下界）；最近距离 MIN → ratio = DEFAULT/MIN（画面最大，上界）。
+        // 量程内每一段距离都真改比例尺，不出现旧 0.6..1.8 那样两端夹死的死区；const 只能接字面量，故改普通 val。
+        private val SCALE_MIN: Double = CameraRig.DEFAULT_DISTANCE / SandboxConfig.CAMERA_MAX_DISTANCE
+        private val SCALE_MAX: Double = CameraRig.DEFAULT_DISTANCE / SandboxConfig.CAMERA_MIN_DISTANCE
+
+        /**
+         * 距离 → 比例尺（px/公里）。地形投影与壳层手势换算（双指平移、捏合锚点补偿）共用这一份，
+         * 各算各的会让补偿量与真实投影差数量级。
+         * 夹取界 [DEFAULT/MAX, DEFAULT/MIN] 由量程推导：量程内无死区，量程外仍夹取；
+         * 坏距离（0 / NaN / 负 / 非有限）回落 1:1，不产 NaN 或除零。
+         */
+        fun scaleOf(viewportHeight: Float, distance: Double): Double =
+            viewportHeight * RIG_HEIGHT_RATIO * run {
+                val ratio = CameraRig.DEFAULT_DISTANCE / distance
+                if (ratio.isFinite() && ratio > 0.0) ratio.coerceIn(SCALE_MIN, SCALE_MAX) else 1.0
+            }
     }
 }

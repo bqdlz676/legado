@@ -54,6 +54,8 @@ import io.legado.app.ui.map.crossing.water.WaterLatLng
 import io.legado.app.ui.map.crossing.water.WaterLayerRenderer
 import io.legado.app.ui.map.crossing.water.WaterLine
 import io.legado.app.ui.map.crossing.water.WaterSnapshot
+import io.legado.app.ui.map.sandbox.SandboxFrameBudget
+import io.legado.app.ui.map.sandbox.SandboxQualityTier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
@@ -172,6 +174,13 @@ fun TerrainGlobeView(
     val tier = TerrainDemSource.deviceTier(shortSideDp)
     val burstBudget = ParticleBudget.forTier(tier)
     val burst = remember(target) { InkBurstController(bounds = placeholderBounds(), budget = burstBudget) }
+    // 帧预算：与既有 remember(target) 同寿命，换目标即重建预算、档位回 FULL（对应 budget.reset() 语义）。
+    val frameBudget = remember(target) { SandboxFrameBudget() }
+    // 质量档位提为 Compose 状态：budget 是普通对象，绘制直接读它不订阅；只在档位真变时写，避免自激重绘。
+    var qualityTier by remember(target) { mutableStateOf(SandboxQualityTier.FULL) }
+    // 档位派生开关：remember(qualityTier) 在档位变化时重算；绘制层只读，不在 onDraw 里回写状态。
+    val meshReduced = remember(qualityTier) { frameBudget.meshReduced() }
+    val labelsReduced = remember(qualityTier) { frameBudget.labelsReduced() }
 
     LaunchedEffect(target) {
         val outcome = withContext(Dispatchers.Default) {
@@ -207,9 +216,15 @@ fun TerrainGlobeView(
         while (isActive) {
             withFrameNanos { }
             val now = System.currentTimeMillis()
-            val dt = (now - lastFrameMs).coerceIn(0L, BURST_MAX_FRAME_MS)
+            // 记账喂未钳真值：<=0 首帧 / 坏帧样本由 budget.record 自身丢弃；大跳帧只钳喂 burst 的 dt，墨爆语义不动。
+            val rawFrameMs = now - lastFrameMs
             lastFrameMs = now
+            frameBudget.record(rawFrameMs)
+            val dt = rawFrameMs.coerceIn(0L, BURST_MAX_FRAME_MS)
             burst.step(dt)
+            // 档位只在真变化时写状态：每帧无条件写同一值会自激重绘；onDraw 与手势回调里只读不写。
+            val currentTier = frameBudget.tier
+            if (currentTier != qualityTier) qualityTier = currentTier
         }
     }
 
@@ -254,7 +269,7 @@ fun TerrainGlobeView(
                         // 点选爆散：触点为墨爆发出生点；粒子受力 / 寿命由积分器真实推进。
                         burst.setBounds(size.width.toDouble(), size.height.toDouble())
                         val anchor = resolveGroundAnchor(globeTransform(size, camera), model?.field, offset.x, offset.y)
-                        burst.spawn(offset.x.toDouble(), offset.y.toDouble(), burstBudget.perBurst, anchor)
+                        burst.spawn(offset.x.toDouble(), offset.y.toDouble(), reducedBurstCount(burstBudget.perBurst, qualityTier.level), anchor)
                         // 水系回链：触点最近水系段命中 → 定位高亮并回挂《水经注》词条；未命中保留「点位待补」。
                         water?.let { snapshot ->
                             val hit = hitTestWater(globeTransform(size, camera), snapshot, offset, tapTolerancePx)
@@ -303,7 +318,7 @@ fun TerrainGlobeView(
                 transform.project(dir * (1.0 + lift))
             }
 
-            drawTerrainMesh(mesh, projected)
+            drawTerrainMesh(mesh, projected, meshReduced)
 
             // 水系叠层：河网 / 湖面 / 岸线 / 古水道压在地形晕渲之上、战役标注之下；
             // 投影复用 core/globe 同一 Transform，缺数据 / 全空不叠空层。
@@ -328,7 +343,7 @@ fun TerrainGlobeView(
                 // 模型就绪首爆：中心标记处起一批墨爆；后续只由点选 / 新目标触发，不每帧重复起批。
                 if (!centerSpawned) {
                     val anchor = anchorAtLatLng(target.lat, target.lng, mesh.field)
-                    burst.spawn(center.x.toDouble(), center.y.toDouble(), burstBudget.perBurst, anchor)
+                    burst.spawn(center.x.toDouble(), center.y.toDouble(), reducedBurstCount(burstBudget.perBurst, qualityTier.level), anchor)
                     centerSpawned = true
                 }
             }
@@ -349,7 +364,15 @@ fun TerrainGlobeView(
                         color = markerColor(marker.sideId, marker.sideOrdinal, marker.kind),
                     )
                 }
-                val placed = TerrainLabelLayer.plan(labelInputs, size.width, size.height, target.zoom)
+                // 最低档压标注密度：主标注（中心 / 目标）全留，军队标签隔条抽半；不整层删，主标注仍在。
+                val denseLabels = if (labelsReduced) {
+                    labelInputs.filterIndexed { index, input ->
+                        input.kind != CampaignMarkerKind.ARMY || index % 2 == 0
+                    }
+                } else {
+                    labelInputs
+                }
+                val placed = TerrainLabelLayer.plan(denseLabels, size.width, size.height, target.zoom)
                 drawCampaignMarkers(transform, ready.markers)
                 drawCampaignLabels(placed)
             }
@@ -369,8 +392,14 @@ fun TerrainGlobeView(
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawTerrainMesh(
     mesh: TerrainMeshModel,
     projected: List<GlobeProjectedPoint>,
+    meshReduced: Boolean,
 ) {
-    for (i in mesh.indices.indices step 3) {
+    // 降档只压三角面密度：隔一个三角跳画；visible 判定与着色 / 光照口径原样保留，不改投影。
+    val stride = if (meshReduced) 6 else 3
+    // 帧内复用同一个三角 Path：每帧只建一次，循环内 reset 后重建几何。
+    // drawPath 落笔时几何已栅进画布（画布持像素、不持 Path 引用），随后 reset 不会擦掉已画三角。
+    val triPath = Path()
+    for (i in mesh.indices.indices step stride) {
         val a = mesh.indices[i]
         val b = mesh.indices[i + 1]
         val c = mesh.indices[i + 2]
@@ -382,13 +411,12 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawTerrainMesh(
         val coeff = shadeCoefficient(mesh, a, b, c)
         val lit = shadeLighting(mesh, a, b, c)
         val combined = (coeff * lit).coerceIn(0.0, 1.0)
-        val path = Path().apply {
-            moveTo(pa.x, pa.y)
-            lineTo(pb.x, pb.y)
-            lineTo(pc.x, pc.y)
-            close()
-        }
-        drawPath(path, reliefColor(combined))
+        triPath.reset()
+        triPath.moveTo(pa.x, pa.y)
+        triPath.lineTo(pb.x, pb.y)
+        triPath.lineTo(pc.x, pc.y)
+        triPath.close()
+        drawPath(triPath, reliefColor(combined))
     }
 }
 
@@ -513,15 +541,16 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCampaignRoutes(
             null
         }
         // 逐段遮挡：端点任一背面不可见跳过；深处（深度均值偏低）压透明度，不与前排线抢视觉。
+        // 同一路线内复用一个段 Path：reset 清上段几何再重建；drawPath 已落笔到画布，复用不回画已画线。
+        val segmentPath = Path()
         projected.zipWithNext { pa, pb ->
             if (!pa.visible || !pb.visible) return@zipWithNext
             val depthAvg = ((pa.depth + pb.depth) / 2f).toDouble()
             val alpha = if (depthAvg > ROUTE_FACE_DEPTH) ROUTE_ALPHA else ROUTE_FADED_ALPHA
-            val segment = Path().apply {
-                moveTo(pa.x, pa.y)
-                lineTo(pb.x, pb.y)
-            }
-            drawPath(segment, color, alpha = alpha, style = Stroke(width = strokeWidth, pathEffect = effect))
+            segmentPath.reset()
+            segmentPath.moveTo(pa.x, pa.y)
+            segmentPath.lineTo(pb.x, pb.y)
+            drawPath(segmentPath, color, alpha = alpha, style = Stroke(width = strokeWidth, pathEffect = effect))
         }
     }
 }
@@ -533,11 +562,12 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCampaignRoutes(
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCampaignLabels(
     placed: List<TerrainLabelPlaced>,
 ) {
-    val paint = android.graphics.Paint().apply {
-        color = ComponentTokens.bgPage.toArgb()
-        textSize = with(this@drawCampaignLabels) { LABEL_TEXT_SP.sp.toPx() }
-        isAntiAlias = true
-        textAlign = android.graphics.Paint.Align.CENTER
+    // Paint 顶层复用：颜色 / 对齐为常量不重写；字号随密度换算，仅在缓存值变化时回填。
+    val paint = labelTextPaint
+    val labelTextSize = with(this@drawCampaignLabels) { LABEL_TEXT_SP.sp.toPx() }
+    if (labelTextSize != labelTextSizePx) {
+        paint.textSize = labelTextSize
+        labelTextSizePx = labelTextSize
     }
     placed.forEach { label ->
         val width = label.rectRight - label.rectLeft
@@ -711,10 +741,12 @@ private fun globeTransform(
 
 /** 顶层提示文案：缺数据 / 残缺说明，压在地形层左上，不遮挡中心标记。 */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawNotice(text: String) {
-    val paint = android.graphics.Paint().apply {
-        color = ComponentTokens.textSecondary.toArgb()
-        textSize = with(this@drawNotice) { NOTICE_TEXT_SP.sp.toPx() }
-        isAntiAlias = true
+    // Paint 顶层复用：颜色为常量不重写；字号随密度换算，仅在缓存值变化时回填。
+    val paint = noticeTextPaint
+    val noticeTextSize = with(this@drawNotice) { NOTICE_TEXT_SP.sp.toPx() }
+    if (noticeTextSize != noticeTextSizePx) {
+        paint.textSize = noticeTextSize
+        noticeTextSizePx = noticeTextSize
     }
     drawContext.canvas.nativeCanvas.drawText(text, NOTICE_PAD_DP.dp.toPx(), NOTICE_PAD_DP.dp.toPx(), paint)
 }
@@ -742,6 +774,19 @@ private fun markerColor(sideId: String, sideOrdinal: Int, kind: CampaignMarkerKi
 /** 占位边界：控制器首轮 bounds 由绘制层按视口回填，避免空边界构造非法。 */
 private fun placeholderBounds(): io.legado.app.core.inkburst.field.RectBounds =
     io.legado.app.core.inkburst.field.RectBounds(0.0, 0.0, 1.0, 1.0)
+
+/**
+ * 按质量档位折减单批墨爆粒数：level>=2 减半、level>=4 再压到 1/4；整数、至少 1。
+ * 只折减调用点请求粒数，不改 [ParticleBudget.perBurst] 并发口径；寿命 / 初速 / 画法逐项不动。
+ */
+private fun reducedBurstCount(base: Int, level: Int): Int {
+    val factor = when {
+        level >= 4 -> 0.25
+        level >= 2 -> 0.5
+        else -> 1.0
+    }
+    return (base * factor).roundToInt().coerceAtLeast(1)
+}
 
 /**
  * 后台装配地形模型：采样 → 高度场 → 网格 → 晕渲，任一环节不可用返回原因。
@@ -885,6 +930,27 @@ private const val PARTICLE_ENERGY_RADIUS_DP: Float = 1.6f
 
 /** 墨色颗粒：正文墨色 token（12 色出口），压在绢帛底色上叠印；壳层不另造墨色 hex。 */
 private val INK_COLOR: Color = ComponentTokens.textPrimary
+
+/**
+ * 标注 / 提示文字 Paint 复用件：颜色、对齐为 token 常量，进程内只读复用，不在绘制回调里改写；
+ * textSize 随密度（sp→px）换算，密度变化时按缓存像素值回填。
+ * 绘制回调在主线程串行执行；标注与提示各持一件，互不串色。
+ */
+private val labelTextPaint: android.graphics.Paint by lazy {
+    android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = ComponentTokens.bgPage.toArgb()
+        textAlign = android.graphics.Paint.Align.CENTER
+    }
+}
+/** 标注字号缓存像素：-1 哨兵表示尚未回填，首帧必写。 */
+private var labelTextSizePx: Float = -1f
+private val noticeTextPaint: android.graphics.Paint by lazy {
+    android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = ComponentTokens.textSecondary.toArgb()
+    }
+}
+/** 提示字号缓存像素：-1 哨兵表示尚未回填，首帧必写。 */
+private var noticeTextSizePx: Float = -1f
 
 /** 环境光底：背光面不压黑，保留绢帛面可读层次。 */
 private const val AMBIENT_LIGHT: Double = 0.38

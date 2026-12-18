@@ -94,15 +94,49 @@ class SandboxRigProjectionTest {
         near(200.0 - 3.0 * scale, p.y.toDouble())
     }
 
+    /**
+     * 距离 → 比例尺：量程内无死区（规格四.C）。
+     *
+     * 旧实现把夹取界写死 0.6..1.8：距离 90..166.7 段被上界 1.8 夹死、500..560 段被下界 0.6 夹死，
+     * 这两段捏合画面不跟手。新界由 CameraRig 距离量程推导 [DEFAULT/MAX, DEFAULT/MIN]：
+     * 量程内每一段距离都真改比例尺；量程外仍夹在推导界；坏距离回落 1:1。
+     */
     @Test
-    fun `距离缩放进比例尺且钳制在零点六到一点八`() {
-        val projNear = SandboxRigProjection(400f, 400f, rig(distance = 100.0))
-        val pNear = projNear.project(1.0, 0.0, 0.0)
-        near(200.0 + 400.0 * SandboxRigProjection.RIG_HEIGHT_RATIO * 1.8, pNear.x.toDouble())
+    fun `量程内距离单调改比例尺量程外夹推导界坏距离回落一比一`() {
+        val vp = 400f
+        val base = 400.0 * SandboxRigProjection.RIG_HEIGHT_RATIO
+        val minRatio = CameraRig.DEFAULT_DISTANCE / SandboxConfig.CAMERA_MAX_DISTANCE // 300/560 ≈ 0.5357（最远）
+        val maxRatio = CameraRig.DEFAULT_DISTANCE / SandboxConfig.CAMERA_MIN_DISTANCE // 300/90 ≈ 3.3333（最近）
 
-        val far = SandboxRigProjection(400f, 400f, rig(distance = 560.0))
-        val pFar = far.project(1.0, 0.0, 0.0)
-        near(200.0 + 400.0 * SandboxRigProjection.RIG_HEIGHT_RATIO * 0.6, pFar.x.toDouble())
+        // (a) 量程内：最近 90 → 180 → 默认 300 → 400 → 最远 560，比例尺严格递减、互不相等。
+        val sNear = SandboxRigProjection.scaleOf(vp, SandboxConfig.CAMERA_MIN_DISTANCE)
+        val sNearMid = SandboxRigProjection.scaleOf(vp, 180.0)
+        val sMid = SandboxRigProjection.scaleOf(vp, CameraRig.DEFAULT_DISTANCE)
+        val sFarMid = SandboxRigProjection.scaleOf(vp, 400.0)
+        val sFar = SandboxRigProjection.scaleOf(vp, SandboxConfig.CAMERA_MAX_DISTANCE)
+
+        assertTrue("最近距离比例尺大于近中段", sNear > sNearMid)
+        assertTrue("中段随距离拉远而变小", sNearMid > sMid && sMid > sFarMid)
+        assertTrue("远中段大于最远距离", sFarMid > sFar)
+        assertTrue("五点互不相等", sNear != sNearMid && sNearMid != sMid && sMid != sFarMid && sFarMid != sFar)
+        near(base * maxRatio, sNear)
+        near(base * 1.0, sMid)
+        near(base * minRatio, sFar)
+
+        // (b) 量程外：夹在推导界且保持有限。
+        val sTooNear = SandboxRigProjection.scaleOf(vp, 30.0)
+        assertTrue("过近距离夹上界且有限", sTooNear.isFinite())
+        near(base * maxRatio, sTooNear)
+        val sTooFar = SandboxRigProjection.scaleOf(vp, 900.0)
+        assertTrue("过远距离夹下界且有限", sTooFar.isFinite())
+        near(base * minRatio, sTooFar)
+
+        // (c) 坏距离回落 1:1，不产 NaN / 除零。
+        listOf(0.0, Double.NaN, -300.0, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY).forEach { bad ->
+            val s = SandboxRigProjection.scaleOf(vp, bad)
+            assertTrue("坏距离 $bad 回落有限", s.isFinite())
+            near(base, s)
+        }
     }
 
     @Test
