@@ -92,6 +92,9 @@ fun CrossingCampaignShell(
     var feedbackCues by remember { mutableStateOf<List<FeedbackCues.FeedbackCue>>(emptyList()) }
     var archived by remember { mutableStateOf<List<BranchSnapshot>>(emptyList()) }
     var compareSession by remember { mutableStateOf<CompareSession?>(null) }
+    // P1-6 棋子点选详情卡：独立于名册长按意图面板（paletteFor）的第二套选中态，互不覆盖；
+    // 只存部队 id，展示态由纯函数 buildCorpsDetail 按情报掩码分支投影，不回写控制器。
+    var detailFor by remember { mutableStateOf<String?>(null) }
     // GOTY-26 开场简报：首帧（首次 host.step 之前）对静态定义取只读投影；弹层存续期间门控
     // 自动推演（手动下一步不受门控），关闭弹层后门控解除。重置战局时重新取简报并再开弹层。
     var brief by remember { mutableStateOf(CampaignBrief.brief(host.definition)) }
@@ -146,17 +149,14 @@ fun CrossingCampaignShell(
         history = listOf(next.snapshot())
         feedbackCues = emptyList()
         compareSession = null
+        detailFor = null
         brief = CampaignBrief.brief(next.definition)
         briefOpen = true
         pickerOpen = false
     }
 
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .pointerInput(host) {
-                detectTapGestures { /* 预留棋盘点选：点棋子展开意图面板 */ }
-            },
+        modifier = modifier.fillMaxSize(),
     ) {
         // 回合切换过渡：Crossfade 以透明度跟随回合状态做淡入淡出（动画跟随状态，幂等）。
         // 旧快照在弹簧期间短暂保留，新快照落位后即替换；不等待动画结束再推进，故不会出现
@@ -169,6 +169,7 @@ fun CrossingCampaignShell(
             MapCanvas(
                 host = host,
                 snapshot = snapshot,
+                onPickCorps = { detailFor = it },
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -300,6 +301,7 @@ fun CrossingCampaignShell(
                     history = listOf(host.snapshot())
                     feedbackCues = emptyList()
                     compareSession = null
+                    detailFor = null
                     brief = CampaignBrief.brief(host.definition)
                     briefOpen = true
                 },
@@ -345,6 +347,19 @@ fun CrossingCampaignShell(
                 onClose = { pickerOpen = false },
                 modifier = Modifier.fillMaxSize(),
             )
+        }
+
+        // P1-6 棋子详情卡：点选棋子弹出；选中态独立于名册长按意图面板（paletteFor），两套互不覆盖。
+        detailFor?.let { id ->
+            snapshot.corps.firstOrNull { it.id == id }?.let { selected ->
+                CorpsDetailCard(
+                    corps = selected,
+                    onDismiss = { detailFor = null },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(12.dp),
+                )
+            }
         }
     }
 }
@@ -739,6 +754,7 @@ private fun CompareCorpsRow(view: CorpsView, diff: CorpsDiff?) {
 private fun MapCanvas(
     host: CampaignController,
     snapshot: TurnSnapshot,
+    onPickCorps: (String?) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val projection = host.projection
@@ -754,7 +770,18 @@ private fun MapCanvas(
         label = "blind-zone-reveal",
     )
 
-    Canvas(modifier = modifier) {
+    Canvas(
+        modifier = modifier.pointerInput(projection, snapshot) {
+            detectTapGestures { pos ->
+                // 像素 → 格 → geo 反投影；命中判定在纯函数层走米制距离，不做像素比较。
+                val geo = offsetToGeo(pos.x, pos.y, size.minDimension, projection)
+                val pick = geo?.let {
+                    pickCorps(it, snapshot.corps, projection, PICK_RADIUS_CELLS * projection.cellSizeMeters)
+                }
+                onPickCorps(pick?.corps?.id)
+            }
+        },
+    ) {
         val n = projection.gridN
         val step = size.minDimension / n
 
@@ -949,6 +976,71 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBlindZone(
 }
 
 // ── 底部面板 ────────────────────────────────────────────────
+
+/**
+ * P1-6 棋子详情卡：observed 全字段 / 未观测仅盲区占位两套分支；无障碍描述与可见文案同口径。
+ * 纯展示子组件：不持有引擎状态、不回写控制器；关闭只清 detailFor 选中态，不动长按意图面板。
+ */
+@Composable
+private fun CorpsDetailCard(
+    corps: CorpsView,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val detail = buildCorpsDetail(corps)
+    Column(
+        modifier = modifier
+            .background(Color(CrossingTokens.bgSurface).copy(alpha = 0.94f))
+            .border(1.dp, Color(CrossingTokens.colorDivider), RoundedCornerShape(10.dp))
+            .padding(12.dp)
+            .semantics { contentDescription = detail.semantics },
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = detail.name,
+                style = TextStyle(
+                    color = pieceColor(corps.role),
+                    fontSize = 15.sp,
+                    fontFamily = InkFonts.composeTitleFamily,
+                ),
+            )
+            Spacer(Modifier.weight(1f))
+            BasicText(
+                text = "关闭",
+                style = TextStyle(
+                    color = Color(CrossingTokens.textSecondary),
+                    fontSize = 11.sp,
+                    fontFamily = InkFonts.composeFamily,
+                ),
+                modifier = Modifier.pointerInput(corps.id) {
+                    detectTapGestures { onDismiss() }
+                },
+            )
+        }
+        detail.lines.forEach { line ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BasicText(
+                    text = line.label,
+                    style = TextStyle(
+                        color = Color(CrossingTokens.brandGold),
+                        fontSize = 11.sp,
+                        fontFamily = InkFonts.composeFamily,
+                    ),
+                    modifier = Modifier.width(56.dp),
+                )
+                BasicText(
+                    text = line.value,
+                    style = TextStyle(
+                        color = Color(CrossingTokens.textSecondary),
+                        fontSize = 12.sp,
+                        fontFamily = InkFonts.composeFamily,
+                    ),
+                )
+            }
+        }
+    }
+}
 
 @Composable
 private fun EventLog(events: List<EventEntry>) {
