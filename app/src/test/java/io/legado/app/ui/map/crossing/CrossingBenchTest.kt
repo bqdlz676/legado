@@ -1,6 +1,7 @@
 package io.legado.app.ui.map.crossing
 
 import io.legado.app.ui.map.crossing.engine.CampaignController
+import io.legado.app.ui.map.crossing.engine.CrossingBudget
 import io.legado.app.ui.map.crossing.engine.DemoCampaigns
 import io.legado.app.ui.map.crossing.engine.Pathfinder
 import io.legado.app.ui.map.crossing.model.ArmyType
@@ -103,6 +104,31 @@ class CrossingBenchTest {
         val totalMs = (System.nanoTime() - start) / 1_000_000.0
         assertTrue("整局回合数应达到推演上限或终局，实际 ${snapshots.size}", snapshots.isNotEmpty())
         assertTrue("60 回合整局应 ≤ ${FULL_RUN_BUDGET_MS}ms，实际 $totalMs ms", totalMs < FULL_RUN_BUDGET_MS)
+    }
+
+    @Test
+    fun `六十回合整局对象条目数不越三类预算红线`() {
+        // 口径说明：本断言在宿主 JVM 上跑，只核对纯规则层整局在板对象 / 条目规模；
+        // 宿主 JVM 数字不当真机结论，真机回合耗时、帧率、音频实播、触感反馈、3D 演出表现
+        // 均未在设备上验证，不得计入通过结论。
+        // 三类红线沿用 CrossingBudget 设备口径：corps ≤12、routes ≤12、events ≤96；
+        // 快照装配耗时归既有 2ms 宿主口径（见 `帧快照装配在预算内`），本用例只核计数。
+        val controller = CampaignController.demo()
+        val snapshots = controller.runToEnd(60)
+        assertTrue("整局应产出至少一回合快照，实际 0", snapshots.isNotEmpty())
+
+        val overRounds = snapshots.mapIndexedNotNull { index, snapshot ->
+            val report = CrossingBudget.analyze(snapshot)
+            if (report.overAny) {
+                "回合${index + 1} 超限类：${report.overLabels.joinToString("、")}"
+            } else {
+                null
+            }
+        }
+        assertTrue(
+            "整局快照越出预算红线：${overRounds.joinToString("；")}（超限类标签见上）",
+            overRounds.isEmpty(),
+        )
     }
 
     @Test
