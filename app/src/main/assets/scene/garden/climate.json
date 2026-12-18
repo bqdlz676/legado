@@ -1,0 +1,194 @@
+{
+  "scene_id": "daguanyuan",
+  "scene_name": "大观园",
+  "seasons": [
+    {
+      "season": "spring",
+      "season_name": "春",
+      "symbol_id": "peach_blossom",
+      "symbol_name": "春桃",
+      "symbol_description": "桃枝灼灼，沿沁芳溪两岸盛放，落英随水漂入池中。",
+      "generation_rule": "桃株按溪岸与院落布点，花期全春；花瓣飘落随水流向，不生成积雪与冰面。",
+      "temperature": {
+        "min_c": 6.0,
+        "max_c": 22.0
+      },
+      "precipitation": {
+        "level": "light_rain",
+        "mm": 18.0
+      },
+      "snow_cover": {
+        "enabled": false,
+        "depth_cm": 0.0
+      },
+      "surface_material_id": "spring_lawn",
+      "fog": {
+        "fog_start": 12.0,
+        "fog_end": 60.0,
+        "fog_color": "#C9D8E6",
+        "initial_fog": 0.35,
+        "mid_duration": 4.0,
+        "max_duration": 12.0
+      },
+      "skybox": {
+        "skybox_id": "skybox_spring",
+        "sun_elevation_deg": 48.0,
+        "sun_azimuth_deg": 135.0
+      },
+      "ibl": {
+        "ibl_id": "ibl_spring",
+        "intensity": 0.85
+      },
+      "water_material": {
+        "water_material_id": "water_spring",
+        "roughness": 0.15,
+        "reflectance": 0.60
+      }
+    },
+    {
+      "season": "summer",
+      "season_name": "夏",
+      "symbol_id": "lotus",
+      "symbol_name": "夏荷",
+      "symbol_description": "沁芳亭外荷塘接天，荷叶田田，菡萏映水而立。",
+      "generation_rule": "荷叶与荷花按荷塘水面分区生成，盛夏最盛；水面保持温润光泽，无雾霜封边。",
+      "temperature": {
+        "min_c": 22.0,
+        "max_c": 34.0
+      },
+      "precipitation": {
+        "level": "moderate_rain",
+        "mm": 32.0
+      },
+      "snow_cover": {
+        "enabled": false,
+        "depth_cm": 0.0
+      },
+      "surface_material_id": "summer_pond",
+      "fog": {
+        "fog_start": 20.0,
+        "fog_end": 80.0,
+        "fog_color": "#DCEFEA",
+        "initial_fog": 0.25,
+        "mid_duration": 3.0,
+        "max_duration": 10.0
+      },
+      "skybox": {
+        "skybox_id": "skybox_summer",
+        "sun_elevation_deg": 62.0,
+        "sun_azimuth_deg": 180.0
+      },
+      "ibl": {
+        "ibl_id": "ibl_summer",
+        "intensity": 1.00
+      },
+      "water_material": {
+        "water_material_id": "water_lotus",
+        "roughness": 0.08,
+        "reflectance": 0.75
+      }
+    },
+    {
+      "season": "autumn",
+      "season_name": "秋",
+      "symbol_id": "chrysanthemum",
+      "symbol_name": "秋菊",
+      "symbol_description": "篱边菊黄，蟹爪重瓣，随秋风沿山石小径次第开放。",
+      "generation_rule": "菊花按篱落与山石根脚布点，配落叶与碎石地；空气干燥少雨，水面收为缓流。",
+      "temperature": {
+        "min_c": 8.0,
+        "max_c": 20.0
+      },
+      "precipitation": {
+        "level": "light_rain",
+        "mm": 4.0
+      },
+      "snow_cover": {
+        "enabled": false,
+        "depth_cm": 0.0
+      },
+      "surface_material_id": "autumn_gravel",
+      "fog": {
+        "fog_start": 15.0,
+        "fog_end": 70.0,
+        "fog_color": "#E8D9C2",
+        "initial_fog": 0.30,
+        "mid_duration": 5.0,
+        "max_duration": 14.0
+      },
+      "skybox": {
+        "skybox_id": "skybox_autumn",
+        "sun_elevation_deg": 38.0,
+        "sun_azimuth_deg": 205.0
+      },
+      "ibl": {
+        "ibl_id": "ibl_autumn",
+        "intensity": 0.80
+      },
+      "water_material": {
+        "water_material_id": "water_marsh",
+        "roughness": 0.20,
+        "reflectance": 0.50
+      }
+    },
+    {
+      "season": "winter",
+      "season_name": "冬",
+      "symbol_id": "snow",
+      "symbol_name": "冬雪",
+      "symbol_description": "大雪压檐，琉璃世界一片素白，红梅枝上犹带残雪。",
+      "generation_rule": "积雪按地面、屋面与枝头分层堆积；水面结薄冰，雪花飘落受风向牵引，不生成阔叶花株。",
+      "temperature": {
+        "min_c": -6.0,
+        "max_c": 5.0
+      },
+      "precipitation": {
+        "level": "snow",
+        "mm": 26.0
+      },
+      "snow_cover": {
+        "enabled": true,
+        "depth_cm": 12.0
+      },
+      "surface_material_id": "winter_snow",
+      "fog": {
+        "fog_start": 10.0,
+        "fog_end": 55.0,
+        "fog_color": "#E4ECF2",
+        "initial_fog": 0.45,
+        "mid_duration": 6.0,
+        "max_duration": 16.0
+      },
+      "skybox": {
+        "skybox_id": "skybox_winter",
+        "sun_elevation_deg": 22.0,
+        "sun_azimuth_deg": 160.0
+      },
+      "ibl": {
+        "ibl_id": "ibl_winter",
+        "intensity": 0.65
+      },
+      "water_material": {
+        "water_material_id": "water_ice",
+        "roughness": 0.30,
+        "reflectance": 0.40
+      }
+    }
+  ],
+  "platform_render": {
+    "android_gl3": {
+      "shadows": true,
+      "volumetric_fog": true,
+      "bloom": "high",
+      "point_lights": true,
+      "reflection": true
+    },
+    "android_gl2": {
+      "shadows": false,
+      "volumetric_fog": false,
+      "bloom": "medium",
+      "point_lights": false,
+      "reflection": false
+    }
+  }
+}
