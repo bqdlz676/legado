@@ -5,6 +5,19 @@
   "fog_start": 280.0,
   "fog_end": 960.0,
   "fog_color": "#D8EFE8",
+  "fog_transition": {
+    "initial_fog": 0.0,
+    "mid_duration_ms": 300,
+    "max_time_ms": 1400
+  },
+  "weather": {
+    "skybox": "skybox_summer",
+    "sun_angle_deg": 72.0,
+    "fog_key": null,
+    "ibl": "ibl_summer",
+    "water_material": "water_summer",
+    "intensity": 0.7
+  },
   "flora_tokens": [
     { "token": "lotus", "label": "夏荷" }
   ],

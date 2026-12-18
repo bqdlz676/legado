@@ -3,14 +3,15 @@ package io.legado.app.core.world
 import io.legado.app.core.data.source.AssetSource
 
 /**
- * 世界状态服务（纯 JVM 内核，零平台依赖）：从资产源装载季节预设，产出只读快照。
+ * 世界状态服务（纯 JVM 内核，零平台依赖）：从资产源装载季节 / biome / 平台预设，产出只读快照。
  *
  * 为什么归 core：状态口径与渲染 / 规则 / 卡片解耦；本件不 import `android.*`、
  * `androidx.*`、`io.legado.app.ui.*`（纯度闸 `data_scripts/check-core-purity.py` 机械判红），
  * 装配层（app）注入 [AssetSource] 供数，内核不直读 AssetManager。
  *
- * 范围边界：当前只接季节预设。biome 地域气候预设、platform_configuration 档位映射
- * 属 GAP-P0-20261218-05 另单，本件不预留其字段、不引其配置、不改任何渲染着色。
+ * 范围边界（MAP-SEASON-01）：季节预设、biome 地域气候预设、平台档位映射、
+ * 节气 ↔ 季节 ↔ 物象联动查询；通行规则、知识卡片、事件回放、冰面同源判定属 P0STATE 另单，
+ * 本件不接其消费口、不改任何渲染着色。
  *
  * 不变量（与渲染取数同源口，单测逐条断言）：
  * 1. 同一快照多次读取逐字段一致（不可变，无回写通道）；
@@ -26,6 +27,21 @@ class WorldStateService(
      * 渲染与规则都必须经此口取数，不各自直读资产文件，保证同源。
      */
     fun presetFor(season: Season): SeasonPreset = SeasonPreset.load(source, season)
+
+    /**
+     * 按 biome 键取地域气候预设；缺件 / 畸形回落内置兜底。
+     * 渲染与规则都经此口取数，不各自直读资产文件，保证同源。
+     */
+    fun biomeFor(biomeId: String): BiomePreset = BiomePreset.load(source, biomeId)
+
+    /**
+     * 按平台档位取渲染配置；档位缺失 / 未知回落默认档位，再缺回落内置兜底。
+     */
+    fun platformFor(tier: String?): PlatformTierConfig =
+        PlatformConfiguration.load(source).resolve(tier)
+
+    /** 归属某季节的二十四节气（农历时序）；季节物象组经 [presetFor] 联动。 */
+    fun termsFor(season: Season): List<SolarTerm> = SolarTerm.termsFor(season)
 
     /**
      * 产只读快照：时刻 / 档位越界收束到最近合法值；选中对象原样携入。

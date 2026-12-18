@@ -4,13 +4,15 @@ import io.legado.app.core.data.source.AssetSource
 import java.nio.charset.StandardCharsets
 
 /**
- * 单季节预设的只读快照：雾过渡曲线 + 物象键 + 地表材质键。
+ * 单季节预设的只读快照：雾过渡曲线 + 物象键 + 地表材质键 + 天气层。
  *
  * 口径冻结（总纲 §三 / GAP-P0-20261218-05 小单 1）：
  * - [fogStart] / [fogEnd]：雾起 / 雾满的距离单位，沿用既有 SandboxConfig 同口径单位；
  * - [fogColor]：雾色 hex `#RRGGBB`；
  * - [floraTokens]：该季物象素材键列表（春桃 / 夏荷 / 秋菊 / 冬雪…）；
- * - [surfaceMaterial]：地表材质键；biome 地域气候规则属另单，本件只携键、不取规则。
+ * - [surfaceMaterial]：地表材质键；biome 地域气候规则属另单，本件只携键、不取规则；
+ * - [weather]：分层天气参数（天空盒 / 太阳角度 / IBL / 水面材质）；缺段回落兜底；
+ * - [fogTransition]：雾时间曲线（初始雾 / 中间持续时间 / 最大时间）；缺段回落兜底。
  *
  * 边界：本件不接渲染管线，只承载数据与回落默认；着色 / 光照由后续装配层从快照取数。
  * 不可变：字段全 `val`，物象列表在构造侧复制为只读副本。
@@ -21,6 +23,8 @@ data class SeasonPreset(
     val fogColor: String,
     val floraTokens: List<FloraToken>,
     val surfaceMaterial: String,
+    val weather: WeatherLayer = WeatherLayer.FALLBACK,
+    val fogTransition: FogTransition = FogTransition.FALLBACK,
 ) {
     companion object {
         /** 预设资产目录（相对 assets 根）；与打包链发布台账口径一致。 */
@@ -37,6 +41,9 @@ data class SeasonPreset(
 
         /** 默认地表材质键：裸土基线；缺材质键时不指向未注册的季节材质。 */
         const val DEFAULT_SURFACE_MATERIAL: String = "bare_ground"
+
+        /** 合法雾色 hex `#RRGGBB`；越界 / 非六位十六进制回落默认雾色，不把坏色带进快照。 */
+        private val HEX_COLOR = Regex("^#[0-9A-Fa-f]{6}$")
 
         /**
          * 内置兜底预设：整份文件缺失 / 畸形时整体回落这一份；
@@ -81,7 +88,7 @@ data class SeasonPreset(
             val fogEnd = WorldJson.num(root["fog_end"])
                 ?.takeIf { it > fogStart } ?: DEFAULT_FOG_END
             val fogColor = WorldJson.str(root["fog_color"])
-                ?.takeIf { it.isNotBlank() } ?: DEFAULT_FOG_COLOR
+                ?.takeIf { HEX_COLOR.matches(it.trim()) } ?: DEFAULT_FOG_COLOR
             val flora = WorldJson.arr(root["flora_tokens"]).mapNotNull { entry ->
                 val obj = entry as? Map<String, Any?> ?: return@mapNotNull null
                 val token = WorldJson.str(obj["token"])?.trim().orEmpty()
@@ -91,12 +98,16 @@ data class SeasonPreset(
             }
             val surface = WorldJson.str(root["surface_material"])
                 ?.trim().orEmpty().ifEmpty { DEFAULT_SURFACE_MATERIAL }
+            val weather = WeatherLayer.parse(WorldJson.obj(root["weather"]))
+            val fogTransition = FogTransition.parse(WorldJson.obj(root["fog_transition"]))
             return SeasonPreset(
                 fogStart = fogStart,
                 fogEnd = fogEnd,
                 fogColor = fogColor,
                 floraTokens = flora,
                 surfaceMaterial = surface,
+                weather = weather,
+                fogTransition = fogTransition,
             )
         }
     }
