@@ -5,14 +5,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Stroke
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.sp
@@ -26,8 +24,8 @@ import kotlin.math.sin
  * 〔分层断言〕纯 Compose 叠加层：不读 3D 渲染帧状态，方位角只取外部传入标量；关闭 3D 层
  * 时本件仍可按入参独立显示，不参与 3D 帧预算。
  *
- * 〔重组口径〕方位角先经 [CompassModel.quantized] 量化，由 [derivedStateOf] 派生：只有量化
- * 档位变化才触发重组；刻度数组在 [remember] 内预计算，绘制回调里不分配新对象。
+ * 〔重组口径〕方位角先经 [CompassModel.quantized] 量化，按入参在 [remember] 内记忆：量化
+ * 档位不变则复用缓存；刻度表在 [remember] 内预计算一次，不随帧重建。
  *
  * 〔视觉口径〕盘随方位角反向旋转（刻度盘 -bearing），北向指针固定朝上；色 / 间距 / 线宽全走
  * [ComponentTokens] 既有槽；无 emoji 图标，刻度与指针以 Canvas 矢量形状表达。
@@ -44,10 +42,8 @@ internal fun CompassHud(
     // kill switch：隐藏态直接不挂载。
     if (!visible) return
 
-    // 量化状态：1° 一档；量化值不变则不重组，规避每帧随相机抖动重绘。
-    val quantized by remember {
-        derivedStateOf { CompassModel.quantized(bearingDeg, QUANTIZE_STEP_DEG) }
-    }
+    // 量化状态：1° 一档；按入参 bearingDeg 记忆量化值，档位不变则复用，规避每帧随相机抖动重绘。
+    val quantized = remember(bearingDeg) { CompassModel.quantized(bearingDeg, QUANTIZE_STEP_DEG) }
     val direction = CompassModel.direction(quantized)
 
     // 预计算刻度：12 格每 30°，正方位（0/90/180/270）为主刻度；数组只建一次。

@@ -58,11 +58,22 @@ class CompassModelTest {
 
     @Test
     fun `direction sector boundaries resolve to nearest cardinal`() {
-        // 22.5 整归 NE；337.5 整归 N；22.499 归 N。
-        assertEquals("NE", CompassModel.direction(22.5).short)
-        assertEquals("N", CompassModel.direction(337.5).short)
+        // 八扇区边界（半宽 22.5°）成组钉死：平局沿顺时针归入下一扇区。
+        val boundaries = listOf(
+            22.5 to "NE",
+            67.5 to "E",
+            112.5 to "SE",
+            157.5 to "S",
+            202.5 to "SW",
+            247.5 to "W",
+            292.5 to "NW",
+            337.5 to "N",
+        )
+        boundaries.forEach { (deg, expected) ->
+            assertEquals(expected, CompassModel.direction(deg).short)
+        }
+        // 22.499 未越界，仍归 N。
         assertEquals("N", CompassModel.direction(22.499).short)
-        assertEquals("SE", CompassModel.direction(157.5).short)
     }
 
     @Test

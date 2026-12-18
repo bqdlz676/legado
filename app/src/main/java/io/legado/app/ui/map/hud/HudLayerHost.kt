@@ -1,7 +1,6 @@
 package io.legado.app.ui.map.hud
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Alignment
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
@@ -9,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import io.legado.app.ui.components.ComponentTokens
 

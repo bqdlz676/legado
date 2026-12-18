@@ -6,9 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -31,7 +31,7 @@ import io.legado.app.ui.components.ComponentTokens
  * 给出；关闭 3D 层时本件仍可按入参独立显示，不参与 3D 帧预算。
  *
  * 〔展开 / 收起〕收起态只留摘要条，展开态按 [LegendModel.DEFAULT_MAX_VISIBLE] 上限截断；
- * 切换按钮热区高不小于全站最小触控档 48dp。
+ * 切换按钮热区横纵均不小于全站最小触控档 48dp。
  *
  * 〔kill switch〕[visible] 为 false 或条目表为空时不挂载节点，不占位、不遮地图；构建失败的
  * 空表由 [LegendModel.buildSafe] 兜底，本件不再二次兜底渲染。
@@ -79,7 +79,7 @@ internal fun LegendHud(
             )
             Box(
                 modifier = Modifier
-                    .heightIn(min = MinTouchDp)
+                    .sizeIn(minWidth = MinTouchDp, minHeight = MinTouchDp)
                     .pointerInput(onToggle) {
                         detectTapGestures(onTap = { onToggle() })
                     }

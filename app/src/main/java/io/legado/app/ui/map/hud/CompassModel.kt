@@ -53,7 +53,8 @@ object CompassModel {
     /**
      * 裁决八向扇区。
      *
-     * 〔边界〕22.5° 整归 NE，337.5° 整归 N；非有限入参回落正北。
+     * 〔边界〕扇区半宽 22.5°，平局沿顺时针归入下一扇区：22.5° 整归 NE、157.5° 整归 S、
+     * 337.5° 整归 N；非有限入参回落正北。
      */
     fun direction(deg: Double): Direction {
         val normalized = normalize(deg)
