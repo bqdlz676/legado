@@ -334,6 +334,92 @@ class ReplayDirectorTest {
         assertEquals("非法阈值告警每事件只记一次，不得逐帧刷屏", 1, illegal.warnings.size)
     }
 
+    // ── GOTY 单 15：回放消费者尊重出局 / 被俘状态（GOTY-04 状态位接通到配对与胜方反推）──
+
+    /**
+     * 构造两侧战役导演：a = OWN，b = ENEMY，无阶段 / 无事件，供配对过滤与胜方反推断言。
+     */
+    private fun twoSideDirector(armies: List<ArmyPiece>): ReplayDirector {
+        val campaign = Campaign(
+            id = "alive-test", title = "出局被俘口径", era = "", context = "",
+            rounds = 10,
+            sides = listOf(
+                BattleSide("a", "甲", SideRole.OWN),
+                BattleSide("b", "乙", SideRole.ENEMY),
+            ),
+            armies = armies,
+            phases = emptyList(), events = emptyList(), dailyLi = 50,
+        )
+        return director(campaign = campaign).first
+    }
+
+    @Test
+    fun `出局与被俘棋子不参与新交战配对`() {
+        val director = twoSideDirector(
+            listOf(
+                ArmyPiece("a1", "甲一", "a", 35.000, 112.000, 10, "elite",
+                    Morale.HIGH, Intent.ADVANCE),
+                // 失守出局：残兵仍在，但不得再作为交战对象配对。
+                ArmyPiece("b1", "乙一", "b", 35.005, 112.005, 8, "regular",
+                    Morale.STEADY, Intent.ADVANCE, alive = false),
+                // 被俘收编：未死但已脱离本方战斗序列，同样不进入配对池。
+                ArmyPiece("b2", "乙二", "b", 35.008, 112.008, 7, "regular",
+                    Morale.STEADY, Intent.ADVANCE, surrendered = true),
+            ),
+        )
+
+        director.update(0)
+        assertTrue("出局 / 被俘棋子贴近活棋也不得触发交战：${director.clashes}",
+            director.clashes.isEmpty())
+    }
+
+    @Test
+    fun `出局与被俘棋子不计入存活战力，另一侧反推判胜`() {
+        // 侧 b 仅剩失守残兵 + 被俘棋子，侧 a 尚有活棋；反推胜方必须为 a。
+        val director = twoSideDirector(
+            listOf(
+                ArmyPiece("a1", "甲一", "a", 35.000, 112.000, 10, "elite",
+                    Morale.HIGH, Intent.ADVANCE),
+                ArmyPiece("b1", "乙一", "b", 35.005, 112.005, 8, "regular",
+                    Morale.STEADY, Intent.ADVANCE, alive = false),
+                ArmyPiece("b2", "乙二", "b", 35.008, 112.008, 7, "regular",
+                    Morale.STEADY, Intent.ADVANCE, surrendered = true),
+            ),
+        )
+        assertEquals("出局 / 被俘不计存活战力，仅剩 a 在阵，应反推 a 胜",
+            "a", director.resolveVictorSideId())
+
+        // 边界：被俘棋子 alive 仍为 true、有兵、士气未溃散；旧口径会误把它算作 b 方战力，
+        // 导致双方都有存活战力而落兜底；新口径同样排除被俘单位。
+        val capturedOnly = twoSideDirector(
+            listOf(
+                ArmyPiece("a1", "甲一", "a", 35.000, 112.000, 10, "elite",
+                    Morale.HIGH, Intent.ADVANCE),
+                ArmyPiece("b1", "乙一", "b", 35.005, 112.005, 7, "regular",
+                    Morale.STEADY, Intent.ADVANCE, surrendered = true),
+            ),
+        )
+        assertEquals("被俘单方不构成本方存活战力，应反推 a 胜",
+            "a", capturedOnly.resolveVictorSideId())
+    }
+
+    @Test
+    fun `全存活棋子配对与胜方反推回归既有口径`() {
+        val director = twoSideDirector(
+            listOf(
+                ArmyPiece("a1", "甲一", "a", 35.000, 112.000, 10, "elite",
+                    Morale.HIGH, Intent.ADVANCE),
+                ArmyPiece("b1", "乙一", "b", 35.005, 112.005, 8, "regular",
+                    Morale.HIGH, Intent.ADVANCE),
+            ),
+        )
+
+        director.update(0)
+        assertEquals("两侧全存活时交战配对仍照常触发", 1, director.clashes.size)
+        // 两侧都有存活战力时运行态反推不命中（size=2），回落确定性兜底 OWN 视角阵营。
+        assertEquals("全存活回归：胜方回落兜底 OWN 侧", "a", director.resolveVictorSideId())
+    }
+
     private class MutableLongClock(var value: Long) {
         fun get(): Long = value
         fun set(v: Long) { value = v }

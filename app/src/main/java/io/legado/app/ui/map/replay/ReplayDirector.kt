@@ -111,8 +111,11 @@ class ReplayDirector(
     val encounters: MutableList<EncounterRing> = mutableListOf()
 
     /**
-     * 派发 / 边界告警台账：未知动作、目标棋子缺失、缺字段被拒绝等不生效项逐条登记，
+     * 派发 / 边界告警台账：未知动作、目标棋子缺失、条件字段非法等不生效项逐条登记，
      * 供壳层观测；与活栈 warnings 口径一致——不生效必须可观测，不许静默空转。
+     * 口径更新（GOTY 单 15）：失守 / 被俘 / 全歼 / 暴露四动作已在派发层落地到
+     * [ArmyPiece] 状态位，不再走旧 KDoc 所说的「缺字段被拒绝」分支；本台账只登记
+     * 真正未生效项（未知动作、目标缺失、阈值 / 坐标 / 意图标签非法等）。
      * 上限 [MAX_WARNINGS]：超出截断最旧条目、保最新 N 条；复位时机为导演实例新建
      * （一场战役一个导演）或壳层重开回放时调用 [clearWarnings]。
      */
@@ -396,9 +399,21 @@ class ReplayDirector(
 
     // ══════════════════════════ 交战 / 遭遇检测 ══════════════════════════
 
+    /**
+     * 交战配对池过滤：只有仍在阵、未被俘的棋子才进入敌我两两配对。
+     *
+     * 出局（[ArmyPiece.alive] = false，阵亡 / 失守 / 全歼）已脱离战斗序列，不构成交战对象；
+     * 被俘（[ArmyPiece.surrendered]，被敌方收编控制）丧失交战意愿与自主权，基线语义上
+     * 同属「不在阵」口径，故一并移出配对池——理由：被俘单位不会再向原阵营的敌人出击，
+     * 拿它配对会把交战特效挂在已丧失战斗力的棋子上。
+     * 边界：视觉 / 箭头派生仍展示棋子本体，渲染层是否隐去由后续 GOTY 单收口，本过滤
+     * 只作用于交战配对，不改 [armies] / [visuals] / [arrows] 的既有输出。
+     */
+    private fun fieldFighting(piece: ArmyPiece): Boolean = piece.alive && !piece.surrendered
+
     private fun detectClashes(now: Long) {
-        val own = armiesByRole(SideRole.OWN)
-        val enemy = armiesByRole(SideRole.ENEMY)
+        val own = armiesByRole(SideRole.OWN).filter(::fieldFighting)
+        val enemy = armiesByRole(SideRole.ENEMY).filter(::fieldFighting)
         val currentAdjacent = mutableSetOf<String>()
         own.forEach { a ->
             enemy.forEach { b ->
@@ -489,15 +504,20 @@ class ReplayDirector(
      * 战役结束胜方解析（BGM 战后胜 / 败分流来源，POST_WIN / POST_LOSE 可达性收口）。
      *
      * 判定优先级：① 剧本预设 [Campaign.presetVictorSideId]；② 运行态反推：仅剩一方尚有未溃散、
-     * 有兵的军队；③ 事件反推：被投降事件点名的阵营为败方，另一方为胜方；
+     * 有兵、未出局、未被俘的军队；③ 事件反推：被投降事件点名的阵营为败方，另一方为胜方；
      * ④ 确定性兜底 [Campaign.fallbackVictorSideId]（OWN 视角阵营）。
      * 空战役无阵营返回 null，宿主不喂 victory，走控制器既有未绑阵营降级告警，不静默 no-op。
      */
     fun resolveVictorSideId(): String? {
         campaign.presetVictorSideId()?.let { return it }
 
+        // 存活战力口径（GOTY 单 15）：未溃散、有兵，且未出局、未被俘。
+        // 出局（alive=false，阵亡 / 失守 / 全歼）与被俘（surrendered，被敌方收编）已脱离本方
+        // 战斗序列，不能作为本方仍在坚守的证据，故不计入存活战力；与 detectClashes 配对池
+        // 过滤同口径。注：全歼已把兵力清零，既有 strength > 0 条件已排除；失守保留残兵，
+        // 必须靠 alive 位排除，这是 GOTY-04 验收观察到的旧偏差点。
         val aliveSideIds = armies
-            .filter { it.morale != Morale.ROUT && it.strength > 0 }
+            .filter { it.alive && !it.surrendered && it.morale != Morale.ROUT && it.strength > 0 }
             .mapNotNull { campaign.sideOf(it)?.id }
             .distinct()
         if (aliveSideIds.size == 1) return aliveSideIds.first()
