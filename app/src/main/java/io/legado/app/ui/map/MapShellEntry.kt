@@ -1,5 +1,7 @@
 package io.legado.app.ui.map
 
+import io.legado.app.ui.map.sandbox.LiteratureBookCatalog
+
 /**
  * 舆图入口解析（契约 211 / 原文-10 §二 六入口 + 二附）。
  *
@@ -41,6 +43,7 @@ object MapShellEntry {
      * @param view 初始视图（非法值已在 [resolve] 内收口成 [MapMode.GLOBE]）
      * @param subject 专题意图（决定是否预载马克思行迹 / 根据地 / 战役图元）
      * @param lat / lng 定位键；两者必须同时给出才算有效，只给一个视为没给
+     * @param bookKey 名著书景 key（xiyou / 西游记 等，已归一）；未登记 / 缺省为 null，沙盘壳回落默认书景
      */
     data class Request(
         val region: Region,
@@ -48,6 +51,7 @@ object MapShellEntry {
         val subject: Subject,
         val lat: Double? = null,
         val lng: Double? = null,
+        val bookKey: String? = null,
     ) {
         /** 是否有可用定位键：经纬度同时存在且在合法范围内。 */
         val hasFocus: Boolean
@@ -68,6 +72,7 @@ object MapShellEntry {
         subject: String? = null,
         lat: Double? = null,
         lng: Double? = null,
+        bookKey: String? = null,
     ): Request {
         val resolvedSubject = parseSubject(subject)
         val resolvedRegion = parseRegion(region) ?: defaultRegionFor(resolvedSubject)
@@ -78,6 +83,7 @@ object MapShellEntry {
             subject = resolvedSubject,
             lat = lat?.takeIf { it in -90.0..90.0 },
             lng = lng?.takeIf { it in -180.0..180.0 },
+            bookKey = LiteratureBookCatalog.normalizeKey(bookKey),
         )
     }
 

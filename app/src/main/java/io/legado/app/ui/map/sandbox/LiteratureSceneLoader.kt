@@ -14,7 +14,7 @@ import io.legado.app.help.ExternalAssetResolver
  */
 object LiteratureSceneLoader {
 
-    /** 大观园默认书 key：本单只挂载 honglou；其余三部 JSON 留给后续场景包链路。 */
+    /** 默认书景 key：未显式指定书景时回落大观园；其余书景经 [LiteratureBookCatalog] 登记后按 key 装载。 */
     const val DEFAULT_BOOK_KEY: String = "honglou"
 
     /** 装载场景；文件缺失 / 解析失败 / 任何异常 → null，调用方回落既有战役沙盘路径。 */

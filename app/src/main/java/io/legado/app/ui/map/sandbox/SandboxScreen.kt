@@ -90,6 +90,8 @@ fun SandboxScreenHost(
     val palette = LocalSkin.current.palette
     val context = LocalContext.current
     var tick by remember { mutableStateOf(0L) }
+    // 书景切换（西游记沙盘落地）：入场 bookKey 定初值；顶栏点书名可换景，战役地形不动。
+    var activeBookKey by remember(bookKey) { mutableStateOf(bookKey) }
 
     val campaign = rememberCampaignTerrain()
     LaunchedEffect(campaign) { campaign?.let { rig.focus = it.focus } }
@@ -101,7 +103,7 @@ fun SandboxScreenHost(
     // ── 名著场景只读挂载（小单1）──────────────────────────────────────────────────
     // 注入场景优先（截图测试 / 后续书景路由）；未注入时按 bookKey 读内置 assets。
     // 两套模型只经 [LiteratureSceneAdapter] 单向映射，战役场景 [activeScene] 不受影响。
-    val literatureState = rememberLiteratureScene(context, literature, bookKey)
+    val literatureState = rememberLiteratureScene(context, literature, activeBookKey)
     val litMarks = remember(literatureState) { LiteratureSceneAdapter.marks(literatureState) }
     val litSlots = remember(literatureState) { LiteratureSceneAdapter.patchSlots(literatureState) }
     var selectedPlaceId by remember { mutableStateOf<String?>(null) }
@@ -199,24 +201,62 @@ fun SandboxScreenHost(
                     .align(Alignment.TopStart)
                     .padding(ComponentTokens.spaceXl),
             ) {
+                // 标题口径：名著场景在场时以书名为题（如「西游记」），无场景才回落战役名 / 春秋。
                 BasicText(
-                    text = campaign?.title ?: "春秋沙盘",
+                    text = literatureState?.bookTitle ?: campaign?.title ?: "春秋沙盘",
                     style = TextStyle(
                         color = Color(palette.textSecondary),
                         fontSize = 16.sp,
                         fontFamily = FontFamily.Serif,
                     ),
                 )
-                campaign?.let { meta ->
+                val litReport = literatureState?.report
+                if (litReport != null) {
                     BasicText(
-                        text = "垂直夸张 ${SandboxConfig.CAMPAIGN_EXAGGERATION_TAG}× · " +
-                            "实测 ${meta.minEl.toInt()}–${meta.maxEl.toInt()}m",
+                        text = "景 ${litReport.placeCount} · 人 ${litReport.personCount} · 事 ${litReport.eventCount}" +
+                            (if (litReport.synthetic) " · 示意" else ""),
                         style = TextStyle(
                             color = Color(palette.gold1),
                             fontSize = 12.sp,
                             fontFamily = FontFamily.Serif,
                         ),
                     )
+                } else {
+                    campaign?.let { meta ->
+                        BasicText(
+                            text = "垂直夸张 ${SandboxConfig.CAMPAIGN_EXAGGERATION_TAG}× · " +
+                                "实测 ${meta.minEl.toInt()}–${meta.maxEl.toInt()}m",
+                            style = TextStyle(
+                                color = Color(palette.gold1),
+                                fontSize = 12.sp,
+                                fontFamily = FontFamily.Serif,
+                            ),
+                        )
+                    }
+                }
+                // 书景切换：只在非注入场景且当前场景可用时出现；四部登记书一目了然，点击就地换景。
+                if (literature == null && literatureState?.usable == true) {
+                    Spacer(Modifier.height(ComponentTokens.spaceSm))
+                    val chipSource = remember { MutableInteractionSource() }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        LiteratureBookCatalog.ALL.forEach { book ->
+                            val active = book.key == activeBookKey
+                            BasicText(
+                                text = book.title,
+                                style = TextStyle(
+                                    color = if (active) Color(palette.gold1) else Color(palette.textTertiary),
+                                    fontSize = 12.sp,
+                                    fontFamily = FontFamily.Serif,
+                                ),
+                                modifier = Modifier
+                                    .clickable(
+                                        interactionSource = chipSource,
+                                        indication = null,
+                                    ) { activeBookKey = book.key }
+                                    .padding(end = ComponentTokens.spaceMd, top = ComponentTokens.spaceXs),
+                            )
+                        }
+                    }
                 }
             }
         }

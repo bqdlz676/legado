@@ -27,6 +27,7 @@ object MapShellLaunch {
      * @param region 分区（CN / WORLD 或中国 / 世界）
      * @param subject 专题意图（MARX / PARTY / CAMPAIGN / PERSON / BOOK）
      * @param lat / lng 定位键，必须成对；只给一个按没给处理（不猜经度）
+     * @param bookKey 名著书景 key（xiyou / 西游记 等）；给了就进对应书景，缺省回落默认书景
      */
     fun launch(
         context: Context,
@@ -35,8 +36,9 @@ object MapShellLaunch {
         subject: String? = null,
         lat: Double? = null,
         lng: Double? = null,
+        bookKey: String? = null,
     ) {
-        val request = MapShellEntry.resolve(view, region, subject, lat, lng)
+        val request = MapShellEntry.resolve(view, region, subject, lat, lng, bookKey)
         context.startActivity(intent(context, request))
     }
 
@@ -49,6 +51,8 @@ object MapShellLaunch {
             putExtra(MapShellActivity.EXTRA_VIEW, request.view.name)
             putExtra(MapShellActivity.EXTRA_REGION, request.region.name)
             putExtra(MapShellActivity.EXTRA_SUBJECT, request.subject.name)
+            // 书景 key 只写归一后的合法值；null 不写 extra，壳按缺省回落默认书景。
+            request.bookKey?.let { putExtra(MapShellActivity.EXTRA_BOOK_KEY, it) }
             // 定位键成对写、成对不写：只写一个会让壳里的 hasFocus 为假，
             // 但会留下一个「半个键」的 extra，日后有人在 Activity 里读单键就会拿到 NaN。
             if (request.hasFocus) {
