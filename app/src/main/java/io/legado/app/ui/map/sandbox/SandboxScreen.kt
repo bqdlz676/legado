@@ -1,5 +1,6 @@
 package io.legado.app.ui.map.sandbox
 
+import android.content.Context
 import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.compose.animation.core.animateFloatAsState
@@ -30,14 +31,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.CornerRadius
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.map.MapSilkWeave
 import io.legado.app.ui.components.ComponentTokens
@@ -61,15 +70,21 @@ import io.legado.app.ui2.skin.compose.LocalSkin
  *    朱砂进度点取 warn，暗底上的浅字取 paperRaised；
  *  - 进场复用 [rememberSpringEnter] / [springEnter] spring 落定；可点件按压走
  *    [InkMotion.pressSpring] 微缩放 + 金辉泛色，`indication = null` 不挂 Material ripple。
+ *
+ * 名著场景挂载（GAP-P0-20261218-03 小单1）：[literature] 注入或按 [bookKey] 读内置 assets，
+ * 经 [LiteratureSceneAdapter] 单向只读映射成点 / 贴片槽 / 信息卡；不合并两套模型，不接季节、不做 3D 模型。
  */
 @Composable
 fun SandboxScreenHost(
     scene: SandboxScene? = null,
     interaction: SandboxInteraction = remember { SandboxInteraction() },
     rig: CameraRig = remember { CameraRig(focus = LatLng(33.5, 117.2)) },
+    literature: LiteratureScene? = null,
+    bookKey: String = LiteratureSceneLoader.DEFAULT_BOOK_KEY,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalSkin.current.palette
+    val context = LocalContext.current
     var tick by remember { mutableStateOf(0L) }
 
     val campaign = rememberCampaignTerrain()
@@ -78,6 +93,19 @@ fun SandboxScreenHost(
     val fallbackScene = rememberSandboxScene(campaign)
     val activeScene = scene ?: fallbackScene
     val labelPaint = remember { Paint().apply { typeface = Typeface.SERIF } }
+
+    // ── 名著场景只读挂载（小单1）──────────────────────────────────────────────────
+    // 注入场景优先（截图测试 / 后续书景路由）；未注入时按 bookKey 读内置 assets。
+    // 两套模型只经 [LiteratureSceneAdapter] 单向映射，战役场景 [activeScene] 不受影响。
+    val literatureState = rememberLiteratureScene(context, literature, bookKey)
+    val litMarks = remember(literatureState) { LiteratureSceneAdapter.marks(literatureState) }
+    val litSlots = remember(literatureState) { LiteratureSceneAdapter.patchSlots(literatureState) }
+    var selectedPlaceId by remember { mutableStateOf<String?>(null) }
+    // 场景切换（换书 / 注入新场景）时收起旧卡，避免上一处人物事件留在新场景上。
+    LaunchedEffect(literatureState) { selectedPlaceId = null }
+    val litCard = remember(literatureState, selectedPlaceId) {
+        LiteratureSceneAdapter.card(literatureState, selectedPlaceId)
+    }
 
     // 网格只在高程 / 焦点 / 档位变化时重建；姿态变化只重投影。
     val shortSideDp = minOf(
@@ -142,6 +170,18 @@ fun SandboxScreenHost(
             } else {
                 slowFrames = 0
             }
+        }
+
+        // 名著场景只读叠加层：地点点 + 贴片槽 + 人物/事件信息卡；无场景时整层不渲染。
+        if (literatureState != null && literatureState.usable) {
+            LiteratureOverlay(
+                marks = litMarks,
+                slots = litSlots,
+                card = litCard,
+                onMarkTap = { selectedPlaceId = it },
+                onDismiss = { selectedPlaceId = null },
+                context = context,
+            )
         }
 
         // 顶栏：无背景，字浮画面上方；标题取战役 JSON，夸张倍数与实测高程由 minEl/maxEl 读出。
@@ -294,6 +334,182 @@ private fun TimelineLine(turn: Double, campaignRounds: Int) {
             center = Offset(size.width * progress.coerceIn(0f, 1f), size.height / 2 - 2f),
         )
     }
+}
+
+/**
+ * 名著场景只读叠加层（小单1）：贴片槽 + 地点点 + 信息卡。
+ * 视觉口径与既有沙盘壳一致：色板走 [LocalSkin]，间距走 [ComponentTokens]，不写裸 hex / 裸 dp；
+ * 本层不接战役地形、不做 3D 模型、不接季节预设。
+ */
+@Composable
+private fun LiteratureOverlay(
+    marks: List<LiteratureMark>,
+    slots: List<LiteraturePatchSlot>,
+    card: LiteraturePlaceCard?,
+    onMarkTap: (String) -> Unit,
+    onDismiss: () -> Unit,
+    context: Context,
+) {
+    val palette = LocalSkin.current.palette
+    val density = LocalDensity.current
+    // 贴片位图按 patchRef 解码一次；缺件 / 解码失败留 null，画描金占位槽。
+    val bitmaps = remember(slots) {
+        slots.associate { slot ->
+            slot.patchRef to LiteratureSceneLoader.patchBitmap(context, slot.patchRef)
+        }
+    }
+    val labelPaint = remember { Paint().apply { typeface = Typeface.SERIF } }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerInput(marks) {
+                detectTapGestures { offset ->
+                    val rx = offset.x / size.width.coerceAtLeast(1f)
+                    val ry = offset.y / size.height.coerceAtLeast(1f)
+                    val hit = LiteratureSceneAdapter.hitMark(marks, rx, ry)
+                    // 点中标记 → 选中；点空地 → 收起当前卡（对齐既有沙盘点空地取消选中口径）。
+                    if (hit != null) onMarkTap(hit.id) else onDismiss()
+                }
+            },
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val slotSide = with(density) { ComponentTokens.space2Xl.toPx() }
+            val slotCorner = with(density) { ComponentTokens.spaceSm.toPx() }
+            slots.forEach { slot ->
+                val cx = slot.nx * size.width
+                val cy = slot.ny * size.height
+                val rect = Rect(
+                    cx - slotSide / 2,
+                    cy - slotSide / 2,
+                    cx + slotSide / 2,
+                    cy + slotSide / 2,
+                )
+                val bmp: ImageBitmap? = bitmaps[slot.patchRef]?.asImageBitmap()
+                if (bmp != null) {
+                    drawImage(
+                        bmp,
+                        dstOffset = Offset(rect.left, rect.top),
+                        dstSize = IntSize(rect.width.toInt(), rect.height.toInt()),
+                    )
+                } else {
+                    // 贴片缺件兜底：描金圆角占位槽，不崩、不空白。
+                    drawRoundRect(
+                        color = Color(palette.gold3),
+                        topLeft = Offset(rect.left, rect.top),
+                        size = Size(rect.width, rect.height),
+                        cornerRadius = CornerRadius(slotCorner, slotCorner),
+                    )
+                }
+            }
+            marks.forEach { mark ->
+                val cx = mark.nx * size.width
+                val cy = mark.ny * size.height
+                drawCircle(
+                    color = Color(palette.gold1),
+                    radius = with(density) { 6.dp.toPx() },
+                    center = Offset(cx, cy),
+                )
+                drawIntoCanvas { canvas ->
+                    labelPaint.textSize = with(density) { 12.sp.toPx() }
+                    labelPaint.color = Color(palette.textSecondary).toArgb()
+                    canvas.nativeCanvas.drawText(
+                        mark.name,
+                        cx,
+                        cy - with(density) { 10.dp.toPx() },
+                        labelPaint,
+                    )
+                }
+            }
+        }
+
+        // 信息卡：地点 + 人物 + 事件 + 出处；回原文按钮位预留，跳转路由归小单2。
+        card?.let { info ->
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(ComponentTokens.spaceXl)
+                    .background(Color(palette.surfaceOverlay))
+                    .padding(ComponentTokens.spaceMd),
+            ) {
+                BasicText(
+                    text = info.name,
+                    style = TextStyle(
+                        color = Color(palette.textPrimary),
+                        fontSize = 16.sp,
+                        fontFamily = FontFamily.Serif,
+                    ),
+                )
+                val meta = buildList {
+                    info.sourceChapter?.let { add("第 ${it} 回") }
+                    info.sourceQuote?.let { add(it) }
+                }.joinToString(" · ")
+                if (meta.isNotEmpty()) {
+                    BasicText(
+                        text = meta,
+                        style = TextStyle(
+                            color = Color(palette.textSecondary),
+                            fontSize = 12.sp,
+                            fontFamily = FontFamily.Serif,
+                        ),
+                    )
+                }
+                if (info.persons.isNotEmpty()) {
+                    Spacer(Modifier.height(ComponentTokens.spaceSm))
+                    BasicText(
+                        text = "人物：" + info.persons.joinToString("、") { it.name },
+                        style = TextStyle(
+                            color = Color(palette.gold1),
+                            fontSize = 12.sp,
+                            fontFamily = FontFamily.Serif,
+                        ),
+                    )
+                }
+                if (info.events.isNotEmpty()) {
+                    Spacer(Modifier.height(ComponentTokens.spaceSm))
+                    val eventText = info.events.joinToString("、") { event ->
+                        event.name + (event.yearNote?.let { note -> "（$note）" } ?: "")
+                    }
+                    BasicText(
+                        text = "事件：$eventText",
+                        style = TextStyle(
+                            color = Color(palette.textSecondary),
+                            fontSize = 12.sp,
+                            fontFamily = FontFamily.Serif,
+                        ),
+                    )
+                }
+                // 回原文占位：本单只留按钮位与出处口径，不接阅读页路由（小单2 接线）。
+                Spacer(Modifier.height(ComponentTokens.spaceMd))
+                Box(
+                    modifier = Modifier
+                        .height(48.dp)
+                        .padding(horizontal = ComponentTokens.spaceMd),
+                ) {
+                    BasicText(
+                        text = "回原文",
+                        style = TextStyle(
+                            color = Color(palette.gold1),
+                            fontSize = 12.sp,
+                            fontFamily = FontFamily.Serif,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** 名著场景取值：注入非空优先（测试截图 / 后续路由灌自定义场景）；否则按 bookKey 读内置资产。 */
+@Composable
+private fun rememberLiteratureScene(
+    context: Context,
+    injected: LiteratureScene?,
+    bookKey: String,
+): LiteratureScene? {
+    // remember 必须无条件调用：注入与兜底两条分支不能改变 remember 调用次序。
+    val loaded = remember(bookKey) { LiteratureSceneLoader.load(context, bookKey) }
+    return injected ?: loaded
 }
 
 /** 默认场景：战役 JSON 栅格优先；未读到时回落 DEM 缓存；首帧 Flat 兜底。 */
