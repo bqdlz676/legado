@@ -404,6 +404,45 @@ class CampaignController private constructor(
         return applyFireAttack(target, eventFrac, "命令", "玩家火攻命令")
     }
 
+    /**
+     * 侦察命令入口（P2-11 子单 C；只读裁决，不推进回合、不改意图、不回写疲劳 / 暴露、不落情报表）。
+     *
+     * 意图映射复用既有封闭枚举槽位 RAPID / FLANK（见 [ScoutIntel] 侦察槽位集合），不新增 SCOUT
+     * 档；视野半径、强度钳制、疲劳封顶、探测闸门全部收口在 [ScoutIntel]，控制器不另造半径表 /
+     * 强度表。疲劳与暴露姿态回写、情报表条目落地属后续接线单（与 ScoutIntel 层"状态回写属接线层"
+     * 注释口径一致；二阶影响：若在本入口直接回写疲劳，会绕过 MoraleSystem.advance 的行军 / 断粮
+     * 合并通道与回合级暴露复位，故先只出裁决结论）。
+     */
+
+    /**
+     * 某军当前回合有效侦察视野半径（格）；军册上不存在返回 null。
+     * 非侦察意图回落兵种基础视野，侦察意图按 ScoutIntel 系数外扩。
+     */
+    fun scoutVisionRadiusCellsFor(corpsId: String?): Int? {
+        val scout = corps.firstOrNull { it.id == corpsId } ?: return null
+        return ScoutIntel.scoutVisionRadiusCells(scout.type, scout.intent)
+    }
+
+    /**
+     * 敌情探测：以侦察军当前有效视野半径探测敌军；军册上缺侦察军 / 敌军返回 null。
+     * 超半径落 [ScoutIntel.ScoutContact.NotDetected]，不下发上次已知位置或推测方位。
+     */
+    fun probeEnemy(scoutId: String?, enemyId: String?): ScoutIntel.ScoutContact? {
+        val scout = corps.firstOrNull { it.id == scoutId } ?: return null
+        val enemy = corps.firstOrNull { it.id == enemyId } ?: return null
+        val radius = ScoutIntel.scoutVisionRadiusCells(scout.type, scout.intent)
+        return ScoutIntel.probeEnemy(scout.position, enemy.position, radius)
+    }
+
+    /**
+     * 侦察代价裁决（只读）：按侦察军当前疲劳与强度档出 [ScoutIntel.ScoutCost]；不回写疲劳 / 暴露。
+     * 强度钳 1..[ScoutIntel.MAX_SCOUT_INTENSITY]，结果疲劳钳到 [MoraleSystem.FATIGUE_MAX]。
+     */
+    fun scoutCostFor(corpsId: String?, intensity: Int): ScoutIntel.ScoutCost? {
+        val scout = corps.firstOrNull { it.id == corpsId } ?: return null
+        return ScoutIntel.scoutCost(scout.fatigue, intensity)
+    }
+
     // ── 触发器 ────────────────────────────────────────────────
 
     private fun fireTriggeredEvents() {
