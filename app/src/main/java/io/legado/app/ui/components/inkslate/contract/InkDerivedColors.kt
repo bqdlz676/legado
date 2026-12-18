@@ -3,56 +3,40 @@ package io.legado.app.ui.components.inkslate.contract
 import kotlin.math.roundToInt
 
 /**
- * S-12 派生语义色集中声明（docs/落文-模块契约索引.md §1.3 逐字落地）。
+ * S-12 画板预设色解析门面（docs/落文-模块契约索引.md §1.3 收口）。
  *
- * 〔为什么派生而不是再登记基础色〕
- * 12 色 token 冻结表没有墨灰 / 花青 / 藤黄三个独立语义色；§1.3 裁决：这三色以
- * [InkPalette] 既有就近 token 为基做**明度偏移**派生，集中在本对象声明，禁止在
- * 组件各处散落裸 hex。本文件不新增第 13 个基础色。
+ * 〔口径〕六色 ARGB 单源在 [InkPalette] ↔ [ComponentPalette] 正式 token；本对象只做
+ * 预设 ↔ ARGB 双向反查与未知色名回退，运行期不再二次明度偏移——已登记的预设色再压一档
+ * 属旧 fallback 就近复用临时口径，收口后废止。
  *
- * 〔派生公式（ColorUtils 式纯算术，逐通道，alpha 高位字节原样保留）〕
- * - 降明度（暗化）：c' = round( c × (1 − ratio) )，通道向 0 收拢；
- * - 提明度（亮化）：c' = round( c + (255 − c) × ratio )，通道向 255 收拢；
- * - ratio 为明度偏移比例，R / G / B 三通道同一比例；不做色相偏移（花青保持青绿，
- *   忌偏蓝紫；藤黄暖黄不发土）。
- *
- * 〔与 §1.3 原文对账〕
- * - 墨灰 = text-tertiary 降明度 18%（约 #80796E）；
- * - 花青 = stone-blue 提明度 6%（约 #41766F）；
- * - 藤黄 = brand-copper 提明度 12%（约 #A57D1A）。
- * 「约」字说明：通道四舍五入后与原文近似值允许 1 档偏差；单测断言的是公式可复现，
- * 不是锁定某个十六进制近似值。
+ * 〔复算公式留痕〕墨灰 / 花青 / 藤黄三支 token 的登记出处为 §1.3 明度偏移口径：
+ * 比例常数与 [darken] / [lighten] 纯算术公式保留作单测复算对账，不参与运行期取色。
  */
 object InkDerivedColors {
 
-    /** 墨灰降明度比例：18%（§1.3） */
+    /** 墨灰登记比例：以 text-tertiary 降明度 18%（§1.3，token 复算出处留痕）。 */
     const val INK_GRAY_DARKEN_RATIO: Float = 0.18f
 
-    /** 花青提明度比例：6%（§1.3） */
+    /** 花青登记比例：以 stone-blue 提明度 6%（§1.3，token 复算出处留痕）。 */
     const val INDIGO_LIGHTEN_RATIO: Float = 0.06f
 
-    /** 藤黄提明度比例：12%（§1.3） */
+    /** 藤黄登记比例：以 brand-copper 提明度 12%（§1.3，token 复算出处留痕）。 */
     const val GAMBOGE_LIGHTEN_RATIO: Float = 0.12f
 
-    /** 墨灰：以 [InkPalette.INK_GRAY] 基础 token 降明度 18% 派生 */
-    val inkGray: Long = darken(InkPalette.INK_GRAY.token, INK_GRAY_DARKEN_RATIO)
+    /** 墨灰预设收口色（转发 [InkPalette.INK_GRAY] 已登记 token）。 */
+    val inkGray: Long = InkPalette.INK_GRAY.token
 
-    /** 花青：以 [InkPalette.INDIGO] 基础 token 提明度 6% 派生 */
-    val indigo: Long = lighten(InkPalette.INDIGO.token, INDIGO_LIGHTEN_RATIO)
+    /** 花青预设收口色（转发 [InkPalette.INDIGO] 已登记 token）。 */
+    val indigo: Long = InkPalette.INDIGO.token
 
-    /** 藤黄：以 [InkPalette.GAMBOGE] 基础 token 提明度 12% 派生 */
-    val gamboge: Long = lighten(InkPalette.GAMBOGE.token, GAMBOGE_LIGHTEN_RATIO)
+    /** 藤黄预设收口色（转发 [InkPalette.GAMBOGE] 已登记 token）。 */
+    val gamboge: Long = InkPalette.GAMBOGE.token
 
     /**
-     * 取某预设收口后的实际 ARGB：墨灰 / 花青 / 藤黄走本对象派生色，
-     * 朱砂 / 暖金 / 石青直取基础 token。渲染与模型只允许经此函数取色，不再另建色表。
+     * 取某预设收口后的实际 ARGB：六色一律直取其 token；渲染与模型只允许经此函数取色，
+     * 不再另建色表。
      */
-    fun resolvedColor(preset: InkPalette): Long = when (preset) {
-        InkPalette.INK_GRAY -> inkGray
-        InkPalette.INDIGO -> indigo
-        InkPalette.GAMBOGE -> gamboge
-        else -> preset.token
-    }
+    fun resolvedColor(preset: InkPalette): Long = preset.token
 
     /** 按收口后 ARGB 反查预设；未命中返回 null（模型自检六色白名单用）。 */
     fun presetOfArgb(argb: Long): InkPalette? =
@@ -60,7 +44,7 @@ object InkDerivedColors {
 
     /**
      * 降明度纯算术：每通道向 0 收拢 ratio 比例；alpha 高位字节原样保留。
-     * 公式：c' = round( c × (1 − ratio) )。
+     * 公式：c' = round( c × (1 − ratio) )。仅作 §1.3 token 复算对账用，不在运行期取色链路调用。
      */
     fun darken(token: Long, ratio: Float): Long {
         val factor = 1f - ratio
@@ -71,7 +55,7 @@ object InkDerivedColors {
 
     /**
      * 提明度纯算术：每通道向 255 收拢 ratio 比例；alpha 高位字节原样保留。
-     * 公式：c' = round( c + (255 − c) × ratio )。
+     * 公式：c' = round( c + (255 − c) × ratio )。仅作 §1.3 token 复算对账用，不在运行期取色链路调用。
      */
     fun lighten(token: Long, ratio: Float): Long {
         return transformChannel(token) { channel ->
@@ -91,7 +75,6 @@ object InkDerivedColors {
      * 按工具 / 色名取六色对应 ARGB（Int）。
      *
      * 匹配口径：先按 [InkPalette.label] 中文名匹配，再按枚举名忽略大小写匹配；
-     * 墨灰 / 花青 / 藤黄取本对象派生色，朱砂 / 暖金 / 石青取基础 token。
      * 未知工具名回退默认墨灰（[inkGray]），不抛异常。
      */
     fun derivedInkColor(tool: String): Int {
