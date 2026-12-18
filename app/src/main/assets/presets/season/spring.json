@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "season": "spring",
+  "label": "春",
+  "fog_start": 260.0,
+  "fog_end": 900.0,
+  "fog_color": "#DCE8D8",
+  "flora_tokens": [
+    { "token": "peach_blossom", "label": "春桃" }
+  ],
+  "surface_material": "grass_spring"
+}

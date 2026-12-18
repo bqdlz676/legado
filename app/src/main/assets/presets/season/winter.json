@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "season": "winter",
+  "label": "冬",
+  "fog_start": 200.0,
+  "fog_end": 700.0,
+  "fog_color": "#E7ECF3",
+  "flora_tokens": [
+    { "token": "snowflake", "label": "冬雪" }
+  ],
+  "surface_material": "snow_winter"
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "season": "summer",
+  "label": "夏",
+  "fog_start": 280.0,
+  "fog_end": 960.0,
+  "fog_color": "#D8EFE8",
+  "flora_tokens": [
+    { "token": "lotus", "label": "夏荷" }
+  ],
+  "surface_material": "grass_summer"
+}

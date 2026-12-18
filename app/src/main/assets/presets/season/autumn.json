@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "season": "autumn",
+  "label": "秋",
+  "fog_start": 240.0,
+  "fog_end": 820.0,
+  "fog_color": "#EADFC6",
+  "flora_tokens": [
+    { "token": "chrysanthemum", "label": "秋菊" }
+  ],
+  "surface_material": "soil_autumn"
+}
