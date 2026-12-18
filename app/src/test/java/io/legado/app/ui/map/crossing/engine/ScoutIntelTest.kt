@@ -66,18 +66,18 @@ class ScoutIntelTest {
         assertEquals(6, radius)
 
         val near = ScoutIntel.probeEnemy(scout.position, Cell(3, 0), radius)
-        assertTrue("三格内敌军应被探测", near is ScoutIntel.Detected)
-        assertEquals(3.0, (near as ScoutIntel.Detected).distanceCells, 1e-9)
+        assertTrue("三格内敌军应被探测", near is ScoutIntel.ScoutContact.Detected)
+        assertEquals(3.0, (near as ScoutIntel.ScoutContact.Detected).distanceCells, 1e-9)
 
         val far = ScoutIntel.probeEnemy(scout.position, Cell(8, 0), radius)
-        assertTrue("八格外敌军不在视野内，不得透视", far is ScoutIntel.NotDetected)
-        assertFalse("未探测不得带出敌军格位", far is ScoutIntel.Detected)
+        assertTrue("八格外敌军不在视野内，不得透视", far is ScoutIntel.ScoutContact.NotDetected)
+        assertFalse("未探测不得带出敌军格位", far is ScoutIntel.ScoutContact.Detected)
 
         // 非侦察意图回落基础视野：常规 4 格，五格外即不可见。
         val holdScout = corps("hold", Cell(0, 0), intent = Intent.HOLD)
         assertEquals(4, ScoutIntel.scoutVisionRadiusCells(holdScout.type, holdScout.intent))
         val outside = ScoutIntel.probeEnemy(holdScout.position, Cell(5, 0), 4)
-        assertTrue("非侦察意图五格外不可见", outside is ScoutIntel.NotDetected)
+        assertTrue("非侦察意图五格外不可见", outside is ScoutIntel.ScoutContact.NotDetected)
 
         // FLANK 同为命令层映射落点，享受侦察视野放大。
         assertEquals(6, ScoutIntel.scoutVisionRadiusCells(ArmyType.REGULAR, Intent.FLANK))

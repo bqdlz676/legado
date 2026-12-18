@@ -69,9 +69,9 @@ class FeedbackCuesTest {
         val cur = snap(4, listOf(view(id = "a", strength = 2.0)))
         val cues = FeedbackCues.cues(prev, cur)
         val lossCue = cues.single { it.kind == FeedbackCues.CueKind.STRENGTH_LOSS }
-        assertEquals(5.0, lossCue.strengthFrom, 0.0)
-        assertEquals(2.0, lossCue.strengthTo, 0.0)
-        assertEquals(3.0, lossCue.loss, 0.0)
+        assertEquals(5.0, lossCue.strengthFrom!!, 0.0)
+        assertEquals(2.0, lossCue.strengthTo!!, 0.0)
+        assertEquals(3.0, lossCue.loss!!, 0.0)
         // 3/5 = 0.60 ≥ 0.30，损失分级 HIGH
         assertEquals(FeedbackCues.CueSeverity.HIGH, lossCue.severity)
     }
