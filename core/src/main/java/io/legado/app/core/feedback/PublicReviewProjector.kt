@@ -21,8 +21,11 @@ data class PublicReviewDto(
     val time: Long,
 ) {
     companion object {
-        /** 白名单键：公开序列化只允许这三个键出现。 */
-        val WHITELIST: Set<String> = setOf("rating", "body", "time")
+        /**
+         * 白名单键（有序）：公开序列化只允许这三个键出现；
+         * 显式 List 固定 rating → body → time 写出次序，序列化结果不依赖集合内部实现或插入序。
+         */
+        val WHITELIST: List<String> = listOf("rating", "body", "time")
     }
 }
 

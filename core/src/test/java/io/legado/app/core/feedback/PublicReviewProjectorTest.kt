@@ -38,7 +38,7 @@ class PublicReviewProjectorTest {
         assertEquals(4, dto.rating)
         assertEquals("正文内容", dto.body)
         assertEquals(1_700_000_000_000L, dto.time)
-        assertEquals(PublicReviewDto.WHITELIST, setOf("rating", "body", "time"))
+        assertEquals(listOf("rating", "body", "time"), PublicReviewDto.WHITELIST)
     }
 
     @Test
@@ -71,7 +71,7 @@ class PublicReviewProjectorTest {
         val json = PublicReviewProjector.serialize(dto)
         // 写出的键集合必须恰好等于白名单：不多写一个非白名单键，也不漏掉白名单键。
         val written = PublicReviewDto.WHITELIST.filter { json.contains("\"$it\"") }.toSet()
-        assertEquals(PublicReviewDto.WHITELIST, written)
+        assertEquals(PublicReviewDto.WHITELIST.toSet(), written)
         // 三字段次序与值保持既定公开契约。
         assertEquals(
             "{\"rating\":4,\"body\":\"正文内容\",\"time\":1700000000000}",
