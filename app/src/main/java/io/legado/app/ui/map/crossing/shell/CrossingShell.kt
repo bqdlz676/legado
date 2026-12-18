@@ -1452,7 +1452,7 @@ private fun CorpsRoster(
                 style = TextStyle(
                     color = Color(CrossingTokens.textSecondary),
                     fontSize = 10.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier
                     .padding(horizontal = 4.dp, vertical = 2.dp)
