@@ -259,6 +259,10 @@ object CampaignJsonParser {
                 value = strOrNull(e, "value"),
                 targetPos = geo(e, "targetPos"),
                 reason = str(e, "reason", ""),
+                // 06 出处可选键：沿用 strOrNull 守卫，缺键 / 类型错位回落 null，不抛穿到 UI；不新增必填键。
+                source = strOrNull(e, "source"),
+                confidence = strOrNull(e, "confidence"),
+                quote = strOrNull(e, "quote"),
             )
         }
         return out
