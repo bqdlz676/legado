@@ -972,6 +972,17 @@ class CampaignController private constructor(
         snapshot = snapshot(),
     )
 
+    // ── P3-19 回合预算报告只读上报（CrossingBudget 派生读数）─────────────────
+
+    /**
+     * 按本回合快照派生一份活栈对象 / 条目预算报告，供壳层对照 MAP-EXIST-01 口径出预算标记。
+     *
+     * 只读约定：报告由 [CrossingBudget.analyze] 对当前 [snapshot] 纯计数得出，本方法不写任何内部状态、
+     * 不改 [TurnSnapshot] 结构；预算报告是派生读数，不进存档 / 分支对比链。阈值 12/12/96 沿用核算器
+     * CrossingBudget 口径，超限只出标记 / 标签，核算器不替渲染层做取舍。
+     */
+    fun budgetReportNow(): CrossingBudget.CrossingBudgetReport = CrossingBudget.analyze(snapshot())
+
     /** 据点据守回合表只读拷贝（key = 据点标识）；壳层取参旁路，回写只走控制器内部链路。 */
     val captureHoldView: Map<String, Int> get() = captureHold.toMap()
 

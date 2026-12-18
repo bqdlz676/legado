@@ -824,6 +824,68 @@ class CampaignControllerTest {
         assertEquals(projection.finished, snapshot.status != BattleStatus.ONGOING)
     }
 
+    @Test
+    fun `P3-19 预算报告与核算器直算同值，计数与超限标签逐字段对账`() {
+        val controller = CampaignController.demo()
+        controller.step()
+        controller.step()
+
+        val report = controller.budgetReportNow()
+        val direct = CrossingBudget.analyze(controller.snapshot())
+
+        assertEquals(direct.turn, report.turn)
+        assertEquals(direct.corpsCount, report.corpsCount)
+        assertEquals(direct.eventCount, report.eventCount)
+        assertEquals(direct.routeEntryCount, report.routeEntryCount)
+        assertEquals(direct.routePointCount, report.routePointCount)
+        assertEquals(direct.categories.size, report.categories.size)
+        direct.categories.zip(report.categories).forEach { (d, r) ->
+            assertEquals(d.label, r.label)
+            assertEquals(d.counted, r.counted)
+            assertEquals(d.limit, r.limit)
+            assertEquals(d.over, r.over)
+        }
+        assertEquals(direct.overAny, report.overAny)
+        assertEquals(direct.overLabels, report.overLabels)
+        assertEquals(direct.overCorps, report.overCorps)
+        assertEquals(direct.overRoutes, report.overRoutes)
+        assertEquals(direct.overEvents, report.overEvents)
+    }
+
+    @Test
+    fun `P3-19 预算上报只读不写，调用前后快照与回合状态一致`() {
+        val controller = CampaignController.demo()
+        controller.step()
+
+        val snapshotBefore = controller.snapshot()
+        val turnBefore = controller.turn
+        val daysBefore = controller.elapsedDays
+
+        val report = controller.budgetReportNow()
+
+        // 派生读数不回写内部状态：快照逐字段相等，回合 / 天数不前进。
+        assertEquals(snapshotBefore, controller.snapshot())
+        assertEquals(turnBefore, controller.turn)
+        assertEquals(daysBefore, controller.elapsedDays)
+        // 报告计数随本回合快照派生，回合号与快照一致。
+        assertEquals(snapshotBefore.turn, report.turn)
+    }
+
+    @Test
+    fun `P3-19 预算报告多次读取口径稳定，超限判定与核算器一致`() {
+        val controller = CampaignController.demo()
+        controller.step()
+
+        val first = controller.budgetReportNow()
+        val second = controller.budgetReportNow()
+        val direct = CrossingBudget.analyze(controller.snapshot())
+
+        assertEquals(first.overAny, second.overAny)
+        assertEquals(first.overLabels, second.overLabels)
+        assertEquals(direct.overAny, second.overAny)
+        assertEquals(direct.overLabels, second.overLabels)
+    }
+
     /** 平场栅格：全域同高程，通视恒真、无水面 / 关隘，供半径用例确定性布位。 */
     private fun flatPlainRaster(): HeightRaster =
         HeightRaster.create(
