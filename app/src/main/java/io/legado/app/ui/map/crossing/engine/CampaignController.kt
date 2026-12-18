@@ -113,6 +113,15 @@ class CampaignController private constructor(
      * 使回滚后的归属与存档时刻一致，不被旧时间线的活军位置污染。
      */
     private val pointHolders: MutableMap<String, String> = mutableMapOf()
+
+    /**
+     * M9/GOTY-22：本回合各据守方裁决出的据点增益缓存（阵营 id → [StrongholdBonus.Bonus]）。
+     * 每回合由 [updateCaptureTracker] 与分支恢复路径刷新；只存纯防御系数与疲劳缓解量，
+     * 不改兵力、不回写 [pointHolders] / [captureHold] 两张表。
+     * 消费口待接：交战损耗经 CombatResolver 链路、疲劳缓解经 MoraleSystem 推进（见交付报告缺口）；
+     * 基线这两条入口尚未承接系数 / 缓解量参数，本缓存先落可用状态，不绕过既有守恒收口。
+     */
+    internal val strongholdBonusBySide: MutableMap<String, StrongholdBonus.Bonus> = mutableMapOf()
     // B8R6：条目为结构化 EventEntry（阵营归属 + 文案）；脚本 / 结算类系统条目归属 NEUTRAL，
     // 军队自主行动条目经 logFor 按相对玩家阵营标注 FRIENDLY / ENEMY。
     private val _eventLog: MutableList<EventEntry> = mutableListOf()
@@ -784,11 +793,14 @@ class CampaignController private constructor(
     private fun updateCaptureTracker() {
         // 归属表先清空再按本回合活军位置重算：据点易主后旧持有者不得在表中残留为死条目。
         pointHolders.clear()
+        // 增益缓存随归属表一并清空：无胜利点 / 无人占据时不得残留上一回合的据点裁决。
+        strongholdBonusBySide.clear()
         val point = definition.victory.point ?: return
         val key = pointKey(point)
         val holder = corps.any { it.sideId == definition.victory.side && it.combatReady() && nearPoint(it.latLng, point) }
         captureHold[key] = if (holder) (captureHold[key] ?: 0) + 1 else 0
         pointHolders.putAll(buildPointHolders())
+        refreshStrongholdBonuses()
     }
 
     /**
@@ -812,6 +824,42 @@ class CampaignController private constructor(
 
     private fun pointKey(point: Geo): String =
         "${"%.4f".format(point.lng)},${"%.4f".format(point.lat)}"
+
+    /**
+     * 把「据点归属 × 连续据守计数」投影成 [StrongholdBonus.StrongholdFact] 并逐方裁决入缓存。
+     *
+     * 口径：
+     * - 据守回合数读 [captureHold]（缺条 0）；归属读 [pointHolders]；与 VictoryChecker 取参同源，
+     *   不从军位临时现算，保证回档后裁决与存档时刻一致。
+     * - [StrongholdBonus.StrongholdFact.isStronghold]：基线 crossing 胜利点无关隘 / 要塞类型字段，
+     *   当前按地形关隘格 [TerrainMap.chokeCells] 置位；野地传 false。点位类型源（胜利点配置 /
+     *   FieldMarks 对账）落地后只替换 [pointIsStronghold] 判定，本投影与裁决链路不动。
+     * - 纯投影：本函数不改两张据点表；事实表为只读快照；回落无增益由 helper 收口（1.0 / 0.0）。
+     */
+    private fun refreshStrongholdBonuses() {
+        val point = definition.victory.point ?: return
+        val facts = pointHolders.map { (key, holder) ->
+            StrongholdBonus.StrongholdFact(
+                pointKey = key,
+                holderSideId = holder,
+                holdRounds = captureHold[key] ?: 0,
+                isStronghold = pointIsStronghold(point),
+            )
+        }
+        pointHolders.values.toSet().forEach { holder ->
+            strongholdBonusBySide[holder] = StrongholdBonus.evaluate(facts, holder)
+        }
+    }
+
+    /** 胜利点落点是否落在地形关隘格上（M9 据点分类闸门；口径见 [refreshStrongholdBonuses]）。 */
+    private fun pointIsStronghold(point: Geo): Boolean {
+        val cell = projection.toCell(point)
+        return map.chokeCells.contains(cell)
+    }
+
+    /** 读取某阵营本回合据点增益；无据守 / 未达阈值时 helper 回落无增益（系数 1.0、缓解 0.0）。 */
+    internal fun strongholdBonusFor(sideId: String?): StrongholdBonus.Bonus? =
+        sideId?.let { strongholdBonusBySide[it] }
 
     fun snapshot(): TurnSnapshot {
         // 情报雾（F8）：只有"本方军 / 盟友"或"被任一可见本方军看到"的敌方军才算 observed；
@@ -1146,8 +1194,11 @@ class CampaignController private constructor(
      */
     private fun restorePointHolders(holders: Map<String, String>, holdCounts: Map<String, Int>) {
         pointHolders.clear()
+        // 增益缓存随归属表回档一并清空：恢复后按存档时刻的归属 / 计数重裁，不带旧时间线残留。
+        strongholdBonusBySide.clear()
         if (holders.isNotEmpty()) {
             pointHolders.putAll(holders)
+            refreshStrongholdBonuses()
             return
         }
         val rebuilt = buildPointHolders()
@@ -1156,6 +1207,7 @@ class CampaignController private constructor(
         if (holdCounts.isEmpty()) {
             rebuilt.forEach { (key, _) -> captureHold[key] = 1 }
         }
+        refreshStrongholdBonuses()
     }
 
     companion object {
