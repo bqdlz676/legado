@@ -10,6 +10,10 @@ import io.legado.app.audio.SfxAssetKeys
  * 语义归并到既有 12 键，作为后续接线（事件 → 播放）的单源映射；键名一律取自基线
  * [SfxAssetKeys.PLAYABLE]，贴不上的语义返回 null（静音），绝不发明新键。
  *
+ * 推演新语义口径（设伏 / 攻城 / 溃散 / 撤退 / 部署）：优先并入既有近义 Cue 档，缺资产的
+ * 专用键列入待登记组，映射层不为此扩 PLAYABLE / SILENT / ALL，也不改 12/2/14 计数断言；
+ * 进可播表必须同批落随包 wav、同批登记注册表、同批校准计数与 landed 资产数（回源结论 2）。
+ *
  * 适用条件：消费方只读本映射结果，按场景自行决定是否触发播放；映射层不做防抖、不查音量、
  * 不触达音效池。
  */
@@ -17,7 +21,8 @@ object SfxCueMap {
 
     /**
      * 推演反馈语义（本文件私有枚举，不进公共模型层）。
-     * 口径与引擎已有事实对齐：行军推进 / 接敌交战 / 单军大损 / 士气降档 / 据点易主 / 终局胜 / 终局负。
+     * 口径与引擎已有事实对齐：行军推进 / 接敌交战 / 单军大损 / 士气降档 / 据点易主 / 终局胜 /
+     * 终局负，外加设伏 / 攻城 / 溃散 / 撤退 / 部署五档推演新语义。
      */
     enum class Cue {
         /** 行军推进（含渡河机动）。 */
@@ -40,6 +45,21 @@ object SfxCueMap {
 
         /** 终局战败。 */
         DEFEAT,
+
+        /** 设伏：预设阵地待敌踏入后爆发接敌。 */
+        AMBUSH,
+
+        /** 攻城：攻坚坚城的高强度交战。 */
+        ASSAULT,
+
+        /** 溃散：单军士气崩盘至崩溃出局（区别于一般兵力损失）。 */
+        ROUT,
+
+        /** 撤退：主动有序脱离接触，非战败出局。 */
+        RETREAT,
+
+        /** 部署：布阵 / 排兵调度，回合初组织动作，未接战。 */
+        DEPLOY,
     }
 
     /**
@@ -55,6 +75,16 @@ object SfxCueMap {
      *   不叠 Sheet 弹起音，那是 UI 层级展开声。
      * - [Cue.VICTORY] → [SfxAssetKeys.SFX_SUCCESS]：编钟单音（切片-23:24 成功口径）。
      * - [Cue.DEFEAT] → [SfxAssetKeys.SFX_ERROR]：低音木鱼（切片-23:25 失败口径），不刺耳。
+     * - [Cue.AMBUSH] → [SfxAssetKeys.SFX_BATTLE_CLASH]：设伏触发即接敌，伏击爆发与交战同属
+     *   接敌重击，大鼓口径复用；不另立伏击专用键（12 键内无第二支重鼓）。
+     * - [Cue.ASSAULT] → [SfxAssetKeys.SFX_BATTLE_CLASH]：攻城是攻坚交战，12 键内唯一重鼓重击
+     *   复用；无攻城专用槌击 / 撞城声，缺资产前不发明新键。
+     * - [Cue.ROUT] → [SfxAssetKeys.SFX_BUBBLE_INK]：溃散并入重大损失档，爆墨闷响与崩兵视觉同步；
+     *   士气崩盘的低烈度氛围音仍留待专用氛围键，本档不为此挂木鱼 / 金石。
+     * - [Cue.RETREAT] → [SfxAssetKeys.SFX_RIVER_CROSS]：撤退为有序脱离接触，属机动而非交战 / 败北；
+     *   与行军共用水波机动键，是否播由调用侧按具体事件触发。
+     * - [Cue.DEPLOY] → null：部署属调度组织反馈，既非交战、损兵也非胜负；12 键内无低烈度布阵
+     *   氛围键，复用木鱼 / 金石会与界面点击混淆，故留空静音，待专用键入库后再追加（不为此新增键）。
      */
     private val cueToKey: Map<Cue, String?> = mapOf(
         Cue.MARCH to SfxAssetKeys.SFX_RIVER_CROSS,
@@ -64,6 +94,11 @@ object SfxCueMap {
         Cue.STRIFE_CHANGE to SfxAssetKeys.SFX_TAB_SWITCH,
         Cue.VICTORY to SfxAssetKeys.SFX_SUCCESS,
         Cue.DEFEAT to SfxAssetKeys.SFX_ERROR,
+        Cue.AMBUSH to SfxAssetKeys.SFX_BATTLE_CLASH,
+        Cue.ASSAULT to SfxAssetKeys.SFX_BATTLE_CLASH,
+        Cue.ROUT to SfxAssetKeys.SFX_BUBBLE_INK,
+        Cue.RETREAT to SfxAssetKeys.SFX_RIVER_CROSS,
+        Cue.DEPLOY to null,
     )
 
     /**
@@ -82,11 +117,16 @@ object SfxCueMap {
     private fun fromLabel(label: String?): Cue? = when (label?.trim()?.lowercase()) {
         "march", "move", "advance" -> Cue.MARCH
         "engage", "clash", "battle", "contact" -> Cue.ENGAGE
-        "heavy_loss", "decimate", "rout" -> Cue.HEAVY_LOSS
+        "heavy_loss", "decimate" -> Cue.HEAVY_LOSS
         "morale_drop", "morale_down", "morale" -> Cue.MORALE_DROP
         "strife_change", "capture", "hold_change", "transfer" -> Cue.STRIFE_CHANGE
         "victory", "win" -> Cue.VICTORY
         "defeat", "lose" -> Cue.DEFEAT
+        "ambush", "trap", "ambuscade" -> Cue.AMBUSH
+        "assault", "siege", "storm" -> Cue.ASSAULT
+        "rout", "routed", "collapse" -> Cue.ROUT
+        "retreat", "withdraw", "fall_back", "fallback" -> Cue.RETREAT
+        "deploy", "deployment", "array", "muster" -> Cue.DEPLOY
         else -> null
     }
 }
