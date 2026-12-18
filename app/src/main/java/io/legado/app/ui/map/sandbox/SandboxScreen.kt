@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.Alignment
@@ -45,6 +46,7 @@ import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
 import io.legado.app.ui2.skin.compose.LocalSkin
+import kotlin.math.ln
 
 /**
  * 3D 沙盘自绘壳（ui/map/sandbox 独占，切片-06）。
@@ -71,6 +73,8 @@ fun SandboxScreenHost(
 ) {
     val palette = LocalSkin.current.palette
     var tick by remember { mutableStateOf(0L) }
+    // 帧驱动令牌：每次起惯性/转场自增一次，LaunchedEffect 据此启动一轮逐帧推进。
+    var motionToken by remember { mutableStateOf(0) }
 
     val campaign = rememberCampaignTerrain()
     LaunchedEffect(campaign) { campaign?.let { rig.focus = it.focus } }
@@ -95,6 +99,24 @@ fun SandboxScreenHost(
         )
     }
 
+    // 帧驱动：只在惯性 / 转场期间逐帧推进，静止即退出，不做常驻空转（省电，也避免无谓重组）。
+    LaunchedEffect(motionToken) {
+        if (motionToken == 0) return@LaunchedEffect
+        var last = 0L
+        while (rig.isSettling) {
+            withFrameNanos { now ->
+                val dt = if (last == 0L) {
+                    GESTURE_FALLBACK_DT
+                } else {
+                    ((now - last) / 1e9).toFloat().coerceIn(0f, 0.05f)
+                }
+                last = now
+                if (dt > 0f) rig.update(dt.toDouble())
+                tick++
+            }
+        }
+    }
+
     // 页面进场 spring：复用仓内既有 rememberSpringEnter 先例（R79 发现页 / 搜索页同口径）。
     val enter = rememberSpringEnter(visible = true)
 
@@ -104,21 +126,54 @@ fun SandboxScreenHost(
             .background(Color(palette.paperBase))
             .springEnter(enter)
             .pointerInput(Unit) {
+                // 末段实测速度：EMA 滤抖，松手按这个速度起惯性（GOTY 手感层）。
+                var lastNanos = 0L
+                var vYaw = 0f
+                var vTilt = 0f
+                var vZoom = 0f
                 detectTransformGestures { _, pan, zoom, _ ->
-                    // 单指拖动 → 旋转；双指捏合 → 缩放；双指同滑 → 平移并锁旋转。
+                    val now = System.nanoTime()
+                    val dt = if (lastNanos == 0L) {
+                        GESTURE_FALLBACK_DT
+                    } else {
+                        ((now - lastNanos) / 1e9).toFloat().coerceIn(0.001f, 0.05f)
+                    }
+                    // 手指一落立刻掐掉惯性与转场：手感第一原则是永远听手指的。
+                    rig.cancelMotion()
                     val twoFinger = zoom != 1.0f
                     if (twoFinger) {
+                        // 双指捏合 → 缩放；双指同滑 → 平移并锁旋转。
                         rig.pinchZoom(zoom.toDouble())
                         rig.panBy((pan.x * PAN_SPEED_KM).toDouble(), (pan.y * PAN_SPEED_KM).toDouble())
+                        val instZoom = (ln(zoom.toDouble()) / dt).toFloat()
+                        vZoom = vZoom * (1 - VELOCITY_EMA) + instZoom * VELOCITY_EMA
+                        vYaw = 0f
+                        vTilt = 0f
                     } else {
+                        // 单指拖动 → 旋转；1:1 跟手，任何平滑都会让手觉得画面黏在糖浆里。
                         rig.rotateBy((pan.x * ROTATE_SPEED_DEG).toDouble(), (pan.y * ROTATE_SPEED_DEG).toDouble())
+                        val instYaw = pan.x * ROTATE_SPEED_DEG / dt
+                        val instTilt = pan.y * ROTATE_SPEED_DEG / dt
+                        vYaw = vYaw * (1 - VELOCITY_EMA) + instYaw * VELOCITY_EMA
+                        vTilt = vTilt * (1 - VELOCITY_EMA) + instTilt * VELOCITY_EMA
+                        vZoom = 0f
                     }
+                    lastNanos = now
                     interaction.zoomDuringPlay()
                     tick++
                 }
+                // detectTransformGestures 返回即所有指针抬起——这里才是真正的「松手」时刻。
+                if (lastNanos != 0L && (System.nanoTime() - lastNanos) / 1e9f < RELEASE_IDLE_SEC) {
+                    if (vZoom != 0f) rig.flingZoom(vZoom.toDouble())
+                    if (vYaw != 0f || vTilt != 0f) rig.flingRotate(vYaw.toDouble(), vTilt.toDouble())
+                    motionToken++
+                }
+                // 双指平移会把旋转锁住，抬手必须解锁——否则此后单指旋转永久失效（旧实现漏了这步）。
+                rig.endPan()
             }
             .pointerInput(Unit) {
-                detectTapGestures(onDoubleTap = { rig.reset(); tick++ })
+                // 双击空地：走弹簧回默认位，不瞬移。
+                detectTapGestures(onDoubleTap = { rig.resetAnimated(); motionToken++ })
             },
     ) {
         // 绢帛暗底 + 势力面 + 河流贴地 + 地形隆起 + 城池光柱 + 战役路线叠加；[tick] 驱动帧节拍。
@@ -368,3 +423,12 @@ private const val PAN_SPEED_KM: Float = 0.05f
 
 /** 连续超帧预算的帧数阈值：达到才降一档，避免单帧抖动触发网格重建。 */
 private const val SLOW_FRAME_THRESHOLD: Int = 3
+
+/** 末段测速的 EMA 系数：0.35 时约 3 帧收敛，既跟得上快甩又能滤掉单帧抖动。 */
+private const val VELOCITY_EMA: Float = 0.35f
+
+/** 首个手势事件没有上一帧时间戳，按一帧兜底折算速度，避免除零。 */
+private const val GESTURE_FALLBACK_DT: Float = 1f / 60f
+
+/** 松手判定：最后一个事件到抬手超过 80ms 视为停住再抬手，不起惯性，防止慢拖被甩飞。 */
+private const val RELEASE_IDLE_SEC: Float = 0.08f
