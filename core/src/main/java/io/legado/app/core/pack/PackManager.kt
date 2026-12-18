@@ -217,3 +217,11 @@ class PackManager(
     /** 缓存条目数（含受保护内置包）。 */
     fun cacheSize(): Int = cache.size()
 }
+
+/** Kotlin ArrayDeque 无 removeLastOccurrence：按最后一次出现位置移除（供挂载去重与 kill switch 使用）。 */
+private fun ArrayDeque<String>.removeLastOccurrence(value: String): Boolean {
+    val idx = indexOfLast { it == value }
+    if (idx < 0) return false
+    removeAt(idx)
+    return true
+}
