@@ -46,7 +46,7 @@ class LiteratureSceneAdapterTest {
 
     @Test
     fun `地点坐标归一化到 0 到 1 且越界钳制`() {
-        val scene = assertNotNull(loadFixture())
+        val scene = requireNotNull(loadFixture())
         val marks = LiteratureSceneAdapter.marks(scene)
         assertEquals(4, marks.size)
         val root = marks.first { it.id == "p_root" }
@@ -60,7 +60,7 @@ class LiteratureSceneAdapterTest {
 
     @Test
     fun `贴片槽只收有贴片引用的地点并拼资产路径`() {
-        val scene = assertNotNull(loadFixture())
+        val scene = requireNotNull(loadFixture())
         val slots = LiteratureSceneAdapter.patchSlots(scene)
         assertEquals(1, slots.size)
         val slot = slots.first()
@@ -70,7 +70,7 @@ class LiteratureSceneAdapterTest {
 
     @Test
     fun `地点卡按居所关联人物、按地点关联事件`() {
-        val scene = assertNotNull(loadFixture())
+        val scene = requireNotNull(loadFixture())
 
         val yihong = LiteratureSceneAdapter.card(scene, "p_yihong")
         assertNotNull(yihong)
@@ -90,7 +90,7 @@ class LiteratureSceneAdapterTest {
 
     @Test
     fun `悬空人物不进任何地点卡`() {
-        val scene = assertNotNull(loadFixture())
+        val scene = requireNotNull(loadFixture())
         scene.places.forEach { place ->
             val card = LiteratureSceneAdapter.card(scene, place.id)
             assertNotNull(card)
@@ -115,7 +115,7 @@ class LiteratureSceneAdapterTest {
 
     @Test
     fun `命中容圈内取标记圈外落空`() {
-        val scene = assertNotNull(loadFixture())
+        val scene = requireNotNull(loadFixture())
         val marks = LiteratureSceneAdapter.marks(scene)
         val hit = LiteratureSceneAdapter.hitMark(marks, 0.5f, 0.5f)
         assertEquals("p_root", hit?.id)

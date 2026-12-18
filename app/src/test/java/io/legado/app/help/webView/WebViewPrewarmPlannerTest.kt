@@ -64,7 +64,7 @@ class WebViewPrewarmPlannerTest {
     fun `目标超上限截断到上限，不超池`() {
         val scheduler = FakeSchedulerPort()
         val pool = FakePool()
-        planner(pool, cap = CAP).schedule(9, DELAY)
+        planner(pool, scheduler, cap = CAP).schedule(9, DELAY)
 
         scheduler.runAll()
 
