@@ -96,6 +96,10 @@ fun CrossingCampaignShell(
     // 自动推演（手动下一步不受门控），关闭弹层后门控解除。重置战局时重新取简报并再开弹层。
     var brief by remember { mutableStateOf(CampaignBrief.brief(host.definition)) }
     var briefOpen by remember { mutableStateOf(true) }
+    // P2-10 选仗目录：壳层枚举战役资产清单；点选经 Repository 装配独立控制器替换宿主。
+    // 目录不缓存控制器，每次 load 重新装配；枚举与读取走注入的资产口（生产 DataAssets）。
+    var campaignEntries by remember { mutableStateOf(emptyList<CampaignEntryView>()) }
+    var pickerOpen by remember { mutableStateOf(false) }
 
     // 自动推演：单一协程逐回合驱动（不为每步另起 sleep，避免长局 N 个协程堆积）。
     // 节拍由纯函数 [beatDelayMs] 按事件档位 + 回合进度计算；状态先推进，弹簧动画跟随新状态，
@@ -116,6 +120,13 @@ fun CrossingCampaignShell(
         }
     }
 
+    // P2-10 选仗目录：首次打开面板时枚举清单；目录不缓存控制器，点选另行装配。
+    LaunchedEffect(pickerOpen) {
+        if (pickerOpen && campaignEntries.isEmpty()) {
+            campaignEntries = mapCampaignEntries(CampaignShellAssets.catalog().entries())
+        }
+    }
+
     // 入口可用性纯判定：存档 / 对比按钮的启用口径只读本结构，壳层不另写一套。
     val entry = CompareEntry.decide(
         archivedCount = archived.size,
@@ -123,6 +134,22 @@ fun CrossingCampaignShell(
     )
     // GOTY-26 简报视图：标题 / 年代等缺项经投影置 null，顶栏与弹层共用这份展示态。
     val briefView = mapBriefToView(brief)
+
+    // P2-10 点选装配：每次 load 重新装配独立实例，不缓存控制器；坏件 / 空 armies 由
+    // 装配兜底链回落降级战场，异常不抛到 UI。
+    val onPickCampaign: (String) -> Unit = { key ->
+        val next = CampaignShellAssets.repository().load(key, ownSideId = null)
+        host = next
+        snapshot = next.snapshot()
+        overrides = emptyMap()
+        autoPlay = false
+        history = listOf(next.snapshot())
+        feedbackCues = emptyList()
+        compareSession = null
+        brief = CampaignBrief.brief(next.definition)
+        briefOpen = true
+        pickerOpen = false
+    }
 
     Box(
         modifier = modifier
@@ -255,6 +282,8 @@ fun CrossingCampaignShell(
                 canSave = entry.canSave,
                 canCompare = entry.canCompare,
                 archivedCount = archived.size,
+                onOpenPicker = { pickerOpen = true },
+                onPickCampaign = onPickCampaign,
                 onNext = {
                     val next = host.step(overrides)
                     feedbackCues = feedbackCuesForAdvance(history, next)
@@ -304,6 +333,16 @@ fun CrossingCampaignShell(
             BriefOverlay(
                 brief = brief,
                 onClose = { briefOpen = false },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
+        // P2-10 选仗目录覆盖层：清单条目点选后装配新战役替换宿主；关闭只清面板态。
+        if (pickerOpen) {
+            CampaignPickerOverlay(
+                entries = campaignEntries,
+                onPick = onPickCampaign,
+                onClose = { pickerOpen = false },
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -1174,6 +1213,8 @@ private fun ControlRow(
     canSave: Boolean,
     canCompare: Boolean,
     archivedCount: Int,
+    onOpenPicker: () -> Unit,
+    onPickCampaign: (String) -> Unit,
     onNext: () -> Unit,
     onToggleAuto: () -> Unit,
     onReset: () -> Unit,
@@ -1183,6 +1224,7 @@ private fun ControlRow(
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         ShellButton(if (finished) "已终局" else "下一步", enabled = !finished, onClick = onNext)
         ShellButton(if (autoPlay) "暂停推演" else "自动推演", enabled = !finished, onClick = onToggleAuto)
+        ShellButton("选仗", enabled = true, onClick = onOpenPicker)
         ShellButton("重置", enabled = true, onClick = onReset)
         ShellButton(
             text = if (archivedCount > 0) "存档分支（$archivedCount）" else "存档分支",
@@ -1206,6 +1248,91 @@ private fun ShellButton(text: String, enabled: Boolean, onClick: () -> Unit) {
             .pointerInput(text) { detectTapGestures(if (enabled) ({ onClick() }) else ({})) }
             .padding(horizontal = 12.dp, vertical = 6.dp),
     )
+}
+
+/**
+ * P2-10 选仗目录覆盖层：清单条目点选后交装配口重建控制器。纯展示子组件：
+ * 不持有引擎状态、不回写控制器；空目录给可读兜底提示，不留白屏。
+ */
+@Composable
+private fun CampaignPickerOverlay(
+    entries: List<CampaignEntryView>,
+    onPick: (String) -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color(CrossingTokens.bgPage).copy(alpha = 0.96f))
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = "选择战役",
+                style = TextStyle(
+                    color = Color(CrossingTokens.textPrimary),
+                    fontSize = 16.sp,
+                    fontFamily = InkFonts.composeTitleFamily,
+                ),
+            )
+            Spacer(Modifier.weight(1f))
+            ShellButton("返回", enabled = true, onClick = onClose)
+        }
+        if (entries.isEmpty()) {
+            BasicText(
+                text = "暂无可用战役，已按兜底战场渲染",
+                style = TextStyle(
+                    color = Color(CrossingTokens.textSecondary),
+                    fontSize = 12.sp,
+                    fontFamily = InkFonts.composeFamily,
+                ),
+            )
+            return
+        }
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            entries.forEach { entry ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp)
+                        .pointerInput(entry.key) { detectTapGestures { onPick(entry.key) } },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    BasicText(
+                        text = entry.title,
+                        style = TextStyle(
+                            color = Color(CrossingTokens.textPrimary),
+                            fontSize = 15.sp,
+                            fontFamily = InkFonts.composeFamily,
+                        ),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    BasicText(
+                        text = entry.era,
+                        style = TextStyle(
+                            color = Color(CrossingTokens.textSecondary),
+                            fontSize = 11.sp,
+                            fontFamily = InkFonts.composeFamily,
+                        ),
+                    )
+                    Spacer(Modifier.weight(1f))
+                    BasicText(
+                        text = entry.opponents,
+                        style = TextStyle(
+                            color = Color(CrossingTokens.textSecondary),
+                            fontSize = 11.sp,
+                            fontFamily = InkFonts.composeFamily,
+                        ),
+                    )
+                }
+            }
+        }
+    }
 }
 
 /**
