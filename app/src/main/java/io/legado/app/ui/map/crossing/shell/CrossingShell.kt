@@ -40,7 +40,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
@@ -863,7 +862,7 @@ private fun FeedbackCueStrip(cues: List<FeedbackCues.FeedbackCue>) {
                 style = TextStyle(
                     color = Color(CrossingTokens.textSecondary),
                     fontSize = 11.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
