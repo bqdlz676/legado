@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "snow",
+  "label": "寒带积雪",
+  "temperature": -6.0,
+  "rainfall": 0.25,
+  "snow_cover": 0.85,
+  "surface_material": "snow_tundra",
+  "generation_rule": "rule_snow",
+  "weather": {
+    "skybox": "skybox_snow",
+    "sun_angle_deg": 32.0,
+    "fog_key": "fog_snow",
+    "ibl": "ibl_snow",
+    "water_material": "water_ice",
+    "intensity": 0.8
+  }
+}

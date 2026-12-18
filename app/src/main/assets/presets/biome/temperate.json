@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "temperate",
+  "label": "温带",
+  "temperature": 12.0,
+  "rainfall": 0.45,
+  "snow_cover": 0.05,
+  "surface_material": "grass_temperate",
+  "generation_rule": "rule_temperate",
+  "weather": {
+    "skybox": "skybox_temperate",
+    "sun_angle_deg": 55.0,
+    "fog_key": null,
+    "ibl": "ibl_temperate",
+    "water_material": "water_stream",
+    "intensity": 0.5
+  }
+}
