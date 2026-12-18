@@ -9,6 +9,8 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import io.legado.app.core.port.ClockPort
+import io.legado.app.core.port.ScheduledHandle
+import io.legado.app.core.port.SchedulerPort
 import io.legado.app.constant.AppLog
 import io.legado.app.help.SystemClockPort
 import io.legado.app.help.config.AppConfig
@@ -40,13 +42,56 @@ object WebViewPool {
     internal const val CACHED_WEB_VIEW_MAX_NUM = 3
     private const val IDLE_TIME_OUT: Long = 5 * 60 * 1000 // 闲置5分钟后销毁
     private const val IDLE_TIME_OUT_LAST: Long = 30 * 60 * 1000 // 最后一个闲置30分钟后销毁
+    // 冷启预热口径：Application 启动后延迟 2s 后台预填闲置实例；目标数对齐池上限，不另开并发额度。
+    internal const val PREWARM_DELAY_MILLIS = 2_000L
+    private const val PREWARM_TARGET = CACHED_WEB_VIEW_MAX_NUM
     private val cleanupScope by lazy {
         CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
     }
     private var cleanupJob: Job? = null
 
+    // 预热调度端口生产实现：延时任务挂主线程协程作用域。池内 WebView 构造沿用既有约定跑在主线程
+    // （后台抓取也经 main Handler 入池），不用无 Looper 的 IO 线程；postDelayed 登记即返回，
+    // 不在调用线程同步跑任务体（不阻塞首帧）。cancel 撤尚未执行任务；已完成句柄留痕，仅一轮预热不泄漏。
+    private val prewarmScope by lazy {
+        CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
+    }
+    private val prewarmJobs = mutableMapOf<String, Job>()
+    private var prewarmToken = 0
+    private val prewarmScheduler: SchedulerPort = object : SchedulerPort {
+        override fun postDelayed(task: () -> Unit, delayMillis: Long): ScheduledHandle {
+            val token = synchronized(this@WebViewPool) { "prewarm-${prewarmToken++}" }
+            val job = prewarmScope.launch {
+                delay(delayMillis.coerceAtLeast(0L))
+                task()
+            }
+            synchronized(this@WebViewPool) { prewarmJobs[token] = job }
+            return ScheduledHandle(token)
+        }
+
+        override fun cancel(handle: ScheduledHandle) {
+            synchronized(this@WebViewPool) { prewarmJobs.remove(handle.token) }?.cancel()
+        }
+    }
+
     // 时间敏感点：回收入池时刻 / 唯一 id 毫秒段 / 空闲清理基准三处共用；内存态池、不入库，测试可注入固定时钟核对闲置超时口径。
     private val clock: ClockPort = SystemClockPort
+
+    // 预热编排器：判定与建实例分离；建实例走既有 createNewWebView（复用 preInitWebView），
+    // 入池口径与 release 回池一致，不另造初始化路径。
+    private val prewarmPlanner = WebViewPrewarmPlanner(
+        cap = CACHED_WEB_VIEW_MAX_NUM,
+        scheduler = prewarmScheduler,
+        idleCount = { synchronized(this) { idlePool.size } },
+        createOne = {
+            synchronized(this) {
+                val pooled = createNewWebView()
+                // 锚定入池时刻：与 release 回池口径一致，否则 lastUseTime=0 会被闲置清理首轮误杀。
+                pooled.lastUseTime = clock.nowMillis()
+                idlePool.push(pooled)
+            }
+        }
+    )
 
     // 获取一个WebView
     @Synchronized
@@ -73,6 +118,17 @@ object WebViewPool {
         }
         inUsePool[pooledWebView.id] = pooledWebView
         return pooledWebView
+    }
+
+    /**
+     * 冷启后台预热入口：延迟 [PREWARM_DELAY_MILLIS] 把闲置池预填至 [count]（截断到池上限）。
+     *
+     * 仅登记延时任务后返回，不在 onCreate 主体同步建 WebView，不阻塞首帧；幂等，重复调用
+     * 不排第二轮。调度接缝在编排器内可替换，供纯 JVM 单测核对预填数 / 上限 / 不阻塞三条契约。
+     */
+    @Synchronized
+    fun prewarm(count: Int = PREWARM_TARGET) {
+        prewarmPlanner.schedule(count, PREWARM_DELAY_MILLIS)
     }
 
     // 释放WebView回池

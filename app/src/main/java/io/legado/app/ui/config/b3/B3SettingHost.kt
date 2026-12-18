@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.audio.SfxMode
-import io.legado.app.audio.SfxModePrefStore
 import io.legado.app.audio.SfxPlaybackWiring
 import io.legado.app.audio.VolumeTriStateBridge
 import io.legado.app.audio.sfx.SfxPlaybackEntry
@@ -56,7 +55,9 @@ fun B3SettingHost(
     val webDavAccount = rememberB3String(PreferKey.webDavAccount, null)
     val webDavPassword = rememberB3String(PreferKey.webDavPassword, null)
 
-    val sfxModeCode = rememberB3Int(SfxModePrefStore.PREF_KEY, SfxMode.DEFAULT.code)
+    // 三态只读同源入口：经 SfxPlaybackEntry → InkSoundPool.currentMode 读绑定桩口的同一状态位，
+    // 不在宿主另存一份镜像偏好码（切片-25 验收 #9：与 InkSoundPool 开关同源，非各写一份）。
+    val sfxModeCode = SfxPlaybackEntry.currentMode().code
     val sfxVolume = rememberB3Int(SfxPlaybackEntry.PREF_VOLUME_KEY, SfxPlaybackEntry.DEFAULT_VOLUME)
     // 系统铃声态：监听 RINGER_MODE_CHANGED，随系统实时刷新（判定项 E6），不再是一次性快照。
     val sfxRinger = rememberSfxRingerMode()
