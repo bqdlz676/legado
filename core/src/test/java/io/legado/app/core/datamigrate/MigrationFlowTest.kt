@@ -50,6 +50,63 @@ class MigrationFlowTest {
     }
 
     @Test
+    fun `暂停断点恢复保留状态与已迁字节`() {
+        // 改坏：白名单漏掉 PAUSED，或恢复时清空断点字节 → 本用例红。
+        val source = entries("a.json")
+        val m = machine(1000L, source)
+        m.start()
+        m.recordProgress(300L, 0L)
+        m.pause()
+        val checkpoint = m.checkpoint()
+        val restored = machine(1000L, source)
+        restored.restore(checkpoint)
+        assertEquals(MigrationState.PAUSED, restored.state)
+        assertEquals(300L, restored.migratedBytes)
+        restored.resume()
+        restored.recordProgress(100L, 1000L)
+        assertEquals(400L, restored.migratedBytes)
+    }
+
+    @Test
+    fun `降级断点恢复保留状态与已迁字节`() {
+        // 改坏：白名单漏掉 DEGRADED，或恢复时清空断点字节 → 本用例红。
+        val source = entries("a.json", "b.json")
+        val m = machine(1000L, source)
+        m.start()
+        m.recordProgress(300L, 0L)
+        m.markDegraded(
+            listOf(UnmigratedResource("books/1", "红楼梦", stillReadable = false)),
+        )
+        val checkpoint = m.checkpoint()
+        val restored = machine(1000L, source)
+        restored.restore(checkpoint)
+        assertEquals(MigrationState.DEGRADED, restored.state)
+        assertEquals(300L, restored.migratedBytes)
+    }
+
+    @Test
+    fun `断点状态按白名单恢复：合法态保留、污染终态回落 IDLE`() {
+        // 改坏：restore 直接写入任意污染终态，或回落时清空已迁字节 → 本用例红。
+        val source = entries("a.json")
+        val restorable = setOf(
+            MigrationState.PREPARING,
+            MigrationState.RUNNING,
+            MigrationState.PAUSED,
+            MigrationState.DEGRADED,
+        )
+        MigrationState.values().forEach { state ->
+            val restored = machine(1000L, source)
+            restored.restore(Checkpoint(migratedBytes = 250L, state = state))
+            if (state in restorable) {
+                assertEquals(state, restored.state)
+            } else {
+                assertEquals(MigrationState.IDLE, restored.state)
+            }
+            assertEquals(250L, restored.migratedBytes)
+        }
+    }
+
+    @Test
     fun `迁移失败源数据完整回滚保留源`() {
         // 改坏：失败后回滚未按快照核对源数据，或清空源 → 本用例红。
         val source = entries("a.json", "b.json")

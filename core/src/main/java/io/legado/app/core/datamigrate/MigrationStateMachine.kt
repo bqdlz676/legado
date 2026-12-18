@@ -51,10 +51,22 @@ class MigrationStateMachine(
         private set
 
     private val speed = SpeedWindow()
-    private val transferred = mutableListOf<String>()
     private var degraded: List<UnmigratedResource> = emptyList()
     var failure: FailureInfo? = null
         private set
+
+    /**
+     * 可从断点恢复的状态：仅准备中 / 迁移中 / 已暂停 / 降级中这类可续传阶段。
+     * 终态（COMPLETED / FAILED / ROLLED_BACK）不参与断点恢复——失败口径、已清目标等
+     * 侧信道信息不随 [Checkpoint] 持久化，且污染记录可能伪造终态；IDLE 为新件基底。
+     * 非法 / 污染记录回落 IDLE，已迁字节保留不丢。
+     */
+    private val restorableStates: Set<MigrationState> = setOf(
+        MigrationState.PREPARING,
+        MigrationState.RUNNING,
+        MigrationState.PAUSED,
+        MigrationState.DEGRADED,
+    )
 
     /** 进度分数：已迁 / 总字节；总字节为 0 时安全返回 0.0，不除零。 */
     val progressFraction: Double
@@ -131,7 +143,6 @@ class MigrationStateMachine(
             )
             return RollbackOutcome.SourceCorrupt(failure!!)
         }
-        transferred.clear()
         state = MigrationState.ROLLED_BACK
         return RollbackOutcome.RolledBack(sourceIntact = true)
     }
@@ -149,10 +160,13 @@ class MigrationStateMachine(
     /** 取断点：中断后可据此重建状态机并从已迁字节续传。 */
     fun checkpoint(): Checkpoint = Checkpoint(migratedBytes = migratedBytes, state = state)
 
-    /** 按断点重建：恢复已迁字节与状态，续传不从零开始。 */
+    /**
+     * 按断点重建：恢复已迁字节；状态须落在 [restorableStates] 白名单内，
+     * 非法 / 污染记录回落 IDLE，已迁字节保留不丢，续传不从零开始。
+     */
     fun restore(checkpoint: Checkpoint) {
         migratedBytes = checkpoint.migratedBytes.coerceAtLeast(0L).coerceAtMost(totalBytes)
-        state = checkpoint.state
+        state = if (checkpoint.state in restorableStates) checkpoint.state else MigrationState.IDLE
     }
 
     private fun requireState(vararg allowed: MigrationState) {
