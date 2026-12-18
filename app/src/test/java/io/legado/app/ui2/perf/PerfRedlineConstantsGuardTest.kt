@@ -120,14 +120,14 @@ class PerfRedlineConstantsGuardTest {
     // ───────────────────── 三、低端机判据 ─────────────────────
 
     @Test
-    fun `低端机核数阈值小于四 对齐切片03 329`() {
-        // 切片-03 L329：「hardwareConcurrency < 4」；PerfTierParams.LOW_TIER_CORES_LT。
+    fun `低端机核数阈值小于四 对齐切片03 331`() {
+        // 切片-03 L331：「hardwareConcurrency < 4」；PerfTierParams.LOW_TIER_CORES_LT。
         assertEquals(4, PerfTierParams.LOW_TIER_CORES_LT)
     }
 
     @Test
-    fun `低端机版本阈值小于等于八 对齐切片03 329`() {
-        // 切片-03 L329：「或 Android ≤ 8」；PerfTierParams.LOW_TIER_API_LE。
+    fun `低端机版本阈值小于等于八 对齐切片03 331`() {
+        // 切片-03 L331：「或 Android ≤ 8」；PerfTierParams.LOW_TIER_API_LE。
         assertEquals(8, PerfTierParams.LOW_TIER_API_LE)
     }
 }

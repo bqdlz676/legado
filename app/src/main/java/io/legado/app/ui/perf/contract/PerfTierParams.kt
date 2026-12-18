@@ -55,13 +55,13 @@ object PerfTierParams {
     const val HIGH_MIN_MEMORY_MB: Int = 6000
 
     /**
-     * 低端机核数判据：切片-03:329「navigator.hardwareConcurrency < 4」。核数严格小于
+     * 低端机核数判据：切片-03:331「navigator.hardwareConcurrency < 4」。核数严格小于
      * [LOW_TIER_CORES_LT] 判为低档；常量已立，探测接线归后续单。
      */
     const val LOW_TIER_CORES_LT: Int = 4
 
     /**
-     * 低端机系统版本判据：切片-03:329「或 Android ≤ 8」。API level 小于等于
+     * 低端机系统版本判据：切片-03:331「或 Android ≤ 8」。API level 小于等于
      * [LOW_TIER_API_LE] 判为低档；常量已立，探测接线归后续单。
      */
     const val LOW_TIER_API_LE: Int = 8
