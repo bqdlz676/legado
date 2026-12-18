@@ -37,10 +37,10 @@ object DeepLinkResolver {
             return Landing.NotFound(page, unknownSchemeNotice(page, shown))
         }
         val target = registry.resolve(raw)
-            ?: return Landing.NotFound(
-                NotFoundPageModel.ofInvalid(raw),
-                invalidLinkNotice(NotFoundPageModel.ofInvalid(raw)),
-            )
+        if (target == null) {
+            val page = NotFoundPageModel.ofInvalid(raw)
+            return Landing.NotFound(page, invalidLinkNotice(page))
+        }
         return Landing.Resolved(target)
     }
 
