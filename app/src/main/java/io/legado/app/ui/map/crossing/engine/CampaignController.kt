@@ -716,7 +716,12 @@ class CampaignController private constructor(
 
         val ambushed = corps.intent == Intent.AMBUSH && !corps.exposed
         val highGroundDef = target.highGround
-        val outcome = CombatResolver.resolve(corps, target, ambushed, highGroundDef)
+        // 五参重载：守方据守地形取其当前格面类别（山地/丘陵抬高守方效率）；兵种相克、临战士气、
+        // 断粮惩罚三类系数由 resolver 从双方 Corps 自身读数叠乘，控制器不另传。伏击 ×2.0、高地 ×1.5
+        // 既有倍率不变。适用条件：仅遭遇战结算；守方已站定的格面即其据守地形，退却落点另行移动。
+        val outcome = CombatResolver.resolve(
+            corps, target, ambushed, highGroundDef, map.kindAt(target.position),
+        )
 
         corps.applyLoss(outcome.attackerLoss)
         target.applyLoss(outcome.defenderLoss)
