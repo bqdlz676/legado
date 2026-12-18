@@ -2,7 +2,6 @@ package io.legado.app.ui.map.hud
 
 import kotlin.math.cos
 import kotlin.math.roundToLong
-import kotlin.math.toRadians
 
 /**
  * 比例尺纯 JVM 换算核心（MAP-HUD-01）：缩放档 + 纬度 + 屏幕密度 + 可视宽 → 条长 / 整刻度 / 文案。
@@ -59,7 +58,7 @@ object ScaleBarMeasure {
 
         val worldPx = BASE_TILE_PX.toLong() shl zoom
         val equatorialMpp = EARTH_CIRCUM_M / worldPx
-        val latFactor = cos(latDeg.toRadians()).coerceIn(0.0, 1.0)
+        val latFactor = cos(Math.toRadians(latDeg)).coerceIn(0.0, 1.0)
         // 极点附近墨卡托投影退化（纬度因子趋近零），条长会溢出失真：按非法输入隐藏，不硬画。
         if (latFactor <= POLE_FACTOR_EPSILON) return ScaleBarView.Invalid(KEY_LAT)
         val metersPerPixel = equatorialMpp * BASELINE_DPI / dpi * latFactor
