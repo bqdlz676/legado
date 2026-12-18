@@ -55,7 +55,7 @@ enum class InkLayer { BASE, INK }
  * 画板几何 / 手感常数（线宽档位、橡皮半径、双击判定间隔，dp 当量 / 毫秒）。
  *
  * S-12 收口：六色 ARGB 不再在本对象登记，统一由契约 [InkPalette] + [InkDerivedColors]
- * 单源提供（派生三色走明度偏移，其余直取全站 token）；本对象只留非颜色参数。
+ * 单源提供（六色直连 [ComponentPalette] 正式 token，门面只做反查与回退）；本对象只留非颜色参数。
  */
 object InkSlatePalette {
     /** 线宽下限（dp 当量） */

@@ -33,11 +33,28 @@ class InkSlateContractTest {
 
     @Test
     fun `六色每个都映射到 token 且不等于零`() {
-        val knownTokens = ComponentPalette.mainTokens + ComponentPalette.STONE_BLUE
+        val knownTokens = ComponentPalette.mainTokens +
+            listOf(
+                ComponentPalette.STONE_BLUE,
+                ComponentPalette.INK_GRAY,
+                ComponentPalette.INDIGO,
+                ComponentPalette.GAMBOGE,
+            )
         InkPalette.bar.forEach { preset ->
             assertTrue("${preset.label} token 为 0", preset.token != 0L)
             assertTrue("${preset.label} 未收口到既有 token", preset.token in knownTokens)
         }
+    }
+
+    @Test
+    fun `六色齐全顺序固定且色值两两唯一`() {
+        assertEquals(InkPalette.SPEC_COUNT, InkPalette.bar.size)
+        val expected = listOf("朱砂", "墨灰", "花青", "藤黄", "暖金", "石青")
+        assertEquals(expected, InkPalette.bar.map { it.label })
+
+        val colors = InkPalette.bar.map { it.token }
+        assertTrue("六色存在零值", colors.all { it != 0L })
+        assertEquals("六色色值必须两两唯一，不得就近复用同色", colors.size, colors.toSet().size)
     }
 
     @Test
@@ -101,18 +118,5 @@ class InkSlateContractTest {
         val kept = InkExportPayload.targetBitmapSize(1080, 1920)
         assertEquals(1080, kept.width)
         assertEquals(1920, kept.height)
-    }
-
-    @Test
-    fun `缺 token 的三色已标记待补登记`() {
-        val pending = InkPalette.pendingRegistration.map { it.label }
-        assertEquals(listOf("墨灰", "花青", "藤黄"), pending)
-        InkPalette.bar.filterNot { it.fallback }.forEach {
-            assertTrue("${it.label} 应为 token 直接对应", !it.fallback)
-        }
-        assertEquals(
-            listOf("朱砂", "暖金", "石青"),
-            InkPalette.bar.filterNot { it.fallback }.map { it.label },
-        )
     }
 }
