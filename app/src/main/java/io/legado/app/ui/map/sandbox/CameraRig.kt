@@ -201,16 +201,17 @@ class CameraRig(
             val h = if (remaining > SPRING_SUBSTEP_SEC) SPRING_SUBSTEP_SEC else remaining
             remaining -= h
 
-            val dYaw = shortestAngleDeg(animYaw - yawDeg)
-            animVYaw += (-2.0 * SPRING_OMEGA * animVYaw - SPRING_OMEGA * SPRING_OMEGA * dYaw) * h
+            // 误差取「当前 − 目标」：弹簧力 = −ω²·误差 才朝目标收；写成「目标 − 当前」会把镜头推离目标。
+            val eYaw = shortestAngleDeg(yawDeg - animYaw)
+            animVYaw += (-2.0 * SPRING_OMEGA * animVYaw - SPRING_OMEGA * SPRING_OMEGA * eYaw) * h
             yawDeg = normalizeYaw(yawDeg + animVYaw * h)
 
-            val dTilt = animTilt - tiltDeg
-            animVTilt += (-2.0 * SPRING_OMEGA * animVTilt - SPRING_OMEGA * SPRING_OMEGA * dTilt) * h
+            val eTilt = tiltDeg - animTilt
+            animVTilt += (-2.0 * SPRING_OMEGA * animVTilt - SPRING_OMEGA * SPRING_OMEGA * eTilt) * h
             tiltDeg = (tiltDeg + animVTilt * h).coerceIn(0.0, SandboxConfig.TILT_MAX_DEG)
 
-            val dLog = animLogDist - ln(distance)
-            animVLogDist += (-2.0 * SPRING_OMEGA * animVLogDist - SPRING_OMEGA * SPRING_OMEGA * dLog) * h
+            val eLog = ln(distance) - animLogDist
+            animVLogDist += (-2.0 * SPRING_OMEGA * animVLogDist - SPRING_OMEGA * SPRING_OMEGA * eLog) * h
             distance = (distance * exp(animVLogDist * h))
                 .coerceIn(SandboxConfig.CAMERA_MIN_DISTANCE, SandboxConfig.CAMERA_MAX_DISTANCE)
         }
@@ -267,8 +268,8 @@ class CameraRig(
         // 单帧最多推进 50ms：掉帧/后台回来的大 dt 不能把相机一步推穿。
         private const val MAX_STEP_SEC = 0.05
 
-        // 临界阻尼弹簧参数：ω=14rad/s 时约 0.45s 视觉落定，既果断又不生硬。
-        private const val SPRING_OMEGA = 14.0
+        // 临界阻尼弹簧参数：ω=15rad/s 时约 0.42s 视觉落定，既果断又不生硬；最坏 160° 大转也在 1s 内判稳。
+        private const val SPRING_OMEGA = 15.0
         private const val SPRING_SUBSTEP_SEC = 1.0 / 240.0
         private const val POS_EPS = 0.05
         private const val POS_LOG_EPS = 1e-3
