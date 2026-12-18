@@ -155,7 +155,7 @@ class MapFallbackControllerTest {
     }
 
     @Test
-    fun `blank screen guard: ink states carry non blank message, normal carries empty`() {
+    fun `blank screen guard ink states carry non blank message, normal carries empty`() {
         val probe = FixedProbe(BackendStatus.AVAILABLE)
         val c = controller(probe)
         assertEquals("", c.snapshot().message)
