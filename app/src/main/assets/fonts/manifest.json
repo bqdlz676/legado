@@ -8,6 +8,7 @@
   "mandatoryText": "打开书竖排读点字出气泡命中春秋晋国鲁隐公元年前干支己未甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥年月日时代距今公元前后朔望年号释义出处人名地名落文读其知通搜索书名作者正文任意一句",
   "coverageRef": "coverage.json",
   "charList": "chars/luowen-core.txt",
+  "charListByRole": {"BODY_SERIF": "chars/luowen-body.txt", "default": "chars/luowen-core.txt"},
   "roles": [
     {
       "role": "BODY_SERIF",
@@ -18,8 +19,8 @@
       "commonChars": 2500,
       "packaged": {
         "file": "NotoSerifSC-Regular.otf",
-        "bytes": 149760,
-        "glyphs": 654,
+        "bytes": 200680,
+        "glyphs": 824,
         "source": "Noto Serif CJK SC Regular (SIL OFL 1.1)",
         "license": "OFL-1.1"
       },
@@ -29,8 +30,8 @@
         "SourceHanSerifSC-Regular.otf",
         "SourceHanSerifSC-Regular.ttf"
       ],
-      "charsActual": 653,
-      "charsActualNote": "规格 commonChars=2500 是 web/woff2 口径；本机内嵌 OTF 在 200KB 红线内只能裁 653 字（实测 653 字=146KB，线性外推 2500 字≈560KB，超红线 2.7 倍）。故 2500 只作目标字段保留，实际打包字数以本字段为准；未覆盖字一律回落系统 serif（荣耀 WIN 含全量 CJK），不空白不崩。改字数走 subset_generate.py --top-n，超线脚本拒打包。"
+      "charsActual": 823,
+      "charsActualNote": "规格 commonChars=2500 为 web/woff2 口径。2026-12-18 用 fontTools 4.68.0 实测（Noto Serif CJK SC Regular，face 2，pyftsubset 全优化：去 hinting/字形名/无用表，保留 CFF 子程序压缩）：2500 常用字 OTF/CFF=726196B（709.2KiB，289.1B/字形）；TTF/glyf（cu2qu 转二次曲线）=906908B（885.7KiB，361.0B/字形）。Android 不能直接加载 woff2，两格式均超 200KiB 红线，2500 字不可达。200KiB 内实测上限：OTF 约 900 常用字（204200B@900 字）。本角色按真实 UI 字表词频保核心 583 汉字 + 高频补 170 字，实收 823 可用字符（753 汉字）=200680B；未覆盖字回落系统 serif（荣耀 WIN 含全量 CJK），不空白不崩。字表 chars/luowen-body.txt，改字数走 subset_generate.py，超线脚本拒打包。"
     },
     {
       "role": "TITLE_SERIF",
