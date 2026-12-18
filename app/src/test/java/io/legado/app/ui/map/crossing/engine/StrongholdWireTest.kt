@@ -1,5 +1,6 @@
 package io.legado.app.ui.map.crossing.engine
 
+import io.legado.app.ui.map.crossing.terrain.HeightRaster
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -17,10 +18,14 @@ import org.junit.Test
  *
  * 边界说明（部分接通，见交付报告缺口）：
  * - 基线 crossing 胜利点无关隘 / 要塞类型字段，控制器按地形关隘格 [TerrainMap.chokeCells]
- *   置位；本夹具为平地合成场，点位不落 choke 格，缓存按野地回落。关隘分类下的达阈裁决
- *   分支由 [StrongholdBonusTest] ① 把守；本类第 3 例固定关隘分类，只校验达阈后取值口径。
+ *   置位；用例 1 走合成兜底野地（点位不落 choke 格，缓存按野地回落）；用例 2 走专用关隘
+ *   栅格（[chokeRaster]，落点格是按 [TerrainMap.detectChokes] 口径构造的真实关隘格，
+ *   分类闸门由控制器自身判定，测试侧不强制 isStronghold）；用例 3 在控制器外固定关隘分类，
+ *   只校验达阈后取值口径。
  * - 交战损耗仍走 CombatResolver 既有链路、疲劳推进仍走 MoraleSystem；本单未把系数 / 缓解量
  *   注入这两条入口（文件域不在本单），缓存仅落可用状态。
+ *
+ * 断言合计 19 条：用例 1 八条、用例 2 七条、用例 3 四条。
  */
 class StrongholdWireTest {
 
@@ -62,7 +67,9 @@ class StrongholdWireTest {
 
     @Test
     fun `连续据守达阈：回合数进缓存 重复投影确定不变`() {
-        val controller = CampaignController.load(fixtureJson, null)
+        // 专用关隘栅格：胜利点落点格 (16,15) 是真实 chokeCells 成员，控制器按地形分类置关隘，
+        // 不走测试侧强制 isStronghold；达阈后缓存回带据守回合数。
+        val controller = CampaignController.load(fixtureJson, chokeRaster())
         controller.step()
         controller.step()
         val branch = controller.saveBranch()
@@ -104,5 +111,47 @@ class StrongholdWireTest {
         assertEquals("防御系数沿用高地倍率", CombatResolver.HIGH_GROUND_MULTIPLIER, bonus.defenseCoefficient, 1e-9)
         assertEquals("疲劳缓解取断粮追加口径", MoraleSystem.SUPPLY_CUT_FATIGUE_ADD, bonus.fatigueRelief, 1e-9)
         assertEquals(2, bonus.holdRounds)
+    }
+
+    /**
+     * 关隘地形栅格：胜利点 [0.01, 0.01] 投影到格 (col=16, row=15)（投影口径见
+     * [GeoProjection.toCell]，focus 中心 [0,0]、半径 50km、网格 32×32）。
+     *
+     * 按 [TerrainMap.detectChokes] 口径把该格构造为真实关隘：
+     * - 本格像素 90（≈2471m，MOUNTAIN，落在 1500–3500m 山地带，非积雪）；
+     * - 北、东两邻像素 120（≈3294m，高于本格），构成「两侧高坡」（high ≥ 2）；
+     * - 其余六邻置零高程水面，夹出可通行邻格 ≤ 3 的狭窄通道（dry ≤ CHOKE_MAX_PASSABLE）；
+     * - 西南水格外侧补一高坡格 (15,17) 抬高该水格坡度，使其不被判为渡口（渡口坡度
+     *   ≤12°），该格不在本格八邻域内，不参与关隘计数。
+     *
+     * 为什么手算高程而非走合成场：合成兜底场该格复算为积雪野地，不在 chokeCells 内；
+     * 本栅格只服务用例 2 的「关隘达阈」路径，地形数值与关隘判定一一对应，不依赖随机 /
+     * 正弦场的未确认落格。除关隘环带与渡口消歧格外全域取低丘像素 16（≈439m），保证其余军位可通行。
+     */
+    private fun chokeRaster(): HeightRaster {
+        val n = CampaignController.GRID_N
+        val data = IntArray(n * n) { 16 }
+        fun set(col: Int, row: Int, value: Int) { data[row * n + col] = value }
+
+        val centerCol = 16
+        val centerRow = 15
+        set(centerCol, centerRow, 90)
+        // 两侧高坡：相邻高程高于本格，满足「两侧有高坡」计数。
+        set(centerCol, centerRow - 1, 120)
+        set(centerCol + 1, centerRow, 120)
+        // 六邻零高程水面：夹出狭窄通道。
+        listOf(
+            centerCol - 1 to centerRow - 1,
+            centerCol + 1 to centerRow - 1,
+            centerCol - 1 to centerRow,
+            centerCol - 1 to centerRow + 1,
+            centerCol to centerRow + 1,
+            centerCol + 1 to centerRow + 1,
+        ).forEach { (col, row) -> set(col, row, 0) }
+        // 渡口消歧：抬高西南水格 (15,16) 的外侧邻格 (15,17)，使该水格坡度 > 12°、不被
+        // 判为渡口；该格不在关隘格八邻域，不影响 dry / high 计数。
+        set(centerCol - 1, centerRow + 2, 120)
+
+        return HeightRaster.create(n, n, data, degradedHint = false)
     }
 }
