@@ -504,8 +504,9 @@ class ReplayDirector(
      * 战役结束胜方解析（BGM 战后胜 / 败分流来源，POST_WIN / POST_LOSE 可达性收口）。
      *
      * 判定优先级：① 剧本预设 [Campaign.presetVictorSideId]；② 运行态反推：仅剩一方尚有未溃散、
-     * 有兵、未出局、未被俘的军队；③ 事件反推：被投降事件点名的阵营为败方，另一方为胜方；
-     * ④ 确定性兜底 [Campaign.fallbackVictorSideId]（OWN 视角阵营）。
+     * 有兵、未出局、未被俘的军队；③ 事件反推：被投降事件点名的阵营为败方，候选胜方须仍握有存活
+     * 战力（与②同一口径谓词），否则事件反推不予采信；④ 确定性兜底 [Campaign.fallbackVictorSideId]
+     * （OWN 视角阵营）。
      * 空战役无阵营返回 null，宿主不喂 victory，走控制器既有未绑阵营降级告警，不静默 no-op。
      */
     fun resolveVictorSideId(): String? {
@@ -522,6 +523,11 @@ class ReplayDirector(
             .distinct()
         if (aliveSideIds.size == 1) return aliveSideIds.first()
 
+        // 事件反推（GOTY-20 收口验收观察项 O1）：投降事件点名的阵营为败方；候选胜方必须仍握有
+        // 存活战力（与上方 aliveSideIds 同一谓词）。理由：投降事件只证明败方认输，并不自动等于
+        // 另一方仍在坚守——若候选胜方已全灭（无存活 / 未被俘 / 未溃散 / 有兵的战力），事件反推
+        // 不予采信，回落④确定性兜底，避免把已全灭一侧反推为胜方。双方均无存活战力时兜底按既有
+        // 口径确定性返回 OWN 视角阵营，不崩、不臆造胜方；本分支不修改 armies 状态位。
         val routedSideIds = campaign.events.mapNotNull { event ->
             if (event.action == EventAction.SURRENDER) {
                 armies.firstOrNull { it.id == event.targetId }?.sideId
@@ -530,7 +536,8 @@ class ReplayDirector(
             }
         }.toSet()
         if (routedSideIds.isNotEmpty()) {
-            campaign.sides.firstOrNull { it.id !in routedSideIds }?.let { return it.id }
+            campaign.sides.firstOrNull { it.id !in routedSideIds && it.id in aliveSideIds }
+                ?.let { return it.id }
         }
 
         return campaign.fallbackVictorSideId()
