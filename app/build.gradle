@@ -120,7 +120,7 @@ android {
         }
     }
     defaultConfig {
-        applicationId "com.legado.app"
+        applicationId "com.luowen.app"
         minSdk 26
         targetSdk 36
         versionCode = versionCodeValue
@@ -139,7 +139,7 @@ android {
                 'zh-rHK',
                 'zh-rTW'
         ]
-        project.ext.set("archivesBaseName", name + "_" + version)
+        project.ext.set("archivesBaseName", "luowen_" + version)
 
         if (armOnly) {
             ndk {

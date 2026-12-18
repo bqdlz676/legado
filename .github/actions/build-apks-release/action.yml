@@ -70,7 +70,7 @@ runs:
       # 方案 A 下 release 是独立 job：产物缺失仍按 error 如实标红，不用 warning 掩盖。
       uses: actions/upload-artifact@v4
       with:
-        name: legado-release-apk
+        name: luowen-release-apk
         path: app/build/outputs/apk/**/release/*.apk
         if-no-files-found: error
 
