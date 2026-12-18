@@ -65,7 +65,7 @@ enum class ZoomLevel {
  * @param solarTerm 节气名（可空，不接历法；历法推算归接线层）。
  * @param weatherIntensity 天气强度 0..1；越界夹取。
  */
-data class WorldStateSnapshot(
+class WorldStateSnapshot(
     season: Season,
     weather: Weather,
     hour: Int,
@@ -101,21 +101,24 @@ data class WorldStateSnapshot(
         get() = deriveTerrain(season, weather, weatherIntensity)
 
     /** 替换季节：返回新快照，旧实例字段不变。 */
-    fun withSeason(season: Season): WorldStateSnapshot = copy(season = season)
+    fun withSeason(season: Season): WorldStateSnapshot =
+        WorldStateSnapshot(season, weather, hour, zoomLevel, selectedObjectId, solarTerm, weatherIntensity)
 
     /** 替换天气；强度不传则沿用原强度。 */
     fun withWeather(weather: Weather, intensity: Double = this.weatherIntensity): WorldStateSnapshot =
-        copy(weather = weather, weatherIntensity = intensity)
+        WorldStateSnapshot(season, weather, hour, zoomLevel, selectedObjectId, solarTerm, intensity)
 
     /** 替换缩放层级。 */
-    fun withZoom(zoomLevel: ZoomLevel): WorldStateSnapshot = copy(zoomLevel = zoomLevel)
+    fun withZoom(zoomLevel: ZoomLevel): WorldStateSnapshot =
+        WorldStateSnapshot(season, weather, hour, zoomLevel, selectedObjectId, solarTerm, weatherIntensity)
 
     /** 替换选中对象 id；空白归一为 null。 */
     fun withSelectedObject(selectedObjectId: String?): WorldStateSnapshot =
-        copy(selectedObjectId = selectedObjectId)
+        WorldStateSnapshot(season, weather, hour, zoomLevel, selectedObjectId, solarTerm, weatherIntensity)
 
     /** 清空选中对象。 */
-    fun clearSelected(): WorldStateSnapshot = copy(selectedObjectId = null)
+    fun clearSelected(): WorldStateSnapshot =
+        WorldStateSnapshot(season, weather, hour, zoomLevel, null, solarTerm, weatherIntensity)
 
     companion object {
 
