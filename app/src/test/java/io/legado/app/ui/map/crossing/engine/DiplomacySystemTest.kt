@@ -111,11 +111,12 @@ class DiplomacySystemTest {
         )
         assertEquals(Relation.NEUTRAL, state.relationBetween("a", "b"))
 
-        // 未知侧：查询回落空集 / false，命令不抛、不臆造盟约。
+        // 未知侧：盟友 / 敌对查询回落 false、盟友集为空；按 NEUTRAL 口径进入伤害结算；
+        // 命令不抛、不臆造盟约。口径与控制器 enemiesOf 一致：未登记侧不在盟友集即交战方。
         assertTrue(state.alliesOf("ghost").isEmpty())
         assertFalse(state.isAllied("ghost", "a"))
         assertFalse(state.isHostile("ghost", "a"))
-        assertFalse(state.shouldSettleDamage("ghost", "a"))
+        assertTrue("未登记侧按 NEUTRAL 口径进入结算", state.shouldSettleDamage("ghost", "a"))
 
         val reject = DiplomacySystem.applyCommand(
             state,

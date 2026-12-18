@@ -94,6 +94,8 @@ object DiplomacySystem {
         /**
          * 伤害结算口径：同方或盟友不互耗；其余（HOSTILE / NEUTRAL）进入结算。
          * 对齐控制器 `filterEnemiesOf`：盟友不在敌军集，非盟友且非同方才是交战方。
+         * 未登记 / 未知侧按 NEUTRAL 口径处理：不在盟友表即视为交战方，进入结算；
+         * 与基线控制器 `enemiesOf` 对未登记侧的处理一致，不臆造盟约。
          */
         fun shouldSettleDamage(a: String?, b: String?): Boolean {
             val x = a?.trim().orEmpty()
