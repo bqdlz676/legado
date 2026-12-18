@@ -1,0 +1,24 @@
+{
+  "id": "map-sandbox-guide",
+  "version": 1,
+  "steps": [
+    {
+      "id": "guide-compass",
+      "title": "认识罗盘",
+      "body": "罗盘指示当前朝向与视图方位，点击罗盘可快速回正视角。",
+      "anchor": "compass"
+    },
+    {
+      "id": "guide-scale",
+      "title": "比例尺对照",
+      "body": "比例尺随缩放档位换算实地距离，拖动地图时读数保持可读。",
+      "anchor": "scale"
+    },
+    {
+      "id": "guide-gesture",
+      "title": "手势浏览",
+      "body": "单指拖动旋转视角，双指缩放远近；点选地点查看详情，长按展开更多。",
+      "anchor": "gesture"
+    }
+  ]
+}
