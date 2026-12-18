@@ -213,6 +213,13 @@ class CampaignController private constructor(
     /** 测试 / 壳层口径出口：风温归一告警列表（只读）。 */
     internal fun weatherDiagnostics(): List<String> = weatherNotes.toList()
 
+    /**
+     * 最近一次火攻裁决结论（脚本事件 FIRE_ATTACK 与玩家命令共用写入）。
+     * 仅作诊断 / 单测逐字段核对用；不进分支存档、不上快照，null = 本战役尚未发生过火攻。
+     */
+    internal var lastFireAttackOutcome: FireAttackOutcome? = null
+        private set
+
     // ── 载入 ──────────────────────────────────────────────────
 
     private fun instantiateCorps() {
@@ -343,6 +350,36 @@ class CampaignController private constructor(
         return snapshots
     }
 
+    /**
+     * 玩家主动下令火攻（GOTY-08-FIRE-COMMAND；玩法深度缺口：火攻原先只由脚本事件 FIRE_ATTACK 触发）。
+     *
+     * 裁决复用脚本事件同一套 [evaluateFireAttack]：按当前战役归一风速 / 气温出反噬 / 压制 / 蔓延
+     * 三态，折损与士气降级口径与 FIRE_ATTACK 事件完全一致；命令侧不另造天气倍率表。
+     *
+     * 与回合主循环解耦：本入口不推进回合、不改意图，只对目标军落一次火攻后果；按钮 / 手势等
+     * UI 接线另立单，本方法只做纯 JVM 裁决。基线模型无攻方 corps 字段，反噬是否伤及攻方
+     * 待攻方字段建模（见 [FireAttackRule.BACKFIRE] 注释），本入口不臆造攻方损失。
+     *
+     * @param targetId 被攻击 corps 的 id；null / 棋盘上不存在 / 已出局 → 记告警日志返回 null，不抛异常。
+     * @param eventFrac 命令体折损比例原始串（沿用脚本事件 value 口径：空白 / 非法 / 越界回落默认折损）；
+     *        null 走基础折损 [LOSS_FIRE_ATTACK]。
+     * @return 裁决结论；目标缺失或已失去作战能力时为 null。
+     */
+    fun issueFireAttack(targetId: String?, eventFrac: String? = null): FireAttackOutcome? {
+        val target = corps.firstOrNull { it.id == targetId }
+        if (target == null) {
+            // 边界：目标军 id 在棋盘上不存在；记告警不崩，口径与事件目标缺失守卫一致（applyEvent）。
+            log("命令「玩家火攻命令」：目标 ${targetId ?: "全局"} 缺失，火攻未生效")
+            return null
+        }
+        if (!target.alive) {
+            // 边界：目标已阵亡 / 出局，不再重复结算，口径与事件出局守卫一致。
+            log("命令「玩家火攻命令」：${target.name} 已失去作战能力，火攻未生效")
+            return null
+        }
+        return applyFireAttack(target, eventFrac, "命令", "玩家火攻命令")
+    }
+
     // ── 触发器 ────────────────────────────────────────────────
 
     private fun fireTriggeredEvents() {
@@ -408,14 +445,9 @@ class CampaignController private constructor(
             // ── 事件型：火攻 / 攻城器械 / 中央突破 ────────────────────
             EventAction.FIRE_ATTACK -> {
                 // B12：火攻不再是固定三成五；按归一后的风速 / 气温裁决三态（蔓延 / 受控 / 反噬），
-                // 折损倍率与士气是否降级都由 [FireAttackOutcome] 收口。
-                val outcome = evaluateFireAttack(windMps, temperatureC, event.value)
-                val loss = target.strength * outcome.damageFrac
-                target.applyLoss(loss)
-                if (outcome.moraleDrops) target.morale = target.morale.downgrade()
-                val moralePart = if (outcome.moraleDrops) "士气下降" else "阵脚未乱"
-                log("事件「${event.reason}」：${label} 遭火攻（${outcome.rule.label}），" +
-                    "折损 ${loss.round1()}，$moralePart；${outcome.note}")
+                // 折损倍率与士气是否降级都由 [FireAttackOutcome] 收口。落地收口抽进 [applyFireAttack]，
+                // 供玩家主动下令走同一裁决，避免规则双份。
+                applyFireAttack(target, event.value, "事件", event.reason)
             }
             EventAction.SIEGE_ENGINE -> {
                 val frac = fracOf(event.value, LOSS_SIEGE_ENGINE)
@@ -482,6 +514,25 @@ class CampaignController private constructor(
                 log("事件「${event.reason}」：${label} 中计追击，阵形散开")
             }
         }
+    }
+
+    /**
+     * 火攻裁决落地收口：脚本事件 FIRE_ATTACK 与玩家主动下令共用同一套裁决，
+     * 规则 / 折损 / 士气降级 / 日志口径不留双份；命令侧不新造天气倍率表。
+     *
+     * @param source 日志条目来源标注（"事件" / "命令"）；传 "事件" 时文案口径与原脚本分支逐字一致
+     * @param reason 事件 reason 或命令来源说明，进日志「」标注
+     */
+    private fun applyFireAttack(target: Corps, eventFrac: String?, source: String, reason: String): FireAttackOutcome {
+        val outcome = evaluateFireAttack(windMps, temperatureC, eventFrac)
+        val loss = target.strength * outcome.damageFrac
+        target.applyLoss(loss)
+        if (outcome.moraleDrops) target.morale = target.morale.downgrade()
+        val moralePart = if (outcome.moraleDrops) "士气下降" else "阵脚未乱"
+        log("$source「$reason」：${target.name} 遭火攻（${outcome.rule.label}），" +
+            "折损 ${loss.round1()}，$moralePart；${outcome.note}")
+        lastFireAttackOutcome = outcome
+        return outcome
     }
 
     /** value 折损比例：空白 / 非法数字 / 越界回落到默认比例，不抛异常。 */
