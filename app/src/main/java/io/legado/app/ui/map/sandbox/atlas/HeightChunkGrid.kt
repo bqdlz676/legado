@@ -33,6 +33,15 @@ class HeightChunkGrid(
     val cellWorldWidth: Double,
     val cellWorldHeight: Double,
 ) {
+    init {
+        // fail-fast 挡除零：单元尺寸或块单元数为 0 会让块世界尺寸为 0，后续坐标换算
+        // 得到 NaN/Infinity，块号与可见块判定全部失真；构造期抛异常比运行期出脏值可诊断。
+        require(chunkCellsX > 0) { "chunkCellsX 必须为正整数，当前 $chunkCellsX" }
+        require(chunkCellsY > 0) { "chunkCellsY 必须为正整数，当前 $chunkCellsY" }
+        require(cellWorldWidth > 0.0) { "cellWorldWidth 必须大于 0，当前 $cellWorldWidth" }
+        require(cellWorldHeight > 0.0) { "cellWorldHeight 必须大于 0，当前 $cellWorldHeight" }
+    }
+
     val chunkWorldWidth: Double = chunkCellsX * cellWorldWidth
     val chunkWorldHeight: Double = chunkCellsY * cellWorldHeight
 

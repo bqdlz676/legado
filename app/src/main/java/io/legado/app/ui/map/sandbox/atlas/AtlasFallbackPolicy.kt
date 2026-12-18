@@ -23,11 +23,16 @@ class AtlasFallbackPolicy {
     var lastFailure: AtlasFailureReason? = null
         private set
 
-    /** 累计失败次数，供壳层提示与后台重试参考。 */
+    /**
+     * 累计失败次数，供壳层提示与后台重试参考。
+     * 语义：策略生命周期内累计计数，[onAtlasSuccess] 不归零——反复降级本身是「图集路径持续
+     * 不可用」的诊断信号，成功后归零会抹掉该信号；若后续需要滑动窗口重试预算，由壳层另设
+     * 窗口计数器，不在本策略内清零。
+     */
     var failureCount: Int = 0
         private set
 
-    /** 图集路径就绪（装箱 / 加载 / 显存均正常）：恢复合批，清原因。 */
+    /** 图集路径就绪（装箱 / 加载 / 显存均正常）：恢复合批，清原因；failureCount 保留累计值。 */
     fun onAtlasSuccess() {
         mode = RenderMode.ATLAS_BATCHED
         lastFailure = null

@@ -83,4 +83,37 @@ class HeightChunkGridTest {
         assertTrue(!grid.inRange(ChunkCoord(10, 0)))
         assertTrue(!grid.inRange(ChunkCoord(0, 10)))
     }
+
+    @Test
+    fun `块单元数或单元尺寸非正数构造即抛异常`() {
+        val bounds = WorldBounds(0.0, 0.0, 100.0, 100.0)
+
+        var thrownOnCellsX = false
+        try {
+            HeightChunkGrid(
+                bounds = bounds,
+                chunkCellsX = 0,
+                chunkCellsY = 10,
+                cellWorldWidth = 1.0,
+                cellWorldHeight = 1.0,
+            )
+        } catch (e: IllegalArgumentException) {
+            thrownOnCellsX = true
+        }
+        assertTrue(thrownOnCellsX)
+
+        var thrownOnCellWidth = false
+        try {
+            HeightChunkGrid(
+                bounds = bounds,
+                chunkCellsX = 10,
+                chunkCellsY = 10,
+                cellWorldWidth = 0.0,
+                cellWorldHeight = 1.0,
+            )
+        } catch (e: IllegalArgumentException) {
+            thrownOnCellWidth = true
+        }
+        assertTrue(thrownOnCellWidth)
+    }
 }

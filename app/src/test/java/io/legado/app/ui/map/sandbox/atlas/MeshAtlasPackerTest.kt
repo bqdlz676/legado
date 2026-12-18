@@ -34,11 +34,13 @@ class MeshAtlasPackerTest {
     }
 
     @Test
-    fun `装不下返回失败并保留已装部分`() {
+    fun `两条装下第三条溢出失败并保留已装部分`() {
+        // 图集 100×100、gap 0：a/b 各 50×100 并排占满首架，c 50×50 开新行纵向溢出。
+        // 样例尺寸与 pack 实际排布逐行核对：a 占 x 0–50，b 占 x 50–100，c 无架可放。
         val entries = listOf(
-            AtlasEntry("a", 60, 60),
-            AtlasEntry("b", 60, 60),
-            AtlasEntry("c", 60, 60),
+            AtlasEntry("a", 50, 100),
+            AtlasEntry("b", 50, 100),
+            AtlasEntry("c", 50, 50),
         )
         val result = MeshAtlasPacker.pack(entries, atlasSize = 100, gapPx = 0)
 
@@ -47,6 +49,25 @@ class MeshAtlasPackerTest {
         assertEquals(AtlasPackFailure.OVERFLOW, failure.reason)
         assertEquals("c", failure.culpritId)
         assertEquals(2, failure.placed.size)
+        assertEquals(listOf("a", "b"), failure.placed.map { it.id })
+    }
+
+    @Test
+    fun `第二条放不下即溢出且已装仅第一条`() {
+        // 两条 60×60 装 100²：a 入首架，b 首架剩余 40px 放不下、新行纵向 60+60=120>100，
+        // 在 b 处即溢出；这是 shelf 排布的真实行为，已装部分仅 a。
+        val entries = listOf(
+            AtlasEntry("a", 60, 60),
+            AtlasEntry("b", 60, 60),
+        )
+        val result = MeshAtlasPacker.pack(entries, atlasSize = 100, gapPx = 0)
+
+        assertTrue(result is AtlasPackResult.Failed)
+        val failure = (result as AtlasPackResult.Failed).failure
+        assertEquals(AtlasPackFailure.OVERFLOW, failure.reason)
+        assertEquals("b", failure.culpritId)
+        assertEquals(1, failure.placed.size)
+        assertEquals("a", failure.placed.first().id)
     }
 
     @Test
