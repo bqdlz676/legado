@@ -55,7 +55,7 @@ class SandboxRigProjectionTest {
         val scale = 400.0 * SandboxRigProjection.RIG_HEIGHT_RATIO
 
         assertTrue("高处向上浮（y 减小）", peak.y < base.y)
-        near(base.y - peak.y, 10.0 * sin(Math.toRadians(tilt)) * scale)
+        near((base.y - peak.y).toDouble(), 10.0 * sin(Math.toRadians(tilt)) * scale)
         assertTrue("高处离俯视相机更近（depth 更小）", peak.depth < base.depth)
         near(base.depth - peak.depth, 10.0 * cos(Math.toRadians(tilt)) * scale)
     }
@@ -94,8 +94,8 @@ class SandboxRigProjectionTest {
 
     @Test
     fun `距离缩放进比例尺且钳制在零点六到一点八`() {
-        val near = SandboxRigProjection(400f, 400f, rig(distance = 100.0))
-        val pNear = near.project(1.0, 0.0, 0.0)
+        val projNear = SandboxRigProjection(400f, 400f, rig(distance = 100.0))
+        val pNear = projNear.project(1.0, 0.0, 0.0)
         near(200.0 + 400.0 * SandboxRigProjection.RIG_HEIGHT_RATIO * 1.8, pNear.x.toDouble())
 
         val far = SandboxRigProjection(400f, 400f, rig(distance = 560.0))
