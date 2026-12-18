@@ -34,14 +34,16 @@ object PublicReviewProjector {
 
     /**
      * 公开序列化：手工拼装极简 JSON，只写白名单键；feedback / reason / author 等键一律不出现。
+     * 白名单 [PublicReviewDto.WHITELIST] 是唯一事实源：写出哪些键、按什么次序，都由它决定。
      */
     fun serialize(dto: PublicReviewDto): String {
-        val fields = listOf<Pair<String, Any>>(
+        val fields: Map<String, Any> = mapOf(
             "rating" to dto.rating,
             "body" to dto.body,
             "time" to dto.time,
         )
-        return fields.joinToString(prefix = "{", postfix = "}") { (key, value) ->
+        return PublicReviewDto.WHITELIST.joinToString(prefix = "{", postfix = "}") { key ->
+            val value = fields.getValue(key)
             val encoded = when (value) {
                 is String -> "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
                 else -> value.toString()

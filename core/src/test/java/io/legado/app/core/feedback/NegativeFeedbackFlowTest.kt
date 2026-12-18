@@ -83,4 +83,20 @@ class NegativeFeedbackFlowTest {
         assertTrue(scope.affectedCategories.contains("未分类"))
         assertFalse(scope.affectedSlots.isEmpty())
     }
+
+    @Test
+    fun confirm_categoryWhitespace_isTrimmedInRecordAndScope() {
+        val record = buildRecord(category = "  玄幻 ")
+        // 记录字段与生效范围必须共用同一裁白口径，两边都不残留首尾空白。
+        assertEquals("玄幻", record.category)
+        assertTrue(record.effectScope.affectedCategories.contains("玄幻"))
+        assertFalse(record.effectScope.affectedCategories.contains("  玄幻 "))
+    }
+
+    @Test
+    fun confirm_blankCategory_recordBlankAndScopeFallsBackToUnclassified() {
+        val record = buildRecord(category = "   ")
+        assertEquals("", record.category)
+        assertTrue(record.effectScope.affectedCategories.contains("未分类"))
+    }
 }

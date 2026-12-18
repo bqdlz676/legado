@@ -156,18 +156,23 @@ object NegativeFeedbackFlow {
         author: String,
         tags: Set<String>,
         createdAtMs: Long,
-    ): NegativeFeedbackRecord = NegativeFeedbackRecord(
-        id = recordId.trim(),
-        targetId = targetId.trim(),
-        targetTitle = targetTitle.trim(),
-        reason = reason,
-        freeText = freeText.trim(),
-        category = category.trim(),
-        author = author.trim(),
-        tags = tags.map { it.trim() }.filter { it.isNotEmpty() }.toSet(),
-        createdAtMs = createdAtMs,
-        status = FeedbackStatus.ACTIVE,
-        effectScope = defaultScope(category),
-        effectCopy = EFFECT_COPY,
-    )
+    ): NegativeFeedbackRecord {
+        // 入口统一裁掉类别首尾空白：记录字段与生效范围必须共用同一口径，
+        // 否则记录写 trimmed、scope 仍收到原始串，空白类别两边对不上。
+        val trimmed = category.trim()
+        return NegativeFeedbackRecord(
+            id = recordId.trim(),
+            targetId = targetId.trim(),
+            targetTitle = targetTitle.trim(),
+            reason = reason,
+            freeText = freeText.trim(),
+            category = trimmed,
+            author = author.trim(),
+            tags = tags.map { it.trim() }.filter { it.isNotEmpty() }.toSet(),
+            createdAtMs = createdAtMs,
+            status = FeedbackStatus.ACTIVE,
+            effectScope = defaultScope(trimmed),
+            effectCopy = EFFECT_COPY,
+        )
+    }
 }

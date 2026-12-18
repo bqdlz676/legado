@@ -64,4 +64,18 @@ class PublicReviewProjectorTest {
         assertFalse(json.contains("作者甲"))
         assertFalse(json.contains("内部作者标识"))
     }
+
+    @Test
+    fun serialize_writesExactlyWhitelistKeys_withWhitelistAsSource() {
+        val dto = PublicReviewProjector.project(source(withFeedback = false))
+        val json = PublicReviewProjector.serialize(dto)
+        // 写出的键集合必须恰好等于白名单：不多写一个非白名单键，也不漏掉白名单键。
+        val written = PublicReviewDto.WHITELIST.filter { json.contains("\"$it\"") }.toSet()
+        assertEquals(PublicReviewDto.WHITELIST, written)
+        // 三字段次序与值保持既定公开契约。
+        assertEquals(
+            "{\"rating\":4,\"body\":\"正文内容\",\"time\":1700000000000}",
+            json,
+        )
+    }
 }
