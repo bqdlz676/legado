@@ -60,27 +60,16 @@ class WebInstancePolicy {
      */
     fun acquire(): String {
         when (state) {
-            InstanceState.IDLE -> {
-                tokenSeq += 1
-                token = newToken()
-                state = InstanceState.IN_USE
-            }
+            InstanceState.IDLE -> rebuildInstance()
             InstanceState.IN_USE -> {
                 // 重复租用：原样复用，不递增序号、不生成新标记。
                 if (token == null) {
                     // 状态与标记不一致属异常中间态：走 kill switch 复位后再建。
                     resetToIdle()
-                    tokenSeq += 1
-                    token = newToken()
-                    state = InstanceState.IN_USE
+                    rebuildInstance()
                 }
             }
-            InstanceState.RELEASED -> {
-                // 释放后再租用：重建单实例，旧标记作废。
-                tokenSeq += 1
-                token = newToken()
-                state = InstanceState.IN_USE
-            }
+            InstanceState.RELEASED -> rebuildInstance()
         }
         return token!!
     }
@@ -105,7 +94,6 @@ class WebInstancePolicy {
      */
     fun prewarm(requested: Int): Boolean {
         // 为什么直接拒绝：预热池会让 WebView 常驻后台，与「单实例、池不预热」口径冲突。
-        if (requested < 0) return false
         return false
     }
 
@@ -116,6 +104,16 @@ class WebInstancePolicy {
     fun resetToIdle() {
         state = InstanceState.IDLE
         token = null
+    }
+
+    /**
+     * 重建唯一存活实例：序号自增、生成新标记、置 IN_USE。
+     * 异常中间态（IN_USE 但标记为空）须先调 [resetToIdle] 复位，再调本方法。
+     */
+    private fun rebuildInstance() {
+        tokenSeq += 1
+        token = newToken()
+        state = InstanceState.IN_USE
     }
 
     /** 生成实例标记；序号内嵌便于测试区分复用与重建。 */

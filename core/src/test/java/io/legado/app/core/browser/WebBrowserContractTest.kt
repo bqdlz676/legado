@@ -101,6 +101,21 @@ class WebBrowserContractTest {
     }
 
     @Test
+    fun `rebuild advances instance sequence while reuse keeps same token`() {
+        val policy = WebInstancePolicy()
+        val first = policy.acquire()
+        // 首次租用：序号 1，标记 web-instance-1。
+        assertEquals("web-instance-1", first)
+        // 重复租用：序号不递增，标记原样复用。
+        assertEquals(first, policy.acquire())
+        policy.release()
+        val rebuilt = policy.acquire()
+        // 释放后重建：序号递增到 2，新标记 web-instance-2。
+        assertEquals("web-instance-2", rebuilt)
+        assertEquals(InstanceState.IN_USE, policy.state())
+    }
+
+    @Test
     fun `reset to idle kill switch clears instance without crash`() {
         val policy = WebInstancePolicy()
         policy.acquire()
