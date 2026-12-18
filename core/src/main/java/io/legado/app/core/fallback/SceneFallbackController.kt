@@ -171,7 +171,8 @@ class SceneFallbackController(
     private fun syncRetryState(reasons: List<FallbackReason>, userChosen: Boolean) {
         val glLost = FallbackReason.GL_LOST in reasons
         when {
-            userChosen && retry.retrying -> retry = RetryState()
+            // 用户自选水墨优先于 GL 丢失：自选态一律无重试（含快照位 inkModeUserChosen=true 与控制器自选两条入口）。
+            userChosen -> retry = RetryState()
             glLost && !retry.retrying ->
                 retry = RetryState(retrying = true, attempts = 0, ticksRemaining = 0)
             !glLost && retry.retrying ->

@@ -127,7 +127,10 @@ class GardenSeasonBridgeTest {
         assertFourDistinct(views.map { it.tempMaxC })
         assertFourDistinct(views.map { it.precipitationLevel })
         assertFourDistinct(views.map { it.precipitationMm })
-        assertFourDistinct(views.map { it.snowDepthCm })
+        // 积雪只可能在冬季非零：前三季雪深同为 0 是正确语义，不参与「四值互异」，改为单点核对。
+        assertEquals("春桃", views[0].symbolName)
+        assertEquals(12.0, views.last().snowDepthCm, 0.0)
+        views.dropLast(1).forEach { assertEquals(0.0, it.snowDepthCm, 0.0) }
 
         views.forEach { assertFalse(it.fellBackToDefault) }
     }
