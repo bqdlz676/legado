@@ -4,7 +4,7 @@ import io.legado.app.core.data.source.AssetSource
 import java.nio.charset.StandardCharsets
 
 /**
- * 一片数据包的清单登记：与契约第四节「每片必备字段」一一对应。
+ * 一片数据包的清单登记：与契约第一节「内容寻址资源清单：sha256 + size + version + 依赖」一一对应。
  *
  * @param packId 片唯一标识；落盘目录与清单索引都以它为准。
  * @param tier 分层档位 P0–P3；调度策略归 [PackTier]。
@@ -12,7 +12,10 @@ import java.nio.charset.StandardCharsets
  * @param sha256 整片十六进制摘要（小写口径，校验侧归一化大小写）。
  * @param memberPaths 解包后落位的成员相对路径；缺一员即整片拒收。
  * @param minCoreVersion 可装载的最低内核版本；版本比对留待装配闸，本件只携带。
- * @param requires 前置片 packId 列表；前置未就绪则本片推迟。
+ * @param requires 前置片 packId 列表；前置未就绪则本片推迟。依赖口径以本字段为准，
+ *        JSON 别名 dependsOn / depends_on 解析后合并进本表，不另立第二份依赖口径。
+ * @param version 单片语义版本号（原始字符串口径，如 "1.0.0"）；旧清单缺该字段回落 [DEFAULT_VERSION]。
+ *        为什么只携带不比较：语义版本大小比对属于装配闸职责，本件与 minCoreVersion 同口径，先把字段冻结落盘。
  * @param memberDigests 成员相对路径 → 成员字节 SHA-256 小写 hex（打包链逐件流式算）；
  *     旧清单缺该字段为空表，读侧按「未做成员摘要比对」处理，不崩、不把在场可读记成摘要完好。
  */
@@ -24,8 +27,14 @@ data class PackSpec(
     val memberPaths: List<String>,
     val minCoreVersion: String,
     val requires: List<String>,
+    val version: String = DEFAULT_VERSION,
     val memberDigests: Map<String, String> = emptyMap(),
-)
+) {
+    companion object {
+        /** 旧清单缺 version 时的基线版本号：语义版本比较前，全部按首版基线对待，不误判为缺失坏包。 */
+        const val DEFAULT_VERSION: String = "1.0"
+    }
+}
 
 /**
  * 数据包清单载入结果。
@@ -84,8 +93,19 @@ data class PackManifest(
                         val hex = PackJson.str(entry.value)?.trim().orEmpty().lowercase()
                         if (rel.isNotEmpty() && hex.isNotEmpty()) rel to hex else null
                     }.toMap()
-                val requires = PackJson.arr(obj["requires"])
+                // 依赖口径：requires 为规范字段；dependsOn / depends_on 为兼容别名，
+                // 合并去重后仍写回 requires，调度侧只读一份依赖表，避免两条口径漂移。
+                val requires = (PackJson.arr(obj["requires"]) +
+                    PackJson.arr(obj["depends_on"] ?: obj["dependsOn"]))
                     .mapNotNull { PackJson.str(it)?.trim()?.takeIf { id -> id.isNotEmpty() } }
+                    .distinct()
+                // 语义版本：字符串原样落盘；JSON 数字（旧清单风格的裸版本号）转字符串；
+                // 缺字段 / 空白 / 畸形一律回落 [PackSpec.DEFAULT_VERSION]，旧清单不因此被跳过。
+                val version = PackJson.str(obj["version"] ?: obj["semantic_version"] ?: obj["semanticVersion"])
+                    ?.trim()
+                    ?.takeIf { it.isNotEmpty() }
+                    ?: PackJson.num(obj["version"])?.toString()
+                    ?: PackSpec.DEFAULT_VERSION
                 specs.add(
                     PackSpec(
                         packId = packId,
@@ -95,6 +115,7 @@ data class PackManifest(
                         memberPaths = members,
                         minCoreVersion = PackJson.str(obj["min_core_version"] ?: obj["minCoreVersion"]).orEmpty(),
                         requires = requires,
+                        version = version,
                         memberDigests = memberDigests,
                     ),
                 )
