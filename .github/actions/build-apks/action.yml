@@ -103,7 +103,7 @@ runs:
     - name: Upload debug APK
       uses: actions/upload-artifact@v4
       with:
-        name: legado-debug-apk
+        name: luowen-debug-apk
         path: app/build/outputs/apk/**/debug/*.apk
         if-no-files-found: error
 

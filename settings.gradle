@@ -73,7 +73,7 @@ dependencyResolutionManagement {
         //maven { url 'https://repo.huaweicloud.com/repository/maven/' }
     }
 }
-rootProject.name = 'legado'
+rootProject.name = 'luowen'
 
 include ':app'
 // 功能内核骨架（2026-11-30）：零平台 import 的纯 JVM 功能包，外部使用者一行依赖接入。
