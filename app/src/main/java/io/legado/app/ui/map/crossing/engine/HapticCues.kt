@@ -106,13 +106,7 @@ object HapticCues {
  * - 分发：壳层拿到非 null 档位后，经 [HapticDispatcher] 回调走 View 级 `performHapticFeedback`；
  *   直用 `Vibrator` 须先补 manifest 的 `VIBRATE` 权限并过权限最小化口径，本单未做、未真机验证。
  */
-class HapticGate(
-    /** 待拍板单点覆盖；缺省取 [Companion.ALLOW_HAPTIC_IN_NON_NORMAL_RINGER]。 */
-    allowHapticInNonNormalRinger: Boolean = ALLOW_HAPTIC_IN_NON_NORMAL_RINGER,
-) {
-
-    /** 非 NORMAL 铃态是否放行触感；供单测 / 后续拍板覆盖。 */
-    private val allowNonNormalRinger: Boolean = allowHapticInNonNormalRinger
+class HapticGate {
 
     /** 终局触感是否已落过一次（排障观测用）。 */
     var finaleAlreadyEmitted: Boolean = false
@@ -152,6 +146,7 @@ class HapticGate(
          * 待拍板单点：非 NORMAL 铃态（SILENT / VIBRATE / UNKNOWN）是否放行触感。
          * - `false` = 从严拦截（本单默认；回源结论建议铃态替代反馈不擅自放宽）；
          * - 若后续规格裁定「铃态 VIBRATE 以触感替代音效」，改这一处为 `true` 即可，调用点不动。
+         * - 闸门只认此 companion 常量单点覆盖，构造不提供按实例覆盖位。
          */
         const val ALLOW_HAPTIC_IN_NON_NORMAL_RINGER: Boolean = false
     }

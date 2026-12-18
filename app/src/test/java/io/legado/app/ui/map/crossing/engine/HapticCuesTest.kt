@@ -89,6 +89,10 @@ class HapticCuesTest {
             "SILENT 铃态从严拦截",
             gate.evaluate(HapticEvent.ENGAGE, mode = SfxMode.ALL, ringer = SfxRingerMode.SILENT),
         )
+        assertNull(
+            "UNKNOWN 铃态从严拦截",
+            gate.evaluate(HapticEvent.ENGAGE, mode = SfxMode.ALL, ringer = SfxRingerMode.UNKNOWN),
+        )
         assertEquals(
             HapticKind.COMBAT_HEAVY,
             gate.evaluate(HapticEvent.ENGAGE, mode = SfxMode.ALL, ringer = SfxRingerMode.NORMAL),
