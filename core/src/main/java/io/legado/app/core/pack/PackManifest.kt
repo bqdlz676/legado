@@ -18,6 +18,9 @@ import java.nio.charset.StandardCharsets
  *        为什么只携带不比较：语义版本大小比对属于装配闸职责，本件与 minCoreVersion 同口径，先把字段冻结落盘。
  * @param memberDigests 成员相对路径 → 成员字节 SHA-256 小写 hex（打包链逐件流式算）；
  *     旧清单缺该字段为空表，读侧按「未做成员摘要比对」处理，不崩、不把在场可读记成摘要完好。
+ * @param schemaVersion 清单 schema 版本号；开放 JSON 口径，版本化并写废弃策略。旧清单缺省 [DEFAULT_SCHEMA_VERSION]。
+ * @param deprecation 废弃策略声明（如 `supported` / `deprecated` + 日落说明）；未废弃为 null。
+ * @param depVersions 依赖包 → 最低满足版本；空表表示只要求在场，不卡版本。
  */
 data class PackSpec(
     val packId: String,
@@ -29,10 +32,16 @@ data class PackSpec(
     val requires: List<String>,
     val version: String = DEFAULT_VERSION,
     val memberDigests: Map<String, String> = emptyMap(),
+    val schemaVersion: Int = DEFAULT_SCHEMA_VERSION,
+    val deprecation: String? = null,
+    val depVersions: Map<String, String> = emptyMap(),
 ) {
     companion object {
         /** 旧清单缺 version 时的基线版本号：语义版本比较前，全部按首版基线对待，不误判为缺失坏包。 */
         const val DEFAULT_VERSION: String = "1.0"
+
+        /** 旧清单缺 schema_version 时的基线版本号：首版 schema，读侧按当前支持口径处理。 */
+        const val DEFAULT_SCHEMA_VERSION: Int = 1
     }
 }
 
@@ -106,6 +115,15 @@ data class PackManifest(
                     ?.takeIf { it.isNotEmpty() }
                     ?: PackJson.num(obj["version"])?.toString()
                     ?: PackSpec.DEFAULT_VERSION
+                // schema 版本：数字字段缺省回落首版；废弃策略与依赖版本表为可选字段。
+                val schemaVersion = PackJson.num(obj["schema_version"] ?: obj["schemaVersion"])
+                    ?.toInt() ?: PackSpec.DEFAULT_SCHEMA_VERSION
+                val deprecation = PackJson.str(obj["deprecation"])?.takeIf { it.isNotBlank() }
+                val depVersions = PackJson.obj(obj["dep_versions"] ?: obj["depVersions"])
+                    .mapNotNull { entry ->
+                        val v = PackJson.str(entry.value)?.trim()?.takeIf { it.isNotEmpty() }
+                        if (entry.key.isNotEmpty() && v != null) entry.key to v else null
+                    }.toMap()
                 specs.add(
                     PackSpec(
                         packId = packId,
@@ -117,6 +135,9 @@ data class PackManifest(
                         requires = requires,
                         version = version,
                         memberDigests = memberDigests,
+                        schemaVersion = schemaVersion,
+                        deprecation = deprecation,
+                        depVersions = depVersions,
                     ),
                 )
             }
