@@ -9,7 +9,7 @@ import org.junit.Test
  * [MemoryGate] 内存峰值三档裁决纯函数单测（纯 JVM）。
  *
  * 断言回源切片-21 §1.7：≤100MB 过；100–120MB 待优化并挂账优化项；>120MB 打回；
- * 边界值 100.0 归过、120.0 归待优化；旧 180MB 口径不在本件出现。
+ * 边界值 100.0 归过、120.0 归待优化；旧单档口径不在本件出现。
  * 每条用例标注「改坏哪条生产规则会让它红」。
  */
 class MemoryGateTest {
@@ -70,7 +70,7 @@ class MemoryGateTest {
 
     @Test
     fun `阈值线与规格三档一致`() {
-        // 红点：阈值常量被改成旧 180MB 红线或其它数值，bench 口径漂移。
+        // 红点：阈值常量被改成旧单档红线或其它数值，bench 口径漂移。
         assertEquals(100.0, MemoryGate.PASS_LIMIT_MB, 0.0001)
         assertEquals(120.0, MemoryGate.REJECT_LIMIT_MB, 0.0001)
     }
