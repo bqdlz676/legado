@@ -24,6 +24,7 @@ import io.legado.app.ui.map.globe.offline.DegradationLevel
 import io.legado.app.ui.map.globe.offline.FallbackDomain
 import io.legado.app.ui.map.globe.render.FrameSnapshot
 import kotlin.math.PI
+import kotlin.math.floor
 import kotlin.math.min
 import kotlin.math.sin
 /** 星空三 pass（§八）：pass1 [SkyBackdropRenderer] 离屏位图；pass2 [SkyLineRenderer] 线框；pass3 [SkyStarSpritePainter] sprite 批绘（4 档 atlas 1/3/5/9px）。跟随相机的 2D 投影背景，不做球壳网格；`SKY_PROJECTION_FAR=900` 只是深度常量。 */
@@ -126,8 +127,21 @@ object SkyCanvasRenderer {
         // 外部金字塔错误提示优先；无外部注入时才回落内置表校验异常口径。
         errorHint = externalPyramidError ?: if (store != null && store.catalog.importAnomalies > 0)
             "星表校验 ${store.catalog.importAnomalies} 处异常，已回落内置兜底；点按重试" else null
-        val key = "${sky.mode}|${sky.cameraYawPitch?.yawDeg}|${sky.cameraYawPitch?.pitchDeg}|" +
-            "${sky.skyBlend}|$widthPx|$heightPx|$lowPower|$offline"
+        // 底图离屏缓存键：只列 SkyBackdropRenderer.render 实际读取的输入。
+        // yawDeg 不进键：网格 / 黄道投影与地平辉光都不读偏航（trace 内偏航俯仰传 0.0）；
+        // skyBlend 不进键：它只缩放地球仪本体（EarthGlobePass），底图不消费。带进键会让
+        // 偏航拖动 / 捏合混合每帧都触发整幅 ARGB_8888 位图重建（C5）。
+        // 连续角度（俯仰 / 下沉角 / 恒星时）按桶分档：稳态命中缓存，拖动时只在越界桶重建；
+        // 桶宽对应参考线 / 辉光带不到一格线宽的位移，半桶误差视觉不可察。
+        val pitchBucket = if (sky.mode == SkyViewMode.SKY_EARTH) {
+            bucketId(sky.cameraYawPitch?.pitchDeg ?: 0.0, BACKDROP_PITCH_BUCKET_DEG)
+        } else 0
+        val dipBucket = if (sky.mode == SkyViewMode.SKY_EARTH) {
+            bucketId(sky.horizonDipDeg.toDouble(), BACKDROP_DIP_BUCKET_DEG)
+        } else 0
+        val lstBucket = bucketId(sky.siderealTimeDeg, BACKDROP_LST_BUCKET_DEG)
+        val key = "${sky.mode.ordinal}|$pitchBucket|$dipBucket|$lstBucket|" +
+            "${sky.pyramidMix}|$widthPx|$heightPx|$lowPower|$offline"
         backdrop = backdropRenderer.render(backdrop, key, sky, widthPx, heightPx, lowPower, offline)
         canvas.drawBitmap(backdrop!!, 0f, 0f, null)
         if (!projectionCacheMatches(sky, store, placeholder, widthPx, heightPx, magLimit, density)) {
@@ -151,6 +165,9 @@ object SkyCanvasRenderer {
         renderAnomalySlots(canvas, sky, projected, nowMs, density)
         renderOverlays(canvas, sky, widthPx, heightPx, labelPaint, density, placeholder)
     }
+    /** 角度分桶 id：负值也按向下取整归桶；桶宽见底部常量。供底图缓存键节流连续角度（C5）。 */
+    private fun bucketId(deg: Double, step: Double): Int = floor(deg / step).toInt()
+
     /** 拾取触点 → 星主键；无命中 -1L。复用本帧 StarPicker 分桶（24dp 网格 / 20dp 半径 / 取最亮，§九.3）。 */
     fun pickStar(x: Float, y: Float): Long = picker?.pickId(x, y) ?: -1L
 
@@ -469,6 +486,15 @@ internal fun skyArgb(token: Long, alphaRatio: Float? = null): Int {
 }
 /** 局部星图请求中的占位进度（0..1）；真实金字塔下载进度由后续接线单回填（§七.4、§九.3）。 */
 private const val LOCAL_CHART_PROGRESS: Float = 0.2f
+
+/** 底图缓存恒星时分桶宽（度）：参考经纬网 / 黄道线宽 0.8–1px、alpha≤0.30，2° 档步在 90° 视场下约 2% 屏宽，半桶位移不可察。 */
+private const val BACKDROP_LST_BUCKET_DEG: Double = 2.0
+
+/** 底图缓存俯仰分桶宽（度）：地上观地平辉光带位置随俯仰移动；1° 档步在 60° 视场下约 1.7% 屏高，拖动时阶梯感不明显。 */
+private const val BACKDROP_PITCH_BUCKET_DEG: Double = 1.0
+
+/** 底图缓存地平下沉角分桶宽（度）：下沉角装配期基本不变，1° 档步足够覆盖装配误差。 */
+private const val BACKDROP_DIP_BUCKET_DEG: Double = 1.0
 
 /** 观测金针长度 dp（§八.11）。 */
 private const val NEEDLE_LEN_DP: Float = 12f

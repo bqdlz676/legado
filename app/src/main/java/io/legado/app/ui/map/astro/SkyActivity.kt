@@ -223,7 +223,12 @@ private fun SkyScreen(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
-    val store = remember { StarStoreProvider.get(context.assets) }
+    // 星表解析挪 IO（H5）：组合期先置 null，后台取数回填；未就位期间走占位散点兜底，不空白、不崩。
+    // remember + provider 进程缓存保证重组 / 二次进入不重复读盘。
+    var store by remember { mutableStateOf<StarStore?>(null) }
+    LaunchedEffect(Unit) {
+        store = StarStoreProvider.getAsync(context.assets)
+    }
     var yawDeg by remember { mutableStateOf(initialYaw) }
     var pitchDeg by remember { mutableStateOf(initialPitch) }
     var zoom by remember { mutableStateOf(1f) }
@@ -380,7 +385,7 @@ private fun SkyScreen(
  */
 @Composable
 private fun SkyCanvas(
-    store: StarStore,
+    store: StarStore?,
     yawDeg: Double,
     pitchDeg: Double,
     zoom: Float,
@@ -416,7 +421,8 @@ private fun SkyCanvas(
             lstDeg = lstDeg,
         )
 
-        if (store.isPlaceholder) {
+        // 目录未就位（null）或占位态：都回落种子散点兜底，口径一致。
+        if (store == null || store.isPlaceholder) {
             drawProgrammaticField(yawDeg, pitchDeg, baseFocal * zoom, w, h, lstDeg, observerLat, observerLon)
             return@Canvas
         }

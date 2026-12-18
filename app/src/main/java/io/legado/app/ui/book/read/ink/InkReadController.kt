@@ -38,12 +38,14 @@ import io.legado.app.utils.getPrefBoolean
 import io.legado.app.utils.getPrefString
 import io.legado.app.utils.putPrefBoolean
 import io.legado.app.utils.putPrefString
+import io.legado.app.utils.runCatchingCancellable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 /**
@@ -123,8 +125,24 @@ class InkReadController(
      */
     private val scanScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    /**
+     * 气泡交互协程作用域：点按 / 候选切换的重计算在 [withContext(Dispatchers.Default)] 里离主线程，
+     * 协程默认挂主线程调度，算完回填 [bubbleContent] 仍回主线程写状态；release 时整体 cancel。
+     * 为什么独立于 [scanScope]：被动扫描是章级长任务，气泡是点级短任务，生命周期互不拖累。
+     */
+    private val bubbleScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
     /** 当前章被动扫描任务引用：切章 / 摘挂前 cancel，旧章匹配结果不得写入新章记录。 */
     private var appearanceScanJob: Job? = null
+
+    /** 气泡解析在途任务引用：新点按 / 候选切换先取消旧任务，旧结果不得回填新选中。 */
+    private var bubbleJob: Job? = null
+
+    /**
+     * 气泡请求代际计数：每次点按 / 切换 +1；回填前比对代际，
+     * 防止并发乱序下先发起的慢任务后完成，把旧气泡盖到用户最新选中上。
+     */
+    private var bubbleSeq: Long = 0L
 
     /** 已扫描完成（或已启动扫描）的章 id：同一章重复回源不重复扫；写层另有同书同章去重兜底。 */
     private var lastScannedChapterId: String? = null
@@ -914,7 +932,7 @@ class InkReadController(
     }
 
     override fun requestBubble(hit: CharHit) {
-        // 点字墨爆：独立 100ms 字面冲击，挂在字心；与气泡 250ms 入场动画互不挂接。
+        // 点字墨爆与音效属即时 UI 反馈，留在主线程立即触发，不等后台解析，避免点按手感滞后。
         val anchor = hit.anchor
         pageView.burstAt((anchor.left + anchor.right) / 2f, (anchor.top + anchor.bottom) / 2f)
         SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_BUBBLE_INK)
@@ -923,14 +941,30 @@ class InkReadController(
         val branchPageIndex = branchSession?.current?.pageIndex ?: engine?.currentPage?.pageIndex ?: 0
         val cacheKey = "$chapterUrl:$branchPageIndex:${hit.paragraphText}:${hit.pos}"
         val cached = bubbleCache[cacheKey]
-        val content = cached ?: runCatching {
-            BubbleResolver.resolve(hit.paragraphText, hit.pos, ContextAnchor)
-        }.getOrNull()
-        // Resolver 内部由 Missing 兜底、正常不返回 null；极端兜底为空则关闭气泡，不出空气泡。
-        if (cached == null && content != null) bubbleCache[cacheKey] = content
-        bubbleContent = content
-        // 人物命中即登记出场（复用 Resolver 已识别结果，不另做全量扫描）；非人物 / 未命中档案静默跳过。
-        content?.let { registerAppearance(it, hit) }
+        if (cached != null) {
+            // 热缓存命中：与旧口径一致，主线程同步回填，不进后台协程。
+            bubbleContent = cached
+            registerAppearance(cached, hit)
+            return
+        }
+
+        // 冷路径：解析链多槽遍历 + 索引查表是 CPU 密集活，挪到 Default 调度；
+        // 先取消在途旧任务并递增代际号，旧协程回填前校验代际，防止并发乱序把旧气泡盖到新选中。
+        bubbleJob?.cancel()
+        val seq = ++bubbleSeq
+        bubbleJob = bubbleScope.launch {
+            val content = withContext(Dispatchers.Default) {
+                // 解析链内部已按槽位兜底；此处只兜调度层异常，取消异常不吞（随协程取消上抛）。
+                runCatchingCancellable {
+                    BubbleResolver.resolve(hit.paragraphText, hit.pos, ContextAnchor)
+                }.getOrNull()
+            }
+            // 回到主线程回填：代际不符说明已有更新的点按 / 切换，本结果作废，不回填、不登记出场。
+            if (seq != bubbleSeq) return@launch
+            if (content != null) bubbleCache[cacheKey] = content
+            bubbleContent = content
+            content?.let { registerAppearance(it, hit) }
+        }
     }
 
     /**
@@ -1051,17 +1085,26 @@ class InkReadController(
     fun switchCandidate(candidate: BubbleCandidate) {
         val token = candidate.query.trim()
         if (token.isEmpty()) return
-        val content = runCatching {
-            BubbleResolver.queryToken(token, ContextAnchor)
-        }.getOrNull() ?: return
-        val anchored = candidate.personId?.takeIf { it.isNotBlank() }?.let { pid ->
-            content.copy(
-                actions = content.actions.map { action ->
-                    if (action is Action.OpenPerson) action.copy(personId = pid) else action
-                },
-            )
-        } ?: content
-        bubbleContent = anchored
+        // 候选切换同样走后台解析；旧在途任务取消，代际号防乱序回填覆盖当前气泡。
+        bubbleJob?.cancel()
+        val seq = ++bubbleSeq
+        bubbleJob = bubbleScope.launch {
+            val content = withContext(Dispatchers.Default) {
+                runCatchingCancellable {
+                    BubbleResolver.queryToken(token, ContextAnchor)
+                }.getOrNull()
+            } ?: return@launch
+            // 代际不符：已有更新的点按 / 切换，保留当前气泡，不被旧候选结果覆盖。
+            if (seq != bubbleSeq) return@launch
+            val anchored = candidate.personId?.takeIf { it.isNotBlank() }?.let { pid ->
+                content.copy(
+                    actions = content.actions.map { action ->
+                        if (action is Action.OpenPerson) action.copy(personId = pid) else action
+                    },
+                )
+            } ?: content
+            bubbleContent = anchored
+        }
     }
 
     /**
@@ -1170,6 +1213,9 @@ class InkReadController(
         // 摘挂被动扫描：先 cancel 在跑任务，再整体关扫描作用域，避免后台协程持有已销毁宿主继续写表。
         appearanceScanJob?.cancel()
         scanScope.cancel()
+        // 摘挂气泡交互：在途解析任务取消并关闭气泡作用域，旧结果不回填已销毁页面。
+        bubbleJob?.cancel()
+        bubbleScope.cancel()
         bubbleCache.clear()
         bubbleContent = null
         onReadAloudToggle = null

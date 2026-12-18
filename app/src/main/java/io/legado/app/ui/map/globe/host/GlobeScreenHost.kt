@@ -73,6 +73,7 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * 3D 地球仪 Compose 自绘壳（ui/map/globe/host 独占，切片 17 / 18 / 19 / 20）。
@@ -147,7 +148,12 @@ fun GlobeScreenHost(
             observerIsDefault = false
         }
     }
-    var starStore by remember { mutableStateOf(StarStoreProvider.get(context.assets)) }
+    // 星表解析挪 IO（H5）：组合期先置 null，后台取数回填；渲染层见 null 走占位散点兜底，不空白、不崩。
+    // remember 持有状态，重组不重复读盘；provider 进程内缓存保证二次进入 / 并发首调不重复解析。
+    var starStore by remember { mutableStateOf<StarStore?>(null) }
+    LaunchedEffect(Unit) {
+        starStore = StarStoreProvider.getAsync(context.assets)
+    }
     // 切片-17 覆盖图：装配期解码 512×512 覆盖栅格注入门面；缺件 / 损坏回退程序化 fbm，不空白。
     LaunchedEffect(Unit) {
         host.landCoverPixels = LandCoverAssets.loadPixels(context.assets)
@@ -168,7 +174,8 @@ fun GlobeScreenHost(
         SkyInputHandler(
             controller = host.controller,
             renderer = SkyCanvasRenderer,
-            pyramidLoader = { level -> starStore.ensurePyramid(level, StarStoreProvider.pyramidCacheDir) },
+            // 星表未就位时金字塔加载入口返回 null：处理器按缺片 Missing 兜底，不崩。
+            pyramidLoader = { level -> starStore?.ensurePyramid(level, StarStoreProvider.pyramidCacheDir) },
             onPyramidError = { msg -> SkyCanvasRenderer.externalPyramidError = msg },
             // 下载 / 落盘 / 解析走 IO 协程；四态结果回主线程分流，主线程不做网络 IO。
             backgroundRunner = { block -> scope.launch(Dispatchers.IO) { block() } },
@@ -195,14 +202,34 @@ fun GlobeScreenHost(
             }
         }
     }
-    bindPyramidProgress(starStore)
-    SkyCanvasRenderer.retryAction = {
-        StarStoreProvider.invalidate()
-        starStore = StarStoreProvider.get(context.assets)
-        bindPyramidProgress(starStore)
-        // 重试后清掉旧外部错误提示与进度面，避免上一轮坏片文案残留。
-        SkyCanvasRenderer.externalPyramidError = null
-        SkyCanvasRenderer.externalPyramidProgress = -1f
+    // 星表异步就位 / 重试换新目录后重挂进度钩子；未就位不挂，空表无回调可绑。
+    LaunchedEffect(starStore) {
+        starStore?.let(bindPyramidProgress)
+    }
+    // H7：重试闭包捕获本组合的 state setter / context / scope；挂在单例渲染面上必须随组合回收，
+    // 否则单例长期持有 Activity / Composable 作用域造成泄漏。
+    DisposableEffect(Unit) {
+        val retry: () -> Unit = {
+            StarStoreProvider.invalidate()
+            // 重试解析同样走 IO：清缓存后后台重建，回主线程回填新目录并重挂进度钩子；主线程不读盘。
+            scope.launch(Dispatchers.IO) {
+                val fresh = StarStoreProvider.getAsync(context.assets)
+                withContext(Dispatchers.Main) {
+                    starStore = fresh
+                    bindPyramidProgress(fresh)
+                    // 重试后清掉旧外部错误提示与进度面，避免上一轮坏片文案残留。
+                    SkyCanvasRenderer.externalPyramidError = null
+                    SkyCanvasRenderer.externalPyramidProgress = -1f
+                }
+            }
+        }
+        SkyCanvasRenderer.retryAction = retry
+        onDispose {
+            // 引用同一性守卫：只在当前 lambda 未被其它并发宿主替换时置 null，避免误清兄弟槽位的注入。
+            if (SkyCanvasRenderer.retryAction === retry) {
+                SkyCanvasRenderer.retryAction = null
+            }
+        }
     }
 
     // 帧节拍：推进门面一帧并取回不可视快照；离开组合时循环随 LaunchedEffect 取消，不白烧 GPU。
@@ -621,11 +648,13 @@ fun GlobeScreenHost(
         var sheetHidden by remember { mutableStateOf(false) }
         LaunchedEffect(sheetSelectedId) { sheetHidden = false }
         // 星卡开着时返回键先收卡：与月令卡同一分层口径，不让「返回」直接把整页退掉。
-        BackHandler(enabled = sheetSelectedId != null && !sheetHidden) { sheetHidden = true }
-        if (sheetSelectedId != null && !sheetHidden) {
+        // 星表未就位（starStore 为 null）时不出卡：选中态由门面自持，目录回填后下一帧照常可选。
+        val loadedStore = starStore
+        BackHandler(enabled = sheetSelectedId != null && !sheetHidden && loadedStore != null) { sheetHidden = true }
+        if (sheetSelectedId != null && !sheetHidden && loadedStore != null) {
             SkySheet(
                 selectedId = sheetSelectedId,
-                store = starStore,
+                store = loadedStore,
                 nameProvider = skyNames,
                 onDismiss = {
                     // 关闭意图回传门面：清选中 id；相机姿态 / 距离一字不写回；本地隐藏卡片。
@@ -647,7 +676,7 @@ private fun GlobeCanvas(
     snapshot: FrameSnapshot,
     viewport: Pair<Float, Float>,
     labelPaint: Paint,
-    store: StarStore,
+    store: StarStore?,
     density: Float,
 ) {
     val (w, h) = viewport

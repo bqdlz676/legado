@@ -1,5 +1,6 @@
 package io.legado.app.help.bubble
 
+import io.legado.app.constant.AppLog
 import io.legado.app.help.allusion.AllusionAnchorProvider
 import io.legado.app.help.artifact.provider.RegistryEntityProvider
 import io.legado.app.help.chrono.Chronology
@@ -7,6 +8,7 @@ import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.dict.ChineseDict
 import android.content.Context
 import java.util.LinkedHashMap
+import kotlinx.coroutines.CancellationException
 
 /**
  * 气泡系统唯一解析入口（规格切片-02 §2「识别优先级」）。
@@ -81,9 +83,16 @@ class BubbleResolverImpl(
         val key = cacheKey(paragraph, safePos, anchor)
         synchronized(cache) { cache[key]?.let { return it } }
 
-        val result = runCatching { dispatch(paragraph, safePos, anchor) }
-            .getOrNull()
-            ?: missing(tokenFallback, anchor)
+        val result = try {
+            dispatch(paragraph, safePos, anchor)
+        } catch (e: CancellationException) {
+            // 协程取消必须原样上抛：吞掉会让后台取消失效，旧结果回填到已取消 / 已销毁页面。
+            throw e
+        } catch (e: Throwable) {
+            // 其余异常按既有口径兜成 Missing 气泡；记一条日志便于回溯坏数据，正常路径不刷日志。
+            AppLog.put("气泡解析失败：${e.localizedMessage}", e)
+            null
+        } ?: missing(tokenFallback, anchor)
 
         synchronized(cache) { cache[key] = result }
         return result
@@ -146,8 +155,19 @@ class BubbleResolverImpl(
             allowNotebook = true,
         )
 
+    /**
+     * 单槽位查询兜底：[CancellationException] 原样上抛保证协程取消失效不被掩盖；
+     * 其余异常记日志后回 null 交下一个优先级槽，不抛进 Resolver、不中断整条优先级链。
+     */
     private inline fun safe(block: () -> BubbleContent?): BubbleContent? =
-        runCatching(block).getOrNull()
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            AppLog.put("气泡槽位查询失败：${e.localizedMessage}", e)
+            null
+        }
 
     private fun cacheKey(paragraph: String, pos: Int, anchor: ContextAnchor): String =
         "${paragraph.hashCode()}:${paragraph.length}:$pos:${anchor.getYear()}:${anchor.state}"

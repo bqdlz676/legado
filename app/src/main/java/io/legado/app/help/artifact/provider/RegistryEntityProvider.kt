@@ -1,5 +1,6 @@
 package io.legado.app.help.artifact.provider
 
+import io.legado.app.constant.AppLog
 import io.legado.app.help.artifact.ArtifactCategory
 import io.legado.app.help.artifact.ArtifactFallback
 import io.legado.app.help.artifact.ArtifactRoute
@@ -11,6 +12,8 @@ import io.legado.app.help.artifact.registry.ArtifactRegistration
 import io.legado.app.help.artifact.registry.ArtifactRegistry
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.contract.BubbleContent
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CancellationException
 
 /**
  * D16 通用 [EntityProvider] 注册表路由实现（本片第 2 片：十八类注册 + 路由 + 懒加载 + 种子）。
@@ -45,7 +48,11 @@ class RegistryEntityProvider(
      */
     private class IndexSlot(val entries: List<ArtifactEntry>, val index: ArtifactAcIndex)
 
-    private val indexCache = mutableMapOf<String, IndexSlot>()
+    /**
+     * 索引缓存：为什么用 [ConcurrentHashMap]——查询可能在 Default 调度并发触发，普通 mutableMapOf
+     * 读写有竞态；分段锁粒度小，不引入主线程粗锁争用。
+     */
+    private val indexCache = ConcurrentHashMap<String, IndexSlot>()
 
     /**
      * 懒构建：首次按类查询时从已加载词表建一次 AC 索引；词表引用相同则复用，引用不同则重建。
@@ -92,24 +99,39 @@ class RegistryEntityProvider(
         }
 
         val matched = mutableListOf<Pair<ArtifactRegistration, ArtifactEntry>>()
+        // 同类并查跨登记去重：同一条目挂在多条登记下时只算一次，候选与首条取首不重复计数。
+        val matchedEntryIds = HashSet<String>()
         for (reg in registrations) {
             // 懒加载：命中才 load；策略缺失视为已驻留；加载异常不阻断查询链路。
             reg.category?.let { category ->
-                runCatching {
+                try {
                     if (loadStrategy != null && !loadStrategy.isLoaded(category)) {
                         loadStrategy.loadIfNeeded(category)
                     }
+                } catch (e: CancellationException) {
+                    // 协程取消必须原样上抛：吞掉会让后台取消失效。
+                    throw e
+                } catch (e: Throwable) {
+                    AppLog.put("名物懒加载失败 $category：${e.localizedMessage}", e)
                 }
             }
 
             // 条目读取：表缺失 / 资产损坏 / 解析异常统一退为空列表 → 该类下面继续找，不中断并查。
-            val entries = runCatching { seedSource.entriesFor(reg.id) }
-                .getOrDefault(emptyList())
+            val entries = try {
+                seedSource.entriesFor(reg.id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                AppLog.put("名物条目读取失败 ${reg.id}：${e.localizedMessage}", e)
+                emptyList()
+            }
             if (entries.isEmpty()) continue
 
             // 内部检索替换为 AC 索引整串相等匹配；口径与旧线性 filter 一致（主名相等或别名整词相等），
             // 候选顺序保持种子序；全文最长匹配扫描能力见 [ArtifactAcIndex.scanLongest]，供后续索引片使用。
-            indexFor(reg.id, entries).exactMatches(clean).forEach { matched += reg to it }
+            indexFor(reg.id, entries).exactMatches(clean).forEach { entry ->
+                if (matchedEntryIds.add(entry.id)) matched += reg to entry
+            }
         }
         if (matched.isEmpty()) {
             return ArtifactFallback.notFound(clean, registration.category, FallbackState.NO_DATA).content

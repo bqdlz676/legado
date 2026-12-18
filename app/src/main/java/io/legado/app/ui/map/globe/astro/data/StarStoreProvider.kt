@@ -4,6 +4,8 @@ import android.content.res.AssetManager
 import io.legado.app.data.entities.ConstellationLineEntity
 import io.legado.app.ui.map.globe.astro.layer.FieldEntry
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * 星表懒加载门面（接线层，§十二.5）：`assets/astro/stars.csv` → [StarCatalog.fromAssets]
@@ -47,23 +49,45 @@ object StarStoreProvider {
 
     /**
      * 取星表；首次调用同步解析 assets，之后直接返回缓存。
+     * 保留给非组合路径 / 纯 JVM 单测；Compose 宿主请走 [getAsync]，避免主线程同步读盘解析（H5）。
      * @param assets Compose 侧 `LocalContext.current.assets`；null 时目录进占位态。
      */
     fun get(assets: AssetManager?): StarStore {
         cached?.let { return it }
         synchronized(lock) {
             cached?.let { return it }
-            val catalog = StarCatalog.fromAssets(assets)
-            // 接线期把当前远程基址带进目录层；目录层自身不持有默认分支地址。
-            catalog.pyramidRemoteBase = pyramidRemoteBase
-            val entries = loadFieldEntries(assets)
-            val members = loadMemberMap(assets)
-            val lines = loadConstellationLines(assets)
-            val store = StarStore(catalog, null, null, null, entries, members, emptyList(), lines)
-            attempted = true
-            cached = store
-            return store
+            return buildStore(assets)
         }
+    }
+
+    /**
+     * 异步取星表：CSV 读盘 / 解析切到 [Dispatchers.IO]，组合期不阻塞主线程；
+     * 进程内缓存命中时零 IO 直接返回。并发首调在同一把锁内二次复核，不会重复解析。
+     * 取消口径：读盘为阻塞 IO，块内不可中断，跑完才回填缓存；取消发生在进入块之前则不启动解析。
+     * 对外字段（[pyramidCacheDir] / [pyramidRemoteBase] / [invalidate]）与同步口径不变。
+     */
+    suspend fun getAsync(assets: AssetManager?): StarStore {
+        cached?.let { return it }
+        return withContext(Dispatchers.IO) {
+            synchronized(lock) {
+                cached?.let { return@withContext it }
+                buildStore(assets)
+            }
+        }
+    }
+
+    /** 锁内装配目录：星表 + 分野 / 成员 / 连线三张内置表；失败口径由 StarCatalog 与各 load 回落兜底，不抛。 */
+    private fun buildStore(assets: AssetManager?): StarStore {
+        val catalog = StarCatalog.fromAssets(assets)
+        // 接线期把当前远程基址带进目录层；目录层自身不持有默认分支地址。
+        catalog.pyramidRemoteBase = pyramidRemoteBase
+        val entries = loadFieldEntries(assets)
+        val members = loadMemberMap(assets)
+        val lines = loadConstellationLines(assets)
+        val store = StarStore(catalog, null, null, null, entries, members, emptyList(), lines)
+        attempted = true
+        cached = store
+        return store
     }
 
     /** 错误态重试：清掉缓存与已试标志，下次 [get] 重新解析内置表（§七.7 一次性提示可重试）。 */
