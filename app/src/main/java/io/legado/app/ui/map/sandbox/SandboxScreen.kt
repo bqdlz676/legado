@@ -44,7 +44,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.CornerRadius
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -365,8 +369,8 @@ private fun LiteratureOverlay(
             .fillMaxSize()
             .pointerInput(marks) {
                 detectTapGestures { offset ->
-                    val rx = offset.x / size.width.coerceAtLeast(1f)
-                    val ry = offset.y / size.height.coerceAtLeast(1f)
+                    val rx = offset.x / size.width.toFloat().coerceAtLeast(1f)
+                    val ry = offset.y / size.height.toFloat().coerceAtLeast(1f)
                     val hit = LiteratureSceneAdapter.hitMark(marks, rx, ry)
                     // 点中标记 → 选中；点空地 → 收起当前卡（对齐既有沙盘点空地取消选中口径）。
                     if (hit != null) onMarkTap(hit.id) else onDismiss()
@@ -389,7 +393,7 @@ private fun LiteratureOverlay(
                 if (bmp != null) {
                     drawImage(
                         bmp,
-                        dstOffset = Offset(rect.left, rect.top),
+                        dstOffset = IntOffset(rect.left.toInt(), rect.top.toInt()),
                         dstSize = IntSize(rect.width.toInt(), rect.height.toInt()),
                     )
                 } else {
