@@ -118,8 +118,9 @@ class CampaignController private constructor(
      * M9/GOTY-22：本回合各据守方裁决出的据点增益缓存（阵营 id → [StrongholdBonus.Bonus]）。
      * 每回合由 [updateCaptureTracker] 与分支恢复路径刷新；只存纯防御系数与疲劳缓解量，
      * 不改兵力、不回写 [pointHolders] / [captureHold] 两张表。
-     * 消费口待接：交战损耗经 CombatResolver 链路、疲劳缓解经 MoraleSystem 推进（见交付报告缺口）；
-     * 基线这两条入口尚未承接系数 / 缓解量参数，本缓存先落可用状态，不绕过既有守恒收口。
+     * 消费口（P3-17 已接通）：交战损耗经 [CombatResolver] 守方效率链叠乘防御系数；
+     * 疲劳缓解经 [MoraleSystem.advance] 疲劳通道合并。无据守 / 未达阈值时 helper 回落
+     * 1.0 / 0.0，控制器侧不另判。
      */
     internal val strongholdBonusBySide: MutableMap<String, StrongholdBonus.Bonus> = mutableMapOf()
     // B8R6：条目为结构化 EventEntry（阵营归属 + 文案）；脚本 / 结算类系统条目归属 NEUTRAL，
@@ -333,7 +334,10 @@ class CampaignController private constructor(
         }
 
         for (corps in corps) {
-            val effect = MoraleSystem.advance(corps, marchCells[corps.id] ?: 0, dailyMaxCells(corps))
+            // P3-17：据点疲劳缓解量取本回合增益缓存；无据守 / 未达阈值回落 0.0，控制器不另判；
+            // 缓解在 MoraleSystem 内与行军 / 断粮疲劳合并并钳位，不出负疲劳、不动兵力。
+            val relief = strongholdBonusFor(corps.sideId)?.fatigueRelief ?: 0.0
+            val effect = MoraleSystem.advance(corps, marchCells[corps.id] ?: 0, dailyMaxCells(corps), relief)
             if (effect.disbanded) logFor(corps, "${corps.name} 士气溃散，解散退出战场")
             else if (effect.moraleDropped) logFor(corps, "${corps.name} 疲劳过重，士气下降一级")
         }
@@ -728,8 +732,12 @@ class CampaignController private constructor(
         // 五参重载：守方据守地形取其当前格面类别（山地/丘陵抬高守方效率）；兵种相克、临战士气、
         // 断粮惩罚三类系数由 resolver 从双方 Corps 自身读数叠乘，控制器不另传。伏击 ×2.0、高地 ×1.5
         // 既有倍率不变。适用条件：仅遭遇战结算；守方已站定的格面即其据守地形，退却落点另行移动。
+        // P3-17：守方据点防御系数取本回合增益缓存（上一回合末投影）；无据守 / 未达阈值时 helper 已
+        // 回落 1.0，控制器不另判；系数只叠入守方效率链，不改兵力。
+        val defenderBonus = strongholdBonusFor(target.sideId)
         val outcome = CombatResolver.resolve(
             corps, target, ambushed, highGroundDef, map.kindAt(target.position),
+            defenderBonus?.defenseCoefficient ?: 1.0,
         )
 
         corps.applyLoss(outcome.attackerLoss)

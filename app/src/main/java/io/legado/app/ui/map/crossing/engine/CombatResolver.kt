@@ -9,10 +9,10 @@ import io.legado.app.ui.map.crossing.model.TerrainKind
  * 遭遇战结算（纯 JVM，§三 第 4 步 兰彻斯特简化；GOTY M5 交战修正矩阵）。
  *
  * 战斗力 = 兵力平方 × 伏击/高地既有倍率 × 四类表驱动效率修正（兵种相克、临战士气、
- * 断粮惩罚、地形据守）。伏击 ×2.0、高地 ×1.5、损耗率 0.4 为既有口径，新表只在其上
- * 叠乘，不覆盖、不削弱既有倍率。伤亡按双方战斗力占比分摊基础交战损耗；败方后撤 1 格 +
- * 士气降一级由调用侧执行。本对象只算损耗数值，不改军队状态，便于单测穷举兵力比 / 伏击 /
- * 高地 / 修正组合。
+ * 断粮惩罚、地形据守）× 守方据点防御系数（P3-17，缺省 1.0 不叠层）。伏击 ×2.0、高地 ×1.5、
+ * 损耗率 0.4 为既有口径，新表只在其上叠乘，不覆盖、不削弱既有倍率。伤亡按双方战斗力占比分摊
+ * 基础交战损耗；败方后撤 1 格 + 士气降一级由调用侧执行。本对象只算损耗数值，不改军队状态，
+ * 便于单测穷举兵力比 / 伏击 / 高地 / 修正组合。
  */
 object CombatResolver {
 
@@ -43,6 +43,9 @@ object CombatResolver {
      * 五参入口：显式传入守方据守地形类别。
      *
      * @param defenderTerrain 守方所在格面类别；山地 / 丘陵据守抬高守方效率，其余中性。
+     * @param defenderStrongholdDefense 守方据点防御系数（P3-17）：来自控制器据点增益缓存，
+     *        缺省 1.0 表示无据点增益；叠乘在守方效率链既有层之上，钳在 1.0..[HIGH_GROUND_MULTIPLIER]，
+     *        不覆盖伏击 / 高地 / 地形既有倍率。攻方效率链不读此系数。
      */
     fun resolve(
         attacker: Corps,
@@ -50,6 +53,7 @@ object CombatResolver {
         ambushed: Boolean,
         highGroundDef: Boolean,
         defenderTerrain: TerrainKind,
+        defenderStrongholdDefense: Double = 1.0,
     ): Outcome {
         val effA = attacker.strength * attacker.strength
             .times(if (ambushed) AMBUSH_MULTIPLIER else 1.0)
@@ -62,6 +66,8 @@ object CombatResolver {
             .times(moraleFactor(defender.morale))
             .times(supplyCutFactor(defender))
             .times(terrainDefFactor(defenderTerrain))
+            // 据点防御系数叠乘位（P3-17）：仅作用于守方效率；兜底钳位防止坏入参越档。
+            .times(defenderStrongholdDefense.coerceIn(1.0, HIGH_GROUND_MULTIPLIER))
         val effSum = effA + effD
 
         // 基础交战损耗池：双方当前兵力均值 × 损耗率，再按战斗力占比分配。
