@@ -46,7 +46,7 @@ class DownloadStateMachineTest {
         assertTrue(rejected is TransitionOutcome.Rejected)
         val r = rejected as TransitionOutcome.Rejected
         assertEquals(DownloadPhase.INSTALLED, r.phase)
-        assertTrue(r.diagnostic.contains("INSTALLED"))
+        assertTrue(r.diagnostic.contains("已完成"))
         assertTrue(r.allowed.isNotEmpty())
         assertEquals(DownloadPhase.INSTALLED, machine.phase)
     }
