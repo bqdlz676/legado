@@ -203,6 +203,18 @@ class CampaignFireAttackWeatherTest {
     }
 
     @Test
+    fun `玩家下令火攻 目标已出局 记告警返回 null 不抛`() {
+        val controller = CampaignController.load(weatherJson(wind = 8.0, temp = 35.0), null)
+        controller.corps.first { it.id == "c_fire" }.disband()
+
+        assertNull("已出局目标不得重复结算", controller.issueFireAttack("c_fire"))
+        assertNull("目标 id 为 null 记告警返回 null", controller.issueFireAttack(null))
+        val texts = controller.snapshot().events.map { it.text }
+        assertTrue("出局告警须落日志", texts.any { it.contains("失去作战能力") })
+        assertTrue("null 目标告警须落日志", texts.any { it.contains("全局") })
+    }
+
+    @Test
     fun `玩家命令与脚本事件 同风温同目标 产出同一 Outcome 逐字段相等`() {
         val script = CampaignController.load(weatherJson(wind = 8.0, temp = 35.0), null)
         val command = CampaignController.load(weatherJson(wind = 8.0, temp = 35.0), null)
