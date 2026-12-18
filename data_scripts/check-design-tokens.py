@@ -15,8 +15,8 @@
     （当前用于旧 ≤180MB 红线清零，切片-21:27 要求 grep 0 残留）。
   - `--emit [输出路径]`：从源码 token 文件抽取常量生成初版契约骨架（draft），
     供人工审；默认拒绝覆盖锁定契约，需 `--force`。
-  - `--selftest`：/tmp 夹具四通路——全一致 PASS；改一个 hex 判红；改一个时长判红；
-    删一个项判红；跑完自删夹具。
+  - `--selftest`：/tmp 夹具六通路——全一致 PASS；改一个 hex 判红；改一个时长判红；
+    删一个项判红；契约值 null 豁免不崩；source null 判红不崩；跑完自删夹具。
   - `--sweep-literals`：启发式扫组件层内联裸色值 / 裸尺寸字面量（token 定义文件豁免），
     只出 WARN 候选清单，不置 FAIL（AST 级识别留待后续工单）。
 
@@ -77,6 +77,9 @@ def parse_numeric(text: str, kind: str):
 
 def parse_value(kind: str, rhs: str):
     """按 kind 把源码 RHS 解析成可比较值；解析失败返回 ('unparseable', 原文)。"""
+    # 空值兜底：源码未抽出 / 解析拿不到 RHS 时不能对 None 跑正则，标不可解析交诊断行
+    if rhs is None:
+        return ("unparseable", "")
     if kind == "argb":
         m = ARGB_RE.search(rhs)
         if m:
@@ -97,7 +100,9 @@ def parse_value(kind: str, rhs: str):
 
 
 def to_expected(kind: str, value):
-    """把契约 JSON 里的期望值转成与源码同型的比较值。"""
+    """把契约 JSON 里的期望值转成与源码同型的比较值；None 原样回传交上游豁免。"""
+    if value is None or kind is None:
+        return None
     if kind == "argb":
         if isinstance(value, str) and value.lower().startswith("0x"):
             return int(value, 16)
@@ -112,6 +117,9 @@ def to_expected(kind: str, value):
 
 
 def values_equal(kind: str, expected, actual) -> bool:
+    # 空值不可比：任一侧拿不到值都不判等，交上游出诊断行，不对 None 做数值/长度操作
+    if actual is None or expected is None:
+        return False
     if isinstance(actual, tuple) and actual[0] == "unparseable":
         return False
     if kind == "bezier":
@@ -127,6 +135,8 @@ def values_equal(kind: str, expected, actual) -> bool:
 
 def resolve_anchor(root: str, anchor: str):
     """'path:line' → (abs_path, line_no 1-based)；无行号返回 (path, None)。"""
+    if not anchor:
+        return os.path.join(root, ""), None
     if ":" in anchor and re.search(r":\d+$", anchor):
         rel, line = anchor.rsplit(":", 1)
         return os.path.join(root, rel), int(line)
@@ -175,7 +185,17 @@ def verify(root: str, contract_path: str):
         counts[cat] = counts.get(cat, 0) + 1
         name = tok.get("name", "?")
         kind = tok.get("kind")
-        expected = to_expected(kind, tok["value"])
+        raw_value = tok.get("value")
+
+        # 契约期望值为 null：没有基线可比对，按不校验/豁免登记（出诊断行，不置 FAIL、不假通过）
+        if raw_value is None:
+            warns.append(f"[契约] {name} 契约值为 null，按不校验/豁免登记（不参与机检）")
+            continue
+        if kind is None:
+            fails.append(f"[契约] {name} 缺 kind 口径，无法归一化比对")
+            continue
+
+        expected = to_expected(kind, raw_value)
 
         if tok.get("check") != "source":
             spec_only.append(tok)
@@ -190,8 +210,15 @@ def verify(root: str, contract_path: str):
             if not tok.get("ruling_ref"):
                 fails.append(f"[契约] {name} locked 但缺 ruling_ref 设计裁决行")
 
-        anchors = [tok["source"]] + list(tok.get("aliases", []))
+        src = tok.get("source")
+        if src is None:
+            fails.append(f"[契约] {name} check=source 但 source 锚点为 null/缺失")
+            continue
+        anchors = [src] + list(tok.get("aliases") or [])
         for anchor in anchors:
+            if not anchor:
+                fails.append(f"[契约] {name} 别名锚点为空/null ← 契约项")
+                continue
             status, symbol, rhs, text = read_anchor_line(root, anchor)
             if status == "missing":
                 fails.append(f"[FAIL] {name} 源码锚点缺失 ← {anchor}")
@@ -203,13 +230,17 @@ def verify(root: str, contract_path: str):
             if isinstance(actual, tuple) and actual[0] == "unparseable":
                 fails.append(f"[FAIL] {name} 取值解析失败 ← {anchor}：{actual[1]}")
                 continue
+            if actual is None:
+                # 源码 RHS 抽不出数值/字面量：出可诊断行，不抛 NoneType 异常
+                fails.append(f"[FAIL] {name} 取值解析失败（RHS 无数值/字面量）← {anchor}：{rhs}")
+                continue
             if not values_equal(kind, expected, actual):
-                exp_disp = tok.get("spec_value", tok["value"])
+                exp_disp = tok.get("spec_value", raw_value)
                 fails.append(
                     f"[FAIL] {name} 契约值 {exp_disp} / 源码实际值 {actual} ← {anchor}"
                 )
             else:
-                lines.append(f"[OK] {cat:8s} {name} = {tok['value']} ← {anchor}")
+                lines.append(f"[OK] {cat:8s} {name} = {raw_value} ← {anchor}")
 
     # 旧口径残留扫描
     for residue in contract.get("forbidden_residue", []):
@@ -243,7 +274,7 @@ def verify(root: str, contract_path: str):
     if spec_only:
         lines.append("== 未机检（spec-only，转人工 / 外部基准，不许冒充通过）==")
         for tok in spec_only:
-            lines.append(f"  - {tok['name']} = {tok['value']} {tok.get('unit', '')} ← {tok.get('spec_source')}")
+            lines.append(f"  - {tok['name']} = {tok.get('value')} {tok.get('unit', '')} ← {tok.get('spec_source')}")
     for w in warns:
         lines.append(f"[WARN] {w}")
 
@@ -468,6 +499,28 @@ def selftest() -> int:
                     "}\n")
         rc4, out4 = verify(tmp, c4)
         results.append(("删项判红", rc4 == 1, out4))
+
+        # 通路 5：契约期望值为 null → 不崩溃，出豁免诊断行，按语义不置 FAIL
+        with open(os.path.join(tmp, kt_rel), "w", encoding="utf-8") as f:
+            f.write(fixture_kt)
+        c5 = os.path.join(tmp, "c5.json")
+        con5 = make_contract()
+        con5["tokens"][0]["value"] = None
+        with open(c5, "w", encoding="utf-8") as f:
+            json.dump(con5, f)
+        rc5, out5 = verify(tmp, c5)
+        diag5 = any("null" in row and "豁免" in row for row in out5)
+        results.append(("契约值 null 豁免不崩", rc5 == 0 and diag5, out5))
+
+        # 通路 6：check=source 但 source 锚点为 null → 不崩溃，出契约缺陷诊断行并判红
+        c6 = os.path.join(tmp, "c6.json")
+        con6 = make_contract()
+        con6["tokens"][0]["source"] = None
+        with open(c6, "w", encoding="utf-8") as f:
+            json.dump(con6, f)
+        rc6, out6 = verify(tmp, c6)
+        diag6 = any("source 锚点为 null" in row for row in out6)
+        results.append(("source null 判红不崩", rc6 == 1 and diag6, out6))
 
         ok = True
         for label, passed, out in results:
