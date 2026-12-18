@@ -8,7 +8,7 @@ package io.legado.app.core.world
  * 未知串不抛穿透，回落 [SPRING] 内置默认季，由装配侧留痕（缺配置不崩口径）。
  */
 enum class Season(
-    /** wire 键：与 assets/presets/season/*.json 的 `season` 字段一一对应。 */
+    /** wire 键：与 assets/presets/season 目录下 season 键的 `season` 字段一一对应。 */
     val wire: String,
     /** 季名标签：总纲「春桃夏荷秋菊冬雪」口径下的单字季名。 */
     val label: String,
