@@ -56,6 +56,7 @@ import io.legado.app.help.security.AuditLevel
 import io.legado.app.help.security.SecurityAudit
 import io.legado.app.help.source.SourceHelp
 import io.legado.app.help.storage.Backup
+import io.legado.app.help.webView.WebViewPool
 import io.legado.app.lib.theme.WallpaperTheme
 import io.legado.app.model.BookCover
 import io.legado.app.model.AutoTask
@@ -150,6 +151,9 @@ class App : Application() {
             // 让名册里的 host 状态机真的被执行一次并把指标落盘；内部 6 小时节流、单条失败由
             // HostBus 收口，整批异常再 runCatching 兜底，不进 onCreate 主体、不碰冷启红线。
             launch { runCatching { HostPreheat.run(appCtx) }.onFailure { AppLog.put("装配层预热失败", it) } }
+            // GAP-20261218-07：冷启 2s 后台预热 3 个 WebView 入闲置池；池内只登记延时任务即返回，
+            // 不进 onCreate 主体、不碰首帧红线；排程失败由池侧/此处收口，不拖其它后台预热项。
+            launch { runCatching { WebViewPool.prewarm() }.onFailure { AppLog.put("WebView 预热排程失败", it) } }
             //初始化封面
             BookCover.toString()
             //清除过期数据
