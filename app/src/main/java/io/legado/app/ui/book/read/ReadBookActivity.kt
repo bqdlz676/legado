@@ -3959,7 +3959,8 @@ class ReadBookActivity : BaseReadBookActivity(),
             )
         }
         inkWidthLine = View(this).apply {
-            setBackgroundColor(ComponentPalette.TEXT_SECONDARY.toInt())
+            // 保持旧壳原值 0x5C4F3A（alpha=0 的透明线）：调色板无等值透明槽，换色会改变观感，故不 token 化。
+            setBackgroundColor(0x5C4F3A)
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, 1.dpToPx(), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             )

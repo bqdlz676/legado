@@ -567,9 +567,9 @@ class VerticalPageView @JvmOverloads constructor(
 
     // ── §3.3 掀角 spring 翻页 ────────────────────────────────────────
 
-    /** 主题墨色叠指定 alpha 的 ARGB 直算：避开 Compose Color 包装分配，数值口径与 `copy(alpha=)` 一致。 */
+    /** 主题墨色叠指定 alpha 的 ARGB 直算：避开 Compose Color 包装分配；alpha 四舍五入对齐 Compose toArgb 的 (a*255+0.5) 口径，避免 1/255 偏差。 */
     private fun inkArgbWithAlpha(alphaToken: Float): Int =
-        (inkArgb and 0x00FFFFFF) or ((alphaToken.coerceIn(0f, 1f) * 255f).toInt() shl 24)
+        (inkArgb and 0x00FFFFFF) or ((alphaToken.coerceIn(0f, 1f) * 255f).roundToInt().coerceIn(0, 255) shl 24)
 
     private fun drawPeel(canvas: Canvas, w: Int, h: Int) {
         val progress = peelProgress.coerceIn(0f, 1f)

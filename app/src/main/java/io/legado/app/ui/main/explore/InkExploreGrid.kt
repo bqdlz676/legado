@@ -101,7 +101,7 @@ fun BattleSection(
             horizontalArrangement = Arrangement.spacedBy(InkExploreTokens.CardGap)
         ) {
             // 稳定 key 取战役 id：刷新重排时卡片按压态 / 动画不串位，不用序号当 key。
-            itemsIndexed(battles, key = { battle -> battle.id }) { index, battle ->
+            itemsIndexed(battles, key = { _, battle -> battle.id }) { index, battle ->
                 BattleFeaturedCard(
                     battle = battle,
                     index = index,
