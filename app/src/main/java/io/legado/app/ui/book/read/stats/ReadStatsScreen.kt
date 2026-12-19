@@ -70,9 +70,17 @@ import kotlinx.coroutines.withContext
  */
 @Composable
 fun ReadStatsScreen(modifier: Modifier = Modifier) {
-    val report = remember { ReadStatsModel.build() }
+    // 整页装配含 Room 逐日查询、事件流解码、历史回灌写库，挪到 IO 协程；
+    // null = 装配尚未完成，首帧出加载态，不阻塞组合树。LaunchedEffect(Unit) 离屏即取消，避免并发重入。
+    var report by remember { mutableStateOf<ReadStatsModel.ReadStatsReport?>(null) }
     // 累计快照走 Room 记录库（书卷口径），IO 线程读；null = 尚未取到 / 查询异常，块内两项显「—」。
     var cumulative by remember { mutableStateOf<ReadStatsCumulative.Outcome?>(null) }
+    LaunchedEffect(Unit) {
+        report = withContext(Dispatchers.IO) {
+            runCatching { ReadStatsModel.build() }
+                .getOrElse { ReadStatsModel.failedReport(it.javaClass.simpleName) }
+        }
+    }
     LaunchedEffect(Unit) {
         cumulative = withContext(Dispatchers.IO) { ReadStatsCumulative.load() }
     }
@@ -93,27 +101,34 @@ fun ReadStatsScreen(modifier: Modifier = Modifier) {
                 .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceMd),
             verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd),
         ) {
-            StatsHeader(report)
-            StatsCumulativeBlock(cumulative)
-            StatsKeyNumbers(report)
-            when (val status = report.status) {
-                is ReadStatsModel.LoadStatus.Ready -> {
-                    StatsWeekChart(report.week)
-                    StatsHeatGrid(report.heat)
-                }
-                is ReadStatsModel.LoadStatus.Empty -> StatsEmptyState(onBack = { (context as? Activity)?.finish() })
-                is ReadStatsModel.LoadStatus.Failed -> StatsFailedState(status.reason)
+            val current = report
+            if (current == null) {
+                StatsLoadingState()
+            } else {
+                StatsHeader(current)
             }
-            StatsBookRank(report)
-            report.missingReasons.firstOrNull()?.let { reason ->
-                BasicText(
-                    text = reason,
-                    style = TextStyle(
-                        fontFamily = InkFonts.composeFamily,
-                        fontSize = 11.sp,
-                        color = ComponentTokens.textTertiary,
-                    ),
-                )
+            StatsCumulativeBlock(cumulative)
+            if (current != null) {
+                StatsKeyNumbers(current)
+                when (val status = current.status) {
+                    is ReadStatsModel.LoadStatus.Ready -> {
+                        StatsWeekChart(current.week)
+                        StatsHeatGrid(current.heat)
+                    }
+                    is ReadStatsModel.LoadStatus.Empty -> StatsEmptyState(onBack = { (context as? Activity)?.finish() })
+                    is ReadStatsModel.LoadStatus.Failed -> StatsFailedState(status.reason)
+                }
+                StatsBookRank(current)
+                current.missingReasons.firstOrNull()?.let { reason ->
+                    BasicText(
+                        text = reason,
+                        style = TextStyle(
+                            fontFamily = InkFonts.composeFamily,
+                            fontSize = 11.sp,
+                            color = ComponentTokens.textTertiary,
+                        ),
+                    )
+                }
             }
         }
     }
@@ -608,6 +623,27 @@ private fun DayTooltip(point: ReadStatsModel.DayPoint) {
                     ),
                 )
             }
+        }
+    }
+}
+
+/** 装配中兜底：留痕读盘 / 解码未完成前出加载面板，不留空白槽。 */
+@Composable
+private fun StatsLoadingState() {
+    StatsPanel {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs),
+        ) {
+            InkLoadingDots()
+            BasicText(
+                text = "留痕装配中",
+                style = TextStyle(
+                    fontFamily = InkFonts.composeFamily,
+                    fontSize = 11.sp,
+                    color = ComponentTokens.textTertiary,
+                ),
+            )
         }
     }
 }

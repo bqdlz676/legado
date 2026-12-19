@@ -467,21 +467,25 @@ class ReadView(context: Context, attrs: AttributeSet) :
                     return true
                 }
                 resetPullBookmarkGesture()
-                if (!pageDelegate!!.isMoved && !isMove) {
-                    if (selectedOnDown) {
-                        // 点击取消选择, 拖动过则保留选区
-                        cancelSelect()
-                    } else if (!longPressed && !pressOnTextSelected) {
-                        if (!curPage.onClick(startX, startY)) {
-                            onSingleTapUp()
+                val delegate = pageDelegate
+                // 委托未装配时按未拖动处理，走页面点击兜底，不取空断言抛 NPE
+                if (delegate == null || !delegate.isMoved) {
+                    if (!isMove) {
+                        if (selectedOnDown) {
+                            // 点击取消选择, 拖动过则保留选区
+                            cancelSelect()
+                        } else if (!longPressed && !pressOnTextSelected) {
+                            if (!curPage.onClick(startX, startY)) {
+                                onSingleTapUp()
+                            }
+                            return true
                         }
-                        return true
                     }
                 }
                 if (isTextSelected) {
                     callBack.showTextActionMenu()
-                } else if (pageDelegate!!.isMoved) {
-                    pageDelegate?.onTouch(event)
+                } else if (delegate?.isMoved == true) {
+                    delegate.onTouch(event)
                 }
                 pressOnTextSelected = false
             }
@@ -502,7 +506,7 @@ class ReadView(context: Context, attrs: AttributeSet) :
                 }
                 if (isTextSelected) {
                     callBack.showTextActionMenu()
-                } else if (pageDelegate!!.isMoved) {
+                } else if (pageDelegate?.isMoved == true) {
                     pageDelegate?.onTouch(event)
                 }
                 pressOnTextSelected = false

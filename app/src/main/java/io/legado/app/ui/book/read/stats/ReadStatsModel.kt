@@ -101,6 +101,29 @@ object ReadStatsModel {
     )
 
     /**
+     * 装配过程未捕获异常的兜底空报告：字段口径与内部 Failed 分支一致，
+     * 由页面失败态上屏原因，不以样例数据填充。
+     */
+    fun failedReport(reason: String): ReadStatsReport = ReadStatsReport(
+        status = LoadStatus.Failed(reason),
+        week = emptyList(),
+        heat = emptyList(),
+        books = emptyList(),
+        todayMs = 0L,
+        todayChars = 0,
+        weekMs = 0L,
+        weekChars = 0,
+        totalMs = 0L,
+        totalChars = 0,
+        streakDays = 0,
+        activeDays = 0,
+        todayGanzhi = null,
+        todayTerm = null,
+        missingReasons = emptyList(),
+        dataSource = SOURCE_EVENTS,
+    )
+
+    /**
      * 装配整页报告。
      * @param nowMs 当前时刻（epoch 毫秒，默认系统时钟）；日界锚点由它折本地午夜。
      */

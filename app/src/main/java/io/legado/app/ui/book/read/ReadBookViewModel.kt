@@ -678,10 +678,12 @@ class ReadBookViewModel(application: Application) : BaseViewModel(application) {
             FileInputStream(image).use { input ->
                 if (uri.isContentScheme()) {
                     DocumentFile.fromTreeUri(context, uri)?.let { doc ->
-                        val imageDoc = DocumentUtils.createFileIfNotExist(doc, image.name)!!
-                        context.contentResolver.openOutputStream(imageDoc.uri)!!.use { output ->
-                            input.copyTo(output)
-                        }
+                        // 目录树失效取不到文件 / 流被回收取不到流时走失败回执，不取空断言抛 NPE
+                        val imageDoc = DocumentUtils.createFileIfNotExist(doc, image.name)
+                            ?: throw NoStackTraceException("保存图片失败：无法创建目标文件")
+                        val output = context.contentResolver.openOutputStream(imageDoc.uri)
+                            ?: throw NoStackTraceException("保存图片失败：输出流不可用")
+                        output.use { out -> input.copyTo(out) }
                     }
                 } else {
                     val dir = File(uri.path ?: uri.toString())
