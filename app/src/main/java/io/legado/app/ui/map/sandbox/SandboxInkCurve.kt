@@ -141,7 +141,8 @@ object SandboxInkCurve {
 
     /**
      * 零装箱采样：结果写进调用方预分配的 out（[0]=alpha，[1]=radiusScale，[2]=jitter）。
-     * 绘制热路径每帧每粒每层原本 new 一个 InkSample；公式与 [sample] 完全同源，sample 委托到本方法。
+     * 绘制热路径每帧每粒每层原本 new 一个 InkSample；公式与 [sample] 完全同源（两份表达式须同步改；
+     * 不复用同一内部函数是为了让旧 [sample] 不额外分配 FloatArray）。
      */
     fun sampleInto(progress: Float, seed: Int, layer: InkLayer, out: FloatArray) {
         val p = normalize(progress)

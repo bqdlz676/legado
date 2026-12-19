@@ -38,7 +38,7 @@ private val SHORT_PILLAR_STROKE: Stroke = Stroke(width = 1f)
 private val LABEL_BASE_COLOR: Color = Color(SandboxTokens.textPrimary)
 
 /** 势力范围：多边形顶点采样地表高度，贴地表拼半透明色块 + 1px 虚线边界。 */
-fun DrawScope.drawSandboxPowers(
+internal fun DrawScope.drawSandboxPowers(
     scene: SandboxScene,
     rig: CameraRig,
     scratch: SandboxRenderScratch = SandboxRenderScratch(),
@@ -77,7 +77,7 @@ fun DrawScope.drawSandboxPowers(
  * @param visibleLabelIds 帧循环已算好的标签可见集（与 Fader 同一列表）；null 时本函数自算
  *        （保持既有调用点/测试兼容）。
  */
-fun DrawScope.drawSandboxCities(
+internal fun DrawScope.drawSandboxCities(
     scene: SandboxScene, rig: CameraRig, nowMs: Long, textPaint: Paint,
     labelsReduced: Boolean = false, selectedId: String? = null,
     labelFader: SandboxLabelFader? = null,

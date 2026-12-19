@@ -202,7 +202,7 @@ fun DrawScope.drawSandboxHaze(
  * @param mesh 地形网格；vertices 行优先，行 0 北缘、列 0 西缘
  * @param rig 相机姿态镜像（yaw / tilt / distance / pan）
  */
-fun DrawScope.drawSandboxContours(
+internal fun DrawScope.drawSandboxContours(
     segments: List<ContourSegment>,
     mesh: SandboxTerrainMesh,
     rig: CameraRig,
@@ -362,7 +362,7 @@ private fun projectContourPoint(
  * 横向偏移 = sample.jitter × baseRadiusPx × 0.6；层系数固定写死，避免每帧重算档位。
  * 三层共用 [SandboxInkCurve.sample] 的生命曲线，alpha 再乘采样透明度。
  */
-fun DrawScope.drawSandboxInkParticle(
+internal fun DrawScope.drawSandboxInkParticle(
     centerX: Float,
     centerY: Float,
     baseRadiusPx: Float,

@@ -226,6 +226,7 @@ fun SandboxScreenHost(
                     labelFrame.visibleIds = labelVisibleIds
                     labelFrame.reduced = labelsReduced
                     labelFrame.selectedId = interaction.selectedPieceId
+                    labelFrame.year = activeScene.year
                     if (labelVisibleIds != lastLabelVisibleIds) {
                         lastLabelVisibleIds = labelVisibleIds
                         labelAnimUntilNs = nanos + LABEL_FADE_TAIL_NS
@@ -480,7 +481,9 @@ fun SandboxScreenHost(
                 // 传 null 让 draw 按当前口径自算兜底，避免闪一帧旧集。
                 visibleLabelIds = labelFrame.visibleIds.takeIf {
                     labelFrame.reduced == labelsReduced &&
-                        labelFrame.selectedId == interaction.selectedPieceId
+                        labelFrame.selectedId == interaction.selectedPieceId &&
+                        // 同一 Scene 实例原地改 year 时帧循环可能还在睡：口径不含 year 就回退自算，不吃旧集。
+                        labelFrame.year == activeScene.year
                 },
                 scratch = renderScratch,
             )
@@ -899,6 +902,7 @@ private class LabelFrameScratch {
     var visibleIds: List<String>? = null
     var reduced: Boolean = false
     var selectedId: String? = null
+    var year: Int? = null
 }
 
 /** 手势暂存：手势事件里逐次写的量放普通类里，不进 Compose 状态（避免每事件重组）。 */

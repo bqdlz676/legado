@@ -30,7 +30,7 @@ private val TERRAIN_HIGH_COLOR: Color = Color(SandboxTokens.brandGold)
  * 地形网格上屏：投影 → 画家算法远先近后 → 逐三角填色。
  * 整片无有效高程（[SandboxTerrainMesh.flat]）时跳过隆起面，保留绢帛底，不画平贴色块。
  */
-fun DrawScope.drawSandboxTerrain(
+internal fun DrawScope.drawSandboxTerrain(
     mesh: SandboxTerrainMesh,
     rig: CameraRig,
     scratch: SandboxRenderScratch = SandboxRenderScratch(),
@@ -101,7 +101,7 @@ private fun reliefColor(coeff: Double): Color {
  * 优化：一条尾迹只建一条 Path、只建一个 Stroke，不再逐段 new Path / new Stroke；
  * 投影经 [writeLocalKm] + [SandboxRigProjection.projectInto] 写进预分配缓冲，不产生中间列表。
  */
-fun DrawScope.drawSandboxTrails(
+internal fun DrawScope.drawSandboxTrails(
     scene: SandboxScene,
     rig: CameraRig,
     scratch: SandboxRenderScratch = SandboxRenderScratch(),
