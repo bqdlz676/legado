@@ -35,6 +35,7 @@ private var projY = FloatArray(0)
 private var projDepth = DoubleArray(0)
 private var triOrder = IntArray(0)
 private var triDepth = DoubleArray(0)
+private var triTmp = IntArray(0)
 
 /** 瞬态 Path：帧内逐三角 reset 重建，画完即弃；不与任何跨帧缓存路径共用实例。 */
 private val terrainPath = Path()
@@ -73,7 +74,7 @@ fun DrawScope.drawSandboxTerrain(mesh: SandboxTerrainMesh, rig: CameraRig) {
         triOrder[k] = k
         triDepth[k] = (projDepth[a] + projDepth[b] + projDepth[c]) / 3.0
     }
-    triOrder.sortWith(compareBy({ triDepth[it] }, { it }))
+    sortTriOrder(triOrder, tCount, triDepth)
 
     for (k in 0 until tCount) {
         val i = triOrder[k] * 3
@@ -87,6 +88,39 @@ fun DrawScope.drawSandboxTerrain(mesh: SandboxTerrainMesh, rig: CameraRig) {
         terrainPath.lineTo(projX[c], projY[c])
         terrainPath.close()
         drawPath(terrainPath, reliefColor(lit))
+    }
+}
+
+/**
+ * 三角序原地归并排序：按（平均深度升序，原索引 tie-break）重排 order 前 count 项。
+ * 为什么不用 Array<Int>.sortedWith / IntArray.sortWith：Kotlin 的 IntArray 没有 sortWith，
+ * 装箱成 List<Int> 又会每帧分配 N 个 Integer 与 Comparator 对象；原地归并 O(n log n) 最坏界、
+ * 稳定且天然以原索引 tie-break，临时区复用文件级缓冲不逐帧分配。
+ */
+private fun sortTriOrder(order: IntArray, count: Int, depth: DoubleArray) {
+    if (triTmp.size < count) triTmp = IntArray(count)
+    var width = 1
+    while (width < count) {
+        var l = 0
+        while (l < count) {
+            val m = minOf(l + width, count)
+            val r = minOf(l + width * 2, count)
+            var i = l
+            var j = m
+            var k = l
+            while (i < m && j < r) {
+                val ai = order[i]
+                val aj = order[j]
+                val di = depth[ai]
+                val dj = depth[aj]
+                if (di < dj || (di == dj && ai <= aj)) triTmp[k++] = order[i++] else triTmp[k++] = order[j++]
+            }
+            while (i < m) triTmp[k++] = order[i++]
+            while (j < r) triTmp[k++] = order[j++]
+            for (q in l until r) order[q] = triTmp[q]
+            l += width * 2
+        }
+        width *= 2
     }
 }
 
