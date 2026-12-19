@@ -58,6 +58,9 @@ import io.legado.app.ui.map.crossing.engine.BgmShellWire
 import io.legado.app.ui.map.crossing.engine.CampaignBrief
 import io.legado.app.ui.map.crossing.engine.CampaignController
 import io.legado.app.ui.map.crossing.engine.FeedbackCues
+import io.legado.app.ui.map.crossing.engine.GuidanceEvent
+import io.legado.app.ui.map.crossing.engine.GuidanceMachine
+import io.legado.app.ui.map.crossing.engine.GuidanceStep
 import io.legado.app.ui.map.crossing.engine.HapticCues
 import io.legado.app.ui.map.crossing.engine.HapticDispatcher
 import io.legado.app.ui.map.crossing.engine.HapticEvent
@@ -118,6 +121,9 @@ fun CrossingCampaignShell(
     // P1-6 棋子点选详情卡：独立于名册长按意图面板（paletteFor）的第二套选中态，互不覆盖；
     // 只存部队 id，展示态由纯函数 buildCorpsDetail 按情报掩码分支投影，不回写控制器。
     var detailFor by remember { mutableStateOf<String?>(null) }
+    // P3-16 新局引导：状态机会话级持有，不做持久化、不开新存储；事件只在回调 / 推进点挂载，
+    // 转移口径全部归 GuidanceMachine，壳层不另判步骤、不伪造观测。换战役 / 重置双路径复位。
+    var guidance by remember { mutableStateOf(GuidanceMachine()) }
     // P1-7 战后结算：终局（status != ONGOING）时结算弹层自动升起；关闭只记收回态、本次终局内
     // 不再自动复弹，可由控制栏「战后结算」重开；重置 / 换战役时清回初态。只读状态，不回写控制器。
     var settlementDismissed by remember { mutableStateOf(false) }
@@ -223,11 +229,14 @@ fun CrossingCampaignShell(
         while (autoAdvanceAllowed(briefOpen, autoPlay)) {
             val prev = history.lastOrNull()
             val next = host.step(overrides)
+            val advanceObservation = GuidanceWire.observation(next, overrides.isNotEmpty())
             // 推进前 history 末份即 prev；cue 只做两帧只读 diff，不改快照与结算口径。
             feedbackCues = feedbackCuesForAdvance(history, next)
             snapshot = next
             overrides = emptyMap()
             history = history + next
+            // P3-16 推进事件：观测取新快照与本回合下令口径；既有 cue 覆写 / BGM 喂入 / 触感链不互删。
+            guidance = guidance.advance(GuidanceEvent.ROUND_ADVANCED, advanceObservation)
             // P1-5 阶段喂入：新快照交控制器裁决（分流委托分类器既有口径，壳层不反推胜败）。
             BgmController.checkSnapshotPhase(next, host.ownSideId)
             // P2-12 推演反馈音：cue 逐条映射既有键，null 静音；闸门 / 去抖沿用既有播放链。
@@ -281,6 +290,21 @@ fun CrossingCampaignShell(
         brief = CampaignBrief.brief(next.definition)
         briefOpen = true
         pickerOpen = false
+        // P3-16 换战役复位：旧引导步不残留到新局。
+        guidance = guidance.reset()
+    }
+
+    // P3-16 选子 / 详情卡打开回调：先写 detailFor 选中态；id 非空才发引导事件，
+    // 观测取当前快照与本军意图是否已定；事件口径归状态机，乱序 / 重复由机器幂等收口。
+    val onCorpsPicked: (String?) -> Unit = { id ->
+        detailFor = id
+        if (id != null) {
+            val intentSet = overrides[id] != null ||
+                snapshot.corps.firstOrNull { it.id == id }?.intent != null
+            val observation = GuidanceWire.observation(snapshot, intentSet)
+            guidance = guidance.advance(GuidanceEvent.PIECE_SELECTED, observation)
+            guidance = guidance.advance(GuidanceEvent.DETAIL_CARD_OPENED, observation)
+        }
     }
 
     Box(
@@ -297,7 +321,7 @@ fun CrossingCampaignShell(
             MapCanvas(
                 host = host,
                 snapshot = snapshot,
-                onPickCorps = { detailFor = it },
+                onPickCorps = onCorpsPicked,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -389,6 +413,24 @@ fun CrossingCampaignShell(
             )
         }
 
+        // P3-16 引导浮层：HUD 只读层，仅在状态机 showPrompt 时挂；不阻塞主操作，与 FeedbackCueStrip
+        // 并列不互遮。简报 / 选仗目录 / 详情卡 / 结算弹层在本层之后声明，自动盖在浮层之上。
+        if (guidance.showPrompt) {
+            GuidanceHud(
+                step = guidance.step,
+                onConfirm = {
+                    guidance = guidance.advance(
+                        GuidanceEvent.CONTACT_OBSERVED,
+                        GuidanceWire.observation(snapshot, overrides.isNotEmpty()),
+                    )
+                },
+                onDismiss = { guidance = guidance.advance(GuidanceEvent.DISMISS) },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 92.dp),
+            )
+        }
+
         // 底部毛玻璃面板：事件条 + 军队意图 + 操作按钮。
         Column(
             modifier = Modifier
@@ -405,7 +447,14 @@ fun CrossingCampaignShell(
                 overrides = overrides,
                 weatherCondition = host.definition.weather?.condition,
                 projection = host.projection,
-                onPickIntent = { id, intent -> overrides = overrides + (id to intent) },
+                onPickIntent = { id, intent ->
+                    overrides = overrides + (id to intent)
+                    // P3-16 下令事件：意图已定，观测透传当前快照。
+                    guidance = guidance.advance(
+                        GuidanceEvent.ORDER_ISSUED,
+                        GuidanceWire.observation(snapshot, intentSet = true),
+                    )
+                },
             )
             Spacer(Modifier.height(8.dp))
             ControlRow(
@@ -420,10 +469,13 @@ fun CrossingCampaignShell(
                 onNext = {
                     val prev = history.lastOrNull()
                     val next = host.step(overrides)
+                    val advanceObservation = GuidanceWire.observation(next, overrides.isNotEmpty())
                     feedbackCues = feedbackCuesForAdvance(history, next)
                     snapshot = next
                     overrides = emptyMap()
                     history = history + next
+                    // P3-16 推进事件：观测取新快照与本回合下令口径；既有 cue 覆写 / BGM 喂入 / 触感链不互删。
+                    guidance = guidance.advance(GuidanceEvent.ROUND_ADVANCED, advanceObservation)
                     // P1-5 阶段喂入：新快照交控制器裁决（分流委托分类器既有口径，壳层不反推胜败）。
                     BgmController.checkSnapshotPhase(next, host.ownSideId)
                     // P2-12 推演反馈音：cue 逐条映射既有键，null 静音；闸门 / 去抖沿用既有播放链。
@@ -452,6 +504,8 @@ fun CrossingCampaignShell(
                     settlementDismissed = false
                     brief = CampaignBrief.brief(host.definition)
                     briefOpen = true
+                    // P3-16 重置复位：引导从头再来，跳过标记一并清回。
+                    guidance = guidance.reset()
                 },
                 onSaveBranch = {
                     archived = archived + host.saveBranch()
@@ -1379,6 +1433,42 @@ private fun FeedbackCueStrip(cues: List<FeedbackCues.FeedbackCue>) {
                     fontFamily = InkFonts.composeFamily,
                 ),
             )
+        }
+    }
+}
+
+/**
+ * 引导提示浮层（P3-16）：短句只读 + 观察步确认 / 跳过入口；样式复用既有 token 与字族，
+ * 不新增颜色 token、不进主画布帧预算。按钮显隐口径归 [GuidanceWire]，壳层不另造步骤枚举。
+ */
+@Composable
+private fun GuidanceHud(
+    step: GuidanceStep,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .background(Color(CrossingTokens.bgOverlay).copy(alpha = 0.92f))
+            .border(1.dp, Color(CrossingTokens.colorDivider), RoundedCornerShape(12.dp))
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        BasicText(
+            text = GuidanceWire.promptFor(step),
+            style = TextStyle(
+                color = Color(CrossingTokens.textPrimary),
+                fontSize = 13.sp,
+                fontFamily = InkFonts.composeFamily,
+            ),
+        )
+        if (GuidanceWire.showConfirm(step)) {
+            ShellButton("已观察", enabled = true, onClick = onConfirm)
+        }
+        if (GuidanceWire.showDismiss(step)) {
+            ShellButton("跳过引导", enabled = true, onClick = onDismiss)
         }
     }
 }
