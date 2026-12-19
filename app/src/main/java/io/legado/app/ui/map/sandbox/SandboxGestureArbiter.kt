@@ -61,17 +61,31 @@ object SandboxGestureArbiter {
      * 2. 位移次之——拖过容差就是拖动，不管按了多久（长按后拖动也应平移，不应出放大镜）；
      * 3. 最后才看时长。
      */
-    fun resolve(fact: Fact): SandboxGesture {
-        if (fact.startInKeyRect) return SandboxGesture.Blocked
-        if (moved(fact)) return SandboxGesture.Drag
-        if (fact.durationMs >= LONG_PRESS_MS) return SandboxGesture.LongPress
+    fun resolve(fact: Fact): SandboxGesture =
+        resolve(fact.durationMs, fact.dx, fact.dy, fact.startInKeyRect)
+
+    /**
+     * 标量重载：点按热路径直接传四个字段，不 new [Fact]；判定顺序与 [resolve] 完全同源。
+     */
+    fun resolve(
+        durationMs: Long,
+        dx: Float,
+        dy: Float,
+        startInKeyRect: Boolean,
+    ): SandboxGesture {
+        if (startInKeyRect) return SandboxGesture.Blocked
+        if (moved(dx, dy)) return SandboxGesture.Drag
+        if (durationMs >= LONG_PRESS_MS) return SandboxGesture.LongPress
         return SandboxGesture.Tap
     }
 
     /** 位移是否超过容差。非法输入（NaN）按未移动处理，避免判成拖动把点击吃掉。 */
-    fun moved(fact: Fact): Boolean {
-        if (!fact.dx.isFinite() || !fact.dy.isFinite()) return false
-        return hypot(fact.dx.toDouble(), fact.dy.toDouble()) > SLOP
+    fun moved(fact: Fact): Boolean = moved(fact.dx, fact.dy)
+
+    /** 标量位移判定重载。 */
+    fun moved(dx: Float, dy: Float): Boolean {
+        if (!dx.isFinite() || !dy.isFinite()) return false
+        return hypot(dx.toDouble(), dy.toDouble()) > SLOP
     }
 
     /**

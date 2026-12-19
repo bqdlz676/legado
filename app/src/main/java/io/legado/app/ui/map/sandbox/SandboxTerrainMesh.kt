@@ -1,6 +1,7 @@
 package io.legado.app.ui.map.sandbox
 
 import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
@@ -72,7 +73,38 @@ class SandboxTerrainMesh(
     val indices: List<Int>,
     val triangles: Int,
     val flat: Boolean,
-)
+) {
+
+    /**
+     * 顶点受光系数缓存（法线只由网格决定，太阳方向是常量）：一次算定，绘制每帧只做三角平均。
+     * 原实现每帧每三角重做 3 次 dot + 三角函数，属于纯重复计算。
+     */
+    internal val vertexLighting: DoubleArray by lazy(LazyThreadSafetyMode.NONE) {
+        val sunAz = Math.toRadians(SandboxConfig.TERRAIN_SUN_AZIMUTH_DEG)
+        val sunAlt = Math.toRadians(SandboxConfig.TERRAIN_SUN_ALTITUDE_DEG)
+        val sx = sin(sunAz) * cos(sunAlt)
+        val sy = cos(sunAz) * cos(sunAlt)
+        val sz = sin(sunAlt)
+        val ambient = SandboxConfig.TERRAIN_AMBIENT_LIGHT
+        DoubleArray(vertices.size) { i ->
+            val n = vertices[i].normal
+            val lambert = (n.x * sx + n.y * sy + n.z * sz).coerceAtLeast(0.0)
+            ambient + (1.0 - ambient) * lambert
+        }
+    }
+
+    /**
+     * 全网格有效高程峰值（等高线 bandColor 归一用）：网格建好后不变，一次算定；
+     * 原实现每帧遍历全部顶点。无有效非负峰值时保留 NEGATIVE_INFINITY 语义由调用方判 bandValid。
+     */
+    internal val peakUp: Double by lazy(LazyThreadSafetyMode.NONE) {
+        var maxUp = Double.NEGATIVE_INFINITY
+        for (v in vertices) {
+            if (v.up.isFinite() && v.up > maxUp) maxUp = v.up
+        }
+        maxUp
+    }
+}
 
 /** 网格细分档位：只决定边点数与三角预算，不削减隆起 / 光照有无。 */
 enum class SandboxMeshTier { HIGH, MID, LOW }

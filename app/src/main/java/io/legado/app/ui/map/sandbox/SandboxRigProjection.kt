@@ -8,6 +8,16 @@ import kotlin.math.sin
 internal data class RigProjectedPoint(val x: Float, val y: Float, val depth: Double)
 
 /**
+ * 可复用投影结果载体：高频渲染循环预分配一份、逐点覆写，避免每顶点/每框 new 一次 data class。
+ * 仅绘制线程内顺序使用，不跨线程共享。
+ */
+internal class ProjectedPointBuf {
+    var x: Float = 0f
+    var y: Float = 0f
+    var depth: Double = 0.0
+}
+
+/**
  * 相机姿态（yaw / tilt / distance / pan）→ 局部 km 坐标上屏投影（正交，无透视除法）。
  *
  * 只有这一份：地形网格、行军尾迹、河流、势力面、城池标签都调它。
@@ -41,14 +51,20 @@ internal class SandboxRigProjection(
      * yaw 绕上轴旋转，tilt 绕东轴俯仰；隆起抬升先乘垂直夸张系数（仅展示层拉伸）。
      */
     fun project(east: Double, north: Double, up: Double): RigProjectedPoint {
+        val out = ProjectedPointBuf()
+        projectInto(east, north, up, out)
+        return RigProjectedPoint(out.x, out.y, out.depth)
+    }
+
+    /** 写入预分配载体：零新对象，绘制热循环首选；语义与 [project] 完全同式。 */
+    fun projectInto(east: Double, north: Double, up: Double, out: ProjectedPointBuf) {
         val lift = up * SandboxConfig.TERRAIN_LIFT_EXAGGERATION
         val e1 = east * cosY - north * sinY
         val n1 = east * sinY + north * cosY
         val n2 = n1 * cosT + lift * sinT
-        val depth = n1 * sinT - lift * cosT
-        val x = cx + e1 * scale + panX
-        val y = cy - n2 * scale + panY
-        return RigProjectedPoint(x.toFloat(), y.toFloat(), depth)
+        out.x = (cx + e1 * scale + panX).toFloat()
+        out.y = (cy - n2 * scale + panY).toFloat()
+        out.depth = n1 * sinT - lift * cosT
     }
 
     /**
@@ -57,12 +73,24 @@ internal class SandboxRigProjection(
      * 方向必须跟相机转，不然地图一转到别处箭头就指偏。
      */
     fun screenDirectionOf(bearingDeg: Double): Pair<Float, Float> {
+        val out = FloatArray(2)
+        screenDirectionInto(bearingDeg, out)
+        return out[0] to out[1]
+    }
+
+    /** 写入 out[0]=x、out[1]=y，避免每箭头一次 Pair 装箱。 */
+    fun screenDirectionInto(bearingDeg: Double, out: FloatArray) {
         val beta = Math.toRadians(bearingDeg - yawDeg)
         val dx = sin(beta)
         val dy = -cos(beta) * cosT
         val len = hypot(dx, dy)
-        if (len < 1e-9) return 0f to -1f
-        return (dx / len).toFloat() to (dy / len).toFloat()
+        if (len < 1e-9) {
+            out[0] = 0f
+            out[1] = -1f
+            return
+        }
+        out[0] = (dx / len).toFloat()
+        out[1] = (dy / len).toFloat()
     }
 
     companion object {

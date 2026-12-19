@@ -50,10 +50,9 @@ data class LatLng(val lat: Double, val lng: Double) {
      * 沙盘视野范围有限，局部投影的弧形误差可忽略；相机平移 / 测距 / 箭头贴地都用这套平面坐标。
      */
     fun toLocalKm(focus: LatLng): Pair<Double, Double> {
-        val midLat = Math.toRadians((focus.lat + lat) / 2)
-        val east = (lng - focus.lng) * SandboxConfig.EARTH_RADIUS_KM * cos(midLat)
-        val north = (lat - focus.lat) * SandboxConfig.EARTH_RADIUS_KM
-        return east to north
+        val out = DoubleArray(2)
+        writeLocalKm(lat, lng, focus, out)
+        return out[0] to out[1]
     }
 
     /**
@@ -69,4 +68,14 @@ data class LatLng(val lat: Double, val lng: Double) {
         return (Math.toDegrees(atan2(east, north)) + 360.0) % 360.0
     }
 
+}
+
+/**
+ * 局部平面坐标的零装箱写入版本：out[0]=eastKm、out[1]=northKm。
+ * 与 [LatLng.toLocalKm] 同一公式；绘制热循环用本函数 + 预分配 out，避免每点一次 Pair 装箱。
+ */
+internal fun writeLocalKm(lat: Double, lng: Double, focus: LatLng, out: DoubleArray) {
+    val midLat = Math.toRadians((focus.lat + lat) / 2)
+    out[0] = (lng - focus.lng) * SandboxConfig.EARTH_RADIUS_KM * cos(midLat)
+    out[1] = (lat - focus.lat) * SandboxConfig.EARTH_RADIUS_KM
 }

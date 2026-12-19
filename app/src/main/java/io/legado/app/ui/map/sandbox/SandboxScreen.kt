@@ -106,14 +106,18 @@ fun SandboxScreenHost(
     val labelPaint = remember { Paint().apply { typeface = Typeface.SERIF } }
     // 标签淡入淡出状态机：remember 跨帧持有不重建；场景切换时 clear 兜底旧标签残留。
     val labelFader = remember { SandboxLabelFader() }
+    // 帧循环与 Canvas 共享的「本帧标签可见集」：帧循环算一次写入，draw 复用同一列表（不再各算一遍）。
+    val labelFrame = remember { LabelFrameScratch() }
     // 粒子池：容量固定、槽位预分配；载体在 remember 时一次性配齐，稳态 acquire/release 循环不新建对象。
     val inkPool = remember { SandboxParticleRingPool<MutableInkParticle>(INK_POOL_CAPACITY) }
     val inkHolders = remember { Array(INK_POOL_CAPACITY) { MutableInkParticle() } }
-    // 切场景 / 切书：清空 Fader 槽位，避免上一场景的旧标签挂着半透残留在新场景淡出不掉。
-    LaunchedEffect(activeScene) { labelFader.clear() }
-    // 同口径清空墨爆池：上一场景的残墨不在新场景继续晕开。
-    LaunchedEffect(activeScene) { inkPool.clear() }
-
+    // 切场景 / 切书：清空 Fader 槽位与帧循环共享的标签可见集，避免上一场景的旧标签 / 旧可见集残留。
+    LaunchedEffect(activeScene) {
+        labelFader.clear()
+        // 同口径清空墨爆池：上一场景的残墨不在新场景继续晕开；两件事都是场景切换的清理，合并在一个 effect。
+        inkPool.clear()
+        labelFrame.visibleIds = null
+    }
     // 姿态 / 档位 / 平移提为 Compose 状态：网格缓存键与绘制要能订阅；只在值真变时写。
     var pose by remember { mutableStateOf(spring.pose) }
     var tier by remember { mutableStateOf(SandboxQualityTier.FULL) }
@@ -124,6 +128,8 @@ fun SandboxScreenHost(
 
     // 手势暂存、唤醒时刻、唤醒信号都是普通对象，不进 Compose 状态（手势逐事件写状态会白重组）。
     val scratch = remember { GestureScratch() }
+    // 绘制热循环预分配暂存器：各 pass 跨帧复用投影缓冲/Path/排序数组，不在 Canvas 内 new。
+    val renderScratch = remember { SandboxRenderScratch() }
     val wakeNanos = remember { LongArray(1) }
     val wake = remember { Channel<Unit>(Channel.CONFLATED) }
 
@@ -174,17 +180,13 @@ fun SandboxScreenHost(
         SandboxContourLayer.contours(heights, cols, rows, step)
     }
 
-    // 短边 dp 只用于给墨爆一个保守的基准半径（与投影无关）。
-    val shortSideDp = minOf(
-        LocalConfiguration.current.screenWidthDp,
-        LocalConfiguration.current.screenHeightDp,
-    ).toFloat()
-
-    // 剧场退出热区边界由 theaterExitHitBounds 按 dp 口径给出（与 TheaterExitButton 同 token 同
-    // 最小热区）；点击落点是 px，进键位判定前在 pointerInput 内按 density 折回 dp，避免把
-    // px 当 dp 比。屏幕尺寸取 Configuration 的 dp 口径，不再用视口 px 反推 dp。
-    val screenWidthDp = LocalConfiguration.current.screenWidthDp.toFloat()
-    val screenHeightDp = LocalConfiguration.current.screenHeightDp.toFloat()
+    // 屏幕 dp 尺寸只读一次 Configuration（原实现三次 LocalConfiguration.current 分别取宽/高/短边）。
+    // 短边 dp 只用于给墨爆一个保守的基准半径（与投影无关）；剧场退出热区边界按 dp 口径给出，
+    // 点击落点是 px，进键位判定前在 pointerInput 内按 density 折回 dp，避免把 px 当 dp 比。
+    val configuration = LocalConfiguration.current
+    val screenWidthDp = configuration.screenWidthDp.toFloat()
+    val screenHeightDp = configuration.screenHeightDp.toFloat()
+    val shortSideDp = minOf(screenWidthDp, screenHeightDp)
 
     // 帧循环：只在有东西在飞（弹簧未停稳 / 墨爆未结束 / 手势还在动）时跑，停稳即挂起睡，
     // 空闲时不占用帧钟。写状态只在值真的变了时发生，绘制只读。
@@ -219,6 +221,11 @@ fun SandboxScreenHost(
                         activeScene, rig, labelsReduced, interaction.selectedPieceId,
                     )
                     labelFader.update(nanos / 1_000_000L, labelVisibleIds)
+                    // 写入本帧可见集给 Canvas 复用：draw 不再第二次调 sandboxLabelVisibleIds。
+                    // 同时记下生成这份列表时的压档 / 选中口径；口径不一致（如选中态 / 档位刚变）draw 会自算兜底，不读旧集。
+                    labelFrame.visibleIds = labelVisibleIds
+                    labelFrame.reduced = labelsReduced
+                    labelFrame.selectedId = interaction.selectedPieceId
                     if (labelVisibleIds != lastLabelVisibleIds) {
                         lastLabelVisibleIds = labelVisibleIds
                         labelAnimUntilNs = nanos + LABEL_FADE_TAIL_NS
@@ -367,17 +374,12 @@ fun SandboxScreenHost(
                         scratch.downY = offset.y
                         // 键位不探测区：仅剧场态且落点落在退出按钮热区内才算；按钮自身 clickable
                         // 先消费点击，这里是兜底双保险，不改按钮行为。非剧场恒 false。
-                        val densitySafe = if (density.isFinite() && density > 0f) {
-                            density.coerceAtLeast(1f)
-                        } else {
-                            1f
-                        }
-                        val exitBounds = theaterExitHitBounds(screenWidthDp, screenHeightDp)
+                        val densitySafe = safeDensityValue(density)
                         val tapXd = offset.x / densitySafe
                         val tapYd = offset.y / densitySafe
+                        // 零分配热区判定（原实现每次按下 new FloatArray(4) 走 theaterExitHitBounds）。
                         scratch.startInKeyRect = interaction.theaterMode &&
-                            tapXd >= exitBounds[0] && tapXd <= exitBounds[2] &&
-                            tapYd >= exitBounds[1] && tapYd <= exitBounds[3]
+                            inTheaterExitHitRect(tapXd, tapYd, screenHeightDp)
                         val released = tryAwaitRelease()
                         if (released) {
                             scratch.upNanos = System.nanoTime()
@@ -414,19 +416,15 @@ fun SandboxScreenHost(
                         // 守住 durationMs「按下到抬起」非负的契约。
                         val durationMs = rawDurationMs.coerceAtLeast(0L)
                         // Arbiter SLOP 口径是 dp（见 Arbiter SLOP 注释），这里把 px 位移折回 dp；
-                        // density 做 0/NaN 防护，压不到 1 以下。durationMs 口径不变。
-                        val densitySafe = if (density.isFinite() && density > 0f) {
-                            density.coerceAtLeast(1f)
-                        } else {
-                            1f
-                        }
-                        val fact = SandboxGestureArbiter.Fact(
+                        // density 做 0/NaN 防护，压不到 1 以下（与 onPress 共用同一 helper）。durationMs 口径不变。
+                        val densitySafe = safeDensityValue(density)
+                        val gesture = SandboxGestureArbiter.resolve(
                             durationMs = durationMs,
                             dx = (offset.x - scratch.downX) / densitySafe,
                             dy = (offset.y - scratch.downY) / densitySafe,
                             startInKeyRect = scratch.startInKeyRect,
                         )
-                        if (SandboxGestureArbiter.resolve(fact) != SandboxGesture.Tap) return@detectTapGestures
+                        if (gesture != SandboxGesture.Tap) return@detectTapGestures
 
                         val hitId = hitCitiesAt(
                             scene = activeScene,
@@ -458,13 +456,13 @@ fun SandboxScreenHost(
             // 绢帛纸纹：预算降到粒子档以下只画半强度，保住「纸感」但省掉一半描线。
             val paperIntensity = if (tier.level <= SandboxQualityTier.LIGHT_PARTICLE.level) 1f else 0.5f
             drawSandboxPaperWash(intensity = paperIntensity)
-            drawSandboxTerrain(mesh, rig)
+            drawSandboxTerrain(mesh, rig, renderScratch)
             // 等高线：压在隆起地形之上、势力面 / 河流 / 尾迹 / 城池之下；归一坐标在 pass 内映射回
             // 网格局部 km 域并按 rig 投影上屏，与地形隆起共用同一投影口径，线随坡面起伏贴地。
-            drawSandboxContours(contourSegments, mesh, rig)
-            drawSandboxPowers(activeScene, rig)
-            drawSandboxRivers(activeScene, rig)
-            drawSandboxTrails(activeScene, rig)
+            drawSandboxContours(contourSegments, mesh, rig, scratch = renderScratch)
+            drawSandboxPowers(activeScene, rig, renderScratch)
+            drawSandboxRivers(activeScene, rig, renderScratch)
+            drawSandboxTrails(activeScene, rig, renderScratch)
             // 大气雾：只在最高档开（降级第一顺位），把远景压进绢帛底，拉出空气透视。
             if (fogOn) {
                 drawSandboxHaze(
@@ -478,6 +476,13 @@ fun SandboxScreenHost(
                 labelsReduced = labelsReduced,
                 selectedId = interaction.selectedPieceId,
                 labelFader = labelFader,
+                // 帧循环已算好的本帧可见集直接复用；尚未算过 / 压档或选中口径刚变（帧循环还没追上新状态）时
+                // 传 null 让 draw 按当前口径自算兜底，避免闪一帧旧集。
+                visibleLabelIds = labelFrame.visibleIds.takeIf {
+                    labelFrame.reduced == labelsReduced &&
+                        labelFrame.selectedId == interaction.selectedPieceId
+                },
+                scratch = renderScratch,
             )
             // 墨爆粒子：池内存活粒逐粒画三层墨（芯/晕/雾）；进度按各粒出生时刻折算。
             if (particlesOn) {
@@ -488,6 +493,7 @@ fun SandboxScreenHost(
                         baseRadiusPx = particle.baseRadiusPx,
                         progress = inkParticleProgress(particle.birthMs, nowMs),
                         seed = particle.seed,
+                        scratch = renderScratch,
                     )
                 }
             }
@@ -738,23 +744,30 @@ private fun hitCitiesAt(
 ): String? {
     if (viewportW <= 0f || viewportH <= 0f) return null
     val proj = SandboxRigProjection(viewportW, viewportH, rig)
-    val nodes = scene.cityRender().map { render ->
-        val city = render.city
-        val h = runCatching { scene.elevation.heightAt(city.lat, city.lng) }.getOrElse { 0.0 }
-        val safeH = if (h.isFinite()) h.coerceAtLeast(0.0) else 0.0
-        val (east, north) = LatLng(city.lat, city.lng).toLocalKm(rig.focus)
-        val p = proj.project(east, north, safeH)
-        PlacedNode(
-            id = city.id,
-            cx = p.x,
-            cy = p.y,
-            // hitLabel 口径：labelX 是标签矩形中心 x，labelY 是标签矩形底边中心 y（见
-            // SandboxHitTest.hitLabel / SandboxLayout.labelRect）。标签画在点上方，按
-            // Layout 上方槽位同式 ly = py - LABEL_GAP 取底边；不再用体块中心当标签锚点。
-            labelX = p.x,
-            labelY = p.y - SandboxLayout.LABEL_GAP,
-            labelAbove = true,
-            hidden = false,
+    val renders = scene.cityRender()
+    val nodes = ArrayList<PlacedNode>(renders.size)
+    // 点按不是每帧热路径，但同样清掉逐城装箱：复用投影载体 / 局部 km 缓冲，贴地高度读 Scene 缓存。
+    val buf = ProjectedPointBuf()
+    val localKm = DoubleArray(2)
+    val focus = rig.focus
+    for (i in renders.indices) {
+        val city = renders[i].city
+        val safeH = scene.citySafeHeight(city)
+        writeLocalKm(city.lat, city.lng, focus, localKm)
+        proj.projectInto(localKm[0], localKm[1], safeH, buf)
+        nodes.add(
+            PlacedNode(
+                id = city.id,
+                cx = buf.x,
+                cy = buf.y,
+                // hitLabel 口径：labelX 是标签矩形中心 x，labelY 是标签矩形底边中心 y（见
+                // SandboxHitTest.hitLabel / SandboxLayout.labelRect）。标签画在点上方，按
+                // Layout 上方槽位同式 ly = py - LABEL_GAP 取底边；不再用体块中心当标签锚点。
+                labelX = buf.x,
+                labelY = buf.y - SandboxLayout.LABEL_GAP,
+                labelAbove = true,
+                hidden = false,
+            ),
         )
     }
     SandboxHitTest.hit(nodes, offset.x, offset.y)?.let { return it }
@@ -845,6 +858,22 @@ internal fun theaterExitHitBounds(screenWidthDp: Float, screenHeightDp: Float): 
 }
 
 /**
+ * 零分配热区判定：与 [theaterExitHitBounds] 同一矩形口径（left/top/right/bottom）。
+ * 热路径（onPress）只问「落点在不在框里」，不值得每次按下 new FloatArray(4)；测试仍守 bounds 函数，
+ * 两者口径必须同步。x 轴用 [margin, margin+touch]，y 轴用 [H-margin-touch, H-margin]。
+ */
+internal fun inTheaterExitHitRect(tapXd: Float, tapYd: Float, screenHeightDp: Float): Boolean {
+    val margin = ComponentTokens.spaceXl.value
+    val touch = THEATER_EXIT_TOUCH_DP.toFloat()
+    return tapXd >= margin && tapXd <= margin + touch &&
+        tapYd >= screenHeightDp - margin - touch && tapYd <= screenHeightDp - margin
+}
+
+/** density 0/NaN 防护：压不到 1 以下（onPress / onTap 两处共用，避免重复公式漂移）。 */
+private fun safeDensityValue(density: Float): Float =
+    if (density.isFinite() && density > 0f) density.coerceAtLeast(1f) else 1f
+
+/**
  * 墨粒生命进度：出生时刻未补 / 负龄 / 寿命常量异常一律回 0；NaN 兜底由绘制 pass 内部
  * 有限性检查承担（drawSandboxInkParticle 入口拒非有限入参）。
  */
@@ -863,6 +892,13 @@ private class MutableInkParticle {
     var y: Float = 0f
     var seed: Int = 0
     var baseRadiusPx: Float = 0f
+}
+
+/** 帧循环 → Canvas 的标签可见集传递载体（普通对象，不进 Compose 状态）；null 表示尚未算过。 */
+private class LabelFrameScratch {
+    var visibleIds: List<String>? = null
+    var reduced: Boolean = false
+    var selectedId: String? = null
 }
 
 /** 手势暂存：手势事件里逐次写的量放普通类里，不进 Compose 状态（避免每事件重组）。 */

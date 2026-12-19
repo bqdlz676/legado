@@ -1,12 +1,10 @@
 package io.legado.app.ui.map.sandbox
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
  * 沙盘地形上屏 pass（Compose Canvas 绘制层，ui/map/sandbox 独占）。
@@ -15,108 +13,137 @@ import kotlin.math.sin
  * 画家算法按深度排序 → 逐三角 Lambert 法线光照 + 环境光填色。
  *
  * 性能口径：网格顶点 / 索引在装配层一次缓存，本 pass 不重建网格；每帧只做投影与排序。
+ * 2026-12-20 穷举垃圾点优化：投影结果写进 [SandboxRenderScratch] 的原始类型数组（原每帧
+ * 每顶点 new RigProjectedPoint）；三角深度与排序索引走预分配数组 + 原始类型快排（原每帧
+ * new ArrayList<TriEntry> + data class + 装箱比较器）；整帧复用同一个 Path（原每三角 new Path）；
+ * 顶点受光系数在网格上 lazy 缓存（原每帧每三角重复点积）；尾迹整条复用一条 Path + 单个
+ * Stroke（原每段 new Path + new Stroke），投影不再每点装箱 Pair。
+ *
  * 投影为正交（无透视除法）：近大远小的纵深由「分层视差 + 坡面明暗」模拟，取舍理由见
  * `docs/研究/接线/接线-3D.md` 透视取舍节；本 pass 不改 core/globe 共用投影契约。
  */
 
-/** 太阳光方向（东 / 北 / 上单位分量），由配置方位角 / 高度角在首次装配时算定一份。 */
-private val SUN_DIR: SandboxVec3 = SandboxVec3(
-    x = sin(Math.toRadians(SandboxConfig.TERRAIN_SUN_AZIMUTH_DEG)) *
-        cos(Math.toRadians(SandboxConfig.TERRAIN_SUN_ALTITUDE_DEG)),
-    y = cos(Math.toRadians(SandboxConfig.TERRAIN_SUN_AZIMUTH_DEG)) *
-        cos(Math.toRadians(SandboxConfig.TERRAIN_SUN_ALTITUDE_DEG)),
-    z = sin(Math.toRadians(SandboxConfig.TERRAIN_SUN_ALTITUDE_DEG)),
-)
-
-/** 单三角排序条目：三顶点索引 + 平均深度。 */
-private class TriEntry(val a: Int, val b: Int, val c: Int, val depth: Double)
+private val TERRAIN_LOW_COLOR: Color = Color(SandboxTokens.bgSurface)
+private val TERRAIN_HIGH_COLOR: Color = Color(SandboxTokens.brandGold)
 
 /**
  * 地形网格上屏：投影 → 画家算法远先近后 → 逐三角填色。
  * 整片无有效高程（[SandboxTerrainMesh.flat]）时跳过隆起面，保留绢帛底，不画平贴色块。
  */
-fun DrawScope.drawSandboxTerrain(mesh: SandboxTerrainMesh, rig: CameraRig) {
+fun DrawScope.drawSandboxTerrain(
+    mesh: SandboxTerrainMesh,
+    rig: CameraRig,
+    scratch: SandboxRenderScratch = SandboxRenderScratch(),
+) {
     if (mesh.flat) return
     val proj = SandboxRigProjection(size.width, size.height, rig)
 
-    // 顶点投影：每帧一次顺序遍历，结果按顶点序缓存供三角索引复用。
-    val projected = mesh.vertices.map { v ->
-        proj.project(v.east, v.north, v.up)
+    val verts = mesh.vertices
+    val vertexCount = verts.size
+    val inds = mesh.indices
+    val triCount = inds.size / 3
+    if (vertexCount == 0 || triCount == 0) return
+
+    scratch.ensureTerrain(vertexCount, triCount)
+    val px = scratch.px
+    val py = scratch.py
+    val depth = scratch.depth
+    val buf = scratch.projBuf
+    // 顶点投影一次，写进原始类型数组，三角共用
+    for (i in 0 until vertexCount) {
+        val v = verts[i]
+        proj.projectInto(v.east, v.north, v.up, buf)
+        px[i] = buf.x
+        py[i] = buf.y
+        depth[i] = buf.depth
     }
 
     // 画家算法：三角按平均深度升序（远 → 近）；正交无背面剔除，坡面双面可见。
-    val entries = ArrayList<TriEntry>(mesh.triangles)
-    for (i in mesh.indices.indices step 3) {
-        val a = mesh.indices[i]
-        val b = mesh.indices[i + 1]
-        val c = mesh.indices[i + 2]
-        val depth = (projected[a].depth + projected[b].depth + projected[c].depth) / 3.0
-        entries.add(TriEntry(a, b, c, depth))
+    val triDepth = scratch.triDepth
+    val order = scratch.order
+    for (t in 0 until triCount) {
+        val base = t * 3
+        val a = inds[base]
+        val b = inds[base + 1]
+        val c = inds[base + 2]
+        triDepth[t] = (depth[a] + depth[b] + depth[c]) / 3.0
+        order[t] = t
     }
-    entries.sortBy { it.depth }
+    scratch.sortTriOrder(triCount)
 
-    entries.forEach { entry ->
-        val pa = projected[entry.a]
-        val pb = projected[entry.b]
-        val pc = projected[entry.c]
-        val lit = faceLighting(mesh, entry.a, entry.b, entry.c)
-        val path = Path().apply {
-            moveTo(pa.x, pa.y)
-            lineTo(pb.x, pb.y)
-            lineTo(pc.x, pc.y)
-            close()
-        }
+    val lighting = mesh.vertexLighting
+    val path = scratch.path
+    for (k in 0 until triCount) {
+        val base = order[k] * 3
+        val a = inds[base]
+        val b = inds[base + 1]
+        val c = inds[base + 2]
+        val lit = (lighting[a] + lighting[b] + lighting[c]) / 3.0
+        path.reset()
+        path.moveTo(px[a], py[a])
+        path.lineTo(px[b], py[b])
+        path.lineTo(px[c], py[c])
+        path.close()
         drawPath(path, reliefColor(lit))
     }
-}
-
-/** 三角面受光：三顶点法线 Lambert 平均 + 环境光；背光面压到环境光底，不翻成受光。 */
-private fun faceLighting(mesh: SandboxTerrainMesh, a: Int, b: Int, c: Int): Double {
-    fun vertexLight(id: Int): Double {
-        val n = mesh.vertices[id].normal
-        val lambert = n.dot(SUN_DIR).coerceAtLeast(0.0)
-        return SandboxConfig.TERRAIN_AMBIENT_LIGHT +
-            (1.0 - SandboxConfig.TERRAIN_AMBIENT_LIGHT) * lambert
-    }
-    return (vertexLight(a) + vertexLight(b) + vertexLight(c)) / 3.0
 }
 
 /** 受光系数 → 绢帛面到暖金的地貌色：0 暗部绢帛，1 受光暖金，中段过渡不跳色。 */
 private fun reliefColor(coeff: Double): Color {
     val t = coeff.coerceIn(0.0, 1.0).toFloat()
-    return lerp(Color(SandboxTokens.bgSurface), Color(SandboxTokens.brandGold), t)
+    return lerp(TERRAIN_LOW_COLOR, TERRAIN_HIGH_COLOR, t)
 }
 
 /**
  * 战役路线叠加：行军尾迹折线贴地投影，暖金描边；高程采样失败回落基准面，不抛异常。
  * 路线压在地形晕渲之上、标注之下；站点不足 2 的尾迹整条不画（数据闸门，不补假线）。
+ *
+ * 优化：一条尾迹只建一条 Path、只建一个 Stroke，不再逐段 new Path / new Stroke；
+ * 投影经 [writeLocalKm] + [SandboxRigProjection.projectInto] 写进预分配缓冲，不产生中间列表。
  */
-fun DrawScope.drawSandboxTrails(scene: SandboxScene, rig: CameraRig) {
+fun DrawScope.drawSandboxTrails(
+    scene: SandboxScene,
+    rig: CameraRig,
+    scratch: SandboxRenderScratch = SandboxRenderScratch(),
+) {
     val trails = scene.visibleTrails()
     if (trails.isEmpty()) return
     val proj = SandboxRigProjection(size.width, size.height, rig)
     val strokeWidth = ROUTE_STROKE_DP.dp.toPx()
+    val stroke = Stroke(width = strokeWidth)
+    val color = Color(SandboxTokens.brandGold)
+    val localKm = scratch.localKm
+    val buf = scratch.projBuf
+    val path = scratch.path
+    val elevation = scene.elevation
+    val focus = rig.focus
 
     trails.forEach { trail ->
-        val points = trail.points.map { p ->
-            val h = runCatching { scene.elevation.heightAt(p.lat, p.lng) }.getOrElse { 0.0 }
-            val up = if (h.isFinite()) h.coerceAtLeast(0.0) else 0.0
-            val (east, north) = p.toLocalKm(rig.focus)
-            proj.project(east, north, up)
+        val pts = trail.points
+        if (pts.size < 2) return@forEach
+        val h0 = try {
+            elevation.heightAt(pts[0].lat, pts[0].lng)
+        } catch (_: Throwable) {
+            0.0
         }
-        if (points.size < 2) return@forEach
-        points.zipWithNext { pa, pb ->
-            val segment = Path().apply {
-                moveTo(pa.x, pa.y)
-                lineTo(pb.x, pb.y)
+        val up0 = if (h0.isFinite()) h0.coerceAtLeast(0.0) else 0.0
+        writeLocalKm(pts[0].lat, pts[0].lng, focus, localKm)
+        proj.projectInto(localKm[0], localKm[1], up0, buf)
+        path.reset()
+        path.moveTo(buf.x, buf.y)
+        for (i in 1 until pts.size) {
+            val p = pts[i]
+            val h = try {
+                elevation.heightAt(p.lat, p.lng)
+            } catch (_: Throwable) {
+                0.0
             }
-            drawPath(
-                segment,
-                Color(SandboxTokens.brandGold),
-                alpha = ROUTE_ALPHA,
-                style = androidx.compose.ui.graphics.drawscope.Stroke(width = strokeWidth),
-            )
+            val up = if (h.isFinite()) h.coerceAtLeast(0.0) else 0.0
+            writeLocalKm(p.lat, p.lng, focus, localKm)
+            proj.projectInto(localKm[0], localKm[1], up, buf)
+            path.lineTo(buf.x, buf.y)
         }
+        drawPath(path, color, alpha = ROUTE_ALPHA, style = stroke)
     }
 }
 

@@ -2,10 +2,7 @@ package io.legado.app.ui.map.sandbox
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 
 /**
@@ -19,63 +16,71 @@ import androidx.compose.ui.unit.dp
  * 投影口径：与地形 / 势力面 / 城池同一份 [SandboxRigProjection]（yaw / tilt / distance / pan
  * 全跟），河道落点 = 局部 km 坐标 + 地表高度；箭头方向也按相机 yaw / tilt 旋到屏幕系，
  * 地图转了箭头跟着转，不留静态投影的第二套数。
+ *
+ * 2026-12-20 垃圾点清理：改读 [SandboxScene.riverGeometry] 缓存（不再每帧 sampledPath +
+ * 逐点 heightAt + flowAnchors 的 haversine/方位角重算）；投影直接拼进复用 Path，不造
+ * List<Offset> 中间列表；箭头方向写进 FloatArray 复用缓冲，不再每箭头 new Pair + Offset。
  */
-internal fun DrawScope.drawSandboxRivers(scene: SandboxScene, rig: CameraRig) {
-    val rivers = scene.visibleRivers()
-    if (rivers.isEmpty()) return
+internal fun DrawScope.drawSandboxRivers(
+    scene: SandboxScene,
+    rig: CameraRig,
+    scratch: SandboxRenderScratch = SandboxRenderScratch(),
+) {
+    val geometries = scene.riverGeometry()
+    if (geometries.isEmpty()) return
     val proj = SandboxRigProjection(size.width, size.height, rig)
+    val localKm = scratch.localKm
+    val buf = scratch.projBuf
+    val dir = scratch.dirBuf
+    val path = scratch.path
+    val focus = rig.focus
+    val lineColor = Color(SandboxTokens.brandGold).copy(alpha = RIVER_LINE_ALPHA)
 
-    rivers.forEach { river ->
-        val (ground, flow) = RiverGrounding.groundAndAnchors(river, scene.elevation)
+    geometries.forEach { geo ->
+        val ground = geo.ground
         if (ground.size < 2) return@forEach
-
-        val pts = ground.map { s ->
-            val (east, north) = LatLng(s.lat, s.lng).toLocalKm(rig.focus)
-            val p = proj.project(east, north, s.height)
-            Offset(p.x, p.y)
+        path.reset()
+        for (i in ground.indices) {
+            val s = ground[i]
+            writeLocalKm(s.lat, s.lng, focus, localKm)
+            proj.projectInto(localKm[0], localKm[1], s.height, buf)
+            if (i == 0) path.moveTo(buf.x, buf.y) else path.lineTo(buf.x, buf.y)
         }
-        val strokeWidth = (river.valleyWidth * RIVER_STROKE_UNIT_PX.toDouble())
+        val strokeWidth = (geo.river.valleyWidth * RIVER_STROKE_UNIT_PX.toDouble())
             .coerceIn(RIVER_STROKE_MIN_PX.toDouble(), RIVER_STROKE_MAX_PX.toDouble())
             .toFloat()
-
         // 液态金线：贴地样条中心线，圆角连接；反光 / 流光动画归后续皮肤层。
-        drawPath(
-            pathThrough(pts),
-            Color(SandboxTokens.brandGold).copy(alpha = RIVER_LINE_ALPHA),
-            style = Stroke(width = strokeWidth, join = StrokeJoin.Round),
-        )
+        drawPath(path, lineColor, style = scratch.strokeOf(strokeWidth))
 
-        flow.forEach { anchor ->
+        val flow = geo.flow
+        for (i in flow.indices) {
+            val anchor = flow[i]
             val liftedHeight = anchor.sample.height + RiverGrounding.ARROW_LIFT_UNITS
-            val (east, north) = LatLng(anchor.sample.lat, anchor.sample.lng).toLocalKm(rig.focus)
-            val p = proj.project(east, north, liftedHeight)
-            drawFlowArrow(Offset(p.x, p.y), proj.screenDirectionOf(anchor.bearingDeg))
+            writeLocalKm(anchor.sample.lat, anchor.sample.lng, focus, localKm)
+            proj.projectInto(localKm[0], localKm[1], liftedHeight, buf)
+            proj.screenDirectionInto(anchor.bearingDeg, dir)
+            drawFlowArrow(Offset(buf.x, buf.y), dir[0], dir[1])
         }
-    }
-}
-
-/** 起终点连线（河道样条共用路径）。 */
-private fun pathThrough(pts: List<Offset>): Path = Path().apply {
-    pts.forEachIndexed { i, o ->
-        if (i == 0) moveTo(o.x, o.y) else lineTo(o.x, o.y)
     }
 }
 
 /**
  * 流向箭头：以落点为中心的 V 形锋翼，朝向由调用方从相机姿态旋出的屏幕单位向量给。
- * 不在这里再算三角：方向只认 [SandboxRigProjection.screenDirectionOf] 一份。
+ * 不在这里再算三角：方向只认 [SandboxRigProjection.screenDirectionInto] 一份。
  */
-private fun DrawScope.drawFlowArrow(center: Offset, dirUnit: Pair<Float, Float>) {
-    val dir = Offset(dirUnit.first, dirUnit.second)
+private fun DrawScope.drawFlowArrow(center: Offset, dirX: Float, dirY: Float) {
     val size = ARROW_HEAD_SIZE_DP.dp.toPx()
-    val tip = center + dir * size * 0.5f
-    val back = center - dir * size * 0.5f
-    val perp = Offset(-dir.y, dir.x)
-    val wingA = back + perp * size * 0.4f
-    val wingB = back - perp * size * 0.4f
+    val half = size * 0.5f
+    val tipX = center.x + dirX * half
+    val tipY = center.y + dirY * half
+    val backX = center.x - dirX * half
+    val backY = center.y - dirY * half
+    // 垂直向量 (-dirY, dirX) × size*0.4，避免每次箭头 new Offset 中间对象
+    val wingDx = -dirY * size * 0.4f
+    val wingDy = dirX * size * 0.4f
     val color = Color(SandboxTokens.brandGold).copy(alpha = ARROW_ALPHA)
-    drawLine(color, wingA, tip, strokeWidth = ARROW_STROKE_PX)
-    drawLine(color, wingB, tip, strokeWidth = ARROW_STROKE_PX)
+    drawLine(color, Offset(backX + wingDx, backY + wingDy), Offset(tipX, tipY), strokeWidth = ARROW_STROKE_PX)
+    drawLine(color, Offset(backX - wingDx, backY - wingDy), Offset(tipX, tipY), strokeWidth = ARROW_STROKE_PX)
 }
 
 /** 河道线宽随河谷基准宽度的换算系数（px / 世界单位）。 */

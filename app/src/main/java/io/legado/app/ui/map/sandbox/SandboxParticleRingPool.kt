@@ -8,17 +8,22 @@ package io.legado.app.ui.map.sandbox
  */
 class SandboxParticleRingPool<T : Any>(val capacity: Int) {
 
+    // 容量与两张数组标 @PublishedApi internal：只为让 forEachAlive 能 inline 消除每帧 lambda/闭包
+    // 分配（public inline 不能直接读 private 成员）；对外语义仍是只读遍历，不暴露写口。
     // capacity <= 0 一律按 1 处理：防零长数组后续除零/越界，保证至少有一个可用槽位
-    private val n: Int = if (capacity <= 0) 1 else capacity
+    @PublishedApi
+    internal val n: Int = if (capacity <= 0) 1 else capacity
 
     // 构造时一次性分配值数组；容量固定，后续不再扩容或复制
-    private val values: Array<Any?> = arrayOfNulls(n)
+    @PublishedApi
+    internal val values: Array<Any?> = arrayOfNulls(n)
 
     // 空闲槽环形队列：队列头 head，长度 freeCount；初始依次装入槽 0..n-1
     private val stack: IntArray = IntArray(n)
 
     // 占用标记：与值数组分离，用来区分「已占用但尚未 put」和「已释放」两种状态
-    private val alive: BooleanArray = BooleanArray(n)
+    @PublishedApi
+    internal val alive: BooleanArray = BooleanArray(n)
 
     // 队列头下标（0..n-1）
     private var head: Int = 0
@@ -92,7 +97,7 @@ class SandboxParticleRingPool<T : Any>(val capacity: Int) {
      * 不挪动数组元素顺序；本方法按固定索引 0..n-1 推进，因此不会越界，
      * 也不会因为当前槽被释放而跳过后续存活槽。
      */
-    fun forEachAlive(action: (slot: Int, value: T) -> Unit) {
+    inline fun forEachAlive(action: (slot: Int, value: T) -> Unit) {
         for (slot in 0 until n) {
             if (!alive[slot]) continue
             @Suppress("UNCHECKED_CAST")

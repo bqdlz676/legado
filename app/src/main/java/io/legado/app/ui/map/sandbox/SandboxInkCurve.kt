@@ -131,12 +131,24 @@ object SandboxInkCurve {
         val p = normalize(progress)
         // 相位 = 进度两周波 + 种子相位偏移；乘 0.5 与进度做包络，进度归零时抖动归零。
         val phase = p * 6.2831855f * 2f + seed * 0.017f
-        val jitter = kotlin.math.sin(phase) * 0.5f * p * jitterScale(layer)
         return InkSample(
             alpha = alphaRaw(p),
             radiusScale = radiusRaw(p),
-            jitter = jitter,
+            jitter = kotlin.math.sin(phase) * 0.5f * p * jitterScale(layer),
             layer = layer,
         )
+    }
+
+    /**
+     * 零装箱采样：结果写进调用方预分配的 out（[0]=alpha，[1]=radiusScale，[2]=jitter）。
+     * 绘制热路径每帧每粒每层原本 new 一个 InkSample；公式与 [sample] 完全同源，sample 委托到本方法。
+     */
+    fun sampleInto(progress: Float, seed: Int, layer: InkLayer, out: FloatArray) {
+        val p = normalize(progress)
+        // 相位 = 进度两周波 + 种子相位偏移；乘 0.5 与进度做包络，进度归零时抖动归零。
+        val phase = p * 6.2831855f * 2f + seed * 0.017f
+        out[0] = alphaRaw(p)
+        out[1] = radiusRaw(p)
+        out[2] = kotlin.math.sin(phase) * 0.5f * p * jitterScale(layer)
     }
 }

@@ -36,10 +36,16 @@ private const val WASH_ALPHA_MAX: Float = 0.09f
 /** lighten 靠拢比例：bgPage 已是调色板最亮纸白，此值固定派生档位，便于后续微调色调。 */
 private const val WASH_TONE_T: Float = 0.12f
 
+/** 绢帛织纹色（顶层算定一次；原实现每帧每调用都重新 lighten）。 */
+private val WASH_COLOR: Color = Color(ColorMath.lighten(SandboxTokens.bgPage, SandboxTokens.bgPage, WASH_TONE_T))
+
 // ─────────────────────────── 大气雾常数 ───────────────────────────
 
 /** 雾带分段数：12~16 段之间取 14 段等高等宽矩形叠加，模拟垂直渐变而不用画笔渐变。 */
 private const val HAZE_SEGMENTS: Int = 14
+
+/** 雾色（顶层缓存一次：hazeColor 本身只是 token 常量，原实现每帧重复包 Color）。 */
+private val HAZE_COLOR: Color = Color(SandboxAtmosphere.hazeColor())
 
 // ─────────────────────────── 等高线常数 ───────────────────────────
 
@@ -51,6 +57,10 @@ private const val CONTOUR_ALPHA_DECAY: Float = 0.85f
 
 /** 等高线 alpha 地板：最低不低于基准 alpha 的 40%，避免高线消失成空白。 */
 private const val CONTOUR_ALPHA_FLOOR: Float = 0.40f
+
+/** 等高线 alpha 衰减查表：档位非负整数，原实现每段每帧调 Math.pow；超出表长才回退现算。 */
+private val CONTOUR_DECAY_TABLE: FloatArray =
+    FloatArray(64) { Math.pow(CONTOUR_ALPHA_DECAY.toDouble(), it.toDouble()).toFloat() }
 
 // ─────────────────────────── 墨爆粒子常数 ───────────────────────────
 
@@ -97,7 +107,7 @@ fun DrawScope.drawSandboxPaperWash(intensity: Float = 1f) {
 
     val k = intensity.coerceIn(0f, 1f)
     // bgPage 经 lighten 派生；调色板无更白 token，靠拢目标仍取 bgPage，不另造色值
-    val washColor = Color(ColorMath.lighten(SandboxTokens.bgPage, SandboxTokens.bgPage, WASH_TONE_T))
+    val washColor = WASH_COLOR
     val washAlpha = (WASH_ALPHA_MIN + (WASH_ALPHA_MAX - WASH_ALPHA_MIN) * k).coerceIn(0f, 1f)
 
     // 竖线：序号在 1..N 之间等分，两端留边不压画布边缘
@@ -158,7 +168,7 @@ fun DrawScope.drawSandboxHaze(
         far = tmp
     }
 
-    val hazeColor = Color(SandboxAtmosphere.hazeColor())
+    val hazeColor = HAZE_COLOR
     val segH = h / HAZE_SEGMENTS
 
     for (i in 0 until HAZE_SEGMENTS) {
@@ -198,6 +208,7 @@ fun DrawScope.drawSandboxContours(
     rig: CameraRig,
     strokeWidthPx: Float = 1f,
     alpha: Float = 0.22f,
+    scratch: SandboxRenderScratch? = null,
 ) {
     if (segments.isEmpty()) return
     if (!strokeWidthPx.isFinite() || !alpha.isFinite()) return
@@ -220,48 +231,53 @@ fun DrawScope.drawSandboxContours(
     val northNorth = verts[0].north
     val southNorth = verts[(rows - 1) * cols].north
 
-    // 全网格高程峰值：每帧一次标量遍历，不分配容器；bandColor 按海拔归一到 0..1 取档色。
-    var maxUp = Double.NEGATIVE_INFINITY
-    for (v in verts) {
-        if (v.up.isFinite() && v.up > maxUp) maxUp = v.up
-    }
+    // 全网格高程峰值：网格上 lazy 一次算定（原实现每帧遍历全部顶点）；bandColor 按海拔归一到 0..1 取档色。
+    val maxUp = mesh.peakUp
     // 全平 / 脏网格拿不到有效峰值时回落墨色 token：bandColor 在 maxElevation<=0 时回
     // bgSurface，贴在同色地形上会整条隐没，故本层自己兜底保住低地形示意线可见。
     val bandValid = maxUp.isFinite() && maxUp > 0.0
     val fallbackColor = Color(SandboxTokens.textPrimary)
     val floorAlpha = (alpha * CONTOUR_ALPHA_FLOOR).coerceIn(0f, 1f)
 
-    // 段两端高程出口：每帧预分配两个一维 out 数组，循环内复用，不逐段 new 对象。
-    val outUp0 = DoubleArray(1)
-    val outUp1 = DoubleArray(1)
+    // 暂存器惰性复用：调用方（Screen）持有一份跨帧传入；测试/其他调用方未传时本次调用内复用。
+    val s = scratch ?: SandboxRenderScratch()
+    val buf0 = s.contourBufA
+    val buf1 = s.contourBufB
+    val outUp = s.contourUp
 
-    segments.forEach { seg ->
+    for (seg in segments) {
         // 段内坐标非有限：跳过该段，脏几何不许画出乱线
         if (!seg.x0.isFinite() || !seg.y0.isFinite() ||
             !seg.x1.isFinite() || !seg.y1.isFinite()
-        ) return@forEach
+        ) continue
 
-        // 段两端双线性高程与投影一次算出：up 经 out 数组回传，端点插值只做一次。
-        val p0 = projectContourPoint(
-            seg.x0, seg.y0, cols, rows, verts,
-            westEast, eastEast, northNorth, southNorth, proj, outUp0,
-        ) ?: return@forEach
-        val p1 = projectContourPoint(
-            seg.x1, seg.y1, cols, rows, verts,
-            westEast, eastEast, northNorth, southNorth, proj, outUp1,
-        ) ?: return@forEach
-        val up0 = outUp0[0]
-        val up1 = outUp1[0]
+        // 段两端双线性高程与投影一次算出：up 经预分配 out 回传；结果写进原始类型载体，不 new 对象。
+        if (!projectContourPoint(
+                seg.x0, seg.y0, cols, rows, verts,
+                westEast, eastEast, northNorth, southNorth, proj, buf0, outUp, 0,
+            )
+        ) continue
+        if (!projectContourPoint(
+                seg.x1, seg.y1, cols, rows, verts,
+                westEast, eastEast, northNorth, southNorth, proj, buf1, outUp, 1,
+            )
+        ) continue
+        val up0 = outUp[0]
+        val up1 = outUp[1]
 
         val level = seg.levelIndex.coerceAtLeast(0)
         // 0 档基准 1.0×；其余档线宽随 levelIndex 递增
         val levelScale = if (level == 0) 1f else 1f + CONTOUR_LEVEL_WIDTH_STEP * level
         val width = (strokeWidthPx * levelScale).coerceAtLeast(0f)
-        // 每升一档 alpha ×0.85，地板为基准 alpha 的 40%
-        val decay = Math.pow(CONTOUR_ALPHA_DECAY.toDouble(), level.toDouble()).toFloat()
+        // 每升一档 alpha ×0.85，地板为基准 alpha 的 40%；档位查表，超表长才现算
+        val decay = if (level < CONTOUR_DECAY_TABLE.size) {
+            CONTOUR_DECAY_TABLE[level]
+        } else {
+            Math.pow(CONTOUR_ALPHA_DECAY.toDouble(), level.toDouble()).toFloat()
+        }
         val levelAlpha = (alpha * decay).coerceAtLeast(floorAlpha).coerceIn(0f, 1f)
 
-        if (width <= 0f || levelAlpha <= 0f) return@forEach
+        if (width <= 0f || levelAlpha <= 0f) continue
 
         // 档色只换 RGB 出处：bandColor 内部已夹紧 0..1 并兜底；原 levelAlpha 分级衰减
         // 仍作为 drawLine 的 alpha 乘数叠在档色自带 alpha 上，线宽 / 透明度分级逻辑不动。
@@ -272,8 +288,8 @@ fun DrawScope.drawSandboxContours(
 
         drawLine(
             color = lineColor,
-            start = Offset(p0.x, p0.y),
-            end = Offset(p1.x, p1.y),
+            start = Offset(buf0.x, buf0.y),
+            end = Offset(buf1.x, buf1.y),
             strokeWidth = width,
             alpha = levelAlpha,
         )
@@ -281,10 +297,10 @@ fun DrawScope.drawSandboxContours(
 }
 
 /**
- * 归一网格点 → 局部 km + 双线性高程 → 投影上屏。
- * 坐标越界 / 非有限 / 高程脏值返回 null：坏点不进 drawLine，避免 NaN 把整帧画布洗白。
- * 只做标量插值，不分配容器；调用方保证 cols/rows ≥ 2 且 verts 非空。
- * 双线性高程经 [outUp] 回传（下标 0），调用方预分配复用，避免端点插值算两遍。
+ * 归一网格点 → 局部 km + 双线性高程 → 投影上屏（写入预分配 [outBuf]）。
+ * 坐标越界 / 非有限 / 高程脏值返回 false：坏点不进 drawLine，避免 NaN 把整帧画布洗白。
+ * 只做标量插值，不分配对象；调用方保证 cols/rows ≥ 2 且 verts 非空。
+ * 双线性高程经 [outUp] 的 [outUpIndex] 位回传，调用方预分配复用，避免端点插值算两遍。
  */
 private fun projectContourPoint(
     x: Float,
@@ -297,11 +313,13 @@ private fun projectContourPoint(
     northNorth: Double,
     southNorth: Double,
     proj: SandboxRigProjection,
+    outBuf: ProjectedPointBuf,
     outUp: DoubleArray,
-): RigProjectedPoint? {
-    if (!x.isFinite() || !y.isFinite()) return null
+    outUpIndex: Int,
+): Boolean {
+    if (!x.isFinite() || !y.isFinite()) return false
     // 归一坐标越界：线段不属于本网格域，整段跳过而不是外推
-    if (x < 0f || x > 1f || y < 0f || y > 1f) return null
+    if (x < 0f || x > 1f || y < 0f || y > 1f) return false
 
     val fx = (x * (cols - 1)).coerceIn(0f, (cols - 1).toFloat())
     val fy = (y * (rows - 1)).coerceIn(0f, (rows - 1).toFloat())
@@ -321,21 +339,20 @@ private fun projectContourPoint(
     val up10 = v10.up
     val up01 = v01.up
     val up11 = v11.up
-    if (!up00.isFinite() || !up10.isFinite() || !up01.isFinite() || !up11.isFinite()) return null
+    if (!up00.isFinite() || !up10.isFinite() || !up01.isFinite() || !up11.isFinite()) return false
 
     // 双线性高程：先沿列向、再沿行向；标量手算，不引 lerp 重载歧义
     val upRow0 = up00 + (up10 - up00) * tx
     val upRow1 = up01 + (up11 - up01) * tx
     val up = upRow0 + (upRow1 - upRow0) * ty
-    outUp[0] = up
+    outUp[outUpIndex] = up
 
     // 东 / 北向按网格东西缘、南北缘锚点线性插值；规则网格下与双线性位置一致
     val east = westEast + (eastEast - westEast) * x
     val north = northNorth + (southNorth - northNorth) * y
 
-    val p = proj.project(east, north, up)
-    if (!p.x.isFinite() || !p.y.isFinite()) return null
-    return p
+    proj.projectInto(east, north, up, outBuf)
+    return outBuf.x.isFinite() && outBuf.y.isFinite()
 }
 
 /**
@@ -351,12 +368,15 @@ fun DrawScope.drawSandboxInkParticle(
     baseRadiusPx: Float,
     progress: Float,
     seed: Int,
+    scratch: SandboxRenderScratch? = null,
 ) {
     // 非有限入参一律不画：脏坐标 / 进度会让墨点飞出屏或染成 NaN 空白
     if (!centerX.isFinite() || !centerY.isFinite()) return
     if (!baseRadiusPx.isFinite() || !progress.isFinite()) return
     if (baseRadiusPx <= 0f) return
 
+    // 三层共用同一采样 out（[0]=alpha, [1]=radiusScale, [2]=jitter）；热路径由 Screen 传跨帧 scratch。
+    val out = scratch?.inkSample ?: FloatArray(3)
     drawInkLayer(
         centerX = centerX,
         centerY = centerY,
@@ -366,6 +386,7 @@ fun DrawScope.drawSandboxInkParticle(
         layer = InkLayer.CORE,
         layerScale = INK_CORE_SCALE,
         tintLong = SandboxTokens.textPrimary,
+        out = out,
     )
     drawInkLayer(
         centerX = centerX,
@@ -376,6 +397,7 @@ fun DrawScope.drawSandboxInkParticle(
         layer = InkLayer.HALO,
         layerScale = INK_HALO_SCALE,
         tintLong = INK_HALO_LONG,
+        out = out,
     )
     drawInkLayer(
         centerX = centerX,
@@ -386,10 +408,11 @@ fun DrawScope.drawSandboxInkParticle(
         layer = InkLayer.MIST,
         layerScale = INK_MIST_SCALE,
         tintLong = INK_MIST_LONG,
+        out = out,
     )
 }
 
-/** 单层墨绘制：采样生命曲线 → 半径 / 抖动 → 画圆；tintLong 为 token 派生 ARGB。 */
+/** 单层墨绘制：零装箱采样生命曲线 → 半径 / 抖动 → 画圆；tintLong 为 token 派生 ARGB。 */
 private fun DrawScope.drawInkLayer(
     centerX: Float,
     centerY: Float,
@@ -399,11 +422,12 @@ private fun DrawScope.drawInkLayer(
     layer: InkLayer,
     layerScale: Float,
     tintLong: Long,
+    out: FloatArray,
 ) {
-    val sample = SandboxInkCurve.sample(progress, seed, layer)
-    val radius = baseRadiusPx * sample.radiusScale * layerScale
-    val dx = sample.jitter * baseRadiusPx * INK_JITTER_X
-    val alpha = sample.alpha.coerceIn(0f, 1f)
+    SandboxInkCurve.sampleInto(progress, seed, layer, out)
+    val radius = baseRadiusPx * out[1] * layerScale
+    val dx = out[2] * baseRadiusPx * INK_JITTER_X
+    val alpha = out[0].coerceIn(0f, 1f)
     if (radius <= 0f || alpha <= 0f) return
 
     drawCircle(
