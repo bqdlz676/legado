@@ -1,5 +1,7 @@
 package io.legado.app.help
 
+import io.legado.app.exception.RegexTimeoutException
+
 object HighlightRuleMatcher {
 
     data class Rule(
@@ -195,13 +197,12 @@ object HighlightRuleMatcher {
                 throw MatchCancelledException()
             }
             if (System.nanoTime() - startedAt > timeoutNanos) {
-                throw RegexTimeoutException()
+                throw RegexTimeoutException("regex timeout")
             }
         }
     }
 
     private class MatchCancelledException : RuntimeException()
-    private class RegexTimeoutException : RuntimeException()
 
     internal const val DEFAULT_MAX_MATCHES = 10_000
 }
