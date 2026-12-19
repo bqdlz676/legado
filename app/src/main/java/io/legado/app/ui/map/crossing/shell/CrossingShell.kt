@@ -57,6 +57,7 @@ import io.legado.app.service.AudioPlayService
 import io.legado.app.ui.map.crossing.engine.BgmShellWire
 import io.legado.app.ui.map.crossing.engine.CampaignBrief
 import io.legado.app.ui.map.crossing.engine.CampaignController
+import io.legado.app.ui.map.crossing.engine.CrossingBudgetReporter
 import io.legado.app.ui.map.crossing.engine.FeedbackCues
 import io.legado.app.ui.map.crossing.engine.GuidanceEvent
 import io.legado.app.ui.map.crossing.engine.GuidanceMachine
@@ -271,6 +272,8 @@ fun CrossingCampaignShell(
     )
     // GOTY-26 简报视图：标题 / 年代等缺项经投影置 null，顶栏与弹层共用这份展示态。
     val briefView = mapBriefToView(brief)
+    // P3-19 预算标记位：随 snapshot 刷新派生；未超限（含空 / 退化快照）为 null，HUD 静默不出行。
+    val budgetMarker = BudgetMarkerWire.marker(CrossingBudgetReporter.report(snapshot))
 
     // P2-10 点选装配：每次 load 重新装配独立实例，不缓存控制器；坏件 / 空 armies 由
     // 装配兜底链回落降级战场，异常不抛到 UI。
@@ -411,6 +414,19 @@ fun CrossingCampaignShell(
                     fontFamily = InkFonts.composeFamily,
                 ),
             )
+            // P3-19 预算超限只读标记：独立成行的极小号文本，不挂毛玻璃条、不加动画循环；
+            // 标记为 null（未超限）时整行不出现，不占位、不显示安抚句。
+            if (budgetMarker != null) {
+                Spacer(Modifier.height(2.dp))
+                BasicText(
+                    text = budgetMarker.line,
+                    style = TextStyle(
+                        color = Color(CrossingTokens.textSecondary),
+                        fontSize = 10.sp,
+                        fontFamily = InkFonts.composeFamily,
+                    ),
+                )
+            }
         }
 
         // P3-16 引导浮层：HUD 只读层，仅在状态机 showPrompt 时挂；不阻塞主操作，与 FeedbackCueStrip
