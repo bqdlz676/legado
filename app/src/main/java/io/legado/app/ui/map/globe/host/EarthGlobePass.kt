@@ -73,11 +73,26 @@ internal fun EarthGlobePass(
     drawDayNightShell(proj, snapshot, center, radiusPx, snapshot.layerOn(MapLayer.SATELLITE))
 
     // 势力色块（疆域层）：贴球壳半透明多边形（己方金 / 敌方石青 / 盟友铜 / 中立灰褐）。
+    // 投影结果与 Path 按「势力数据 id + 姿态签名（画幅 / 半径 / 偏航 / 俯仰）」缓存；姿态不动则整份复用，
+    // 姿态变化才重算。缓存 Path 与瞬态折线路径分属不同实例，避免复用污染。
     if (snapshot.layerOn(MapLayer.POWER)) {
-        snapshot.powerLayer.powers.forEach { power ->
-            val corners = power.pts.map { (lat, lng) -> proj.project(Geo.direction(lat, lng)) }
+        val powers = snapshot.powerLayer.powers
+        val rotator = host.controller.scene.rotator
+        val powerKey = powers.joinToString(",") { it.id } + "|$w|$h|$radiusPx|${rotator.yawDeg}|${rotator.pitchDeg}"
+        if (PowerBlockCache.key != powerKey) {
+            PowerBlockCache.key = powerKey
+            PowerBlockCache.corners = powers.map { p ->
+                p.pts.map { (lat, lng) -> proj.project(Geo.direction(lat, lng)) }
+            }
+            // 路径数对齐势力数；已有实例复用，不足才补建，不每帧 new Path。
+            while (PowerBlockCache.paths.size < powers.size) PowerBlockCache.paths.add(Path())
+            while (PowerBlockCache.paths.size > powers.size) PowerBlockCache.paths.removeAt(PowerBlockCache.paths.size - 1)
+        }
+        powers.forEachIndexed { idx, power ->
+            val corners = PowerBlockCache.corners[idx]
             if (corners.all { it.visible }) {
-                val path = Path()
+                val path = PowerBlockCache.paths[idx]
+                path.reset()
                 corners.forEachIndexed { i, c -> if (i == 0) path.moveTo(c.x, c.y) else path.lineTo(c.x, c.y) }
                 path.close()
                 val (r, g, b) = FactionPalette.channels(power.colorHex)
@@ -90,14 +105,25 @@ internal fun EarthGlobePass(
     val route = snapshot.route
     if (snapshot.layerOn(MapLayer.ROUTE) && route != null) {
         val worldRadius = GlobeConfig.RADIUS.toDouble()
-        val sampled = route.sampledPoints(worldRadius)
-        val projected = sampled.map { proj.project(it) }
+        // 采样几何只随路线数据与世界半径变化，路线不变时复用缓存；投影坐标写回复用缓冲，帧内覆盖。
+        if (RouteSampleCache.routeId != route.id || RouteSampleCache.radius != worldRadius) {
+            RouteSampleCache.routeId = route.id
+            RouteSampleCache.radius = worldRadius
+            RouteSampleCache.points = route.sampledPoints(worldRadius)
+        }
+        val sampled = RouteSampleCache.points
+        while (RouteSampleCache.projected.size < sampled.size) RouteSampleCache.projected.add(ProjectedPoint(0f, 0f, 0f, false))
+        sampled.forEachIndexed { i, v -> RouteSampleCache.projected[i] = proj.project(v) }
+        val projected = RouteSampleCache.projected
         val (rr, gg, bb) = FactionPalette.channels(route.colorHex)
         val routeColor = Color(rr, gg, bb)
-        if (projected.size >= 2) {
-            val path = Path()
-            projected.forEachIndexed { i, p -> if (i == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y) }
-            drawPath(path, routeColor.copy(alpha = 0.85f), style = Stroke(width = 2.5f, join = StrokeJoin.Round))
+        if (sampled.size >= 2) {
+            routePath.reset()
+            for (i in 0 until sampled.size) {
+                val p = projected[i]
+                if (i == 0) routePath.moveTo(p.x, p.y) else routePath.lineTo(p.x, p.y)
+            }
+            drawPath(routePath, routeColor.copy(alpha = 0.85f), style = Stroke(width = 2.5f, join = StrokeJoin.Round))
         }
         // 箭头锋芒：落在当前进度处。
         val head = route.arrowHead(snapshot.routeProgress, worldRadius)
@@ -237,14 +263,14 @@ private fun DrawScope.drawGeoPolyline(
     proj: GlobeProjection, pts: List<Vec3>, color: Color, width: Float,
 ) {
     if (pts.size < 2) return
-    val path = Path()
+    geoPolylinePath.reset()
     var started = false
     pts.forEach { v ->
         val p = proj.project(v)
         if (!p.visible) { started = false; return@forEach }
-        if (!started) { path.moveTo(p.x, p.y); started = true } else { path.lineTo(p.x, p.y) }
+        if (!started) { geoPolylinePath.moveTo(p.x, p.y); started = true } else { geoPolylinePath.lineTo(p.x, p.y) }
     }
-    drawPath(path, color, style = Stroke(width = width, join = StrokeJoin.Round))
+    drawPath(geoPolylinePath, color, style = Stroke(width = width, join = StrokeJoin.Round))
 }
 
 /** 河流折线：液态金线兜底色取水域蓝；采样数与路线同口径。 */
@@ -263,6 +289,27 @@ private fun DrawScope.drawContour(proj: GlobeProjection, contour: GlobeContour) 
 
 /** 地形兜底源文件级单例：每帧不重建，覆盖 / 高程采样复用同一套 fbm 种子。 */
 private val fallbackTerrain = TerrainSource()
+
+/** 瞬态路线路径：帧内 reset 重建；与势力色块缓存路径、河流 / 等高线折线路径分属不同实例。 */
+private val routePath = Path()
+
+/** 瞬态折线路径：河流 / 等高线逐线复用，画完即弃；不与任何缓存路径混用。 */
+private val geoPolylinePath = Path()
+
+/** 势力色块缓存：角点投影 + 持久 Path；按「势力数据 id + 姿态签名」整体失效。 */
+private object PowerBlockCache {
+    var key: String = ""
+    var corners: List<List<ProjectedPoint>> = emptyList()
+    val paths = ArrayList<Path>()
+}
+
+/** 路线采样几何缓存：路线 id / 世界半径不变时复用细分点；投影结果缓冲帧间复用，尾部多余下标不参与连线。 */
+private object RouteSampleCache {
+    var routeId: String = ""
+    var radius: Double = 0.0
+    var points: List<Vec3> = emptyList()
+    val projected = ArrayList<ProjectedPoint>()
+}
 
 // ───────────────────── 昼夜 / 晨昏视觉常量（口径见 GlobeConfig，色值对齐切片 19）─────────────────────
 

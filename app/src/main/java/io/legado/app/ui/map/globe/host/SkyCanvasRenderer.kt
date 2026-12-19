@@ -74,6 +74,8 @@ object SkyCanvasRenderer {
     private var projCachePyramidSize = -1
     private var projCachePlaceholder = false
     private var backdrop: Bitmap? = null
+    /** 底图渲染落空时的纯色回落画笔；帧间复用，仅改色值，不每帧 new Paint。 */
+    private val fallbackBackdropPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val atlas = arrayOfNulls<Bitmap>(4)
     private val backdropRenderer = SkyBackdropRenderer()
     private val lineRenderer = SkyLineRenderer()
@@ -102,8 +104,15 @@ object SkyCanvasRenderer {
             "星表校验 ${store.catalog.importAnomalies} 处异常，已回落内置兜底；点按重试" else null
         val key = "${sky.mode}|${sky.cameraYawPitch?.yawDeg}|${sky.cameraYawPitch?.pitchDeg}|" +
             "${sky.skyBlend}|$widthPx|$heightPx|$lowPower|$offline"
-        backdrop = backdropRenderer.render(backdrop, key, sky, widthPx, heightPx, lowPower, offline)
-        canvas.drawBitmap(backdrop!!, 0f, 0f, null)
+        val bg = backdropRenderer.render(backdrop, key, sky, widthPx, heightPx, lowPower, offline)
+        backdrop = bg
+        if (bg != null) {
+            canvas.drawBitmap(bg, 0f, 0f, null)
+        } else {
+            // 底图落空回落纯色夜空底：不崩、不留透明洞；色值随 token 走，不写裸黑。
+            fallbackBackdropPaint.color = skyArgb(GlobeTokens.skyNightBase)
+            canvas.drawRect(0f, 0f, widthPx, heightPx, fallbackBackdropPaint)
+        }
         if (!projectionCacheMatches(sky, store, placeholder, widthPx, heightPx, magLimit, density)) {
             projected.clear()
             if (!layersLoaded && store != null) {

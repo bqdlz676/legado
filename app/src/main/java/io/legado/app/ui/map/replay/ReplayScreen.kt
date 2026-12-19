@@ -135,6 +135,8 @@ fun ReplayScreenHost(
     var lastClashCount by remember { mutableStateOf(0) }
     var lastEncounterCount by remember { mutableStateOf(0) }
     var lastComplete by remember { mutableStateOf(false) }
+    // BGM 阶段签名上一帧值：签名不变即边沿未触发，不重算 TurnResult、不喂 checkPhase。
+    var lastBgmSig by remember { mutableStateOf<BgmPhaseSignature?>(null) }
     // 恢复令牌：连续交战间隔短于「音效尾巴 + 回升」窗时只有最后一次恢复生效，
     // 否则旧协程会把后一次 duck 提前解除（判据「恢复 ≤800ms」看最后一次交战）。
     var restoreToken by remember { mutableStateOf(0) }
@@ -207,40 +209,54 @@ fun ReplayScreenHost(
         lastEncounterCount = d.encounters.size
 
         val complete = d.campaign.isComplete(d.turn)
-        if (complete) {
-            if (!lastComplete) {
-                // 结束帧先按胜方分流战后轨（POST_WIN / POST_LOSE），再由定格通知进 FINALE 收尾轨。
-                // 胜方解析在导演层收口（预设 → 运行态 → 事件 → 兜底）；解析不出 null 时不喂 victory，
-                // 走控制器既有未绑阵营降级告警，不静默 no-op。
-                d.resolveVictorSideId()?.let { victor ->
-                    BgmController.checkPhase(
-                        TurnResult(
-                            turn = d.turn.toInt().coerceAtLeast(0),
-                            moves = emptyList(),
-                            encounters = emptyList(),
-                            highlights = emptyList(),
-                            events = emptyList(),
-                            notes = emptyList(),
-                            victory = VictoryResult(victor, "preset", "战役结束：胜方 $victor"),
-                        ),
-                    )
+        // BGM 阶段喂入只走边沿：签名（导演实例 / 结束态 / 回合档 / 行军态 / 交战非空 / 胜方）不变即不结算；
+        // 帧内只读导演状态，重复调用由控制器既有「阶段未变不重起同轨」闸门兜住，此处不再每帧构造 TurnResult。
+        val victor = if (complete) d.resolveVictorSideId() else null
+        val sig = BgmPhaseSignature(
+            director = d,
+            complete = complete,
+            turnInt = d.turn.toInt(),
+            movesActive = d.playing && d.turn > 0.0,
+            clashesNonEmpty = d.clashes.isNotEmpty(),
+            victorSideId = victor,
+        )
+        if (sig != lastBgmSig) {
+            lastBgmSig = sig
+            if (complete) {
+                if (!lastComplete) {
+                    // 结束帧先按胜方分流战后轨（POST_WIN / POST_LOSE），再由定格通知进 FINALE 收尾轨。
+                    // 胜方解析在导演层收口（预设 → 运行态 → 事件 → 兜底）；解析不出 null 时不喂 victory，
+                    // 走控制器既有未绑阵营降级告警，不静默 no-op。
+                    victor?.let { v ->
+                        BgmController.checkPhase(
+                            TurnResult(
+                                turn = d.turn.toInt().coerceAtLeast(0),
+                                moves = emptyList(),
+                                encounters = emptyList(),
+                                highlights = emptyList(),
+                                events = emptyList(),
+                                notes = emptyList(),
+                                victory = VictoryResult(v, "preset", "战役结束：胜方 $v"),
+                            ),
+                        )
+                    }
+                    BgmController.finale()
                 }
-                BgmController.finale()
+            } else {
+                val moves = if (sig.movesActive) listOf(dummyMove) else emptyList()
+                val encounters = if (sig.clashesNonEmpty) listOf(dummyCombat) else emptyList()
+                BgmController.checkPhase(
+                    TurnResult(
+                        turn = d.turn.toInt().coerceAtLeast(0),
+                        moves = moves,
+                        encounters = encounters,
+                        highlights = emptyList(),
+                        events = emptyList(),
+                        notes = emptyList(),
+                        victory = null,
+                    ),
+                )
             }
-        } else {
-            val moves = if (d.playing && d.turn > 0.0) listOf(dummyMove) else emptyList()
-            val encounters = if (d.clashes.isNotEmpty()) listOf(dummyCombat) else emptyList()
-            BgmController.checkPhase(
-                TurnResult(
-                    turn = d.turn.toInt().coerceAtLeast(0),
-                    moves = moves,
-                    encounters = encounters,
-                    highlights = emptyList(),
-                    events = emptyList(),
-                    notes = emptyList(),
-                    victory = null,
-                ),
-            )
         }
         lastComplete = complete
     }
@@ -625,3 +641,16 @@ private fun BgmSpeakerButton(modifier: Modifier = Modifier) {
         )
     }
 }
+
+/**
+ * BGM 阶段喂入边沿签名：只取 [BgmController.checkPhase] 裁决真正消费的判据。
+ * 导演实例入签名，切换战役 / 导演后首帧强制重喂一次；其余字段等值即视为同一阶段，不重复结算。
+ */
+private data class BgmPhaseSignature(
+    val director: ReplayDirector,
+    val complete: Boolean,
+    val turnInt: Int,
+    val movesActive: Boolean,
+    val clashesNonEmpty: Boolean,
+    val victorSideId: String?,
+)

@@ -28,8 +28,16 @@ private val SUN_DIR: SandboxVec3 = SandboxVec3(
     z = sin(Math.toRadians(SandboxConfig.TERRAIN_SUN_ALTITUDE_DEG)),
 )
 
-/** 单三角排序条目：三顶点索引 + 平均深度。 */
-private class TriEntry(val a: Int, val b: Int, val c: Int, val depth: Double)
+// 帧间复用缓冲：顶点投影标量 + 三角排序序；仅在网格变长时扩容，避免每帧 new 列表 / 排序条目对象。
+// 为什么放文件级：地形绘制只在主线程循环内发生，缓冲不跨线程共享；几何结果帧内读完即弃，不留跨帧残留。
+private var projX = FloatArray(0)
+private var projY = FloatArray(0)
+private var projDepth = DoubleArray(0)
+private var triOrder = IntArray(0)
+private var triDepth = DoubleArray(0)
+
+/** 瞬态 Path：帧内逐三角 reset 重建，画完即弃；不与任何跨帧缓存路径共用实例。 */
+private val terrainPath = Path()
 
 /**
  * 地形网格上屏：投影 → 画家算法远先近后 → 逐三角填色。
@@ -39,34 +47,46 @@ fun DrawScope.drawSandboxTerrain(mesh: SandboxTerrainMesh, rig: CameraRig) {
     if (mesh.flat) return
     val proj = SandboxRigProjection(size.width, size.height, rig)
 
-    // 顶点投影：每帧一次顺序遍历，结果按顶点序缓存供三角索引复用。
-    val projected = mesh.vertices.map { v ->
-        proj.project(v.east, v.north, v.up)
+    // 顶点投影：结果按顶点序写回复用标量缓冲，供三角索引按下标取深度 / 落点。
+    val vCount = mesh.vertices.size
+    if (projX.size < vCount) {
+        projX = FloatArray(vCount); projY = FloatArray(vCount); projDepth = DoubleArray(vCount)
+    }
+    mesh.vertices.forEachIndexed { i, v ->
+        val p = proj.project(v.east, v.north, v.up)
+        projX[i] = p.x
+        projY[i] = p.y
+        projDepth[i] = p.depth
     }
 
     // 画家算法：三角按平均深度升序（远 → 近）；正交无背面剔除，坡面双面可见。
-    val entries = ArrayList<TriEntry>(mesh.triangles)
-    for (i in mesh.indices.indices step 3) {
+    // 深度相等时按原索引 tie-break，复刻稳定排序的相对遮挡顺序。
+    val tCount = mesh.triangles
+    if (triOrder.size < tCount) {
+        triOrder = IntArray(tCount); triDepth = DoubleArray(tCount)
+    }
+    for (k in 0 until tCount) {
+        val i = k * 3
         val a = mesh.indices[i]
         val b = mesh.indices[i + 1]
         val c = mesh.indices[i + 2]
-        val depth = (projected[a].depth + projected[b].depth + projected[c].depth) / 3.0
-        entries.add(TriEntry(a, b, c, depth))
+        triOrder[k] = k
+        triDepth[k] = (projDepth[a] + projDepth[b] + projDepth[c]) / 3.0
     }
-    entries.sortBy { it.depth }
+    triOrder.sortWith(compareBy({ triDepth[it] }, { it }))
 
-    entries.forEach { entry ->
-        val pa = projected[entry.a]
-        val pb = projected[entry.b]
-        val pc = projected[entry.c]
-        val lit = faceLighting(mesh, entry.a, entry.b, entry.c)
-        val path = Path().apply {
-            moveTo(pa.x, pa.y)
-            lineTo(pb.x, pb.y)
-            lineTo(pc.x, pc.y)
-            close()
-        }
-        drawPath(path, reliefColor(lit))
+    for (k in 0 until tCount) {
+        val i = triOrder[k] * 3
+        val a = mesh.indices[i]
+        val b = mesh.indices[i + 1]
+        val c = mesh.indices[i + 2]
+        val lit = faceLighting(mesh, a, b, c)
+        terrainPath.reset()
+        terrainPath.moveTo(projX[a], projY[a])
+        terrainPath.lineTo(projX[b], projY[b])
+        terrainPath.lineTo(projX[c], projY[c])
+        terrainPath.close()
+        drawPath(terrainPath, reliefColor(lit))
     }
 }
 

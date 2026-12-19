@@ -467,6 +467,9 @@ private fun SkyCanvas(
     }
 }
 
+/** 占位态程序化星场：种子固定、成员表构造后只读；懒加载单例，进程内只构造一次。 */
+private val placeholderField: StarField by lazy { StarField() }
+
 /**
  * 占位态兜底：[StarField] 种子 9173 均匀球面散点，方向向量反解 RA / Dec 后
  * 仍交 [StarProjector.project] 投影，保证兜底与真实目录走同一相机模型。
@@ -481,8 +484,8 @@ private fun DrawScope.drawProgrammaticField(
     observerLat: Double,
     observerLon: Double,
 ) {
-    // 显式实例化程序化星空（种子固定，单测可复现分布）；方向 → 赤道坐标反解。
-    val field = StarField()
+    // 程序化星空种子固定、构造后只读；文件级单例只建一次，不在占位态每帧重算散点表。
+    val field = placeholderField
     val out = FloatArray(3)
     field.stars.forEach { star ->
         val ra = Math.toDegrees(atan2(star.direction.z, star.direction.x))
