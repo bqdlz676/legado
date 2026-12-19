@@ -56,7 +56,7 @@ object BgmController {
     private var warningSink: BgmWarningSink = BgmWarningSink.Noop
 
     /**
-     * 降级态：素材缺失 / 物化解码失败后置真，供宿主给弱提示（切片-22:82「喇叭图标给弱提示」）。
+     * 降级态：素材缺失 / 音频解码失败后置真，供宿主给弱提示（切片-22:82「喇叭图标给弱提示」）。
      * 为什么放控制器不放池：宿主只认识控制器，多一层池引用会让 UI 绑定两处生命周期。
      */
     @Volatile
