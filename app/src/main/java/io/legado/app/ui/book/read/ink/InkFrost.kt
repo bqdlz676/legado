@@ -73,13 +73,16 @@ fun Modifier.frostedSurface(
 /** API 26-30 兜底磨砂：固定种子噪点颗粒，跨组合稳定不闪烁。 */
 private fun Modifier.frostGrain(): Modifier = this.drawWithCache {
     val grid = InkTokens.FROST_NOISE_GRID_DP.dp.toPx().coerceAtLeast(1f)
+    // buildList 的 lambda 有自己的 size（列表长度），故先把画幅宽高落到局部变量，避免被列表 size 遮蔽。
+    val areaW = size.width
+    val areaH = size.height
     // 点表与桶色在缓存期一次性生成：固定种子序列与原逐帧重建一致，重绘不再新建 Random / Offset / Color。
     val grains = buildList {
         val rand = Random(FROST_NOISE_SEED)
         var y = 0f
-        while (y < size.height) {
+        while (y < areaH) {
             var x = 0f
-            while (x < size.width) {
+            while (x < areaW) {
                 if (rand.nextFloat() < GRAIN_PROBABILITY) {
                     val alpha = InkTokens.FROST_NOISE_ALPHA * rand.nextFloat()
                     val radius = 1f + 0.6f * rand.nextFloat()

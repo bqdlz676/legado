@@ -4561,8 +4561,8 @@ class ReadBookActivity : BaseReadBookActivity(),
         private const val INK_BRUSH_RANGE_DP = 6.5f
 
         // 退出墨笔辉光：淡入/淡出时长（ms）与峰值透明度；与旧壳动画数值逐字等价。
-        private const val GLOW_FADE_IN_DURATION_MS = 90
-        private const val GLOW_FADE_OUT_DURATION_MS = 120
+        private const val GLOW_FADE_IN_DURATION_MS = 90L
+        private const val GLOW_FADE_OUT_DURATION_MS = 120L
         private const val GLOW_PEAK_ALPHA = 0.16f
     }
 
