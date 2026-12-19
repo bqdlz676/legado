@@ -2,6 +2,7 @@ package io.legado.app.ui.book.read.ink
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
@@ -148,6 +149,19 @@ class VerticalPageView @JvmOverloads constructor(
     /** 噪点瓦片（48dp 见方，跨屏平铺），尺寸 / 密度变化时重建。 */
     private var noiseTile: Bitmap? = null
     private var noiseTileSizePx: Int = 0
+
+    /** 瓦片平铺 shader；瓦片重建或回收后随之失效，避免 shader 持有已回收位图。 */
+    private var noiseShader: BitmapShader? = null
+
+    /** 单字直绘复用缓冲：避免逐字分配一个 String。 */
+    private val singleChar = CharArray(1)
+
+    /**
+     * 渲染层字测量缓存：键含字号与字族实例对象，换字号 / 换字体不串口径；超容量整表清空，防长章节无界增长。
+     * 只缓存测量结果，advance / 基线口径与原逐次 measureText 完全一致。
+     */
+    private val advanceCache = HashMap<AdvanceKey, Float>()
+    private val metricsCache = HashMap<MetricsKey, Paint.FontMetrics>()
 
     /** 氛围粒子（归一化坐标 + 漂移速度比 + 明灭相位），种子固定。 */
     private var particles: List<Particle> = emptyList()
@@ -313,6 +327,17 @@ class VerticalPageView @JvmOverloads constructor(
         OpenBudgetStage.reset()
     }
 
+    override fun onDetachedFromWindow() {
+        // 摘窗摘除帧回调，避免 Choreographer 持有已脱离 View 造成泄漏；瓦片回收、shader 引用断开。
+        frameCallback?.let { choreographer.removeFrameCallback(it) }
+        frameCallback = null
+        noiseTile?.recycle()
+        noiseTile = null
+        noiseShader = null
+        noiseTileSizePx = 0
+        super.onDetachedFromWindow()
+    }
+
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         if (w > 0 && h > 0) {
@@ -427,6 +452,7 @@ class VerticalPageView @JvmOverloads constructor(
         if (tilePx <= 0) return
         if (noiseTile != null && noiseTileSizePx == tilePx) return
         noiseTile?.recycle()
+        noiseShader = null
         val tile = Bitmap.createBitmap(tilePx, tilePx, Bitmap.Config.ALPHA_8)
         val rand = Random(NOISE_SEED)
         val grid = InkTokens.NOISE_GRID_DP.dpToPx().toInt().coerceAtLeast(1)
@@ -445,19 +471,21 @@ class VerticalPageView @JvmOverloads constructor(
     }
 
     private fun drawNoise(canvas: Canvas, w: Int, h: Int) {
+        // 摘窗会回收瓦片，同实例重附着时 onSizeChanged 未必再回调；此处按当前尺寸懒重建，
+        // 否则颗粒层会静默缺失直到下次 resize。
+        if (noiseTile == null && w > 0 && h > 0) rebuildNoiseTile(w, h)
         val tile = noiseTile ?: return
-        val size = noiseTileSizePx
+        // REPEAT 平铺相位自原点起，与原逐格循环一致；一次整屏 drawRect 合批，不再逐格 drawBitmap。
+        val shader = noiseShader ?: BitmapShader(
+            tile,
+            Shader.TileMode.REPEAT,
+            Shader.TileMode.REPEAT,
+        ).also { noiseShader = it }
         noisePaint.color = inkArgb
         noisePaint.colorFilter = null
-        var y = 0
-        while (y < h) {
-            var x = 0
-            while (x < w) {
-                canvas.drawBitmap(tile, x.toFloat(), y.toFloat(), noisePaint)
-                x += size
-            }
-            y += size
-        }
+        noisePaint.shader = shader
+        canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), noisePaint)
+        noisePaint.shader = null
     }
 
     private fun rebuildParticles() {
@@ -620,39 +648,60 @@ class VerticalPageView @JvmOverloads constructor(
     }
 
     private fun drawCell(canvas: Canvas, cell: CharCell) {
-        val text = cell.char.toString()
-        if (text.isEmpty()) return
         // 字身方框边长即字号；标题列字号更大（正文 18sp / 标题 20sp），按尺寸阈值识别后上加粗宋体。
         val isTitle = InkSpec.isTitleCellSize(cell.height, bodySizePx, titleSizePx)
         // 标题走 SemiBold 宋体；数字 / 年份走等宽数字角色；其余正文走正文宋体。
-        textPaint.typeface = when {
+        val cellTypeface = when {
             isTitle -> InkFonts.viewTypefaceBold
             cell.char.isDigit() -> InkFonts.viewNumberTypeface
             else -> InkFonts.viewTypeface
         }
+        textPaint.typeface = cellTypeface
         textPaint.isFakeBoldText = isTitle
-        textPaint.textSize = cell.height.coerceAtLeast(1f)
+        val sizePx = cell.height.coerceAtLeast(1f)
+        textPaint.textSize = sizePx
 
         val cx = cell.x + cell.width / 2f
         val cy = cell.y + cell.height / 2f
+        singleChar[0] = cell.char
 
         if (isInlineScript(cell.char)) {
             // 拉丁 / 数字 / 年份：绕字心 90° 侧排。
             canvas.save()
             canvas.translate(cx, cy)
             canvas.rotate(90f)
-            drawCentered(canvas, text, 0f, 0f)
+            drawCentered(canvas, 0f, 0f, sizePx, cellTypeface)
             canvas.restore()
         } else {
-            drawCentered(canvas, text, cx, cy)
+            drawCentered(canvas, cx, cy, sizePx, cellTypeface)
         }
     }
 
-    private fun drawCentered(canvas: Canvas, text: String, cx: Float, cy: Float) {
-        val fm = textPaint.fontMetrics
-        val advance = textPaint.measureText(text)
+    private fun drawCentered(canvas: Canvas, cx: Float, cy: Float, sizePx: Float, cellTypeface: Typeface?) {
+        val fm = metricsFor(sizePx, cellTypeface)
+        val advance = advanceFor(singleChar[0], sizePx, cellTypeface)
         val baseline = cy - (fm.ascent + fm.descent) / 2f
-        canvas.drawText(text, cx - advance / 2f, baseline, textPaint)
+        canvas.drawText(singleChar, 0, 1, cx - advance / 2f, baseline, textPaint)
+    }
+
+    /** 取当前字号 / 字族对应的字度量；命中缓存不再新建 fontMetrics 对象。 */
+    private fun metricsFor(sizePx: Float, cellTypeface: Typeface?): Paint.FontMetrics {
+        val key = MetricsKey(sizePx, cellTypeface)
+        metricsCache[key]?.let { return it }
+        val fm = textPaint.fontMetrics
+        if (metricsCache.size >= MEASURE_CACHE_CAPACITY) metricsCache.clear()
+        metricsCache[key] = fm
+        return fm
+    }
+
+    /** 取单字 advance；命中缓存不再跑 measureText。口径与逐次 measureText 一致。 */
+    private fun advanceFor(ch: Char, sizePx: Float, cellTypeface: Typeface?): Float {
+        val key = AdvanceKey(sizePx, cellTypeface, ch.code)
+        advanceCache[key]?.let { return it }
+        val advance = textPaint.measureText(singleChar, 0, 1)
+        if (advanceCache.size >= MEASURE_CACHE_CAPACITY) advanceCache.clear()
+        advanceCache[key] = advance
+        return advance
     }
 
     /** 与引擎分类口径一致：拉丁字母 / 数字走侧排；CJK、标点、空白保持竖排正字。 */
@@ -756,6 +805,10 @@ class VerticalPageView @JvmOverloads constructor(
 
     private fun wrap01(v: Float): Float = ((v % 1f) + 1f) % 1f
 
+    private data class AdvanceKey(val sizePx: Float, val typeface: Typeface?, val codePoint: Int)
+
+    private data class MetricsKey(val sizePx: Float, val typeface: Typeface?)
+
     private companion object {
         const val NOISE_SEED = 20261123L
         const val PARTICLE_SEED = 77440101L
@@ -766,5 +819,8 @@ class VerticalPageView @JvmOverloads constructor(
 
         /** 首屏宽容预算帧数：前几帧暖机期用 FIRST_SCREEN_BUDGET_MS，之后回到稳态帧预算。 */
         const val FIRST_SCREEN_FRAMES = 3
+
+        /** 字测量缓存上限；超出整表清空，防长章节无界增长。 */
+        const val MEASURE_CACHE_CAPACITY = 4096
     }
 }

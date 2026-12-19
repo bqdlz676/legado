@@ -68,7 +68,6 @@ import io.legado.app.ui.map.crossing.engine.HapticDispatcher
 import io.legado.app.ui.map.crossing.engine.HapticEvent
 import io.legado.app.ui.map.crossing.engine.HapticGate
 import io.legado.app.ui.map.crossing.engine.HapticKind
-import io.legado.app.ui.map.crossing.engine.RiskPreview
 import io.legado.app.ui.map.crossing.engine.RiskPreviewCardView
 import io.legado.app.ui.map.crossing.engine.buildRiskPreviewCard
 import io.legado.app.ui.map.crossing.model.BranchCompareAssembly
@@ -276,7 +275,10 @@ fun CrossingCampaignShell(
     // GOTY-26 简报视图：标题 / 年代等缺项经投影置 null，顶栏与弹层共用这份展示态。
     val briefView = mapBriefToView(brief)
     // P3-19 预算标记位：随 snapshot 刷新派生；未超限（含空 / 退化快照）为 null，HUD 静默不出行。
-    val budgetMarker = BudgetMarkerWire.marker(CrossingBudgetReporter.report(snapshot))
+    // 派生结果按快照缓存：上报投影与 marker 装配不依赖手势 / 配色，避免每次重组重算一遍。
+    val budgetMarker = remember(snapshot) {
+        BudgetMarkerWire.marker(CrossingBudgetReporter.report(snapshot))
+    }
 
     // P2-10 点选装配：每次 load 重新装配独立实例，不缓存控制器；坏件 / 空 armies 由
     // 装配兜底链回落降级战场，异常不抛到 UI。
@@ -543,18 +545,22 @@ fun CrossingCampaignShell(
                 },
                 onToggleAuto = { autoPlay = !autoPlay },
                 onReset = {
-                    host = CampaignController.demo()
-                    snapshot = host.snapshot()
+                    // 重置按当前战役定义重新装配：沿用选仗目录同一仓库通路（CampaignShellAssets.repository），
+                    // 不再写死内置演示，避免选仗后重置退回演示战役；资产缺失 / 解析失败由仓库兜底链回落降级战场。
+                    val campaignKey = host.definition.id
+                    val next = CampaignShellAssets.repository().load(campaignKey, ownSideId = null)
+                    host = next
+                    snapshot = next.snapshot()
                     overrides = emptyMap()
                     autoPlay = false
-                    history = listOf(host.snapshot())
+                    history = listOf(next.snapshot())
                     feedbackCues = emptyList()
                     lastClashCount = 0
                     lastFinished = false
                     compareSession = null
                     detailFor = null
                     settlementDismissed = false
-                    brief = CampaignBrief.brief(host.definition)
+                    brief = CampaignBrief.brief(next.definition)
                     briefOpen = true
                     commandOpen = false
                     // P3-16 重置复位：引导从头再来，跳过标记一并清回。
@@ -1619,141 +1625,36 @@ private fun CorpsRoster(
         return
     }
 
-    var paletteFor by remember { mutableStateOf<String?>(null) }
-    var dragVector by remember { mutableStateOf<Offset?>(null) }
+    // 长按选中态随战役宿主键复位：换仗 / 重置换新控制器后旧 corpsId 不残留到新册。
+    var paletteFor by remember(host) { mutableStateOf<String?>(null) }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         aliveCorps.take(6).forEach { corps ->
-            val override = overrides[corps.id]
-            // 数据层口径：未观测敌军 intent 已掩码为 null（见 CampaignController.toView）；
-            // 壳层不另建一套视野 / 情报判断，只按 `observed` 单一分支渲染未探明态或真实意图。
-            val current = override ?: corps.intent
-            val spec = IntentGestureMap.entries[current]
-            val dialPreview = dragVector?.let { dialIntent(it.x, it.y) }
-            // 意图改写高亮走 spring（复用对比行 reveal 口径）；禁固定 delay 硬切，连拖不跳帧。
-            val intentAlpha by animateFloatAsState(
-                targetValue = if (override != null) 1f else 0f,
-                animationSpec = springFor(SpringRole.INTENT_OVERRIDE),
-                label = "intent-override-alpha",
+            CorpsRow(
+                corps = corps,
+                override = overrides[corps.id],
+                onPickIntent = onPickIntent,
+                onLongPress = { paletteFor = corps.id },
             )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics {
-                        contentDescription = buildString {
-                            append("${corps.name}，")
-                            if (!corps.observed) {
-                                // 未探明态：数据层已不下发意图，无障碍描述同样只读盲区占位文案。
-                                append(corps.blindZoneLabel ?: DEFAULT_BLIND_ZONE_LABEL)
-                            } else {
-                                append("当前意图${current?.label() ?: "未知"}。")
-                                if (corps.routeDegraded) append("本回合侧翼路线被迫降级绕行。")
-                                if (spec != null) append("上下左右拖拽调整方向，长按展开意图面板。")
-                            }
-                        }
-                    }
-                    // 长按通道：静止按住展开意图面板（不改写意图）。
-                    .pointerInput(corps.id) {
-                        detectTapGestures(
-                            onLongPress = { paletteFor = corps.id },
-                        )
-                    }
-                    // 拖拽通道：累积向量，抬手时交纯函数按八向罗盘归位。
-                    .pointerInput(corps.id) {
-                        detectDragGestures(
-                            onDragStart = { dragVector = Offset.Zero },
-                            onDragEnd = {
-                                dragVector?.let { v ->
-                                    when (val r = resolveGesture(GestureInput(v.x, v.y, 0L, 1))) {
-                                        is GestureResult.Pick -> onPickIntent(corps.id, r.intent)
-                                        else -> Unit
-                                    }
-                                }
-                                dragVector = null
-                            },
-                            onDragCancel = { dragVector = null },
-                            onDrag = { change, amount ->
-                                change.consume()
-                                // 预览向量钳到 maxDragPx：超长拖不放大预览，判定仍只看角度。
-                                val next = (dragVector ?: Offset.Zero) + amount
-                                val cap = DefaultGestureThresholds.maxDragPx
-                                dragVector = Offset(
-                                    next.x.coerceIn(-cap, cap),
-                                    next.y.coerceIn(-cap, cap),
-                                )
-                            },
-                        )
-                    },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                BasicText(
-                    text = corps.name,
-                    style = TextStyle(
-                        color = pieceColor(corps.role),
-                        fontSize = 12.sp,
-                        fontFamily = InkFonts.composeFamily,
-                    ),
-                    modifier = Modifier.width(72.dp),
-                )
-                BasicText(
-                    text = "兵力 ${corps.strength.round1()}｜${corps.morale.label()}",
-                    style = TextStyle(
-                        color = Color(CrossingTokens.textSecondary),
-                        fontSize = 11.sp,
-                    ),
-                    modifier = Modifier.weight(1f),
-                )
-                if (!corps.observed) {
-                    // 单一展示分支：数据层已把未观测敌军的 intent / 目标点掩码为 null，此处只渲染
-                    // 未探明占位文案；不再在壳层二次推断敌方意图，避免两层遮罩互相打架。
-                    BasicText(
-                        text = corps.blindZoneLabel ?: DEFAULT_BLIND_ZONE_LABEL,
-                        style = TextStyle(
-                            color = Color(CrossingTokens.textTertiary),
-                            fontSize = 10.sp,
-                        ),
-                    )
-                } else {
-                    BasicText(
-                        text = (dialPreview ?: current)?.label() ?: "未知",
-                        style = TextStyle(
-                            color = Color(CrossingTokens.brandGold),
-                            fontSize = 11.sp,
-                        ),
-                        modifier = Modifier.alpha(0.55f + 0.45f * intentAlpha),
-                    )
-                    // B8R4：侧翼路线被迫降级（加价绕行 / 折线兜底）时挂朱砂小标识，与战役级
-                    // 「演示降级」（host.degraded，载入兜底）作用域不同：本条只标单支军队本回合路线。
-                    if (corps.routeDegraded) {
-                        BasicText(
-                            text = "降级·绕行",
-                            style = TextStyle(
-                                color = Color(CrossingTokens.textAccent),
-                                fontSize = 10.sp,
-                                fontFamily = InkFonts.composeFamily,
-                            ),
-                        )
-                    }
-                }
-            }
         }
 
         // P2-9 风险预演只读卡：挂长按面板通道（与 paletteFor 同一选中军），只读投影——
         // 不写快照、不触 host.step、不改意图；与点选详情卡（detailFor）是第三套独立选中态，
         // 互不覆盖。预演卡在面板层级之上并列陈列，意图面板紧随其后。
         paletteFor?.let { corpsId ->
-            val previewCard = aliveCorps.firstOrNull { it.id == corpsId }
+            val selectedCorps = aliveCorps.firstOrNull { it.id == corpsId }
                 ?: snapshot.corps.firstOrNull { it.id == corpsId }
-            val riskCard = previewCard?.let { selected ->
-                buildRiskPreviewCard(
-                    RiskPreview.preview(
-                        selected = selected,
-                        enemies = snapshot.corps.filter { it.id != selected.id },
-                        weatherCondition = weatherCondition,
-                        projection = projection,
-                    ),
+            // 风险预演只算一次：选中军 + 其余在册军交同一纯函数，卡片与摘要共用这份结论；
+            // 快照 / 天候 / 投影任一变化才重算，面板内不再双重预估。
+            val riskPreview = remember(selectedCorps, snapshot, weatherCondition, projection) {
+                RiskPreviewWire.assessSelection(
+                    selected = selectedCorps,
+                    all = snapshot.corps,
+                    weatherCondition = weatherCondition,
+                    projection = projection,
                 )
             }
+            val riskCard = selectedCorps?.let { buildRiskPreviewCard(riskPreview) }
             riskCard?.let { card ->
                 RiskPreviewCard(card = card, onDismiss = { paletteFor = null })
             }
@@ -1761,16 +1662,6 @@ private fun CorpsRoster(
             // 长按展开的意图面板：12 意图命中区全列，点选直改，不再走点按循环。
             val selected = overrides[corpsId]
                 ?: aliveCorps.firstOrNull { it.id == corpsId }?.intent
-            // 只读风险预演（GOTY-37）：选中军快照 + 其余在册军队交 RiskPreview 估算；
-            // 只展示档位 / 旗标文案，不改算军队状态、不推进回合。天候与投影沿用控制器既有口径，
-            // 缺省（null）由预演层按晴朗基准与跳过距离核验兜底，壳层不另补默认值。
-            val selectedCorps = aliveCorps.firstOrNull { it.id == corpsId }
-            val riskPreview = RiskPreviewWire.assessSelection(
-                selected = selectedCorps,
-                all = snapshot.corps,
-                weatherCondition = host.definition.weather?.condition,
-                projection = host.projection,
-            )
             BasicText(
                 text = RiskPreviewWire.summarize(riskPreview),
                 style = TextStyle(
@@ -1792,6 +1683,133 @@ private fun CorpsRoster(
                 },
                 onDismiss = { paletteFor = null },
             )
+        }
+    }
+}
+
+/**
+ * 单支军队名册行：拖拽预览向量为行内局部状态，手指拖动只触发本行重组；
+ * 抬手 / 取消时把最终意图交回调上浮，不在名册壳层状态挂每帧写入。
+ */
+@Composable
+private fun CorpsRow(
+    corps: CorpsView,
+    override: Intent?,
+    onPickIntent: (String, Intent) -> Unit,
+    onLongPress: () -> Unit,
+) {
+    // 行内拖拽预览向量：仅本行读取，避免拖动帧上抬整支名册壳层重组；按部队 id 键复位，
+    // 换仗 / 册内换军后旧向量不残留到新条目。
+    var dragVector by remember(corps.id) { mutableStateOf<Offset?>(null) }
+    // 数据层口径：未观测敌军 intent 已掩码为 null（见 CampaignController.toView）；
+    // 壳层不另建一套视野 / 情报判断，只按 `observed` 单一分支渲染未探明态或真实意图。
+    val current = override ?: corps.intent
+    val spec = IntentGestureMap.entries[current]
+    val dialPreview = dragVector?.let { dialIntent(it.x, it.y) }
+    // 意图改写高亮走 spring（复用对比行 reveal 口径）；禁固定 delay 硬切，连拖不跳帧。
+    val intentAlpha by animateFloatAsState(
+        targetValue = if (override != null) 1f else 0f,
+        animationSpec = springFor(SpringRole.INTENT_OVERRIDE),
+        label = "intent-override-alpha",
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics {
+                contentDescription = buildString {
+                    append("${corps.name}，")
+                    if (!corps.observed) {
+                        // 未探明态：数据层已不下发意图，无障碍描述同样只读盲区占位文案。
+                        append(corps.blindZoneLabel ?: DEFAULT_BLIND_ZONE_LABEL)
+                    } else {
+                        append("当前意图${current?.label() ?: "未知"}。")
+                        if (corps.routeDegraded) append("本回合侧翼路线被迫降级绕行。")
+                        if (spec != null) append("上下左右拖拽调整方向，长按展开意图面板。")
+                    }
+                }
+            }
+            // 长按通道：静止按住展开意图面板（不改写意图）。
+            .pointerInput(corps.id) {
+                detectTapGestures(
+                    onLongPress = { onLongPress() },
+                )
+            }
+            // 拖拽通道：累积向量，抬手时交纯函数按八向罗盘归位。
+            .pointerInput(corps.id) {
+                detectDragGestures(
+                    onDragStart = { dragVector = Offset.Zero },
+                    onDragEnd = {
+                        dragVector?.let { v ->
+                            when (val r = resolveGesture(GestureInput(v.x, v.y, 0L, 1))) {
+                                is GestureResult.Pick -> onPickIntent(corps.id, r.intent)
+                                else -> Unit
+                            }
+                        }
+                        dragVector = null
+                    },
+                    onDragCancel = { dragVector = null },
+                    onDrag = { change, amount ->
+                        change.consume()
+                        // 预览向量钳到 maxDragPx：超长拖不放大预览，判定仍只看角度。
+                        val next = (dragVector ?: Offset.Zero) + amount
+                        val cap = DefaultGestureThresholds.maxDragPx
+                        dragVector = Offset(
+                            next.x.coerceIn(-cap, cap),
+                            next.y.coerceIn(-cap, cap),
+                        )
+                    },
+                )
+            },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BasicText(
+            text = corps.name,
+            style = TextStyle(
+                color = pieceColor(corps.role),
+                fontSize = 12.sp,
+                fontFamily = InkFonts.composeFamily,
+            ),
+            modifier = Modifier.width(72.dp),
+        )
+        BasicText(
+            text = "兵力 ${corps.strength.round1()}｜${corps.morale.label()}",
+            style = TextStyle(
+                color = Color(CrossingTokens.textSecondary),
+                fontSize = 11.sp,
+            ),
+            modifier = Modifier.weight(1f),
+        )
+        if (!corps.observed) {
+            // 单一展示分支：数据层已把未观测敌军的 intent / 目标点掩码为 null，此处只渲染
+            // 未探明占位文案；不再在壳层二次推断敌方意图，避免两层遮罩互相打架。
+            BasicText(
+                text = corps.blindZoneLabel ?: DEFAULT_BLIND_ZONE_LABEL,
+                style = TextStyle(
+                    color = Color(CrossingTokens.textTertiary),
+                    fontSize = 10.sp,
+                ),
+            )
+        } else {
+            BasicText(
+                text = (dialPreview ?: current)?.label() ?: "未知",
+                style = TextStyle(
+                    color = Color(CrossingTokens.brandGold),
+                    fontSize = 11.sp,
+                ),
+                modifier = Modifier.alpha(0.55f + 0.45f * intentAlpha),
+            )
+            // B8R4：侧翼路线被迫降级（加价绕行 / 折线兜底）时挂朱砂小标识，与战役级
+            // 「演示降级」（host.degraded，载入兜底）作用域不同：本条只标单支军队本回合路线。
+            if (corps.routeDegraded) {
+                BasicText(
+                    text = "降级·绕行",
+                    style = TextStyle(
+                        color = Color(CrossingTokens.textAccent),
+                        fontSize = 10.sp,
+                        fontFamily = InkFonts.composeFamily,
+                    ),
+                )
+            }
         }
     }
 }
