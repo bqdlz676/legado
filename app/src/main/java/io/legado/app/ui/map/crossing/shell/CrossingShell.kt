@@ -846,6 +846,41 @@ private fun ReadyCompareBody(session: CompareSession.Ready) {
             modifier = Modifier.weight(1f),
         )
     }
+
+    // P3-15 史实对照注记：史载基线线仓内暂无数据源，调用处传 null；基线缺失时只显示克制提示，
+    // 不把「无史载」写成「史载一致」。既有「本线 × 分支线」双栏对比口径不动，注记只挂在其旁。
+    val contrastNotes = remember(session.left) {
+        ContrastNotesWire.assemble(player = session.left, baseline = null)
+    }
+    if (contrastNotes.notes.isNotEmpty()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color(CrossingTokens.bgSurface).copy(alpha = 0.6f))
+                .border(1.dp, Color(CrossingTokens.colorDivider), RoundedCornerShape(10.dp))
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            BasicText(
+                text = "史实对照注记",
+                style = TextStyle(
+                    color = Color(CrossingTokens.textSecondary),
+                    fontSize = 13.sp,
+                    fontFamily = InkFonts.composeFamily,
+                ),
+            )
+            contrastNotes.notes.forEach { line ->
+                BasicText(
+                    text = "· $line",
+                    style = TextStyle(
+                        color = Color(CrossingTokens.textTertiary),
+                        fontSize = 11.sp,
+                        fontFamily = InkFonts.composeFamily,
+                    ),
+                )
+            }
+        }
+    }
 }
 
 @Composable
