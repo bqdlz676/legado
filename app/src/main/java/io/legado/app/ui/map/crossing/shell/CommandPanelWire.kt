@@ -205,9 +205,9 @@ internal object CommandPanelWire {
     private fun sideNameFallback(sideId: String): String =
         sideId.trim().ifBlank { "未登记阵营" }
 
-    /** 一位小数刻度：避免本地化小数分隔符；负值按 0 钳制。 */
+    /** 一位小数刻度：按整十分位拼串，避免本地化小数分隔符；负值按 0 钳制。 */
     private fun formatOneDecimal(value: Double): String {
-        val clamped = value.coerceAtLeast(0.0)
-        return (clamped * 10).roundToInt() / 10.0
+        val tenths = (value.coerceAtLeast(0.0) * 10.0).roundToInt()
+        return "${tenths / 10}.${tenths % 10}"
     }
 }
