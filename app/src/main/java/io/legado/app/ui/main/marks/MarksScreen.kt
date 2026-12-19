@@ -128,7 +128,10 @@ fun MarksScreen(
             )
     }
 
-    val selectedEntries = entries.filter { it.key in selectedKeys }
+    // 选中子集随 entries / selectedKeys 记忆：避免每次重组对全量条目重跑 filter。
+    val selectedEntries = remember(entries, selectedKeys) {
+        entries.filter { it.key in selectedKeys }
+    }
     val allFilteredSelected = filtered.isNotEmpty() && filtered.all { it.key in selectedKeys }
 
     val actions = if (selectionMode) {

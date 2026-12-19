@@ -206,16 +206,6 @@ val HANDLE_HIT_RADIUS_DP: Dp = 24.dp
 /** 视觉圆半径下限（12dp 半径 = Ø24dp）：低密度不虚胖、高密度不缩成点。 */
 val HANDLE_VISUAL_MIN_RADIUS_DP: Dp = 12.dp
 
-/** 3x 屏上的等价像素值（= 24dp × 3），仅供阅读对照；几何一律走 [HANDLE_HIT_RADIUS_DP]。 */
-val HANDLE_HIT_RADIUS_PX: Float = 72f
-
-/**
- * 视觉圆半径的 3x 参考值（33px ≈ 11dp 半径）。几何已不直接用它：下限走
- * [HANDLE_VISUAL_MIN_RADIUS_DP]（12dp 半径），实际上界走字身 `cellPx × 1.1` 并受热区夹取。
- * 保留常量只为与设计稿 3x 标注对得上。
- */
-val HANDLE_VISUAL_RADIUS_PX: Float = 33f
-
 /** 就近搜索向两侧展开的步数上限（步 = 正文偏移）；防止整章遍历。 */
 private const val HANDLE_SEARCH_WINDOW: Int = 160
 

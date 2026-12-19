@@ -82,10 +82,16 @@ fun InkTextPageSurface(
                 }
             },
             update = { view ->
-                view.layoutParams = ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                )
+                // 仅在现有宽高与 MATCH_PARENT 不符时才重建 LayoutParams，避免每次重组都新建一组。
+                val lp = view.layoutParams
+                if (lp == null || lp.width != ViewGroup.LayoutParams.MATCH_PARENT ||
+                    lp.height != ViewGroup.LayoutParams.MATCH_PARENT
+                ) {
+                    view.layoutParams = ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                    )
+                }
                 // 内边距对齐引擎排版期望值，断行宽高与 ChapterProvider 口径一致。
                 view.setPadding(
                     ChapterProvider.paddingLeft,

@@ -86,7 +86,8 @@ internal class VerticalPaginator(
             if (!col.canFit(size)) {
                 current = openColumn(isTitle, 0f)
             }
-            val target = current!!
+            // 守卫：ensureColumn / 换列都会回写 current；理论上不会为 null，脱靶时直接跳过该字而不是强解包崩。
+            val target = current ?: return@emit
             cache.advance(ch.code) {
                 metrics.measureAdvance(ch.toString(), size, bold = isTitle)
             }

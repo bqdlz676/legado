@@ -51,7 +51,7 @@ internal data class SettlementMarkView(
  * 战后结算卡展示态。
  *
  * [report] 保留评分器原始成绩单（壳层摘要卡 [io.legado.app.ui.map.crossing.AarDigestCard] 直接消费，
- * 避免二次评分产生两份口径）；[total] / [stars] 是 [report] 的只读别名，不另存一份数。
+ * 避免二次评分产生两份口径）；[total] 是 [report] 的只读别名，不另存一份数。
  */
 internal data class SettlementView(
     val report: AarReport,
@@ -67,7 +67,6 @@ internal data class SettlementView(
     val degraded: Boolean,
 ) {
     val total: Int get() = report.total
-    val stars: Int get() = report.stars
 }
 
 /**

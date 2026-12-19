@@ -123,8 +123,11 @@ private fun EtymologyGlyphSlot(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs),
     ) {
+        // 轮廓点表按字形 / 入参缓存：PathMorph.pointsOf 的正则提取不随重绘重跑。
+        val points = remember(glyph.svgPath, morphPoints) {
+            morphPoints.ifEmpty { PathMorph.pointsOf(glyph.svgPath) }
+        }
         Canvas(Modifier.size(ComponentTokens.space2Xl * 4)) {
-            val points = morphPoints.ifEmpty { PathMorph.pointsOf(glyph.svgPath) }
             if (points.isNotEmpty()) {
                 val scale = minOf(size.width, size.height) / PATH_VIEWPORT
                 val path = Path()

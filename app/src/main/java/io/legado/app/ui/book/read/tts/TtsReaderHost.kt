@@ -17,6 +17,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,6 +82,8 @@ class TtsReaderHost(private val activity: Activity) {
 
     private var engineInitStarted = false
     private var released = false
+    // attach 挂进窗口的 Compose 覆盖层；release 时按引用从父视图移除，避免窗口层级残留。
+    private var hostView: ComposeView? = null
 
     init {
         controller.onCurrentSegment = { segment ->
@@ -102,6 +105,7 @@ class TtsReaderHost(private val activity: Activity) {
         val host = ComposeView(activity).apply {
             setContent { ReaderTtsOverlay() }
         }
+        hostView = host
         // 全屏承载覆盖层：宽高均 MATCH_PARENT，参数走显式 import 的 ViewGroup，不写全限定名。
         activity.window.addContentView(
             host,
@@ -147,6 +151,9 @@ class TtsReaderHost(private val activity: Activity) {
         controller.release()
         bridge.shutdown()
         onSegmentHighlight = null
+        // 覆盖层由 addContentView 挂进窗口，必须随 release 从父视图移除，否则窗口层级残留 ComposeView。
+        hostView?.let { view -> (view.parent as? ViewGroup)?.removeView(view) }
+        hostView = null
     }
 
     // —— 内部动作 ——
@@ -217,10 +224,13 @@ class TtsReaderHost(private val activity: Activity) {
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        // 横向 16dp / 纵向 12dp 取组件间距档 spaceXl / spaceLg，数值与原直写一致。
+                        .padding(horizontal = ComponentTokens.spaceXl, vertical = ComponentTokens.spaceLg),
                     verticalArrangement = Arrangement.Bottom,
                 ) {
-                    TtsControlPanel(state = panelState(), actions = panelActions())
+                    // 动作回调集只随控制器实例稳定，remember 后不在每次重组新建 lambda。
+                    val actions = remember(controller) { panelActions() }
+                    TtsControlPanel(state = panelState(), actions = actions)
                 }
             } else {
                 ChromeTogglePill(Modifier.align(Alignment.BottomEnd))
@@ -235,7 +245,7 @@ class TtsReaderHost(private val activity: Activity) {
         val palette = LocalSkin.current.palette
         Box(
             modifier
-                .padding(16.dp)
+                .padding(ComponentTokens.spaceXl)
                 .clip(RoundedCornerShape(ComponentTokens.toastRadius))
                 // 磨砂毛玻璃：frostGlass 统一模糊档 + 表面色 0.72 保底 tint，与面板背板同口径。
                 .frostGlass(shape = RoundedCornerShape(ComponentTokens.toastRadius))
@@ -247,7 +257,8 @@ class TtsReaderHost(private val activity: Activity) {
                     RoundedCornerShape(ComponentTokens.toastRadius),
                 )
                 .clickable { openPanel() }
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                // 横向 16dp 取 spaceXl；纵向 10dp 无对应间距档，保留直写。
+                .padding(horizontal = ComponentTokens.spaceXl, vertical = 10.dp),
             contentAlignment = Alignment.Center,
         ) {
             BasicText(

@@ -3,8 +3,6 @@ package io.legado.app.ui.main.library
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import io.legado.app.help.dict.ChineseDict
 import io.legado.app.ui.main.PlaceMapActivity

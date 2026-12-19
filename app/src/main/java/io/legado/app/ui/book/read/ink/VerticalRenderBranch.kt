@@ -7,6 +7,7 @@ import io.legado.app.core.text.layout.compose.PageSpec
 import io.legado.app.core.text.layout.compose.RenderPlan
 import io.legado.app.core.text.layout.compose.TextStyle
 import io.legado.app.core.text.layout.justify.Justifier
+import io.legado.app.constant.AppLog
 import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.ui.book.read.vertical.CharCell
 import io.legado.app.ui.book.read.vertical.Column
@@ -107,8 +108,12 @@ object VerticalRenderBranch {
             ),
         )
 
-        val result = runCatching { LayoutComposer.compose(request) }.getOrNull()
-            ?: return Outcome.Unavailable(FallbackReason.ENGINE_EXCEPTION, HINT_FALLBACK)
+        val composeResult = runCatching { LayoutComposer.compose(request) }
+        val result = composeResult.getOrNull() ?: run {
+            // 引擎抛异常不再静默吞掉：留痕堆栈便于定位，回退横排路径的兜底不变。
+            AppLog.put("竖排排版引擎合成异常，回退横排路径", composeResult.exceptionOrNull())
+            return Outcome.Unavailable(FallbackReason.ENGINE_EXCEPTION, HINT_FALLBACK)
+        }
 
         if (result.degradedAt != null) {
             return Outcome.Unavailable(FallbackReason.ENGINE_DEGRADED, HINT_FALLBACK)

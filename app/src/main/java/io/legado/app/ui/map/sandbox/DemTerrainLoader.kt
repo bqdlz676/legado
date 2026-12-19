@@ -9,7 +9,6 @@ import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import io.legado.app.help.ExternalAssetResolver
@@ -44,22 +43,10 @@ object DemTerrainLoader {
 
     /**
      * 结构化后台作用域：SupervisorJob 可取消，解码不挂 UI 生命周期；
-     * 禁 GlobalScope / 裸 Thread（路线 §六）。取消后由 [cancelPendingDecodes] 重建，
-     * 避免作用域作废导致后续 `load` 无法再启动解码。
+     * 禁 GlobalScope / 裸 Thread（路线 §六）。单飞 + 一次性解码，屏幕离场不取消属有意预热。
      */
     @Volatile
     private var scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-
-    /**
-     * 对外取消入口：取消当前在飞的后台解码并重建作用域（进程退出 / 地图域销毁挂接用）。
-     * 被取消的解码协程抛 [CancellationException]，缓存层原样上抛、不记成失败 Flat；
-     * 重建后后续 `load` 仍可正常解码。当前单飞 + 一次性解码，屏幕离场不取消属有意预热，
-     * 暂无生产调用点，登记为生命周期收口 seam（同 `decodeOverride` 豁免口径）。
-     */
-    fun cancelPendingDecodes() {
-        scope.coroutineContext[Job]?.cancel()
-        scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    }
 
     @Volatile
     private var callbacksRegistered = false

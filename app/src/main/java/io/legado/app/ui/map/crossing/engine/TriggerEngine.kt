@@ -67,7 +67,9 @@ object TriggerEngine {
             val subject = target ?: corps.firstOrNull { it.id == armyId } ?: return false
             if (!subject.combatReady() && t.strengthBelow == null) return false
 
-            if (t.strengthBelow != null && subject.strength >= t.strengthBelow!!) return false
+            // 局部接住非空阈值：判空后不再二次 `!!` 读数，避免条件表与阈值解耦后空指针。
+            val strengthThreshold = t.strengthBelow
+            if (strengthThreshold != null && subject.strength >= strengthThreshold) return false
             if (t.morale != null && subject.morale != Morale.fromLabel(t.morale)) return false
             if (t.atPoint != null && !nearPoint(subject.latLng, t.atPoint, focus, gridN)) return false
         }

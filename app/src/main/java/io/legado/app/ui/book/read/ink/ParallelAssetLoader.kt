@@ -5,6 +5,7 @@ import io.legado.app.core.compare.ParallelAlignment
 import io.legado.app.core.compare.ParallelCatalog
 import io.legado.app.core.compare.ParallelEntry
 import io.legado.app.core.compare.ParallelSegment
+import io.legado.app.constant.AppLog
 import java.nio.charset.StandardCharsets
 
 /**
@@ -38,7 +39,10 @@ internal class ParallelAssetLoader(context: Context) {
         assets.open(path).use { stream ->
             stream.readBytes().toString(StandardCharsets.UTF_8)
         }
-    }.getOrNull()
+    }.fold(
+        onSuccess = { it },
+        onFailure = { AppLog.put("对照资产读取失败：$path", it); null },
+    )
 
     private fun segmentPath(id: String): String = "$PARALLEL_DIR/$id.tsv"
 

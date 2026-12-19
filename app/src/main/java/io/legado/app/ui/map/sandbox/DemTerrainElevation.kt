@@ -93,7 +93,8 @@ class DemTerrainElevation private constructor(
             val valid = width > 0 && height > 0 && data != null &&
                 data.size == width * height &&
                 bbox.north > bbox.south && bbox.east > bbox.west
-            if (!valid) {
+            val source = data
+            if (!valid || source == null) {
                 return DemTerrainElevation(
                     width = width.coerceAtLeast(0),
                     height = height.coerceAtLeast(0),
@@ -102,7 +103,7 @@ class DemTerrainElevation private constructor(
                     degraded = true,
                 )
             }
-            val clamped = IntArray(data!!.size) { data[it].coerceIn(0, 255) }
+            val clamped = IntArray(source.size) { source[it].coerceIn(0, 255) }
             return DemTerrainElevation(width, height, clamped, bbox, degraded = false)
         }
 

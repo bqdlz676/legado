@@ -174,28 +174,31 @@ private fun DrawScope.dottedVertical(rect: Rect, color: Color, stroke: Float) {
     }
 }
 
+/** 波浪折线复用 Path：绘制都在单 UI 线程，reset 后重建，避免每条波浪新建 Path。 */
+private val wavePath = Path()
+
 private fun DrawScope.waveHorizontal(rect: Rect, color: Color, stroke: Float) {
-    val path = Path()
+    wavePath.reset()
     val amplitude = stroke * WAVE_AMPLITUDE_RATIO
     var x = rect.left
-    path.moveTo(x, waveAxis(rect.left, x, rect.bottom, amplitude))
+    wavePath.moveTo(x, waveAxis(rect.left, x, rect.bottom, amplitude))
     while (x < rect.right) {
         x = min(x + WAVE_STEP_PX, rect.right)
-        path.lineTo(x, waveAxis(rect.left, x, rect.bottom, amplitude))
+        wavePath.lineTo(x, waveAxis(rect.left, x, rect.bottom, amplitude))
     }
-    drawPath(path, color, style = Stroke(stroke))
+    drawPath(wavePath, color, style = Stroke(stroke))
 }
 
 private fun DrawScope.waveVertical(rect: Rect, color: Color, stroke: Float) {
-    val path = Path()
+    wavePath.reset()
     val amplitude = stroke * WAVE_AMPLITUDE_RATIO
     var y = rect.top
-    path.moveTo(waveAxis(rect.top, y, rect.left, amplitude), y)
+    wavePath.moveTo(waveAxis(rect.top, y, rect.left, amplitude), y)
     while (y < rect.bottom) {
         y = min(y + WAVE_STEP_PX, rect.bottom)
-        path.lineTo(waveAxis(rect.top, y, rect.left, amplitude), y)
+        wavePath.lineTo(waveAxis(rect.top, y, rect.left, amplitude), y)
     }
-    drawPath(path, color, style = Stroke(stroke))
+    drawPath(wavePath, color, style = Stroke(stroke))
 }
 
 /** 波浪轴偏移：基准边 [base] 上下正弦摆动；[origin] 为线段起点（横排 x0 / 竖排 y0）。 */
@@ -287,13 +290,6 @@ private fun Color.contrastSafe(): Color {
     return copy(red = red * ratio, green = green * ratio, blue = blue * ratio)
 }
 
-/** 同色加深：RGB ×[DARKEN_RATIO]，alpha 保持不变。 */
-private fun Color.darken(): Color = copy(
-    red = red * DARKEN_RATIO,
-    green = green * DARKEN_RATIO,
-    blue = blue * DARKEN_RATIO,
-)
-
 /** 竖排判定：一列字框并集为高瘦矩形（height > width）；横排为宽扁矩形。 */
 private val Rect.isVertical: Boolean get() = height > width
 
@@ -308,7 +304,7 @@ private const val PILL_RADIUS_RATIO: Float = 0.5f
 /** BASELINE 贴边条厚度 = 短边 ×0.25。 */
 private const val BASELINE_STRIP_RATIO: Float = 0.25f
 
-/** 下划线线宽（px）：≈1.5dp @ 基线密度的近似常量；基线 View 默认 1.5dp。 */
+/** 下划线线宽（px）：固定 2px 线宽（未消费 `underline.width`，口径见规格.md §2）。 */
 private const val UNDERLINE_STROKE_PX: Float = 2f
 
 /** 删除线线宽（px）。 */

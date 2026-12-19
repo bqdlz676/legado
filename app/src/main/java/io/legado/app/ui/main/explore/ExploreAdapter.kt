@@ -57,10 +57,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import splitties.views.onLongClick
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.collections.set
 import kotlin.text.isNullOrEmpty
 
 internal fun isExploreBindingCurrent(
@@ -586,6 +584,11 @@ class ExploreAdapter(context: Context, val callBack: CallBack) :
             }
         } catch (e: Exception) {
             AppLog.put("ExploreUI Button $name JavaScript error", e)
+            // 失败可见兜底：原先只写日志，按钮异常无任何 UI 反馈；按本适配器既有错误弹窗口径
+            // 弹 ERROR 对话框，宿主活动不可用（context 非 Activity）时静默回落，不抛崩。
+            (context as? AppCompatActivity)?.showDialogFragment(
+                TextDialog("ERROR", e.localizedMessage ?: e.toString())
+            )
         }
     }
 

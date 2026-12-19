@@ -104,6 +104,7 @@ import io.legado.app.help.annot.AnnotationProvider
 import io.legado.app.ui.book.read.annot.AnnotationBarState
 import io.legado.app.ui.book.read.annot.AnnotationBottomBar
 import io.legado.app.ui.book.read.annot.AnnotationEditionPanel
+import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.help.source.getSourceType
@@ -3958,7 +3959,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             )
         }
         inkWidthLine = View(this).apply {
-            setBackgroundColor(0x5C4F3A)
+            setBackgroundColor(ComponentPalette.TEXT_SECONDARY.toInt())
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, 1.dpToPx(), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             )
@@ -3974,7 +3975,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         fun toolButton(text: String): TextView = TextView(this).apply {
             this.text = text
             gravity = Gravity.CENTER
-            textSize = 13f
+            textSize = INK_TOOL_BUTTON_TEXT_SIZE_SP
             setTextColor(resources.getColor(R.color.ink_text_primary, theme))
             setPadding(10.dpToPx(), 6.dpToPx(), 10.dpToPx(), 6.dpToPx())
         }
@@ -4024,7 +4025,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         inkWidthLine.setOnTouchListener { v, e ->
             val wpx = v.width.toFloat().coerceAtLeast(1f)
             val ratio = (e.x / wpx).coerceIn(0f, 1f)
-            val dp = 1.5f + 6.5f * ratio
+            val dp = INK_BRUSH_MIN_DP + INK_BRUSH_RANGE_DP * ratio
             val px = dp * density
             inkView.brushWidth = px
             val lp = inkWidthPreview.layoutParams
@@ -4047,16 +4048,16 @@ class ReadBookActivity : BaseReadBookActivity(),
 
     /** 完成退出那一瞬：最外圈闪一圈弱金光，表示已写进本地 */
     private fun flashGold() {
-        val box = window.decorView as android.widget.FrameLayout
+        val box = window.decorView as? ViewGroup ?: return
         val glow = View(this)
-        glow.setBackgroundColor(0xFFD4A54A.toInt())
+        glow.setBackgroundColor(ComponentPalette.BRAND_GOLD.toInt())
         glow.alpha = 0f
         box.addView(glow, android.widget.FrameLayout.LayoutParams(
             android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
             android.widget.FrameLayout.LayoutParams.MATCH_PARENT
         ))
-        glow.animate().alpha(0.16f).setDuration(90).withEndAction {
-            glow.animate().alpha(0f).setDuration(120).withEndAction {
+        glow.animate().alpha(GLOW_PEAK_ALPHA).setDuration(GLOW_FADE_IN_DURATION_MS).withEndAction {
+            glow.animate().alpha(0f).setDuration(GLOW_FADE_OUT_DURATION_MS).withEndAction {
                 box.removeView(glow)
             }
         }
@@ -4320,6 +4321,8 @@ class ReadBookActivity : BaseReadBookActivity(),
         super.onDestroy()
         reviewDetailController?.close()
         reviewDetailController = null
+        // 销毁时清掉评论摘要缓存与预取键集合，避免实例字段在窗口/ Provider 残留引用。
+        resetReviewSummaryState()
         aloudControls.dispose()
         ttsReaderHost.release()
         ttsBoundChapter = null
@@ -4550,6 +4553,16 @@ class ReadBookActivity : BaseReadBookActivity(),
         private const val ACTION_HIGHLIGHT_RULE_MANAGE = "highlightRuleManage"
         private const val ACTION_HIGHLIGHT_RULE_DISABLE = "highlightRuleDisable"
         private const val STATE_EDITING_HIGHLIGHT = "editingHighlight"
+
+        // 墨笔工具条：按钮字号（sp）与滑杆线宽公式（基准 dp + 量程 dp × 比例），与旧壳直写数值逐字等价。
+        private const val INK_TOOL_BUTTON_TEXT_SIZE_SP = 13f
+        private const val INK_BRUSH_MIN_DP = 1.5f
+        private const val INK_BRUSH_RANGE_DP = 6.5f
+
+        // 退出墨笔辉光：淡入/淡出时长（ms）与峰值透明度；与旧壳动画数值逐字等价。
+        private const val GLOW_FADE_IN_DURATION_MS = 90
+        private const val GLOW_FADE_OUT_DURATION_MS = 120
+        private const val GLOW_PEAK_ALPHA = 0.16f
     }
 
 }

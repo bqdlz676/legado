@@ -296,7 +296,8 @@ private fun CategoryChips(
                 onClick = { onSelect("") },
             )
         }
-        items(categories) { category ->
+        // 稳定 key 取类目 key：筛选重排时芯片选中态 / 动画不串位。
+        items(categories, key = { it.key }) { category ->
             Chip(
                 title = category.title,
                 count = category.count,

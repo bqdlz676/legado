@@ -4,12 +4,13 @@ import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui.components.ReaderColorPresetState
 import kotlin.random.Random
@@ -70,26 +71,32 @@ fun Modifier.frostedSurface(
 }
 
 /** API 26-30 兜底磨砂：固定种子噪点颗粒，跨组合稳定不闪烁。 */
-private fun Modifier.frostGrain(): Modifier = this.drawBehind {
-    val rand = Random(FROST_NOISE_SEED)
+private fun Modifier.frostGrain(): Modifier = this.drawWithCache {
     val grid = InkTokens.FROST_NOISE_GRID_DP.dp.toPx().coerceAtLeast(1f)
-    var y = 0f
-    while (y < size.height) {
-        var x = 0f
-        while (x < size.width) {
-            if (rand.nextFloat() < GRAIN_PROBABILITY) {
-                val alpha = InkTokens.FROST_NOISE_ALPHA * rand.nextFloat()
-                drawCircle(
-                    color = InkTokens.textPrimary.copy(alpha = alpha),
-                    radius = 1f + 0.6f * rand.nextFloat(),
-                    center = androidx.compose.ui.geometry.Offset(x + grid / 2f, y + grid / 2f),
-                )
+    // 点表与桶色在缓存期一次性生成：固定种子序列与原逐帧重建一致，重绘不再新建 Random / Offset / Color。
+    val grains = buildList {
+        val rand = Random(FROST_NOISE_SEED)
+        var y = 0f
+        while (y < size.height) {
+            var x = 0f
+            while (x < size.width) {
+                if (rand.nextFloat() < GRAIN_PROBABILITY) {
+                    val alpha = InkTokens.FROST_NOISE_ALPHA * rand.nextFloat()
+                    val radius = 1f + 0.6f * rand.nextFloat()
+                    add(Grain(Offset(x + grid / 2f, y + grid / 2f), InkTokens.textPrimary.copy(alpha = alpha), radius))
+                }
+                x += grid
             }
-            x += grid
+            y += grid
         }
-        y += grid
+    }
+    onDrawBehind {
+        grains.forEach { drawCircle(it.color, it.radius, it.center) }
     }
 }
+
+/** 单颗磨砂噪点：缓存期定死位置 / 颜色 / 半径，重绘只读图元。 */
+private data class Grain(val center: Offset, val color: Color, val radius: Float)
 
 private const val FROST_NOISE_SEED: Long = 90210317L
 private const val GRAIN_PROBABILITY: Float = 0.28f

@@ -127,7 +127,8 @@ class SpeakEngineDialog() : BaseDialogFragment(R.layout.dialog_recycler_view) {
                     .collect { httpTtsList = it }
             }
 
-            val entries = buildEntries(httpTtsList)
+            // 条目映射只随 HTTP 引擎表 / 系统引擎清单变化；按键 remember，避免每次重组都重建 buildList。
+            val entries = remember(httpTtsList, viewModel.sysEngines) { buildEntries(httpTtsList) }
             SpeakEnginePanel(
                 title = getString(R.string.speak_engine),
                 entries = entries,

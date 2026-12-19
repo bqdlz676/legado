@@ -164,6 +164,15 @@ fun GlobeScreenHost(
         }
     }
     bindPyramidProgress(starStore)
+    // 星表后台解析回填：占位态期间轮询，解析完成替换真值并重挂金字塔进度钩子；
+    // 键带 isPlaceholder：重试 invalidate 后回到占位态会重新触发本轮询。
+    LaunchedEffect(starStore.isPlaceholder) {
+        while (starStore.isPlaceholder) {
+            delay(STAR_STORE_POLL_MS)
+            starStore = StarStoreProvider.get(context.assets)
+            bindPyramidProgress(starStore)
+        }
+    }
     SkyCanvasRenderer.retryAction = {
         StarStoreProvider.invalidate()
         starStore = StarStoreProvider.get(context.assets)
@@ -384,3 +393,6 @@ private fun Modifier.onSizeChangedCompat(onSize: (Float, Float) -> Unit): Modifi
 
 /** 隐藏槽位的空转周期：250ms 足够快地在切回瞬间接上，又不会让隐藏槽参与每帧竞争。 */
 private const val HIDDEN_SLOT_IDLE_MS: Long = 250L
+
+/** 后台星表解析轮询间隔（毫秒）：与 SkyActivity 同口径，未就绪期间占位散点兜底。 */
+private const val STAR_STORE_POLL_MS: Long = 120L

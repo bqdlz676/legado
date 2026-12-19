@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -150,9 +151,11 @@ fun MyProfileScreen(
         statsLoading = false
     }
 
-    val managedEntries = profileManagedEntries()
-    val libraryEntries = profileLibraryEntries()
-    val skyEntries = profileSkyEntries()
+    // 三组入口表为静态条目，仅标题 / 副文案随语言走；按配置记忆，避免每次重组重建 list 与 ProfileEntry 实例。
+    val configuration = LocalConfiguration.current
+    val managedEntries = remember(configuration) { profileManagedEntries() }
+    val libraryEntries = remember(configuration) { profileLibraryEntries() }
+    val skyEntries = remember(configuration) { profileSkyEntries() }
 
     // 壳内态（设置覆盖层 / 退出确认）在组合层截获；Activity 跳转交分派收口。
     // 目标分派：壳内态（设置覆盖层 / 退出确认）就地截获，其余交 Activity 分派收口。

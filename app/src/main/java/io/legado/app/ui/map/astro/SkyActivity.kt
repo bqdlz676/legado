@@ -223,7 +223,14 @@ private fun SkyScreen(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
-    val store = remember { StarStoreProvider.get(context.assets) }
+    // 星表解析移后台：首帧先取占位态，后台解析完成后轮询回填真值；占位态由程序化星场兜底，不空白不崩。
+    var store by remember { mutableStateOf(StarStoreProvider.get(context.assets)) }
+    LaunchedEffect(store.isPlaceholder) {
+        while (store.isPlaceholder) {
+            delay(STAR_STORE_POLL_MS)
+            store = StarStoreProvider.get(context.assets)
+        }
+    }
     var yawDeg by remember { mutableStateOf(initialYaw) }
     var pitchDeg by remember { mutableStateOf(initialPitch) }
     var zoom by remember { mutableStateOf(1f) }
@@ -421,16 +428,17 @@ private fun SkyCanvas(
             return@Canvas
         }
 
-        val sink = Sink()
-        source.project(store, SkyParams.MAG_BRIGHT_ENTITY, sink)
-        repeat(sink.count) { i ->
-            val radius = SkyParams.starDiameterPx(sink.mag[i]) / 2f
-            val tint = if (sink.id[i] % GOLD_STAR_MOD == 0L) {
+        // 出口缓冲帧间复用：add 前清 count 与列表，容量保留，避免每帧 new 四个 ArrayList。
+        sharedSink.reset()
+        source.project(store, SkyParams.MAG_BRIGHT_ENTITY, sharedSink)
+        repeat(sharedSink.count) { i ->
+            val radius = SkyParams.starDiameterPx(sharedSink.mag[i]) / 2f
+            val tint = if (sharedSink.id[i] % GOLD_STAR_MOD == 0L) {
                 Color(GlobeTokens.brandGold)
             } else {
                 Color.White
             }
-            drawCircle(tint, radius = radius, center = Offset(sink.x[i], sink.y[i]))
+            drawCircle(tint, radius = radius, center = Offset(sharedSink.x[i], sharedSink.y[i]))
         }
 
         // 昼夜分界：昼侧暖洗 / 夜侧压暗，晨昏由 dayFactor 平滑过渡，不做硬切；太阳位置投在盘面。
@@ -510,13 +518,22 @@ private fun DrawScope.drawProgrammaticField(
     }
 }
 
-/** 投影出口缓冲：顺序收集可见星标量，帧间不 new 实体列表（口径同 host 侧 ProjectedStars）。 */
+/** 投影出口缓冲：顺序收集可见星标量；帧间复用同一实例，列表容量保留。 */
 private class Sink : StarProjectionSource.ProjectionSink {
     var count = 0
     val x = ArrayList<Float>()
     val y = ArrayList<Float>()
     val mag = ArrayList<Float>()
     val id = ArrayList<Long>()
+
+    /** 帧间复用前清计数与列表；尾部多余元素不参与读取（读取按 count 下标）。 */
+    fun reset() {
+        count = 0
+        x.clear()
+        y.clear()
+        mag.clear()
+        id.clear()
+    }
 
     override fun add(px: Float, py: Float, mag: Float, id: Long, colorBv: Double) {
         x += px
@@ -526,6 +543,9 @@ private class Sink : StarProjectionSource.ProjectionSink {
         count++
     }
 }
+
+/** 帧间复用的出口缓冲实例；Compose 绘制在主线程串行执行，复用前 [Sink.reset] 清空。 */
+private val sharedSink = Sink()
 
 /** 无定位默认观测点：长安示意 34.34°N / 108.94°E，与投影源既有默认值同口径。 */
 private const val OBSERVER_LAT: Double = 34.34
@@ -550,3 +570,6 @@ private const val GOLD_STAR_MOD: Long = 17L
 
 /** 天球自转滴答步进（毫秒）：恒星时随墙钟推进，16s 步进一档，非固定循环动画。 */
 private const val ROTATION_TICK_MS: Long = 16_000L
+
+/** 后台星表解析轮询间隔（毫秒）：未就绪期间占位散点兜底，解析完成即回填真值目录。 */
+private const val STAR_STORE_POLL_MS: Long = 120L

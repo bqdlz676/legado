@@ -13,9 +13,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.map.crossing.engine.AarDigest
 import io.legado.app.ui.map.crossing.engine.AarReport
 import io.legado.app.ui.map.crossing.shell.CrossingTokens
@@ -41,8 +41,8 @@ fun AarDigestCard(
 ) {
     // 摘要层为纯函数：同一报告两次摘要逐字相等；remember 只按报告缓存行列表，不在本层持运行态。
     val lines = remember(report) { AarDigest.digest(report) }
-    // 兜底：摘要层空表属防御分支，复用 null 摘要文案，不另造占位句。
-    val safeLines = lines.ifEmpty { AarDigest.digest(null) }
+    // 兜底分支同样按报告缓存：空表回落 null 摘要文案，避免每次重组重算 digest(null)。
+    val safeLines = remember(report, lines) { lines.ifEmpty { AarDigest.digest(null) } }
 
     Column(
         modifier = modifier
@@ -59,17 +59,17 @@ fun AarDigestCard(
                     report == null -> TextStyle(
                         color = Color(CrossingTokens.textTertiary),
                         fontSize = 12.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     )
                     index == 0 -> TextStyle(
                         color = Color(CrossingTokens.textPrimary),
                         fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                     )
                     else -> TextStyle(
                         color = Color(CrossingTokens.textSecondary),
                         fontSize = 12.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     )
                 },
             )

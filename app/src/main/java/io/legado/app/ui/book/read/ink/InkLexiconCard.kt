@@ -17,6 +17,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.constant.AppLog
 import io.legado.app.ui.components.ToolTextField
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -61,12 +62,20 @@ internal fun LexiconLookupPanel(
             null
         } else {
             withContext(Dispatchers.Default) {
-                runCatching { InkLexiconBridge.lookup(query) }.getOrNull()
+                runCatching { InkLexiconBridge.lookup(query) }.fold(
+                    onSuccess = { it },
+                    onFailure = { e ->
+                        // 桥接故障（索引 / 种子表掉线）与「确实未收录」区分：留痕堆栈，落 BridgeFault 态，不并入未收录。
+                        AppLog.put("查典桥接异常：$query", e)
+                        LexiconOutcome.BridgeFault(query, "查典桥接暂时故障，请稍后再试")
+                    },
+                )
             }
         }
         // 查出结果（含未收录态）即记入历史；空白词 / 桥接异常不落历史。
         // 停顿 [HISTORY_SETTLE_MILLIS] 再落盘：连续打字的中间前缀不进历史，query 再变时本协程取消、中间态不记。
-        if (!query.isBlank() && outcome != null) {
+        val recordable = outcome is LexiconOutcome.Found || outcome is LexiconOutcome.NotFound
+        if (!query.isBlank() && recordable) {
             delay(HISTORY_SETTLE_MILLIS)
             InkLexiconStore.recordHistory(query)
             history = InkLexiconStore.readHistory()
@@ -160,6 +169,8 @@ internal fun LexiconResultCard(
                 onFavoriteChanged = onFavoriteChanged,
             )
             is LexiconOutcome.NotFound -> NotFoundBody(outcome.token, outcome.reasons, onSupplement)
+            // 桥接故障复用未收录版式呈现，原因行单独标注；与「未收录」在状态层已区分。
+            is LexiconOutcome.BridgeFault -> NotFoundBody(outcome.token, listOf(outcome.reason), onSupplement)
         }
     }
 }

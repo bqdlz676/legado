@@ -112,7 +112,6 @@ class SettlementViewTest {
 
         assertEquals(report, view.report)
         assertEquals(report.total, view.total)
-        assertEquals(report.stars, view.stars)
         assertEquals("胜", view.headline)
         assertFalse(view.degraded)
         assertEquals(AarNarrative.narrate(chain, "A").lines, view.narrativeLines)

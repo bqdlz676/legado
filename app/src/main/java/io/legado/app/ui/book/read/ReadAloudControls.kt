@@ -128,6 +128,8 @@ class ReadAloudControls(
     private var opacity by mutableStateOf(0.9f)
     private var pauseIconRes by mutableStateOf(R.drawable.ic_pause_24dp)
     private var pauseDescRes by mutableStateOf(R.string.pause)
+    // 拖拽开关偏好镜像成状态：组合体体内直读 prefs 不触发重组，改设置后回显会滞后；监听里回写刷新。
+    private var dragEnabled by mutableStateOf(prefs.getBoolean(PreferKey.readAloudControlsDrag, false))
 
     private val composeView = ComposeView(context)
 
@@ -145,8 +147,14 @@ class ReadAloudControls(
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
         if (key?.startsWith("readAloudControls") == true) {
-            if (key != PreferKey.readAloudControlsX && key != PreferKey.readAloudControlsY) reveal()
-            else position()
+            when (key) {
+                PreferKey.readAloudControlsDrag -> {
+                    dragEnabled = prefs.getBoolean(key, false)
+                    reveal()
+                }
+                PreferKey.readAloudControlsX, PreferKey.readAloudControlsY -> position()
+                else -> reveal()
+            }
         }
     }
 
@@ -293,7 +301,6 @@ class ReadAloudControls(
     @Composable
     private fun BarContent() {
         val snapshot = currentUiState()
-        val dragEnabled = prefs.getBoolean(PreferKey.readAloudControlsDrag, false)
         Box(
             Modifier
                 .fillMaxSize()

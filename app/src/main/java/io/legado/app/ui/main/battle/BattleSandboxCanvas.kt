@@ -62,7 +62,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlin.math.cos
-import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
@@ -134,8 +133,11 @@ fun BattleSandboxCanvas(
             terrainNotice = "关 3D · 平面沙盘"
             return@LaunchedEffect
         }
+        // def 可空：effect 键只取 def?.id，def 置空后 threeDDisabled 变化重启时不得走到强解包；
+        // 空战役直接早返，地形留空走既有平面兜底分支。
+        val currentDef = def ?: return@LaunchedEffect
         val outcome = withContext(Dispatchers.Default) {
-            runCatching { buildTerrain(def!!, shortSideDp) }.getOrElse {
+            runCatching { buildTerrain(currentDef, shortSideDp) }.getOrElse {
                 SandboxTerrainResult.Unavailable(it.message ?: "地形初始化异常")
             }
         }
@@ -439,9 +441,12 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSandbox(
     val labels = ArrayList<TerrainLabelInput>()
     snapshot?.placements?.forEach { placement ->
         if (!placement.hasCoordinate) return@forEach
+        // hasCoordinate 跨属性不能 smart cast：先落局部非空 lat/lng，去掉经纬度强解包。
+        val lat = placement.lat ?: return@forEach
+        val lng = placement.lng ?: return@forEach
         val color = TerrainFactionPalette.colorOf(placement.sideId, placement.ordinal)
-        val lift = groundLift(terrain?.field, placement.lat!!, placement.lng!!)
-        val pos = proj.project(placement.lat, placement.lng, lift)
+        val lift = groundLift(terrain?.field, lat, lng)
+        val pos = proj.project(lat, lng, lift)
         val radius = ARMY_DOT_RADIUS_DP.dp.toPx() +
             (placement.strengthAfter.coerceAtLeast(0.0).toFloat() / 100f) * 3.dp.toPx()
         if (placement.dead) {
