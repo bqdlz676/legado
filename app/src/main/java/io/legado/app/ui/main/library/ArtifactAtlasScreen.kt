@@ -147,11 +147,19 @@ fun ArtifactAtlasScreen(
         }
 
         selected?.let { item ->
+            // 邻居 / 路径 / 典故关系按条目记忆：条目切换才重算 BFS 与最短路，重组不重复走内核。
+            val relations = remember(item.id) {
+                Triple(
+                    ArtifactCatalog.neighborsOf(item),
+                    ArtifactCatalog.pathsFrom(item),
+                    LibraryRelations.allusionsOfArtifact(item),
+                )
+            }
             DetailSheet(
                 item = item,
-                neighbors = ArtifactCatalog.neighborsOf(item),
-                paths = ArtifactCatalog.pathsFrom(item),
-                allusions = LibraryRelations.allusionsOfArtifact(item),
+                neighbors = relations.first,
+                paths = relations.second,
+                allusions = relations.third,
                 onJump = { selected = it },
                 onOpenGraph = openRelationGraph,
                 onOpenAllusion = onOpenAllusion,

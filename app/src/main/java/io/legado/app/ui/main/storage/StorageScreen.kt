@@ -53,7 +53,9 @@ import io.legado.app.ui.components.InkDividerVariant
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * 存储与缓存管理页（X77 · R90 视觉重做）。
@@ -82,13 +84,22 @@ fun StorageScreen(
     var notice by remember { mutableStateOf<String?>(null) }
     var confirm by remember { mutableStateOf<ConfirmRequest?>(null) }
 
-    /** 回读快照：整表装配异常落到错误态，不抛穿透。 */
+    // 快照遍历闸口：同一时刻只跑一次，清理回调 / 手动重载并发进来直接跳过，避免主线程叠加重扫。
+    var snapshotBusy by remember { mutableStateOf(false) }
+
+    /** 回读快照：目录遍历挪 IO 线程算完再回主线程落态；异常落错误态可读重试，不留空白。 */
     fun refresh() {
-        val snap = runCatching { StorageStats.snapshot() }.getOrElse {
-            state = StorageUiState.Error(it.message ?: "读取存储信息失败")
-            return
+        if (snapshotBusy) return
+        snapshotBusy = true
+        scope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                runCatching { StorageStats.snapshot() }
+            }
+            snapshotBusy = false
+            outcome
+                .onSuccess { state = StorageUiState.Ready(it) }
+                .onFailure { state = StorageUiState.Error(it.message ?: "读取存储信息失败") }
         }
-        state = StorageUiState.Ready(snap)
     }
 
     LaunchedEffect(Unit) { refresh() }

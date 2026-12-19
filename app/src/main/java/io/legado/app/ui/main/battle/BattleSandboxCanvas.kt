@@ -149,7 +149,8 @@ fun BattleSandboxCanvas(
     }
 
     // 帧循环：驱动墨爆积分推进并触发重绘；离场随组合销毁，空帧提前返回不做无效遍历。
-    LaunchedEffect(def?.id, terrain) {
+    // 地形不在帧循环键内：terrain 由 null→model 到达不重启循环、不重置计时基准；帧内只读 burst 积分器。
+    LaunchedEffect(def?.id) {
         var lastFrameMs = System.currentTimeMillis()
         while (isActive) {
             withFrameNanos { }

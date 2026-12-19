@@ -64,6 +64,7 @@ import io.legado.app.ui.map.astro.SkyActivity
 import io.legado.app.ui.map.astro.SkyDaySnapshot
 import io.legado.app.ui.map.astro.putDaySnapshot
 import io.legado.app.ui2.skin.compose.LocalSkin
+import kotlinx.coroutines.isActive
 import java.time.LocalDate
 import kotlin.math.abs
 
@@ -176,17 +177,6 @@ fun ChronoScreen(
     val noParticle by NoParticleRuntimeState.particleDisabledState.collectAsState(initial = AppConfig.noParticle)
     val enter = rememberSpringEnter(visible = true)
 
-    // 粒子场帧时钟
-    var ms by remember { mutableStateOf(0L) }
-    LaunchedEffect(Unit) {
-        val start = android.os.SystemClock.elapsedRealtimeNanos()
-        while (true) {
-            withFrameNanos {
-                ms = (android.os.SystemClock.elapsedRealtimeNanos() - start) / 1_000_000L
-            }
-        }
-    }
-
     // 年份数字回弹：切年时弹簧回位一次，规格取既有 reveal 档，不手填阻尼刚度。
     val yearPulse = remember { Animatable(1f) }
     LaunchedEffect(state.year) {
@@ -200,25 +190,13 @@ fun ChronoScreen(
             .background(ComponentTokens.bgPage)
             .springEnter(enter),
     ) {
-        // 金色余烬层（背景层，不遮挡文字）；亮度沿用粒子场自身呼吸 alpha，本层不另造发光。
-        Canvas(Modifier.fillMaxSize()) {
-            if (noParticle) return@Canvas
-            field.update(ms, size.width, size.height, density)
-            for (p in field.ring) {
-                drawCircle(
-                    color = ComponentTokens.brandGold.copy(alpha = p.alpha),
-                    radius = p.size,
-                    center = Offset(p.x, p.y),
-                )
-            }
-            for (p in field.flow) {
-                drawCircle(
-                    color = ComponentTokens.brandGold.copy(alpha = p.alpha),
-                    radius = p.size,
-                    center = Offset(p.x, p.y),
-                )
-            }
-        }
+        // 金色余烬层（背景层，不遮挡文字）；帧时钟下沉到本层，每帧只重绘粒子子树，不带动页眉/月相/时间线/底栏。
+        ParticleFieldLayer(
+            field = field,
+            noParticle = noParticle,
+            density = density,
+            modifier = Modifier.fillMaxSize(),
+        )
 
         when {
             loading -> {
@@ -286,6 +264,47 @@ fun ChronoScreen(
 
         // 底栏 + 升起面板：三态下均驻留底部，状态切换不拆底栏。
         ChronoBottomDock(state = state, modifier = Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+/**
+ * 粒子余烬层：帧时钟与帧进度状态只在本层内读写，避免每帧写值向上驱动整页重组；
+ * 循环随协程活跃性退出，离场即停。粒子数量 / 呼吸节奏沿用粒子场既有口径，不改动效参数。
+ */
+@Composable
+private fun ParticleFieldLayer(
+    field: ChronoParticleField,
+    noParticle: Boolean,
+    density: Float,
+    modifier: Modifier = Modifier,
+) {
+    var ms by remember { mutableStateOf(0L) }
+    LaunchedEffect(Unit) {
+        val start = android.os.SystemClock.elapsedRealtimeNanos()
+        while (isActive) {
+            withFrameNanos {
+                ms = (android.os.SystemClock.elapsedRealtimeNanos() - start) / 1_000_000L
+            }
+        }
+    }
+
+    Canvas(modifier) {
+        if (noParticle) return@Canvas
+        field.update(ms, size.width, size.height, density)
+        for (p in field.ring) {
+            drawCircle(
+                color = ComponentTokens.brandGold.copy(alpha = p.alpha),
+                radius = p.size,
+                center = Offset(p.x, p.y),
+            )
+        }
+        for (p in field.flow) {
+            drawCircle(
+                color = ComponentTokens.brandGold.copy(alpha = p.alpha),
+                radius = p.size,
+                center = Offset(p.x, p.y),
+            )
+        }
     }
 }
 
