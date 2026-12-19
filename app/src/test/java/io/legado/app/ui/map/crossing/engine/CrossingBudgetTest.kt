@@ -128,4 +128,37 @@ class CrossingBudgetTest {
         assertEquals(first, second)
         assertEquals(first.categories, second.categories)
     }
+
+    @Test
+    fun `类别按标签取值 重排顺序不改变语义归属`() {
+        // categories 顺序打乱：取值仍按标签归属，不依赖下标位置。
+        val reordered = listOf(
+            CrossingBudget.BudgetCategory(
+                label = CrossingBudget.LABEL_EVENTS,
+                counted = 0,
+                limit = CrossingBudget.MAX_EVENT_ENTRIES,
+            ),
+            CrossingBudget.BudgetCategory(
+                label = CrossingBudget.LABEL_CORPS,
+                counted = 15,
+                limit = CrossingBudget.MAX_CORPS,
+            ),
+            CrossingBudget.BudgetCategory(
+                label = CrossingBudget.LABEL_ROUTES,
+                counted = 13,
+                limit = CrossingBudget.MAX_ROUTE_ENTRIES,
+            ),
+        )
+        val report = CrossingBudget.CrossingBudgetReport(
+            turn = 1,
+            corpsCount = 15,
+            eventCount = 0,
+            routeEntryCount = 13,
+            routePointCount = 0,
+            categories = reordered,
+        )
+        assertTrue(report.overCorps)
+        assertTrue(report.overRoutes)
+        assertFalse(report.overEvents)
+    }
 }

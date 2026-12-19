@@ -162,7 +162,7 @@ fun interface HapticDispatcher {
     fun dispatch(kind: HapticKind)
 
     companion object {
-        /** 未绑桩默认 no-op：不调任何平台 API。 */
+        /** 测试 / 缺省空桩，非生产回退分发：不调任何平台 API，仅供纯 JVM 单测固定桩口。 */
         val NOOP: HapticDispatcher = HapticDispatcher { }
     }
 }

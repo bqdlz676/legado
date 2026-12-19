@@ -17,14 +17,14 @@ import io.legado.app.ui.map.crossing.model.TurnSnapshot
  */
 object CrossingBudgetReporter {
 
-    /** 在板棋子类标签（同屏 corps 数红线）。 */
-    const val LABEL_CORPS: String = "corps"
+    /** 在板棋子类标签（同屏 corps 数红线）；标签键单一来源见 [CrossingBudget.LABEL_CORPS]。 */
+    const val LABEL_CORPS: String = CrossingBudget.LABEL_CORPS
 
-    /** 行军路线 / 箭头条目类标签（routes 红线）。 */
-    const val LABEL_ROUTES: String = "routes"
+    /** 行军路线 / 箭头条目类标签（routes 红线）；标签键单一来源见 [CrossingBudget.LABEL_ROUTES]。 */
+    const val LABEL_ROUTES: String = CrossingBudget.LABEL_ROUTES
 
-    /** 事件日志条目类标签（events 红线）。 */
-    const val LABEL_EVENTS: String = "events"
+    /** 事件日志条目类标签（events 红线）；标签键单一来源见 [CrossingBudget.LABEL_EVENTS]。 */
+    const val LABEL_EVENTS: String = CrossingBudget.LABEL_EVENTS
 
     /** 单类上报条目：[label] 为稳定标签键，[counted] 实数、[limit] 阈值，[over] 如实判定。 */
     data class BudgetCategoryView(

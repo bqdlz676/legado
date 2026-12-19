@@ -71,11 +71,7 @@ class CuePlaybackPlanTest {
         val current = snap(4, listOf(view(id = "a", strength = 2.0, morale = Morale.WAVERING, exposed = true)))
 
         val cues = FeedbackCues.cues(prev, current)
-        val planned = CuePlaybackPlan.plan(cues)
-
-        // 士气降档刻意静音：计划条目保留，键为 null；兵力损失 → 墨爆，暴露接敌 → 交战大鼓。
-        val moraleDrop = planned.single { it.cue.kind == FeedbackCues.CueKind.MORALE_DROP }
-        assertNull(moraleDrop.key)
+        // 士气降档刻意静音、不进可播序列；兵力损失 → 墨爆，暴露接敌 → 交战大鼓。
         assertEquals(
             listOf(SfxAssetKeys.SFX_BUBBLE_INK, SfxAssetKeys.SFX_BATTLE_CLASH),
             CuePlaybackPlan.keys(cues),
@@ -115,7 +111,7 @@ class CuePlaybackPlanTest {
     }
 
     @Test
-    fun `投降归建与溃散 cue 映射取舍固定`() {
+    fun `投降归建与溃散 cue 经 keys 取舍固定`() {
         val prev = snap(3, listOf(view(id = "a", strength = 5.0, alive = true, surrendered = false)))
         val current = snap(
             4,
@@ -124,15 +120,8 @@ class CuePlaybackPlanTest {
                 view(id = "b", strength = 3.0, alive = true),
             ),
         )
-
-        val planned = CuePlaybackPlan.plan(FeedbackCues.cues(prev, current))
-        val surrendered = planned.single { it.cue.kind == FeedbackCues.CueKind.SURRENDERED }
-        val appeared = planned.single { it.cue.kind == FeedbackCues.CueKind.CORPS_APPEARED }
-        val routed = planned.single { it.cue.kind == FeedbackCues.CueKind.ROUTED }
-
-        assertNull(surrendered.key)
-        assertNull(appeared.key)
-        assertEquals(SfxAssetKeys.SFX_BUBBLE_INK, routed.key)
-        assertEquals(listOf(SfxAssetKeys.SFX_BUBBLE_INK), CuePlaybackPlan.keys(planned.map { it.cue }))
+        // 投降 / 归建 / 溃散刻意静音不进可播序列；兵力损失落墨爆键，序列只留这一个。
+        val cues = FeedbackCues.cues(prev, current)
+        assertEquals(listOf(SfxAssetKeys.SFX_BUBBLE_INK), CuePlaybackPlan.keys(cues))
     }
 }

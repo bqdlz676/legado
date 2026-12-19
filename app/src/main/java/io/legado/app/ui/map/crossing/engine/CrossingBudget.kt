@@ -44,6 +44,15 @@ object CrossingBudget {
      */
     const val MAX_EVENT_ENTRIES: Int = 96
 
+    /** 类别稳定标签键：在板棋子类；核算与上报投影共用本处单一来源，不另写字面量。 */
+    const val LABEL_CORPS: String = "corps"
+
+    /** 类别稳定标签键：行军路线 / 箭头条目类。 */
+    const val LABEL_ROUTES: String = "routes"
+
+    /** 类别稳定标签键：事件日志条目类。 */
+    const val LABEL_EVENTS: String = "events"
+
     /** 单类预算核算结论：[counted] 为实数，[limit] 为阈值；[over] 仅如实判定，不回写数据。 */
     data class BudgetCategory(
         val label: String,
@@ -65,9 +74,9 @@ object CrossingBudget {
         val routePointCount: Int,
         val categories: List<BudgetCategory>,
     ) {
-        private val corps: BudgetCategory get() = categories[0]
-        private val routes: BudgetCategory get() = categories[1]
-        private val events: BudgetCategory get() = categories[2]
+        private val corps: BudgetCategory get() = categories.first { it.label == LABEL_CORPS }
+        private val routes: BudgetCategory get() = categories.first { it.label == LABEL_ROUTES }
+        private val events: BudgetCategory get() = categories.first { it.label == LABEL_EVENTS }
 
         val overCorps: Boolean get() = corps.over
         val overRoutes: Boolean get() = routes.over
@@ -94,9 +103,9 @@ object CrossingBudget {
         val routePointCount = routed.sumOf { it.route.size }
 
         val categories = listOf(
-            BudgetCategory(label = "corps", counted = corps.size, limit = MAX_CORPS),
-            BudgetCategory(label = "routes", counted = routeEntryCount, limit = MAX_ROUTE_ENTRIES),
-            BudgetCategory(label = "events", counted = events.size, limit = MAX_EVENT_ENTRIES),
+            BudgetCategory(label = LABEL_CORPS, counted = corps.size, limit = MAX_CORPS),
+            BudgetCategory(label = LABEL_ROUTES, counted = routeEntryCount, limit = MAX_ROUTE_ENTRIES),
+            BudgetCategory(label = LABEL_EVENTS, counted = events.size, limit = MAX_EVENT_ENTRIES),
         )
         return CrossingBudgetReport(
             turn = snapshot.turn,

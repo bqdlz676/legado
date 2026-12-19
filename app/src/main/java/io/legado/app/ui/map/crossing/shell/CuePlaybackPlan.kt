@@ -23,24 +23,13 @@ import io.legado.app.ui.map.crossing.model.TurnSnapshot
  */
 internal object CuePlaybackPlan {
 
-    /** 单条计划：cue 来源与映射后的键；[key] 为 null 表示该条刻意静音，不触发。 */
-    internal data class PlannedCue(
-        val cue: FeedbackCues.FeedbackCue,
-        val key: String?,
-    )
-
-    /**
-     * 反馈提示列表 → 逐条映射计划；null 键保留在序列中便于回源核对，播放侧按 null 跳过。
-     * 输出顺序与入参 cues 一致，不排序、不去重。
-     */
-    fun plan(cues: List<FeedbackCues.FeedbackCue>): List<PlannedCue> =
-        cues.map { PlannedCue(it, resolveKey(it)) }
-
     /**
      * 可直接下发播放的非空键序列（cue 顺序，null 键已剔除）；壳层逐键走既有播放链。
      */
     fun keys(cues: List<FeedbackCues.FeedbackCue>): List<String> =
-        plan(cues).mapNotNull { it.key }
+        cues.mapNotNull { cue ->
+            SfxCueMap.keyFor(cueOf(cue.kind)) ?: SfxCueMap.keyForLabel(cue.kind.name)
+        }
 
     /**
      * 终局快照 → 终局胜 / 负语义键；进行中、平局或快照为空返回 null。
@@ -70,12 +59,6 @@ internal object CuePlaybackPlan {
         FeedbackCues.CueKind.CONTACT_EXPOSED -> Cue.ENGAGE
         FeedbackCues.CueKind.SURRENDERED -> null
         FeedbackCues.CueKind.CORPS_APPEARED -> null
-    }
-
-    private fun resolveKey(cue: FeedbackCues.FeedbackCue): String? {
-        val mapped = cueOf(cue.kind)
-        // 枚举入口优先；回落标签串入口（kind.name 经 trim / lowercase 再匹配）；两路皆 null 即静音。
-        return SfxCueMap.keyFor(mapped) ?: SfxCueMap.keyForLabel(cue.kind.name)
     }
 
     private fun terminalCue(snapshot: TurnSnapshot?): Cue? = when (snapshot?.status) {
