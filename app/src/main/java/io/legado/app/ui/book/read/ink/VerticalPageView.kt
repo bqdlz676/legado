@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.Canvas
-import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RadialGradient
@@ -13,7 +12,6 @@ import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.Choreographer
 import android.view.View
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import io.legado.app.ui.book.read.vertical.CharCell
 import io.legado.app.ui.book.read.vertical.VerticalPage
@@ -21,7 +19,6 @@ import io.legado.app.ui.book.read.vertical.VerticalTokens
 import io.legado.app.utils.dpToPx
 import io.legado.app.utils.spToPx
 import kotlin.math.cos
-import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -113,32 +110,9 @@ class VerticalPageView @JvmOverloads constructor(
         invalidate()
     }
 
-    /**
-     * 本 View 自绘烛光是否开启。**缺省 false**：烛光已由 Compose 层 [CandlelightOverlay] 接管
-     * （可调、可存、按主题门禁），此处若仍画一遍就是双份暖光 + 双份暗角。
-     * 保留自绘实现是为了「Compose 叠层未挂载」的兜底路径。
-     *
-     * **为什么 setter 收回 `internal`**（第 8 波 D60）：`drawCandlelight` 是基线遗留实现，
-     * 它**不读三参数、不接主题门禁**，画的是写死强度。只要外部有人把这个标志置真，
-     * 整条门禁链（主题 → 参数 → 计划 → 叠层早退）就被旁路，暗色档也会被盖上一层金。
-     * 当前仓内除本文件外**没有第二处赋值**，故把写入口收回内部：外部只能读、不能开。
-     * 将来若真要用兜底路径，必须同时让自绘吃与叠层同源的参数与门禁，再放开这个 setter。
-     *
-     * **第 12 波 D86 复核（`兜底自绘去留.md`）**：全桶 `src/` 检索确认**零赋值点**，
-     * 即这条兜底在本仓内**永不可达**。之所以没有就地删掉：删它要动 24 行 + 4 个 import +
-     * 专属 `paperPaint`，而本线不编译、看不到基线全貌（是否存在跳过 `InkReaderShell` 直挂
-     * 本 View 的宿主未核实）。处置登记在 `未闭合并原因.md` #20：要么总控拍板删，要么按
-     * 「参数 / 门禁 / 几何」三项补齐后启用 —— **不允许**在补齐前悄悄置真。
-     */
-    var viewCandlelight: Boolean = false
-        internal set(value) {
-            if (field == value) return
-            field = value
-            invalidate()
-        }
-
-    private val paperPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val noisePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    /** 翻角三角形路径复用：单 UI 线程绘制，reset 后重建，避免每次掀角新建 Path。 */
+    private val peelPath = Path()
     private val particlePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val peelPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -165,6 +139,13 @@ class VerticalPageView @JvmOverloads constructor(
 
     /** 氛围粒子（归一化坐标 + 漂移速度比 + 明灭相位），种子固定。 */
     private var particles: List<Particle> = emptyList()
+
+    /** 粒子半径 px 缓存：dpToPx 只在尺寸回填时算一次，避免每帧重复换算。 */
+    private var minRadiusPx: Float = 0f
+    private var maxRadiusPx: Float = 0f
+
+    /** 粒子表是否含运动分量；重建时算出，避免每帧 O(n) 遍历 any。 */
+    private var particlesHaveMotion: Boolean = false
 
     /** 章节氛围轮廓粒子层（§3.2）：按章节主题勾勒水墨轮廓；无主题数据时空层静默。 */
     private val atmosphereLayer = ChapterAtmosphereLayer(ATMOSPHERE_SEED)
@@ -342,6 +323,9 @@ class VerticalPageView @JvmOverloads constructor(
         super.onSizeChanged(w, h, oldw, oldh)
         if (w > 0 && h > 0) {
             rebuildNoiseTile(w, h)
+            // 半径 px 随尺寸回填重算；密度进程内不变，缓存后不再每帧走 dpToPx。
+            minRadiusPx = InkTokens.PARTICLE_RADIUS_MIN_DP.value.dpToPx()
+            maxRadiusPx = InkTokens.PARTICLE_RADIUS_MAX_DP.value.dpToPx()
             rebuildParticles()
             atmosphereLayer.onSizeChanged(w, h)
             onSizeChanged?.invoke(w, h)
@@ -358,9 +342,6 @@ class VerticalPageView @JvmOverloads constructor(
         // §3.2 纸面底：按主题走（缺省仍为宣纸底，与改前一致）
         canvas.drawColor(paperArgb)
 
-        // 烛光已由 Compose 层接管，默认不在这里再画一遍（详见 viewCandlelight 注释）；
-        // 兜底自绘再叠加一道降级门禁：NoCandle 档及以后本路径也不画烛光 / 暗角。
-        if (viewCandlelight && OpenBudget.showCandlelight(openStage)) drawCandlelight(canvas, w, h)
         // 颗粒瓦片：只认档位 showGrain 单门禁（旧 degraded 布尔已并入阶梯，不再双判）；NoGrain 档及以后不铺噪点。
         if (OpenBudget.showGrain(openStage)) drawNoise(canvas, w, h)
         drawParticles(canvas, w, h)
@@ -419,33 +400,6 @@ class VerticalPageView @JvmOverloads constructor(
     private fun slideOffsetPx(widthPx: Float): Float = slideProgress * slideSign * widthPx
 
     // ── §3.2 光影 / 颗粒 / 粒子 ──────────────────────────────────────
-
-    private fun drawCandlelight(canvas: Canvas, w: Int, h: Int) {
-        // 左上 2800K 烛光：金辉自左上角径向淡出；右下叠一层墨色薄纱压暗。
-        val radius = hypot(w.toFloat(), h.toFloat()) * InkTokens.CANDLELIGHT_RADIUS_RATIO
-        val glow = RadialGradient(
-            0f, 0f, radius,
-            intArrayOf(
-                InkTokens.BRAND_GOLD.copy(alpha = InkTokens.CANDLELIGHT_ALPHA).toArgb(),
-                InkTokens.BRAND_GOLD.copy(alpha = 0f).toArgb(),
-            ),
-            null,
-            Shader.TileMode.CLAMP,
-        )
-        paperPaint.shader = glow
-        canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), paperPaint)
-        paperPaint.shader = null
-
-        val shade = LinearGradient(
-            w.toFloat(), h.toFloat(), w.toFloat() * 0.55f, h.toFloat() * 0.55f,
-            InkTokens.TEXT_PRIMARY.copy(alpha = InkTokens.CORNER_SHADE_ALPHA).toArgb(),
-            InkTokens.TEXT_PRIMARY.copy(alpha = 0f).toArgb(),
-            Shader.TileMode.CLAMP,
-        )
-        paperPaint.shader = shade
-        canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), paperPaint)
-        paperPaint.shader = null
-    }
 
     private fun rebuildNoiseTile(w: Int, h: Int) {
         val tilePx = 48f.dpToPx().toInt().coerceAtMost(min(w, h) / 2)
@@ -511,6 +465,8 @@ class VerticalPageView @JvmOverloads constructor(
                 twinkleSpeed = 0.6f + rand.nextFloat() * 0.8f,
             )
         }
+        // 运动分量在重建时算一次：帧循环与绘制不再每帧 O(n) 遍历 any。
+        particlesHaveMotion = particles.any { it.vxRatioPerSec != 0f || it.vyRatioPerSec != 0f }
     }
 
     private fun drawParticles(canvas: Canvas, w: Int, h: Int) {
@@ -518,14 +474,17 @@ class VerticalPageView @JvmOverloads constructor(
         // 避免静止粒子点仍铺在纸上（只关运动、不关点，等于最贵的一层没剥掉）。
         if (!OpenBudget.showParticles(openStage)) return
         if (particles.isEmpty()) return
-        val minRadius = InkTokens.PARTICLE_RADIUS_MIN_DP.value.dpToPx()
-        val maxRadius = InkTokens.PARTICLE_RADIUS_MAX_DP.value.dpToPx()
+        // 半径 px 走 onSizeChanged 回填的缓存；缓存未就位（极端首帧）才现算兜底。
+        val minRadius = if (minRadiusPx > 0f) minRadiusPx else InkTokens.PARTICLE_RADIUS_MIN_DP.value.dpToPx()
+        val maxRadius = if (maxRadiusPx > 0f) maxRadiusPx else InkTokens.PARTICLE_RADIUS_MAX_DP.value.dpToPx()
         particlePaint.color = inkArgb
         val now = nowMillis()
         val motionActive = ambientMotionActive(now)
+        // 时间差整轮算一次，避免每个粒子重复 elapsedSec 换算。
+        val sec = elapsedSec(now)
         for (p in particles) {
-            val xRatio = if (motionActive) wrap01(p.xRatio + p.vxRatioPerSec * elapsedSec(now)) else p.xRatio
-            val yRatio = if (motionActive) wrap01(p.yRatio + p.vyRatioPerSec * elapsedSec(now)) else p.yRatio
+            val xRatio = if (motionActive) wrap01(p.xRatio + p.vxRatioPerSec * sec) else p.xRatio
+            val yRatio = if (motionActive) wrap01(p.yRatio + p.vyRatioPerSec * sec) else p.yRatio
             val twinkle = if (motionActive) {
                 val cycle = (now % InkTokens.PARTICLE_TWINKLE_PERIOD_MS) /
                     InkTokens.PARTICLE_TWINKLE_PERIOD_MS.toFloat()
@@ -608,38 +567,35 @@ class VerticalPageView @JvmOverloads constructor(
 
     // ── §3.3 掀角 spring 翻页 ────────────────────────────────────────
 
+    /** 主题墨色叠指定 alpha 的 ARGB 直算：避开 Compose Color 包装分配；alpha 四舍五入对齐 Compose toArgb 的 (a*255+0.5) 口径，避免 1/255 偏差。 */
+    private fun inkArgbWithAlpha(alphaToken: Float): Int =
+        (inkArgb and 0xFFFFFF) or ((alphaToken.coerceIn(0f, 1f) * 255f).roundToInt().coerceIn(0, 255) shl 24)
+
     private fun drawPeel(canvas: Canvas, w: Int, h: Int) {
         val progress = peelProgress.coerceIn(0f, 1f)
         if (progress <= 0f) return
         val corner = w * InkTokens.PEEL_CORNER_FRACTION
         // 折起量：角点沿对角线缩回；背面透印 15% 墨色（§3.3）。
         val peel = corner * progress
-        val backPath = Path().apply {
-            moveTo(w.toFloat(), h.toFloat())
-            lineTo(w - peel, h.toFloat())
-            lineTo(w.toFloat(), h - peel)
-            close()
-        }
+        peelPath.reset()
+        peelPath.moveTo(w.toFloat(), h.toFloat())
+        peelPath.lineTo(w - peel, h.toFloat())
+        peelPath.lineTo(w.toFloat(), h - peel)
+        peelPath.close()
         // 透印墨色跟随主题墨色：暗色主题下若仍用深墨，翻角会在深底上看不见。
-        peelPaint.color = Color(inkArgb)
-            .copy(alpha = InkTokens.BACK_TRANSMISSION_ALPHA)
-            .toArgb()
-        canvas.drawPath(backPath, peelPaint)
+        peelPaint.color = inkArgbWithAlpha(InkTokens.BACK_TRANSMISSION_ALPHA)
+        canvas.drawPath(peelPath, peelPaint)
 
         // 翻角物理阴影：掀起的纸角在静止纸面上投下柔影，沿折痕由深到浅两层叠画；
         // 宽层淡、窄层深，模拟软边投影，随掀角幅度增强。
         shadowPaint.style = Paint.Style.FILL
-        shadowPaint.color = Color(inkArgb)
-            .copy(alpha = InkTokens.PEEL_SHADOW_ALPHA * 0.6f * progress)
-            .toArgb()
-        canvas.drawPath(backPath, shadowPaint)
+        shadowPaint.color = inkArgbWithAlpha(InkTokens.PEEL_SHADOW_ALPHA * 0.6f * progress)
+        canvas.drawPath(peelPath, shadowPaint)
 
         // 折痕发丝线：标出纸角折起的棱边。
         shadowPaint.style = Paint.Style.STROKE
         shadowPaint.strokeWidth = 2f.dpToPx()
-        shadowPaint.color = Color(inkArgb)
-            .copy(alpha = InkTokens.PEEL_SHADOW_ALPHA * progress)
-            .toArgb()
+        shadowPaint.color = inkArgbWithAlpha(InkTokens.PEEL_SHADOW_ALPHA * progress)
         canvas.drawLine(
             w - peel, h.toFloat(),
             w.toFloat(), h - peel,
@@ -766,7 +722,7 @@ class VerticalPageView @JvmOverloads constructor(
     private fun ambientMotionActive(nowMs: Long): Boolean =
         !InkSpec.isLowSpec() && OpenBudget.showParticles(openStage) &&
             nowMs - lastInteractionMs <= InkTokens.PARTICLE_IDLE_PAUSE_MS &&
-            particles.any { it.vxRatioPerSec != 0f || it.vyRatioPerSec != 0f }
+            particlesHaveMotion
 
     private fun noteFrameBudget(drawStartNanos: Long) {
         val elapsedMs = (System.nanoTime() - drawStartNanos) / 1_000_000.0

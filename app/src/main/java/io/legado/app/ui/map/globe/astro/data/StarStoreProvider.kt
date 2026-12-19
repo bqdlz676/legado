@@ -9,6 +9,9 @@ import java.io.File
  * 星表懒加载门面（接线层，§十二.5）：`assets/astro/stars.csv` → [StarCatalog.fromAssets]
  * → [StarStore]，进程内只解析一次；帧循环只读缓存引用，不在每帧重建目录数组。
  *
+ * 〔解析线程口径〕首次 [get] 不在主线程同步解析 CSV（8900+ 行 ×4 表会卡首帧）；
+ * 解析落到守护后台线程，未就绪期间 [get] 返回占位目录，宿主轮询再次取用回填真值。
+ *
  * 〔失败口径（§七.6、§十三.1）〕assets 缺失 / 损坏 / 零行时，[StarCatalog.fromAssets]
  * 已收敛为 `isPlaceholder = true` 的空目录；本门面照样包成 [StarStore] 缓存住，渲染器
  * 见到占位标志回落种子 9173 程序化散点 + 示意横幅，绝不向上抛、绝不每帧重试重建。
@@ -24,6 +27,10 @@ object StarStoreProvider {
 
     @Volatile
     private var attempted: Boolean = false
+
+    /** 后台解析线程句柄；null = 未启动或已失效。AssetManager 句柄可跨线程只读。 */
+    @Volatile
+    private var parseThread: Thread? = null
 
     /**
      * 金字塔缓存根目录（B 件错误态可注入入口）。生产由宿主注入
@@ -46,24 +53,46 @@ object StarStoreProvider {
     private val lock = Any()
 
     /**
-     * 取星表；首次调用同步解析 assets，之后直接返回缓存。
+     * 取星表；缓存就绪直接返回真值，未就绪先起后台解析并返回占位目录，宿主轮询回填。
      * @param assets Compose 侧 `LocalContext.current.assets`；null 时目录进占位态。
      */
     fun get(assets: AssetManager?): StarStore {
         cached?.let { return it }
+        ensureParseStarted(assets)
+        return placeholderStore()
+    }
+
+    /** 后台解析未启动则起守护线程；已在跑 / 已缓存则不重复起，避免重复读表建索引。 */
+    private fun ensureParseStarted(assets: AssetManager?) {
         synchronized(lock) {
-            cached?.let { return it }
-            val catalog = StarCatalog.fromAssets(assets)
-            // 接线期把当前远程基址带进目录层；目录层自身不持有默认分支地址。
-            catalog.pyramidRemoteBase = pyramidRemoteBase
-            val entries = loadFieldEntries(assets)
-            val members = loadMemberMap(assets)
-            val lines = loadConstellationLines(assets)
-            val store = StarStore(catalog, null, null, null, entries, members, emptyList(), lines)
-            attempted = true
-            cached = store
-            return store
+            cached?.let { return }
+            parseThread?.let { if (it.isAlive) return }
+            val handle = assets
+            parseThread = Thread({
+                val store = buildStore(handle)
+                synchronized(lock) {
+                    cached = store
+                    attempted = true
+                }
+            }, "star-store-parse").apply { isDaemon = true; start() }
         }
+    }
+
+    /** 后台线程内装配目录：目录解析 + 分野 / 成员 / 连线三张内置表，全部在 IO 侧完成。 */
+    private fun buildStore(assets: AssetManager?): StarStore {
+        val catalog = StarCatalog.fromAssets(assets)
+        // 接线期把当前远程基址带进目录层；目录层自身不持有默认分支地址。
+        catalog.pyramidRemoteBase = pyramidRemoteBase
+        val entries = loadFieldEntries(assets)
+        val members = loadMemberMap(assets)
+        val lines = loadConstellationLines(assets)
+        return StarStore(catalog, null, null, null, entries, members, emptyList(), lines)
+    }
+
+    /** 未就绪占位目录：空目录 + 空关系表；渲染器见 isPlaceholder 回落种子散点，不崩。 */
+    private fun placeholderStore(): StarStore {
+        val catalog = StarCatalog.fromAssets(null)
+        return StarStore(catalog, null, null, null, emptyList(), emptyMap(), emptyList(), emptyList())
     }
 
     /** 错误态重试：清掉缓存与已试标志，下次 [get] 重新解析内置表（§七.7 一次性提示可重试）。 */
@@ -71,6 +100,7 @@ object StarStoreProvider {
         synchronized(lock) {
             cached = null
             attempted = false
+            parseThread = null
         }
     }
 

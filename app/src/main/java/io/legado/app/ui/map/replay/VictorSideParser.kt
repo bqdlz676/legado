@@ -53,6 +53,11 @@ data class CampaignSideFacts(
  */
 object VictorSideParser {
 
+    /** 最近一次解析失败的异常类别与消息（纯 JVM 诊断留痕；不接 Android 日志，供自检 / 测试读取）。 */
+    @Volatile
+    var lastParseFailure: String? = null
+        private set
+
     /** 胜方候选键名，按此顺序首次命中即采信；中英混写兼容各素材口径。 */
     private val VICTOR_KEYS = listOf("victor", "winner", "victorySide", "胜方", "获胜方", "胜")
 
@@ -109,8 +114,9 @@ object VictorSideParser {
 
         val root = try {
             JsonParser.parseString(rawJson)
-        } catch (_: Throwable) {
-            // 非 JSON（截断、串味、注释残留等）：整份事实不可用，回落调用方既有兜底，不抛穿透。
+        } catch (e: Throwable) {
+            // 非 JSON（截断、串味、注释残留等）：整份事实不可用；异常类别留痕后回落调用方既有兜底，不抛穿透。
+            lastParseFailure = "${e.javaClass.simpleName}: ${e.message}"
             return null
         }
         if (root == null || root.isJsonNull || !root.isJsonObject) return null

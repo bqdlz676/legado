@@ -54,6 +54,10 @@ object InkTurnGlow {
      * @param style 翻页形态（PeelCorner / Slide）；两形态共用同一辉光口径。
      * @param glowPaint 复用画笔；shader / alpha 由本件覆写，返回前清 shader。
      */
+    /** 旧自绘路径渐变缓存：端点只随屏宽与方向变，默认皮肤色板静态；键不变即复用 shader。 */
+    private var cachedGlowShader: LinearGradient? = null
+    private var cachedGlowKey: Long = -1L
+
     fun drawEdgeGlow(
         canvas: Canvas,
         widthPx: Int,
@@ -76,12 +80,13 @@ object InkTurnGlow {
         // 右缘辉光：自右缘向内渐隐；左缘镜像。端点色 = 描金一阶亮金 gold1，内收端 = 暖辉光槽 glowWarm。
         val edgeX = if (next) widthPx.toFloat() else 0f
         val innerX = if (next) widthPx - band else band
-        val shader = LinearGradient(
+        val key = (widthPx.toLong() shl 1) or if (next) 1L else 0L
+        val shader = cachedGlowShader?.takeIf { cachedGlowKey == key } ?: LinearGradient(
             edgeX, 0f, innerX, 0f,
             intArrayOf(Color(palette.gold1).toArgb(), Color(palette.glowWarm).toArgb()),
             floatArrayOf(0f, 1f),
             Shader.TileMode.CLAMP,
-        )
+        ).also { cachedGlowShader = it; cachedGlowKey = key }
         glowPaint.shader = shader
         // alpha 档逐条保留：强度 0f..1f 线性映到 0..255，越界夹回，不另抬峰值。
         glowPaint.alpha = (intensity * 255f).toInt().coerceIn(0, 255)

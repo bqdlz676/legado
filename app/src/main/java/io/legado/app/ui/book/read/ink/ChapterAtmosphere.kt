@@ -69,6 +69,10 @@ internal class ChapterAtmosphereLayer(
     private var boundWidthPx: Int = 0
     private var boundHeightPx: Int = 0
 
+    /** 轮廓点半径 px 缓存：dpToPx 只在尺寸回填时算一次，避免每帧重复换算。 */
+    private var minRadiusPx: Float = 0f
+    private var maxRadiusPx: Float = 0f
+
     /** 绑定章节主题；null 解绑（清空点云，层内不再绘制）。 */
     fun bind(theme: ChapterAtmosphereTheme?) {
         this.theme = theme
@@ -91,6 +95,9 @@ internal class ChapterAtmosphereLayer(
             dots = emptyList()
             return
         }
+        // 半径 px 随尺寸回填重算；密度进程内不变，缓存后不再每帧走 dpToPx。
+        minRadiusPx = InkTokens.PARTICLE_RADIUS_MIN_DP.value.dpToPx()
+        maxRadiusPx = InkTokens.PARTICLE_RADIUS_MAX_DP.value.dpToPx()
         val rand = Random(seed)
         val stepPx = ATMOSPHERE_STEP_DP.dpToPx().coerceAtLeast(1f)
         val built = ArrayList<AtmosphereDot>()
@@ -140,8 +147,9 @@ internal class ChapterAtmosphereLayer(
         paint: Paint,
     ) {
         if (dots.isEmpty()) return
-        val minRadius = InkTokens.PARTICLE_RADIUS_MIN_DP.value.dpToPx()
-        val maxRadius = InkTokens.PARTICLE_RADIUS_MAX_DP.value.dpToPx()
+        // 半径 px 走 rebuild 回填的缓存；缓存未就位（极端首帧）才现算兜底。
+        val minRadius = if (minRadiusPx > 0f) minRadiusPx else InkTokens.PARTICLE_RADIUS_MIN_DP.value.dpToPx()
+        val maxRadius = if (maxRadiusPx > 0f) maxRadiusPx else InkTokens.PARTICLE_RADIUS_MAX_DP.value.dpToPx()
         paint.color = InkTokens.TEXT_PRIMARY.toArgb()
 
         val cycle = if (motionActive) {

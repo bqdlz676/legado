@@ -295,7 +295,7 @@ class ReadMenu @JvmOverloads constructor(
                 }
             }
             if (isSunMax) {
-                contentObserver = object : ContentObserver(buildMainHandler()) {
+                val observer = object : ContentObserver(buildMainHandler()) {
                     override fun onChange(selfChange: Boolean, uri: Uri?) {
                         super.onChange(selfChange, uri)
                         if (contentObserver == null) return
@@ -315,11 +315,12 @@ class ReadMenu @JvmOverloads constructor(
                         }
                     }
                 }
+                contentObserver = observer
                 val brightnessUri = Settings.System.getUriFor(Settings.System.SCREEN_BRIGHTNESS)
                 context.contentResolver.registerContentObserver(
                     brightnessUri,
                     false,
-                    contentObserver!!
+                    observer
                 )
                 setBrightness(autoBrightness)
             } else {

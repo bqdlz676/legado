@@ -35,11 +35,11 @@ internal fun DrawScope.drawReplayEntities(
 ) {
     val armies = director.armies()
     val sectors = director.sectorSurface()
-    val anchors = buildList {
-        armies.forEach { add(LatLng(it.lat, it.lng)) }
-        sectors.forEach { (_, surface) -> surface.forEach { add(LatLng(it.lat, it.lng)) } }
-    }
-    val proj = ReplayProjection.from(anchors, size.width, size.height)
+    // 锚点缓冲帧间复用：清空后回填，ReplayProjection.from 只读不持有；避免每帧 new List 包锚点。
+    anchorBuffer.clear()
+    armies.forEach { anchorBuffer.add(LatLng(it.lat, it.lng)) }
+    sectors.forEach { (_, surface) -> surface.forEach { anchorBuffer.add(LatLng(it.lat, it.lng)) } }
+    val proj = ReplayProjection.from(anchorBuffer, size.width, size.height)
 
     sectors.forEach { (sector, surface) -> drawSector(sector, surface, proj) }
     director.arrows().forEach { drawArrow(it, proj, nowMs) }
@@ -57,17 +57,17 @@ private fun DrawScope.drawSector(
 ) {
     // 顶点不足 3 个（或资产暂无多边形）时跳过，不崩、不留空白态。
     if (surface.size < 3) return
-    val path = Path()
+    sectorPath.reset()
     surface.forEachIndexed { i, g ->
         val o = proj.project(LatLng(g.lat, g.lng))
-        if (i == 0) path.moveTo(o.x, o.y) else path.lineTo(o.x, o.y)
+        if (i == 0) sectorPath.moveTo(o.x, o.y) else sectorPath.lineTo(o.x, o.y)
     }
-    path.close()
+    sectorPath.close()
     val sectorColor = Color(roleColor(sector.role))
     // 填充不透明度三档：己方 0.12 / 敌方 0.10 / 盟友 0.08（契约 §1.5 E）。
-    drawPath(path, sectorColor.copy(alpha = sector.fillAlpha()))
+    drawPath(sectorPath, sectorColor.copy(alpha = sector.fillAlpha()))
     drawPath(
-        path,
+        sectorPath,
         sectorColor.copy(alpha = 0.45f),
         style = Stroke(width = 1f, join = StrokeJoin.Round),
     )
@@ -112,11 +112,10 @@ private fun DrawScope.drawArrow(arrow: BattleArrow, proj: ReplayProjection, nowM
             if (len < 1f) return
             val perp = Offset(-dir.y / len, dir.x / len) * len * 0.18f
             val ctrl = Offset((start.x + end.x) / 2 + perp.x, (start.y + end.y) / 2 + perp.y)
-            val path = Path().apply {
-                moveTo(start.x, start.y)
-                quadraticBezierTo(ctrl.x, ctrl.y, end.x, end.y)
-            }
-            drawPath(path, color.copy(alpha = 0.85f), style = baseStroke)
+            arcPath.reset()
+            arcPath.moveTo(start.x, start.y)
+            arcPath.quadraticBezierTo(ctrl.x, ctrl.y, end.x, end.y)
+            drawPath(arcPath, color.copy(alpha = 0.85f), style = baseStroke)
             arrowHead(ctrl, end, color)
         }
         // 撤退：末端散开虚线，不画锋芒三角。
@@ -141,10 +140,12 @@ private fun DrawScope.drawArrow(arrow: BattleArrow, proj: ReplayProjection, nowM
 }
 
 /** 起终点连线（实线 / 虚线共用路径）。 */
-private fun pathThrough(pts: List<Offset>): Path = Path().apply {
+private fun pathThrough(pts: List<Offset>): Path {
+    throughPath.reset()
     pts.forEachIndexed { i, o ->
-        if (i == 0) moveTo(o.x, o.y) else lineTo(o.x, o.y)
+        if (i == 0) throughPath.moveTo(o.x, o.y) else throughPath.lineTo(o.x, o.y)
     }
+    return throughPath
 }
 
 /** 箭头锋芒：以终点为顶点的两笔短线（口径同力导向图有向边箭头）。 */
@@ -210,13 +211,12 @@ private fun DrawScope.drawPiece(
     val apex = Offset(center.x, center.y - radius * 1.5f)
     val left = Offset(center.x - radius * 0.8f, center.y)
     val right = Offset(center.x + radius * 0.8f, center.y)
-    val pyramid = Path().apply {
-        moveTo(apex.x, apex.y)
-        lineTo(left.x, left.y)
-        lineTo(right.x, right.y)
-        close()
-    }
-    drawPath(pyramid, color.copy(alpha = opacity * 0.85f))
+    pyramidPath.reset()
+    pyramidPath.moveTo(apex.x, apex.y)
+    pyramidPath.lineTo(left.x, left.y)
+    pyramidPath.lineTo(right.x, right.y)
+    pyramidPath.close()
+    drawPath(pyramidPath, color.copy(alpha = opacity * 0.85f))
 
     // 顶部竖直细光线：长度随 topLightUnits，按呼吸周期明暗起伏。
     val lightLen = if (visual.topLightUnits > 0) {
@@ -366,13 +366,12 @@ private fun DrawScope.drawClash(clash: ClashEffect, proj: ReplayProjection, nowM
 /** 互冲小三角：facing = 1 朝右，-1 朝左。 */
 private fun DrawScope.drawTriangle(center: Offset, color: Color, facing: Int) {
     val wing = 7f * facing
-    val path = Path().apply {
-        moveTo(center.x + wing, center.y)
-        lineTo(center.x - wing * 0.8f, center.y - 6f)
-        lineTo(center.x - wing * 0.8f, center.y + 6f)
-        close()
-    }
-    drawPath(path, color)
+    trianglePath.reset()
+    trianglePath.moveTo(center.x + wing, center.y)
+    trianglePath.lineTo(center.x - wing * 0.8f, center.y - 6f)
+    trianglePath.lineTo(center.x - wing * 0.8f, center.y + 6f)
+    trianglePath.close()
+    drawPath(trianglePath, color)
 }
 
 // ══════════════════════════ 小工具 ══════════════════════════
@@ -394,3 +393,23 @@ private const val SPARK_RADIUS_PX: Float = 6f
 
 /** 名字标注与顶光末端的竖向间距（px）。 */
 private const val LABEL_GAP_PX: Float = 6f
+
+// ── 帧间复用缓冲（Compose 绘制在主线程串行执行，复用前 reset/clear；容量保留，避免每帧 new） ──
+
+/** 投影锚点缓冲：帧内清空后回填，供包围盒计算；[ReplayProjection.from] 只读不持有。 */
+private val anchorBuffer = ArrayList<LatLng>()
+
+/** 势力多边形瞬态路径：逐帧 reset 重建，填充 / 描边两遍复用同一实例。 */
+private val sectorPath = Path()
+
+/** 箭身连线瞬态路径：实线 / 虚线共用，逐帧 reset。 */
+private val throughPath = Path()
+
+/** 包抄弧线瞬态路径：二次贝塞尔，逐帧 reset。 */
+private val arcPath = Path()
+
+/** 棋子棱锥瞬态路径：逐帧 reset 重建。 */
+private val pyramidPath = Path()
+
+/** 交战互冲小三角瞬态路径：逐帧 reset 重建。 */
+private val trianglePath = Path()

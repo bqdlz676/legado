@@ -43,6 +43,16 @@ class VerticalLayoutEngine(
     private var lastTitle: String? = null
     private var lastSpecKey: Long = 0L
 
+    // 当前页快照缓存：toVerticalPage 会把列/字位全量 map 成新对象，UI 一帧多次取页时复用同一份。
+    private var cachedPage: VerticalPage? = null
+    private var cachedPageIndex = -1
+    private var cachedPageTotal = -1
+    private var cachedPagesRef: List<PageData>? = null
+
+    // 样式指纹只依赖构造入参（引擎生命周期内不变），初始化算一次，避免每次 layout 新建 listOf 求 hash。
+    private val styleHash: Long =
+        listOf(bodyLineMul, titleLineMul, titleNumberGapPx, splitTitle).hashCode().toLong()
+
     /** 最近一次排版是否复用字位缓存（重排 ×3 路径，bench/测试取用）。 */
     var lastLayoutReusedCache: Boolean = false
         private set
@@ -52,7 +62,19 @@ class VerticalLayoutEngine(
 
     /** 当前页（无页时返回 null）。 */
     val currentPage: VerticalPage?
-        get() = pages.getOrNull(currentIndex)?.toVerticalPage(totalCells)
+        get() {
+            val data = pages.getOrNull(currentIndex) ?: return null
+            // 页序 / 总字数 / 页表引用任一变化都视为新快照，不复用旧缓存。
+            if (cachedPage != null && cachedPageIndex == currentIndex &&
+                cachedPageTotal == totalCells && cachedPagesRef === pages
+            ) return cachedPage
+            val page = data.toVerticalPage(totalCells)
+            cachedPage = page
+            cachedPageIndex = currentIndex
+            cachedPageTotal = totalCells
+            cachedPagesRef = pages
+            return page
+        }
 
     /**
      * 排版入口（冻结签名）。把整段文本分页，返回当前页；列从右向左、列内自上而下。
@@ -90,6 +112,8 @@ class VerticalLayoutEngine(
             paragraphs = result.paragraphs
             totalCells = result.totalCells
             lastLayoutReusedCache = result.reusedFromCache
+            // 页表整体重建：旧页快照缓存作废，避免沿用上一份列/字位。
+            cachedPage = null
         }
         lastText = text
         lastTitle = title
@@ -168,6 +192,10 @@ class VerticalLayoutEngine(
         lastText = null
         lastTitle = null
         lastSpecKey = 0L
+        cachedPage = null
+        cachedPageIndex = -1
+        cachedPageTotal = -1
+        cachedPagesRef = null
         lastLayoutReusedCache = false
     }
 
@@ -203,8 +231,6 @@ class VerticalLayoutEngine(
         val title = titleSizePx.toLong() and 0xFFL
         val base = (w shl 40) or (h shl 24) or (body shl 8) or title
         // 行距倍率 / 序号间距 / 拆题开关纳入指纹：样式变更后旧字位（绝对 x/y）不得复用。
-        val styleHash = listOf(bodyLineMul, titleLineMul, titleNumberGapPx, splitTitle)
-            .hashCode().toLong()
         return base xor styleHash
     }
 

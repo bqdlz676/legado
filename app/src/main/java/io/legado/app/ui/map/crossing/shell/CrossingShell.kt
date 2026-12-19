@@ -88,10 +88,11 @@ import io.legado.app.ui.map.crossing.terrain.GeoProjection
 import android.content.ComponentCallbacks2
 import android.content.res.Configuration
 import android.graphics.Paint
-import android.graphics.Typeface
 import android.view.HapticFeedbackConstants
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.atan2
 import kotlin.math.hypot
 
@@ -261,9 +262,12 @@ fun CrossingCampaignShell(
     }
 
     // P2-10 选仗目录：首次打开面板时枚举清单；目录不缓存控制器，点选另行装配。
+    // 枚举 / 读 JSON 切到 IO 线程，避免主线程同步扫资产阻塞首帧；装配完回主线程落状态。
     LaunchedEffect(pickerOpen) {
         if (pickerOpen && campaignEntries.isEmpty()) {
-            campaignEntries = mapCampaignEntries(CampaignShellAssets.catalog().entries())
+            campaignEntries = withContext(Dispatchers.IO) {
+                mapCampaignEntries(CampaignShellAssets.catalog().entries())
+            }
         }
     }
 
@@ -273,7 +277,8 @@ fun CrossingCampaignShell(
         currentAlive = snapshot.corps.isNotEmpty(),
     )
     // GOTY-26 简报视图：标题 / 年代等缺项经投影置 null，顶栏与弹层共用这份展示态。
-    val briefView = mapBriefToView(brief)
+    // 映射是纯函数，按 brief 缓存，避免每次重组重算一遍侧别表。
+    val briefView = remember(brief) { mapBriefToView(brief) }
     // P3-19 预算标记位：随 snapshot 刷新派生；未超限（含空 / 退化快照）为 null，HUD 静默不出行。
     // 派生结果按快照缓存：上报投影与 marker 装配不依赖手势 / 配色，避免每次重组重算一遍。
     val budgetMarker = remember(snapshot) {
@@ -1047,8 +1052,10 @@ private fun CompareColumn(
         when (compareRenderMode(snapshot)) {
             CompareRender.PLACEHOLDER -> ComparePlaceholderCard()
             CompareRender.EMPTY_NOTE -> CompareEmptyNote()
-            CompareRender.ROWS -> snapshot!!.corps.take(6).forEach { view ->
-                CompareCorpsRow(view, diffMap[view.id])
+            CompareRender.ROWS -> snapshot?.let { snap ->
+                snap.corps.take(6).forEach { view ->
+                    CompareCorpsRow(view, diffMap[view.id])
+                }
             }
         }
 
@@ -1147,11 +1154,13 @@ private fun CompareCorpsRow(view: CorpsView, diff: CorpsDiff?) {
             modifier = Modifier.weight(1f),
         )
         if (highlighted) {
-            BasicText(
-                text = diff!!.fields.joinToString("·") { it.label },
-                style = TextStyle(color = Color(CrossingTokens.brandGold), fontSize = 11.sp),
-                modifier = Modifier.alpha(highlightAlpha),
-            )
+            diff?.let { d ->
+                BasicText(
+                    text = d.fields.joinToString("·") { it.label },
+                    style = TextStyle(color = Color(CrossingTokens.brandGold), fontSize = 11.sp),
+                    modifier = Modifier.alpha(highlightAlpha),
+                )
+            }
         }
     }
 }
@@ -1168,6 +1177,22 @@ private fun MapCanvas(
     val projection = host.projection
     val map = host.map
     val raster = host.raster
+
+    // 地形类别在战役期内静态：按宿主缓存每格 kind，帧内只查表，不再逐格 kindAt 重复纯算。
+    val terrainKinds = remember(host) {
+        Array(raster.height) { row ->
+            Array(raster.width) { col ->
+                map.kindAt(io.legado.app.ui.map.crossing.model.Cell(col, row))
+            }
+        }
+    }
+    // 盲区文案 Paint 复用：字族 / 对齐固定复用；字号 / 颜色每帧按当前密度与透明度刷新。
+    val blindPaint = remember {
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = InkFonts.viewTypeface
+            textAlign = Paint.Align.CENTER
+        }
+    }
 
     // 盲区显隐弹簧：任一部队进入 / 离开盲区状态时，透明度随 REVEAL_HIGHLIGHT 弹簧逼近目标值；
     // 禁固定 delay 硬切（与对比行高亮同一口径，弹簧角色取自既有 SpringRole 表，不另设数值）。
@@ -1203,7 +1228,7 @@ private fun MapCanvas(
         // 地形高程栅格：按地形类别落 token 浅色层，不引入地貌数据色。
         for (row in 0 until raster.height) {
             for (col in 0 until raster.width) {
-                val kind = map.kindAt(io.legado.app.ui.map.crossing.model.Cell(col, row))
+                val kind = terrainKinds[row][col]
                 val shade = terrainShade(kind)
                 drawRect(
                     color = shade,
@@ -1275,6 +1300,7 @@ private fun MapCanvas(
                     projection = projection,
                     step = step,
                     alpha = blindAlpha,
+                    paint = blindPaint,
                 )
                 return@forEach
             }
@@ -1283,7 +1309,7 @@ private fun MapCanvas(
                 FactionRole.OWN -> CrossingTokens.OWN_FILL_ALPHA
                 FactionRole.ENEMY -> CrossingTokens.ENEMY_FILL_ALPHA
                 FactionRole.ALLY -> CrossingTokens.ALLY_FILL_ALPHA
-                FactionRole.NEUTRAL -> 0.06f
+                FactionRole.NEUTRAL -> CrossingTokens.NEUTRAL_FILL_ALPHA
             }
             val pieceColor = pieceColor(corps.role)
             drawCircle(pieceColor.copy(alpha = fillAlpha), radius = step * 0.72f, center = pos)
@@ -1334,6 +1360,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBlindZone(
     projection: GeoProjection,
     step: Float,
     alpha: Float,
+    paint: Paint,
 ) {
     val center = blindCenter(corps, projection, size)
     // 半径：模型字段优先，缺省回读引擎内部出口；都拿不到按 0 处理（只文案）。
@@ -1371,12 +1398,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBlindZone(
     }
 
     if (center != null) {
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.SERIF
-            textAlign = Paint.Align.CENTER
-            textSize = 11.sp.toPx()
-            color = Color(CrossingTokens.textSecondary).copy(alpha = 0.85f * alpha).toArgb()
-        }
+        // 复用壳层 Paint：字族 / 对齐已装配；字号随当前密度、颜色透明度随帧刷新。
+        paint.textSize = 11.sp.toPx()
+        paint.color = Color(CrossingTokens.textSecondary).copy(alpha = 0.85f * alpha).toArgb()
         val text = label.take(BLIND_LABEL_MAX_CHARS)
         val labelY = center.y + (if (radiusCells > 0) radiusCells * step else 0f) + 14.sp.toPx()
         drawContext.canvas.nativeCanvas.drawText(text, center.x, labelY, paint)
@@ -1458,6 +1482,7 @@ private fun CorpsDetailCard(
 @Composable
 private fun RiskPreviewCard(
     card: RiskPreviewCardView,
+    corpsId: String,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -1487,7 +1512,7 @@ private fun RiskPreviewCard(
                     fontSize = 11.sp,
                     fontFamily = InkFonts.composeFamily,
                 ),
-                modifier = Modifier.pointerInput(Unit) {
+                modifier = Modifier.pointerInput(corpsId) {
                     detectTapGestures { onDismiss() }
                 },
             )
@@ -1656,7 +1681,7 @@ private fun CorpsRoster(
             }
             val riskCard = selectedCorps?.let { buildRiskPreviewCard(riskPreview) }
             riskCard?.let { card ->
-                RiskPreviewCard(card = card, onDismiss = { paletteFor = null })
+                RiskPreviewCard(card = card, corpsId = corpsId, onDismiss = { paletteFor = null })
             }
 
             // 长按展开的意图面板：12 意图命中区全列，点选直改，不再走点按循环。

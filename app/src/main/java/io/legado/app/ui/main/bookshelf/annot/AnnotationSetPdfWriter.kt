@@ -175,7 +175,7 @@ object AnnotationSetPdfWriter {
             val cx = bandRightX - Layout.BAND_WIDTH / 2f
             var y = Layout.MARGIN
             title.forEach { ch ->
-                canvas().drawText(ch.toString(), cx, y + Layout.CHAPTER_TITLE_SIZE, titlePaint)
+                canvas()?.drawText(ch.toString(), cx, y + Layout.CHAPTER_TITLE_SIZE, titlePaint)
                 y += Layout.CHAPTER_TITLE_SIZE + Layout.CHAR_GAP
             }
             // 标题独占一列，正文从其左起一列。
@@ -202,12 +202,12 @@ object AnnotationSetPdfWriter {
                 val noteX = bandRightX - Layout.BAND_WIDTH / 2f + Layout.NOTE_GAP
                 var y = cursorY
                 chunk.forEach { ch ->
-                    canvas().drawText(ch.toString(), mainCx, y + Layout.BODY_SIZE, bodyPaint)
+                    canvas()?.drawText(ch.toString(), mainCx, y + Layout.BODY_SIZE, bodyPaint)
                     y += Layout.BODY_SIZE + Layout.CHAR_GAP
                 }
                 noteForChunk.forEach { line ->
                     y += Layout.NOTE_LINE_GAP
-                    canvas().drawText(line, noteX, y + Layout.NOTE_SIZE, notePaint)
+                    canvas()?.drawText(line, noteX, y + Layout.NOTE_SIZE, notePaint)
                     y += Layout.NOTE_SIZE
                 }
                 cursorY = y + Layout.COLUMN_GAP
@@ -234,12 +234,13 @@ object AnnotationSetPdfWriter {
                 pageNo,
             ).create()
             page = pdf.startPage(info)
-            canvas().drawColor(Color.WHITE)
+            canvas()?.drawColor(Color.WHITE)
             bandRightX = Layout.PAGE_WIDTH - Layout.MARGIN
             cursorY = Layout.MARGIN
         }
 
-        private fun canvas(): Canvas = page!!.canvas
+        /** 画布随页面非空才取：page 为空（装配异常路径）时返回 null，调用点安全跳过，不再强解包 NPE。 */
+        private fun canvas(): Canvas? = page?.canvas
 
         private fun wrapNote(text: String): List<String> {
             if (text.isBlank()) return emptyList()

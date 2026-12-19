@@ -45,17 +45,24 @@ internal object WaterLayerRenderer {
         snapshot: WaterSnapshot,
         selectedId: String? = null,
     ) {
-        snapshot.lakePolys.forEach { poly -> drawPoly(transform, poly) }
-        snapshot.ancientLakes.forEach { poly -> drawPoly(transform, poly) }
-        snapshot.coastlines.forEach { line -> drawWaterLine(transform, line, selectedId) }
-        snapshot.rivers.forEach { line -> drawWaterLine(transform, line, selectedId) }
-        snapshot.lakeCenterlines.forEach { line -> drawWaterLine(transform, line, selectedId) }
-        snapshot.ancientRivers.forEach { line -> drawWaterLine(transform, line, selectedId) }
+        // 复用两条 Path：面状环与线状分段各自重置后重填，避免每帧每环 / 每段新建 Path。
+        val polyPath = Path()
+        val segmentPath = Path()
+        snapshot.lakePolys.forEach { poly -> drawPoly(transform, poly, polyPath) }
+        snapshot.ancientLakes.forEach { poly -> drawPoly(transform, poly, polyPath) }
+        snapshot.coastlines.forEach { line -> drawWaterLine(transform, line, selectedId, segmentPath) }
+        snapshot.rivers.forEach { line -> drawWaterLine(transform, line, selectedId, segmentPath) }
+        snapshot.lakeCenterlines.forEach { line -> drawWaterLine(transform, line, selectedId, segmentPath) }
+        snapshot.ancientRivers.forEach { line -> drawWaterLine(transform, line, selectedId, segmentPath) }
         drawWaterLabels(transform, snapshot)
     }
 
     /** 面状水系：外环 + 孔洞环逐环闭合填充；退化 / 未解析条目降透明度，不补假面。 */
-    private fun DrawScope.drawPoly(transform: GlobeProjectionTransform, poly: WaterPoly) {
+    private fun DrawScope.drawPoly(
+        transform: GlobeProjectionTransform,
+        poly: WaterPoly,
+        polyPath: Path,
+    ) {
         val color = polyColor(poly)
         val fillAlpha = if (poly.degraded || poly.unresolved) FILL_ALPHA_DEGRADED else FILL_ALPHA
         poly.rings.forEach { ring ->
@@ -64,13 +71,14 @@ internal object WaterLayerRenderer {
                 if (q.visible) Offset(q.x, q.y) else null
             }
             if (pts.size < 3) return@forEach
-            val path = Path().apply {
+            polyPath.reset()
+            polyPath.apply {
                 moveTo(pts[0].x, pts[0].y)
                 pts.forEach { lineTo(it.x, it.y) }
                 close()
             }
-            drawPath(path, color, alpha = fillAlpha)
-            drawPath(path, color, alpha = STROKE_ALPHA, style = Stroke(width = 1.dp.toPx()))
+            drawPath(polyPath, color, alpha = fillAlpha)
+            drawPath(polyPath, color, alpha = STROKE_ALPHA, style = Stroke(width = 1.dp.toPx()))
         }
     }
 
@@ -82,6 +90,7 @@ internal object WaterLayerRenderer {
         transform: GlobeProjectionTransform,
         line: WaterLine,
         selectedId: String?,
+        segmentPath: Path,
     ) {
         val color = lineColor(line)
         val width = lineWidthPx(line)
@@ -97,10 +106,9 @@ internal object WaterLayerRenderer {
                 if (!a.visible || !b.visible) return@zipWithNextIndexed
                 val depthAvg = (a.depth + b.depth) / 2.0
                 val alpha = if (depthAvg > FACE_DEPTH) alphaBase else FADED_ALPHA
-                val segment = Path().apply {
-                    moveTo(a.x, a.y)
-                    lineTo(b.x, b.y)
-                }
+                segmentPath.reset()
+                segmentPath.moveTo(a.x, a.y)
+                segmentPath.lineTo(b.x, b.y)
                 val effect = if (line.degraded) {
                     androidx.compose.ui.graphics.PathEffect.dashPathEffect(
                         floatArrayOf(SEG_DP.dp.toPx(), SEG_DP.dp.toPx()), 0f,
@@ -111,11 +119,11 @@ internal object WaterLayerRenderer {
                 // 选中河段先压一层暖金辉光底，再叠本色描边；未选中不抢视觉。
                 if (highlighted) {
                     drawPath(
-                        segment, ComponentTokens.brandGold,
+                        segmentPath, ComponentTokens.brandGold,
                         alpha = 0.35f, style = Stroke(width = width * 1.8f),
                     )
                 }
-                drawPath(segment, color, alpha = alpha, style = Stroke(width = width, pathEffect = effect))
+                drawPath(segmentPath, color, alpha = alpha, style = Stroke(width = width, pathEffect = effect))
             }
         }
         // 文献顶点（积石、龙门等）：小点上屏，不连成实心标记。
@@ -232,8 +240,12 @@ internal object WaterLayerRenderer {
         ring: List<WaterLatLng>?,
     ) {
         if (ring.isNullOrEmpty()) return
-        val lat = ring.map { it.lat }.average()
-        val lng = ring.map { it.lng }.average()
+        // 重心单趟累加：避免对环点 lat / lng 各 map 一次产生两份临时表；环内点位构造期已定。
+        var latSum = 0.0
+        var lngSum = 0.0
+        ring.forEach { latSum += it.lat; lngSum += it.lng }
+        val lat = latSum / ring.size
+        val lng = lngSum / ring.size
         val q = transform.project(GlobeProjection.direction(lat, lng))
         if (!q.visible) return
         val text = labelText(name, nameEn, placeholder)
@@ -243,7 +255,8 @@ internal object WaterLayerRenderer {
         } else {
             ComponentTokens.textPrimary.toArgb()
         }
-        val width = paint.measureText(text)
+        // 文案宽度只取决于文字与字号（Paint 字族固定），按文案缓存 measureText 结果。
+        val width = labelWidthCache.getOrPut(text) { paint.measureText(text) }
         val height = LABEL_TEXT_SP.sp.toPx()
         val topLeft = Offset(q.x - width / 2f, q.y - height / 2f)
         drawRoundRect(
@@ -264,6 +277,9 @@ internal object WaterLayerRenderer {
     /** 标签字号（sp）与底衬圆角（dp）。 */
     private const val LABEL_TEXT_SP: Int = 10
     private const val LABEL_CORNER_DP: Int = 3
+
+    /** 标签文案宽度缓存：同一文案不重复 measureText；键为归一后文案，值为像素宽。 */
+    private val labelWidthCache = mutableMapOf<String, Float>()
 }
 
 /** zipWithNext 带序号：断点序号与 vertices / gapAfter 同口径（0 起，第 i 段接 i 与 i+1）。 */

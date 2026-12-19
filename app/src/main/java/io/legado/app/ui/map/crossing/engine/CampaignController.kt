@@ -81,7 +81,10 @@ class CampaignController private constructor(
     val ownSideId: String,
 ) {
 
-    val corps: MutableList<Corps> = mutableListOf()
+    // 内部军册用可变表；对外只暴露只读 List，外部不能绕开控制器增删改 Corps，
+    // 快照 / 情报表 / 归属表的不变量不被旁路破坏。
+    private val _corps: MutableList<Corps> = mutableListOf()
+    val corps: List<Corps> get() = _corps
 
     var turn: Int = 0
         private set
@@ -244,7 +247,7 @@ class CampaignController private constructor(
             val rawCell = projection.toCell(def.pos)
             // 防御兜底：初始坐标压到非渡口水面 / 超坡度格时，钳制到最近可通行邻格，避免开局即堵死。
             val cell = if (map.passable(rawCell, def.type)) rawCell else nearestPassable(rawCell, def.type)
-            corps += Corps(
+            _corps += Corps(
                 id = def.id,
                 name = def.name,
                 sideId = def.sideId,
@@ -617,8 +620,7 @@ class CampaignController private constructor(
     }
 
     /** value 折损比例：空白 / 非法数字 / 越界回落到默认比例，不抛异常。 */
-    private fun fracOf(raw: String?, default: Double): Double =
-        raw?.toDoubleOrNull()?.coerceIn(0.0, 1.0) ?: default
+    private fun fracOf(raw: String?, default: Double): Double = parseFraction(raw, default)
 
     // ── 情报 / 意图 / 移动 / 遭遇 ─────────────────────────────
 
@@ -1051,8 +1053,8 @@ class CampaignController private constructor(
 
     /** 恢复分支：时间 / 兵力 / 已触发事件一并回滚；状态重置为进行中。 */
     fun restoreBranch(branch: BranchSnapshot) {
-        corps.clear()
-        corps += branch.corps.map { it.copy() }
+        _corps.clear()
+        _corps += branch.corps.map { it.copy() }
         turn = branch.turn
         elapsedDays = branch.elapsedDays
         firedEvents.clear()
@@ -1403,8 +1405,8 @@ class CampaignController private constructor(
             return raw.coerceIn(TEMP_MIN_C, TEMP_MAX_C)
         }
 
-        /** 事件 value 折损比例：空白 / 非法数字 / 越界回落到默认比例，不抛异常。 */
-        private fun fireFrac(raw: String?, default: Double): Double =
+        /** 事件 value 折损比例：空白 / 非法数字 / 越界回落到默认比例，不抛异常；实例 fracOf 与火攻裁决共用本口径。 */
+        internal fun parseFraction(raw: String?, default: Double): Double =
             raw?.toDoubleOrNull()?.coerceIn(0.0, 1.0) ?: default
 
         /**
@@ -1440,7 +1442,7 @@ class CampaignController private constructor(
                 FireAttackRule.CONTAINED -> 1.0
                 FireAttackRule.BACKFIRE -> FIRE_BACKFIRE_MULT
             }
-            val frac = fireFrac(eventFrac, baseFrac)
+            val frac = parseFraction(eventFrac, baseFrac)
             val damageFrac = (frac * ruleMult * tempMult).coerceIn(0.0, 1.0)
             val moraleDrops = rule != FireAttackRule.BACKFIRE
             val note = "风速 ${windMps} m/s，气温 ${temperatureC}℃"

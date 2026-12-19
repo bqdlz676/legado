@@ -204,7 +204,9 @@ class StarCatalog private constructor(
 
         val raw = try {
             shard.readBytes()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            // 坏片读取异常留痕：记录片名与异常类别后隔离降级，不静默吞掉 IO 失败。
+            AppLog.put("金字塔片读取失败，隔离降级：${shard.name}", e)
             isolateShard(dir, shard.name)
             return PyramidResult.Corrupt
         }
@@ -213,7 +215,9 @@ class StarCatalog private constructor(
         if (!sidecar.exists()) return PyramidResult.Missing
         val expected = try {
             sidecar.readText(Charsets.UTF_8).trim().split(Regex("\\s+"))[0]
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            // 旁证读取异常留痕：记录片名与异常类别后隔离降级，不静默吞掉解析失败。
+            AppLog.put("金字塔旁证读取失败，隔离降级：${shard.name}.sha256", e)
             isolateShard(dir, shard.name)
             return PyramidResult.Corrupt
         }
@@ -226,7 +230,9 @@ class StarCatalog private constructor(
         val text = try {
             if (shard.name.endsWith(".gz")) gunzip(raw).decodeToString()
             else raw.decodeToString()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            // 解压 / 解码异常留痕：记录片名与异常类别后隔离降级，不静默吞掉坏片解析失败。
+            AppLog.put("金字塔片解压 / 解码失败，隔离降级：${shard.name}", e)
             isolateShard(dir, shard.name)
             return PyramidResult.Corrupt
         }

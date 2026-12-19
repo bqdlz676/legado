@@ -63,7 +63,12 @@ fun ChronoTimeline(
             },
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        items(nodes.size) { index ->
+        // 稳定 key 取年 / 干支 / 年标组合：时间轴刷新重排时行按压态不串位；节点无显式 id，
+        // 组合键取状态内可回源字段，不用序号当 key。
+        items(nodes.size, key = { index ->
+            val s = nodes[index].state
+            "${s.year}|${s.ganzhi}|${s.yearLabel}"
+        }) { index ->
             val node = nodes[index]
             TimelineNodeRow(
                 node = node,

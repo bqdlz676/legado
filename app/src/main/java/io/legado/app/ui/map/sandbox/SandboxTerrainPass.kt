@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
+import io.legado.app.constant.AppLog
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -153,7 +154,14 @@ fun DrawScope.drawSandboxTrails(scene: SandboxScene, rig: CameraRig) {
 
     trails.forEach { trail ->
         val points = trail.points.map { p ->
-            val h = runCatching { scene.elevation.heightAt(p.lat, p.lng) }.getOrElse { 0.0 }
+            // 采样异常留痕：高程采样契约本不该抛；兜底仍回落 0.0，计数限流只记前 3 起，避免逐点 / 逐帧刷屏。
+            val h = runCatching { scene.elevation.heightAt(p.lat, p.lng) }.getOrElse { ex ->
+                trailSampleErrorCount++
+                if (trailSampleErrorCount <= TRAIL_SAMPLE_ERROR_LOG_CAP) {
+                    runCatching { AppLog.put("路线高程采样失败，回落基准面", ex) }
+                }
+                0.0
+            }
             val up = if (h.isFinite()) h.coerceAtLeast(0.0) else 0.0
             val (east, north) = p.toLocalKm(rig.focus)
             proj.project(east, north, up)
@@ -179,3 +187,9 @@ private const val ROUTE_STROKE_DP: Int = 2
 
 /** 路线可见段透明度。 */
 private const val ROUTE_ALPHA: Float = 0.85f
+
+/** 高程采样异常留痕上限：达到后不再写日志，仅主线程绘制循环访问，不跨线程共享。 */
+private const val TRAIL_SAMPLE_ERROR_LOG_CAP: Int = 3
+
+/** 路线高程采样异常计数：配合上限限流，避免日志被逐点逐帧刷爆。 */
+private var trailSampleErrorCount = 0

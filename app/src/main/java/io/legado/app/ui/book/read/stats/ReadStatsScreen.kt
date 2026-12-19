@@ -175,7 +175,10 @@ private fun StatsHeader(report: ReadStatsModel.ReadStatsReport) {
                         color = ComponentTokens.textSecondary,
                     ),
                 )
-                val ganzhiTerm = listOfNotNull(report.todayGanzhi, report.todayTerm).joinToString(" · ")
+                // 干支 / 节气串按两个派生字段 remember，避免每次重组新建表拼串。
+                val ganzhiTerm = remember(report.todayGanzhi, report.todayTerm) {
+                    listOfNotNull(report.todayGanzhi, report.todayTerm).joinToString(" · ")
+                }
                 if (ganzhiTerm.isNotBlank()) {
                     BasicText(
                         text = ganzhiTerm,
@@ -358,7 +361,8 @@ private fun StatCard(modifier: Modifier, label: String, ms: Long, chars: Int) {
 @Composable
 private fun StatsWeekChart(week: List<ReadStatsModel.DayPoint>) {
     var selected by remember { mutableStateOf<ReadStatsModel.DayPoint?>(null) }
-    val maxMs = week.maxOfOrNull { it.ms } ?: 0L
+    // 窗内最大值按 week 列表 remember，避免每次重组遍历重算。
+    val maxMs = remember(week) { week.maxOfOrNull { it.ms } ?: 0L }
 
     StatsPanel {
         Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm)) {
@@ -486,7 +490,9 @@ private fun StatsHeatGrid(heat: List<ReadStatsModel.DayPoint>) {
                 HeatLegend()
             }
             Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs)) {
-                heat.chunked(6).forEach { row ->
+                // 热力分块按 heat 列表 remember，避免每次重组新建分块列表。
+                val heatRows = remember(heat) { heat.chunked(6) }
+                heatRows.forEach { row ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs),

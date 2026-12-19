@@ -184,7 +184,8 @@ private fun MapShellScreen(
     val palette = LocalSkin.current.palette
     // 页面进场 spring：复用仓内既有 rememberSpringEnter 先例（R79 发现页 / 搜索页同口径）。
     val enter = rememberSpringEnter(visible = true)
-    val controller = remember { MapShellController(request.view) }
+    // 控制器以入口视图档位为键：request.view 变化时重建控制器，避免旧档位控制器残留旧模式态。
+    val controller = remember(request.view) { MapShellController(request.view) }
     var current by remember { mutableStateOf(controller.current) }
     var region by remember { mutableStateOf(request.region) }
     // 两个地球槽共用的图层开关：同一份状态，切槽不出现「球面关了、星空又开着」。

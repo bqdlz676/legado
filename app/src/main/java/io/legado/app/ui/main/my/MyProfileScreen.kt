@@ -150,6 +150,7 @@ fun MyProfileScreen(
         statsLoading = false
     }
 
+    // 三组入口表构造函数是 @Composable（内部走 stringResource），不能包进 remember 的普通 lambda，保持直调。
     val managedEntries = profileManagedEntries()
     val libraryEntries = profileLibraryEntries()
     val skyEntries = profileSkyEntries()

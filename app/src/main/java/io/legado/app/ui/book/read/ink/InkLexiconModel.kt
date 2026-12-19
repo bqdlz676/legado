@@ -36,7 +36,7 @@ internal data class LexiconEntry(
     val quote: String? = null,
 )
 
-/** 查典结果封闭两态：命中 / 未收录。未收录携带原因清单，供「去数据馆补齐」入口承接。 */
+/** 查典结果封闭三态：命中 / 未收录 / 桥接故障。未收录携带原因清单，供「去数据馆补齐」入口承接。 */
 internal sealed interface LexiconOutcome {
 
     /** 本地种子 + core/lexicon 索引至少一处命中。 */
@@ -44,6 +44,9 @@ internal sealed interface LexiconOutcome {
 
     /** 本地未收录：[token] 为归一化后的查询词；[reasons] 逐条记录已查过的层与未命中原因。 */
     data class NotFound(val token: String, val reasons: List<String>) : LexiconOutcome
+
+    /** 桥接故障：索引 / 种子表访问抛未预期异常；与「确实未收录」区分，留痕待修，不并入未收录。 */
+    data class BridgeFault(val token: String, val reason: String) : LexiconOutcome
 }
 
 /**

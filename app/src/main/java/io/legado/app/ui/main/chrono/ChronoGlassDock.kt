@@ -318,7 +318,8 @@ private fun ChronoGlassPanel(
             Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            items(table) { row ->
+            // 稳定 key 取时辰地支（子…亥唯一）：干支对照刷新重排时行按压态不串位。
+            items(table, key = { row -> row.zhi }) { row ->
                 Row(
                     Modifier
                         .fillMaxWidth()

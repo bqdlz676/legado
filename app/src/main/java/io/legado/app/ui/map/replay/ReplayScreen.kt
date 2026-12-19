@@ -103,10 +103,10 @@ fun ReplayScreenHost(
         val unsubscribe = DemTerrainCache.observe(DemTerrainLoader.ASSET_PATH) { cachedElevation = it }
         onDispose { unsubscribe() }
     }
-    val resolvedElevation: TerrainElevation? =
+    val resolvedElevation: TerrainElevation =
         injectedElevation ?: cachedElevation ?: TerrainElevation.Flat
     val activeDirector = director ?: remember(resolvedElevation) {
-        ReplayDirector(SeedReplay.changping, elevation = resolvedElevation!!)
+        ReplayDirector(SeedReplay.changping, elevation = resolvedElevation)
     }
 
     var tick by remember { mutableStateOf(0L) }

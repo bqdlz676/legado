@@ -126,6 +126,9 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
     internal val pdfRenderCount: Int get() = pdfRenderer?.renderCount ?: 0
     internal val pdfRenderedPages: List<Int> get() = pdfRenderer?.renderedPages.orEmpty()
 
+    // 帧内复用：PDF 缩放叠加的页对列表每帧重建会丢一次容器分配；这里只清空再填充，容器不新建。
+    private val overlayPages = mutableListOf<Pair<TextPage, Float>>()
+
     internal fun closePdfRenderer() {
         pdfRenderer?.close()
         pdfRenderer = null
@@ -188,7 +191,9 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
             drawPage(canvas)
             canvas.restoreToCount(saved)
             if (isMainView && zoom.scale > 1f && ReadBook.book?.isPdf == true) {
-                val pages = mutableListOf(textPage to relativeOffset(0))
+                val pages = overlayPages
+                pages.clear()
+                pages.add(textPage to relativeOffset(0))
                 if (callBack.isScroll && pageFactory.hasNext()) {
                     pages.add(relativePage(1) to relativeOffset(1))
                     if (pageFactory.hasNextPlus()) pages.add(relativePage(2) to relativeOffset(2))
@@ -1489,6 +1494,9 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         }
         private val flowDst = Path()
         private val flowMeasure = PathMeasure()
+        // 帧内复用：Paint.fontMetrics 每次取值都新建 FontMetrics 对象；这里复用成员，measure/draw 内只刷新字段。
+        private val charFm = Paint.FontMetrics()
+        private val pyFm = Paint.FontMetrics()
         private var flowOn = false
         private var flowPos = 0f
         private var flowAnimator: ValueAnimator? = null
@@ -1533,7 +1541,7 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
                 titleSmall -> 18f * dm.scaledDensity
                 else -> 26f * dm.scaledDensity
             }
-            val fm = charPaint.fontMetrics
+            val fm = charPaint.let { it.getFontMetrics(charFm); charFm }
             val hasPy = pinyin.isNotEmpty()
             val innerMax = (maxBoxW - pad * 2).toInt().coerceAtLeast(1)
             val ml = if (meaning.isNotEmpty()) {
@@ -1556,7 +1564,8 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
             val boxW = (tw + pad * 2).coerceAtMost(maxBoxW)
             val th = fm.descent - fm.ascent
             val ph = if (hasPy) {
-                pyPaint.fontMetrics.let { it.descent - it.ascent } + 3f * dm.density
+                pyPaint.getFontMetrics(pyFm)
+                pyFm.descent - pyFm.ascent + 3f * dm.density
             } else 0f
             val mh = if (ml != null) ml.height + gap * 2f else 0f
             val dh = if (showDetail) detH else 0f
@@ -1653,12 +1662,14 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
                     canvas.drawPath(flowDst, flowPaint)
                 }
             }
-            val fm = charPaint.fontMetrics
+            charPaint.getFontMetrics(charFm)
+            val fm = charFm
             val charBase = rt + pad - fm.ascent
             canvas.drawText(char, w / 2f, charBase, charPaint)
             var bottom = charBase + fm.descent
             if (pinyin.isNotEmpty()) {
-                val pfm = pyPaint.fontMetrics
+                pyPaint.getFontMetrics(pyFm)
+                val pfm = pyFm
                 val pyBase = bottom + 3f * dm.density - pfm.ascent
                 canvas.drawText(pinyin, w / 2f, pyBase, pyPaint)
                 bottom = pyBase + pfm.descent

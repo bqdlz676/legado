@@ -1,7 +1,6 @@
 package io.legado.app.ui.map.sandbox
 
 import android.graphics.Paint
-import android.graphics.Typeface
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -83,7 +82,8 @@ fun SandboxScreenHost(
     // 外部注入场景（截图测试灌自定义高程/尾迹）优先；未注入时按战役→DEM→平面内部装配兜底。
     val fallbackScene = rememberSandboxScene(campaign)
     val activeScene = scene ?: fallbackScene
-    val labelPaint = remember { Paint().apply { typeface = Typeface.SERIF } }
+    // 标签画笔复用注入宋体；子集未注入时 viewTypeface 回落系统 serif，与原 Typeface.SERIF 兜底同口径。
+    val labelPaint = remember { Paint().apply { typeface = InkFonts.viewTypeface } }
 
     // 网格只在高程 / 焦点 / 档位变化时重建；姿态变化只重投影。
     val shortSideDp = minOf(

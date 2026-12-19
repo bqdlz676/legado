@@ -76,6 +76,13 @@ object SkyCanvasRenderer {
     private var backdrop: Bitmap? = null
     /** 底图渲染落空时的纯色回落画笔；帧间复用，仅改色值，不每帧 new Paint。 */
     private val fallbackBackdropPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    /** 加载进度金线复用画笔：帧内只改色值，不每帧 new Paint。 */
+    private val progressPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    /** 地上观测金针复用画笔：帧内只改色值，样式 / 线宽保持构造默认。 */
+    private val needlePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    /** 选中标签底色 / 描边复用画笔：竖排标签逐帧配置后复用，避免每标签 new Paint。 */
+    private val labelBoxPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val labelStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val atlas = arrayOfNulls<Bitmap>(4)
     private val backdropRenderer = SkyBackdropRenderer()
     private val lineRenderer = SkyLineRenderer()
@@ -214,8 +221,8 @@ object SkyCanvasRenderer {
     }
     private fun renderOverlays(canvas: Canvas, sky: SkyFrame, w: Float, h: Float, labelPaint: Paint, density: Float, placeholder: Boolean) {
         if (loadingProgress >= 0f) {
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG); paint.color = skyArgb(GlobeTokens.brandGold)
-            canvas.drawRect(0f, 0f, w * loadingProgress.coerceIn(0f, 1f), 1f, paint)
+            progressPaint.color = skyArgb(GlobeTokens.brandGold)
+            canvas.drawRect(0f, 0f, w * loadingProgress.coerceIn(0f, 1f), 1f, progressPaint)
         }
         errorHint?.let {
             labelPaint.color = skyArgb(GlobeTokens.textAccent); labelPaint.textSize = SkyParams.SHEET_BODY_FONT_SP * density
@@ -232,10 +239,10 @@ object SkyCanvasRenderer {
     }
     /** 地上观测点金针：brandGold 竖针 + 方点（§八.11）；星点走 atlas，金针只画线 / 矩形不画圆。 */
     private fun drawObserverNeedle(canvas: Canvas, w: Float, h: Float, density: Float) {
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG); paint.color = skyArgb(GlobeTokens.brandGold)
+        needlePaint.color = skyArgb(GlobeTokens.brandGold)
         val nx = w / 2f; val ny = h - NEEDLE_LEN_DP * density; val s = NEEDLE_DOT_PX * density
-        canvas.drawLine(nx, h, nx, ny, paint)
-        canvas.drawRect(nx - s / 2f, ny - s / 2f, nx + s / 2f, ny + s / 2f, paint)
+        canvas.drawLine(nx, h, nx, ny, needlePaint)
+        canvas.drawRect(nx - s / 2f, ny - s / 2f, nx + s / 2f, ny + s / 2f, needlePaint)
     }
     /** 顶部「星官/星座」「天外/地上」：canvas 直画；热区 48dp，视觉 28dp（§九.4）。 */
     private fun drawHotZones(canvas: Canvas, sky: SkyFrame, w: Float, density: Float, paint: Paint) {
@@ -261,8 +268,12 @@ object SkyCanvasRenderer {
         val group = asterismLayer.selectedGroup() ?: return
         paint.textSize = SkyParams.STAR_LABEL_FONT_SP * density
         val box = RectF(8f * density, 56f * density, 48f * density, (56 + group.name.length * 14).toFloat() * density)
-        canvas.drawRect(box, Paint().apply { color = skyArgb(GlobeTokens.bgOverlay, SkyParams.ASTERISM_LABEL_BG_ALPHA_RATIO) })
-        canvas.drawRect(box, Paint().apply { color = skyArgb(GlobeTokens.brandCopper); strokeWidth = 1f; style = Paint.Style.STROKE })
+        labelBoxPaint.color = skyArgb(GlobeTokens.bgOverlay, SkyParams.ASTERISM_LABEL_BG_ALPHA_RATIO)
+        canvas.drawRect(box, labelBoxPaint)
+        labelStrokePaint.color = skyArgb(GlobeTokens.brandCopper)
+        labelStrokePaint.strokeWidth = 1f
+        labelStrokePaint.style = Paint.Style.STROKE
+        canvas.drawRect(box, labelStrokePaint)
         var by = 64f * density
         group.name.forEach { ch ->
             paint.color = skyArgb(GlobeTokens.brandGold)
@@ -332,34 +343,41 @@ private class SkyLineRenderer {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ring = Path()
     private val borderPath = Path()
+    /** 星座 / 星官连线瞬态路径：帧内 reset 重建，跨帧不残留顶点。 */
+    private val constellationPath = Path()
+    private val asterismPath = Path()
     fun render(canvas: Canvas, sky: SkyFrame, stars: ProjectedStars, constellation: ConstellationLayer, asterism: AsterismLayer, field: FieldAllocationLayer, nowMs: Long, pressStartMs: Long, contentMode: String) {
+        // 星主键 → 下标映射一帧一建：findPos 由 O(N) 线性扫改为 O(1) 直取，线段数 × 星数的 N² 降为 N + 线段数。
+        val idIndex = HashMap<Long, Int>(stars.count)
+        for (i in 0 until stars.count) idIndex[stars.id[i]] = i
         // §八.2：按样式收拢进单条 Path，每组一次描边（星座 / 星官各一条 Path）。
-        val cPath = Path(); val aPath = Path()
+        constellationPath.reset()
         constellation.visibleSegments().forEach { seg -> // 星座参考线 0.8px / 灰 0.45（§六.6）
-            val a = findPos(stars, seg.fromStarId) ?: return@forEach
-            val b = findPos(stars, seg.toStarId) ?: return@forEach
-            cPath.moveTo(a.first, a.second); cPath.lineTo(b.first, b.second)
+            val a = findPos(stars, idIndex, seg.fromStarId) ?: return@forEach
+            val b = findPos(stars, idIndex, seg.toStarId) ?: return@forEach
+            constellationPath.moveTo(a.first, a.second); constellationPath.lineTo(b.first, b.second)
         }
         paint.style = Paint.Style.STROKE
         paint.color = skyArgb(GlobeTokens.textTertiary, SkyParams.CONSTELLATION_LINE_ALPHA_RATIO); paint.strokeWidth = SkyParams.CONSTELLATION_LINE_WIDTH_PX
-        canvas.drawPath(cPath, paint)
+        canvas.drawPath(constellationPath, paint)
         val group = if (contentMode == "mode-asterism") asterism.selectedGroup() else null // 星官内容线 1.0px / 金 0.55；选中组按 linkToNext 连线
+        asterismPath.reset()
         group?.members?.forEachIndexed { idx, member ->
             if (!member.linkToNext || idx == 0) return@forEachIndexed
             val prev = group.members.getOrNull(idx - 1) ?: return@forEachIndexed
-            val a = findPos(stars, prev.starId) ?: return@forEachIndexed
-            val b = findPos(stars, member.starId) ?: return@forEachIndexed
-            aPath.moveTo(a.first, a.second); aPath.lineTo(b.first, b.second)
+            val a = findPos(stars, idIndex, prev.starId) ?: return@forEachIndexed
+            val b = findPos(stars, idIndex, member.starId) ?: return@forEachIndexed
+            asterismPath.moveTo(a.first, a.second); asterismPath.lineTo(b.first, b.second)
         }
         paint.color = skyArgb(GlobeTokens.brandGold, SkyParams.ASTERISM_LINE_ALPHA_RATIO); paint.strokeWidth = SkyParams.ASTERISM_LINE_WIDTH_PX
-        canvas.drawPath(aPath, paint)
+        canvas.drawPath(asterismPath, paint)
         // 选中星官 → 反查分野州域并起算脉冲（§十一.1 前向闭环）。
         group?.code?.let { code -> field.regionForAsterism(code)?.let { field.selectRegion(it, nowMs) } }
 
         // 分野边：成员星凸包闭合折线，dash 6 / gap 4、1.5px brandGold（§五.3、§八.2）。
         // 无周代州域真实多边形，几何为成员星示意轮廓（§十一.4 tier3 示意标注），不冒充疆域边界。
         field.selectedRegion?.let { region ->
-            val hull = convexHull(field.memberIdsForRegion(region).mapNotNull { findPos(stars, it) })
+            val hull = convexHull(field.memberIdsForRegion(region).mapNotNull { findPos(stars, idIndex, it) })
             if (hull.size >= 3) {
                 borderPath.reset()
                 hull.forEachIndexed { i, p ->
@@ -378,7 +396,7 @@ private class SkyLineRenderer {
 
         val sel = sky.selectedId // 选中光环 colorGlow；呼吸 1200ms（§七.3、§十六.10）
         if (sel != null) {
-            val pos = findPos(stars, sel) ?: return
+            val pos = findPos(stars, idIndex, sel) ?: return
             val breath = (1f + 0.12f * sin((nowMs - pressStartMs) * 2.0 * PI / SkyParams.FIELD_PULSE_MS)).toFloat()
             paint.color = skyArgb(GlobeTokens.colorGlow)
             paint.style = Paint.Style.STROKE; paint.strokeWidth = 1.5f
@@ -390,9 +408,9 @@ private class SkyLineRenderer {
             }
         }
     }
-    private fun findPos(stars: ProjectedStars, id: Long): Pair<Float, Float>? {
-        for (i in 0 until stars.count) if (stars.id[i] == id) return stars.x[i] to stars.y[i]
-        return null
+    private fun findPos(stars: ProjectedStars, idIndex: Map<Long, Int>, id: Long): Pair<Float, Float>? {
+        val i = idIndex[id] ?: return null
+        return stars.x[i] to stars.y[i]
     }
 
     /** 2D 单调链凸包；点数 <3 原样返回，调用方按 <3 跳过描边。 */
