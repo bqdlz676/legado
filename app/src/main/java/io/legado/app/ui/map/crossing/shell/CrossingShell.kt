@@ -57,6 +57,7 @@ import io.legado.app.service.AudioPlayService
 import io.legado.app.ui.map.crossing.engine.BgmShellWire
 import io.legado.app.ui.map.crossing.engine.CampaignBrief
 import io.legado.app.ui.map.crossing.engine.CampaignController
+import io.legado.app.ui.map.crossing.engine.DiplomacySystem
 import io.legado.app.ui.map.crossing.engine.CrossingBudgetReporter
 import io.legado.app.ui.map.crossing.engine.FeedbackCues
 import io.legado.app.ui.map.crossing.engine.GuidanceEvent
@@ -136,6 +137,8 @@ fun CrossingCampaignShell(
     // 目录不缓存控制器，每次 load 重新装配；枚举与读取走注入的资产口（生产 DataAssets）。
     var campaignEntries by remember { mutableStateOf(emptyList<CampaignEntryView>()) }
     var pickerOpen by remember { mutableStateOf(false) }
+    // GOTY-46 军令面板：火攻 / 外交 / 侦察命令入口覆盖层；显隐态只留壳层，回执文案在面板内 remember。
+    var commandOpen by remember { mutableStateOf(false) }
     val context = LocalContext.current
     // 卡13 壳层触感挂载：会话级闸门随 host 重建（选仗装配 / 重置换新控制器时终局去重标记随之复位）；
     // 分发走 View 级 performHapticFeedback（免 VIBRATE 权限），档位常数映射见 hapticFeedbackConstant。
@@ -293,8 +296,40 @@ fun CrossingCampaignShell(
         brief = CampaignBrief.brief(next.definition)
         briefOpen = true
         pickerOpen = false
+        commandOpen = false
         // P3-16 换战役复位：旧引导步不残留到新局。
         guidance = guidance.reset()
+    }
+
+    // GOTY-46 军令面板回调：命令裁决交控制器只读入口，回执文案由 CommandPanelWire 投影；
+    // 每次命令后只刷新快照，不推进回合、不写 history / overrides / feedbackCues / 结算态。
+    val onFireCommand: (String) -> String = { targetId ->
+        val outcome = host.issueFireAttack(targetId)
+        snapshot = host.snapshot()
+        CommandPanelWire.fireOutcomeText(outcome)
+    }
+    val onDiplomacyCommand: (String, Boolean) -> String = { sideId, allied ->
+        val command = if (allied) {
+            DiplomacySystem.DiplomacyCommand.BreakAlliance(host.ownSideId, sideId)
+        } else {
+            DiplomacySystem.DiplomacyCommand.FormAlliance(host.ownSideId, sideId)
+        }
+        val outcome = host.issueDiplomacyCommand(command)
+        snapshot = host.snapshot()
+        CommandPanelWire.diplomacyOutcomeText(outcome)
+    }
+    val scoutCostPreview: (String, Int) -> String = { scoutId, intensity ->
+        CommandPanelWire.costText(host.scoutCostFor(scoutId, intensity), intensity)
+    }
+    val probePreview: (String, String) -> String = { scoutId, enemyId ->
+        CommandPanelWire.contactText(
+            contact = host.probeEnemy(scoutId, enemyId),
+            radiusCells = host.scoutVisionRadiusCellsFor(scoutId),
+        )
+    }
+    val visionPreview: (String) -> String = { scoutId ->
+        val cells = host.scoutVisionRadiusCellsFor(scoutId)
+        if (cells == null) "视野信息缺失" else "侦察视野 $cells 格"
     }
 
     // P3-16 选子 / 详情卡打开回调：先写 detailFor 选中态；id 非空才发引导事件，
@@ -481,6 +516,7 @@ fun CrossingCampaignShell(
                 archivedCount = archived.size,
                 onOpenSettlement = { settlementDismissed = false },
                 onOpenPicker = { pickerOpen = true },
+                onOpenCommands = { autoPlay = false; commandOpen = true },
                 onPickCampaign = onPickCampaign,
                 onNext = {
                     val prev = history.lastOrNull()
@@ -520,6 +556,7 @@ fun CrossingCampaignShell(
                     settlementDismissed = false
                     brief = CampaignBrief.brief(host.definition)
                     briefOpen = true
+                    commandOpen = false
                     // P3-16 重置复位：引导从头再来，跳过标记一并清回。
                     guidance = guidance.reset()
                 },
@@ -572,6 +609,38 @@ fun CrossingCampaignShell(
                 entries = campaignEntries,
                 onPick = onPickCampaign,
                 onClose = { pickerOpen = false },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
+        // GOTY-46 军令面板覆盖层：火攻 / 缔盟背盟 / 侦察探测；候选集只读投影自当前快照与静态定义。
+        if (commandOpen) {
+            CommandPanelOverlay(
+                fireTargets = CommandPanelWire.fireTargets(
+                    snapshot = snapshot,
+                    ownSideId = host.ownSideId,
+                    sides = host.definition.sides,
+                ),
+                diplomacyOptions = CommandPanelWire.diplomacyOptions(
+                    sides = host.definition.sides,
+                    ownSideId = host.ownSideId,
+                    alliedSideIds = host.diplomacyAlliesView,
+                ),
+                scoutCorps = CommandPanelWire.scoutCorps(
+                    snapshot = snapshot,
+                    ownSideId = host.ownSideId,
+                ),
+                probeTargets = CommandPanelWire.probeTargets(
+                    snapshot = snapshot,
+                    ownSideId = host.ownSideId,
+                    sides = host.definition.sides,
+                ),
+                onFire = onFireCommand,
+                onDiplomacy = onDiplomacyCommand,
+                scoutCostFor = scoutCostPreview,
+                probeFor = probePreview,
+                visionFor = visionPreview,
+                onClose = { commandOpen = false },
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -1797,6 +1866,7 @@ private fun ControlRow(
     archivedCount: Int,
     onOpenSettlement: () -> Unit,
     onOpenPicker: () -> Unit,
+    onOpenCommands: () -> Unit,
     onPickCampaign: (String) -> Unit,
     onNext: () -> Unit,
     onToggleAuto: () -> Unit,
@@ -1813,6 +1883,7 @@ private fun ControlRow(
         }
         ShellButton(if (autoPlay) "暂停推演" else "自动推演", enabled = !finished, onClick = onToggleAuto)
         ShellButton("选仗", enabled = true, onClick = onOpenPicker)
+        ShellButton("军令", enabled = true, onClick = onOpenCommands)
         ShellButton("重置", enabled = true, onClick = onReset)
         ShellButton(
             text = if (archivedCount > 0) "存档分支（$archivedCount）" else "存档分支",
@@ -1824,7 +1895,7 @@ private fun ControlRow(
 }
 
 @Composable
-private fun ShellButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+internal fun ShellButton(text: String, enabled: Boolean, onClick: () -> Unit) {
     val color = when {
         !enabled -> Color(CrossingTokens.textTertiary)
         else -> Color(CrossingTokens.brandGold)
