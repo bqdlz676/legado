@@ -48,23 +48,27 @@ class ReadAloudBackToSpeechActionTest {
         val activityKt = readProjectFile(
             "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
         )
+        val controllerKt = readProjectFile(
+            "src/main/java/io/legado/app/ui/book/read/ReadAloudController.kt"
+        )
 
-        // 旧：浮条点击监听器调 Activity 回到朗读位置；新：Compose 条目回调 → 宿主出口 → 既有覆写方法。
+        // 旧：浮条点击监听器调 Activity 回到朗读位置；新：Compose 条目回调 → 宿主出口 → 控制器既有覆写方法。
         assertTrue(controls.contains("::onBackToSpeech"))
-        assertTrue(activityKt.contains("fun onAloudBarBackToSpeech() = backToSpeakingPosition()"))
+        assertTrue(activityKt.contains("fun onAloudBarBackToSpeech() = readAloudController.onAloudBarBackToSpeech()"))
+        assertTrue(controllerKt.contains("fun onAloudBarBackToSpeech() = backToSpeakingPosition()"))
         assertTrue(activityKt.contains("override fun backToSpeakingPosition()"))
-        assertTrue(activityKt.contains("ReadAloud.restoreReadAloudFollow()"))
+        assertTrue(controllerKt.contains("ReadAloud.restoreReadAloudFollow()"))
     }
 
     @Test
     fun `cross chapter jump opens the speaking chapter at the spoken position`() {
-        val activityKt = readProjectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
+        val controllerKt = readProjectFile(
+            "src/main/java/io/legado/app/ui/book/read/ReadAloudController.kt"
         )
 
         // Cross-chapter must be precise: open the speaking chapter AT the spoken char position,
         // not just the chapter start.
-        assertTrue(activityKt.contains("ReadBook.openChapter(speakingChapterIndex,"))
+        assertTrue(controllerKt.contains("ReadBook.openChapter(speakingChapterIndex,"))
     }
 
     @Test

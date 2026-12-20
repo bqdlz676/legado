@@ -27,12 +27,12 @@ class ReadAloudSpeakingPositionSourceTest {
 
     @Test
     fun `back to speaking position uses observer cache only for the active speech chapter`() {
-        val activityKt = readProjectFile("src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
+        val controllerKt = readProjectFile("src/main/java/io/legado/app/ui/book/read/ReadAloudController.kt")
             .replace(Regex("\\s+"), " ")
 
-        assertTrue(activityKt.contains("lastReadAloudChapterIndex == speakingChapterIndex"))
-        assertTrue(activityKt.contains("?: ReadAloud.readAloudChapterStart"))
-        assertTrue(activityKt.contains("lastReadAloudChapterIndex = ReadAloud.readAloudChapterIndex"))
+        assertTrue(controllerKt.contains("lastReadAloudChapterIndex == speakingChapterIndex"))
+        assertTrue(controllerKt.contains("?: ReadAloud.readAloudChapterStart"))
+        assertTrue(controllerKt.contains("lastReadAloudChapterIndex = ReadAloud.readAloudChapterIndex"))
     }
 
     @Test

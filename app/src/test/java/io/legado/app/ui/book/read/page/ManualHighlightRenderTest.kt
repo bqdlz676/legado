@@ -143,12 +143,15 @@ class ManualHighlightRenderTest {
         val controller = readProjectFile(
             "src/main/java/io/legado/app/ui/book/read/HighlightController.kt"
         )
+        val readAloudController = readProjectFile(
+            "src/main/java/io/legado/app/ui/book/read/ReadAloudController.kt"
+        )
         val activity = controller + "\n" + readProjectFile(
             "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
-        )
+        ) + "\n" + readAloudController
         val popupMenu = readProjectFile("src/main/java/io/legado/app/ui/widget/PopupActionMenu.kt")
         val pageChanged = activity.substringAfter("override fun pageChanged()")
-            .substringBefore("private fun upSeekBarProgress()")
+            .substringBefore("fun upSeekBarProgress()")
         val onDestroy = activity.substringAfter("override fun onDestroy()")
 
         assertTrue(popupMenu.contains("fun show(anchor: View, onClick: (String) -> Unit): PopupAction"))

@@ -38,13 +38,19 @@ class ReadAloudFloatingBarTest {
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
+        val controller = projectFile(
+            "src/main/java/io/legado/app/ui/book/read/ReadAloudController.kt"
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val host = activity + "\n" + controller
 
         assertTrue(controls.contains("::onBackToSpeech"))
         assertTrue(controls.contains("::onReadFromHere"))
-        // 旧：宿主布局 include 浮条；新：宿主 Activity 装配 ReadAloudControls 浮条主机位。
-        assertTrue(activity.contains("ReadAloudControls(aloudFloatBarHost)"))
+        // 旧：宿主布局 include 浮条；新：控制器装配 ReadAloudControls 浮条主机位，Activity 留出口委托。
+        assertTrue(host.contains("ReadAloudControls(aloudFloatBarHost)"))
         assertTrue(activity.contains("onAloudBarReadFromHere"))
-        assertTrue(activity.contains("ReadBook.readAloud()"))
+        assertTrue(host.contains("ReadBook.readAloud()"))
         assertTrue(controls.contains("ReadAloudBarVisibility.shouldShow"))
     }
 
