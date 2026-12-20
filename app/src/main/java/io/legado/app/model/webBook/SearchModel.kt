@@ -160,7 +160,7 @@ class SearchModel(private val scope: CoroutineScope, private val callBack: CallB
         if (newDataS.isNotEmpty()) {
             currentCoroutineContext().ensureActive()
             // 归并口径（分桶 / 去重键 / 排序 / 精度取舍）与既有实现等价；哈希索引只换内层线性比对。
-            searchBooks = mergeSearchBooks(searchBooks, newDataS, precision, key)
+            searchBooks = ArrayList(mergeSearchBooks(searchBooks, newDataS, precision, key))
             currentCoroutineContext().ensureActive()
         }
     }

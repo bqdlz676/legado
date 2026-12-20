@@ -364,8 +364,8 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
             webFiles.clear()
             val fileNameNoExtension = if (book.author.isBlank()) book.name
             else "${book.name} 作者：${book.author}"
-            val downloadUrls = book.downloadUrls ?: return@execute
-            downloadUrls.map {
+            // 下载地址缺失时按空清单收口，避免非空断言崩溃；不用 return@execute 破坏 execute 的泛型推断。
+            book.downloadUrls?.map {
                 val analyzeUrl = AnalyzeUrl(
                     it, source = bookSource,
                     coroutineContext = coroutineContext
@@ -380,7 +380,7 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
                         replaceExistingSuffix = urlFileName != null,
                     )
                 )
-            }
+            } ?: emptyList()
         }.onError {
             chapterListData.postValue(emptyList())
             context.toastOnUi("LoadWebFileError\n${it.localizedMessage}")
@@ -395,12 +395,14 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
     /* 导入或者下载在线文件 */
     fun <T> importOrDownloadWebFile(webFile: WebFile, success: ((T) -> Unit)?) {
         bookSource ?: return
+        // 先判空再进 execute：lambda 内 return@execute 会让 execute<T> 推断成 Unit，破坏 onSuccess 的 it 类型。
+        val currentBook = bookData.value
+        if (currentBook == null) {
+            AppLog.put("导入在线文件失败：书籍信息尚未加载")
+            return
+        }
         execute {
             waitDialogData.postValue(true)
-            val currentBook = bookData.value ?: run {
-                AppLog.put("导入在线文件失败：书籍信息尚未加载")
-                return@execute
-            }
             if (webFile.isSupported) {
                 val book = LocalBook.importFileOnLine(
                     webFile.url,
@@ -450,12 +452,13 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
         archiveEntryName: String,
         success: ((Book) -> Unit)? = null
     ) {
+        val currentBook = bookData.value
+        if (currentBook == null) {
+            AppLog.put("导入书籍失败：书籍信息尚未加载")
+            return
+        }
         execute {
             val suffix = archiveEntryName.substringAfterLast(".")
-            val currentBook = bookData.value ?: run {
-                AppLog.put("导入书籍失败：书籍信息尚未加载")
-                return@execute
-            }
             LocalBook.importArchiveFile(
                 archiveFileUri,
                 currentBook.getExportFileName(suffix)
