@@ -67,7 +67,7 @@ internal fun TitleRow(state: InkContentEditState, onRename: (String) -> Unit) {
                 text = state.title.ifBlank { context.getString(R.string.title) },
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
-                    fontSize = 17.sp,
+                    fontSize = ComponentTokens.fontSize17,
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.TITLE),
                     fontWeight = FontWeight.SemiBold,
                 ),
@@ -85,7 +85,7 @@ internal fun TitleRow(state: InkContentEditState, onRename: (String) -> Unit) {
                 text = context.getString(R.string.edit),
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
-                    fontSize = 12.sp,
+                    fontSize = ComponentTokens.fontSize12,
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
@@ -97,7 +97,7 @@ internal fun TitleRow(state: InkContentEditState, onRename: (String) -> Unit) {
                 modifier = Modifier.weight(1f),
                 textStyle = TextStyle(
                     color = ComponentTokens.textPrimary,
-                    fontSize = 17.sp,
+                    fontSize = ComponentTokens.fontSize17,
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.TITLE),
                     fontWeight = FontWeight.SemiBold,
                 ),
@@ -133,7 +133,7 @@ internal fun TitleRow(state: InkContentEditState, onRename: (String) -> Unit) {
             text = errorText,
             style = TextStyle(
                 color = ComponentTokens.brandCopper,
-                fontSize = 12.sp,
+                fontSize = ComponentTokens.fontSize12,
                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
             modifier = Modifier.padding(horizontal = 16.dp),
@@ -180,7 +180,7 @@ internal fun SearchBar(state: InkContentEditState) {
                 modifier = Modifier.weight(1f),
                 textStyle = TextStyle(
                     color = ComponentTokens.textPrimary,
-                    fontSize = 14.sp,
+                    fontSize = ComponentTokens.fontSize14,
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
                 decorationBox = { inner ->
@@ -208,7 +208,7 @@ internal fun SearchBar(state: InkContentEditState) {
                     "${state.matchIndex + 1}/${state.matches.size}",
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
-                    fontSize = 13.sp,
+                    fontSize = ComponentTokens.fontSize13,
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
@@ -219,7 +219,7 @@ internal fun SearchBar(state: InkContentEditState) {
                 text = err,
                 style = TextStyle(
                     color = ComponentTokens.brandCopper,
-                    fontSize = 12.sp,
+                    fontSize = ComponentTokens.fontSize12,
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
@@ -243,7 +243,7 @@ private fun Chip(label: String, checked: Boolean, onClick: () -> Unit) {
             style = TextStyle(
                 // R78：选中金底标签取深墨（金底 8.06），未选保持茶褐次级。
                 color = if (checked) ComponentTokens.textPrimary else ComponentTokens.textSecondary,
-                fontSize = 12.sp,
+                fontSize = ComponentTokens.fontSize12,
                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )
@@ -265,7 +265,7 @@ private fun NavArrow(label: String, enabled: Boolean, onClick: () -> Unit) {
             text = label,
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
-                fontSize = 16.sp,
+                fontSize = ComponentTokens.fontSize16,
                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )

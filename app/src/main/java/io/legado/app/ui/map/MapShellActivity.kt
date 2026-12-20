@@ -6,12 +6,8 @@ import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,11 +17,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -33,42 +27,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.utils.NetworkUtils
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkDivider
 import io.legado.app.ui.components.InkDividerVariant
-import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
 import io.legado.app.ui.main.PlaceMapActivity
-import io.legado.app.ui.map.crossing.shell.CrossingCampaignShell
-import io.legado.app.ui.map.globe.astro.contract.SkyViewMode
 import io.legado.app.ui.map.globe.host.GlobeHostController
-import io.legado.app.ui.map.globe.host.GlobeScreenHost
 import io.legado.app.ui.map.globe.host.MapLayerToggles
 import io.legado.app.ui.map.globe.offline.TextureKind
-import io.legado.app.utils.NetworkUtils
-import io.legado.app.ui.map.sandbox.SandboxScreenHost
 import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
@@ -348,8 +331,6 @@ private fun MapShellScreen(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                // 右对齐 + 8dp 间隔：区 chips 靠右是原文-10「右上角 🌐」的视觉位，
-                // 但不能省掉间隔——两个 48dp 热区贴在一起，误触率会明显上升。
                 horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd, Alignment.End),
             ) {
                 MapShellEntry.Region.entries.forEach { candidate ->
@@ -425,421 +406,11 @@ private fun MapShellScreen(
     }
 }
 
-/** 单个模式槽位：按枚举分流到既有渲染入口；装配抛错回写控制器失败态。 */
-@Composable
-private fun MapPane(
-    mode: MapMode,
-    controller: MapShellController,
-    active: Boolean,
-    layerToggles: MapLayerToggles,
-    request: MapShellEntry.Request,
-    onLaunchPlanar: () -> Unit,
-    onSwitchGlobe: () -> Unit,
-    onSwitchSky: () -> Unit,
-    onSwitchCrossing: () -> Unit,
-) {
-    when (mode) {
-        MapMode.GLOBE -> {
-            // 球面入口：直接嵌入地球仪自绘壳；host 由壳内 remember 自建，姿态随槽位保留。
-            // onOpenSky 把「星图」改成切槽位而不是另起 Activity：天球星空是同一壳的第四视图（N-019）。
-            // host 由壳内 remember 自建但带共享开关：状态随槽位保留，开关跨槽一致。
-            // 壳内自建的两个 host 要自己把「网络档位 + 随包素材登记」补齐：这两件事原先只在
-            // GlobeActivity 里做，壳里漏做的话，在线用户也会被当成离线走缓存/程序化兜底。
-            // 宿主工厂包一层 runCatching：装配期异常若直接冒泡，Compose 会把整页炸掉（用户看到闪退，
-            // 而不是「这一页坏了」）。收成 Failed 态后，失败条与 chip 重试接手，整页不崩。
-            val globeHost = remember {
-                runCatching {
-                    GlobeHostController(layerToggles = layerToggles).apply { primeHostForShell() }
-                }.getOrNull()
-            }
-            if (globeHost == null) {
-                LaunchedEffect(mode) {
-                    controller.markOutcome(mode, ModeOutcome.Failed("球面宿主初始化异常"))
-                }
-                PaneFailureCard(reason = "球面宿主初始化异常")
-                return
-            }
-            // 入口定位键：地名气泡 / 专题卡带来的经纬度要真的把镜头飞过去，
-            // 否则「点鄢陵进来」和「随手点地图进来」看到的是同一张默认视角，入口等于没带参数。
-            LaunchedEffect(request) {
-                val lat = request.lat
-                val lng = request.lng
-                if (request.hasFocus && lat != null && lng != null) globeHost.flyTo(lat, lng)
-            }
-            GlobeScreenHost(
-                host = globeHost,
-                onBack = {},
-                onOpenSky = { onSwitchSky() },
-                onOpenReplay = { onSwitchCrossing() },
-                hostedInShell = true,
-                active = active,
-            )
-        }
-
-        MapMode.PLANAR -> {
-            // 平面入口：既有平面地图是 WebView 宿主 Activity，Compose 树内不可嵌套 Activity，
-            // 以启动卡进入；点击经 onLaunchPlanar 拉起 PlaceMapActivity。
-            PlanarLaunchCard(onEnter = onLaunchPlanar, onSwitchGlobe = onSwitchGlobe)
-        }
-
-        MapMode.CROSSING -> {
-            // 穿越入口：直接嵌入推演自绘壳；回合 / 存档随槽位保留。
-            CrossingCampaignShell()
-        }
-
-        MapMode.SANDBOX -> {
-            // 沙盘入口：3D 地形沙盘自绘壳，相机 / 焦点随槽位 remember 保留，切回不重置姿态。
-            SandboxScreenHost(modifier = Modifier.fillMaxSize())
-        }
-
-        MapMode.SKY -> {
-            // 星空入口：同一地球壳，进来先 enterSky 切到天外态；槽位常驻使星空选中星在切走后仍在。
-            val skyHost = remember {
-                // 走宿主级 enterSky：它带模式互斥（在道相时先退道相），直接摸门面会绕过互斥。
-                runCatching {
-                    GlobeHostController(layerToggles = layerToggles).apply {
-                        primeHostForShell()
-                        enterSky(SkyViewMode.SKY_HEAVEN)
-                    }
-                }.getOrNull()
-            }
-            if (skyHost == null) {
-                LaunchedEffect(mode) {
-                    controller.markOutcome(mode, ModeOutcome.Failed("星空宿主初始化异常"))
-                }
-                PaneFailureCard(reason = "星空宿主初始化异常")
-                return
-            }
-            GlobeScreenHost(
-                host = skyHost,
-                onBack = {},
-                // 星空槽里的「星图」签再点一次就是「还在星空」：给一个切槽位的空转实现，
-                // 而不是留 null 让宿主去起 SkyActivity——壳里再起一个星空页，返回栈会多一层。
-                onOpenSky = { onSwitchSky() },
-                onOpenReplay = { onSwitchCrossing() },
-                hostedInShell = true,
-                active = active,
-            )
-        }
-    }
-    // 装配结果回写：槽位渲染期未抛错即记 Ok；失败态由失败分支在 return 之前经 markOutcome 落位。
-    // 为什么放进 LaunchedEffect 而不是组合体直写：组合阶段改 snapshot 状态是 Compose 明令禁止的，
-    // 且五个槽同帧装配时会互相触发无意义的重组合；副作用交还 Effect，槽位渲染本身保持纯读。
-    LaunchedEffect(mode) {
-        if (controller.outcomeFor(mode) is ModeOutcome.Pending) {
-            controller.markOutcome(mode, ModeOutcome.Ok)
-        }
-    }
-}
-
-/**
- * 单槽装配失败的占位卡：不空白、不灰屏，明说「哪一槽坏了 + 怎么办」。
- *
- * 为什么不是整页错误页：五个槽位是同一壳里的兄弟，一槽坏只该占自己那一格；
- * 用户还能直接点顶栏切到别的槽（失败条上的 chip 就是给这一步用的）。
- * 为什么文字里要说「切到别的视图」：坏了的时候用户不知道壳还有别的槽可用，会以为整个舆图打不开。
- */
-@Composable
-private fun PaneFailureCard(reason: String) {
-    val palette = LocalSkin.current.palette
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
-            .background(Color(palette.paperRaised).copy(alpha = 0.72f))
-            .border(
-                ComponentTokens.borderWidth,
-                Color(palette.strokeHairline),
-                RoundedCornerShape(ComponentTokens.cardRadius),
-            )
-            .padding(ComponentTokens.space2Xl),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            BasicText(
-                text = reason,
-                style = TextStyle(
-                    color = Color(palette.warn),
-                    fontSize = 16.sp,
-                    fontFamily = InkFonts.composeTitleFamily,
-                ),
-            )
-            Spacer(Modifier.size(ComponentTokens.spaceMd))
-            BasicText(
-                text = "可点顶部其它视图继续浏览，或再点本视图标签重试一次",
-                style = TextStyle(
-                    color = Color(palette.textSecondary),
-                    fontSize = 14.sp,
-                    fontFamily = InkFonts.composeFamily,
-                ),
-            )
-        }
-    }
-}
-
-/** 平面模式启动卡：绢帛茶玻面 + 暖金入口文案，点击拉起既有平面地图 Activity。 */
-@Composable
-private fun PlanarLaunchCard(onEnter: () -> Unit, onSwitchGlobe: () -> Unit) {
-    val palette = LocalSkin.current.palette
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
-            .background(Color(palette.paperRaised).copy(alpha = 0.6f))
-            .border(
-                ComponentTokens.borderWidth,
-                Color(palette.strokeHairline),
-                RoundedCornerShape(ComponentTokens.cardRadius),
-            )
-            .padding(ComponentTokens.space2Xl),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        BasicText(
-            text = "平面墨卡托",
-            style = TextStyle(
-                color = Color(palette.textPrimary),
-                fontSize = 18.sp,
-                fontFamily = InkFonts.composeTitleFamily,
-            ),
-        )
-        Spacer(Modifier.size(ComponentTokens.spaceMd))
-        BasicText(
-            text = "古今地名舆图 · 瓦片链经 MercatorTilePipeline 收口换算",
-            style = TextStyle(
-                color = Color(palette.textSecondary),
-                // 14sp 是字号下限（切片-27 §4.7.6）：12sp 在 200% 字号下仍偏小，且与正文不同档。
-                fontSize = 14.sp,
-                fontFamily = InkFonts.composeFamily,
-            ),
-        )
-        Spacer(Modifier.size(ComponentTokens.spaceMd))
-        // 兜底说明常驻而不是断网才出现：用户点进来之前就该知道平面图依赖在线瓦片，
-        // 断网时能主动切地球仪（程序化底图，任何网络状态都成图），不会对着一片灰以为是 bug。
-        BasicText(
-            text = "平面图依赖在线瓦片；断网可先切「球面」，程序化底图离线也能看",
-            style = TextStyle(
-                color = Color(palette.textTertiary),
-                fontSize = 14.sp,
-                fontFamily = InkFonts.composeFamily,
-            ),
-        )
-        Spacer(Modifier.size(ComponentTokens.spaceLg))
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceLg),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // 主入口与兜底入口都给 48dp 热区：点不中比没有按钮更伤体感。
-            LaunchAction(text = "进入平面地图", primary = true, onClick = onEnter)
-            LaunchAction(text = "切到球面", primary = false, onClick = onSwitchGlobe)
-        }
-    }
-}
-
-/** 启动卡上的动作：48dp 热区 + 14sp，主次只差颜色 token，不另造字号档。 */
-@Composable
-private fun LaunchAction(text: String, primary: Boolean, onClick: () -> Unit) {
-    val palette = LocalSkin.current.palette
-    val reduced = LocalSkin.current.motion.reduced
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val overlayAlpha by animateFloatAsState(
-        targetValue = if (pressed) 1f else 0f,
-        animationSpec = InkMotion.pressFadeTween(),
-        label = "map-shell-launch-press",
-    )
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.96f else 1f,
-        animationSpec = InkMotion.pressSpring(reduced),
-        label = "map-shell-launch-scale",
-    )
-    Box(
-        modifier = Modifier
-            .graphicsLayer(scaleX = scale, scaleY = scale)
-            // 热区下限 48dp 而不是死高 48dp：200% 字号下 14sp 会涨到 28sp，
-            // 死高会把文字切掉半截（用户看到的是一行被削顶的字）。heightIn 让它长高、热区只增不减。
-            .heightIn(min = 48.dp)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick,
-            )
-            .padding(horizontal = ComponentTokens.spaceLg, vertical = ComponentTokens.spaceSm),
-        contentAlignment = Alignment.Center,
-    ) {
-        BasicText(
-            text = text,
-            style = TextStyle(
-                color = if (primary) Color(palette.gold1) else Color(palette.textSecondary),
-                fontSize = 14.sp,
-                fontFamily = InkFonts.composeFamily,
-            ),
-        )
-        if (overlayAlpha > 0f) {
-            Box(
-                Modifier.matchParentSize()
-                    .background(Color(palette.gold1).copy(alpha = 0.10f * overlayAlpha)),
-            )
-        }
-    }
-}
-
-/** 顶栏返回件：按压微缩放 + 金辉泛色，不挂 Material ripple；热区与读屏名保留。 */
-@Composable
-private fun ShellBackButton(onBack: () -> Unit) {
-    val palette = LocalSkin.current.palette
-    val reduced = LocalSkin.current.motion.reduced
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val overlayAlpha by animateFloatAsState(
-        targetValue = if (pressed) 1f else 0f,
-        animationSpec = InkMotion.pressFadeTween(),
-        label = "map-shell-back-press",
-    )
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.96f else 1f,
-        animationSpec = InkMotion.pressSpring(reduced),
-        label = "map-shell-back-scale",
-    )
-    Box(
-        modifier = Modifier
-            .graphicsLayer(scaleX = scale, scaleY = scale)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onBack,
-            )
-            // 读屏念「←」是没有意义的字符；这里给它一个动作名。
-            .semantics { contentDescription = "返回" }
-            .padding(end = ComponentTokens.spaceLg, top = ComponentTokens.spaceLg, bottom = ComponentTokens.spaceLg),
-        contentAlignment = Alignment.Center,
-    ) {
-        BasicText(
-            text = "←",
-            style = TextStyle(
-                color = Color(palette.textSecondary),
-                fontSize = 18.sp,
-            ),
-        )
-        if (overlayAlpha > 0f) {
-            Box(
-                Modifier.matchParentSize()
-                    .background(Color(palette.gold1).copy(alpha = 0.10f * overlayAlpha)),
-            )
-        }
-    }
-}
-
-
-/** 视图切换 chip（五槽共用）：暖金选中 / 茶褐未选；高频点选走气泡弹簧高亮。 */
-@Composable
-private fun ShellChip(
-    label: String,
-    active: Boolean,
-    onClick: () -> Unit,
-    // 读屏前缀：同一个 chip 组件既用于「视图」也用于「中国/世界区」，
-    // 若都念成「视图中国」，视障用户会以为存在一个叫「中国」的视图。
-    prefix: String = "视图",
-    // 可选前置图标：仅 2D/3D/地球仪三枚 MAP_MODES 传入；null 时保持原纯文字 chip，可点区域与字号不变。
-    iconRes: Int? = null,
-) {
-    val palette = LocalSkin.current.palette
-    val reduced = LocalSkin.current.motion.reduced
-    val chipAlpha by animateFloatAsState(
-        targetValue = if (active) 1f else 0f,
-        animationSpec = shellSpring(),
-        label = "map-shell-chip-alpha",
-    )
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val overlayAlpha by animateFloatAsState(
-        targetValue = if (pressed) 1f else 0f,
-        animationSpec = InkMotion.pressFadeTween(),
-        label = "map-shell-chip-press",
-    )
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.96f else 1f,
-        animationSpec = InkMotion.pressSpring(reduced),
-        label = "map-shell-chip-scale",
-    )
-    Box(
-        modifier = Modifier
-            .graphicsLayer(scaleX = scale, scaleY = scale)
-            // 48dp 高热区：10dp 内距在 14sp 下只有 32dp 左右可点，小屏点不中。
-            // 用 heightIn 不用 height：200% 字号时文字涨到 28sp，死高会裁员字形上半截。
-            .heightIn(min = 48.dp)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick,
-            )
-            .semantics {
-                // 读屏要能念出「这是哪个槽、现在是不是当前槽」；只说名字，用户不知道自己切没切过去。
-                contentDescription = if (active) "$prefix$label·当前" else "$prefix$label"
-                if (active) selected = true
-            }
-            .clip(RoundedCornerShape(ComponentTokens.chipRadius))
-            .background(
-                Color(palette.gold1).copy(alpha = 0.08f + 0.20f * chipAlpha),
-            )
-            .border(
-                ComponentTokens.borderWidth,
-                Color(palette.strokeHairline),
-                RoundedCornerShape(ComponentTokens.chipRadius),
-            )
-            .padding(horizontal = ComponentTokens.spaceLg),
-        contentAlignment = Alignment.Center,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
-        ) {
-            if (iconRes != null) {
-                Image(
-                    painter = painterResource(iconRes),
-                    // 图标随选中态取金饰 / 次级墨色，与文字同一档位，不另立色值。
-                    colorFilter = ColorFilter.tint(
-                        if (active) Color(palette.gold1) else Color(palette.textSecondary)
-                    ),
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-            BasicText(
-                text = label,
-                style = TextStyle(
-                    color = if (active) Color(palette.gold1) else Color(palette.textSecondary),
-                    // 13sp 破 14sp 字号下限（§4.2.4）：顶栏 chip 也是正文级信息，弱化靠颜色。
-                    fontSize = 14.sp,
-                    fontFamily = InkFonts.composeFamily,
-                ),
-            )
-        }
-        if (overlayAlpha > 0f) {
-            Box(
-                Modifier.matchParentSize()
-                    .background(Color(palette.gold1).copy(alpha = 0.10f * overlayAlpha)),
-            )
-        }
-        // 色弱可辨：选中态除了暖金底色与字色，再压一条 2dp 暖金下划线（形状线索）。
-        // 只靠色相差时，红绿色弱用户在浅绢底上分不出「当前槽」和「普通槽」。
-        if (active) {
-            Box(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .width(16.dp)
-                    .height(2.dp)
-                    .background(Color(palette.gold1)),
-            )
-        }
-    }
-}
-
 /**
  * 宿主切换弹簧：取组件库气泡弹簧档位（阻尼 0.55 / 刚度 300），允许轻微 overshoot 保留呼吸感，
  * 规格值收口 [ComponentTokens]，不在壳内另设 magic number。
  */
-private fun <T> shellSpring(): SpringSpec<T> = ComponentTokens.bubbleSpring()
+internal fun <T> shellSpring(): SpringSpec<T> = ComponentTokens.bubbleSpring()
 
 /** 专题意图 → 顶栏小签；NONE 返回 null（不显示空签，避免顶栏多一段空白）。 */
 private fun subjectLabel(subject: MapShellEntry.Subject): String? = when (subject) {
@@ -857,7 +428,7 @@ private fun subjectLabel(subject: MapShellEntry.Subject): String? = when (subjec
  * 不补就会出现「在线用户被当离线」与「星空纹理未登记而走程序化兜底」两种假降级。
  * 适用条件：仅对壳内新建的 host 调一次，重复调用幂等（都是覆盖写同一个标量/集合项）。
  */
-private fun GlobeHostController.primeHostForShell() {
+internal fun GlobeHostController.primeHostForShell() {
     setOnline(NetworkUtils.isAvailable())
     markAssetCached(TextureKind.STAR_SKY)
     markAssetCached(TextureKind.LABEL_ATLAS)

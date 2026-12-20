@@ -50,6 +50,9 @@ object ComponentPalette {
     /** --color-divider 细分隔线 rgba(26,20,16,.08) */
     const val COLOR_DIVIDER: Long = 0x141A1410
 
+    /** 墨笔宽度预览条淡墨底 rgba(26,20,16,.20)：旧壳 0x331A1410 等值收口，不随皮肤切换。 */
+    const val INK_PREVIEW_TRACK: Long = 0x331A1410L
+
     /** --color-glow 暖金辉光 rgba(212,165,74,.3) */
     const val COLOR_GLOW: Long = 0x4DD4A54A
 

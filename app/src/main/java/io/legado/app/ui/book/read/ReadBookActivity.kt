@@ -3953,7 +3953,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         inkDotGray = inkDot(InkView.INK_GRAY, 12)
 
         inkWidthPreview = View(this).apply {
-            setBackgroundColor(0x331A1410.toInt())
+            setBackgroundColor(ComponentPalette.INK_PREVIEW_TRACK.toInt())
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, 3.dpToPx(), Gravity.TOP or Gravity.CENTER_HORIZONTAL
             )

@@ -49,7 +49,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
@@ -303,12 +302,12 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
         flowJob?.cancel()
         flowJob = viewLifecycleOwner.lifecycleScope.launch {
             // 首屏根视图 = 非本地未分组（flowRoot）+ 本地未分组（flowLocalNoGroup）：
-            // 两路按 local 位互斥，合并口径在纯 JVM [ShelfFeed]，可单测。
+            // 两路按 local 位互斥，合并与稳定归并口径在纯 JVM [ShelfFeed]，可单测；
+            // 降序排序已由查询侧 ORDER BY 完成，归并 O(n)，不再每发射全量重排。
             combine(
                 appDb.bookDao.flowRoot(),
                 appDb.bookDao.flowLocalNoGroup(),
-            ) { root, local -> ShelfFeed.merge(root, local) }
-                .map { list -> list.sortedByDescending { it.durChapterTime } }
+            ) { root, local -> ShelfFeed.mergeSorted(root, local) }
                 .flowWithLifecycleAndDatabaseChangeFirst(
                     viewLifecycleOwner.lifecycle,
                     Lifecycle.State.RESUMED,

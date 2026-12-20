@@ -17,6 +17,9 @@ class MapHostFamilyGuardTest {
 
     private val hostSources = listOf(
         "io/legado/app/ui/map/MapShellActivity.kt",
+        "io/legado/app/ui/map/MapShellPane.kt",
+        "io/legado/app/ui/map/MapShellLaunchCard.kt",
+        "io/legado/app/ui/map/MapShellChrome.kt",
         "io/legado/app/ui/map/globe/host/ReplayConsole.kt",
     )
 

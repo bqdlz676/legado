@@ -12,10 +12,20 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.sp
+import io.legado.app.constant.AppLog
 import kotlin.math.PI
 import kotlin.math.sin
 
 /** 叠加实体 pass：势力贴地表色块 + 三级城池光柱 / 圆点 + 标签；颜色只走 [SandboxTokens]。 */
+
+// 帧间复用 Path / 投影点缓冲：绘制只在主线程循环内发生，容量跨帧保留，避免每实体 new Path / 列表。
+private val powerPath = Path()
+private val pillarPath = Path()
+private val powerPts = ArrayList<Offset>()
+
+/** 城池高程采样异常计数：配合上限限流，避免日志被逐城逐帧刷爆。 */
+private var citySampleErrorCount = 0
+private const val CITY_SAMPLE_ERROR_LOG_CAP: Int = 3
 
 /** 势力范围：多边形顶点采样地表高度，贴地表拼半透明色块 + 1px 虚线边界。 */
 fun DrawScope.drawSandboxPowers(scene: SandboxScene, rig: CameraRig) {
@@ -23,18 +33,19 @@ fun DrawScope.drawSandboxPowers(scene: SandboxScene, rig: CameraRig) {
     scene.visiblePowers().forEach { power ->
         val surface = power.sampleSurface(scene.elevation)
         if (surface.size < 3) return@forEach
-        val pts = surface.map { p ->
+        powerPts.clear()
+        surface.forEach { p ->
             val (east, north) = LatLng(p.lat, p.lng).toLocalKm(rig.focus)
-            proj.project(east, north, p.height)
+            val o = proj.project(east, north, p.height)
+            powerPts.add(Offset(o.x, o.y))
         }
-        val path = Path().apply {
-            pts.forEachIndexed { i, o -> if (i == 0) moveTo(o.x, o.y) else lineTo(o.x, o.y) }
-            close()
-        }
+        powerPath.reset()
+        powerPts.forEachIndexed { i, o -> if (i == 0) powerPath.moveTo(o.x, o.y) else powerPath.lineTo(o.x, o.y) }
+        powerPath.close()
         val fillAlpha = power.fillAlpha()
-        if (fillAlpha > 0f) drawPath(path, Color(SandboxTokens.fillFor(power.role)).copy(alpha = fillAlpha))
+        if (fillAlpha > 0f) drawPath(powerPath, Color(SandboxTokens.fillFor(power.role)).copy(alpha = fillAlpha))
         drawPath(
-            path, Color(SandboxTokens.boundaryFor(power.role)),
+            powerPath, Color(SandboxTokens.boundaryFor(power.role)),
             style = Stroke(SandboxConfig.POWER_BOUNDARY_WIDTH_PX.toFloat(), join = StrokeJoin.Round,
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f), 0f)),
         )
@@ -48,7 +59,13 @@ fun DrawScope.drawSandboxCities(
     val proj = SandboxRigProjection(size.width, size.height, rig)
     scene.cityRender().forEach { render ->
         val city = render.city
-        val h = runCatching { scene.elevation.heightAt(city.lat, city.lng) }.getOrElse { 0.0 }
+        val h = runCatching { scene.elevation.heightAt(city.lat, city.lng) }.getOrElse { ex ->
+            citySampleErrorCount++
+            if (citySampleErrorCount <= CITY_SAMPLE_ERROR_LOG_CAP) {
+                runCatching { AppLog.put("城池高程采样失败，回落基准面", ex) }
+            }
+            0.0
+        }
         val safeH = if (h.isFinite()) h.coerceAtLeast(0.0) else 0.0
         val (east, north) = LatLng(city.lat, city.lng).toLocalKm(rig.focus)
         val projected = proj.project(east, north, safeH)
@@ -77,12 +94,11 @@ private fun DrawScope.drawCapitalPillar(
 ) {
     val topPoint = proj.project(east, north, baseHeight + city.baseLift + city.pillarHeight())
     val top = Offset(topPoint.x, topPoint.y)
-    val column = Path().apply {
-        moveTo(ground.x - BASE_R, ground.y); lineTo(top.x - TOP_R, top.y)
-        lineTo(top.x + TOP_R, top.y); lineTo(ground.x + BASE_R, ground.y); close()
-    }
-    drawPath(column, color.copy(alpha = 0.20f))
-    drawPath(column, color, style = Stroke(1f, join = StrokeJoin.Round))
+    pillarPath.reset()
+    pillarPath.moveTo(ground.x - BASE_R, ground.y); pillarPath.lineTo(top.x - TOP_R, top.y)
+    pillarPath.lineTo(top.x + TOP_R, top.y); pillarPath.lineTo(ground.x + BASE_R, ground.y); pillarPath.close()
+    drawPath(pillarPath, color.copy(alpha = 0.20f))
+    drawPath(pillarPath, color, style = Stroke(1f, join = StrokeJoin.Round))
     drawCircle(color, radius = 2.5f, center = top)
     repeat(scene.budgetedParticles(city)) { i ->
         val hash = ((city.id.hashCode() + i * 31) and Int.MAX_VALUE) / Int.MAX_VALUE.toDouble()
@@ -98,12 +114,11 @@ private fun DrawScope.drawCapitalPillar(
 /** 郡邑短柱：6 单位铜色柱 + 静止光点，无金粉。 */
 private fun DrawScope.drawShortPillar(ground: Offset, color: Color, heightUnits: Double) {
     val top = Offset(ground.x, ground.y - (heightUnits * SHORT_PILLAR_PX_PER_UNIT).toFloat())
-    val column = Path().apply {
-        moveTo(ground.x - 3f, ground.y); lineTo(top.x - 1.5f, top.y)
-        lineTo(top.x + 1.5f, top.y); lineTo(ground.x + 3f, ground.y); close()
-    }
-    drawPath(column, color.copy(alpha = 0.18f))
-    drawPath(column, color, style = Stroke(1f))
+    pillarPath.reset()
+    pillarPath.moveTo(ground.x - 3f, ground.y); pillarPath.lineTo(top.x - 1.5f, top.y)
+    pillarPath.lineTo(top.x + 1.5f, top.y); pillarPath.lineTo(ground.x + 3f, ground.y); pillarPath.close()
+    drawPath(pillarPath, color.copy(alpha = 0.18f))
+    drawPath(pillarPath, color, style = Stroke(1f))
     drawCircle(color, radius = 2f, center = top)
 }
 

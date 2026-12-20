@@ -483,28 +483,11 @@ fun InkReaderShell(
         // N-003 横排正文空态：仅裁决胜出方为 HorizontalBody 时叠居中两行文案；竖排 / 就绪 /
         // 离线无缓存 / 通用边界均由互斥闸归到别的出口，本层不双写。文案唯一出处 HorizontalEmptyStates。
         (emptySlot as? InkEmptySlot.HorizontalBody)?.let { bodySlot ->
-            Column(
+            InkEmptyHintBlock(
+                title = bodySlot.hint.title,
+                detail = bodySlot.hint.detail,
                 modifier = Modifier.align(Alignment.Center).fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                BasicText(
-                    text = bodySlot.hint.title,
-                    style = TextStyle(
-                        fontFamily = InkFonts.composeFamily,
-                        fontSize = 15.sp,
-                        color = palette.ink,
-                    ),
-                )
-                BasicText(
-                    text = bodySlot.hint.detail,
-                    style = TextStyle(
-                        fontFamily = InkFonts.composeFamily,
-                        fontSize = 12.5.sp,
-                        color = palette.muted,
-                    ),
-                )
-            }
+            )
         }
 
         // 1c) 页眉页脚六槽对位浮层（patch233：六槽 + 占位符真替换；patch235：样式 / 边距接线）；
@@ -529,7 +512,7 @@ fun InkReaderShell(
                     .height(headerBandHeightDp.dp)
                     .frostGlass(shape = headerBandShape)
                     // X63：磨砂保底 tint 用预设同色系表面色覆盖，深色预设下顶栏不留浅色割裂块。
-                    .background(palette.surface.copy(alpha = 0.72f), headerBandShape)
+                    .background(palette.surface.copy(alpha = ComponentTokens.surfaceTintAlpha), headerBandShape)
                     .border(ComponentTokens.borderWidth, palette.gold, headerBandShape),
             )
         }
@@ -637,7 +620,7 @@ fun InkReaderShell(
                     text = bannerText,
                     style = TextStyle(
                         fontFamily = InkFonts.composeFamily,
-                        fontSize = 13.sp,
+                        fontSize = ComponentTokens.fontSize13,
                         color = palette.ink,
                     ),
                 )
@@ -665,7 +648,7 @@ fun InkReaderShell(
                     text = offlineHint.title,
                     style = TextStyle(
                         fontFamily = InkFonts.composeFamily,
-                        fontSize = 15.sp,
+                        fontSize = ComponentTokens.fontSize15,
                         color = palette.ink,
                     ),
                 )
@@ -673,7 +656,7 @@ fun InkReaderShell(
                     text = offlineHint.detail,
                     style = TextStyle(
                         fontFamily = InkFonts.composeFamily,
-                        fontSize = 12.5.sp,
+                        fontSize = ComponentTokens.fontSize12_5,
                         color = palette.muted,
                     ),
                 )

@@ -237,7 +237,7 @@ private fun BubbleCard(
                         text = content.phonetic.trim(),
                         style = TextStyle(
                             fontFamily = InkFonts.composeSansFamily,
-                            fontSize = 10.sp,
+                            fontSize = ComponentTokens.fontSize10,
                             // 注音小字属次阶文字，取 textSecondary，不与标题墨色抢层级。
                             color = ComponentTokens.textSecondary,
                         ),
@@ -251,7 +251,7 @@ private fun BubbleCard(
                         style = TextStyle(
                             fontFamily = InkFonts.composeTitleFamily,
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = 14.sp,
+                            fontSize = ComponentTokens.fontSize14,
                             // 标题正文墨色取 textPrimary，层级最高。
                             color = ComponentTokens.textPrimary,
                         ),
@@ -261,7 +261,7 @@ private fun BubbleCard(
                         text = content.kind,
                         style = TextStyle(
                             fontFamily = InkFonts.composeFamily,
-                            fontSize = 10.sp,
+                            fontSize = ComponentTokens.fontSize10,
                             // 变体标签强调色由 variantAccent 分派：人名朱砂 accent，词 / 典故 / 地名金饰 gold1，其余墨色。
                             color = accent,
                         ),
@@ -279,7 +279,7 @@ private fun BubbleCard(
                             text = candidateLabel(cycle),
                             style = TextStyle(
                                 fontFamily = InkFonts.composeFamily,
-                                fontSize = 12.sp,
+                                fontSize = ComponentTokens.fontSize12,
                                 // 候选引导文案走金饰 gold1，与可点金钮语义一致。
                                 color = Color(palette.gold1),
                             ),
@@ -308,7 +308,7 @@ private fun BubbleCard(
                     text = resolveBody(content),
                     style = TextStyle(
                         fontFamily = InkFonts.composeFamily,
-                        fontSize = 13.sp,
+                        fontSize = ComponentTokens.fontSize13,
                         // 正文释义为次阶文字，取 textSecondary；lineHeight 保持原版 19sp 行高口径。
                         color = ComponentTokens.textSecondary,
                         lineHeight = 19.sp,
@@ -321,7 +321,7 @@ private fun BubbleCard(
                         text = sourceAnnotated(content.source),
                         style = TextStyle(
                             fontFamily = InkFonts.composeFamily,
-                            fontSize = 10.sp,
+                            fontSize = ComponentTokens.fontSize10,
                             // 出处脚注为最次阶文字，取 textSecondary，不压过释义正文。
                             color = ComponentTokens.textSecondary,
                         ),
@@ -446,7 +446,7 @@ private fun BubbleRawDetail(content: BubbleContent) {
                 text = content.phonetic.trim(),
                 style = TextStyle(
                     fontFamily = InkFonts.composeSansFamily,
-                    fontSize = 12.sp,
+                    fontSize = ComponentTokens.fontSize12,
                     // 注音小字次阶，取 textSecondary。
                     color = ComponentTokens.textSecondary,
                 ),
@@ -462,7 +462,7 @@ private fun BubbleRawDetail(content: BubbleContent) {
                 text = HalfSheetFallback.MISSING_TEXT,
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
-                    fontSize = 14.sp,
+                    fontSize = ComponentTokens.fontSize14,
                     // 无载兜底文案仍属次阶，取 textSecondary，不冒充正文墨色。
                     color = ComponentTokens.textSecondary,
                 ),
@@ -473,7 +473,7 @@ private fun BubbleRawDetail(content: BubbleContent) {
                     text = line,
                     style = TextStyle(
                         fontFamily = InkFonts.composeFamily,
-                        fontSize = 14.sp,
+                        fontSize = ComponentTokens.fontSize14,
                         // 半屏正文墨色取 textPrimary；lineHeight 保持原版 22sp 行高口径。
                         color = ComponentTokens.textPrimary,
                         lineHeight = 22.sp,
@@ -511,7 +511,7 @@ private fun ActionChip(label: String, enabled: Boolean, onClick: () -> Unit) {
             text = label,
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
-                fontSize = 12.sp,
+                fontSize = ComponentTokens.fontSize12,
                 // 可点金饰 gold1；禁用回落 textTertiary，不借次阶墨色冒充可用态。
                 color = if (enabled) Color(palette.gold1) else ComponentTokens.textTertiary,
             ),
@@ -554,7 +554,7 @@ private fun PersonSummaryRow(
             text = text,
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
-                fontSize = 12.sp,
+                fontSize = ComponentTokens.fontSize12,
                 // 可点金饰 gold1；禁用三级灰褐 textTertiary。
                 color = if (enabled) Color(palette.gold1) else ComponentTokens.textTertiary,
             ),
@@ -569,6 +569,8 @@ private fun ArrowRow(above: Boolean, localArrowX: Int) {
     // 尖角宽 / 高取组件库箭头 token（bubbleArrowWidth / bubbleArrowHeight），不内联裸 dp。
     val arrowW = ComponentTokens.bubbleArrowWidth
     val arrowH = ComponentTokens.bubbleArrowHeight
+    // 尖角路径复用：单组合槽位内 reset 后重建，避免每次重绘新建 Path。
+    val path = remember { Path() }
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -583,20 +585,19 @@ private fun ArrowRow(above: Boolean, localArrowX: Int) {
         ) {
             val w = arrowW.toPx()
             val h = arrowH.toPx()
-            val path = Path().apply {
-                if (above) {
-                    // 尖角朝下（气泡在原文上方）
-                    moveTo(0f, 0f)
-                    lineTo(w, 0f)
-                    lineTo(w / 2f, h)
-                } else {
-                    // 尖角朝上（气泡翻到原文下方）
-                    moveTo(0f, h)
-                    lineTo(w, h)
-                    lineTo(w / 2f, 0f)
-                }
-                close()
+            path.reset()
+            if (above) {
+                // 尖角朝下（气泡在原文上方）
+                path.moveTo(0f, 0f)
+                path.lineTo(w, 0f)
+                path.lineTo(w / 2f, h)
+            } else {
+                // 尖角朝上（气泡翻到原文下方）
+                path.moveTo(0f, h)
+                path.lineTo(w, h)
+                path.lineTo(w / 2f, 0f)
             }
+            path.close()
             // 尖角填色取绢帛面 bgSurface，与气泡磨砂面同色系，不另配浮层色。
             drawPath(path, ComponentTokens.bgSurface)
         }

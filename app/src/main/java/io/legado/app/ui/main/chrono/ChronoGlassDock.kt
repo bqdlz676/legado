@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
+import io.legado.app.ui.components.ComponentTokens
 
 /**
  * 落文 · 纪年页毛玻璃底栏 + 升起面板（微交互契约第 3 项）。
@@ -295,7 +296,7 @@ private fun ChronoGlassPanel(
         // 拖拽指示金杠
         Box(
             Modifier
-                .padding(top = 10.dp)
+                .padding(top = ComponentTokens.space10)
                 .align(Alignment.CenterHorizontally)
                 .size(width = 40.dp, height = 4.dp)
                 .clip(RoundedCornerShape(2.dp))
@@ -310,22 +311,29 @@ private fun ChronoGlassPanel(
                 fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.SemiBold,
             ),
-            modifier = Modifier.padding(start = 22.dp, top = 16.dp, bottom = 10.dp),
+            modifier = Modifier.padding(
+                start = ComponentTokens.space22,
+                top = ComponentTokens.spaceXl,
+                bottom = ComponentTokens.space10,
+            ),
         )
 
         val table = remember(state.dayGanzhi) { ChronoPresenter.shichenTable(state.dayGanzhi) }
         LazyColumn(
-            Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            Modifier.fillMaxSize().padding(
+                horizontal = ComponentTokens.space22,
+                vertical = ComponentTokens.space6,
+            ),
+            verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd),
         ) {
             // 稳定 key 取时辰地支（子…亥唯一）：干支对照刷新重排时行按压态不串位。
             items(table, key = { row -> row.zhi }) { row ->
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(RoundedCornerShape(ComponentTokens.toastRadius))
                         .background(ChronoTokens.colorDivider)
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                        .padding(horizontal = ComponentTokens.spaceXl, vertical = ComponentTokens.space10),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

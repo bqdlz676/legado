@@ -56,7 +56,7 @@ fun InkHighlightActionMenu(
                 BasicText(
                     text = action.label(),
                     modifier = Modifier.clickable { onAction(action) },
-                    style = TextStyle(fontSize = 14.sp, color = ComponentTokens.textPrimary),
+                    style = TextStyle(fontSize = ComponentTokens.fontSize14, color = ComponentTokens.textPrimary),
                 )
             }
         }

@@ -34,11 +34,18 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.core.compare.CompareOption
 import io.legado.app.core.compare.CompareSelector
 import io.legado.app.core.compare.ParallelAlignment
+import io.legado.app.core.compare.ParallelEntry
 import io.legado.app.core.compare.ParallelSegment
 import io.legado.app.core.compare.CompareTokens
 import io.legado.app.model.ReadBook
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui2.typo.typeface.TypographyTokens
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** 目录装载中兜底文案；段落装载中兜底文案。 */
+private const val COMPARE_CATALOG_LOADING_COPY = "对照目录读取中…"
+private const val COMPARE_SEGMENTS_LOADING_COPY = "对照段落读取中…"
 
 /**
  * 对照双列阅读 overlay 宿主（Compose 并排面板）。
@@ -59,7 +66,14 @@ fun CompareOverlayHost(
 ) {
     val context = LocalContext.current
     val loader = remember { ParallelAssetLoader(context) }
-    val catalog = remember { loader.loadCatalog() }
+    // 目录 / 段落移到 IO 异步装载：组合期主线程不读 assets；Loading 期间出读取中兜底，
+    // 读取失败由 loader 收敛为空表，回落既有「本章无可对照 / 暂无正文」空态，不白屏不崩。
+    var catalogLoading by remember { mutableStateOf(true) }
+    var catalog by remember { mutableStateOf<List<ParallelEntry>>(emptyList()) }
+    LaunchedEffect(Unit) {
+        catalog = withContext(Dispatchers.IO) { loader.loadCatalog() }
+        catalogLoading = false
+    }
     val resolvedSource = sourceBook.ifBlank { ReadBook.book?.name.orEmpty() }
     val options = remember(catalog, resolvedSource) {
         CompareSelector.options(catalog, resolvedSource)
@@ -72,8 +86,19 @@ fun CompareOverlayHost(
         }
     }
     val selected = options.firstOrNull { it.id == selectedId }
-    val segments = remember(selected?.id) {
-        selected?.let { loader.loadSegments(it.id) } ?: emptyList()
+
+    var segmentsLoading by remember(selected?.id) { mutableStateOf(false) }
+    var segments by remember(selected?.id) { mutableStateOf<List<ParallelSegment>>(emptyList()) }
+    LaunchedEffect(selected?.id) {
+        val current = selected
+        if (current == null) {
+            segments = emptyList()
+            segmentsLoading = false
+            return@LaunchedEffect
+        }
+        segmentsLoading = true
+        segments = withContext(Dispatchers.IO) { loader.loadSegments(current.id) }
+        segmentsLoading = false
     }
 
     // 两侧各持独立列表状态：滚动位置互不相干；翻页夹取决策见 core CompareScrollState。
@@ -98,7 +123,9 @@ fun CompareOverlayHost(
         )
 
         when {
+            catalogLoading -> CompareFallback(COMPARE_CATALOG_LOADING_COPY)
             options.isEmpty() -> CompareFallback(CompareTokens.NO_COMPARE_COPY)
+            segmentsLoading -> CompareFallback(COMPARE_SEGMENTS_LOADING_COPY)
             segments.isEmpty() -> CompareFallback(CompareTokens.EMPTY_CHAPTER_COPY)
             else -> Row(
                 modifier = Modifier.fillMaxWidth().weight(1f),
@@ -150,7 +177,7 @@ private fun CompareSelectorRow(
             text = CompareTokens.SELECTOR_TITLE,
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
-                fontSize = 13.sp,
+                fontSize = ComponentTokens.fontSize13,
                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )
@@ -189,7 +216,7 @@ private fun CompareChip(
             text = title,
             style = TextStyle(
                 color = if (selected) ComponentTokens.brandGoldDeep else ComponentTokens.textSecondary,
-                fontSize = 13.sp,
+                fontSize = ComponentTokens.fontSize13,
                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )
@@ -223,7 +250,7 @@ private fun RowScope.CompareColumn(
                 text = if (isRightColumn) segment.compareText else segment.sourceText,
                 style = TextStyle(
                     color = textColor,
-                    fontSize = 15.sp,
+                    fontSize = ComponentTokens.fontSize15,
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
                 modifier = Modifier
@@ -252,7 +279,7 @@ private fun CompareFallback(copy: String) {
             text = copy,
             style = TextStyle(
                 color = ComponentTokens.textTertiary,
-                fontSize = 14.sp,
+                fontSize = ComponentTokens.fontSize14,
                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )
@@ -274,7 +301,7 @@ private fun CompareBubble(note: String) {
             text = note,
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
-                fontSize = 12.sp,
+                fontSize = ComponentTokens.fontSize12,
                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )

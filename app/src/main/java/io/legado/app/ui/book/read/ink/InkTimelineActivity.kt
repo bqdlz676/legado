@@ -44,6 +44,7 @@ import io.legado.app.help.artifact.registry.ArtifactRegistry
 import io.legado.app.help.artifact.seed.ArtifactSeedTable
 import io.legado.app.help.chrono.Chronology
 import io.legado.app.help.chrono.ContextAnchor
+import io.legado.app.ui.components.ComponentTokens
 
 /**
  * 纪年时间轴页（气泡 [io.legado.app.help.bubble.contract.Action.OpenTimeline] 的消费方）。
@@ -206,7 +207,7 @@ private fun InkTimelineScreen(initialYear: Int?, label: String?) {
                     text = "‹",
                     style = TextStyle(
                         fontFamily = InkFonts.composeFamily,
-                        fontSize = 22.sp,
+                        fontSize = ComponentTokens.fontSize22,
                         color = InkTokens.BRAND_COPPER,
                     ),
                 )
@@ -218,7 +219,7 @@ private fun InkTimelineScreen(initialYear: Int?, label: String?) {
                         text = state.label,
                         style = TextStyle(
                             fontFamily = InkFonts.composeFamily,
-                            fontSize = 13.sp,
+                            fontSize = ComponentTokens.fontSize13,
                             color = InkTokens.TEXT_SECONDARY,
                         ),
                     )
@@ -228,7 +229,7 @@ private fun InkTimelineScreen(initialYear: Int?, label: String?) {
                     style = TextStyle(
                         fontFamily = InkFonts.composeTitleFamily,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 18.sp,
+                        fontSize = ComponentTokens.fontSize18,
                         color = InkTokens.TEXT_PRIMARY,
                     ),
                 )
@@ -239,7 +240,7 @@ private fun InkTimelineScreen(initialYear: Int?, label: String?) {
                     text = "›",
                     style = TextStyle(
                         fontFamily = InkFonts.composeFamily,
-                        fontSize = 22.sp,
+                        fontSize = ComponentTokens.fontSize22,
                         color = InkTokens.BRAND_COPPER,
                     ),
                 )
@@ -305,7 +306,7 @@ private fun ArtifactIndexStrip(modifier: Modifier = Modifier) {
         text = summary,
         style = TextStyle(
             fontFamily = InkFonts.composeFamily,
-            fontSize = 12.sp,
+            fontSize = ComponentTokens.fontSize12,
             color = InkTokens.TEXT_TERTIARY,
         ),
         modifier = modifier,
@@ -347,7 +348,7 @@ private fun TimelineRowItem(row: InkTimelineRow) {
             text = "${row.state} · ${row.title}",
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
-                fontSize = 15.sp,
+                fontSize = ComponentTokens.fontSize15,
                 color = InkTokens.TEXT_PRIMARY,
             ),
             modifier = Modifier.padding(start = 10.dp),
@@ -357,7 +358,7 @@ private fun TimelineRowItem(row: InkTimelineRow) {
             text = "在位第 ${Chronology.chineseNumberText(row.nth)} 年",
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
-                fontSize = 12.sp,
+                fontSize = ComponentTokens.fontSize12,
                 color = InkTokens.TEXT_SECONDARY,
             ),
             modifier = Modifier
@@ -393,7 +394,7 @@ private fun TimelineFallbackRow() {
             text = "世系未载",
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
-                fontSize = 14.sp,
+                fontSize = ComponentTokens.fontSize14,
                 color = InkTokens.TEXT_TERTIARY,
             ),
             modifier = Modifier.padding(start = 10.dp),

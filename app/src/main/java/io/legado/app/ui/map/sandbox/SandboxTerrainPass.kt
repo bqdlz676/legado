@@ -1,5 +1,6 @@
 package io.legado.app.ui.map.sandbox
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -40,6 +41,12 @@ private var triTmp = IntArray(0)
 
 /** 瞬态 Path：帧内逐三角 reset 重建，画完即弃；不与任何跨帧缓存路径共用实例。 */
 private val terrainPath = Path()
+
+/** 路线尾迹复用 Path：逐段 reset 重建，避免每段 new Path；帧内读完即弃。 */
+private val trailPath = Path()
+
+/** 路线投影点复用缓冲：每条尾迹画前清空，容量跨帧保留，避免每帧 new 列表。 */
+private val trailPoints = ArrayList<Offset>()
 
 /**
  * 地形网格上屏：投影 → 画家算法远先近后 → 逐三角填色。
@@ -153,7 +160,8 @@ fun DrawScope.drawSandboxTrails(scene: SandboxScene, rig: CameraRig) {
     val strokeWidth = ROUTE_STROKE_DP.dp.toPx()
 
     trails.forEach { trail ->
-        val points = trail.points.map { p ->
+        trailPoints.clear()
+        trail.points.forEach { p ->
             // 采样异常留痕：高程采样契约本不该抛；兜底仍回落 0.0，计数限流只记前 3 起，避免逐点 / 逐帧刷屏。
             val h = runCatching { scene.elevation.heightAt(p.lat, p.lng) }.getOrElse { ex ->
                 trailSampleErrorCount++
@@ -164,16 +172,16 @@ fun DrawScope.drawSandboxTrails(scene: SandboxScene, rig: CameraRig) {
             }
             val up = if (h.isFinite()) h.coerceAtLeast(0.0) else 0.0
             val (east, north) = p.toLocalKm(rig.focus)
-            proj.project(east, north, up)
+            val pt = proj.project(east, north, up)
+            trailPoints.add(Offset(pt.x, pt.y))
         }
-        if (points.size < 2) return@forEach
-        points.zipWithNext { pa, pb ->
-            val segment = Path().apply {
-                moveTo(pa.x, pa.y)
-                lineTo(pb.x, pb.y)
-            }
+        if (trailPoints.size < 2) return@forEach
+        trailPoints.zipWithNext { pa, pb ->
+            trailPath.reset()
+            trailPath.moveTo(pa.x, pa.y)
+            trailPath.lineTo(pb.x, pb.y)
             drawPath(
-                segment,
+                trailPath,
                 Color(SandboxTokens.brandGold),
                 alpha = ROUTE_ALPHA,
                 style = androidx.compose.ui.graphics.drawscope.Stroke(width = strokeWidth),

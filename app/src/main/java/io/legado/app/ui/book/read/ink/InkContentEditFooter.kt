@@ -96,7 +96,7 @@ private fun FooterLink(label: String, onClick: () -> Unit) {
             text = label,
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
-                fontSize = 13.sp,
+                fontSize = ComponentTokens.fontSize13,
                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )

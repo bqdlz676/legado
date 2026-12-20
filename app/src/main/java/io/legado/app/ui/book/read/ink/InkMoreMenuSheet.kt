@@ -147,7 +147,7 @@ private fun MenuRow(
                 text = label,
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
-                    fontSize = 15.sp,
+                    fontSize = ComponentTokens.fontSize15,
                     color = InkTokens.textPrimary,
                 ),
             )

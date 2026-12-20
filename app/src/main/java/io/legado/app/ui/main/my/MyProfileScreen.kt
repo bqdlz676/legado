@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -150,10 +151,19 @@ fun MyProfileScreen(
         statsLoading = false
     }
 
-    // 三组入口表构造函数是 @Composable（内部走 stringResource），不能包进 remember 的普通 lambda，保持直调。
-    val managedEntries = profileManagedEntries()
-    val libraryEntries = profileLibraryEntries()
-    val skyEntries = profileSkyEntries()
+    // 三组入口表为静态条目：标题 / 副文案只随语言走，先在组合层取出本地化串，
+    // 再按 configuration 与串值 remember 列表，避免每次重组重建 listOf 与 ProfileEntry 实例。
+    val configuration = LocalConfiguration.current
+    val recordTitle = stringResource(R.string.read_record)
+    val settingTitle = stringResource(R.string.setting)
+    val settingOther = stringResource(R.string.other_setting)
+    val fileManage = stringResource(R.string.file_manage)
+    val exitTitle = stringResource(R.string.exit)
+    val managedEntries = remember(configuration, recordTitle, settingTitle, settingOther, fileManage) {
+        profileManagedEntries(recordTitle, settingTitle, settingOther, fileManage)
+    }
+    val libraryEntries = remember(configuration, exitTitle) { profileLibraryEntries(exitTitle) }
+    val skyEntries = remember(configuration) { profileSkyEntries() }
 
     // 壳内态（设置覆盖层 / 退出确认）在组合层截获；Activity 跳转交分派收口。
     // 目标分派：壳内态（设置覆盖层 / 退出确认）就地截获，其余交 Activity 分派收口。
@@ -272,11 +282,15 @@ private data class ProfileEntry(
     val target: ProfileTarget,
 )
 
-/** 记录与管理组：既有四行保持 X84 口径不动。 */
-@Composable
-private fun profileManagedEntries(): List<ProfileEntry> = listOf(
+/** 记录与管理组：既有四行保持 X84 口径不动；本地化标题串由组合层解析后传入。 */
+private fun profileManagedEntries(
+    recordTitle: String,
+    settingTitle: String,
+    settingOther: String,
+    fileManage: String,
+): List<ProfileEntry> = listOf(
     ProfileEntry(
-        title = stringResource(R.string.read_record),
+        title = recordTitle,
         summary = "读过什么、读了多少",
         target = ProfileTarget.READ_RECORD,
     ),
@@ -301,8 +315,8 @@ private fun profileManagedEntries(): List<ProfileEntry> = listOf(
         target = ProfileTarget.SECURITY,
     ),
     ProfileEntry(
-        title = stringResource(R.string.setting),
-        summary = stringResource(R.string.other_setting),
+        title = settingTitle,
+        summary = settingOther,
         target = ProfileTarget.SETTINGS,
     ),
     ProfileEntry(
@@ -316,7 +330,7 @@ private fun profileManagedEntries(): List<ProfileEntry> = listOf(
         target = ProfileTarget.DATA_CREDITS,
     ),
     ProfileEntry(
-        title = stringResource(R.string.file_manage),
+        title = fileManage,
         summary = "本地书籍与缓存文件",
         target = ProfileTarget.DATA_MANAGE,
     ),
@@ -328,8 +342,7 @@ private fun profileManagedEntries(): List<ProfileEntry> = listOf(
 )
 
 /** 书库功能组：导入本地书走真实导入链；地球仪接 3D 球面宿主；退出带二次确认。 */
-@Composable
-private fun profileLibraryEntries(): List<ProfileEntry> = listOf(
+private fun profileLibraryEntries(exitTitle: String): List<ProfileEntry> = listOf(
     ProfileEntry(
         title = "导入本地书",
         summary = "从手机里选 txt / epub 进来",
@@ -351,14 +364,13 @@ private fun profileLibraryEntries(): List<ProfileEntry> = listOf(
         target = ProfileTarget.GLOBE,
     ),
     ProfileEntry(
-        title = stringResource(R.string.exit),
+        title = exitTitle,
         summary = "结束本次阅读",
         target = ProfileTarget.EXIT,
     ),
 )
 
 /** 星图天象组：八行全部落既有已注册宿主，不新造中转页。 */
-@Composable
 private fun profileSkyEntries(): List<ProfileEntry> = listOf(
     ProfileEntry(
         title = "星象天象",

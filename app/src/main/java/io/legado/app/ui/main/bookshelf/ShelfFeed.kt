@@ -9,8 +9,8 @@ import io.legado.app.data.entities.Book
  *  + 本地未分组（`BookDao.flowLocalNoGroup`）。
  *
  * 互斥口径：`flowRoot` 排除 local 位，`flowLocalNoGroup` 仅含 local 位；两路结果按 local 位
- * 天然不相交，合并不再按 bookUrl 二次去重。本函数只做拼接：不判重、不改字段、不排序
- * （全局按最近阅读时间排序仍由 Fragment 侧既有 `map sortedByDescending` 负责）。
+ * 天然不相交，合并不再按 bookUrl 二次去重。[merge] 只做拼接：不判重、不改字段、不排序；
+ * 全局按最近阅读时间降序由 [mergeSorted] 稳定二路归并（两路查询侧已 ORDER BY）。
  */
 object ShelfFeed {
 
@@ -28,5 +28,30 @@ object ShelfFeed {
             addAll(root)
             addAll(local)
         }
+    }
+
+    /**
+     * 两路已按 durChapterTime 降序从查询侧返回的流做稳定二路归并：保持全局降序，
+     * 同键保持 root 先于 local（与原 JVM 稳定排序口径一致）；两路各自有序，归并 O(n)，
+     * 不再每次流发射都对整表全量重排。
+     */
+    fun mergeSorted(root: List<Book>, local: List<Book>): List<Book> {
+        var i = 0
+        var j = 0
+        val out = ArrayList<Book>(root.size + local.size)
+        while (i < root.size && j < local.size) {
+            val a = root[i]
+            val b = local[j]
+            if (b.durChapterTime > a.durChapterTime) {
+                out.add(b)
+                j++
+            } else {
+                out.add(a)
+                i++
+            }
+        }
+        if (i < root.size) out.addAll(root.subList(i, root.size))
+        if (j < local.size) out.addAll(local.subList(j, local.size))
+        return out
     }
 }

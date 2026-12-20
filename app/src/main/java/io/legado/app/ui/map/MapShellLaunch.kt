@@ -51,9 +51,11 @@ object MapShellLaunch {
             putExtra(MapShellActivity.EXTRA_SUBJECT, request.subject.name)
             // 定位键成对写、成对不写：只写一个会让壳里的 hasFocus 为假，
             // 但会留下一个「半个键」的 extra，日后有人在 Activity 里读单键就会拿到 NaN。
-            if (request.hasFocus) {
-                putExtra(MapShellActivity.EXTRA_LAT, request.lat!!)
-                putExtra(MapShellActivity.EXTRA_LNG, request.lng!!)
+            val lat = request.lat
+            val lng = request.lng
+            if (request.hasFocus && lat != null && lng != null) {
+                putExtra(MapShellActivity.EXTRA_LAT, lat)
+                putExtra(MapShellActivity.EXTRA_LNG, lng)
             }
         }
 }

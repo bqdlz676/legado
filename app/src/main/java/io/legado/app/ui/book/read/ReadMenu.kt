@@ -43,7 +43,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 import io.legado.app.R
 import io.legado.app.constant.BookType
@@ -64,6 +63,7 @@ import io.legado.app.ui.book.read.ink.InkIconButton
 import io.legado.app.ui.book.read.ink.InkMoreMenuSheet
 import io.legado.app.ui.book.read.ink.InkReaderMenuBridge
 import io.legado.app.ui.book.read.ink.InkTokens
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.browser.WebViewActivity
 import io.legado.app.ui.widget.popupActionMenu
 import io.legado.app.utils.activity
@@ -768,7 +768,7 @@ class ReadMenu @JvmOverloads constructor(
                     text = bookTitle,
                     style = TextStyle(
                         fontFamily = InkFonts.composeFamily,
-                        fontSize = 15.sp,
+                        fontSize = ComponentTokens.fontSize15,
                         color = InkTokens.textPrimary,
                     ),
                 )
@@ -778,7 +778,7 @@ class ReadMenu @JvmOverloads constructor(
                     text = chapterTitle,
                     style = TextStyle(
                         fontFamily = InkFonts.composeFamily,
-                        fontSize = 13.sp,
+                        fontSize = ComponentTokens.fontSize13,
                         color = InkTokens.textSecondary,
                     ),
                 )
@@ -791,7 +791,7 @@ class ReadMenu @JvmOverloads constructor(
                             text = url,
                             style = TextStyle(
                                 fontFamily = InkFonts.composeFamily,
-                                fontSize = 11.sp,
+                                fontSize = ComponentTokens.fontSize11,
                                 color = InkTokens.textTertiary,
                             ),
                         )
@@ -804,7 +804,7 @@ class ReadMenu @JvmOverloads constructor(
                         text = sourceLabel,
                         style = TextStyle(
                             fontFamily = InkFonts.composeFamily,
-                            fontSize = 12.sp,
+                            fontSize = ComponentTokens.fontSize12,
                             color = InkTokens.brandGold,
                         ),
                     )
@@ -816,7 +816,7 @@ class ReadMenu @JvmOverloads constructor(
                         text = context.getString(R.string.book_source),
                         style = TextStyle(
                             fontFamily = InkFonts.composeFamily,
-                            fontSize = 12.sp,
+                            fontSize = ComponentTokens.fontSize12,
                             color = InkTokens.textAccent,
                         ),
                     )
@@ -863,7 +863,7 @@ private fun ActionLabel(text: String, color: Color = InkTokens.textSecondary) {
         text = text,
         style = TextStyle(
             fontFamily = InkFonts.composeFamily,
-            fontSize = 12.sp,
+            fontSize = ComponentTokens.fontSize12,
             color = color,
         ),
     )

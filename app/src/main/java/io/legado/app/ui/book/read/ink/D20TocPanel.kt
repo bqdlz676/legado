@@ -63,7 +63,7 @@ fun D20TocPanel(
                             text = if (chapter.read) "●" else "○",
                             style = TextStyle(
                                 color = if (chapter.read) ComponentTokens.textAccent else ComponentTokens.textTertiary,
-                                fontSize = 12.sp,
+                                fontSize = ComponentTokens.fontSize12,
                                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                             ),
                         )

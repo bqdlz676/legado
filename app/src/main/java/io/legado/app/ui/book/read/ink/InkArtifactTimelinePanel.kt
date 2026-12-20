@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -18,6 +17,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.components.ComponentTokens
 
 /**
  * 名物年代时间轴面板：按年代顺序聚合在册名物，同年代成组、跨代分组可折叠展开。
@@ -39,7 +39,7 @@ internal fun ArtifactEraTimelinePanel(groups: List<EraTimelineGroup>, modifier: 
             style = TextStyle(
                 fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 13.sp,
+                fontSize = ComponentTokens.fontSize13,
                 color = InkTokens.TEXT_PRIMARY,
             ),
         )
@@ -49,7 +49,7 @@ internal fun ArtifactEraTimelinePanel(groups: List<EraTimelineGroup>, modifier: 
                 text = "名物目录待载",
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
-                    fontSize = 12.sp,
+                    fontSize = ComponentTokens.fontSize12,
                     color = InkTokens.TEXT_TERTIARY,
                 ),
             )
@@ -89,7 +89,7 @@ private fun EraGroupRow(
                     style = TextStyle(
                         fontFamily = InkFonts.composeFamily,
                         fontWeight = FontWeight.Medium,
-                        fontSize = 14.sp,
+                        fontSize = ComponentTokens.fontSize14,
                         color = InkTokens.TEXT_PRIMARY,
                     ),
                 )
@@ -99,7 +99,7 @@ private fun EraGroupRow(
                         text = "　$range",
                         style = TextStyle(
                             fontFamily = InkFonts.composeNumberFamily,
-                            fontSize = 11.sp,
+                            fontSize = ComponentTokens.fontSize11,
                             color = InkTokens.TEXT_SECONDARY,
                         ),
                     )
@@ -109,7 +109,7 @@ private fun EraGroupRow(
                 text = "${group.items.size} 条 · ${if (open) "收起" else "展开"}",
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
-                    fontSize = 11.sp,
+                    fontSize = ComponentTokens.fontSize11,
                     color = InkTokens.TEXT_TERTIARY,
                 ),
                 modifier = Modifier.padding(start = 8.dp),
@@ -137,7 +137,7 @@ private fun EraItemRow(item: ArtifactEraItem) {
                 text = item.name,
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
-                    fontSize = 13.sp,
+                    fontSize = ComponentTokens.fontSize13,
                     color = InkTokens.TEXT_PRIMARY,
                 ),
             )
@@ -145,7 +145,7 @@ private fun EraItemRow(item: ArtifactEraItem) {
                 text = "　${confidenceText(item)}",
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
-                    fontSize = 10.sp,
+                    fontSize = ComponentTokens.fontSize10,
                     color = InkTokens.TEXT_TERTIARY,
                 ),
             )
@@ -154,7 +154,7 @@ private fun EraItemRow(item: ArtifactEraItem) {
             text = item.sourceRef,
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
-                fontSize = 11.sp,
+                fontSize = ComponentTokens.fontSize11,
                 color = InkTokens.TEXT_SECONDARY,
             ),
         )
@@ -163,7 +163,7 @@ private fun EraItemRow(item: ArtifactEraItem) {
                 text = note,
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
-                    fontSize = 10.sp,
+                    fontSize = ComponentTokens.fontSize10,
                     color = InkTokens.TEXT_TERTIARY,
                 ),
             )
@@ -173,7 +173,7 @@ private fun EraItemRow(item: ArtifactEraItem) {
                 text = note,
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
-                    fontSize = 10.sp,
+                    fontSize = ComponentTokens.fontSize10,
                     color = InkTokens.TEXT_TERTIARY,
                 ),
             )

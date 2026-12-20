@@ -51,7 +51,7 @@ fun D20SharePanel(
                 text = snapshot.text,
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
-                    fontSize = 15.sp,
+                    fontSize = ComponentTokens.fontSize15,
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
@@ -59,7 +59,7 @@ fun D20SharePanel(
                 text = snapshot.source,
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
-                    fontSize = 12.sp,
+                    fontSize = ComponentTokens.fontSize12,
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
@@ -69,7 +69,7 @@ fun D20SharePanel(
                     text = uri,
                     style = TextStyle(
                         color = ComponentTokens.textSecondary,
-                        fontSize = 12.sp,
+                        fontSize = ComponentTokens.fontSize12,
                         fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                     ),
                 )

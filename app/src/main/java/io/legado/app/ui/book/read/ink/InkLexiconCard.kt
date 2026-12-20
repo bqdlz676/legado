@@ -22,6 +22,7 @@ import io.legado.app.ui.components.ToolTextField
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import io.legado.app.ui.components.ComponentTokens
 
 /**
  * X67 查典释义卡 / 引文出处行：阅读页气泡半屏与发现页字典面板共用本套呈现，
@@ -35,6 +36,9 @@ import kotlinx.coroutines.withContext
 
 /** 历史落盘停顿：连续打字的中间前缀不进历史；query 再变时本协程取消，中间态不记。 */
 private const val HISTORY_SETTLE_MILLIS = 400L
+
+/** 偏好装载中占位文案。 */
+private const val READING_COPY = "读取中…"
 
 /**
  * 查典结果面板：可选搜索框（发现页字典页用）+ 释义卡 + 历史 / 收藏两段。
@@ -52,8 +56,13 @@ internal fun LexiconLookupPanel(
     var query by remember(initialQuery) { mutableStateOf(initialQuery) }
     var outcome by remember(query) { mutableStateOf<LexiconOutcome?>(null) }
     // X109：历史 / 收藏快照进 Compose 状态；写库后从 Store 重读回填，不在面板内另造第二份缓存。
-    var history by remember { mutableStateOf(InkLexiconStore.readHistory()) }
-    var favorites by remember { mutableStateOf(InkLexiconStore.readFavorites()) }
+    // 初始读偏好移到 IO 异步回填：组合期主线程不读 SP，先落 Loading 占位，读完替换 Ok/Broken。
+    var history by remember { mutableStateOf<InkLexiconStore.StoreRead<List<String>>>(InkLexiconStore.StoreRead.Loading) }
+    var favorites by remember { mutableStateOf<InkLexiconStore.StoreRead<List<InkLexiconStore.Favorite>>>(InkLexiconStore.StoreRead.Loading) }
+    LaunchedEffect(Unit) {
+        history = withContext(Dispatchers.IO) { InkLexiconStore.readHistory() }
+        favorites = withContext(Dispatchers.IO) { InkLexiconStore.readFavorites() }
+    }
     // X95：查典卡文字 / 次阶随当前预设色板，不另立第二套色值。
     val palette = LocalD20Palette.current
 
@@ -100,7 +109,7 @@ internal fun LexiconLookupPanel(
                     text = "输入字 / 词 / 典故后查询；未收录条目可去数据馆补齐。",
                     style = TextStyle(
                         fontFamily = InkFonts.composeFamily,
-                        fontSize = 12.sp,
+                        fontSize = ComponentTokens.fontSize12,
                         color = palette.muted,
                         lineHeight = 18.sp,
                     ),
@@ -111,7 +120,7 @@ internal fun LexiconLookupPanel(
                     text = "正在查典…",
                     style = TextStyle(
                         fontFamily = InkFonts.composeFamily,
-                        fontSize = 13.sp,
+                        fontSize = ComponentTokens.fontSize13,
                         color = palette.muted,
                     ),
                     modifier = Modifier.padding(vertical = 8.dp),
@@ -189,7 +198,7 @@ private fun FoundBody(
             style = TextStyle(
                 fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 16.sp,
+                fontSize = ComponentTokens.fontSize16,
                 color = palette.ink,
             ),
             modifier = Modifier.weight(1f),
@@ -198,7 +207,7 @@ private fun FoundBody(
             text = entry.kind,
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
-                fontSize = 10.sp,
+                fontSize = ComponentTokens.fontSize10,
                 color = palette.gold,
             ),
         )
@@ -209,7 +218,7 @@ private fun FoundBody(
             text = entry.phonetic.trim(),
             style = TextStyle(
                 fontFamily = InkFonts.composeSansFamily,
-                fontSize = 10.sp,
+                fontSize = ComponentTokens.fontSize10,
                 color = palette.muted,
             ),
         )
@@ -220,7 +229,7 @@ private fun FoundBody(
             text = sense,
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
-                fontSize = 13.sp,
+                fontSize = ComponentTokens.fontSize13,
                 color = palette.muted,
                 lineHeight = 19.sp,
             ),
@@ -234,7 +243,7 @@ private fun FoundBody(
                 text = line,
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
-                    fontSize = 12.sp,
+                    fontSize = ComponentTokens.fontSize12,
                     color = palette.muted,
                     lineHeight = 18.sp,
                 ),
@@ -252,7 +261,7 @@ private fun FoundBody(
             text = "出典 · ${anchor.joinToString(" · ")}",
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
-                fontSize = 10.sp,
+                fontSize = ComponentTokens.fontSize10,
                 color = palette.muted,
             ),
         )
@@ -263,7 +272,7 @@ private fun FoundBody(
             text = "出处 · ${entry.source}",
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
-                fontSize = 10.sp,
+                fontSize = ComponentTokens.fontSize10,
                 color = palette.muted,
             ),
         )
@@ -271,7 +280,11 @@ private fun FoundBody(
 
     // X109：命中条目可主动收藏；重查键用原查询 token（回填 lookup 复现同一结果），
     // 展示词头 / 类型取自命中条目。写库失败不翻转本地态，不伪造已藏。
-    var faved by remember(queryToken) { mutableStateOf(InkLexiconStore.isFavorite(queryToken)) }
+    // 初始收藏态移到 IO 异步读回：组合期主线程不读 SP，读回前按未收藏占位。
+    var faved by remember(queryToken) { mutableStateOf(false) }
+    LaunchedEffect(queryToken) {
+        faved = withContext(Dispatchers.IO) { InkLexiconStore.isFavorite(queryToken) }
+    }
     Row(modifier = Modifier.padding(top = 4.dp)) {
         ActionTextButton(
             label = if (faved) "已收藏" else "收藏",
@@ -302,7 +315,7 @@ private fun NotFoundBody(
         style = TextStyle(
             fontFamily = InkFonts.composeTitleFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 15.sp,
+            fontSize = ComponentTokens.fontSize15,
             color = palette.ink,
         ),
     )
@@ -311,7 +324,7 @@ private fun NotFoundBody(
             text = "· $reason",
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
-                fontSize = 11.sp,
+                fontSize = ComponentTokens.fontSize11,
                 color = palette.muted,
                 lineHeight = 16.sp,
             ),
@@ -341,6 +354,7 @@ private fun LexiconHistorySection(
             }
         }
         when (history) {
+            is InkLexiconStore.StoreRead.Loading -> GuideText(READING_COPY)
             is InkLexiconStore.StoreRead.Broken -> GuideText("历史暂不可用，稍后再试")
             is InkLexiconStore.StoreRead.Ok -> {
                 if (history.items.isEmpty()) {
@@ -359,7 +373,7 @@ private fun LexiconHistorySection(
                                     text = token,
                                     style = TextStyle(
                                         fontFamily = InkFonts.composeFamily,
-                                        fontSize = 13.sp,
+                                        fontSize = ComponentTokens.fontSize13,
                                         color = LocalD20Palette.current.ink,
                                     ),
                                 )
@@ -386,6 +400,7 @@ private fun LexiconFavoriteSection(
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         D20SectionTitle("收藏")
         when (favorites) {
+            is InkLexiconStore.StoreRead.Loading -> GuideText(READING_COPY)
             is InkLexiconStore.StoreRead.Broken -> GuideText("收藏暂不可用，稍后再试")
             is InkLexiconStore.StoreRead.Ok -> {
                 if (favorites.items.isEmpty()) {
@@ -404,7 +419,7 @@ private fun LexiconFavoriteSection(
                                     text = fav.label,
                                     style = TextStyle(
                                         fontFamily = InkFonts.composeFamily,
-                                        fontSize = 13.sp,
+                                        fontSize = ComponentTokens.fontSize13,
                                         color = LocalD20Palette.current.ink,
                                     ),
                                     modifier = Modifier.padding(end = 8.dp),
@@ -414,7 +429,7 @@ private fun LexiconFavoriteSection(
                                         text = fav.kind,
                                         style = TextStyle(
                                             fontFamily = InkFonts.composeFamily,
-                                            fontSize = 10.sp,
+                                            fontSize = ComponentTokens.fontSize10,
                                             color = LocalD20Palette.current.gold,
                                         ),
                                     )
@@ -436,7 +451,7 @@ private fun GuideText(text: String) {
         text = text,
         style = TextStyle(
             fontFamily = InkFonts.composeFamily,
-            fontSize = 12.sp,
+            fontSize = ComponentTokens.fontSize12,
             color = LocalD20Palette.current.muted,
             lineHeight = 18.sp,
         ),
@@ -461,7 +476,7 @@ internal fun QuoteAttributionRow(outcome: QuoteOutcome, modifier: Modifier = Mod
                 text = "出处 · ${parts.joinToString(" · ")}",
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
-                    fontSize = 10.sp,
+                    fontSize = ComponentTokens.fontSize10,
                     color = palette.muted,
                 ),
                 modifier = modifier,
@@ -479,7 +494,7 @@ private fun ActionTextButton(label: String, onClick: () -> Unit) {
             text = label,
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
-                fontSize = 12.sp,
+                fontSize = ComponentTokens.fontSize12,
                 color = palette.gold,
             ),
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),

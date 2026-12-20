@@ -106,7 +106,7 @@ private fun HighlightRow(
             text = entry.bookText,
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
-                fontSize = 13.sp,
+                fontSize = ComponentTokens.fontSize13,
                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )
@@ -114,7 +114,7 @@ private fun HighlightRow(
             text = entry.chapterName.ifBlank { "第 ${entry.chapterIndex + 1} 章" },
             style = TextStyle(
                 color = ComponentTokens.textTertiary,
-                fontSize = 12.sp,
+                fontSize = ComponentTokens.fontSize12,
                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )
@@ -127,7 +127,7 @@ private fun HighlightRow(
                 modifier = Modifier.fillMaxWidth(),
                 textStyle = TextStyle(
                     color = ComponentTokens.textPrimary,
-                    fontSize = 13.sp,
+                    fontSize = ComponentTokens.fontSize13,
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
@@ -149,7 +149,7 @@ private fun HighlightRow(
                     text = "批注：${entry.note}",
                     style = TextStyle(
                         color = ComponentTokens.textSecondary,
-                        fontSize = 13.sp,
+                        fontSize = ComponentTokens.fontSize13,
                         fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                     ),
                 )

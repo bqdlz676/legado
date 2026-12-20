@@ -41,14 +41,17 @@ internal object InkLexiconStore {
     )
 
     /**
-     * 读取结果两态：[Ok] 为正常读出（可能是空表）；[Broken] 为偏好读写 / 解析异常或 Context 缺失，
-     * 页面据此出「暂不可用」兜底文案，与「确实一条都没有」的空表区分呈现。
+     * 读取结果三态：[Ok] 为正常读出（可能是空表）；[Broken] 为偏好读写 / 解析异常或 Context 缺失，
+     * 页面据此出「暂不可用」兜底文案，与「确实一条都没有」的空表区分呈现；[Loading] 为组合期
+     * 先落的装载中态，IO 读完回填 Ok/Broken，页面据此出读取中占位，不在主线程同步读偏好。
      */
     sealed interface StoreRead<out T> {
         /** 正常读出：[items] 即本结果携带的列表（历史词表 / 收藏条目表），可能为空表。 */
         data class Ok<out T>(val items: T) : StoreRead<T>
         /** 读写 / 解析异常或 Context 缺失：不携带列表，上层据此出「暂不可用」兜底文案。 */
         class Broken<out T> : StoreRead<T>
+        /** 装载中：尚未回填；协程读完后替换为 [Ok] 或 [Broken]。 */
+        object Loading : StoreRead<Nothing>
     }
 
     // ── 历史 ──────────────────────────────────────────────────────────

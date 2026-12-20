@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui2.typo.typeface.TypographyTokens
 import io.legado.app.ui.components.InkButtonVariant
+import io.legado.app.ui.components.ComponentTokens
 
 /**
  * 脚注原文面板（对账 D03b）。
@@ -39,7 +40,7 @@ fun InkFootnotePanel(
             text = InkFootnoteCore.panelTitle(opened.entry),
             style = TextStyle(
                 color = palette.muted,
-                fontSize = 13.sp,
+                fontSize = ComponentTokens.fontSize13,
                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )
@@ -49,7 +50,7 @@ fun InkFootnotePanel(
                 text = opened.entry.text,
                 style = TextStyle(
                     color = palette.ink,
-                    fontSize = 14.sp,
+                    fontSize = ComponentTokens.fontSize14,
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )

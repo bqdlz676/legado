@@ -100,7 +100,7 @@ fun D20ModePanel(
                 text = "当前位置：第 ${pos.chapterIndex + 1} 章 · 章内偏移 ${pos.chapterPos}",
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
-                    fontSize = 12.sp,
+                    fontSize = ComponentTokens.fontSize12,
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
@@ -138,7 +138,7 @@ private fun VerticalSwitchRow(
                 text = "竖排",
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
-                    fontSize = 14.sp,
+                    fontSize = ComponentTokens.fontSize14,
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                     fontWeight = FontWeight.Medium,
                 ),
@@ -147,7 +147,7 @@ private fun VerticalSwitchRow(
                 text = fallbackHint ?: "横排为默认主路径，竖排为可选支线",
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
-                    fontSize = 12.sp,
+                    fontSize = ComponentTokens.fontSize12,
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )

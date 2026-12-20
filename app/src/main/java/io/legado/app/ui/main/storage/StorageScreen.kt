@@ -53,7 +53,9 @@ import io.legado.app.ui.components.InkDividerVariant
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -99,7 +101,7 @@ fun StorageScreen(
         scope.launch {
             try {
                 val outcome = withContext(Dispatchers.IO) {
-                    runCatching { StorageStats.snapshot() }
+                    catchingNonCancellation { StorageStats.snapshot() }
                 }
                 outcome
                     .onSuccess { state = StorageUiState.Ready(it) }
@@ -107,7 +109,8 @@ fun StorageScreen(
             } finally {
                 // 取消 / 异常都在 finally 复位闸口，避免协程被取消后 busy 永久卡死。
                 snapshotBusy = false
-                if (snapshotPending) {
+                // 作用域已取消（离场 / 切人）时不再补跑：新协程不会执行，busy 反而被永久卡死。
+                if (snapshotPending && scope.isActive) {
                     snapshotPending = false
                     refresh()
                 }
@@ -123,7 +126,7 @@ fun StorageScreen(
         jobs = jobs + (bucket to BucketJob(running = true))
         notice = null
         scope.launch {
-            val outcome = runCatching { StorageCleaner.clean(bucket) }
+            val outcome = catchingNonCancellation { StorageCleaner.clean(bucket) }
                 .getOrElse { CleanOutcome.Failed(it.message ?: it.javaClass.simpleName) }
             val (result, failed) = when (outcome) {
                 is CleanOutcome.Done -> {
@@ -152,7 +155,7 @@ fun StorageScreen(
             var failures = 0
             StorageBucket.entries.forEach { bucket ->
                 allProgress = "正在清理 ${bucket.title}…"
-                val outcome = runCatching { StorageCleaner.clean(bucket) }
+                val outcome = catchingNonCancellation { StorageCleaner.clean(bucket) }
                     .getOrElse { CleanOutcome.Failed(it.message ?: it.javaClass.simpleName) }
                 when (outcome) {
                     is CleanOutcome.Done -> freed += outcome.freedBytes
@@ -347,8 +350,9 @@ private fun BucketRow(
         !stat.exists -> "—"
         else -> humanReadableBytes(stat.bytes)
     }
+    val jobResult = job.result
     val boundaryLine = when {
-        job.result != null -> job.result!!
+        jobResult != null -> jobResult
         !stat.exists -> "目录尚未创建"
         stat.error != null -> "读取失败：${stat.error}"
         stat.paths.isNotEmpty() -> stat.paths.joinToString(" · ")
@@ -818,6 +822,19 @@ private fun confirmCopy(target: ConfirmTarget, snapshot: StorageSnapshot?): Pair
         }
     }
 }
+
+/**
+ * 与 [runCatching] 同口径收口异常，但取消异常（[CancellationException]）原样重抛：
+ * 作用域离场 / 切人时协程取消必须穿透，不能被包成 Result.failure 落进错误态或误报清理结论。
+ */
+private inline fun <T> catchingNonCancellation(block: () -> T): Result<T> =
+    try {
+        Result.success(block())
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Throwable) {
+        Result.failure(e)
+    }
 
 /** 字节数人类可读（B / KB / MB / GB）；非正数给「—」。 */
 internal fun humanReadableBytes(bytes: Long): String {

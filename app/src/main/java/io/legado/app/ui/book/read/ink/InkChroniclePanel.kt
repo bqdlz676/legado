@@ -15,6 +15,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.components.ComponentTokens
 
 /**
  * 纪年体系面板：干支年 / 节气段 / 当值宿三槽位。与既有「在册名物」索引条上下共存，
@@ -34,7 +35,7 @@ internal fun ChronicleYearPanel(profile: ChronicleYearProfile, modifier: Modifie
             style = TextStyle(
                 fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 13.sp,
+                fontSize = ComponentTokens.fontSize13,
                 color = InkTokens.TEXT_PRIMARY,
             ),
         )
@@ -50,7 +51,7 @@ internal fun ChronicleYearPanel(profile: ChronicleYearProfile, modifier: Modifie
                 text = "纪年体系待载",
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
-                    fontSize = 12.sp,
+                    fontSize = ComponentTokens.fontSize12,
                     color = InkTokens.TEXT_TERTIARY,
                 ),
             )
@@ -155,7 +156,7 @@ private fun SlotLabel(text: String) {
         text = text,
         style = TextStyle(
             fontFamily = InkFonts.composeFamily,
-            fontSize = 12.sp,
+            fontSize = ComponentTokens.fontSize12,
             color = InkTokens.TEXT_SECONDARY,
         ),
     )
@@ -169,7 +170,7 @@ private fun SlotValue(text: String, accent: Boolean, secondary: String?) {
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
                 fontWeight = if (accent) FontWeight.Medium else FontWeight.Normal,
-                fontSize = 14.sp,
+                fontSize = ComponentTokens.fontSize14,
                 color = if (accent) InkTokens.TEXT_PRIMARY else InkTokens.TEXT_TERTIARY,
             ),
         )
@@ -178,7 +179,7 @@ private fun SlotValue(text: String, accent: Boolean, secondary: String?) {
                 text = secondary,
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
-                    fontSize = 11.sp,
+                    fontSize = ComponentTokens.fontSize11,
                     color = InkTokens.TEXT_TERTIARY,
                 ),
             )

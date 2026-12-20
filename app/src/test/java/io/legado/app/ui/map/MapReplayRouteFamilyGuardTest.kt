@@ -43,6 +43,8 @@ class MapReplayRouteFamilyGuardTest {
     private companion object {
         val mainSources = listOf(
             "io/legado/app/ui/map/replay/ReplayScreen.kt",
+            "io/legado/app/ui/map/replay/ReplayDashboard.kt",
+            "io/legado/app/ui/map/replay/ReplayBgmChip.kt",
             "io/legado/app/ui/map/projroute/ProjRouteScreen.kt",
         )
     }

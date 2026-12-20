@@ -9,7 +9,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui2.typo.typeface.TypographyTokens
 import io.legado.app.ui.components.InkButton
@@ -42,7 +41,7 @@ fun D20CompareEntryPanel(
             text = state.disabledCopy,
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
-                fontSize = 12.sp,
+                fontSize = ComponentTokens.fontSize12,
                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )

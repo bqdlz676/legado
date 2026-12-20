@@ -54,7 +54,7 @@ fun D20TimerPanel(
                     if (progress.dailyGoalSet) " · 目标 ${goals.dailyMinutes} 分钟（${(progress.dailyProgress * 100).toInt()}%）" else "",
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
-                    fontSize = 14.sp,
+                    fontSize = ComponentTokens.fontSize14,
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
@@ -63,7 +63,7 @@ fun D20TimerPanel(
                     if (progress.weeklyGoalSet) " · 目标 ${goals.weeklyDays} 天（${(progress.weeklyProgress * 100).toInt()}%）" else "",
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
-                    fontSize = 12.sp,
+                    fontSize = ComponentTokens.fontSize12,
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
@@ -92,7 +92,7 @@ fun D20TimerPanel(
                 text = "目标需为非负整数；每周天数不超过 7",
                 style = TextStyle(
                     color = ComponentTokens.textAccent,
-                    fontSize = 12.sp,
+                    fontSize = ComponentTokens.fontSize12,
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
@@ -123,7 +123,7 @@ private fun GoalField(
             text = label,
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
-                fontSize = 12.sp,
+                fontSize = ComponentTokens.fontSize12,
                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )
@@ -134,7 +134,7 @@ private fun GoalField(
             modifier = Modifier.fillMaxWidth(),
             textStyle = TextStyle(
                 color = ComponentTokens.textPrimary,
-                fontSize = 15.sp,
+                fontSize = ComponentTokens.fontSize15,
                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )

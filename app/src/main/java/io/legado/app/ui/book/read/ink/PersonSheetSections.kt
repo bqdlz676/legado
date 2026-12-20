@@ -443,7 +443,7 @@ internal fun PersonSheetSectionList(
                         text = section.title,
                         style = TextStyle(
                             color = ComponentTokens.stoneBlue,
-                            fontSize = 14.sp,
+                            fontSize = ComponentTokens.fontSize14,
                             fontFamily = TypographyTokens.resolveFamily(TypographyTokens.TITLE),
                         ),
                         modifier = Modifier.padding(bottom = 4.dp),
@@ -478,7 +478,7 @@ internal fun PersonSheetSectionList(
                                     fallbackLine -> ComponentTokens.textTertiary
                                     else -> ComponentTokens.textPrimary
                                 },
-                                fontSize = 16.sp,
+                                fontSize = ComponentTokens.fontSize16,
                                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                                 fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal,
                                 lineHeight = 26.sp,
@@ -504,7 +504,7 @@ private fun ArchiveRow(
             text = label,
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
-                fontSize = 14.sp,
+                fontSize = ComponentTokens.fontSize14,
                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 lineHeight = 26.sp,
             ),
@@ -514,7 +514,7 @@ private fun ArchiveRow(
             text = value,
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
-                fontSize = 16.sp,
+                fontSize = ComponentTokens.fontSize16,
                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 lineHeight = 26.sp,
             ),

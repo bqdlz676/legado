@@ -20,6 +20,10 @@ import androidx.compose.ui.unit.dp
  * 全跟），河道落点 = 局部 km 坐标 + 地表高度；箭头方向也按相机 yaw / tilt 旋到屏幕系，
  * 地图转了箭头跟着转，不留静态投影的第二套数。
  */
+// 帧间复用 Path / 投影点缓冲：绘制只在主线程循环内发生，容量跨帧保留，避免每河 new Path / 列表。
+private val riverPath = Path()
+private val riverPts = ArrayList<Offset>()
+
 internal fun DrawScope.drawSandboxRivers(scene: SandboxScene, rig: CameraRig) {
     val rivers = scene.visibleRivers()
     if (rivers.isEmpty()) return
@@ -29,18 +33,23 @@ internal fun DrawScope.drawSandboxRivers(scene: SandboxScene, rig: CameraRig) {
         val (ground, flow) = RiverGrounding.groundAndAnchors(river, scene.elevation)
         if (ground.size < 2) return@forEach
 
-        val pts = ground.map { s ->
+        riverPts.clear()
+        ground.forEach { s ->
             val (east, north) = LatLng(s.lat, s.lng).toLocalKm(rig.focus)
             val p = proj.project(east, north, s.height)
-            Offset(p.x, p.y)
+            riverPts.add(Offset(p.x, p.y))
         }
         val strokeWidth = (river.valleyWidth * RIVER_STROKE_UNIT_PX.toDouble())
             .coerceIn(RIVER_STROKE_MIN_PX.toDouble(), RIVER_STROKE_MAX_PX.toDouble())
             .toFloat()
 
         // 液态金线：贴地样条中心线，圆角连接；反光 / 流光动画归后续皮肤层。
+        riverPath.reset()
+        riverPts.forEachIndexed { i, o ->
+            if (i == 0) riverPath.moveTo(o.x, o.y) else riverPath.lineTo(o.x, o.y)
+        }
         drawPath(
-            pathThrough(pts),
+            riverPath,
             Color(SandboxTokens.brandGold).copy(alpha = RIVER_LINE_ALPHA),
             style = Stroke(width = strokeWidth, join = StrokeJoin.Round),
         )
@@ -51,13 +60,6 @@ internal fun DrawScope.drawSandboxRivers(scene: SandboxScene, rig: CameraRig) {
             val p = proj.project(east, north, liftedHeight)
             drawFlowArrow(Offset(p.x, p.y), proj.screenDirectionOf(anchor.bearingDeg))
         }
-    }
-}
-
-/** 起终点连线（河道样条共用路径）。 */
-private fun pathThrough(pts: List<Offset>): Path = Path().apply {
-    pts.forEachIndexed { i, o ->
-        if (i == 0) moveTo(o.x, o.y) else lineTo(o.x, o.y)
     }
 }
 

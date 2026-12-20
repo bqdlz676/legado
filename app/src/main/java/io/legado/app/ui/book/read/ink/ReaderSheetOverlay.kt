@@ -194,7 +194,7 @@ private fun PersonSheetBody(
                     text = HalfSheetFallback.MISSING_TEXT,
                     style = TextStyle(
                         color = ComponentTokens.textTertiary,
-                        fontSize = 14.sp,
+                        fontSize = ComponentTokens.fontSize14,
                         fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                     ),
                 )
@@ -299,7 +299,7 @@ private fun DetailBodyLines(request: ReaderDetailRequest) {
                 text = HalfSheetFallback.MISSING_TEXT,
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
-                    fontSize = 14.sp,
+                    fontSize = ComponentTokens.fontSize14,
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
@@ -309,7 +309,7 @@ private fun DetailBodyLines(request: ReaderDetailRequest) {
                     text = line,
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
-                        fontSize = 16.sp,
+                        fontSize = ComponentTokens.fontSize16,
                         fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                         lineHeight = 26.sp,
                     ),
@@ -322,7 +322,7 @@ private fun DetailBodyLines(request: ReaderDetailRequest) {
                     text = "同名 · $other",
                     style = TextStyle(
                         color = ComponentTokens.textSecondary,
-                        fontSize = 14.sp,
+                        fontSize = ComponentTokens.fontSize14,
                         fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                         lineHeight = 22.sp,
                     ),

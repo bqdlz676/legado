@@ -11,7 +11,6 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -237,7 +236,7 @@ internal fun CharSheetSectionList(
                     text = section.title,
                     style = TextStyle(
                         color = ComponentTokens.stoneBlue,
-                        fontSize = 14.sp,
+                        fontSize = ComponentTokens.fontSize14,
                         fontFamily = TypographyTokens.resolveFamily(TypographyTokens.TITLE),
                     ),
                     modifier = Modifier.padding(bottom = 4.dp),
@@ -254,7 +253,7 @@ internal fun CharSheetSectionList(
                         style = TextStyle(
                             color = if (fallbackLine) ComponentTokens.textTertiary
                             else ComponentTokens.textPrimary,
-                            fontSize = 16.sp,
+                            fontSize = ComponentTokens.fontSize16,
                             fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                             lineHeight = 26.sp,
                         ),

@@ -92,7 +92,7 @@ fun ReaderTopBar(
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .frostGlass(shape = shape)
-            .background(ComponentTokens.bgSurface.copy(alpha = 0.72f), shape)
+            .background(ComponentTokens.bgSurface.copy(alpha = ComponentTokens.surfaceTintAlpha), shape)
             .border(ComponentTokens.borderWidth, Color(palette.gold1), shape),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -196,7 +196,7 @@ fun ReaderBottomToolbar(
             .fillMaxWidth()
             .height(InkTokens.BOTTOM_BAR_HEIGHT)
             .frostGlass(shape = shape)
-            .background(ComponentTokens.bgSurface.copy(alpha = 0.72f), shape)
+            .background(ComponentTokens.bgSurface.copy(alpha = ComponentTokens.surfaceTintAlpha), shape)
             .border(ComponentTokens.borderWidth, Color(palette.gold1), shape),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -311,7 +311,7 @@ fun ReaderStateOverlay(
                 text = LocalContext.current.getString(R.string.loading),
                 style = TextStyle(
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
-                    fontSize = 14.sp,
+                    fontSize = ComponentTokens.fontSize14,
                     color = ComponentTokens.textTertiary,
                 ),
             )
@@ -350,7 +350,7 @@ private fun BarLabel(
                 text = text,
                 style = TextStyle(
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
-                    fontSize = 13.sp,
+                    fontSize = ComponentTokens.fontSize13,
                     color = color,
                 ),
             )
@@ -402,7 +402,7 @@ fun ReaderTopActionRow(
                 TopActionLabel(
                     text = chapterUrl,
                     color = ComponentTokens.textTertiary,
-                    fontSize = 11.sp,
+                    fontSize = ComponentTokens.fontSize11,
                 )
             }
         }
@@ -411,7 +411,7 @@ fun ReaderTopActionRow(
                 TopActionLabel(
                     text = sourceLabel,
                     color = ComponentTokens.brandGold,
-                    fontSize = 12.sp,
+                    fontSize = ComponentTokens.fontSize12,
                 )
             }
         }
@@ -423,7 +423,7 @@ fun ReaderTopActionRow(
                 TopActionLabel(
                     text = LocalContext.current.getString(R.string.book_source),
                     color = ComponentTokens.textAccent,
-                    fontSize = 12.sp,
+                    fontSize = ComponentTokens.fontSize12,
                 )
             }
         }

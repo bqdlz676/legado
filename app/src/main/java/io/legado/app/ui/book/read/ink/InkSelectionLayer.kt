@@ -33,8 +33,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.legado.app.help.HighlightStyles
+import io.legado.app.ui.components.ComponentTokens
 
 /**
  * 选区 / 高亮层（N05 的可见面）：把 [InkSelectionHost] 的草稿、渲染带、字位框落到屏上，
@@ -216,7 +216,7 @@ private fun SelectionMenuBar(
                     .padding(horizontal = 10.dp, vertical = 15.dp),
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
-                    fontSize = 14.sp,
+                    fontSize = ComponentTokens.fontSize14,
                     color = InkTokens.TEXT_PRIMARY,
                 ),
             )

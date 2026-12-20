@@ -127,10 +127,12 @@ private fun EtymologyGlyphSlot(
         val points = remember(glyph.svgPath, morphPoints) {
             morphPoints.ifEmpty { PathMorph.pointsOf(glyph.svgPath) }
         }
+        // 槽位路径复用：单槽位内 reset 后重建，避免每次重绘新建 Path。
+        val path = remember { Path() }
         Canvas(Modifier.size(ComponentTokens.space2Xl * 4)) {
             if (points.isNotEmpty()) {
                 val scale = minOf(size.width, size.height) / PATH_VIEWPORT
-                val path = Path()
+                path.reset()
                 points.forEachIndexed { i, p ->
                     val x = p.first * scale
                     val y = p.second * scale

@@ -122,7 +122,7 @@ fun InkBottomBar(
             .springEnter(enter)
             // X63：磨砂保底 tint 用同色系表面色覆盖，深色皮肤下底栏不留浅色割裂块；0.72 透明度与顶栏一致。
             .frostGlass(shape = barShape)
-            .background(ComponentTokens.bgSurface.copy(alpha = 0.72f), barShape)
+            .background(ComponentTokens.bgSurface.copy(alpha = ComponentTokens.surfaceTintAlpha), barShape)
             // 描边宽走组件库 borderWidth（1dp），与顶栏描边厚度对齐；描边色取皮肤 gold1 暖金。
             .border(ComponentTokens.borderWidth, Color(palette.gold1), barShape),
     ) {
@@ -196,7 +196,7 @@ private fun BarAction(
                 text = label,
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
-                    fontSize = 13.sp,
+                    fontSize = ComponentTokens.fontSize13,
                     // 工具按钮文案属次级文字，取 textSecondary 档；不压到三级弱化档。
                     color = ComponentTokens.textSecondary,
                 ),

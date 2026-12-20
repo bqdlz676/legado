@@ -41,9 +41,7 @@ class JsSourceReviewDispatchSourceTest {
 
     @Test
     fun `JavaScript detail uses captured source chapter and pagination state`() {
-        val sheet = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReviewDetailSheet.kt"
-        ).readText().normalizeLines()
+        val sheet = reviewSource()
         val loadBlock = sheet.substringAfter("private fun loadDetailPage(")
             .substringBefore("private fun buildDetailItemKey(")
 
@@ -65,9 +63,7 @@ class JsSourceReviewDispatchSourceTest {
 
     @Test
     fun `JavaScript replies use captured context and incremented page`() {
-        val sheet = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReviewDetailSheet.kt"
-        ).readText().normalizeLines()
+        val sheet = reviewSource()
         val replyBlock = sheet.substringAfter("private fun loadReplies(parentKey: String)")
             .substringBefore("private fun buildDetailItemKey(")
         val jsBlock = replyBlock.substringAfter("if (source.isJsSource())")
@@ -107,6 +103,12 @@ class JsSourceReviewDispatchSourceTest {
     }
 
     private fun String.normalizeLines(): String = replace("\r\n", "\n")
+
+    /** 段评详情控制器已拆到 ReviewDetailController.kt：拼读同包两件，断言不放松。 */
+    private fun reviewSource(): String = listOf(
+        "src/main/java/io/legado/app/ui/book/read/ReviewDetailSheet.kt",
+        "src/main/java/io/legado/app/ui/book/read/ReviewDetailController.kt",
+    ).joinToString("\n") { projectFile(it).readText() }.normalizeLines()
 
     private fun projectFile(pathInApp: String): File {
         return listOf(File(pathInApp), File("app/$pathInApp"))

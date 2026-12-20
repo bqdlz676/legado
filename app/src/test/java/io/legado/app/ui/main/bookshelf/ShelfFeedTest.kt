@@ -19,12 +19,14 @@ import org.junit.Test
  */
 class ShelfFeedTest {
 
-    private fun book(url: String, type: Int, name: String = url): Book =
-        Book(bookUrl = url, name = name, type = type)
+    private fun book(url: String, type: Int, name: String = url, durChapterTime: Long = System.currentTimeMillis()): Book =
+        Book(bookUrl = url, name = name, type = type).apply {
+            this.durChapterTime = durChapterTime
+        }
 
     private val rootA = book("file:///root/a", BookType.text, "论语集注")
     private val rootB = book("file:///root/b", BookType.text, "诗经")
-    private val localA = book("file:///local/a", BookType.text or BookType.local, "庄子集释")
+    private val localA = book("file:///local/a", BookType.text or BookType.local, "唐诗集释")
     private val localB = book("file:///local/b", BookType.text or BookType.local, "孟子")
 
     @Test
@@ -75,5 +77,44 @@ class ShelfFeedTest {
         assertEquals(2, merged.size)
         assertFalse(merged.contains(rootB))
         assertFalse(merged.contains(localB))
+    }
+
+    @Test
+    fun `mergeSorted interleaves two desc runs keeping global desc order`() {
+        val root = listOf(
+            book("file:///root/a", BookType.text, "甲", 300),
+            book("file:///root/b", BookType.text, "乙", 100),
+        )
+        val local = listOf(
+            book("file:///local/a", BookType.text or BookType.local, "丙", 200),
+            book("file:///local/b", BookType.text or BookType.local, "丁", 0),
+        )
+        val merged = ShelfFeed.mergeSorted(root, local)
+        assertEquals(listOf("甲", "丙", "乙", "丁"), merged.map { it.name })
+    }
+
+    @Test
+    fun `mergeSorted keeps root ahead of local on equal timestamp`() {
+        val root = listOf(book("file:///root/a", BookType.text, "根", 100))
+        val local = listOf(book("file:///local/a", BookType.text or BookType.local, "本", 100))
+        val merged = ShelfFeed.mergeSorted(root, local)
+        assertEquals(listOf("根", "本"), merged.map { it.name })
+    }
+
+    @Test
+    fun `mergeSorted empty or single-sided stays conserved`() {
+        assertTrue(ShelfFeed.mergeSorted(emptyList(), emptyList()).isEmpty())
+        assertEquals(listOf(rootA), ShelfFeed.mergeSorted(listOf(rootA), emptyList()))
+        assertEquals(listOf(localA), ShelfFeed.mergeSorted(emptyList(), listOf(localA)))
+    }
+
+    @Test
+    fun `mergeSorted result does not alias inputs`() {
+        val root = mutableListOf(book("file:///root/a", BookType.text, "甲", 300))
+        val local = mutableListOf(book("file:///local/a", BookType.text or BookType.local, "本", 100))
+        val merged = ShelfFeed.mergeSorted(root, local)
+        root.add(rootB)
+        local.add(localB)
+        assertEquals(2, merged.size)
     }
 }

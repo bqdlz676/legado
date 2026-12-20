@@ -5,7 +5,9 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
  * 落文组件库 · Compose 侧 token 收口。
@@ -31,6 +33,9 @@ object ComponentTokens {
     val colorDivider: Color = Color(ComponentPalette.COLOR_DIVIDER)
     val colorGlow: Color = Color(ComponentPalette.COLOR_GLOW)
     val stoneBlue: Color = Color(ComponentPalette.STONE_BLUE)
+
+    /** 墨笔宽度预览条淡墨底（rgba(26,20,16,.20)，旧壳 0x331A1410 等值）。 */
+    val inkPreviewTrack: Color = Color(ComponentPalette.INK_PREVIEW_TRACK)
 
     // ── R60 对比度变体（转发 ComponentPalette 加深 / 可读档；主品牌色原值不动） ──
 
@@ -148,4 +153,31 @@ object ComponentTokens {
      * 两值不许互相借用。
      */
     val spaceBlock24: Dp = ComponentPalette.SPACE_2XL_DP.dp
+
+    // ── 间距补档（数值与原内联值逐字一致，观感不变；只收录各屏实用到的中间档） ──
+    val space6: Dp = 6.dp
+    val space10: Dp = 10.dp
+    val space14: Dp = 14.dp
+    val space22: Dp = 22.dp
+    val space28: Dp = 28.dp
+
+    // ── 字号阶梯（sp；档位值与既有内联取值逐一对齐，替换内联字面量不改观感） ──
+    val fontSize10: TextUnit = 10.sp
+    val fontSize11: TextUnit = 11.sp
+    val fontSize12: TextUnit = 12.sp
+    val fontSize12_5: TextUnit = 12.5.sp
+    val fontSize13: TextUnit = 13.sp
+    val fontSize13_5: TextUnit = 13.5.sp
+    val fontSize14: TextUnit = 14.sp
+    val fontSize14_5: TextUnit = 14.5.sp
+    val fontSize15: TextUnit = 15.sp
+    val fontSize16: TextUnit = 16.sp
+    val fontSize17: TextUnit = 17.sp
+    val fontSize18: TextUnit = 18.sp
+    val fontSize22: TextUnit = 22.sp
+    val fontSize34: TextUnit = 34.sp
+
+    /** 磨砂面板保底 tint 透明度：顶栏 / 底栏 / 铬条四处同值收口（0.72）。 */
+    val surfaceTintAlpha: Float = 0.72f
+
 }

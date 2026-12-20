@@ -27,6 +27,10 @@ object FieldGlowOverlay {
     /** 脉冲存活窗口：4 个 1200ms 周期，之后不再描边，避免常驻光圈抢地球本体。 */
     private const val PULSE_WINDOW_MS: Long = SkyParams.FIELD_PULSE_MS * 4
 
+    // 复用画笔 / 路径：本 overlay 只在宿主主线程绘制序列里被调用，属性逐帧重设，避免每帧 new 对象。
+    private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val ringPath = Path()
+
     /**
      * @param regionName 选中州域名；null / 空串不绘制
      * @param pulseStartMs 脉冲起算时刻（UTC 毫秒，与帧时钟一致）
@@ -49,13 +53,12 @@ object FieldGlowOverlay {
         if (elapsed < 0L || elapsed > PULSE_WINDOW_MS) return
 
         val breath = (1f + 0.12f * sin(elapsed * 2.0 * PI / SkyParams.FIELD_PULSE_MS)).toFloat()
-        val ring = Paint(Paint.ANTI_ALIAS_FLAG)
-        ring.color = skyArgb(GlobeTokens.colorGlow)
-        ring.style = Paint.Style.STROKE
-        ring.strokeWidth = 1.5f
-        val path = Path()
-        path.addCircle(w / 2f, h / 2f, PULSE_RADIUS_PX * breath, Path.Direction.CW)
-        canvas.drawPath(path, ring)
+        ringPaint.color = skyArgb(GlobeTokens.colorGlow)
+        ringPaint.style = Paint.Style.STROKE
+        ringPaint.strokeWidth = 1.5f
+        ringPath.reset()
+        ringPath.addCircle(w / 2f, h / 2f, PULSE_RADIUS_PX * breath, Path.Direction.CW)
+        canvas.drawPath(ringPath, ringPaint)
 
         // 州名竖排：14sp brandGold，落右侧安全边距内；逐字下行，不破版（§五.5、§十三.3）。
         labelPaint.textSize = SkyParams.STAR_LABEL_FONT_SP * density

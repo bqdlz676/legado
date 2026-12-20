@@ -1,6 +1,7 @@
 package io.legado.app.ui.map.globe.astro.data
 
 import android.content.res.AssetManager
+import io.legado.app.constant.AppLog
 import io.legado.app.data.entities.ConstellationLineEntity
 import io.legado.app.ui.map.globe.astro.layer.FieldEntry
 import java.io.File
@@ -129,7 +130,8 @@ object StarStoreProvider {
                 }
                 out
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            runCatching { AppLog.put("分野表解析失败，回落空表", e) }
             emptyList()
         }
     }
@@ -162,7 +164,8 @@ object StarStoreProvider {
                 }
             }
             map
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            runCatching { AppLog.put("星官成员表解析失败，回落空表", e) }
             emptyMap()
         }
     }
@@ -194,7 +197,8 @@ object StarStoreProvider {
                 }
                 out
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            runCatching { AppLog.put("西方星座连线解析失败，回落空表", e) }
             emptyList()
         }
     }

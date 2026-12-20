@@ -88,7 +88,7 @@ private fun DrawScope.drawBandFill(rect: Rect, shape: FillShape, fill: Color) {
 
 /**
  * 下划线：横排贴底、竖排贴左；线型按 [Underline.kind] 分支。
- * 线宽取 [UNDERLINE_STROKE_PX] px 常量（≈1.5dp @ 基线密度；未消费 `underline.width`，口径见规格.md §2）。
+ * 线宽取 [UNDERLINE_STROKE_PX] px 常量（固定 2px 线宽；未消费 `underline.width`，口径见规格.md §2）。
  */
 private fun DrawScope.drawUnderline(rect: Rect, underline: Underline, fallback: Color) {
     val color = if (underline.color != 0) Color(underline.color) else fallback.contrastSafe()

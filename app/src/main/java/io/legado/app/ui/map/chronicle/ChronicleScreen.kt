@@ -84,7 +84,7 @@ private fun ChroniclePanel() {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(28.dp),
+            .padding(ComponentTokens.space28),
     ) {
         PanelTitle("编年事件查阅")
         PanelHint("core ChronoscanHost：已知年按年升序，缺年落末尾标 Unknown；空 id / 空标签拒收，同 id 去重。")
@@ -136,7 +136,7 @@ private fun OmenPanel() {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(28.dp),
+            .padding(ComponentTokens.space28),
     ) {
         PanelTitle("谶兆异象查阅")
         PanelHint("core OmenreadHost：按内置征兆词表扫命中，记类别与可信度（0–100）；重叠命中贪心消解，词表缺失落 Failed。")

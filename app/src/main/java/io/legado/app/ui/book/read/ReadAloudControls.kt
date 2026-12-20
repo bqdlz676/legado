@@ -25,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -300,7 +301,13 @@ class ReadAloudControls(
 
     @Composable
     private fun BarContent() {
-        val snapshot = currentUiState()
+        // 快照按入参字段变化 remember 派生：任一字段不变则复用上次对象，避免每次重组都新建一份。
+        val snapshot = remember(
+            barVisible, showPause, compact, scale, pauseIconRes, pauseDescRes,
+            barWidthPx, barHeightPx, barOffsetX, barOffsetY, opacity, bgColor, fgColor,
+        ) {
+            currentUiState()
+        }
         Box(
             Modifier
                 .fillMaxSize()

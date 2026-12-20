@@ -110,7 +110,7 @@ internal fun EditorBody(state: InkContentEditState, scrollState: ScrollState) {
             .verticalScroll(scrollState),
         textStyle = TextStyle(
             color = ComponentTokens.textPrimary,
-            fontSize = 16.sp,
+            fontSize = ComponentTokens.fontSize16,
             fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             lineHeight = 26.sp,
         ),

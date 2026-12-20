@@ -16,8 +16,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.map.globe.GlobeTokens
 
 /**
@@ -122,7 +122,7 @@ internal fun SkyDeepPanel(report: SkyDeepBridge.DeepReport, modifier: Modifier =
                 text = "$aspectLabel　$chips",
                 style = TextStyle(
                     color = accent,
-                    fontSize = 12.sp,
+                    fontSize = ComponentTokens.fontSize12,
                     fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier.pointerInput(Unit) {
@@ -194,21 +194,21 @@ private fun groupShort(group: String): String = when {
 @Composable
 private fun primaryStyle() = TextStyle(
     color = Color(GlobeTokens.textPrimary),
-    fontSize = 12.sp,
+    fontSize = ComponentTokens.fontSize12,
     fontFamily = InkFonts.composeFamily,
 )
 
 @Composable
 private fun secondaryStyle() = TextStyle(
     color = Color(GlobeTokens.textTertiary),
-    fontSize = 12.sp,
+    fontSize = ComponentTokens.fontSize12,
     fontFamily = InkFonts.composeFamily,
 )
 
 @Composable
 private fun goldStyle() = TextStyle(
     color = Color(GlobeTokens.brandGold),
-    fontSize = 12.sp,
+    fontSize = ComponentTokens.fontSize12,
     fontFamily = InkFonts.composeFamily,
 )
 

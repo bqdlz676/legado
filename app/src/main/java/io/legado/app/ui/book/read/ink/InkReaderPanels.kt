@@ -109,7 +109,7 @@ private fun PageTurnRow(
             text = if (selected) "✓ $label" else label,
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
-                fontSize = 15.sp,
+                fontSize = ComponentTokens.fontSize15,
                 color = if (selected) ComponentTokens.textAccent else ComponentTokens.textPrimary,
             ),
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 10.dp),
@@ -343,7 +343,7 @@ private fun ActionRowLabel(text: String, color: Color = ComponentTokens.textSeco
         text = text,
         style = TextStyle(
             fontFamily = InkFonts.composeFamily,
-            fontSize = 12.sp,
+            fontSize = ComponentTokens.fontSize12,
             color = color,
         ),
         modifier = Modifier

@@ -61,7 +61,7 @@ fun InkBookSearchPanel(
                 modifier = Modifier.weight(1f),
                 textStyle = TextStyle(
                     color = ComponentTokens.textPrimary,
-                    fontSize = 14.sp,
+                    fontSize = ComponentTokens.fontSize14,
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
@@ -82,7 +82,7 @@ fun InkBookSearchPanel(
                 text = "命中 ${state.count} 处",
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
-                    fontSize = 13.sp,
+                    fontSize = ComponentTokens.fontSize13,
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
@@ -91,7 +91,7 @@ fun InkBookSearchPanel(
                     text = group.chapterTitle.ifBlank { "第 ${group.chapterIndex + 1} 章" },
                     style = TextStyle(
                         color = ComponentTokens.textSecondary,
-                        fontSize = 13.sp,
+                        fontSize = ComponentTokens.fontSize13,
                         fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                     ),
                     modifier = Modifier.padding(top = 4.dp),
@@ -126,7 +126,7 @@ private fun SearchHitRow(hit: BookSearchHit, onClick: () -> Unit) {
             text = annotated,
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
-                fontSize = 13.sp,
+                fontSize = ComponentTokens.fontSize13,
                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )

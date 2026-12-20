@@ -90,7 +90,16 @@ fun ReadStatsScreen(modifier: Modifier = Modifier) {
         }
     }
     LaunchedEffect(Unit) {
-        cumulative = withContext(Dispatchers.IO) { ReadStatsCumulative.load() }
+        cumulative = withContext(Dispatchers.IO) {
+            try {
+                ReadStatsCumulative.load()
+            } catch (e: CancellationException) {
+                // 离屏取消属正常协程退出，不吞进失败态，直接重抛（与上方报告装配同口径）。
+                throw e
+            } catch (e: Throwable) {
+                ReadStatsCumulative.Outcome.Failed("累计记录暂时无法读取，请稍后重试")
+            }
+        }
     }
     // 进场 spring：面板档；alpha 0→1、scale 0.96→1.0、上浮 14dp 由 [SpringEnterState] 派生，不另写补间曲线。
     // 弹簧档位由旧 EasternTokens.panelSpring 收口到 InkMotion.sheetSpring（同 0.72 阻尼 / 320 刚度）。

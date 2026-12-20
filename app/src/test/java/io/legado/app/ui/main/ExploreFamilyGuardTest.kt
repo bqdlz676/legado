@@ -30,7 +30,7 @@ class ExploreFamilyGuardTest {
     @Test
     fun `两屏源码经 InkFonts 槽位取族`() {
         val violations = mutableListOf<String>()
-        guardedSources.forEach { relative ->
+        familySources.forEach { relative ->
             val source = readSource(relative)
             if (!source.contains("InkFonts.")) violations.add("$relative 未引用 InkFonts 槽位")
         }
@@ -50,9 +50,18 @@ class ExploreFamilyGuardTest {
     }
 
     private companion object {
+        // 负向守护：拆分后发现页入口 / 列 / 骨架三段同包文件全覆盖，任一段都不许回流内联族字面量。
         val guardedSources = listOf(
             "io/legado/app/ui/main/library/ArtifactAtlasScreen.kt",
             "io/legado/app/ui/main/explore/InkExploreScreen.kt",
+            "io/legado/app/ui/main/explore/ExploreColumns.kt",
+            "io/legado/app/ui/main/explore/ExploreSkeleton.kt",
+        )
+
+        // 正向守护：实际渲染文字、需要走 InkFonts 槽位的文件；入口壳 / 骨架块不取族，不在此列。
+        val familySources = listOf(
+            "io/legado/app/ui/main/library/ArtifactAtlasScreen.kt",
+            "io/legado/app/ui/main/explore/ExploreColumns.kt",
         )
     }
 }

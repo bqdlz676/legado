@@ -254,7 +254,7 @@ private fun EditMessageBar(message: EditMessage) {
     }
     BasicText(
         text = message.text,
-        style = TextStyle(color = color, fontSize = 13.sp, fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY)),
+        style = TextStyle(color = color, fontSize = ComponentTokens.fontSize13, fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY)),
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
     )
 }
@@ -282,7 +282,7 @@ private fun DiscardConfirm(onKeep: () -> Unit, onDiscard: () -> Unit) {
                 text = context.getString(R.string.exit_no_save),
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
-                    fontSize = 15.sp,
+                    fontSize = ComponentTokens.fontSize15,
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.TITLE),
                     lineHeight = 24.sp,
                 ),

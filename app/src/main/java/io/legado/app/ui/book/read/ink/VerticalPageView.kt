@@ -147,6 +147,17 @@ class VerticalPageView @JvmOverloads constructor(
     /** 粒子表是否含运动分量；重建时算出，避免每帧 O(n) 遍历 any。 */
     private var particlesHaveMotion: Boolean = false
 
+    /** 墨爆 / 翻角 / 进度线几何 px 缓存：dpToPx 只在尺寸回填时算一次，避免每帧重复换算；未就位（极端首帧）才现算兜底。 */
+    private var glowRadiusBasePx: Float = 0f
+    private var ringRadiusBasePx: Float = 0f
+    private var fleckMinPx: Float = 0f
+    private var fleckMaxPx: Float = 0f
+    private var progressLineWidthPx: Float = 0f
+    private var peelStrokeWidthPx: Float = 0f
+
+    /** 墨爆辉光两停色数组复用：每帧只覆写停色，不再新建 intArrayOf。 */
+    private val burstGlowColors = IntArray(2)
+
     /** 章节氛围轮廓粒子层（§3.2）：按章节主题勾勒水墨轮廓；无主题数据时空层静默。 */
     private val atmosphereLayer = ChapterAtmosphereLayer(ATMOSPHERE_SEED)
 
@@ -326,6 +337,12 @@ class VerticalPageView @JvmOverloads constructor(
             // 半径 px 随尺寸回填重算；密度进程内不变，缓存后不再每帧走 dpToPx。
             minRadiusPx = InkTokens.PARTICLE_RADIUS_MIN_DP.value.dpToPx()
             maxRadiusPx = InkTokens.PARTICLE_RADIUS_MAX_DP.value.dpToPx()
+            glowRadiusBasePx = InkTokens.BURST_GLOW_RADIUS_DP.value.dpToPx()
+            ringRadiusBasePx = InkTokens.BURST_RING_RADIUS_DP.value.dpToPx()
+            fleckMinPx = InkTokens.BURST_FLECK_MIN_DP.value.dpToPx()
+            fleckMaxPx = InkTokens.BURST_FLECK_MAX_DP.value.dpToPx()
+            progressLineWidthPx = InkTokens.PROGRESS_LINE_WIDTH.value.dpToPx()
+            peelStrokeWidthPx = 2f.dpToPx()
             rebuildParticles()
             atmosphereLayer.onSizeChanged(w, h)
             onSizeChanged?.invoke(w, h)
@@ -512,15 +529,16 @@ class VerticalPageView @JvmOverloads constructor(
 
         // 暖金辉光：字心径向金晕，随扩散半径与透明度一起淡出；独立于墨色冲击环。
         // 辉光半径 / 峰值透明度收口 InkTokens，不取裸色。
-        val glowRadius = InkTokens.BURST_GLOW_RADIUS_DP.value.dpToPx() * ease
+        // shader 不做档位缓存：半径随 ease、透明度随 fade 连续变化，量化档位会改动平滑淡出的像素结果；
+        // 像素等价前提下只复用停色数组，shader 仍按帧重建。
+        val glowRadius = (if (glowRadiusBasePx > 0f) glowRadiusBasePx else InkTokens.BURST_GLOW_RADIUS_DP.value.dpToPx()) * ease
         val glowAlpha = (InkTokens.BURST_GLOW_ALPHA * fade).coerceIn(0f, 1f)
         if (glowRadius > 0f) {
+            burstGlowColors[0] = InkTokens.BRAND_GOLD.copy(alpha = glowAlpha).toArgb()
+            burstGlowColors[1] = InkTokens.BRAND_GOLD.copy(alpha = 0f).toArgb()
             glowPaint.shader = RadialGradient(
                 burstCenterX, burstCenterY, glowRadius,
-                intArrayOf(
-                    InkTokens.BRAND_GOLD.copy(alpha = glowAlpha).toArgb(),
-                    InkTokens.BRAND_GOLD.copy(alpha = 0f).toArgb(),
-                ),
+                burstGlowColors,
                 null,
                 Shader.TileMode.CLAMP,
             )
@@ -528,14 +546,14 @@ class VerticalPageView @JvmOverloads constructor(
             glowPaint.shader = null
         }
 
-        val ringRadius = InkTokens.BURST_RING_RADIUS_DP.value.dpToPx() * ease
+        val ringRadius = (if (ringRadiusBasePx > 0f) ringRadiusBasePx else InkTokens.BURST_RING_RADIUS_DP.value.dpToPx()) * ease
         burstPaint.color = inkArgb
         burstPaint.alpha = ((fade) * 0.18f * 255).roundToInt().coerceIn(0, 255)
         canvas.drawCircle(burstCenterX, burstCenterY, ringRadius, burstPaint)
 
         val minSide = min(width, height).toFloat()
-        val minFleck = InkTokens.BURST_FLECK_MIN_DP.value.dpToPx()
-        val maxFleck = InkTokens.BURST_FLECK_MAX_DP.value.dpToPx()
+        val minFleck = if (fleckMinPx > 0f) fleckMinPx else InkTokens.BURST_FLECK_MIN_DP.value.dpToPx()
+        val maxFleck = if (fleckMaxPx > 0f) fleckMaxPx else InkTokens.BURST_FLECK_MAX_DP.value.dpToPx()
         val goldArgb = InkTokens.BRAND_GOLD.toArgb()
         for (fleck in burstFlecks) {
             val dist = fleck.distanceRatio * minSide * ease
@@ -552,7 +570,7 @@ class VerticalPageView @JvmOverloads constructor(
     // ── §3.1 右缘进度线 ──────────────────────────────────────────────
 
     private fun drawProgressLine(canvas: Canvas, w: Int, h: Int, progress: Float) {
-        val lineWidth = InkTokens.PROGRESS_LINE_WIDTH.value.dpToPx()
+        val lineWidth = if (progressLineWidthPx > 0f) progressLineWidthPx else InkTokens.PROGRESS_LINE_WIDTH.value.dpToPx()
         val x = w - lineWidth / 2f
         val clamped = progress.coerceIn(0f, 1f)
         // 未读：云灰（textTertiary）通底
@@ -594,7 +612,7 @@ class VerticalPageView @JvmOverloads constructor(
 
         // 折痕发丝线：标出纸角折起的棱边。
         shadowPaint.style = Paint.Style.STROKE
-        shadowPaint.strokeWidth = 2f.dpToPx()
+        shadowPaint.strokeWidth = if (peelStrokeWidthPx > 0f) peelStrokeWidthPx else 2f.dpToPx()
         shadowPaint.color = inkArgbWithAlpha(InkTokens.PEEL_SHADOW_ALPHA * progress)
         canvas.drawLine(
             w - peel, h.toFloat(),
@@ -644,9 +662,15 @@ class VerticalPageView @JvmOverloads constructor(
     private fun metricsFor(sizePx: Float, cellTypeface: Typeface?, fakeBold: Boolean): Paint.FontMetrics {
         val key = MetricsKey(sizePx, cellTypeface, fakeBold)
         metricsCache[key]?.let { return it }
-        // 测量前把加粗口径对齐绘制处，避免标题 / 正文交替测量串口径。
+        // 测量前把加粗口径对齐绘制处，避免标题 / 正文交替测量串口径；测量后在 finally 复位原状态，
+        // 不再依赖绘制入口每格先复位，防止脱离 drawCell 的新测量调用点残留加粗状态。
+        val prevBold = textPaint.isFakeBoldText
         textPaint.isFakeBoldText = fakeBold
-        val fm = textPaint.fontMetrics
+        val fm = try {
+            textPaint.fontMetrics
+        } finally {
+            textPaint.isFakeBoldText = prevBold
+        }
         if (metricsCache.size >= MEASURE_CACHE_CAPACITY) metricsCache.clear()
         metricsCache[key] = fm
         return fm
@@ -656,8 +680,13 @@ class VerticalPageView @JvmOverloads constructor(
     private fun advanceFor(ch: Char, sizePx: Float, cellTypeface: Typeface?, fakeBold: Boolean): Float {
         val key = AdvanceKey(sizePx, cellTypeface, ch.code, fakeBold)
         advanceCache[key]?.let { return it }
+        val prevBold = textPaint.isFakeBoldText
         textPaint.isFakeBoldText = fakeBold
-        val advance = textPaint.measureText(singleChar, 0, 1)
+        val advance = try {
+            textPaint.measureText(singleChar, 0, 1)
+        } finally {
+            textPaint.isFakeBoldText = prevBold
+        }
         if (advanceCache.size >= MEASURE_CACHE_CAPACITY) advanceCache.clear()
         advanceCache[key] = advance
         return advance

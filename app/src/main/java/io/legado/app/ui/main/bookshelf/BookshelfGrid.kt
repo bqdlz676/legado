@@ -42,7 +42,6 @@ import io.legado.app.ui.components.shelfColumnCount
 import io.legado.app.ui.card.EmptyKind
 import io.legado.app.ui.card.EmptyStateCard
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.platform.LocalDensity
 import kotlin.math.roundToInt
 
@@ -106,10 +105,10 @@ internal fun ShelfGrid(
         state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(
-            start = 16.dp,
-            end = 16.dp,
-            top = 16.dp,
-            bottom = 28.dp,
+            start = ComponentTokens.spaceXl,
+            end = ComponentTokens.spaceXl,
+            top = ComponentTokens.spaceXl,
+            bottom = ComponentTokens.space28,
         ),
         // R-V-1398 / R-S-932：卡片间距 cardGap 12dp，横纵同值（sp_24 是区块间距，不是卡片行距）。
         horizontalArrangement = Arrangement.spacedBy(CardTokens.cardGap),

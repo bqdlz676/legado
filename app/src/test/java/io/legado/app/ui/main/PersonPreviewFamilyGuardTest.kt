@@ -49,7 +49,7 @@ class PersonPreviewFamilyGuardTest {
 
     private companion object {
         val screenSources = listOf(
-            "io/legado/app/ui/main/PersonDetailActivity.kt",
+            "io/legado/app/ui/main/PersonDetailComponents.kt",
             "io/legado/app/ui/config/preview/PreviewSheets.kt",
         )
     }

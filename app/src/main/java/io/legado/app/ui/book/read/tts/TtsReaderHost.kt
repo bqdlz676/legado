@@ -26,8 +26,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.legado.app.audio.TtsBoundary
 import io.legado.app.audio.TtsBoundaryMessage
 import io.legado.app.audio.TtsEngineBridge
@@ -257,8 +255,8 @@ class TtsReaderHost(private val activity: Activity) {
                     RoundedCornerShape(ComponentTokens.toastRadius),
                 )
                 .clickable { openPanel() }
-                // 横向 16dp 取 spaceXl；纵向 10dp 无对应间距档，保留直写。
-                .padding(horizontal = ComponentTokens.spaceXl, vertical = 10.dp),
+                // 横向 16dp 取 spaceXl；纵向 10dp 取 space10（朗读折叠入口专用增补档）。
+                .padding(horizontal = ComponentTokens.spaceXl, vertical = ComponentTokens.space10),
             contentAlignment = Alignment.Center,
         ) {
             BasicText(
@@ -266,7 +264,7 @@ class TtsReaderHost(private val activity: Activity) {
                 style = TextStyle(
                     // 入口文案取主字档 textPrimary；适用条件：折叠态唯一主入口标签。
                     color = ComponentTokens.textPrimary,
-                    fontSize = 14.sp,
+                    fontSize = ComponentTokens.fontSize14,
                     fontWeight = FontWeight.Medium,
                 ),
             )

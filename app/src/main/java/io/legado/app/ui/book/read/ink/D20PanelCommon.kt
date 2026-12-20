@@ -45,7 +45,7 @@ internal fun D20SectionTitle(
         text = text,
         style = TextStyle(
             color = ComponentTokens.textSecondary,
-            fontSize = 14.sp,
+            fontSize = ComponentTokens.fontSize14,
             fontFamily = TypographyTokens.resolveFamily(TypographyTokens.TITLE),
             fontWeight = FontWeight.Medium,
         ),
@@ -87,7 +87,7 @@ internal fun HorizontalEmptyHintBlock(
             text = hint.title,
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
-                fontSize = 14.sp,
+                fontSize = ComponentTokens.fontSize14,
                 fontFamily = InkFonts.composeFamily,
                 fontWeight = FontWeight.Medium,
             ),
@@ -96,7 +96,7 @@ internal fun HorizontalEmptyHintBlock(
             text = hint.detail,
             style = TextStyle(
                 color = ComponentTokens.textTertiary,
-                fontSize = 12.sp,
+                fontSize = ComponentTokens.fontSize12,
                 fontFamily = InkFonts.composeFamily,
             ),
         )

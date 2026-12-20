@@ -3,9 +3,7 @@ package io.legado.app.ui.book.read.ink
 import android.view.ViewGroup
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -19,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -28,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import io.legado.app.ui.book.read.page.ContentTextView
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
 import kotlinx.coroutines.delay
+import io.legado.app.ui.components.ComponentTokens
 
 /** 重试在途宽限（ms）：超时后入口自动复位，防止失败重试把按钮永久卡死在「重试中」。 */
 private const val RETRY_GRACE_MS = 2_000L
@@ -147,27 +145,11 @@ fun InkTextPageSurface(
                 }
             }
             // 两行分字号：标题略大于说明，说明用纸面次要色；行距放宽，避免两行挤成一块。
-            Column(
+            InkEmptyHintBlock(
+                title = hint.title,
+                detail = hint.detail,
                 modifier = Modifier.align(Alignment.Center),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                BasicText(
-                    text = hint.title,
-                    style = TextStyle(
-                        fontFamily = InkFonts.composeFamily,
-                        fontSize = 15.sp,
-                        color = palette.ink,
-                    ),
-                )
-                BasicText(
-                    text = hint.detail,
-                    style = TextStyle(
-                        fontFamily = InkFonts.composeFamily,
-                        fontSize = 12.5.sp,
-                        color = palette.muted,
-                    ),
-                )
                 // 仅 retryable=true 出可点入口；false 三态绝不渲染（可见性裁决在 InkEmptyRetryPolicy）。
                 if (InkEmptyRetryPolicy.visible(hint)) {
                     RetryEntry(
@@ -208,7 +190,7 @@ private fun RetryEntry(
             .padding(horizontal = 18.dp, vertical = 12.dp),
         style = TextStyle(
             fontFamily = InkFonts.composeFamily,
-            fontSize = 14.sp,
+            fontSize = ComponentTokens.fontSize14,
             color = if (pending) palette.muted else palette.gold,
         ),
     )

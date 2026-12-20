@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui2.typo.typeface.TypographyTokens
 import io.legado.app.ui.components.InkButtonVariant
+import io.legado.app.ui.components.ComponentTokens
 
 /**
  * 脚注正文浮层（A7）：正文点上标后**在正文页上**直接可见，不依赖阅读设置半屏。
@@ -74,7 +75,7 @@ fun InkFootnoteOverlay(
                 text = InkFootnoteCore.panelTitle(opened.entry),
                 style = TextStyle(
                     color = palette.muted,
-                    fontSize = 13.sp,
+                    fontSize = ComponentTokens.fontSize13,
                     fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
@@ -90,7 +91,7 @@ fun InkFootnoteOverlay(
                         text = opened.entry.text,
                         style = TextStyle(
                             color = palette.ink,
-                            fontSize = 14.sp,
+                            fontSize = ComponentTokens.fontSize14,
                             fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                         ),
                     )

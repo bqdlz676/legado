@@ -138,9 +138,10 @@ class ReviewDetailMediaSourceTest {
         assertTrue(source.contains("releaseAudioPlayer()"))
     }
 
-    private fun sheetSource(): String = projectFile(
-        "src/main/java/io/legado/app/ui/book/read/ReviewDetailSheet.kt"
-    ).readText().replace("\r\n", "\n")
+    private fun sheetSource(): String = listOf(
+        "src/main/java/io/legado/app/ui/book/read/ReviewDetailSheet.kt",
+        "src/main/java/io/legado/app/ui/book/read/ReviewDetailController.kt",
+    ).joinToString("\n") { projectFile(it).readText() }.replace("\r\n", "\n")
 
     private fun projectFile(pathInApp: String): File {
         return listOf(File(pathInApp), File("app/$pathInApp"))

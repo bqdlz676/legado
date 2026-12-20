@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.components.ComponentTokens
 
 /**
  * 批注（笔记）编辑对话框（选中段链路配套面）。
@@ -90,7 +91,7 @@ fun InkNoteDialog(
                 text = h.bookText,
                 style = TextStyle(
                     color = InkTokens.TEXT_SECONDARY,
-                    fontSize = 14.sp,
+                    fontSize = ComponentTokens.fontSize14,
                     fontFamily = InkFonts.composeFamily,
                 ),
                 maxLines = EXCERPT_MAX_LINES,
@@ -113,7 +114,7 @@ fun InkNoteDialog(
                 .padding(vertical = 4.dp),
             textStyle = TextStyle(
                 color = InkTokens.TEXT_PRIMARY,
-                fontSize = 15.sp,
+                fontSize = ComponentTokens.fontSize15,
                 fontFamily = InkFonts.composeFamily,
             ),
             maxLines = NOTE_MAX_LINES,
@@ -127,7 +128,7 @@ fun InkNoteDialog(
                 text = "${noteText.length}/${InkHighlightCore.MAX_NOTE_LENGTH}",
                 style = TextStyle(
                     color = if (noteAtLimit) InkTokens.TEXT_ACCENT else InkTokens.TEXT_TERTIARY,
-                    fontSize = 12.sp,
+                    fontSize = ComponentTokens.fontSize12,
                     fontFamily = InkFonts.composeFamily,
                 ),
             )
@@ -169,7 +170,7 @@ private fun SectionLabel(text: String) {
         text = text,
         style = TextStyle(
             color = InkTokens.TEXT_TERTIARY,
-            fontSize = 13.sp,
+            fontSize = ComponentTokens.fontSize13,
             fontFamily = InkFonts.composeFamily,
         ),
     )
@@ -210,7 +211,7 @@ private fun DialogAction(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
             style = TextStyle(
                 color = contentColor,
-                fontSize = 14.sp,
+                fontSize = ComponentTokens.fontSize14,
                 fontFamily = InkFonts.composeFamily,
             ),
         )
