@@ -1,6 +1,7 @@
 package io.legado.app.service
 
 import android.app.PendingIntent
+import android.os.Handler
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import io.legado.app.R
@@ -50,7 +51,10 @@ class TTSReadAloudService : BaseReadAloudService() {
     private val ttsUtteranceListener = TTSUtteranceListener()
     private var speakJob: Coroutine<*>? = null
     private val playbackSessionId = AtomicLong()
-    private val callbackHandler by lazy { buildMainHandler() }
+    // 懒建主线程 Handler：用可空引用显式持有，onDestroy 才能只清已创建的那一个（lazy val 不支持 ::isInitialized）。
+    private var callbackHandlerRef: Handler? = null
+    private val callbackHandler: Handler
+        get() = callbackHandlerRef ?: buildMainHandler().also { callbackHandlerRef = it }
     private val TAG = "TTSReadAloudService"
 
     override fun onCreate() {
@@ -65,9 +69,8 @@ class TTSReadAloudService : BaseReadAloudService() {
 
     override fun onDestroy() {
         // 先摘掉主线程残留回调：晚到 Runnable 不再持已销毁服务实例；清消息早于 TTS 关停，断链后无新入队。
-        if (this::callbackHandler.isInitialized) {
-            callbackHandler.removeCallbacksAndMessages(null)
-        }
+        callbackHandlerRef?.removeCallbacksAndMessages(null)
+        callbackHandlerRef = null
         clearTTS()
         super.onDestroy()
     }
