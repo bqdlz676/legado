@@ -168,13 +168,17 @@ class AddToBookshelfDialog() : DialogFragment() {
                 }
                 appDb.bookSourceDao.hasBookUrlPattern.forEach { source ->
                     try {
-                        val bs = source.getBookSource()!!
-                        if (bookUrl.matches(bs.bookUrlPattern!!.toRegex())) {
+                        // 部件反序列化缺失 / 正则为空时直接跳过，不再用 !! 踩 NPE
+                        val bs = source.getBookSource() ?: return@forEach
+                        val pattern = bs.bookUrlPattern
+                        if (!pattern.isNullOrBlank() && bookUrl.matches(pattern.toRegex())) {
                             getBookInfo(bookUrl, bs)?.let { book ->
                                 return@execute book
                             }
                         }
-                    } catch (_: Exception) {
+                    } catch (e: Exception) {
+                        // 空部件 / 非法正则 / 解析异常留痕：跳过该源继续匹配，避免静默跳过无法排障
+                        AppLog.put("匹配书源 ${source.bookSourceUrl} 失败", e)
                     }
                 }
                 throw NoStackTraceException("未找到匹配书源")

@@ -109,6 +109,9 @@ object AppWebDav {
                 defaultBookWebDav = RemoteBookWebDav(rootBooksUrl, mAuthorization)
                 authorization = mAuthorization
             }
+        }.onFailure {
+            // 鉴权 / 建目录 / 断网异常留痕：失败后仍留在未配置态，便于排障区分口令错、断网还是建目录被拒
+            AppLog.put("WebDav 装配失败\n${it.localizedMessage}", it)
         }
     }
 

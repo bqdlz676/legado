@@ -459,12 +459,14 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
         }
         execute {
             val suffix = archiveEntryName.substringAfterLast(".")
-            LocalBook.importArchiveFile(
+            val books = LocalBook.importArchiveFile(
                 archiveFileUri,
                 currentBook.getExportFileName(suffix)
             ) {
                 it.contains(archiveEntryName)
-            }.first()
+            }
+            // 解包无产出 / 条目名不匹配时空列表不进成功回调，交 onError 给可读失败文案
+            books.firstOrNull() ?: throw NoStackTraceException("归档内未找到所选条目")
         }.onSuccess {
             val book = changeToLocalBook(it)
             success?.invoke(book)

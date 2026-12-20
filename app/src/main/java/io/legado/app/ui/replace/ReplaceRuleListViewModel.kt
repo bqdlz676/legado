@@ -86,11 +86,19 @@ class ReplaceRuleListViewModel(application: Application) : BaseViewModel(applica
         viewModelScope.launch {
             appDb.replaceRuleDao.flowGroups()
                 .flowOn(Dispatchers.IO)
+                .catch { error ->
+                    AppLog.put("替换规则分组刷新出错", error)
+                    // 分组流独立降级空组，不污染规则主态；空组由 UI 隐藏组筛选项
+                    _uiState.update { it.copy(groups = emptyList()) }
+                }
                 .collect { groups -> _uiState.update { it.copy(groups = groups) } }
         }
     }
 
-    fun retry() = observeRules()
+    fun retry() {
+        observeRules()
+        observeGroups()
+    }
 
     fun setQuery(query: String) {
         val filter = currentFilter(query)

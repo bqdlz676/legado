@@ -49,6 +49,15 @@ class ExploreShowViewModel(application: Application) : BaseViewModel(application
     var readRecordIndex: ReadRecordIndex = ReadRecordIndex.EMPTY
         private set
 
+    // 两个徽标集合的流失败标记：异常后保留上次有效值，getter 回落不显示角标，避免按空值误判
+    @Volatile
+    var recordsBroken = false
+        private set
+
+    @Volatile
+    var bookshelfBroken = false
+        private set
+
     val upAdapterLiveData = MutableLiveData<String>()
     internal val booksData = MutableLiveData<ExploreListState>()
     internal val categoryData = MutableLiveData<ExploreCategory>()
@@ -74,8 +83,10 @@ class ExploreShowViewModel(application: Application) : BaseViewModel(application
             //阅读记录会在阅读后变化,用流监听保证返回发现列表时是最新的
             appDb.readRecordDao.flowBooks().distinctUntilChanged().catch {
                 AppLog.put("发现列表界面获取阅读记录失败\n${it.localizedMessage}", it)
+                recordsBroken = true
             }.collect {
                 readRecordIndex = ReadRecordIndex.of(it)
+                recordsBroken = false
                 upAdapterLiveData.postValue("hasReadRecord")
             }
         }.onError {
@@ -93,9 +104,11 @@ class ExploreShowViewModel(application: Application) : BaseViewModel(application
                 keys
             }.catch {
                 AppLog.put("发现列表界面获取书籍数据失败\n${it.localizedMessage}", it)
+                bookshelfBroken = true
             }.collect {
                 bookshelf.clear()
                 bookshelf.addAll(it)
+                bookshelfBroken = false
                 upAdapterLiveData.postValue("isInBookshelf")
             }
         }.onError {
@@ -371,6 +384,8 @@ class ExploreShowViewModel(application: Application) : BaseViewModel(application
     }
 
     fun isInBookShelf(book: SearchBook): Boolean {
+        // 集合流失败时徽标回落不显示，不按空集合误判不在架
+        if (bookshelfBroken) return false
         val name = book.name
         val author = book.author
         val bookUrl = book.bookUrl
@@ -382,6 +397,8 @@ class ExploreShowViewModel(application: Application) : BaseViewModel(application
         if (!AppConfig.showSearchReadRecord) {
             return false
         }
+        // 记录流失败时徽标回落不显示，不按空索引误判未读
+        if (recordsBroken) return false
         return readRecordIndex.contains(book.name, book.author)
     }
 

@@ -352,10 +352,13 @@ class SourceEditViewModel(application: Application) : BaseViewModel(application)
             text.isJsonArray() -> {
                 if (text.contains("ruleSearchUrl") || text.contains("ruleFindUrl")) {
                     val items: List<Map<String, Any>> = jsonPath.parse(text).read("$")
+                    // 空数组 `[]` 无首元素，越界前先收口为可读异常；JSON 语法错误仍由 getOrThrow 上抛
+                    if (items.isEmpty()) throw NoStackTraceException("导入内容为空书源")
                     val jsonItem = jsonPath.parse(items[0])
                     ImportOldData.fromOldBookSource(jsonItem)
                 } else {
-                    GSON.fromJsonArray<BookSource>(text).getOrThrow()[0]
+                    GSON.fromJsonArray<BookSource>(text).getOrThrow()
+                        .getOrNull(0) ?: throw NoStackTraceException("导入内容为空书源")
                 }
             }
 
