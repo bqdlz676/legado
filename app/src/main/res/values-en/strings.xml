@@ -536,7 +536,6 @@
     <string name="folder_chooser">Folder selection</string>
     <string name="bottom_line">I AM OVER!</string>
     <string name="change_cover_source">Change origin</string>
-    <string name="select_local_image">Local image</string>
     <string name="book_type">Type:</string>
     <string name="to_backstage">Background</string>
     <string name="importing">Importing</string>
@@ -1380,7 +1379,6 @@
     <string name="recall_action_rank">Rank</string>
     <string name="recall_action_sample">Sample</string>
     <string name="recall_action_reset">Reset</string>
-    <string name="recall_label_ranking">Ranking</string>
     <string name="recall_label_score">Score</string>
     <string name="recall_label_sources">Sources</string>
     <string name="recall_hint_draft">One hit per line: bookId,field(title/author/body),source</string>

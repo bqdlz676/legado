@@ -108,31 +108,4 @@
         <item name="android:textSize">12sp</item>
     </style>
 
-    <style name="InkToolButton">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:paddingStart">10dp</item>
-        <item name="android:paddingEnd">10dp</item>
-        <item name="android:paddingTop">6dp</item>
-        <item name="android:paddingBottom">6dp</item>
-        <item name="android:textSize">13sp</item>
-        <item name="android:textColor">@color/ink_text_primary</item>
-        <item name="android:gravity">center</item>
-    </style>
-
-    <!-- 落文底部导航文字：宋体、微字距 -->
-    <style name="InkBottomText" parent="TextAppearance.Material3.LabelMedium">
-        <item name="android:fontFamily">serif</item>
-        <item name="android:textSize">10sp</item>
-        <item name="android:letterSpacing">0.08</item>
-        <item name="android:textStyle">normal</item>
-    </style>
-
-    <!-- 落文顶部题签：宋体、朱砂下划线 -->
-    <style name="InkTabText" parent="TextAppearance.Material3.TitleSmall">
-        <item name="android:fontFamily">serif</item>
-        <item name="android:textSize">13sp</item>
-        <item name="android:letterSpacing">0.06</item>
-        <item name="android:textStyle">normal</item>
-    </style>
 </resources>

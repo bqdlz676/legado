@@ -91,12 +91,6 @@
         <attr name="android:summary" />
     </declare-styleable>
 
-    <declare-styleable name="RefreshLayout">
-        <attr name="layout_refresh_empty" format="reference" />
-        <attr name="layout_refresh_error" format="reference" />
-        <attr name="layout_refresh_loading" format="reference" />
-    </declare-styleable>
-
     <declare-styleable name="FastScroller">
         <attr name="fadeScrollbar" format="boolean" />
         <attr name="showBubble" format="boolean" />
@@ -133,15 +127,6 @@
         <attr name="civ_circle_background_color" format="color" />
         <attr name="text" format="string" />
         <attr name="textColor" format="color" />
-    </declare-styleable>
-
-    <declare-styleable name="Battery">
-        <attr name="batteryOrientation">
-            <enum name="horizontal" value="0" />
-            <enum name="vertical" value="1" />
-        </attr>
-        <attr name="batteryColor" format="color" />
-        <attr name="batteryPower" format="integer" />
     </declare-styleable>
 
     <declare-styleable name="AccentBgTextView">

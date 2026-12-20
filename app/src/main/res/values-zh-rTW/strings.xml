@@ -409,7 +409,6 @@
     <string name="folder_chooser">資料夾選擇</string>
     <string name="bottom_line">我是有底線的</string>
     <string name="change_cover_source">封面換源</string>
-    <string name="select_local_image">本機圖片</string>
     <string name="book_type">類型：</string>
     <string name="to_backstage">後台</string>
     <string name="importing">正在匯入</string>
