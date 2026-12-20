@@ -73,7 +73,7 @@ class SnapshotLineTest {
         // 内容不同不等；非 List 类型 / null 不等。
         assertFalse(line == diff)
         assertFalse(line == null)
-        assertFalse(line == "not-a-list")
+        assertFalse(line.equals("not-a-list"))
     }
 
     @Test
