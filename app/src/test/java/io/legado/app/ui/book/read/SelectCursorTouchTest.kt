@@ -130,8 +130,8 @@ class SelectCursorTouchTest {
         // 旧 activity_book_read.xml 已随 Compose 壳删除；左右光标改在 ReadBookActivity 内程序化
         // 创建，内边距口径不变：外侧 20dp、底部 16dp、无顶部/通用/起始/结束 padding。
         val activitySource = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
-        val left = activitySource.substringAfter("private val cursorLeft").substringBefore("private val cursorRight")
-        val right = activitySource.substringAfter("private val cursorRight").substringBefore("override val readMenu")
+        val left = activitySource.substringAfter("internal val cursorLeft").substringBefore("internal val cursorRight")
+        val right = activitySource.substringAfter("internal val cursorRight").substringBefore("override val readMenu")
         assertTrue(left.contains("setPadding(${padOuter}.dpToPx(), 0, 0, ${padBottom}.dpToPx())"))
         assertFalse(left.contains("setPadding(0, 0,"))
         assertTrue(right.contains("setPadding(0, 0, ${padOuter}.dpToPx(), ${padBottom}.dpToPx())"))
@@ -143,16 +143,16 @@ class SelectCursorTouchTest {
         assertTrue(cursorIcon.contains("android:width=\"${icon}dp\""))
         assertTrue(cursorIcon.contains("android:height=\"${icon}dp\""))
 
-        val activity = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
-        val handleTouch = activity.substringAfter("override fun onTouch(v: View, event: MotionEvent)")
-            .substringBefore("override fun upSelectedStart")
+        val controller = source("app/src/main/java/io/legado/app/ui/book/read/SelectionController.kt")
+        val handleTouch = controller.substringAfter("internal fun onTouch(v: View, event: MotionEvent)")
+            .substringBefore("internal fun upSelectedStart")
         assertTrue(handleTouch.contains("SelectCursorGeometry.touchOffset(event.x"))
         assertTrue(handleTouch.contains("SelectCursorGeometry.touchOffset(event.y"))
         assertTrue(handleTouch.contains("event.rawX + cursorTouchOffsetX"))
         assertFalse(handleTouch.contains("cursorLeft.width"))
         assertFalse(handleTouch.contains("cursorRight.width"))
-        val placement = activity.substringAfter("override fun upSelectedStart")
-            .substringBefore("override fun onCancelSelect")
+        val placement = controller.substringAfter("internal fun upSelectedStart")
+            .substringBefore("internal fun onCancelSelect")
         assertTrue(placement.contains("SelectCursorGeometry.startCursorX("))
         assertTrue(placement.contains("SelectCursorGeometry.endCursorX("))
     }

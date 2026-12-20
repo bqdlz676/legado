@@ -327,9 +327,9 @@ class PullBookmarkGestureTest {
             .substringBefore("fun fillPage")
             .contains("dismissTextMagnifier()"))
 
-        val activity = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
-        val handleTouch = activity.substringAfter("override fun onTouch(v: View, event: MotionEvent)")
-            .substringBefore("override fun upSelectedStart")
+        val activity = selectionSource()
+        val handleTouch = activity.substringAfter("internal fun onTouch(v: View, event: MotionEvent)")
+            .substringBefore("internal fun upSelectedStart")
         assertTrue(handleTouch.contains("readView.selectStartMoveAtRaw("))
         assertTrue(handleTouch.contains("readView.selectEndMoveAtRaw("))
         val finishHandleDrag = handleTouch.substringAfter(
@@ -353,4 +353,11 @@ class PullBookmarkGestureTest {
      */
     private fun bookmarkSource(): String =
         source("app/src/main/java/io/legado/app/ui/book/read/BookmarkController.kt")
+
+    /**
+     * 选区/光标手势已拆到 SelectionController.kt：onTouch 段直读控制器单件，
+     * 避免 Activity 委托行先命中把切段撑过整份 Activity 源码。
+     */
+    private fun selectionSource(): String =
+        source("app/src/main/java/io/legado/app/ui/book/read/SelectionController.kt")
 }

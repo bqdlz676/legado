@@ -29,14 +29,19 @@ class HighlightRuleUiContractTest {
 
     @Test
     fun `reading actions use the themed popup menu`() {
-        val activity = projectFile(
+        val controller = projectFile(
+            "src/main/java/io/legado/app/ui/book/read/HighlightController.kt"
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val activity = controller + "\n" + projectFile(
             "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
 
         assertTrue(activity.contains("ACTION_HIGHLIGHT_CREATE_RULE"))
-        assertTrue(activity.contains("popupActionMenu(this)"))
+        assertTrue(activity.contains("popupActionMenu(activity)"))
         assertFalse(activity.contains("private var highlightActionMenu:"))
         assertFalse(activity.contains("HighlightRulePopup(this"))
     }

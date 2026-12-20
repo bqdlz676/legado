@@ -281,7 +281,7 @@ class ReadBookActivity : BaseReadBookActivity(),
                 }
             }
         }
-    private val replaceActivity =
+    internal val replaceActivity =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
             if (it.resultCode == RESULT_OK) {
                 viewModel.replaceRuleChanged()
@@ -327,7 +327,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     private var replacePreviewJob: Job? = null
     private var replacePreviewGeneration = 0L
     private var tts: TTS? = null
-    val textActionMenu: TextActionMenu by lazy {
+    internal val textActionMenu: TextActionMenu by lazy {
         TextActionMenu(this, this)
     }
 
@@ -337,12 +337,14 @@ class ReadBookActivity : BaseReadBookActivity(),
      */
     private val readerSheetState = ReaderSheetState()
 
-    /** 按域拆出的子系统控制器：评论摘要 / 书签 / 墨笔工具条 / 全文搜索 / 阅读菜单，装配与回调仍归本 Activity。 */
+    /** 按域拆出的子系统控制器：评论摘要 / 书签 / 墨笔工具条 / 全文搜索 / 阅读菜单 / 选区光标菜单 / 高亮注记，装配与回调仍归本 Activity。 */
     internal val reviewSummaryCoordinator = ReviewSummaryCoordinator(this)
     private val bookmarkController = BookmarkController(this)
     private val inkToolbarController = InkToolbarController(this)
     private val searchController = SearchController(this)
     private val readerMenuController = ReaderMenuController(this)
+    internal val selectionController = SelectionController(this)
+    internal val highlightController = HighlightController(this)
 
     // ── Compose 壳镜像：章 / 页 / 进度 / 日夜真值仍在 ReadBook / ReadBookConfig / AppConfig，
     // 这里只做组合回灌；不新增 VM 依赖，回调从本 Activity 既有方法透传。 ──
@@ -392,7 +394,7 @@ class ReadBookActivity : BaseReadBookActivity(),
      * 章句注释条壳层状态（规格 §8）：开合 / 注本勾选 / 当前注文；注释表与偏移真值在 ReadBook /
      * 引擎，本状态件只持 Compose 可观察态，命中与拼接经 [refreshAnnotationBar] 回灌。
      */
-    private val annotationBarState = AnnotationBarState()
+    internal val annotationBarState = AnnotationBarState()
 
     /**
      * B30 宿主级批注弹窗离场闸：弹窗在场（OPEN）或离场动画段（EXITING）内，宿主再次发起
@@ -400,7 +402,7 @@ class ReadBookActivity : BaseReadBookActivity(),
      * （B30 起继承纯 JVM 基类 [io.legado.app.ui.book.read.ink.SheetExitPhaseGate]），
      * 与弹窗实例内守卫同口径；阶段镜像由 onCreate 注册的 Fragment 生命周期回调维护。
      */
-    private val noteEntryGate = NoteDialogExitGate()
+    internal val noteEntryGate = NoteDialogExitGate()
 
     /** 批注弹窗离场收束延时：与弹窗内离场动画两段时长同源（遮罩回亮 + Sheet 下降）。 */
     private val noteEntryExitMs =
@@ -432,8 +434,8 @@ class ReadBookActivity : BaseReadBookActivity(),
         InkView(this).apply { visibility = View.GONE }
     }
     /** 文本动作菜单 / 高亮动作菜单的 0 尺寸不可见锚点 View。 */
-    private val textMenuPosition: View by lazy { View(this) }
-    private val cursorLeft: ImageView by lazy {
+    internal val textMenuPosition: View by lazy { View(this) }
+    internal val cursorLeft: ImageView by lazy {
         ImageView(this).apply {
             contentDescription = getString(R.string.select_start)
             setPadding(20.dpToPx(), 0, 0, 16.dpToPx())
@@ -441,7 +443,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             invisible()
         }
     }
-    private val cursorRight: ImageView by lazy {
+    internal val cursorRight: ImageView by lazy {
         ImageView(this).apply {
             contentDescription = getString(R.string.select_end)
             setPadding(0, 0, 20.dpToPx(), 16.dpToPx())
@@ -684,7 +686,7 @@ class ReadBookActivity : BaseReadBookActivity(),
 
     @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
-        editingHighlight = savedInstanceState?.getParcelable(STATE_EDITING_HIGHLIGHT)
+        highlightController.editingHighlight = savedInstanceState?.getParcelable(STATE_EDITING_HIGHLIGHT)
         super.onCreate(savedInstanceState)
         registerNoteEntryGateMirror()
     }
@@ -1126,7 +1128,7 @@ class ReadBookActivity : BaseReadBookActivity(),
                 putString("item", location.itemId)
             })
         }
-        editingHighlight?.let { outState.putParcelable(STATE_EDITING_HIGHLIGHT, it) }
+        highlightController.editingHighlight?.let { outState.putParcelable(STATE_EDITING_HIGHLIGHT, it) }
         super.onSaveInstanceState(outState)
     }
 
@@ -1261,7 +1263,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         paragraphAloudOnPause = false
         paragraphBookOnPause = null
         setIntent(intent)
-        editingHighlight = null
+        highlightController.editingHighlight = null
         bookmarkController.resetBookmarkObserver()
         reviewSummaryCoordinator.resetReviewSummaryState()
         viewModel.initData(intent)
@@ -1672,192 +1674,43 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
 
     // 按下点到光标图标中心的偏移
-    private var cursorTouchOffsetX = 0f
-    private var cursorTouchOffsetY = 0f
-
-    // 光标图标尺寸, 不含扩大触摸范围的内边距
-    private val View.iconWidth get() = width - paddingLeft - paddingRight
-    private val View.iconHeight get() = height - paddingTop - paddingBottom
-
     /**
      * view触摸,文字选择
      */
     @SuppressLint("ClickableViewAccessibility")
-    override fun onTouch(v: View, event: MotionEvent): Boolean = run {
-        if (!readView.isTextSelected) {
-            return false
-        }
-        when (event.action) {
-            MotionEvent.ACTION_DOWN -> {
-                textActionMenu.dismiss()
-                cursorTouchOffsetX =
-                    SelectCursorGeometry.touchOffset(event.x, v.paddingLeft, v.iconWidth)
-                cursorTouchOffsetY =
-                    SelectCursorGeometry.touchOffset(event.y, v.paddingTop, v.iconHeight)
-            }
-
-            MotionEvent.ACTION_MOVE -> {
-                val rawX = event.rawX + cursorTouchOffsetX
-                val rawY = event.rawY + cursorTouchOffsetY
-                when {
-                    v === cursorLeft -> if (!readView.curPage.getReverseStartCursor()) {
-                        readView.selectStartMoveAtRaw(
-                            rawX + cursorLeft.iconWidth,
-                            rawY - cursorLeft.iconHeight
-                        )
-                    } else {
-                        readView.selectEndMoveAtRaw(
-                            rawX - cursorRight.iconWidth,
-                            rawY - cursorRight.iconHeight
-                        )
-                    }
-
-                    v === cursorRight -> if (readView.curPage.getReverseEndCursor()) {
-                        readView.selectStartMoveAtRaw(
-                            rawX + cursorLeft.iconWidth,
-                            rawY - cursorLeft.iconHeight
-                        )
-                    } else {
-                        readView.selectEndMoveAtRaw(
-                            rawX - cursorRight.iconWidth,
-                            rawY - cursorRight.iconHeight
-                        )
-                    }
-                }
-            }
-
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                readView.dismissTextMagnifier()
-                readView.curPage.resetReverseCursor()
-                showTextActionMenu()
-            }
-        }
-        return true
-    }
+    override fun onTouch(v: View, event: MotionEvent): Boolean = selectionController.onTouch(v, event)
 
     /**
      * 更新文字选择开始位置
      */
-    override fun upSelectedStart(x: Float, y: Float, top: Float) = run {
-        cursorLeft.x =
-            SelectCursorGeometry.startCursorX(x, cursorLeft.width, cursorLeft.paddingRight)
-        cursorLeft.y = SelectCursorGeometry.cursorY(y, cursorLeft.paddingTop)
-        cursorLeft.visible(true)
-        textMenuPosition.x = x
-        textMenuPosition.y = top
-    }
+    override fun upSelectedStart(x: Float, y: Float, top: Float) = selectionController.upSelectedStart(x, y, top)
 
     /**
      * 更新文字选择结束位置
      */
-    override fun upSelectedEnd(x: Float, y: Float) = run {
-        cursorRight.x = SelectCursorGeometry.endCursorX(x, cursorRight.paddingLeft)
-        cursorRight.y = SelectCursorGeometry.cursorY(y, cursorRight.paddingTop)
-        cursorRight.visible(true)
-    }
+    override fun upSelectedEnd(x: Float, y: Float) = selectionController.upSelectedEnd(x, y)
 
     /**
      * 取消文字选择
      */
-    override fun onCancelSelect() = run {
-        cursorLeft.invisible()
-        cursorRight.invisible()
-        textActionMenu.dismiss()
-    }
+    override fun onCancelSelect() = selectionController.onCancelSelect()
 
-    override fun onLongScreenshotTouchEvent(event: MotionEvent): Boolean {
-        return readView.onTouchEvent(event)
-    }
+    override fun onLongScreenshotTouchEvent(event: MotionEvent): Boolean =
+        selectionController.onLongScreenshotTouchEvent(event)
 
     /**
      * 显示文本操作菜单
      */
-    override fun showTextActionMenu() {
-        textActionMenu.show(
-            textMenuPosition,
-            readView.rootView.height,
-            textMenuPosition.x.toInt(),
-            textMenuPosition.y.toInt(),
-            cursorLeft.y.toInt() + cursorLeft.height,
-            cursorRight.x.toInt(),
-            cursorRight.y.toInt() + cursorRight.height
-        )
-    }
-
-    private var editingHighlightTime: Long? = null
-    private var editingHighlightSnapshot: BookHighlight? = null
-    private var editingHighlight: BookHighlight?
-        get() {
-            val time = editingHighlightTime ?: return null
-            val snapshot = editingHighlightSnapshot
-            return ReadBook.highlights.firstOrNull {
-                it.time == time && (snapshot == null ||
-                        it.bookName == snapshot.bookName && it.bookAuthor == snapshot.bookAuthor)
-            } ?: snapshot?.takeIf { it.time == time }
-        }
-        set(value) {
-            editingHighlightTime = value?.time
-            editingHighlightSnapshot = value
-        }
-    private var highlightStyleDialog: HighlightStyleDialog? = null
-    private var highlightPopup: PopupAction? = null
-
-    private fun showHighlightActionMenu(highlight: BookHighlight, x: Float, y: Float) {
-        editingHighlight = highlight
-        textMenuPosition.x = x
-        textMenuPosition.y = y
-        highlightPopup?.dismiss()
-        highlightPopup = popupActionMenu(this) {
-            item(getString(R.string.highlight_style), ACTION_HIGHLIGHT_STYLE)
-            item(getString(R.string.highlight_note), ACTION_HIGHLIGHT_NOTE)
-            item(getString(R.string.highlight_create_rule), ACTION_HIGHLIGHT_CREATE_RULE)
-            item(getString(android.R.string.copy), ACTION_HIGHLIGHT_COPY)
-            item(getString(R.string.delete), ACTION_HIGHLIGHT_DELETE)
-            danger(ACTION_HIGHLIGHT_DELETE)
-        }.show(textMenuPosition) { action ->
-            when (action) {
-                ACTION_HIGHLIGHT_STYLE -> {
-                    val dialog = HighlightStyleDialog()
-                    highlightStyleDialog = dialog
-                    showDialogFragment(dialog)
-                }
-
-                ACTION_HIGHLIGHT_NOTE -> openHighlightNoteDialog(highlight)
-                ACTION_HIGHLIGHT_CREATE_RULE -> showDialogFragment(
-                    HighlightRuleEditDialog.create(
-                        pattern = highlight.bookText,
-                        scope = ReadBook.book?.name,
-                        style = highlight.style
-                    )
-                )
-                ACTION_HIGHLIGHT_COPY -> sendToClip(highlight.bookText)
-                ACTION_HIGHLIGHT_DELETE -> {
-                    ReadBook.removeHighlight(highlight)
-                    if (editingHighlight?.time == highlight.time) editingHighlight = null
-                }
-            }
-        }
-    }
+    override fun showTextActionMenu() = selectionController.showTextActionMenu()
 
     /**
-     * B30 宿主级离场闸接线：批注弹窗的唯一宿主打开点。第一道过 [noteEntryGate] 的
-     * [NoteDialogExitGate.canOpen]——离场动画段（EXITING）第二次发起打开直接拒收，口径同
-     * B21 `ReaderSheetState.open` 的 `exitGate.canOpen` 兜底闸；第二道经
-     * [NoteDialogExitGate.tryOpen] 挡在场段（OPEN）重复节点；两道都通过才 show。
-     * 阶段镜像见 [registerNoteEntryGateMirror]。对照 B21 `openReaderSheet` 的
-     * `isOpen || isExiting` 双闸口径。
+     * 文本选择菜单配置入口：MoreConfigDialog 等外部调用方经 Activity 公开入口进入，
+     * 方法实现已搬至 [SelectionController]，此处仅保留公开转发桩。
      */
-    private fun openHighlightNoteDialog(highlight: BookHighlight) {
-        // 第一道：离场段拒收（动画播放中不叠新弹窗）；在场段判重不归本闸，走第二道。
-        if (!noteEntryGate.canOpen) return
-        // 第二道：在场段不叠第二个 Fragment 节点；tryOpen 仅 REMOVED 放行并登记新会话。
-        if (!noteEntryGate.tryOpen()) return
-        showDialogFragment(HighlightNoteDialog(highlight))
-    }
+    fun showTextSelectMenuConfig() = selectionController.showTextSelectMenuConfig()
 
-    override fun onHighlightClick(highlight: BookHighlight, x: Float, y: Float) {
-        showHighlightActionMenu(highlight, x, y)
-    }
+    override fun onHighlightClick(highlight: BookHighlight, x: Float, y: Float) =
+        highlightController.onHighlightClick(highlight, x, y)
 
     /**
      * B1 接线：点字详情请求出口。View 层只打包请求，宿主在此采弹起前快照后交给
@@ -1956,170 +1809,33 @@ class ReadBookActivity : BaseReadBookActivity(),
         )
     }
 
-    override fun onHighlightRuleClick(ruleId: Long, x: Float, y: Float) {
-        textMenuPosition.x = x
-        textMenuPosition.y = y
-        highlightPopup?.dismiss()
-        highlightPopup = popupActionMenu(this) {
-            item(getString(R.string.edit), ACTION_HIGHLIGHT_RULE_EDIT)
-            item(getString(R.string.highlight_rule), ACTION_HIGHLIGHT_RULE_MANAGE)
-            item(getString(R.string.highlight_rule_disable), ACTION_HIGHLIGHT_RULE_DISABLE)
-            danger(ACTION_HIGHLIGHT_RULE_DISABLE)
-        }.show(textMenuPosition) { action ->
-            when (action) {
-                ACTION_HIGHLIGHT_RULE_EDIT -> showDialogFragment(
-                    HighlightRuleEditDialog.edit(ruleId)
-                )
+    override fun onHighlightRuleClick(ruleId: Long, x: Float, y: Float) =
+        highlightController.onHighlightRuleClick(ruleId, x, y)
 
-                ACTION_HIGHLIGHT_RULE_MANAGE -> startActivity<HighlightRuleActivity>()
-                ACTION_HIGHLIGHT_RULE_DISABLE -> disableHighlightRule(ruleId)
-            }
-        }
-    }
+    override fun currentHighlightStyle(): HighlightStyle = highlightController.currentHighlightStyle()
 
-    private fun disableHighlightRule(ruleId: Long) {
-        val rule = ReadBook.highlightRules.firstOrNull { it.id == ruleId }
-            ?.copy(isEnabled = false) ?: return
-        Coroutine.async(lifecycleScope) { appDb.highlightRuleDao.update(rule) }
-            .onFinally { ReadBook.upHighlightRules() }
-    }
+    override fun onHighlightStyleChanged(style: HighlightStyle) =
+        highlightController.onHighlightStyleChanged(style)
 
-    override fun currentHighlightStyle(): HighlightStyle {
-        return editingHighlight?.styleObj() ?: HighlightStyle()
-    }
-
-    override fun onHighlightStyleChanged(style: HighlightStyle) {
-        editingHighlight?.let { highlight ->
-            ReadBook.updateHighlightStyle(highlight, style)
-            ReadBook.saveLastHighlightStyle(style)
-        }
-    }
-
-    override fun pickHighlightColor(dialogId: Int, initial: Int, withAlpha: Boolean) {
-        val presets = if (withAlpha) HighlightColors.bg else HighlightColors.text
-        ColorPickerDialog.newBuilder()
-            .setColor(initial.takeIf { it != 0 } ?: presets.first())
-            .setShowAlphaSlider(withAlpha)
-            .setDialogType(ColorPickerDialog.TYPE_PRESETS)
-            .setPresets(presets)
-            .setDialogId(dialogId)
-            .show(this)
-    }
-
-    private fun refreshHighlightStyleDialog() {
-        highlightStyleDialog?.refresh()
-        (supportFragmentManager.findFragmentByTag(HighlightStyleDialog::class.simpleName)
-                as? HighlightStyleDialog)?.refresh()
-    }
+    override fun pickHighlightColor(dialogId: Int, initial: Int, withAlpha: Boolean) =
+        highlightController.pickHighlightColor(dialogId, initial, withAlpha)
 
     /**
      * 当前选择的文本
      */
-    override val selectedText: String get() = readView.getSelectText()
+    override val selectedText: String get() = selectionController.selectedText()
 
     /**
      * 文本选择菜单操作
      */
-    override fun onMenuItemSelected(itemId: Int): Boolean {
-        when (itemId) {
-            R.id.menu_aloud_from_here -> lifecycleScope.launch {
-                readView.aloudStartSelect()
-            }
-
-            R.id.menu_aloud -> when (AppConfig.contentSelectSpeakMod) {
-                1 -> lifecycleScope.launch {
-                    readView.aloudStartSelect()
-                }
-
-                else -> speak(readView.getSelectText())
-            }
-
-            R.id.menu_bookmark -> readView.curPage.let {
-                val bookmark = it.createBookmark()
-                if (bookmark == null) {
-                    toastOnUi(R.string.create_bookmark_error)
-                } else {
-                    showDialogFragment(BookmarkDialog(bookmark))
-                }
-                return true
-            }
-
-            R.id.menu_highlight -> readView.curPage.let {
-                val style = visibleHighlightStyle(
-                    GSON.fromJsonObject<HighlightStyle>(
-                        getPrefString(PreferKey.highlightLastStyle)
-                    ).getOrNull()
-                )
-                val anchorX = textMenuPosition.x
-                val anchorY = textMenuPosition.y
-                val highlight = it.createHighlight(style)
-                if (highlight == null) {
-                    toastOnUi(R.string.create_highlight_error)
-                } else {
-                    ReadBook.addHighlight(highlight)
-                    readView.post {
-                        showHighlightActionMenu(highlight, anchorX, anchorY)
-                    }
-                }
-                return true
-            }
-
-            R.id.menu_replace -> {
-                val scopes = arrayListOf<String>()
-                ReadBook.book?.name?.let {
-                    scopes.add(it)
-                }
-                ReadBook.bookSource?.bookSourceUrl?.let {
-                    scopes.add(it)
-                }
-                val text = selectedText.lineSequence().joinToString("\n") { it.trim() }
-                replaceActivity.launch(
-                    ReplaceEditActivity.startIntent(
-                        this,
-                        id = -1L,
-                        pattern = text,
-                        scope = scopes.joinToString(";")
-                    )
-                )
-                return true
-            }
-
-            R.id.menu_search_content -> {
-                // Y-04 注释条关键词：先规整成干净词条再走既有书内检索链路；取不到词不发空检索。
-                val keyword = AnnotationKeywordRouter.normalizeKeyword(selectedText)
-                if (keyword.isEmpty()) {
-                    toastOnUi("未取到可检索的关键词")
-                    return true
-                }
-                viewModel.searchContentQuery = keyword
-                openSearchActivity(keyword)
-                return true
-            }
-
-            R.id.menu_dict -> {
-                // Y-04 注释条关键词：复用既有词典气泡链路；空词由路由器轻提示并兜底，不新建检索器。
-                AnnotationKeywordRouter.openDict(this, selectedText)
-                return true
-            }
-        }
-        return false
-    }
+    override fun onMenuItemSelected(itemId: Int): Boolean = selectionController.onMenuItemSelected(itemId)
 
     /**
      * 文本选择菜单操作完成
      */
-    override fun onMenuActionFinally() = run {
-        textActionMenu.dismiss()
-        readView.cancelSelect()
-    }
+    override fun onMenuActionFinally() = selectionController.onMenuActionFinally()
 
-    override fun onEditTextActionMenu() {
-        showTextSelectMenuConfig()
-    }
-
-    fun showTextSelectMenuConfig() {
-        showDialogFragment(TextSelectMenuConfigDialog())
-    }
+    override fun onEditTextActionMenu() = selectionController.onEditTextActionMenu()
 
     fun showReaderMenuConfig() {
         showDialogFragment(ReaderMenuConfigDialog())
@@ -2129,7 +1845,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         invalidateOptionsMenu()
     }
 
-    private fun speak(text: String) {
+    internal fun speak(text: String) {
         if (tts == null) {
             tts = TTS()
         }
@@ -2222,7 +1938,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             chromeBookTitle = ReadBook.book?.name.orEmpty()
             chromeChapterTitle = ReadBook.curTextChapter?.title.orEmpty()
             chromeProgressFraction = chromeFraction()
-            refreshAnnotationBar()
+            highlightController.refreshAnnotationBar()
             refreshChromeMenuState()
         }
     }
@@ -2346,11 +2062,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         }
     }
 
-    override fun cancelSelect() {
-        runOnUiThread {
-            readView.cancelSelect()
-        }
-    }
+    override fun cancelSelect() = selectionController.cancelSelect()
 
     /**
      * 页面改变
@@ -2365,7 +2077,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         readView.onPageChange()
         // 翻页宣纸轻擦声（切片-23:17）；play 内部裁决后后台合成播放，不阻塞翻页主线程。
         InkSoundPool.play(SfxAssetKeys.SFX_PAGE_TURN)
-        highlightPopup?.dismiss()
+        highlightController.dismissHighlightPopup()
         handler.post {
             bookmarkController.upBookmarkIndicator()
             upSeekBarProgress()
@@ -2383,7 +2095,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             scheduleAloudFollowCheck()
         }
         // 滚动后首行偏移变化：重查当前偏移注释；注释表按章缓存，不每帧重读 assets。
-        refreshAnnotationBar()
+        highlightController.refreshAnnotationBar()
     }
 
     fun showReadAloudControls(resetPosition: Boolean = false) {
@@ -2426,36 +2138,10 @@ class ReadBookActivity : BaseReadBookActivity(),
         }
         readMenu.setSeekPage(progress)
         chromeProgressFraction = chromeFraction()
-        refreshAnnotationBar()
+        highlightController.refreshAnnotationBar()
     }
 
-    /** 注释表章级缓存键：书名 / 章节名；换章才重读 assets，滚动帧内只跑纯命中过滤。 */
-    private var annotationCacheKey: String = ""
-    private var annotationCache: List<io.legado.app.help.annot.ChapterAnnotation> = emptyList()
 
-    /**
-     * 刷新注释条（规格 §8）：当前章注释表 + 首行偏移回灌 [annotationBarState]；
-     * 无注 / 无命中 / 排版未就绪由状态件兜底空条，不崩、不占位。注释表按章缓存，不每帧读 assets。
-     */
-    private fun refreshAnnotationBar() {
-        val book = ReadBook.book?.name.orEmpty()
-        val title = ReadBook.curTextChapter?.title.orEmpty()
-        val key = "$book/$title"
-        val annotations = if (key == annotationCacheKey) {
-            annotationCache
-        } else {
-            AnnotationProvider.loadChapter(this, book, title)
-                .also { annotationCache = it; annotationCacheKey = key }
-        }
-        annotationBarState.refresh(annotations, currentFirstLineOffset())
-    }
-
-    /** 当前屏幕首行章节偏移；章节 / 页 / 行缺失回落 null，不猜最近行。 */
-    private fun currentFirstLineOffset(): Int? {
-        val chapter = ReadBook.curTextChapter ?: return null
-        val page = chapter.getPage(ReadBook.durPageIndex) ?: return null
-        return page.lines.firstOrNull()?.chapterPosition
-    }
 
     /** 进度 0..1 镜像：页口径按章页数，章口径按模拟章数；分母缺失回落 0，不除零。 */
     private fun chromeFraction(): Float {
@@ -3054,83 +2740,8 @@ class ReadBookActivity : BaseReadBookActivity(),
     /**
      * colorSelectDialog
      */
-    override fun onColorSelected(dialogId: Int, color: Int) = ReadBookConfig.durConfig.run {
-        when (dialogId) {
-            TEXT_COLOR -> {
-                setCurTextColor(color)
-                postEvent(EventBus.UP_CONFIG, arrayListOf(2, 6, 9, 11))
-                if (AppConfig.readBarStyleFollowPage) {
-                    postEvent(EventBus.UPDATE_READ_ACTION_BAR, true)
-                }
-            }
-
-            TEXT_ACCENT_COLOR -> {
-                setCurTextAccentColor(color)
-                postEvent(EventBus.UP_CONFIG, arrayListOf(2, 6, 9, 11))
-                if (AppConfig.readBarStyleFollowPage) {
-                    postEvent(EventBus.UPDATE_READ_ACTION_BAR, true)
-                }
-            }
-
-            BG_COLOR -> {
-                setCurBg(0, "#${color.hexString}")
-                postEvent(EventBus.UP_CONFIG, arrayListOf(1))
-                if (AppConfig.readBarStyleFollowPage) {
-                    postEvent(EventBus.UPDATE_READ_ACTION_BAR, true)
-                }
-            }
-
-            REVIEW_ICON_COLOR -> {
-                ReadBookConfig.reviewIconColor = color
-                postEvent(EventBus.UP_CONFIG, arrayListOf(8, 9, 11))
-            }
-
-            UNDERLINE_COLOR -> {
-                ReadBookConfig.underlineColor = color
-                postEvent(EventBus.UP_CONFIG, arrayListOf(6, 9, 11))
-            }
-
-            HighlightStyleDialog.HL_FILL,
-            HighlightStyleDialog.HL_TEXT,
-            HighlightStyleDialog.HL_UNDERLINE,
-            HighlightStyleDialog.HL_STRIKE,
-            HighlightStyleDialog.HL_BOX,
-            HighlightStyleDialog.HL_EMPHASIS,
-            HighlightStyleDialog.HL_SHADOW -> {
-                val style = HighlightStyleDialog.applyChannelColor(
-                    currentHighlightStyle(),
-                    dialogId,
-                    color
-                )
-                onHighlightStyleChanged(style)
-                refreshHighlightStyleDialog()
-            }
-
-            TIP_COLOR -> {
-                ReadTipConfig.tipColor = color
-                postEvent(EventBus.TIP_COLOR, "")
-                postEvent(EventBus.UP_CONFIG, arrayListOf(2))
-            }
-
-            TIP_DIVIDER_COLOR -> {
-                ReadTipConfig.tipDividerColor = color
-                postEvent(EventBus.TIP_COLOR, "")
-                postEvent(EventBus.UP_CONFIG, arrayListOf(2))
-            }
-
-            TITLE_NUMBER_COLOR -> {
-                ReadBookConfig.titleNumberColor = color
-                postEvent(EventBus.TIP_COLOR, "")
-                postEvent(EventBus.UP_CONFIG, arrayListOf(8, 5))
-            }
-
-            TITLE_COLOR -> {
-                ReadBookConfig.titleColor = color
-                postEvent(EventBus.TIP_COLOR, "")
-                postEvent(EventBus.UP_CONFIG, arrayListOf(8, 5))
-            }
-        }
-    }
+    override fun onColorSelected(dialogId: Int, color: Int) =
+        highlightController.onColorSelected(dialogId, color)
 
     /**
      * colorSelectDialog
@@ -3311,7 +2922,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         textActionMenu.dismiss()
         popupAction.dismiss()
         readerMenuController.dismissOverflowPopup()
-        highlightPopup?.dismiss()
+        highlightController.dismissHighlightPopup()
         readView.onDestroy()
         val wasCurrentReader = ReadBook.unregister(this)
         handler.removeCallbacksAndMessages(null) // 清理Handler消息
@@ -3520,14 +3131,6 @@ class ReadBookActivity : BaseReadBookActivity(),
     companion object {
         private const val REVIEW_DIALOG_REQUEST_COOLDOWN_MS = 1500L
         const val RESULT_DELETED = 100
-        private const val ACTION_HIGHLIGHT_STYLE = "highlightStyle"
-        private const val ACTION_HIGHLIGHT_NOTE = "highlightNote"
-        private const val ACTION_HIGHLIGHT_CREATE_RULE = "highlightCreateRule"
-        private const val ACTION_HIGHLIGHT_COPY = "highlightCopy"
-        private const val ACTION_HIGHLIGHT_DELETE = "highlightDelete"
-        private const val ACTION_HIGHLIGHT_RULE_EDIT = "highlightRuleEdit"
-        private const val ACTION_HIGHLIGHT_RULE_MANAGE = "highlightRuleManage"
-        private const val ACTION_HIGHLIGHT_RULE_DISABLE = "highlightRuleDisable"
         private const val STATE_EDITING_HIGHLIGHT = "editingHighlight"
     }
 

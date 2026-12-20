@@ -27,11 +27,17 @@ class TextActionMenuSourceTest {
 
     @Test
     fun `reader popups use the popup window coordinate height`() {
-        val source = projectFile(
+        val selection = projectFile(
+            "src/main/java/io/legado/app/ui/book/read/SelectionController.kt"
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val activity = projectFile(
             "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
+        val source = selection + "\n" + activity
 
         assertEquals(
             2,

@@ -140,7 +140,12 @@ class ManualHighlightRenderTest {
 
     @Test
     fun `page changes dismiss visible highlight actions`() {
-        val activity = readProjectFile("src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
+        val controller = readProjectFile(
+            "src/main/java/io/legado/app/ui/book/read/HighlightController.kt"
+        )
+        val activity = controller + "\n" + readProjectFile(
+            "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
+        )
         val popupMenu = readProjectFile("src/main/java/io/legado/app/ui/widget/PopupActionMenu.kt")
         val pageChanged = activity.substringAfter("override fun pageChanged()")
             .substringBefore("private fun upSeekBarProgress()")
@@ -148,15 +153,20 @@ class ManualHighlightRenderTest {
 
         assertTrue(popupMenu.contains("fun show(anchor: View, onClick: (String) -> Unit): PopupAction"))
         assertTrue(popupMenu.contains("return PopupAction(context).apply"))
-        assertTrue(activity.contains("highlightPopup = popupActionMenu(this)"))
-        assertTrue(pageChanged.contains("highlightPopup?.dismiss()"))
-        assertTrue(onDestroy.contains("highlightPopup?.dismiss()"))
+        assertTrue(activity.contains("highlightPopup = popupActionMenu(activity)"))
+        assertTrue(pageChanged.contains("highlightController.dismissHighlightPopup()"))
+        assertTrue(onDestroy.contains("highlightController.dismissHighlightPopup()"))
     }
 
     @Test
     fun `automatic highlight clicks fall back to the visible matching rule`() {
         val content = readProjectFile("src/main/java/io/legado/app/ui/book/read/page/ContentTextView.kt")
-        val activity = readProjectFile("src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
+        val controller = readProjectFile(
+            "src/main/java/io/legado/app/ui/book/read/HighlightController.kt"
+        )
+        val activity = controller + "\n" + readProjectFile(
+            "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
+        )
         val notify = content.substringAfter("private fun notifyHighlightClick(")
             .substringBefore("private fun relativeOffset(")
         val manual = notify.indexOf("highlightAt(column, textPos, page)?.let")
