@@ -57,6 +57,26 @@ class SnapshotLineTest {
     }
 
     @Test
+    fun `与 List 逐位相等 内容相同的链相等 哈希一致 内容不同不等`() {
+        val line = SnapshotLine(snap(1)).append(snap(2)).append(snap(3))
+        val same = SnapshotLine(snap(1)).append(snap(2)).append(snap(3))
+        val listEquivalent = listOf(snap(1), snap(2), snap(3))
+        val diff = SnapshotLine(snap(1)).append(snap(2)).append(snap(9))
+
+        // 与 listOf(...) 双向互等，hashCode 按 List 口径一致。
+        assertEquals(listEquivalent, line)
+        assertEquals(line, listEquivalent)
+        assertEquals(same, line)
+        assertEquals(line.hashCode(), same.hashCode())
+        assertEquals(listEquivalent.hashCode(), line.hashCode())
+
+        // 内容不同不等；非 List 类型 / null 不等。
+        assertFalse(line == diff)
+        assertFalse(line == null)
+        assertFalse(line == "not-a-list")
+    }
+
+    @Test
     fun `下标越界抛 IndexOutOfBounds`() {
         val line = SnapshotLine(snap(1)).append(snap(2))
         try {

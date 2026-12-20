@@ -6,6 +6,7 @@ import io.legado.app.ui.map.crossing.engine.CampaignCatalogRaw
 import io.legado.app.ui.map.crossing.engine.CampaignCatalogSource
 import io.legado.app.ui.map.crossing.engine.CampaignJsonSource
 import io.legado.app.ui.map.crossing.engine.CampaignRepository
+import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
  * 战役资产读取口（壳层注入先例对齐 RelativityAssetReader）：生产走 [DataAssets]，
@@ -40,8 +41,9 @@ object CampaignShellAssets {
     /**
      * 资产读取故障台账：读取口抛错按缺资产降级返 null，异常类别（异常类名）记入本表供排查
      * 静默缺件，不再空吞。仅诊断用；壳层 / 引擎的降级取舍口径不变。
+     * 队列无锁追加，适配目录枚举与 JSON 读取并发调用；快照 getter 另成新表，不泄内部引用。
      */
-    private val assetFaults = mutableListOf<String>()
+    private val assetFaults = ConcurrentLinkedQueue<String>()
 
     /** 资产读取故障台账只读副本；空表 = 本次资产通路无读取异常。 */
     fun assetDiagnostics(): List<String> = assetFaults.toList()
@@ -59,7 +61,7 @@ object CampaignShellAssets {
             val raw = try {
                 reader.readText("$DIR/$key.json")
             } catch (t: Throwable) {
-                assetFaults += "读取资产「$DIR/$key.json」失败：${t.javaClass.simpleName}"
+                assetFaults.add("读取资产「$DIR/$key.json」失败：${t.javaClass.simpleName}")
                 null
             }
             CampaignCatalogRaw(key, raw)
@@ -73,7 +75,7 @@ object CampaignShellAssets {
                 try {
                     reader.readText("$DIR/$normalized.json")
                 } catch (t: Throwable) {
-                    assetFaults += "读取资产「$DIR/$normalized.json」失败：${t.javaClass.simpleName}"
+                    assetFaults.add("读取资产「$DIR/$normalized.json」失败：${t.javaClass.simpleName}")
                     null
                 }
             }

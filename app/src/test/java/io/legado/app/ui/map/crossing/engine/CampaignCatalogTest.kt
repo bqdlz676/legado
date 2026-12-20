@@ -74,6 +74,27 @@ class CampaignCatalogTest {
     }
 
     @Test
+    fun `并发枚举失败追加诊断台账不丢失 快照不泄内部可变引用`() {
+        val catalog = CampaignCatalog(CampaignCatalogSource { throw IllegalStateException("list-broken") })
+        val threads = 8
+        val perThread = 25
+        val workers = (1..threads).map {
+            Thread {
+                repeat(perThread) { catalog.entries() }
+            }.apply { start() }
+        }
+        workers.forEach { it.join() }
+
+        // 并发追加每条故障都留痕，不丢条。
+        assertEquals(threads * perThread, catalog.catalogDiagnostics().size)
+
+        // getter 快照是独立新表：改返回值不影响下次 getter 看到的内部台账。
+        val snapshot = catalog.catalogDiagnostics()
+        snapshot.clear()
+        assertEquals(threads * perThread, catalog.catalogDiagnostics().size)
+    }
+
+    @Test
     fun `条目 JSON 解析失败记入诊断台账且回落兜底条目`() {
         val catalog = CampaignCatalog(CampaignCatalogSource {
             listOf(CampaignCatalogRaw("broken", "{{{not json"))

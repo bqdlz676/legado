@@ -26,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -531,11 +532,16 @@ fun CrossingCampaignShell(
             )
         }
 
-        // M2 史载基线：按战役身份经仓库做无头确定性回放，参考轨迹缓存在记忆内；基线不随玩家
-        // 操作变化，换仗（host.definition.id 变）才重算。资产残缺时工厂回 null，注记走原
-        // 「无史实基线」提示句，不补造史载回合。
-        val baselineLine = remember(host.definition.id) {
-            HistoryBaselineFactory.build(CampaignShellAssets.repository(), host.definition.id)
+        // M2 史载基线：按战役身份经仓库做无头确定性回放。回放要跑满战役回合，放在组合期同步算
+        // 会在对比面板未开时也阻塞首帧；改为后台线程计算、协程回写状态。键只看战役 id，换仗才
+        // 重算；算完前 baseline 为 null，注记走原「无史实基线」提示句，算完自动刷新。换仗瞬间
+        // 先清回 null，避免上一场基线在新结果落地前透出；协程取消时不回写结果，也不留脏值。
+        val baselineLine by produceState<List<TurnSnapshot>?>(initialValue = null, host.definition.id) {
+            value = null
+            val result = withContext(Dispatchers.Default) {
+                HistoryBaselineFactory.build(CampaignShellAssets.repository(), host.definition.id)
+            }
+            value = result
         }
 
         // B10 对比面板覆盖层：会话非空时双栏并看；关闭只清会话态，不回写活控制器与存档列表。

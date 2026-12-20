@@ -69,6 +69,26 @@ class SnapshotLine private constructor(
         return -1
     }
 
+    // 按 List 语义判等：与任一 List 实现同为 List 且逐位相等即相等；hashCode 沿用 List 口径
+    // （1 起始，逐元素 31 乘加），等值实例进哈希表 / Compose 状态容器时口径一致。
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is List<*>) return false
+        if (size != other.size) return false
+        for (i in 0 until size) {
+            if (this[i] != other[i]) return false
+        }
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var hash = 1
+        for (element in this) {
+            hash = 31 * hash + element.hashCode()
+        }
+        return hash
+    }
+
     override fun listIterator(): ListIterator<TurnSnapshot> = subList(0, size).listIterator()
 
     override fun listIterator(index: Int): ListIterator<TurnSnapshot> = subList(0, size).listIterator(index)

@@ -4,6 +4,7 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
  * 战役选仗目录原始条目（纯 JVM）。
@@ -59,9 +60,10 @@ class CampaignCatalog(
 
     /**
      * 目录端口故障台账：枚举 / 解析层抛错降级不崩，异常类别（异常类名）记入本表供排查静默缺件，
-     * 不再空吞。仅诊断用，不参与条目取舍判定。
+     * 不再空吞。仅诊断用，不参与条目取舍判定。队列无锁追加，适配并发枚举 / 解析；
+     * 快照 getter 另成新表，不把内部队列引用泄给调用方。
      */
-    private val loadFaults = mutableListOf<String>()
+    private val loadFaults = ConcurrentLinkedQueue<String>()
 
     /** 目录端口故障台账只读副本；空表 = 本次目录通路无枚举 / 解析异常。 */
     fun catalogDiagnostics(): List<String> = loadFaults.toList()
@@ -75,7 +77,7 @@ class CampaignCatalog(
             source.load()
         } catch (t: Throwable) {
             // 枚举 / 读取层抛错（缺目录、解码异常等）按空目录降级；异常类别留痕进台账，不穿透到壳层。
-            loadFaults += "目录枚举失败：${t.javaClass.simpleName}"
+            loadFaults.add("目录枚举失败：${t.javaClass.simpleName}")
             emptyList()
         }
         val seen = HashSet<String>()
@@ -111,7 +113,7 @@ class CampaignCatalog(
         val root = try {
             JsonParser.parseString(json)
         } catch (t: Throwable) {
-            loadFaults += "条目「$rawKey」JSON 解析失败：${t.javaClass.simpleName}"
+            loadFaults.add("条目「$rawKey」JSON 解析失败：${t.javaClass.simpleName}")
             return null
         }
         return root?.takeIf { it.isJsonObject }?.asJsonObject

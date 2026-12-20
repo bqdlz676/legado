@@ -56,6 +56,27 @@ class CampaignRepositoryTest {
     }
 
     @Test
+    fun `并发追加诊断台账不丢失 快照不泄内部可变引用`() {
+        val repo = CampaignRepository(CampaignJsonSource { throw IllegalStateException("disk-broken") })
+        val threads = 8
+        val perThread = 25
+        val workers = (1..threads).map {
+            Thread {
+                repeat(perThread) { repo.load("missing-$it") }
+            }.apply { start() }
+        }
+        workers.forEach { it.join() }
+
+        // 并发追加每条故障都留痕，不丢条。
+        assertEquals(threads * perThread, repo.portDiagnostics().size)
+
+        // getter 快照是独立新表：改返回值不影响下次 getter 看到的内部台账。
+        val snapshot = repo.portDiagnostics()
+        snapshot.clear()
+        assertEquals(threads * perThread, repo.portDiagnostics().size)
+    }
+
+    @Test
     fun `同一 key 重复装配互不串态`() {
         val repo = repository(VALID_JSON)
         val first = repo.load("test-campaign")

@@ -1,5 +1,7 @@
 package io.legado.app.ui.map.crossing.engine
 
+import java.util.concurrent.ConcurrentLinkedQueue
+
 /**
  * 战役 JSON 来源注入口（纯 JVM）。
  *
@@ -27,8 +29,9 @@ class CampaignRepository(
     /**
      * 端口读取故障台账：读取层抛错（文件缺失、解码异常等）按缺资产降级，不把异常穿透到壳层；
      * 异常类别（异常类名）记入本表供排查静默缺件，不再空吞。仅诊断用，不参与装配判定。
+     * 队列无锁追加，适配后台线程并发读取；快照 getter 另成新表，不把内部队列引用泄给调用方。
      */
-    private val portFaults = mutableListOf<String>()
+    private val portFaults = ConcurrentLinkedQueue<String>()
 
     /** 端口读取故障台账只读副本；空表 = 本次仓库通路无读取异常。 */
     fun portDiagnostics(): List<String> = portFaults.toList()
@@ -45,7 +48,7 @@ class CampaignRepository(
             source.read(key)
         } catch (t: Throwable) {
             // 读取层抛错按缺资产降级；异常类别留痕进台账，不把异常穿透到壳层。
-            portFaults += "读取战役「$key」失败：${t.javaClass.simpleName}"
+            portFaults.add("读取战役「$key」失败：${t.javaClass.simpleName}")
             null
         }
         return CampaignController.load(json, ownSideId = ownSideId)
