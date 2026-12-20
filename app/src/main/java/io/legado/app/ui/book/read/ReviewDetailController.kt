@@ -80,6 +80,7 @@ import io.legado.app.utils.toastOnUi
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.Dispatchers.Main
+import kotlin.math.max
 
 /**
  * 段评详情状态持有者：数据拉取、去重合并、回复折叠展开、语音播放与图片尺寸缓存
@@ -87,7 +88,7 @@ import kotlinx.coroutines.Dispatchers.Main
  * 纯搬自旧 ReviewDetailSheet 内联控制器，零逻辑改动。
  */
 private const val TYPE_NORMAL = 0
-private const val TYPE_MORE = 1
+internal const val TYPE_MORE = 1
 
 /** 段评详情条目，字段语义与旧弹窗 ReviewUiItem 保持一致。 */
 data class ReviewUiItem(

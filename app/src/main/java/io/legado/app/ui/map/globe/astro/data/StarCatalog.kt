@@ -469,9 +469,21 @@ class StarCatalog internal constructor(
         val valid: Int,
     )
 
-companion object {
+    companion object {
 
-    /** 内置层星等上限锚点（6.5 等），与契约常量单源一致，留作上层裁剪参照。 */
+        /** L1 星等上界 9.0 等（manifest `level1UpperMag`）。 */
+        private const val LEVEL1_UPPER_MAG: Float = 9.0f
+
+        /** 金字塔单行扁平数组估算字节（ra 8 + dec 8 + mag 4 + id 8 + bv 8 + 引用 12），内存评估用。 */
+        private const val PYRAMID_ROW_BYTES: Long = 48L
+
+        /** 远程片连接超时 15s：弱网握手挂死不能无限占后台线程。 */
+        private const val PYRAMID_CONNECT_TIMEOUT_MS: Long = 15_000L
+
+        /** 远程片读取超时 20s：单块读不到即判失败，回 Missing 走冷却重试。 */
+        private const val PYRAMID_READ_TIMEOUT_MS: Long = 20_000L
+
+        /** 内置层星等上限锚点（6.5 等），与契约常量单源一致，留作上层裁剪参照。 */
     const val BUILTIN_MAG_LIMIT: Float = SkyParams.MAG_BRIGHT_ENTITY
 
     /** 从内置 assets 表加载；解析收口到 [StarCatalogParser]，目录模型只留门面。 */
@@ -479,4 +491,6 @@ companion object {
 
     /** 纯解析入口（JVM 单测夹具行）；解析收口到 [StarCatalogParser]。 */
     internal fun parseRows(rows: List<Array<String>>): StarCatalog = StarCatalogParser.parseRows(rows)
+}
+
 }

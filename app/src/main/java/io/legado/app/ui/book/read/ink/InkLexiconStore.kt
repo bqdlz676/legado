@@ -66,6 +66,7 @@ internal object InkLexiconStore {
         val current = when (val r = readHistory()) {
             is StoreRead.Ok -> r.items
             is StoreRead.Broken -> emptyList()
+            is StoreRead.Loading -> emptyList()
         }
         val next = (listOf(key) + current.filterNot { it == key }).take(HISTORY_LIMIT)
         return persistLines(Keys.HISTORY, next)
@@ -87,6 +88,7 @@ internal object InkLexiconStore {
         val current = when (val r = readHistory()) {
             is StoreRead.Ok -> r.items
             is StoreRead.Broken -> emptyList()
+            is StoreRead.Loading -> emptyList()
         }
         val next = current.filterNot { it == key }
         return persistLines(Keys.HISTORY, next)
@@ -107,6 +109,7 @@ internal object InkLexiconStore {
         val current = when (val r = readFavorites()) {
             is StoreRead.Ok -> r.items
             is StoreRead.Broken -> emptyList()
+            is StoreRead.Loading -> emptyList()
         }
         val next = listOf(entry) + current.filterNot { it.token == key }
         return persistFavoriteLines(next)
@@ -119,6 +122,7 @@ internal object InkLexiconStore {
         val current = when (val r = readFavorites()) {
             is StoreRead.Ok -> r.items
             is StoreRead.Broken -> emptyList()
+            is StoreRead.Loading -> emptyList()
         }
         val next = current.filterNot { it.token == key }
         return persistFavoriteLines(next)
@@ -147,6 +151,7 @@ internal object InkLexiconStore {
         return when (val r = readFavorites()) {
             is StoreRead.Ok -> r.items.any { it.token == key }
             is StoreRead.Broken -> false
+            is StoreRead.Loading -> false
         }
     }
 
