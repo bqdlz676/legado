@@ -302,7 +302,7 @@ class ReadBookActivity : BaseReadBookActivity(),
                 searchMenu.updateSearchResultIndex(index)
                 searchMenu.selectedSearchResult?.let { currentResult ->
                     ReadBook.saveCurrentBookProgress() //退出全文搜索恢复此时进度
-                    skipToSearch(currentResult)
+                    searchController.skipToSearch(currentResult)
                     showActionMenu()
                 }
             }
@@ -325,9 +325,6 @@ class ReadBookActivity : BaseReadBookActivity(),
     private var menu: Menu? = null
     private var backupJob: Job? = null
     private var replacePreviewJob: Job? = null
-    private var openSearchJob: Job? = null
-    private var searchJumpJob: Job? = null
-    private var searchJumpGeneration = 0L
     private var replacePreviewGeneration = 0L
     private var tts: TTS? = null
     val textActionMenu: TextActionMenu by lazy {
@@ -340,10 +337,12 @@ class ReadBookActivity : BaseReadBookActivity(),
      */
     private val readerSheetState = ReaderSheetState()
 
-    /** 按域拆出的子系统控制器：评论摘要 / 书签 / 墨笔工具条，装配与回调仍归本 Activity。 */
-    private val reviewSummaryCoordinator = ReviewSummaryCoordinator(this)
+    /** 按域拆出的子系统控制器：评论摘要 / 书签 / 墨笔工具条 / 全文搜索 / 阅读菜单，装配与回调仍归本 Activity。 */
+    internal val reviewSummaryCoordinator = ReviewSummaryCoordinator(this)
     private val bookmarkController = BookmarkController(this)
     private val inkToolbarController = InkToolbarController(this)
+    private val searchController = SearchController(this)
+    private val readerMenuController = ReaderMenuController(this)
 
     // ── Compose 壳镜像：章 / 页 / 进度 / 日夜真值仍在 ReadBook / ReadBookConfig / AppConfig，
     // 这里只做组合回灌；不新增 VM 依赖，回调从本 Activity 既有方法透传。 ──
@@ -413,7 +412,6 @@ class ReadBookActivity : BaseReadBookActivity(),
     private val popupAction: PopupAction by lazy {
         PopupAction(this)
     }
-    private var readerOverflowPopup: PopupAction? = null
 
     // region Compose 壳视图：旧 activity_book_read.xml 删除后，下列视图在 AndroidView 工厂内创建、由本类持有。
     // 图层顺序对照旧 XML（自底向上）：readView → inkMood → paragraphReadView → inkView →
@@ -458,6 +456,18 @@ class ReadBookActivity : BaseReadBookActivity(),
         SearchMenu(this).apply { visibility = View.GONE }
     }
     override val navigationBar: View by lazy { View(this) }
+
+    // ── 子系统控制器内部访问器：基类 protected 成员 / 私有字段仅经此暴露给同包控制器，不放宽到公开。 ──
+    internal val readViewModel get() = viewModel
+    internal val exposedReadMenu get() = readMenu
+    internal val exposedSearchMenu get() = searchMenu
+    internal val exposedMenu get() = menu
+    internal val ttsReaderHostAccessor get() = ttsReaderHost
+    internal fun dispatchCompatOptionsItemSelected(item: MenuItem) = onCompatOptionsItemSelected(item)
+    internal fun launchSearchContent(block: Intent.() -> Unit) {
+        searchContentActivity.launch(block)
+    }
+
     /** 朗读浮条父容器；浮条本体由 ReadAloudControls 内部承载，宿主只提供挂靠父级。 */
     private val aloudFloatBarHost: FrameLayout by lazy { FrameLayout(this) }
     // endregion
@@ -1386,23 +1396,23 @@ class ReadBookActivity : BaseReadBookActivity(),
     override fun onCompatCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.book_read, menu)
         menu.iconItemOnLongClick(R.id.menu_change_source) {
-            showChangeSourceMenu(it)
+            readerMenuController.showChangeSourceMenu(it)
         }
         menu.iconItemOnLongClick(R.id.menu_refresh) {
-            showRefreshMenu(it)
+            readerMenuController.showRefreshMenu(it)
         }
         readMenu.refreshMenuColorFilter()
         return super.onCompatCreateOptionsMenu(menu)
     }
 
     override fun onShowActivityOverflowMenu(anchor: View, menu: Menu): Boolean {
-        showReaderOverflowMenu(anchor, menu)
+        readerMenuController.showReaderOverflowMenu(anchor, menu)
         return true
     }
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
         this.menu = menu
-        upMenu()
+        readerMenuController.upMenu()
         return super.onPrepareOptionsMenu(menu)
     }
 
@@ -1413,282 +1423,6 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
 
     /**
-     * 更新菜单
-     */
-    private fun upMenu() {
-        val menu = menu ?: return
-        // Keep configuration reachable if the shared popup must fall back to the native menu.
-        menu.findItem(R.id.menu_reader_all_features)?.isVisible = true
-        val book = ReadBook.book ?: return
-        val onLine = !book.isLocal
-        for (i in 0 until menu.size) {
-            val item = menu[i]
-            when (item.groupId) {
-                R.id.menu_group_on_line -> item.isVisible = onLine
-                R.id.menu_group_local -> item.isVisible = !onLine
-                R.id.menu_group_text -> item.isVisible = book.isLocalTxt
-                R.id.menu_group_epub -> item.isVisible = book.isEpub
-                else -> when (item.itemId) {
-                    R.id.menu_enable_replace -> {
-                        item.isVisible = !AppConfig.manualReplaceRule
-                        item.isChecked = book.getUseReplaceRule()
-                    }
-                    R.id.menu_manual_replace_rule -> item.isVisible = AppConfig.manualReplaceRule
-                    R.id.menu_re_segment -> item.isChecked = book.getReSegment()
-                    // 评审调试菜单（menu_enable_review）已下线：旧显隐与勾选分支随注释移除，宿主无残留接线
-
-                    R.id.menu_reimport_source -> item.isVisible = onLine
-                    R.id.menu_reverse_content -> {
-                        item.isVisible = onLine
-                        item.isChecked = ReadBook.curTextChapter?.chapter?.takeIf {
-                            it.bookUrl == book.bookUrl && it.index == ReadBook.durChapterIndex
-                        }?.let { BookHelp.isContentReversed(book, it) } == true
-                    }
-                    R.id.menu_del_ruby_tag -> item.isChecked = book.getDelTag(Book.rubyTag)
-                    R.id.menu_del_h_tag -> item.isChecked = book.getDelTag(Book.hTag)
-                }
-            }
-        }
-        lifecycleScope.launch {
-            val show = ReadBook.inBookshelf && withContext(IO) {
-                AppWebDav.isOk
-            }
-            menu.findItem(R.id.menu_get_progress)?.isVisible = show
-            menu.findItem(R.id.menu_cover_progress)?.isVisible = show
-            menu.findItem(R.id.menu_reader_more)?.isVisible = hasHiddenReaderItems(menu)
-        }
-        menu.findItem(R.id.menu_reader_more)?.isVisible = hasHiddenReaderItems(menu)
-    }
-
-    @SuppressLint("RestrictedApi")
-    private fun showReaderOverflowMenu(anchor: View, menu: Menu) {
-        val overflowItems = menu.visibleReaderOverflowItems()
-        val visibleByKey = menu.readerOverflowItemsByKey()
-        val config = loadReaderMenuConfig(this)
-        val primaryItems = config.primary.mapNotNull { visibleByKey[it] }.toMutableList()
-        val moreItems = config.more.mapNotNull { visibleByKey[it] }
-        val placedIds = (primaryItems + moreItems).mapTo(HashSet()) { it.itemId }
-
-        // Keep newly added overflow actions available until they get a config entry.
-        overflowItems
-            .filter { item ->
-                item.itemId !in placedIds &&
-                    item.itemId != R.id.menu_reader_more &&
-                    item.itemId != R.id.menu_reader_all_features
-            }
-            .forEach { primaryItems += it }
-
-        val popupItems = buildList {
-            addAll(primaryItems.map(::toReaderPopupItem))
-            add(
-                PopupAction.PopupActionItem(
-                    title = "朗读面板",
-                    value = ACTION_TTS_PANEL,
-                )
-            )
-            if (moreItems.isNotEmpty()) {
-                add(
-                    PopupAction.PopupActionItem(
-                        title = getString(R.string.reader_menu_more),
-                        value = ACTION_READER_MORE
-                    )
-                )
-            }
-            add(
-                PopupAction.PopupActionItem(
-                    title = getString(R.string.reader_menu_all_features),
-                    value = ACTION_READER_CONFIG
-                )
-            )
-        }
-        readerOverflowPopup?.dismiss()
-        val popup = PopupAction(this)
-        readerOverflowPopup = popup
-        popup.setVertical(true)
-        popup.setActionItems(popupItems)
-        popup.onActionClick = { action ->
-            popup.dismiss()
-            when {
-                action == ACTION_READER_MORE -> showReaderMoreMenu(anchor, menu)
-                action == ACTION_READER_CONFIG -> showReaderMenuConfig()
-                action == ACTION_TTS_PANEL -> ttsReaderHost.togglePanel()
-                action.startsWith(ACTION_READER_ITEM_PREFIX) -> action
-                    .removePrefix(ACTION_READER_ITEM_PREFIX)
-                    .toIntOrNull()
-                    ?.let { id -> menu.findItem(id)?.let(::onCompatOptionsItemSelected) }
-            }
-        }
-        popup.setOnDismissListener {
-            if (readerOverflowPopup === popup) readerOverflowPopup = null
-        }
-        popup.showAsDropDown(anchor, 0, 4.dpToPx())
-    }
-
-    @SuppressLint("RestrictedApi")
-    private fun showReaderMoreMenu(anchor: View, menu: Menu) {
-        val visibleByKey = menu.readerOverflowItemsByKey()
-        val config = loadReaderMenuConfig(this)
-        val moreItems = config.more.mapNotNull { visibleByKey[it] }
-        if (moreItems.isEmpty()) return
-        readerOverflowPopup?.dismiss()
-        val popup = PopupAction(this)
-        readerOverflowPopup = popup
-        popup.setVertical(true)
-        popup.setActionItems(moreItems.map(::toReaderPopupItem))
-        popup.onActionClick = { action ->
-            popup.dismiss()
-            action.removePrefix(ACTION_READER_ITEM_PREFIX)
-                .toIntOrNull()
-                ?.let { id -> menu.findItem(id)?.let(::onCompatOptionsItemSelected) }
-        }
-        popup.setOnDismissListener {
-            if (readerOverflowPopup === popup) readerOverflowPopup = null
-        }
-        popup.showAsDropDown(anchor, 0, 4.dpToPx())
-    }
-
-    private fun toReaderPopupItem(item: MenuItem): PopupAction.PopupActionItem {
-        return PopupAction.PopupActionItem(
-            title = item.title?.toString().orEmpty(),
-            value = ACTION_READER_ITEM_PREFIX + item.itemId,
-            icon = item.icon?.constantState?.newDrawable()?.mutate(),
-            enabled = item.isEnabled,
-            checkable = item.isCheckable,
-            checked = item.isChecked
-        )
-    }
-
-    private fun hasHiddenReaderItems(menu: Menu): Boolean {
-        val visibleKeys = menu.readerOverflowItemsByKey().keys
-        return loadReaderMenuConfig(this).more.any(visibleKeys::contains)
-    }
-
-    @SuppressLint("RestrictedApi")
-    private fun Menu.visibleReaderOverflowItems(): List<MenuItem> {
-        return (0 until size()).mapNotNull { index ->
-            getItem(index).takeIf { item ->
-                if (!item.isVisible) return@takeIf false
-                val impl = item as? MenuItemImpl ?: return@takeIf false
-                impl.requiresOverflow() || impl.requestsActionButton() && !impl.isActionButton
-            }
-        }
-    }
-
-    @SuppressLint("RestrictedApi")
-    private fun Menu.readerOverflowItemsByKey(): Map<String, MenuItem> {
-        val overflowIds = visibleReaderOverflowItems().mapTo(HashSet()) { it.itemId }
-        return ReaderMenuItem.entries.mapNotNull { descriptor ->
-            descriptor.findVisible(this)
-                ?.takeIf { it.itemId in overflowIds }
-                ?.let { descriptor.key to it }
-        }.toMap()
-    }
-
-    private fun showChangeSourceMenu(anchor: View) {
-        popupActionMenu(this) {
-            item(getString(R.string.chapter_change_source), "chapter")
-            item(getString(R.string.batch_chapter_change_source), "batchChapter")
-            item(getString(R.string.book_change_source), "book")
-        }.show(anchor) { action ->
-            when (action) {
-                "chapter" -> showChapterChangeSource()
-                "batchChapter" -> showChapterChangeSource(batchMode = true)
-                "book" -> showBookChangeSource()
-            }
-        }
-    }
-
-    private fun showRefreshMenu(anchor: View) {
-        popupActionMenu(this) {
-            item(getString(R.string.menu_refresh_dur), "dur")
-            item(getString(R.string.menu_refresh_after), "after")
-            item(getString(R.string.menu_refresh_all), "all")
-            item(getString(R.string.menu_refresh_resources), "resources")
-        }.show(anchor) { action ->
-            when (action) {
-                "dur" -> refreshDurChapter()
-                "after" -> refreshAfterChapters()
-                "all" -> refreshAllChapters()
-                "resources" -> {
-                    reviewSummaryCoordinator.resetReviewSummaryState()
-                    ReadBook.book?.let { viewModel.refreshResources(it, includePreloaded = true) }
-                }
-            }
-        }
-    }
-
-    private fun showBookChangeSource() {
-        readMenu.runMenuOut()
-        ReadBook.book?.let {
-            // [legacy 不可达 · X27] 本 Activity 仅在 manifest 注册（exported=false），仓内无显式
-            // Intent 启动站点；旧 ChangeBookSourceDialog 启动点保留仅作历史回源对照，阅读页换源
-            // 入口已由 ui/book/search/SourceCompareSheetDialog 取代。不可达故不改指向，
-            // 不另挂第二套换源链路；旧弹窗类本体随 changesource 保留壳另行处置。
-            showDialogFragment(ChangeBookSourceDialog(it.name, it.author))
-        }
-    }
-
-    private fun showChapterChangeSource(batchMode: Boolean = false) {
-        lifecycleScope.launch {
-            val book = ReadBook.book ?: return@launch
-            val chapter = appDb.bookChapterDao.getChapter(book.bookUrl, ReadBook.durChapterIndex)
-                ?: return@launch
-            readMenu.runMenuOut()
-            showDialogFragment(
-                ChangeChapterSourceDialog(
-                    book.name,
-                    book.author,
-                    chapter.index,
-                    chapter.title,
-                    batchMode = batchMode,
-                )
-            )
-        }
-    }
-
-    private fun refreshDurChapter() {
-        reviewSummaryCoordinator.resetReviewSummaryState()
-        if (ReadBook.bookSource == null) {
-            upContent()
-        } else {
-            ReadBook.book?.let {
-                if (viewModel.resourceThemeChanged(it)) {
-                    viewModel.refreshResources(it, includePreloaded = false)
-                    return@let
-                }
-                ReadBook.preserveCurrentPositionForRefresh()
-                ReadBook.curTextChapter = null
-                readView.upContent()
-                viewModel.refreshContentDur(it)
-            }
-        }
-    }
-
-    private fun refreshAfterChapters() {
-        reviewSummaryCoordinator.resetReviewSummaryState()
-        if (ReadBook.bookSource == null) {
-            upContent()
-        } else {
-            ReadBook.book?.let {
-                ReadBook.clearTextChapter()
-                readView.upContent()
-                viewModel.refreshContentAfter(it)
-            }
-        }
-    }
-
-    private fun refreshAllChapters() {
-        if (ReadBook.bookSource == null) {
-            reviewSummaryCoordinator.resetReviewSummaryState()
-            upContent()
-        } else {
-            ReadBook.book?.let {
-                refreshContentAll(it)
-            }
-        }
-    }
-
-    /**
      * 菜单
      */
     override fun onCompatOptionsItemSelected(item: MenuItem): Boolean {
@@ -1696,7 +1430,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             R.id.menu_reader_more -> {
                 val anchor = readMenu.findViewById<View>(R.id.title_bar)
                     ?: readMenu
-                menu?.let { showReaderMoreMenu(anchor, it) }
+                menu?.let { readerMenuController.showReaderMoreMenu(anchor, it) }
                 return true
             }
 
@@ -1705,9 +1439,9 @@ class ReadBookActivity : BaseReadBookActivity(),
                 return true
             }
 
-            R.id.menu_change_source -> showBookChangeSource()
+            R.id.menu_change_source -> readerMenuController.showBookChangeSource()
 
-            R.id.menu_refresh -> refreshDurChapter()
+            R.id.menu_refresh -> readerMenuController.refreshDurChapter()
 
             R.id.menu_download -> showDownloadDialog()
             R.id.menu_add_bookmark -> bookmarkController.addBookmark()
@@ -1747,7 +1481,7 @@ class ReadBookActivity : BaseReadBookActivity(),
                 } else {
                     it.removeDelTag(Book.rubyTag)
                 }
-                refreshContentAll(it)
+                readerMenuController.refreshContentAll(it)
             }
 
             R.id.menu_del_h_tag -> ReadBook.book?.let {
@@ -1757,7 +1491,7 @@ class ReadBookActivity : BaseReadBookActivity(),
                 } else {
                     it.removeDelTag(Book.hTag)
                 }
-                refreshContentAll(it)
+                readerMenuController.refreshContentAll(it)
             }
 
             R.id.menu_page_anim -> showPageAnimConfig {
@@ -1826,13 +1560,6 @@ class ReadBookActivity : BaseReadBookActivity(),
             R.id.menu_help -> showHelp()
         }
         return super.onCompatOptionsItemSelected(item)
-    }
-
-    private fun refreshContentAll(book: Book) {
-        reviewSummaryCoordinator.resetReviewSummaryState()
-        ReadBook.clearTextChapter()
-        readView.upContent()
-        viewModel.refreshContentAll(book)
     }
 
     /**
@@ -2489,7 +2216,7 @@ class ReadBookActivity : BaseReadBookActivity(),
 
     override fun upMenuView() {
         handler.post {
-            upMenu()
+            readerMenuController.upMenu()
             readMenu.upBookView()
             inkMood.setChapter(ReadBook.curTextChapter?.title)
             chromeBookTitle = ReadBook.book?.name.orEmpty()
@@ -2944,38 +2671,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     /**
      * 打开搜索界面
      */
-    override fun openSearchActivity(searchWord: String?) {
-        val book = ReadBook.book ?: return
-        readView.updateScrollReadPosition()
-        val chapterIndex = ReadBook.durChapterIndex
-        val chapterPosition = ReadBook.durChapterPos
-        val chapter = ReadBook.curTextChapter?.takeIf {
-            it.isCompleted && it.chapter.bookUrl == book.bookUrl && it.chapter.index == chapterIndex
-        }
-        val query = searchWord ?: viewModel.searchContentQuery
-        val results = viewModel.searchResultList?.takeIf { it.firstOrNull()?.query == query }
-        val resultIndex = viewModel.searchResultIndex
-        openSearchJob?.cancel()
-        openSearchJob = lifecycleScope.launch {
-            val anchor = withContext(Default) {
-                chapter?.let {
-                    ContentSearchAnchor.capture(
-                        chapterIndex, it.getContent(), it.layoutTitleLength, chapterPosition,
-                    )
-                }
-            }
-            searchContentActivity.launch {
-                putExtra("bookUrl", book.bookUrl)
-                putExtra("searchChapterIndex", chapterIndex)
-                putExtra("searchAnchorKey", IntentData.put(anchor))
-                putExtra("searchWord", query)
-                putExtra("searchResultIndex", resultIndex)
-                results?.let {
-                    IntentData.put("searchResultList", it)
-                }
-            }
-        }
-    }
+    override fun openSearchActivity(searchWord: String?) = searchController.openSearchActivity(searchWord)
 
     /**
      * 禁用书源
@@ -3019,18 +2715,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         upNavigationBarColor()
     }
 
-    // 退出全文搜索
-    override fun exitSearchMenu() {
-        searchJumpGeneration++
-        searchJumpJob?.cancel()
-        if (isShowingSearchResult) {
-            isShowingSearchResult = false
-            searchMenu.invalidate()
-            searchMenu.invisible()
-            ReadBook.clearSearchResult()
-            readView.cancelSelect(true)
-        }
-    }
+    override fun exitSearchMenu() = searchController.exitSearchMenu()
 
     /* 恢复到 全文搜索/进度条跳转前的位置 */
     private fun restoreLastBookProcess() {
@@ -3249,8 +2934,6 @@ class ReadBookActivity : BaseReadBookActivity(),
             )
         )
     }
-
-
 
     /**
      * 朗读按钮
@@ -3478,10 +3161,8 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
 
     /* 全文搜索跳转 */
-    override fun navigateToSearch(searchResult: SearchResult, index: Int) {
-        viewModel.searchResultIndex = index
-        skipToSearch(searchResult)
-    }
+    override fun navigateToSearch(searchResult: SearchResult, index: Int) =
+        searchController.navigateToSearch(searchResult, index)
 
     override fun onMenuShow() {
         chromeMenuVisible = true
@@ -3514,60 +3195,6 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
 
     /* 全文搜索跳转 */
-    private fun skipToSearch(searchResult: SearchResult) {
-        val generation = ++searchJumpGeneration
-        searchJumpJob?.cancel()
-        if (searchResult.chapterIndex != ReadBook.durChapterIndex) {
-            viewModel.openChapter(searchResult.chapterIndex) {
-                if (generation == searchJumpGeneration) jumpToPosition(searchResult, generation)
-            }
-        } else {
-            jumpToPosition(searchResult, generation)
-        }
-    }
-
-    private fun jumpToPosition(searchResult: SearchResult, generation: Long) {
-        val curTextChapter = ReadBook.curTextChapter ?: return
-        searchJumpJob?.cancel()
-        searchJumpJob = lifecycleScope.launch {
-            searchMenu.updateSearchInfo()
-            val searchResultPositions = try {
-                withContext(Default) {
-                    viewModel.searchResultPositions(curTextChapter, searchResult)
-                }
-            } catch (_: ContentSearchAnchorException) {
-                toastOnUi(R.string.content_search_result_unavailable)
-                return@launch
-            }
-            if (generation != searchJumpGeneration || ReadBook.curTextChapter !== curTextChapter) return@launch
-            val (pageIndex, lineIndex, charIndex, addLine, charIndex2) = searchResultPositions
-            ReadBook.skipToPage(pageIndex) {
-                if (generation != searchJumpGeneration || ReadBook.curTextChapter !== curTextChapter) return@skipToPage
-                if (searchResultPositions[5] <= 0) {
-                    readView.cancelSelect(true)
-                    return@skipToPage
-                }
-                isSelectingSearchResult = true
-                readView.curPage.selectStartMoveIndex(0, lineIndex, charIndex)
-                when (addLine) {
-                    0 -> readView.curPage.selectEndMoveIndex(
-                        0,
-                        lineIndex,
-                        charIndex + searchResultPositions[5] - 1
-                    )
-
-                    1 -> readView.curPage.selectEndMoveIndex(
-                        0, lineIndex + 1, charIndex2
-                    )
-                    //consider change page, jump to scroll position
-                    -1 -> readView.curPage.selectEndMoveIndex(1, 0, charIndex2)
-                }
-                readView.isTextSelected = true
-                isSelectingSearchResult = false
-            }
-        }
-    }
-
 
     override fun addBookmark() = bookmarkController.addBookmark()
 
@@ -3683,7 +3310,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         tts?.clearTts()
         textActionMenu.dismiss()
         popupAction.dismiss()
-        readerOverflowPopup?.dismiss()
+        readerMenuController.dismissOverflowPopup()
         highlightPopup?.dismiss()
         readView.onDestroy()
         val wasCurrentReader = ReadBook.unregister(this)
@@ -3852,7 +3479,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         }
         observeEvent<Boolean>(EventBus.REFRESH_BOOK_CONTENT) { //书源js函数触发刷新
             if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
-                refreshDurChapter()
+                readerMenuController.refreshDurChapter()
             }
         }
         observeEvent<Boolean>(EventBus.REFRESH_BOOK_TOC) { //书源js函数触发刷新
@@ -3893,10 +3520,6 @@ class ReadBookActivity : BaseReadBookActivity(),
     companion object {
         private const val REVIEW_DIALOG_REQUEST_COOLDOWN_MS = 1500L
         const val RESULT_DELETED = 100
-        private const val ACTION_READER_ITEM_PREFIX = "readerItem:"
-        private const val ACTION_READER_MORE = "readerMore"
-        private const val ACTION_READER_CONFIG = "readerConfig"
-        private const val ACTION_TTS_PANEL = "ttsPanel"
         private const val ACTION_HIGHLIGHT_STYLE = "highlightStyle"
         private const val ACTION_HIGHLIGHT_NOTE = "highlightNote"
         private const val ACTION_HIGHLIGHT_CREATE_RULE = "highlightCreateRule"

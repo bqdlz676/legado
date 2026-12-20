@@ -35,46 +35,47 @@ class ReadBookPopupActionMigrationTest {
 
     @Test
     fun `reader long press menus use the shared vertical popup action menu`() {
-        val source = readProjectFile(READ_BOOK_ACTIVITY)
+        val activity = readProjectFile(READ_BOOK_ACTIVITY)
+        val menu = readProjectFile(READ_MENU_CONTROLLER)
         val changeMenu = section(
-            source,
-            "private fun showChangeSourceMenu(anchor: View)",
-            "private fun showRefreshMenu(anchor: View)"
+            menu,
+            "internal fun showChangeSourceMenu(anchor: View)",
+            "internal fun showRefreshMenu(anchor: View)"
         )
         val refreshMenu = section(
-            source,
-            "private fun showRefreshMenu(anchor: View)",
-            "private fun showBookChangeSource()"
+            menu,
+            "internal fun showRefreshMenu(anchor: View)",
+            "internal fun showBookChangeSource()"
         )
 
-        assertFalse(source.contains("import androidx.appcompat.widget.PopupMenu"))
-        assertFalse(source.contains("PopupMenu.OnMenuItemClickListener"))
-        assertFalse(source.contains("PopupMenu(this, it)"))
-        assertFalse(source.contains("applyOpenTint"))
-        assertFalse(source.contains("inflate(R.menu.book_read_change_source)"))
-        assertFalse(source.contains("inflate(R.menu.book_read_refresh)"))
+        assertFalse(activity.contains("import androidx.appcompat.widget.PopupMenu"))
+        assertFalse(activity.contains("PopupMenu.OnMenuItemClickListener"))
+        assertFalse(activity.contains("PopupMenu(this, it)"))
+        assertFalse(activity.contains("applyOpenTint"))
+        assertFalse(activity.contains("inflate(R.menu.book_read_change_source)"))
+        assertFalse(activity.contains("inflate(R.menu.book_read_refresh)"))
         listOf(CHANGE_SOURCE_MENU, REFRESH_MENU).forEach { path ->
             assertFalse(
                 "$path should be removed",
                 sequenceOf(File(path), File("app/$path")).any(File::isFile)
             )
         }
-        assertContains(source, "showChangeSourceMenu(it)")
-        assertContains(source, "showRefreshMenu(it)")
+        assertContains(activity, "showChangeSourceMenu(it)")
+        assertContains(activity, "showRefreshMenu(it)")
         assertOrdered(
             changeMenu,
-            "item(getString(R.string.chapter_change_source), \"chapter\")",
-            "item(getString(R.string.batch_chapter_change_source), \"batchChapter\")",
-            "item(getString(R.string.book_change_source), \"book\")",
+            "item(activity.getString(R.string.chapter_change_source), \"chapter\")",
+            "item(activity.getString(R.string.batch_chapter_change_source), \"batchChapter\")",
+            "item(activity.getString(R.string.book_change_source), \"book\")",
             "\"chapter\" -> showChapterChangeSource()",
             "\"batchChapter\" -> showChapterChangeSource(batchMode = true)",
             "\"book\" -> showBookChangeSource()"
         )
         assertOrdered(
             refreshMenu,
-            "item(getString(R.string.menu_refresh_dur), \"dur\")",
-            "item(getString(R.string.menu_refresh_after), \"after\")",
-            "item(getString(R.string.menu_refresh_all), \"all\")",
+            "item(activity.getString(R.string.menu_refresh_dur), \"dur\")",
+            "item(activity.getString(R.string.menu_refresh_after), \"after\")",
+            "item(activity.getString(R.string.menu_refresh_all), \"all\")",
             "\"dur\" -> refreshDurChapter()",
             "\"after\" -> refreshAfterChapters()",
             "\"all\" -> refreshAllChapters()"
@@ -83,21 +84,21 @@ class ReadBookPopupActionMigrationTest {
 
     @Test
     fun `reader source actions preserve dialog inputs and menu dismissal`() {
-        val source = readProjectFile(READ_BOOK_ACTIVITY)
+        val menu = readProjectFile(READ_MENU_CONTROLLER)
         val book = section(
-            source,
-            "private fun showBookChangeSource()",
+            menu,
+            "internal fun showBookChangeSource()",
             "private fun showChapterChangeSource(batchMode: Boolean = false)"
         )
         val chapter = section(
-            source,
+            menu,
             "private fun showChapterChangeSource(batchMode: Boolean = false)",
-            "private fun refreshDurChapter()"
+            "internal fun refreshDurChapter()"
         )
 
         assertOrdered(
             book,
-            "readMenu.runMenuOut()",
+            "exposedReadMenu.runMenuOut()",
             "ReadBook.book?.let",
             "ChangeBookSourceDialog(it.name, it.author)"
         )
@@ -106,7 +107,7 @@ class ReadBookPopupActionMigrationTest {
             "lifecycleScope.launch",
             "val book = ReadBook.book ?: return@launch",
             "appDb.bookChapterDao.getChapter(book.bookUrl, ReadBook.durChapterIndex)",
-            "readMenu.runMenuOut()",
+            "exposedReadMenu.runMenuOut()",
             "ChangeChapterSourceDialog(",
             "batchMode = batchMode"
         )
@@ -114,24 +115,25 @@ class ReadBookPopupActionMigrationTest {
 
     @Test
     fun `reader refresh actions preserve review reset and cache behavior`() {
-        val source = readProjectFile(READ_BOOK_ACTIVITY)
+        val activity = readProjectFile(READ_BOOK_ACTIVITY)
+        val menu = readProjectFile(READ_MENU_CONTROLLER)
         val current = section(
-            source,
-            "private fun refreshDurChapter()",
+            menu,
+            "internal fun refreshDurChapter()",
             "private fun refreshAfterChapters()"
         )
         val after = section(
-            source,
+            menu,
             "private fun refreshAfterChapters()",
             "private fun refreshAllChapters()"
         )
         val all = section(
-            source,
+            menu + activity,
             "private fun refreshAllChapters()",
             "override fun onCompatOptionsItemSelected"
         )
         val refreshContentEvent = section(
-            source,
+            activity,
             "observeEvent<Boolean>(EventBus.REFRESH_BOOK_CONTENT)",
             "observeEvent<Boolean>(EventBus.REFRESH_BOOK_TOC)"
         )
@@ -143,7 +145,7 @@ class ReadBookPopupActionMigrationTest {
             "upContent()",
             "ReadBook.curTextChapter = null",
             "readView.upContent()",
-            "viewModel.refreshContentDur(it)"
+            "readViewModel.refreshContentDur(it)"
         )
         assertOrdered(
             after,
@@ -152,7 +154,7 @@ class ReadBookPopupActionMigrationTest {
             "upContent()",
             "ReadBook.clearTextChapter()",
             "readView.upContent()",
-            "viewModel.refreshContentAfter(it)"
+            "readViewModel.refreshContentAfter(it)"
         )
         assertOrdered(
             all,
@@ -171,8 +173,8 @@ class ReadBookPopupActionMigrationTest {
 
         assertContains(source, "menu.iconItemOnLongClick(R.id.menu_change_source)")
         assertContains(source, "menu.iconItemOnLongClick(R.id.menu_refresh)")
-        assertContains(source, "R.id.menu_change_source -> showBookChangeSource()")
-        assertContains(source, "R.id.menu_refresh -> refreshDurChapter()")
+        assertContains(source, "R.id.menu_change_source -> readerMenuController.showBookChangeSource()")
+        assertContains(source, "R.id.menu_refresh -> readerMenuController.refreshDurChapter()")
         listOf(
             "R.id.menu_book_change_source",
             "R.id.menu_chapter_change_source",
@@ -211,6 +213,7 @@ class ReadBookPopupActionMigrationTest {
 
     private companion object {
         const val READ_BOOK_ACTIVITY = "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
+        const val READ_MENU_CONTROLLER = "src/main/java/io/legado/app/ui/book/read/ReaderMenuController.kt"
         const val READ_MENU = "src/main/java/io/legado/app/ui/book/read/ReadMenu.kt"
         const val CHANGE_SOURCE_MENU = "src/main/res/menu/book_read_change_source.xml"
         const val REFRESH_MENU = "src/main/res/menu/book_read_refresh.xml"

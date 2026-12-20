@@ -29,15 +29,16 @@ class ReadBookRefreshPositionTest {
 
     @Test
     fun `reader refresh preserves position before discarding layout`() {
-        val refresh = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
-            .substringAfter("private fun refreshDurChapter()")
+        // 刷新章节方法已收口到 ReaderMenuController，切段锚点直读控制器单件。
+        val refresh = source("app/src/main/java/io/legado/app/ui/book/read/ReaderMenuController.kt")
+            .substringAfter("internal fun refreshDurChapter()")
             .substringBefore("private fun refreshAfterChapters()")
 
         assertOrder(
             refresh,
             "ReadBook.preserveCurrentPositionForRefresh()",
             "ReadBook.curTextChapter = null",
-            "viewModel.refreshContentDur(it)"
+            "readViewModel.refreshContentDur(it)"
         )
     }
 

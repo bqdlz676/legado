@@ -9,10 +9,12 @@ class ReaderMenuConfigContractTest {
 
     @Test
     fun readerOverflowUsesConfigAndKeepsHiddenActionsReachable() {
-        val source = read("src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
+        // 溢出菜单装配与配置读取收口在 ReaderMenuController；拼读控制器 + Activity 两件。
+        val source = read("src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt") +
+            read("src/main/java/io/legado/app/ui/book/read/ReaderMenuController.kt")
         listOf(
             "override fun onShowActivityOverflowMenu(anchor: View, menu: Menu): Boolean",
-            "loadReaderMenuConfig(this)",
+            "loadReaderMenuConfig(activity)",
             "showReaderOverflowMenu(anchor, menu)",
             "showReaderMoreMenu(anchor, menu)",
             "readerOverflowItemsByKey()",

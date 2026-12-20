@@ -41,7 +41,9 @@ class ManualReplaceRuleContractTest {
 
         val menu = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
         assertTrue(menu.contains("R.id.menu_manual_replace_rule -> showDialogFragment<ManualReplaceRulesDialog>()"))
-        assertTrue(menu.contains("item.isVisible = !AppConfig.manualReplaceRule"))
+        // 菜单项显隐收口在 ReaderMenuController.upMenu，断言直读控制器单件。
+        val readerMenu = source("app/src/main/java/io/legado/app/ui/book/read/ReaderMenuController.kt")
+        assertTrue(readerMenu.contains("item.isVisible = !AppConfig.manualReplaceRule"))
 
         val dialog = source("app/src/main/java/io/legado/app/ui/book/read/ManualReplaceRulesDialog.kt")
         assertTrue(dialog.contains("selectedIds.retainAll"))
