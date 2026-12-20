@@ -51,5 +51,34 @@ class SnapshotLine private constructor(
         return collected.iterator()
     }
 
+    // Kotlin 的 List 接口把这些查询成员声明为抽象（不走 java.util.List 默认实现），必须逐个补全；
+    // 只读查询统一走 get/iterator，语义与 ArrayList 等价（含越界与包含判定），不引入第二份存储。
+    override fun isEmpty(): Boolean = size == 0
+
+    override fun contains(element: TurnSnapshot): Boolean = indexOf(element) >= 0
+
+    override fun containsAll(elements: Collection<TurnSnapshot>): Boolean = elements.all { contains(it) }
+
+    override fun indexOf(element: TurnSnapshot): Int {
+        for (i in 0 until size) if (get(i) == element) return i
+        return -1
+    }
+
+    override fun lastIndexOf(element: TurnSnapshot): Int {
+        for (i in size - 1 downTo 0) if (get(i) == element) return i
+        return -1
+    }
+
+    override fun listIterator(): ListIterator<TurnSnapshot> = subList(0, size).listIterator()
+
+    override fun listIterator(index: Int): ListIterator<TurnSnapshot> = subList(0, size).listIterator(index)
+
+    override fun subList(fromIndex: Int, toIndex: Int): List<TurnSnapshot> {
+        if (fromIndex < 0 || toIndex > size || fromIndex > toIndex) {
+            throw IndexOutOfBoundsException("fromIndex: $fromIndex, toIndex: $toIndex, size: $size")
+        }
+        return (fromIndex until toIndex).map { get(it) }
+    }
+
     override fun toString(): String = joinToString { it.turn.toString() }
 }
