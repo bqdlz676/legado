@@ -553,6 +553,7 @@
     <string name="folder_chooser">文件夹选择</string>
     <string name="bottom_line">我是有底线的</string>
     <string name="change_cover_source">封面换源</string>
+    <string name="select_local_image">本地图片</string>
     <string name="book_type">类型：</string>
     <string name="to_backstage">后台</string>
     <string name="importing">正在导入</string>
@@ -1408,6 +1409,7 @@
     <string name="recall_action_rank">排序</string>
     <string name="recall_action_sample">载入示例</string>
     <string name="recall_action_reset">复位</string>
+    <string name="recall_label_ranking">榜单</string>
     <string name="recall_label_score">得分</string>
     <string name="recall_label_sources">来源数</string>
     <string name="recall_hint_draft">每行一条：书id,档位(title/author/body),来源</string>
