@@ -25,6 +25,15 @@ class CampaignRepository(
 ) {
 
     /**
+     * 端口读取故障台账：读取层抛错（文件缺失、解码异常等）按缺资产降级，不把异常穿透到壳层；
+     * 异常类别（异常类名）记入本表供排查静默缺件，不再空吞。仅诊断用，不参与装配判定。
+     */
+    private val portFaults = mutableListOf<String>()
+
+    /** 端口读取故障台账只读副本；空表 = 本次仓库通路无读取异常。 */
+    fun portDiagnostics(): List<String> = portFaults.toList()
+
+    /**
      * 按 [key] 装配控制器。读取、解析、装配任一环节失败均由 [CampaignController.load]
      * 兜底为降级战场（definition.degraded 为 true，warning 文案可读）；本方法不向调用方抛异常。
      *
@@ -34,8 +43,9 @@ class CampaignRepository(
     fun load(key: String, ownSideId: String? = null): CampaignController {
         val json = try {
             source.read(key)
-        } catch (_: Throwable) {
-            // 读取层抛错（文件缺失、解码异常等）按缺资产降级，不把异常穿透到壳层。
+        } catch (t: Throwable) {
+            // 读取层抛错按缺资产降级；异常类别留痕进台账，不把异常穿透到壳层。
+            portFaults += "读取战役「$key」失败：${t.javaClass.simpleName}"
             null
         }
         return CampaignController.load(json, ownSideId = ownSideId)

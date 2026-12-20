@@ -45,6 +45,17 @@ class CampaignRepositoryTest {
     }
 
     @Test
+    fun `读取层抛错记入端口诊断台账且降级不抛`() {
+        val repo = CampaignRepository(CampaignJsonSource { throw IllegalStateException("disk-broken") })
+        val controller = repo.load("missing")
+        assertTrue(controller.definition.degraded)
+        assertTrue(
+            "读取异常类别应留痕进台账",
+            repo.portDiagnostics().any { it.contains("IllegalStateException") },
+        )
+    }
+
+    @Test
     fun `同一 key 重复装配互不串态`() {
         val repo = repository(VALID_JSON)
         val first = repo.load("test-campaign")

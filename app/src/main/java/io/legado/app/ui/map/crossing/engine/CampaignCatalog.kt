@@ -58,14 +58,24 @@ class CampaignCatalog(
 ) {
 
     /**
+     * 目录端口故障台账：枚举 / 解析层抛错降级不崩，异常类别（异常类名）记入本表供排查静默缺件，
+     * 不再空吞。仅诊断用，不参与条目取舍判定。
+     */
+    private val loadFaults = mutableListOf<String>()
+
+    /** 目录端口故障台账只读副本；空表 = 本次目录通路无枚举 / 解析异常。 */
+    fun catalogDiagnostics(): List<String> = loadFaults.toList()
+
+    /**
      * 当前目录条目；空源 / 读取异常均返回空列表，永不返回 null。
      * 去重口径：同一 id（JSON `id`，空白回落原始 key）只保留首次出现，顺序与源列表一致。
      */
     fun entries(): List<CampaignCatalogEntry> {
         val raw = try {
             source.load()
-        } catch (_: Throwable) {
-            // 枚举 / 读取层抛错（缺目录、解码异常等）按空目录降级，不把异常穿透到壳层。
+        } catch (t: Throwable) {
+            // 枚举 / 读取层抛错（缺目录、解码异常等）按空目录降级；异常类别留痕进台账，不穿透到壳层。
+            loadFaults += "目录枚举失败：${t.javaClass.simpleName}"
             emptyList()
         }
         val seen = HashSet<String>()
@@ -81,7 +91,7 @@ class CampaignCatalog(
     /** 解析单条原始条目；id 空白到无法回源时返回 null，丢弃坏行不崩。 */
     private fun parse(item: CampaignCatalogRaw): CampaignCatalogEntry? {
         val rawKey = item.key.trim()
-        val obj = rootObject(item.json)
+        val obj = rootObject(item.json, rawKey)
         val id = str(obj, "id") ?: rawKey
         if (id.isBlank()) return null
         val title = str(obj, "title") ?: TITLE_FALLBACK
@@ -96,11 +106,12 @@ class CampaignCatalog(
     }
 
     /** 解析根节点为对象；空串 / 非 JSON / 根非对象 / 解析异常均回落 null，不抛。 */
-    private fun rootObject(json: String?): JsonObject? {
+    private fun rootObject(json: String?, rawKey: String): JsonObject? {
         if (json.isNullOrBlank()) return null
         val root = try {
             JsonParser.parseString(json)
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
+            loadFaults += "条目「$rawKey」JSON 解析失败：${t.javaClass.simpleName}"
             return null
         }
         return root?.takeIf { it.isJsonObject }?.asJsonObject

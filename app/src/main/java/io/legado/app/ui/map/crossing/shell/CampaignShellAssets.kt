@@ -38,6 +38,15 @@ object CampaignShellAssets {
     private val productionLister = CampaignAssetLister { DataAssets.list(it) }
 
     /**
+     * 资产读取故障台账：读取口抛错按缺资产降级返 null，异常类别（异常类名）记入本表供排查
+     * 静默缺件，不再空吞。仅诊断用；壳层 / 引擎的降级取舍口径不变。
+     */
+    private val assetFaults = mutableListOf<String>()
+
+    /** 资产读取故障台账只读副本；空表 = 本次资产通路无读取异常。 */
+    fun assetDiagnostics(): List<String> = assetFaults.toList()
+
+    /**
      * 选仗目录源：枚举 [DIR] 下 .json 条目，逐条读原文；读取异常 json 置 null 交引擎
      * 目录解析兜底（坏 JSON / 缺 id 由 CampaignCatalog.parse 丢弃，不崩）。
      */
@@ -47,7 +56,12 @@ object CampaignShellAssets {
     ): CampaignCatalogSource = CampaignCatalogSource {
         enumerateJsonFiles(lister).mapNotNull { fileName ->
             val key = normalizeCampaignKey(fileName) ?: return@mapNotNull null
-            val raw = try { reader.readText("$DIR/$key.json") } catch (_: Throwable) { null }
+            val raw = try {
+                reader.readText("$DIR/$key.json")
+            } catch (t: Throwable) {
+                assetFaults += "读取资产「$DIR/$key.json」失败：${t.javaClass.simpleName}"
+                null
+            }
             CampaignCatalogRaw(key, raw)
         }
     }
@@ -56,7 +70,12 @@ object CampaignShellAssets {
     fun jsonSource(reader: CampaignAssetReader = productionReader): CampaignJsonSource =
         CampaignJsonSource { key ->
             normalizeCampaignKey(key)?.let { normalized ->
-                try { reader.readText("$DIR/$normalized.json") } catch (_: Throwable) { null }
+                try {
+                    reader.readText("$DIR/$normalized.json")
+                } catch (t: Throwable) {
+                    assetFaults += "读取资产「$DIR/$normalized.json」失败：${t.javaClass.simpleName}"
+                    null
+                }
             }
         }
 

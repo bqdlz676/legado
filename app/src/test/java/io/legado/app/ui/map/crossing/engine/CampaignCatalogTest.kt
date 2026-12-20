@@ -64,6 +64,29 @@ class CampaignCatalogTest {
     }
 
     @Test
+    fun `目录枚举抛错记入诊断台账且回落空目录`() {
+        val catalog = CampaignCatalog(CampaignCatalogSource { throw IllegalStateException("list-broken") })
+        assertTrue(catalog.entries().isEmpty())
+        assertTrue(
+            "枚举异常类别应留痕进台账",
+            catalog.catalogDiagnostics().any { it.contains("IllegalStateException") },
+        )
+    }
+
+    @Test
+    fun `条目 JSON 解析失败记入诊断台账且回落兜底条目`() {
+        val catalog = CampaignCatalog(CampaignCatalogSource {
+            listOf(CampaignCatalogRaw("broken", "{{{not json"))
+        })
+        val entries = catalog.entries()
+        assertEquals(1, entries.size)
+        assertTrue(
+            "坏条目 key 与解析异常类别应留痕进台账",
+            catalog.catalogDiagnostics().any { it.contains("broken") && it.contains("解析失败") },
+        )
+    }
+
+    @Test
     fun `坏 JSON 与空原文降级不崩并回落兜底`() {
         val entries = catalog(
             CampaignCatalogRaw("broken", "{{{not json"),
