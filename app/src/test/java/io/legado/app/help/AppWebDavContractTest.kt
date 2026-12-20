@@ -13,6 +13,13 @@ import java.io.File
  */
 class AppWebDavContractTest {
 
+    // 提前声明：Kotlin 属性按声明顺序初始化，晚于使用方会报 must be initialized。
+    private val repositoryRoot: File by lazy {
+        val userDir = requireNotNull(System.getProperty("user.dir"))
+        generateSequence(File(userDir)) { it.parentFile }
+            .first { File(it, "app/src/main").isDirectory }
+    }
+
     private val source = File(repositoryRoot, WEBDAV_PATH).readText()
 
     @Test
@@ -29,11 +36,6 @@ class AppWebDavContractTest {
         assertTrue(source.split("awaitConfigured()").size - 1 >= 13)
     }
 
-    private val repositoryRoot: File by lazy {
-        val userDir = requireNotNull(System.getProperty("user.dir"))
-        generateSequence(File(userDir)) { it.parentFile }
-            .first { File(it, "app/src/main").isDirectory }
-    }
 
     private companion object {
         const val WEBDAV_PATH = "app/src/main/java/io/legado/app/help/AppWebDav.kt"

@@ -12,6 +12,13 @@ import java.io.File
  */
 class PackManagerIoContractTest {
 
+    // 提前声明：Kotlin 属性按声明顺序初始化，晚于使用方会报 must be initialized。
+    private val repositoryRoot: File by lazy {
+        val userDir = requireNotNull(System.getProperty("user.dir"))
+        generateSequence(File(userDir)) { it.parentFile }
+            .first { File(it, "app/src/main").isDirectory }
+    }
+
     private val controller = File(repositoryRoot, CONTROLLER_PATH).readText()
     private val screen = File(repositoryRoot, SCREEN_PATH).readText()
 
@@ -32,11 +39,6 @@ class PackManagerIoContractTest {
         assertTrue(screen.contains("runCatching { PackManagerController.snapshot() }"))
     }
 
-    private val repositoryRoot: File by lazy {
-        val userDir = requireNotNull(System.getProperty("user.dir"))
-        generateSequence(File(userDir)) { it.parentFile }
-            .first { File(it, "app/src/main").isDirectory }
-    }
 
     private companion object {
         const val CONTROLLER_PATH = "app/src/main/java/io/legado/app/ui2/datapage/PackManagerController.kt"

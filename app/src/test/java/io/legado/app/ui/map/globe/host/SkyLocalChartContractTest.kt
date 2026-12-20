@@ -13,6 +13,13 @@ import java.io.File
  */
 class SkyLocalChartContractTest {
 
+    // 提前声明：Kotlin 属性按声明顺序初始化，晚于使用方会报 must be initialized。
+    private val repositoryRoot: File by lazy {
+        val userDir = requireNotNull(System.getProperty("user.dir"))
+        generateSequence(File(userDir)) { it.parentFile }
+            .first { File(it, "app/src/main").isDirectory }
+    }
+
     private val handler = File(repositoryRoot, HANDLER_PATH).readText()
     private val renderer = File(repositoryRoot, RENDERER_PATH).readText()
     private val host = File(repositoryRoot, HOST_PATH).readText()
@@ -31,11 +38,6 @@ class SkyLocalChartContractTest {
         assertTrue(host.contains("context.toastOnUi(\"局部星图尚未提供\")"))
     }
 
-    private val repositoryRoot: File by lazy {
-        val userDir = requireNotNull(System.getProperty("user.dir"))
-        generateSequence(File(userDir)) { it.parentFile }
-            .first { File(it, "app/src/main").isDirectory }
-    }
 
     private companion object {
         const val HANDLER_PATH = "app/src/main/java/io/legado/app/ui/map/globe/host/SkyInputHandler.kt"

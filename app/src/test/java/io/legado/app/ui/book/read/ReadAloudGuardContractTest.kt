@@ -112,13 +112,13 @@ class ReadAloudGuardContractTest {
     }
 
     private fun String.countOccurrences(needle: String): Int {
-        var index = 0
+        var from = 0
         var count = 0
         while (true) {
-            index = index.indexOf(needle, index)
-            if (index < 0) break
+            val at = indexOf(needle, from)
+            if (at < 0) break
             count++
-            index += needle.length
+            from = at + needle.length
         }
         return count
     }
