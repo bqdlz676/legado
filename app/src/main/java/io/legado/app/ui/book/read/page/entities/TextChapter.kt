@@ -76,6 +76,13 @@ data class TextChapter(
 
     val lastReadLength: Int get() = getReadLength(lastIndex)
 
+    /** 章内已排文本总长：末页首行位置 + 末页字数；空章回落 0。供越界守卫取长，避免整章拼接。 */
+    val totalReadLength: Int
+        get() {
+            val last = lastPage ?: return 0
+            return last.chapterPosition + last.charSize
+        }
+
     val pageSize: Int get() = pages.size
 
     var listener: LayoutProgressListener? = null

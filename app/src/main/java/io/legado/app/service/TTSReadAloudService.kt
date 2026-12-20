@@ -64,8 +64,12 @@ class TTSReadAloudService : BaseReadAloudService() {
     }
 
     override fun onDestroy() {
-        super.onDestroy()
+        // 先摘掉主线程残留回调：晚到 Runnable 不再持已销毁服务实例；清消息早于 TTS 关停，断链后无新入队。
+        if (this::callbackHandler.isInitialized) {
+            callbackHandler.removeCallbacksAndMessages(null)
+        }
         clearTTS()
+        super.onDestroy()
     }
 
     @Synchronized

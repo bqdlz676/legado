@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -176,17 +177,30 @@ fun GlobeScreenHost(
     LaunchedEffect(starStore.isPlaceholder) {
         while (starStore.isPlaceholder) {
             delay(STAR_STORE_POLL_MS)
-            starStore = StarStoreProvider.get(context.assets)
-            bindPyramidProgress(starStore)
+            val candidate = StarStoreProvider.get(context.assets)
+            // 占位态共享同一空实例：不回写状态、不重复绑进度钩，避免无变化重组；真值到位再替换。
+            if (candidate.isPlaceholder) continue
+            starStore = candidate
+            bindPyramidProgress(candidate)
         }
     }
-    SkyCanvasRenderer.retryAction = {
-        StarStoreProvider.invalidate()
-        starStore = StarStoreProvider.get(context.assets)
-        bindPyramidProgress(starStore)
-        // 重试后清掉旧外部错误提示与进度面，避免上一轮坏片文案残留。
-        SkyCanvasRenderer.externalPyramidError = null
-        SkyCanvasRenderer.externalPyramidProgress = -1f
+    // 重试回调挂进程单例：离场必须解绑，否则 lambda 闭包携上下文与状态被单例长期持有。
+    DisposableEffect(Unit) {
+        SkyCanvasRenderer.retryAction = {
+            StarStoreProvider.invalidate()
+            starStore = StarStoreProvider.get(context.assets)
+            bindPyramidProgress(starStore)
+            // 重试后清掉旧外部错误提示与进度面，避免上一轮坏片文案残留。
+            SkyCanvasRenderer.externalPyramidError = null
+            SkyCanvasRenderer.externalPyramidProgress = -1f
+        }
+        onDispose {
+            // 晚于最后一次进度绑定：只清静态面与渲染缓存，不再触发新协程，避免销毁期断链。
+            SkyCanvasRenderer.retryAction = null
+            SkyCanvasRenderer.externalPyramidError = null
+            SkyCanvasRenderer.externalPyramidProgress = -1f
+            SkyCanvasRenderer.release()
+        }
     }
 
     // 帧节拍：推进门面一帧并取回不可视快照；离开组合时循环随 LaunchedEffect 取消，不白烧 GPU。

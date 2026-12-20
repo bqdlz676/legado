@@ -79,6 +79,8 @@ class ParagraphReadView @JvmOverloads constructor(
     private val next = AppCompatButton(context)
     private val itemAdapter = ItemAdapter()
     private var items: List<ParagraphItem> = emptyList()
+    // 图片前缀序号缓存：与 items 同序，绑定期 O(1) 读取，避免截子列表扫描。
+    private var imageOrdinal: IntArray = IntArray(0)
     private var chapter: TextChapter? = null
     private var aloudHighlight: ParagraphAloudHighlight? = null
     private val scrollState = ParagraphScrollState()
@@ -179,6 +181,7 @@ class ParagraphReadView @JvmOverloads constructor(
         invalidatePendingScroll()
         chapter = null
         items = emptyList()
+        imageOrdinal = IntArray(0)
         itemAdapter.notifyDataSetChanged()
         list.isVisible = false
         message.isVisible = true
@@ -192,6 +195,10 @@ class ParagraphReadView @JvmOverloads constructor(
         invalidatePendingScroll()
         chapter = textChapter
         items = textChapter.paragraphItems
+        var imageCount = 0
+        imageOrdinal = IntArray(items.size) { index ->
+            if (items[index].isImage) { imageCount++; imageCount } else imageCount
+        }
         lastItemHeight = 0
         list.isVisible = items.isNotEmpty()
         message.isVisible = items.isEmpty()
@@ -509,7 +516,12 @@ class ParagraphReadView @JvmOverloads constructor(
                 applyReadAloudHighlight(holder.text, item)
             } else {
                 clearReadAloudSpans(holder.text.text)
-                val imageNumber = items.take(position + 1).count { it.isImage }
+                // 序号数组与列表长度漂移时回落旧扫描口径，避免错序。
+                val imageNumber = if (imageOrdinal.size == items.size) {
+                    imageOrdinal.getOrElse(position) { 0 }
+                } else {
+                    items.take(position + 1).count { it.isImage }
+                }
                 holder.image.contentDescription = context.getString(R.string.paragraph_image, imageNumber)
                 holder.image.minimumHeight = 64.dpToPx()
                 holder.image.setOnClickListener { onImage?.invoke(item) }

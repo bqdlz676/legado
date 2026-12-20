@@ -22,9 +22,24 @@ internal const val GROUND_DARKEN_RATIO: Float = 0.55f
 
 /** pass1：星空底离屏位图，视角/缩放不变则整幅复用（§八.1）。独立成文件给主渲染器留行数预算。 */
 internal class SkyBackdropRenderer {
-    private val fbm = FbmNoise(20261128); private var cachedKey: String? = null
-    fun render(cached: Bitmap?, key: String, sky: SkyFrame, w: Float, h: Float, lowPower: Boolean, offline: Boolean): Bitmap {
-        if (cached != null && cached.width == w.toInt() && cached.height == h.toInt() && key == cachedKey) return cached
+    private val fbm = FbmNoise(20261128)
+    // 背景命中判据标量缓存：逐帧比对字段值，不拼字符串做缓存键（帧热路径零字符串分配）。
+    private var cachedMode = -1
+    private var cachedYaw = Double.NaN
+    private var cachedPitch = Double.NaN
+    private var cachedBlend = Float.NaN
+    private var cachedW = Float.NaN
+    private var cachedH = Float.NaN
+    private var cachedLowPower = false
+    private var cachedOffline = false
+    fun render(cached: Bitmap?, sky: SkyFrame, w: Float, h: Float, lowPower: Boolean, offline: Boolean): Bitmap {
+        val yaw = sky.cameraYawPitch?.yawDeg ?: 0.0
+        val pitch = sky.cameraYawPitch?.pitchDeg ?: 0.0
+        val hit = cached != null && cached.width == w.toInt() && cached.height == h.toInt() &&
+            cachedMode == sky.mode.ordinal && cachedYaw == yaw && cachedPitch == pitch &&
+            cachedBlend == sky.skyBlend && cachedW == w && cachedH == h &&
+            cachedLowPower == lowPower && cachedOffline == offline
+        if (hit) return cached
         cached?.recycle()
         val bmp = Bitmap.createBitmap(w.toInt().coerceAtLeast(1), h.toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
@@ -34,7 +49,14 @@ internal class SkyBackdropRenderer {
         if (!lowPower) drawGalaxy(c, w, h)
         drawDensity(c, w, h, sky.pyramidMix, offline || lowPower)
         drawGrid(c, sky, w, h)
-        cachedKey = key
+        cachedMode = sky.mode.ordinal
+        cachedYaw = yaw
+        cachedPitch = pitch
+        cachedBlend = sky.skyBlend
+        cachedW = w
+        cachedH = h
+        cachedLowPower = lowPower
+        cachedOffline = offline
         return bmp
     }
     /** 地上观：地平线下压暗、上方 5° 辉光带（§八.11）；天外沿用底部暖辉渐变（§八.6）。 */

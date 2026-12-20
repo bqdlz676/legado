@@ -1,0 +1,96 @@
+package io.legado.app.ui.book.read
+
+import io.legado.app.help.config.AppConfig
+import io.legado.app.service.BaseReadAloudService
+import io.legado.app.ui.book.read.page.delegate.ScrollPageDelegate
+import io.legado.app.ui.book.read.page.entities.PageDirection
+import io.legado.app.utils.Debounce
+
+/**
+ * 翻页输入子系统控制器：鼠标滚轮 / 旋钮、音量键、方向键与防抖翻页链路收口在此。
+ * 纯搬移自 [ReadBookActivity]，方法体与字段语义逐字保留；宿主视图、段落模式态与菜单
+ * 在场态经 [ReadBookActivity] 既有内部访问器透传，不改变既有行为。
+ */
+internal class PagingController(private val activity: ReadBookActivity) {
+
+    private val nextPageDebounce by lazy { Debounce { keyPage(PageDirection.NEXT) } }
+    private val prevPageDebounce by lazy { Debounce { keyPage(PageDirection.PREV) } }
+
+    /**
+     * 鼠标滚轮翻页
+     */
+    fun mouseWheelPage(direction: PageDirection, distance: Float) {
+        if (activity.menuLayoutVisible || !AppConfig.mouseWheelPage) {
+            return
+        }
+        if (activity.paragraphModeActive) {
+            activity.paragraphReadView.scrollByPixels(
+                -(distance * (AppConfig.mouseWheelScrollSpeed / 2f)).toInt()
+            )
+        } else if (activity.readView.isScroll) {
+            // 滚动视图时滚动,否则翻页
+            val scrollDistance = (distance * (AppConfig.mouseWheelScrollSpeed / 2f)).toInt()
+            (activity.readView.pageDelegate as? ScrollPageDelegate)?.curPage?.scroll(scrollDistance)
+        } else {
+            keyPageDebounce(direction, mouseWheel = true, longPress = false)
+        }
+    }
+
+    /**
+     * 音量键翻页
+     */
+    fun volumeKeyPage(direction: PageDirection, longPress: Boolean): Boolean {
+        if (!AppConfig.volumeKeyPage) {
+            return false
+        }
+        if (!AppConfig.volumeKeyPageOnPlay && BaseReadAloudService.isPlay()) {
+            return false
+        }
+        handleKeyPage(direction, longPress)
+        return true
+    }
+
+    fun handleKeyPage(direction: PageDirection, longPress: Boolean) {
+        if (AppConfig.keyPageOnLongPress || direction == PageDirection.NONE) {
+            keyPage(direction)
+        } else {
+            keyPageDebounce(direction, longPress = longPress)
+        }
+    }
+
+    fun keyPageDebounce(
+        direction: PageDirection,
+        mouseWheel: Boolean = false,
+        longPress: Boolean
+    ) {
+        if (longPress) {
+            return
+        }
+        nextPageDebounce.apply {
+            wait = if (mouseWheel) 200L else 600L
+            leading = !mouseWheel
+            trailing = mouseWheel
+        }
+        prevPageDebounce.apply {
+            wait = if (mouseWheel) 200L else 600L
+            leading = !mouseWheel
+            trailing = mouseWheel
+        }
+        when (direction) {
+            PageDirection.NEXT -> nextPageDebounce.invoke()
+            PageDirection.PREV -> prevPageDebounce.invoke()
+            else -> {}
+        }
+    }
+
+    fun keyPage(direction: PageDirection) {
+        if (activity.paragraphModeActive) {
+            if (direction != PageDirection.NONE) activity.paragraphReadView.scrollScreen(direction == PageDirection.NEXT)
+            return
+        }
+        activity.readView.cancelTouchGestures()
+        activity.readView.cancelSelect()
+        activity.readView.pageDelegate?.isCancel = false
+        activity.readView.pageDelegate?.keyTurnPage(direction)
+    }
+}

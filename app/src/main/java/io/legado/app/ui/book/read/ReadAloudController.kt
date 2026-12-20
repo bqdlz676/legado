@@ -83,7 +83,6 @@ internal class ReadAloudController(private val activity: ReadBookActivity) {
 
     private fun attachTtsReaderHost() {
         ttsReaderHost.onSegmentHighlight = { segment ->
-            ttsSpokenSegment = segment
             applyTtsAloudSpan(segment)
         }
         ttsReaderHost.attach()
@@ -109,10 +108,20 @@ internal class ReadAloudController(private val activity: ReadBookActivity) {
      */
     private fun applyTtsAloudSpan(segment: TtsSegment?) {
         val chapter = ReadBook.curTextChapter ?: return
-        chapter.pages.forEach { it.removePageAloudSpan() }
+        // 先清上一段所在页的旧高亮；旧段位置已不可解析时回落全清兜底，不留残留。
+        val old = ttsSpokenSegment
+        if (old != null) {
+            val oldPageIndex = chapter.getPageIndexByCharIndex(old.charStart).takeIf { it >= 0 }
+            if (oldPageIndex != null) {
+                chapter.getPage(oldPageIndex)?.removePageAloudSpan()
+            } else {
+                chapter.pages.forEach { it.removePageAloudSpan() }
+            }
+        }
+        ttsSpokenSegment = segment
         if (segment == null) return
-        val content = chapter.getContent()
-        if (segment.charStart < 0 || segment.charEnd > content.length) return
+        // 总长取末页位置口径，不再为取长度整章拼接字符串。
+        if (segment.charStart < 0 || segment.charEnd > chapter.totalReadLength) return
         val pageIndex = chapter.getPageIndexByCharIndex(segment.charStart)
             .takeIf { it >= 0 } ?: return
         val page = chapter.getPage(pageIndex) ?: return

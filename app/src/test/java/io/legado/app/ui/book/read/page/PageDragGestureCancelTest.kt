@@ -42,9 +42,9 @@ class PageDragGestureCancelTest {
             "pressDown = false",
         )
 
-        val activity = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
-        val keyPage = activity.substringAfter("private fun keyPage(")
-            .substringBefore("override fun upMenuView()")
+        val pagingController = source("app/src/main/java/io/legado/app/ui/book/read/PagingController.kt")
+        val keyPage = pagingController.substringAfter("fun keyPage(")
+            .substringBefore("\n}")
         assertOrder(
             keyPage,
             "readView.cancelTouchGestures()",

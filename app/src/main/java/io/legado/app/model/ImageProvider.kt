@@ -195,8 +195,7 @@ object ImageProvider {
     /**
      *获取bitmap 使用LruCache缓存
      */
-    // ponytail: serialize local bitmap decode with invalidation; use per-path locks if contention matters.
-    @Synchronized
+    // 锁只护 LRU 读写；解码移出锁外，避免一张大图解码期间串行堵住所有线程的图片取用。
     fun getImage(
         book: Book,
         src: String,
@@ -212,18 +211,31 @@ object ImageProvider {
         if (!vFile.exists()) return errorBitmap
         //epub文件提供图片链接是相对链接，同时阅读多个epub文件，缓存命中错误
         //bitmapLruCache的key同一改成缓存文件的路径
-        val cacheBitmap = getNotRecycled(vFile.absolutePath)
-        if (cacheBitmap != null) return cacheBitmap
-        return kotlin.runCatching {
-            val bitmap = BitmapUtils.decodeBitmap(vFile.absolutePath, width, height)
+        val key = vFile.absolutePath
+        synchronized(bitmapLruCache) {
+            getNotRecycled(key)?.let { return it }
+        }
+        val decoded = kotlin.runCatching {
+            BitmapUtils.decodeBitmap(vFile.absolutePath, width, height)
                 ?: SvgUtils.createBitmap(vFile.absolutePath, width, height)
                 ?: throw NoStackTraceException(appCtx.getString(R.string.error_decode_bitmap))
-            put(vFile.absolutePath, bitmap)
-            bitmap
-        }.onFailure {
-            //错误图片占位,防止重复获取
-            put(vFile.absolutePath, errorBitmap)
-        }.getOrDefault(errorBitmap)
+        }.getOrNull()
+        if (decoded == null) {
+            // 解码失败占位：双检后再写缓存，避免并发先入的位图被错误占位覆盖。
+            synchronized(bitmapLruCache) {
+                if (getNotRecycled(key) == null) put(key, errorBitmap)
+            }
+            return errorBitmap
+        }
+        // 双检：解码期间另一线程可能已先入同 key 缓存；已有位图则保留，新解码位图回收，不重复留存。
+        synchronized(bitmapLruCache) {
+            getNotRecycled(key)?.let {
+                decoded.recycle()
+                return it
+            }
+            put(key, decoded)
+        }
+        return decoded
     }
 
     fun clear() {

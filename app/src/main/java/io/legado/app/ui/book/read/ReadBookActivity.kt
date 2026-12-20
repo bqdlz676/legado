@@ -136,7 +136,6 @@ import io.legado.app.ui.book.read.ink.ReaderTopBar
 import io.legado.app.ui.book.read.ink.ReaderTopActionRow
 import io.legado.app.ui.components.HalfSheetAnchors
 import io.legado.app.ui.components.ReaderSnapshot
-import io.legado.app.ui.book.read.page.delegate.ScrollPageDelegate
 import io.legado.app.ui.book.read.page.entities.PageDirection
 import io.legado.app.ui.book.read.page.entities.TextPage
 import io.legado.app.ui.book.read.paragraph.ParagraphReadView
@@ -157,7 +156,6 @@ import io.legado.app.ui.widget.PopupAction
 import io.legado.app.ui.widget.dialog.PhotoDialog
 import io.legado.app.ui.widget.popupActionMenu
 import io.legado.app.utils.ACache
-import io.legado.app.utils.Debounce
 import io.legado.app.utils.LogUtils
 import io.legado.app.utils.NetworkUtils
 import io.legado.app.utils.StartActivityContract
@@ -314,6 +312,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     internal val highlightController = HighlightController(this)
     internal val paragraphController = ParagraphModeController(this)
     internal val readAloudController = ReadAloudController(this)
+    private val pagingController = PagingController(this)
 
     // ── Compose 壳镜像：章 / 页 / 进度 / 日夜真值仍在 ReadBook / ReadBookConfig / AppConfig，
     // 这里只做组合回灌；不新增 VM 依赖，回调从本 Activity 既有方法透传。 ──
@@ -436,6 +435,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     internal val ttsReaderHostAccessor get() = readAloudController.ttsReaderHostAccessor
     // 段落模式在场真值已搬入 ParagraphModeController；同包 BookmarkController 仍经 Activity 读取，保留只读访问器。
     internal val paragraphModeActive get() = paragraphController.paragraphModeActive
+    internal val menuLayoutVisible get() = menuLayoutIsVisible
     internal fun dispatchCompatOptionsItemSelected(item: MenuItem) = onCompatOptionsItemSelected(item)
     internal fun launchSearchContent(block: Intent.() -> Unit) {
         searchContentActivity.launch(block)
@@ -457,8 +457,6 @@ class ReadBookActivity : BaseReadBookActivity(),
     override val pageDelegate get() = readView.pageDelegate
     override val headerHeight: Int get() = readView.curPage.headerHeight
     override val imgBgPaddingStart: Int get() = readView.curPage.imgBgPaddingStart
-    private val nextPageDebounce by lazy { Debounce { keyPage(PageDirection.NEXT) } }
-    private val prevPageDebounce by lazy { Debounce { keyPage(PageDirection.PREV) } }
     private var bookChanged = false
     internal var pageChanged = false
 
@@ -1524,83 +1522,23 @@ class ReadBookActivity : BaseReadBookActivity(),
 
     internal fun speak(text: String) = readAloudController.speak(text)
 
-    /**
-     * 鼠标滚轮翻页
-     */
-    private fun mouseWheelPage(direction: PageDirection, distance: Float) {
-        if (menuLayoutIsVisible || !AppConfig.mouseWheelPage) {
-            return
-        }
-        if (paragraphController.paragraphModeActive) {
-            paragraphReadView.scrollByPixels(
-                -(distance * (AppConfig.mouseWheelScrollSpeed / 2f)).toInt()
-            )
-        } else if (readView.isScroll) {
-            // 滚动视图时滚动,否则翻页
-            val scrollDistance = (distance * (AppConfig.mouseWheelScrollSpeed / 2f)).toInt()
-            (readView.pageDelegate as? ScrollPageDelegate)?.curPage?.scroll(scrollDistance)
-        } else {
-            keyPageDebounce(direction, mouseWheel = true, longPress = false)
-        }
-    }
+    /** 翻页输入链路出口：滚轮 / 音量键 / 方向键与防抖翻页均经 PagingController 收口，行为原样保留。 */
+    internal fun mouseWheelPage(direction: PageDirection, distance: Float) =
+        pagingController.mouseWheelPage(direction, distance)
 
-    /**
-     * 音量键翻页
-     */
-    private fun volumeKeyPage(direction: PageDirection, longPress: Boolean): Boolean {
-        if (!AppConfig.volumeKeyPage) {
-            return false
-        }
-        if (!AppConfig.volumeKeyPageOnPlay && BaseReadAloudService.isPlay()) {
-            return false
-        }
-        handleKeyPage(direction, longPress)
-        return true
-    }
+    internal fun volumeKeyPage(direction: PageDirection, longPress: Boolean): Boolean =
+        pagingController.volumeKeyPage(direction, longPress)
 
-    private fun handleKeyPage(direction: PageDirection, longPress: Boolean) {
-        if (AppConfig.keyPageOnLongPress || direction == PageDirection.NONE) {
-            keyPage(direction)
-        } else {
-            keyPageDebounce(direction, longPress = longPress)
-        }
-    }
+    internal fun handleKeyPage(direction: PageDirection, longPress: Boolean) =
+        pagingController.handleKeyPage(direction, longPress)
 
-    private fun keyPageDebounce(
+    internal fun keyPageDebounce(
         direction: PageDirection,
         mouseWheel: Boolean = false,
         longPress: Boolean
-    ) {
-        if (longPress) {
-            return
-        }
-        nextPageDebounce.apply {
-            wait = if (mouseWheel) 200L else 600L
-            leading = !mouseWheel
-            trailing = mouseWheel
-        }
-        prevPageDebounce.apply {
-            wait = if (mouseWheel) 200L else 600L
-            leading = !mouseWheel
-            trailing = mouseWheel
-        }
-        when (direction) {
-            PageDirection.NEXT -> nextPageDebounce.invoke()
-            PageDirection.PREV -> prevPageDebounce.invoke()
-            else -> {}
-        }
-    }
+    ) = pagingController.keyPageDebounce(direction, mouseWheel, longPress)
 
-    private fun keyPage(direction: PageDirection) {
-        if (paragraphController.paragraphModeActive) {
-            if (direction != PageDirection.NONE) paragraphReadView.scrollScreen(direction == PageDirection.NEXT)
-            return
-        }
-        readView.cancelTouchGestures()
-        readView.cancelSelect()
-        readView.pageDelegate?.isCancel = false
-        readView.pageDelegate?.keyTurnPage(direction)
-    }
+    internal fun keyPage(direction: PageDirection) = pagingController.keyPage(direction)
 
     override fun upMenuView() {
         handler.post {

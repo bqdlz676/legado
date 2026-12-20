@@ -26,6 +26,10 @@ object StarStoreProvider {
     @Volatile
     private var cached: StarStore? = null
 
+    /** 未就绪占位实例：进程内共享同一空 store，轮询不再每拍新建占位目录与关系表。 */
+    @Volatile
+    private var placeholder: StarStore? = null
+
     @Volatile
     private var attempted: Boolean = false
 
@@ -60,7 +64,8 @@ object StarStoreProvider {
     fun get(assets: AssetManager?): StarStore {
         cached?.let { return it }
         ensureParseStarted(assets)
-        return placeholderStore()
+        // 占位结果进程内复用：空目录 / 空关系表逐拍不变，重复构造只添分配不添信息。
+        return placeholder ?: placeholderStore().also { placeholder = it }
     }
 
     /** 后台解析未启动则起守护线程；已在跑 / 已缓存则不重复起，避免重复读表建索引。 */
@@ -102,6 +107,7 @@ object StarStoreProvider {
             cached = null
             attempted = false
             parseThread = null
+            placeholder = null
         }
     }
 

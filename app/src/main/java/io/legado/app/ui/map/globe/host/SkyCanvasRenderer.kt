@@ -109,9 +109,7 @@ object SkyCanvasRenderer {
         // 外部金字塔错误提示优先；无外部注入时才回落内置表校验异常口径。
         errorHint = externalPyramidError ?: if (store != null && store.catalog.importAnomalies > 0)
             "星表校验 ${store.catalog.importAnomalies} 处异常，已回落内置兜底；点按重试" else null
-        val key = "${sky.mode}|${sky.cameraYawPitch?.yawDeg}|${sky.cameraYawPitch?.pitchDeg}|" +
-            "${sky.skyBlend}|$widthPx|$heightPx|$lowPower|$offline"
-        val bg = backdropRenderer.render(backdrop, key, sky, widthPx, heightPx, lowPower, offline)
+        val bg = backdropRenderer.render(backdrop, sky, widthPx, heightPx, lowPower, offline)
         backdrop = bg
         if (bg != null) {
             canvas.drawBitmap(bg, 0f, 0f, null)
@@ -334,6 +332,22 @@ object SkyCanvasRenderer {
         }
         return atlas.requireNoNulls()
     }
+
+    /**
+     * 离场释放：回收上一屏全屏背景与 atlas 位图、清投影缓存与拾取分桶；再进地图首帧按需重建。
+     * 只清单例自持的引用与位图，不清 StarStoreProvider 全局星表缓存。
+     */
+    fun release() {
+        backdrop?.recycle()
+        backdrop = null
+        atlas.forEach { it?.recycle() }
+        atlas.fill(null)
+        projCacheStore = null
+        projCacheValid = false
+        projected.clear()
+        picker = null
+        layersLoaded = false
+    }
 }
 data class HotZone(val id: String, val label: String, val rect: RectF) // 画布热区：id 供接线单命中判定，rect 为 ≥48dp 透明外扩框
 /** pass2：线框——星座 / 星官 / 分野边 / 选中光环，按样式分组描边（§八.2）。 */
@@ -344,9 +358,16 @@ private class SkyLineRenderer {
     /** 星座 / 星官连线瞬态路径：帧内 reset 重建，跨帧不残留顶点。 */
     private val constellationPath = Path()
     private val asterismPath = Path()
+    // 星主键 → 下标映射跨帧复用：每帧 clear 后回填，不在帧内 new HashMap。
+    private val idIndex = HashMap<Long, Int>()
+    // 分野边虚线特效按规格缓存一个实例复用；画完非虚线分支复位 pathEffect。
+    private val fieldBorderDash = DashPathEffect(
+        floatArrayOf(SkyParams.FIELD_BORDER_DASH_PX, SkyParams.FIELD_BORDER_GAP_PX), 0f)
+    // 凸包入参列表跨帧复用：帧内 clear 后承接命中点，不再每帧新建临时列表。
+    private val hullInput = ArrayList<Pair<Float, Float>>()
     fun render(canvas: Canvas, sky: SkyFrame, stars: ProjectedStars, constellation: ConstellationLayer, asterism: AsterismLayer, field: FieldAllocationLayer, nowMs: Long, pressStartMs: Long, contentMode: String) {
-        // 星主键 → 下标映射一帧一建：findPos 由 O(N) 线性扫改为 O(1) 直取，线段数 × 星数的 N² 降为 N + 线段数。
-        val idIndex = HashMap<Long, Int>(stars.count)
+        // 星主键 → 下标映射：findPos 由 O(N) 线性扫改为 O(1) 直取，线段数 × 星数的 N² 降为 N + 线段数。
+        idIndex.clear()
         for (i in 0 until stars.count) idIndex[stars.id[i]] = i
         // §八.2：按样式收拢进单条 Path，每组一次描边（星座 / 星官各一条 Path）。
         constellationPath.reset()
@@ -375,7 +396,11 @@ private class SkyLineRenderer {
         // 分野边：成员星凸包闭合折线，dash 6 / gap 4、1.5px brandGold（§五.3、§八.2）。
         // 无周代州域真实多边形，几何为成员星示意轮廓（§十一.4 tier3 示意标注），不冒充疆域边界。
         field.selectedRegion?.let { region ->
-            val hull = convexHull(field.memberIdsForRegion(region).mapNotNull { findPos(stars, idIndex, it) })
+            hullInput.clear()
+            field.memberIdsForRegion(region).forEach {
+                findPos(stars, idIndex, it)?.let { p -> hullInput.add(p) }
+            }
+            val hull = convexHull(hullInput)
             if (hull.size >= 3) {
                 borderPath.reset()
                 hull.forEachIndexed { i, p ->
@@ -385,8 +410,7 @@ private class SkyLineRenderer {
                 paint.style = Paint.Style.STROKE
                 paint.strokeWidth = SkyParams.FIELD_BORDER_WIDTH_PX
                 paint.color = skyArgb(GlobeTokens.brandGold, SkyParams.ASTERISM_LINE_ALPHA_RATIO)
-                paint.pathEffect = DashPathEffect(
-                    floatArrayOf(SkyParams.FIELD_BORDER_DASH_PX, SkyParams.FIELD_BORDER_GAP_PX), 0f)
+                paint.pathEffect = fieldBorderDash
                 canvas.drawPath(borderPath, paint)
                 paint.pathEffect = null
             }
