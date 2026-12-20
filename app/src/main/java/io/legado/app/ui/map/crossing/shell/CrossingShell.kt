@@ -1926,7 +1926,7 @@ private fun ControlRow(
         }
         ShellButton(if (autoPlay) "暂停推演" else "自动推演", enabled = !finished, onClick = onToggleAuto)
         ShellButton("选仗", enabled = true, onClick = onOpenPicker)
-        ShellButton("军令", enabled = true, onClick = onOpenCommands)
+        ShellButton("军令", enabled = !finished, onClick = onOpenCommands)
         ShellButton("重置", enabled = true, onClick = onReset)
         ShellButton(
             text = if (archivedCount > 0) "存档分支（$archivedCount）" else "存档分支",

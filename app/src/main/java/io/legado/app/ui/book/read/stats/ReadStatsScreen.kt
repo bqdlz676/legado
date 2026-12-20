@@ -47,6 +47,7 @@ import io.legado.app.ui.components.springEnter
 import io.legado.app.ui2.skin.compose.LocalSkin
 import android.app.Activity
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -77,8 +78,15 @@ fun ReadStatsScreen(modifier: Modifier = Modifier) {
     var cumulative by remember { mutableStateOf<ReadStatsCumulative.Outcome?>(null) }
     LaunchedEffect(Unit) {
         report = withContext(Dispatchers.IO) {
-            runCatching { ReadStatsModel.build() }
-                .getOrElse { ReadStatsModel.failedReport(it.javaClass.simpleName) }
+            try {
+                ReadStatsModel.build()
+            } catch (e: CancellationException) {
+                // 离屏取消属正常协程退出，不吞进失败态，直接重抛。
+                throw e
+            } catch (e: Throwable) {
+                // 失败原因上屏用中文短句；异常类名不作面向用户文案，不落假零值。
+                ReadStatsModel.failedReport("留痕记录暂时无法读取，请稍后重试")
+            }
         }
     }
     LaunchedEffect(Unit) {

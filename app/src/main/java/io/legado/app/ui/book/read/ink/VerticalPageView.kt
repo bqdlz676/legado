@@ -131,7 +131,7 @@ class VerticalPageView @JvmOverloads constructor(
     private val singleChar = CharArray(1)
 
     /**
-     * 渲染层字测量缓存：键含字号与字族实例对象，换字号 / 换字体不串口径；超容量整表清空，防长章节无界增长。
+     * 渲染层字测量缓存：键含字号、字族实例对象与加粗状态，换字号 / 换字体 / 标题正文不串口径；超容量整表清空，防长章节无界增长。
      * 只缓存测量结果，advance / 基线口径与原逐次 measureText 完全一致。
      */
     private val advanceCache = HashMap<AdvanceKey, Float>()
@@ -626,24 +626,26 @@ class VerticalPageView @JvmOverloads constructor(
             canvas.save()
             canvas.translate(cx, cy)
             canvas.rotate(90f)
-            drawCentered(canvas, 0f, 0f, sizePx, cellTypeface)
+            drawCentered(canvas, 0f, 0f, sizePx, cellTypeface, isTitle)
             canvas.restore()
         } else {
-            drawCentered(canvas, cx, cy, sizePx, cellTypeface)
+            drawCentered(canvas, cx, cy, sizePx, cellTypeface, isTitle)
         }
     }
 
-    private fun drawCentered(canvas: Canvas, cx: Float, cy: Float, sizePx: Float, cellTypeface: Typeface?) {
-        val fm = metricsFor(sizePx, cellTypeface)
-        val advance = advanceFor(singleChar[0], sizePx, cellTypeface)
+    private fun drawCentered(canvas: Canvas, cx: Float, cy: Float, sizePx: Float, cellTypeface: Typeface?, fakeBold: Boolean) {
+        val fm = metricsFor(sizePx, cellTypeface, fakeBold)
+        val advance = advanceFor(singleChar[0], sizePx, cellTypeface, fakeBold)
         val baseline = cy - (fm.ascent + fm.descent) / 2f
         canvas.drawText(singleChar, 0, 1, cx - advance / 2f, baseline, textPaint)
     }
 
-    /** 取当前字号 / 字族对应的字度量；命中缓存不再新建 fontMetrics 对象。 */
-    private fun metricsFor(sizePx: Float, cellTypeface: Typeface?): Paint.FontMetrics {
-        val key = MetricsKey(sizePx, cellTypeface)
+    /** 取当前字号 / 字族 / 加粗状态对应的字度量；命中缓存不再新建 fontMetrics 对象。 */
+    private fun metricsFor(sizePx: Float, cellTypeface: Typeface?, fakeBold: Boolean): Paint.FontMetrics {
+        val key = MetricsKey(sizePx, cellTypeface, fakeBold)
         metricsCache[key]?.let { return it }
+        // 测量前把加粗口径对齐绘制处，避免标题 / 正文交替测量串口径。
+        textPaint.isFakeBoldText = fakeBold
         val fm = textPaint.fontMetrics
         if (metricsCache.size >= MEASURE_CACHE_CAPACITY) metricsCache.clear()
         metricsCache[key] = fm
@@ -651,9 +653,10 @@ class VerticalPageView @JvmOverloads constructor(
     }
 
     /** 取单字 advance；命中缓存不再跑 measureText。口径与逐次 measureText 一致。 */
-    private fun advanceFor(ch: Char, sizePx: Float, cellTypeface: Typeface?): Float {
-        val key = AdvanceKey(sizePx, cellTypeface, ch.code)
+    private fun advanceFor(ch: Char, sizePx: Float, cellTypeface: Typeface?, fakeBold: Boolean): Float {
+        val key = AdvanceKey(sizePx, cellTypeface, ch.code, fakeBold)
         advanceCache[key]?.let { return it }
+        textPaint.isFakeBoldText = fakeBold
         val advance = textPaint.measureText(singleChar, 0, 1)
         if (advanceCache.size >= MEASURE_CACHE_CAPACITY) advanceCache.clear()
         advanceCache[key] = advance
@@ -761,9 +764,9 @@ class VerticalPageView @JvmOverloads constructor(
 
     private fun wrap01(v: Float): Float = ((v % 1f) + 1f) % 1f
 
-    private data class AdvanceKey(val sizePx: Float, val typeface: Typeface?, val codePoint: Int)
+    private data class AdvanceKey(val sizePx: Float, val typeface: Typeface?, val codePoint: Int, val fakeBold: Boolean)
 
-    private data class MetricsKey(val sizePx: Float, val typeface: Typeface?)
+    private data class MetricsKey(val sizePx: Float, val typeface: Typeface?, val fakeBold: Boolean)
 
     private companion object {
         const val NOISE_SEED = 20261123L

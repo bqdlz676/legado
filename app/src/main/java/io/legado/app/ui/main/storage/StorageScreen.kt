@@ -84,21 +84,34 @@ fun StorageScreen(
     var notice by remember { mutableStateOf<String?>(null) }
     var confirm by remember { mutableStateOf<ConfirmRequest?>(null) }
 
-    // 快照遍历闸口：同一时刻只跑一次，清理回调 / 手动重载并发进来直接跳过，避免主线程叠加重扫。
+    // 快照遍历闸口：同一时刻只跑一次，清理回调 / 手动重载并发进来先记待补跑，忙完自动补一次，避免刷新被静默丢掉。
     var snapshotBusy by remember { mutableStateOf(false) }
+    var snapshotPending by remember { mutableStateOf(false) }
 
     /** 回读快照：目录遍历挪 IO 线程算完再回主线程落态；异常落错误态可读重试，不留空白。 */
     fun refresh() {
-        if (snapshotBusy) return
+        if (snapshotBusy) {
+            // 忙时记下补跑意愿，本次遍历结束后自动重跑一次，不丢弃清理后的最新统计。
+            snapshotPending = true
+            return
+        }
         snapshotBusy = true
         scope.launch {
-            val outcome = withContext(Dispatchers.IO) {
-                runCatching { StorageStats.snapshot() }
+            try {
+                val outcome = withContext(Dispatchers.IO) {
+                    runCatching { StorageStats.snapshot() }
+                }
+                outcome
+                    .onSuccess { state = StorageUiState.Ready(it) }
+                    .onFailure { state = StorageUiState.Error(it.message ?: "读取存储信息失败") }
+            } finally {
+                // 取消 / 异常都在 finally 复位闸口，避免协程被取消后 busy 永久卡死。
+                snapshotBusy = false
+                if (snapshotPending) {
+                    snapshotPending = false
+                    refresh()
+                }
             }
-            snapshotBusy = false
-            outcome
-                .onSuccess { state = StorageUiState.Ready(it) }
-                .onFailure { state = StorageUiState.Error(it.message ?: "读取存储信息失败") }
         }
     }
 
