@@ -5,7 +5,7 @@
 解法：小件直接入库，大件入不了（GitHub 单文件 50MB 建议 / 100MB 硬限）就把 sha256 记进仓，
       任何人按 SOURCES.md 的 URL 重下，sha256 一致即等价于原源。
 """
-import hashlib, os, sys
+import hashlib, os
 ROOT = 'data_scripts/_cache'
 BIG = 50 * 1024 * 1024
 rows = []

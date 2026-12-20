@@ -129,7 +129,6 @@ class ExoPlayerManager : BasePlayerManager() {
 
     override fun setSpeed(speed: Float, soundTouch: Boolean) {
         //很遗憾，EXO2的setSpeed只能在播放前生效
-        //Debuger.printfError("很遗憾，目前EXO2的setSpeed只能在播放前设置生效");
         if (mediaPlayer != null) {
             try {
                 mediaPlayer?.setSpeed(speed, 1f)
@@ -157,7 +156,6 @@ class ExoPlayerManager : BasePlayerManager() {
 
     override fun releaseSurface() {
         if (surface != null) {
-            //surface.release();
             surface = null
         }
     }

@@ -59,7 +59,6 @@ public class EpubWriter {
         epubWriterProcessor.setTotalProgress(epubWriterProcessor.getTotalProgress() + book.getResources().size());
         book = processBook(book);
         ZipOutputStream resultStream = new ZipOutputStream(out);
-        //resultStream.setLevel(ZipOutputStream.STORED);
         writeMimeType(resultStream);
         writeContainer(resultStream);
         initTOCResource(book);
@@ -136,8 +135,6 @@ public class EpubWriter {
         XmlSerializer xmlSerializer = EpubProcessorSupport.createXmlSerializer(resultStream);
         PackageDocumentWriter.write(this, xmlSerializer, book);
         xmlSerializer.flush();
-//		String resultAsString = result.toString();
-//		resultStream.write(resultAsString.getBytes(Constants.ENCODING));
     }
 
     /**

@@ -1,9 +1,5 @@
 package io.legado.app.ui.book.read
 
-import android.graphics.Color as AndroidColor
-import android.graphics.drawable.Drawable
-import android.graphics.drawable.ShapeDrawable
-import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.compose.foundation.Image
@@ -27,7 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,42 +39,17 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.fragment.app.FragmentActivity
-import androidx.lifecycle.lifecycleScope
-import androidx.media3.common.Player
-import androidx.media3.exoplayer.ExoPlayer
-import com.bumptech.glide.Glide
-import com.bumptech.glide.load.DataSource
-import com.bumptech.glide.load.engine.GlideException
-import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.RequestOptions
-import com.bumptech.glide.request.target.Target
 import io.legado.app.R
-import io.legado.app.data.appDb
-import io.legado.app.data.entities.BaseSource
-import io.legado.app.help.coroutine.Coroutine
-import io.legado.app.help.exoplayer.ExoPlayerHelper
 import io.legado.app.help.glide.ImageLoader
-import io.legado.app.help.glide.OkHttpModelLoader
-import io.legado.app.model.ReadBook
-import io.legado.app.model.analyzeRule.AnalyzeUrl
-import io.legado.app.model.analyzeRule.AnalyzeUrl.Companion.getMediaItem
-import io.legado.app.model.analyzeRule.ReviewRuleParser
-import io.legado.app.model.analyzeRule.ReviewRuleParser.DetailItem as ReviewDetailItem
-import io.legado.app.model.jsSource.JsSourceReview
 import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.InkLoadingDots
-import io.legado.app.ui.widget.dialog.PhotoDialog
 import io.legado.app.utils.dpToPx
 import io.legado.app.utils.getCompatColor
 import io.legado.app.utils.isAbsUrl
 import io.legado.app.utils.isDataUrl
-import io.legado.app.utils.toastOnUi
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Dispatchers.IO
-import kotlinx.coroutines.Dispatchers.Main
 
 
 /**

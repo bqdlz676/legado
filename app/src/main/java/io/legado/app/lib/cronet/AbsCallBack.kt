@@ -183,7 +183,6 @@ abstract class AbsCallBack(
         callbackResults.add(CallbackResult(CallbackStep.ON_SUCCESS))
         cancelJob?.cancel()
         eventListener?.responseBodyEnd(mCall, info.receivedByteCount)
-        //DebugLog.i(javaClass.simpleName, "end[${info.negotiatedProtocol}]${info.url}")
 
         eventListener?.callEnd(mCall)
     }
@@ -215,7 +214,6 @@ abstract class AbsCallBack(
         canceled.set(true)
         callbackResults.add(CallbackResult(CallbackStep.ON_CANCELED))
         cancelJob?.cancel()
-        //DebugLog.i(javaClass.simpleName, "cancel[${info?.negotiatedProtocol}]${info?.url}")
         eventListener?.callEnd(mCall)
         onError(IOException("Cronet Request Canceled"))
     }

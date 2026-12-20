@@ -36,7 +36,6 @@ import math
 import os
 import struct
 import sys
-from pathlib import Path
 
 import terrain_common as tc
 

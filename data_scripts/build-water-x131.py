@@ -42,7 +42,6 @@ import gzip
 import hashlib
 import json
 import math
-import os
 import sys
 from pathlib import Path
 

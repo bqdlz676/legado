@@ -497,7 +497,6 @@ object Restore {
                 AppLog.put("恢复阅读界面出错\n${it.localizedMessage}", it)
             }
         }
-        //AppWebDav.downBgs()
         restoredPreferences?.let { map ->
             val edit = appCtx.defaultSharedPreferences.edit()
 

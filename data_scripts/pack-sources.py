@@ -5,7 +5,7 @@
    分片后每片可入库，配合 manifest 的 sha256 与 unpack-sources.py 可逐字节复原。
    克隆仓的 .git 目录不入包（那是上游仓库元数据，不是数据源本体；工作树入包）。
 """
-import hashlib, os, subprocess, sys
+import hashlib, os, subprocess
 SRC = 'data_scripts/_cache'
 OUT = 'sources_chunks'
 PART = 45 * 1024 * 1024

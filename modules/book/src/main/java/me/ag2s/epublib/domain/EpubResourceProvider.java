@@ -25,10 +25,8 @@ public class EpubResourceProvider implements LazyResourceProvider {
     @Override
     public InputStream getResourceStream(@NonNull String href) throws IOException {
 
-        //ZipFile zipFile = new ZipFile(epubFilename);
         ZipEntryWrapper zipEntry = zipFileWrapper.getEntry(href);
         if (zipEntry == null) {
-            //zipFile.close();
             throw new IllegalStateException(
                     "Cannot find entry " + href + " in epub file " + zipFileWrapper);
         }

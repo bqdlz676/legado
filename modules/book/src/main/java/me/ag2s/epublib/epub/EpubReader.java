@@ -181,6 +181,5 @@ public class EpubReader {
 
     private void handleMimeType(EpubBook result, Resources resources) {
         resources.remove("mimetype");
-        //result.setResources(resources);
     }
 }

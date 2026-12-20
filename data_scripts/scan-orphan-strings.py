@@ -22,7 +22,6 @@ scan-orphan-strings.py — 清缝合怪批2：多语言/字符串孤儿扫描（
 import json
 import os
 import re
-import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, "app", "src", "main", "res")

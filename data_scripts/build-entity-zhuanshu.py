@@ -23,7 +23,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from entity_kind_rules import classify, is_interlinear, DOMAIN  # noqa: E402
+from entity_kind_rules import classify, is_interlinear  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BOOKS = os.path.join(REPO, "app", "src", "main", "assets", "books")

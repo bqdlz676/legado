@@ -1378,5 +1378,4 @@
     <string name="ttsvoice_label_gender">性别</string>
     <string name="ttsvoice_label_language">语种</string>
     <string name="select_local_image">本地图片</string>
-    <string name="recall_label_ranking">榜单</string>
 </resources>

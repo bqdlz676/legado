@@ -150,7 +150,6 @@ class XMLList extends XMLObjectImpl implements Function {
 
     @Override
     public Object get(int index, Scriptable start) {
-        // Log("get index: " + index);
 
         if (index >= 0 && index < length()) {
             return getXmlFromAnnotation(index);
@@ -172,7 +171,6 @@ class XMLList extends XMLObjectImpl implements Function {
 
     @Override
     void putXMLProperty(XMLName xmlName, Object value) {
-        // Log("put property: " + name);
 
         // Special-case checks for undefined and null
         if (value == null) {

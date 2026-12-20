@@ -163,7 +163,6 @@ watch(
   () => store.readingBook,
   book => {
     // 保存localStorage
-    // localStorage.setItem(book.bookUrl, JSON.stringify(book));
     // 最近阅读
     localStorage.setItem('readingRecent', JSON.stringify(book))
     //保存 sessionStorage

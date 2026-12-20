@@ -289,7 +289,6 @@ object BookHelp {
                     ContentGate.recordInterception(gateVerdict.evidence)
                     markReviewPending(bookChapter, gateVerdict)
                 }
-                //saveImages(bookSource, book, bookChapter, content)
                 postEvent(EventBus.SAVE_CONTENT, Pair(book, bookChapter))
             }
             saved
@@ -591,7 +590,6 @@ object BookHelp {
                 if (!legacyOk) {
                     // 如果部分图片失效，每次进入正文都会花很长时间再次获取图片数据
                     // 所以无论如何都要将数据写入到文件里
-                    // throw NoStackTraceException("数据异常")
                     AppLog.put("${book.name} ${chapter?.title} 图片 $src 下载错误 数据异常")
                 }
                 synchronized(this) {

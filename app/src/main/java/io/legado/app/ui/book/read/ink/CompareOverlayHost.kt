@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.legado.app.core.compare.CompareOption
 import io.legado.app.core.compare.CompareSelector
 import io.legado.app.core.compare.ParallelAlignment

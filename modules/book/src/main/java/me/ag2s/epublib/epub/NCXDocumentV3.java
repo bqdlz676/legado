@@ -156,7 +156,6 @@ public class NCXDocumentV3 {
         if (navpoints == null) {
             return new ArrayList<>();
         }
-        //Log.d(TAG, "readTOCReferences:navpoints.getLength()" + navpoints.getLength());
         List<TOCReference> result = new ArrayList<>(navpoints.getLength());
         for (int i = 0; i < navpoints.getLength(); i++) {
             Node node = navpoints.item(i);
@@ -181,7 +180,6 @@ public class NCXDocumentV3 {
     static TOCReference readTOCReference(Element navpointElement, EpubBook book) {
         //章节的名称
         String label = readNavLabel(navpointElement);
-        //Log.d(TAG, "label:" + label);
         String tocResourceRoot = StringUtil
                 .substringBeforeLast(book.getSpine().getTocResource().getHref(), '/');
         if (tocResourceRoot.length() == book.getSpine().getTocResource().getHref()
@@ -207,8 +205,6 @@ public class NCXDocumentV3 {
         TOCReference result = new TOCReference(label, resource, fragmentId);
         //解析子级目录
         List<TOCReference> childTOCReferences = doToc(navpointElement, book);
-        //readTOCReferences(
-        //navpointElement.getChildNodes(), book);
         result.setChildren(childTOCReferences);
         return result;
     }
@@ -222,7 +218,6 @@ public class NCXDocumentV3 {
     private static String readNavReference(Element navpointElement) {
         //https://www.w3.org/publishing/epub/epub-packages.html#sec-package-nav
         //父级节点必须是 "li"
-        //Log.d(TAG, "readNavReference:" + navpointElement.getTagName());
 
         Element contentElement = DOMUtil.getFirstChildElementByTagName(navpointElement, XHTMLTgs.a);
         if (contentElement == null) {
@@ -249,7 +244,6 @@ public class NCXDocumentV3 {
     private static String readNavLabel(Element navpointElement) {
         //https://www.w3.org/publishing/epub/epub-packages.html#sec-package-nav
         //父级节点必须是 "li"
-        //Log.d(TAG, "readNavLabel:" + navpointElement.getTagName());
         Element labelElement = DOMUtil.getFirstChildElementByTagName(navpointElement, XHTMLTgs.a);
         if (labelElement == null || StringUtil.isBlank(labelElement.getTextContent())) {
             labelElement = DOMUtil.getFirstChildElementByTagName(navpointElement, XHTMLTgs.span);
@@ -394,7 +388,6 @@ public class NCXDocumentV3 {
         serializer.attribute("", XHTMLAttributes.href, href);
         //attribute必须在Text之前设置。
         serializer.text(title);
-        //serializer.attribute(NAMESPACE_XHTML, XHTMLAttributes.href, href);
         serializer.endTag(NAMESPACE_XHTML, XHTMLTgs.a);
     }
 

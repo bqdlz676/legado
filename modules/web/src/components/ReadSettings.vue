@@ -258,7 +258,6 @@ const loadFontFromURL = () => {
       if (action === 'confirm') {
         instance.confirmButtonLoading = true
         instance.confirmButtonText = '下载中……'
-        // instance.inputValue
         const url = instance.inputValue
         if (typeof FontFace !== 'function') {
           ElMessage.error('浏览器不支持FontFace')
@@ -268,7 +267,6 @@ const loadFontFromURL = () => {
         document.fonts.add(fontface)
         fontface
           .load()
-          //API.getBookShelf()
           .then(function () {
             instance.confirmButtonLoading = false
             ElMessage.info('字体加载成功！')

@@ -13,7 +13,6 @@ import io.legado.app.ui.map.crossing.model.BranchSnapshot
 import io.legado.app.ui.map.crossing.model.CompareSession
 import io.legado.app.ui.map.crossing.model.Intent
 import io.legado.app.ui.map.crossing.model.SnapshotLine
-import io.legado.app.ui.map.crossing.model.TurnSnapshot
 
 /**
  * 战役壳会话状态容器（P1 架构收口）。
