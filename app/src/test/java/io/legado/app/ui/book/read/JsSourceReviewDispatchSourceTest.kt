@@ -11,7 +11,7 @@ class JsSourceReviewDispatchSourceTest {
     fun `JavaScript review dispatch runs before declarative rule gates`() {
         val activity = readerSource()
         val clickBlock = activity.substringAfter("override fun onReviewClick(")
-            .substringBefore("private fun loadReviewSummaryIfNeeded(")
+            .substringBefore("override fun onClickReadAloud()")
         val summaryBlock = activity.substringAfter("fun loadReviewSummaryIfNeeded(")
             .substringBefore("private fun loadJsReviewSummaryIfNeeded(")
         val jsSummaryBlock = activity.substringAfter("private fun loadJsReviewSummaryIfNeeded(")

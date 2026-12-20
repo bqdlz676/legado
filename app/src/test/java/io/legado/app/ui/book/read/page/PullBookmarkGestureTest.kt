@@ -125,7 +125,7 @@ class PullBookmarkGestureTest {
     fun `bookmark actions use the metadata-bearing current page`() {
         // —— 降级兜底：取页 / 锁接线（源码文本守卫，不验行为）——
         val source = bookmarkSource()
-        val toggleBookmark = source.substringAfter("override fun toggleBookmark()")
+        val toggleBookmark = source.substringAfter("fun toggleBookmark()")
             .substringBefore("private suspend fun deleteBookmarks")
         assertTrue(toggleBookmark.contains("else activity.readView.curPage.textPage"))
         assertTrue(toggleBookmark.contains("ReadBook.curTextChapter?.getPageByReadPos(ReadBook.durChapterPos)"))
@@ -145,7 +145,7 @@ class PullBookmarkGestureTest {
     fun `bookmark toggle remains pending until confirmation finishes`() {
         // —— 降级兜底：pending 状态 / 对话框回调接线（源码文本守卫，不验行为）——
         val source = bookmarkSource()
-        val toggleBookmark = source.substringAfter("override fun toggleBookmark()")
+        val toggleBookmark = source.substringAfter("fun toggleBookmark()")
             .substringBefore("private suspend fun deleteBookmarks")
         assertTrue(toggleBookmark.contains("if (bookmarkTogglePending) return"))
         assertTrue(toggleBookmark.contains("onDismiss"))
@@ -183,8 +183,8 @@ class PullBookmarkGestureTest {
     @Test
     fun `bookmark indicator follows the animated page in both header modes`() {
         // —— 降级兜底：View 渲染 / 资源 / delegate 接线（源码文本守卫，不验行为）——
-        val activity = source("app/src/main/java/io/legado/app/ui/book/read/BookmarkController.kt")
-        val update = activity.substringAfter("fun upBookmarkIndicator()")
+        val controller = source("app/src/main/java/io/legado/app/ui/book/read/BookmarkController.kt")
+        val update = controller.substringAfter("fun upBookmarkIndicator()")
         assertTrue(update.contains("pageView.showBookmarkIndicator(showIndicator)"))
         assertFalse(update.contains("readView.bookmarkIndicator"))
 
@@ -214,6 +214,7 @@ class PullBookmarkGestureTest {
             .substringBefore("private fun upTipStyle()")
         assertTrue(insets.contains("readBookActivity?.upBookmarkIndicator()"))
 
+        val activity = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
         val styleRefresh = activity.substringAfter("2 -> {")
             .substringBefore("3 ->")
         assertTrue(styleRefresh.contains("readView.upStyle()"))
@@ -258,7 +259,7 @@ class PullBookmarkGestureTest {
         assertTrue(horizontal.contains("curPage.screenshot(curRecorder)"))
         assertTrue(cover.contains("curPage.screenshot(curRecorder)"))
         assertTrue(simulation.contains("curPage.screenshot(curBitmap, canvas)"))
-        assertTrue(activity.substringAfter("fun resetBookmarkObserver()")
+        assertTrue(controller.substringAfter("fun resetBookmarkObserver()")
             .substringBefore("fun upBookmarkIndicator()")
             .contains("curPage.showBookmarkIndicator(false)"))
     }
@@ -346,9 +347,10 @@ class PullBookmarkGestureTest {
         return File(root, relativePath).readText()
     }
 
-    /** 书签子系统已拆到 BookmarkController.kt：拼读同包两件，断言不放松。 */
-    private fun bookmarkSource(): String = listOf(
-        "app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt",
-        "app/src/main/java/io/legado/app/ui/book/read/BookmarkController.kt",
-    ).joinToString("\n") { source(it) }
+    /**
+     * 书签子系统已拆到 BookmarkController.kt：toggleBookmark / 字段只在该件断言，
+     * 直读控制器单件，避免 Activity 委托行先命中把切段撑过整份 Activity 源码。
+     */
+    private fun bookmarkSource(): String =
+        source("app/src/main/java/io/legado/app/ui/book/read/BookmarkController.kt")
 }
