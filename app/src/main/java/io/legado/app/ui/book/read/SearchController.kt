@@ -7,6 +7,7 @@ import io.legado.app.model.ReadBook
 import io.legado.app.ui.book.searchContent.ContentSearchAnchor
 import io.legado.app.ui.book.searchContent.ContentSearchAnchorException
 import io.legado.app.ui.book.searchContent.SearchResult
+import io.legado.app.utils.invisible
 import io.legado.app.utils.toastOnUi
 import kotlinx.coroutines.Dispatchers.Default
 import kotlinx.coroutines.Job
