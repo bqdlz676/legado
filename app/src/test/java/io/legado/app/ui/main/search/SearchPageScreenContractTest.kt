@@ -60,10 +60,12 @@ class SearchPageScreenContractTest {
     // 2. 壳接线：书架浮层正文交给 [SearchPageBody]；旧本地兜底壳符号已退役，不再出现在宿主。
     @Test
     fun `host overlay delegates body to page shell`() {
-        val host = File(
-            javaRoot,
-            "io/legado/app/ui/main/bookshelf/BookshelfScreen.kt",
-        ).readText()
+        // 书架页已拆为同包多文件：契约回证拼读整包源文本（等价拆分前读单文件）。
+        val host = File(javaRoot, "io/legado/app/ui/main/bookshelf").listFiles()
+            .orEmpty()
+            .filter { it.isFile && it.name.startsWith("Bookshelf") && it.name.endsWith(".kt") }
+            .sortedBy { it.name }
+            .joinToString("\n") { it.readText() }
         assertTrue("宿主浮层正文必须接线 SearchPageBody", host.contains("SearchPageBody("))
         assertFalse("旧本地兜底壳 OverlayFallbackWithCache 已退役", host.contains("OverlayFallbackWithCache"))
     }

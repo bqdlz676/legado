@@ -135,7 +135,7 @@ class B18ShelfGateTest {
 
     @Test
     fun `书架按钮渲染点 接墨触闸而非裸手势`() {
-        val screen = File(sourceRoot, "io/legado/app/ui/main/bookshelf/BookshelfScreen.kt").readText().lines()
+        val screen = shelfSourceText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
         assertTrue("ShelfInkButton 必须经 rememberInkGesture 取 gestureModifier",
@@ -148,7 +148,7 @@ class B18ShelfGateTest {
     fun `离线空架宿主层不再渲染绕闸重复重试按钮`() {
         // EMPTY-RETRY-GATE：卡内离线重试经 B17 standalone 分闸放行后，宿主不得再挂绕开 OFFLINE
         // 契约闸的次按钮 ShelfSecondaryTextButton；同屏只保留卡内一枚可点重试。
-        val screen = File(sourceRoot, "io/legado/app/ui/main/bookshelf/BookshelfScreen.kt").readText()
+        val screen = shelfSourceText()
         assertFalse("宿主不得残留绕闸次按钮 ShelfSecondaryTextButton",
             screen.contains("ShelfSecondaryTextButton"))
     }
@@ -157,7 +157,7 @@ class B18ShelfGateTest {
     fun `筛选空态宿主层不再挂重复清除筛选按钮`() {
         // FILTER-EMPTY-DEDUP：卡内「清除筛选」与宿主外挂 ShelfInkButton 同为 onClearShelfFilter
         // 复位动作，同屏只留卡内一枚经统一墨触闸的出口；宿主层不得再挂重复次按钮。
-        val screen = File(sourceRoot, "io/legado/app/ui/main/bookshelf/BookshelfScreen.kt").readText()
+        val screen = shelfSourceText()
         val bodyStart = screen.indexOf("private fun ShelfFilterEmpty(")
         assertTrue("ShelfFilterEmpty 必须存在", bodyStart >= 0)
         val bodyEnd = screen.indexOf("@Composable", bodyStart + 1)
@@ -223,6 +223,15 @@ class B18ShelfGateTest {
         val trimmed = line.trim()
         return trimmed.startsWith("*") || trimmed.startsWith("//") || trimmed.startsWith("/*")
     }
+
+    // 书架页已拆为同包多文件（BookshelfScreen.kt + Bookshelf*.kt）：契约回证拼读整包源文本，
+    // 等价于拆分前读单文件，避免标记搬走后误红。
+    private fun shelfSourceText(): String =
+        File(sourceRoot, "io/legado/app/ui/main/bookshelf").listFiles()
+            .orEmpty()
+            .filter { it.isFile && it.name.startsWith("Bookshelf") && it.name.endsWith(".kt") }
+            .sortedBy { it.name }
+            .joinToString("\n") { it.readText() }
 
     private val sourceRoot: File by lazy {
         sequenceOf(File("src/main/java"), File("app/src/main/java"))

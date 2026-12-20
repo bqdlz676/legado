@@ -47,9 +47,14 @@ class SearchContractTest {
     private fun read(file: String): String =
         projectFile("$sourceDir/$file").readText()
 
-    // 现役可见搜索浮层落在书架构件内（跨目录），单独按 bookshelf 根路径回证源码文本。
-    private fun readBookshelf(file: String): String =
-        projectFile("src/main/java/io/legado/app/ui/main/bookshelf/$file").readText()
+    // 现役可见搜索浮层落在书架构件内（跨目录）；书架页已拆为同包多文件，按整包源文本回证。
+    private fun readBookshelf(): String =
+        projectFile("src/main/java/io/legado/app/ui/main/bookshelf/BookshelfScreen.kt").parentFile
+            .listFiles()
+            .orEmpty()
+            .filter { it.isFile && it.name.startsWith("Bookshelf") && it.name.endsWith(".kt") }
+            .sortedBy { it.name }
+            .joinToString("\n") { it.readText() }
 
     @Test
     fun `all source files exist`() {
@@ -147,7 +152,7 @@ class SearchContractTest {
         // 上一提交只收口快照壳 SearchInputBar；现役可见浮层是 BookshelfScreen 内联 BasicTextField，
         // 必须复用同一 [SearchTokens.INPUT_MAX_WIDTH_RATIO] 收窄并水平居中。
         // 回退为 fillMaxWidth 满宽时，文件内不再出现该 token 引用，本断言转红。
-        val screen = readBookshelf("BookshelfScreen.kt")
+        val screen = readBookshelf()
         assertTrue("浮层输入行必须引用宽度上限 token", screen.contains("INPUT_MAX_WIDTH_RATIO"))
         assertTrue("浮层输入行必须按 token 比例收窄", screen.contains("fillMaxWidth(SearchTokens.INPUT_MAX_WIDTH_RATIO)"))
         assertTrue("浮层输入行必须水平居中", screen.contains("CenterHorizontally"))
