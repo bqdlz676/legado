@@ -202,8 +202,6 @@ android {
         arg("room.incremental", "true")
         arg("room.expandProjection", "true")
         arg("room.generateKotlin", "false")
-        //arg("room.schemaLocation", "$projectDir/schemas")
-
     }
 
     compileOptions {
@@ -249,11 +247,6 @@ android {
     }
     lint {
         checkDependencies = true
-    }
-    tasks.withType(JavaCompile).tap {
-        configureEach {
-            //options.compilerArgs << "-Xlint:unchecked"
-        }
     }
     lint { //忽略string翻译缺失，后面需要翻译时去掉，todo
         disable 'MissingTranslation'
@@ -401,7 +394,6 @@ tasks.withType(Test).configureEach {
 
 dependencies {
     //noinspection GradleDependency,GradlePackageUpdate
-    //coreLibraryDesugaring('com.android.tools:desugar_jdk_libs_nio:2.0.4')
     coreLibraryDesugaring(libs.desugar)
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)
@@ -420,7 +412,6 @@ dependencies {
 
 
     //协程
-    //def coroutines_version = '1.7.3'
     implementation(libs.bundles.coroutines)
 
 
@@ -467,8 +458,6 @@ dependencies {
     implementation(libs.media3.exoplayer)
     // For loading data using the OkHttp network stack
     implementation(libs.media3.datasource.okhttp)
-    // For exposing and controlling media sessions
-    //implementation "androidx.media3:media3-session:$media3_version"
 
     //videoPlayer
     implementation(libs.gsyVideoPlayer.java)
@@ -486,7 +475,6 @@ dependencies {
     //room sql语句不高亮解决方法https://issuetracker.google.com/issues/234612964#comment6
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
-    //kapt("androidx.room:room-compiler:$room_version")
     ksp(libs.room.compiler)
     androidTestImplementation(libs.room.testing)
 
@@ -570,9 +558,6 @@ dependencies {
     }
 
     implementation libs.glide.recyclerview
-
-    //LeakCanary, 内存泄露检测
-    //debugImplementation('com.squareup.leakcanary:leakcanary-android:2.7')
 
     //com.github.AmrDeveloper:CodeView代码编辑已集成到应用内
     //epubLib集成到应用内

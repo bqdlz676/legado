@@ -137,9 +137,10 @@ class VideoPlayer: StandardGSYVideoPlayer {
 
     private fun setVideoSpeed(speed: Float) {
         setSpeed(speed, true)
-        if (mDanmakuView != null&& !mDanmakuView!!.isPaused) {
-            mDanmakuContext!!.setScrollSpeedFactor(VideoPlay.danmakuSpeed - (speed - 1f) / 6f)
-            mDanmakuView!!.invalidate()
+        if (mDanmakuView != null && mDanmakuView?.isPaused == false) {
+            // 弹幕上下文与视图是两个独立可空属性；任一缺失都不强解包，正常路径两者均在。
+            mDanmakuContext?.setScrollSpeedFactor(VideoPlay.danmakuSpeed - (speed - 1f) / 6f)
+            mDanmakuView?.invalidate()
         }
     }
 
@@ -340,10 +341,10 @@ class VideoPlayer: StandardGSYVideoPlayer {
     private fun resolveDanmakuShow() {
         post {
             if (VideoPlay.danmakuShow) {
-                if (!mDanmakuView!!.isShown) mDanmakuView!!.show()
+                mDanmakuView?.let { if (!it.isShown) it.show() }
                 mToggleDanmaku?.text = "关弹幕"
             } else {
-                if (mDanmakuView!!.isShown) mDanmakuView!!.hide()
+                mDanmakuView?.let { if (it.isShown) it.hide() }
                 mToggleDanmaku?.text = "开弹幕"
             }
         }

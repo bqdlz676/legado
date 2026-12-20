@@ -48,7 +48,9 @@ object EncodingDetect {
                     }
                 }
             }
-        } catch (ignored: Exception) {
+        } catch (e: Exception) {
+            // 解析 meta 失败不致命，回退到字节编码识别；留痕便于定位坏 HTML
+            AppLog.putDebug("HTML 元信息编码探测失败，回退字节编码识别", e)
         }
         return getEncode(bytes)
     }

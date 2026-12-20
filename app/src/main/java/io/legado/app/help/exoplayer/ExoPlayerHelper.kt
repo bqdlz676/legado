@@ -23,6 +23,7 @@ import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.extractor.DefaultExtractorsFactory
 import com.google.gson.reflect.TypeToken
+import io.legado.app.constant.AppLog
 import io.legado.app.help.http.okHttpClient
 import io.legado.app.utils.GSON
 import io.legado.app.utils.externalCache
@@ -77,7 +78,9 @@ object ExoPlayerHelper {
                 try {
                     val headers: Map<String, String> = GSON.fromJson(urls[1], mapType)
                     okhttpDataFactory.setDefaultRequestProperties(headers)
-                } catch (_: Exception) {
+                } catch (e: Exception) {
+                    // 分段请求头 JSON 解析失败不阻断播放；补留痕，避免异常原因被静默吞掉。
+                    AppLog.put("媒体分段请求头解析失败", e)
                 }
             }
 
@@ -135,23 +138,6 @@ object ExoPlayerHelper {
             databaseProvider
         )
     }
-
-    /**
-     * 通过kotlin扩展函数+反射实现CacheDataSource.Factory设置默认请求头
-     * 需要添加混淆规则 -keepclassmembers class com.google.android.exoplayer2.upstream.cache.CacheDataSource$Factory{upstreamDataSourceFactory;}
-     * @param headers
-     * @return
-     */
-//    private fun CacheDataSource.Factory.setDefaultRequestProperties(headers: Map<String, String> = mapOf()): CacheDataSource.Factory {
-//        val declaredField = this.javaClass.getDeclaredField("upstreamDataSourceFactory")
-//        declaredField.isAccessible = true
-//        val df = declaredField[this] as DataSource.Factory
-//        if (df is OkHttpDataSource.Factory) {
-//            df.setDefaultRequestProperties(headers)
-//        }
-//        return this
-//    }
-
 
     fun getMediaSource(context: Context, url: String): MediaSource? {
         val uris = GSON.fromJsonArray<String>(url).getOrNull() ?: return null

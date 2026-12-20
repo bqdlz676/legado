@@ -163,7 +163,8 @@ abstract class AbsCallBack(
         try {
             responseCallback?.onResponse(mCall, response)
         } catch (e: IOException) {
-            // Pass?
+            // 回调自身抛错不向上抛，避免打断 Cronet 回调链；留调试日志便于排查
+            DebugLog.e(javaClass.simpleName, "responseCallback onResponse 抛 IOException", e)
         }
     }
 

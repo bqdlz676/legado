@@ -69,9 +69,6 @@ val options by lazy {
 
     //设置域名映射规则
     //MAP hostname ip,MAP hostname ip
-//    val host = JSONObject()
-//    host.put("host_resolver_rules","")
-//    options.put("HostResolverRules", host)
 
     //启用DnsHttpsSvcb更容易迁移到http3
     val dnsSvcb = JSONObject()

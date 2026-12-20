@@ -9,7 +9,6 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
-import io.legado.app.constant.PreferKey
 import io.legado.app.data.dao.AsterismDao
 import io.legado.app.data.dao.BookChapterDao
 import io.legado.app.data.dao.FieldAllocationDao

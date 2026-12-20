@@ -31,9 +31,3 @@ fun decideLww(localTs: Long, remoteTs: Long): LwwChoice = when {
     remoteTs > localTs -> LwwChoice.PULL_REMOTE
     else -> LwwChoice.KEEP_LOCAL
 }
-
-/**
- * 取较晚时间戳回填落库记录；同戳返回本地值。供拉取 / 推送后条目时间戳收口复用。
- */
-fun laterTimestamp(localTs: Long, remoteTs: Long): Long =
-    if (remoteTs > localTs) remoteTs else localTs

@@ -423,7 +423,9 @@ object FileUtils {
             if (data != null) {
                 return String(data, Charset.forName(charset)).trim { it <= ' ' }
             }
-        } catch (ignored: UnsupportedEncodingException) {
+        } catch (e: UnsupportedEncodingException) {
+            // 指定编码不可用导致读文本失败，回退空串；留痕便于定位坏编码名
+            AppLog.putDebug("readText 编码解析失败，返回空串", e)
         }
 
         return ""
@@ -576,6 +578,8 @@ object FileUtils {
             }
             fileName
         } catch (e: Exception) {
+            // 取文件名去扩展名失败回退空串；留痕便于定位坏路径
+            AppLog.putDebug("getNameExcludeExtension 解析文件名失败", e)
             ""
         }
 

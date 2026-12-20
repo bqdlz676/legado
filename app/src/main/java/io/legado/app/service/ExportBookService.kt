@@ -1195,7 +1195,6 @@ class ExportBookService : BaseService() {
                     return@forEachIndexed
                 }
             }
-            // val totalChapterNum = book.totalChapterNum / scope.size
             if (chapterList.isEmpty()) {
                 throw RuntimeException("书籍<${book.name}>(${epubBookIndex + 1})未找到章节信息")
             }

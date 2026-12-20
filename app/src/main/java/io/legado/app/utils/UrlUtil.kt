@@ -93,7 +93,6 @@ object UrlUtil {
             AppLog.put("$url response header:\n$headersString")
         }
 
-        // val fileSize = conn.getContentLengthLong() / 1024
         /** Content-Disposition 存在三种情况 文件名应该用引号 有些用空格
          * filename="filename"
          * filename*="charset''filename"
