@@ -161,15 +161,6 @@ object ArtifactEntryAssembler {
 
     // ---- 内部实现 ----
 
-    /** 折叠保留优先级：核心事实（概览 / 出处 / 出现）先于关系回链与批注；与展示块序不是同一套口径。 */
-    private val COLLAPSE_KEEP_RANK = listOf(
-        ArtifactBlockKind.OVERVIEW,
-        ArtifactBlockKind.PROVENANCE,
-        ArtifactBlockKind.OCCURRENCE,
-        ArtifactBlockKind.RELATIONS,
-        ArtifactBlockKind.ANNOTATIONS,
-    )
-
     /** 块排序比较器：非空块在前；同位次内按固定五块序（概览 → 出处 → 关系 → 出现 → 批注）。 */
     private val BLOCK_ORDER_COMPARATOR = compareByDescending<DetailBlock> { !it.isEmpty }
         .thenBy { it.kind.ordinal }

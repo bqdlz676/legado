@@ -245,6 +245,8 @@ class BiliDanmukuParser : BaseDanmakuParser() {
                                     val pointArray: Array<String?> =
                                         pointStrArray[i]!!.split(",".toRegex())
                                             .dropLastWhile { it.isEmpty() }.toTypedArray()
+                                    // 路径点缺逗号只剩单段时第二坐标缺失，跳过该点，不拿空段强解包
+                                    if (pointArray.size < 2) continue
                                     points[i]!![0] = pointArray[0]!!.toFloat()
                                     points[i]!![1] = pointArray[1]!!.toFloat()
                                 }

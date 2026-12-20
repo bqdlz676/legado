@@ -19,7 +19,6 @@ import tv.danmaku.ijk.media.exo2.demo.EventLogger
 
 class Exo2MediaPlayer(context: Context) : IjkExo2MediaPlayer(context) {
     companion object {
-        private const val TAG = "GSYExo2MediaPlayer"
         private const val MAX_POSITION_FOR_SEEK_TO_PREVIOUS: Long = 3000
     }
     private val window = Timeline.Window()

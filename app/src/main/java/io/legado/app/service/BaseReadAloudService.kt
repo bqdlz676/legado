@@ -301,8 +301,6 @@ abstract class BaseReadAloudService : BaseService(),
         announcedParagraphId = null
     }
 
-    internal fun paragraphUtteranceId(index: Int): String = "paragraph:$paragraphSession:$index"
-
     internal fun isParagraphPlaybackCurrent(): Boolean = currentService === this && isRun &&
         paragraphMode && !paragraphWaitingForChapter &&
         ReadBook.book?.bookUrl == paragraphBookUrl

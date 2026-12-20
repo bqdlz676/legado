@@ -172,8 +172,9 @@ object McpToolServer {
             withTimeoutOrNull(NOTIFICATION_TIMEOUT_MS) { block() }
         } catch (error: CancellationException) {
             throw error
-        } catch (_: Exception) {
+        } catch (error: Exception) {
             // Notifications do not affect the tool result.
+            error.printOnDebug()
         }
     }
 

@@ -38,9 +38,6 @@ object WallpaperTheme {
     private var applyingColors = false
     private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
 
-    internal val isApplyingColors: Boolean
-        get() = applyingColors
-
     fun isAvailable(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     /**

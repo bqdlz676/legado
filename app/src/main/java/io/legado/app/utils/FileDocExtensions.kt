@@ -271,8 +271,10 @@ fun FileDoc.createFileIfNotExist(
     vararg subDirs: String
 ): FileDoc {
     return if (uri.isContentScheme()) {
-        val documentFile = asDocumentFile()!!
         val path = FileUtils.getPath(uri.path ?: return this, *subDirs) + File.separator + fileName
+        // 文档提供方可能查不到对应条目（授权收回 / 失效 URI），asDocumentFile 可空；回退本地路径建文件
+        val documentFile = asDocumentFile()
+            ?: return FileDoc.fromFile(FileUtils.createFileIfNotExist(path))
         // 文档创建可能失败返回 null；回退到本地路径建文件，保持非空返回
         val tmp = DocumentUtils.createFileIfNotExist(documentFile, fileName, *subDirs)
             ?: return FileDoc.fromFile(FileUtils.createFileIfNotExist(path))
@@ -288,8 +290,10 @@ fun FileDoc.createFolderIfNotExist(
     vararg subDirs: String
 ): FileDoc {
     return if (uri.isContentScheme()) {
-        val documentFile = asDocumentFile()!!
         val path = FileUtils.getPath(uri.path ?: return this, *subDirs)
+        // 文档提供方查不到条目时 asDocumentFile 可空；回退本地路径建目录
+        val documentFile = asDocumentFile()
+            ?: return FileDoc.fromFile(FileUtils.createFolderIfNotExist(path))
         // 目录创建可能失败返回 null；回退到本地路径建目录，保持非空返回
         val tmp = DocumentUtils.createFolderIfNotExist(documentFile, *subDirs)
             ?: return FileDoc.fromFile(FileUtils.createFolderIfNotExist(path))
@@ -318,7 +322,7 @@ fun FileDoc.exists(
     vararg subDirs: String
 ): Boolean {
     return if (uri.isContentScheme()) {
-        DocumentUtils.exists(asDocumentFile()!!, fileName, *subDirs)
+        asDocumentFile()?.let { DocumentUtils.exists(it, fileName, *subDirs) } ?: false
     } else {
         val path = FileUtils.getPath(uri.path!!, *subDirs) + File.separator + fileName
         FileUtils.exist(path)
@@ -327,7 +331,7 @@ fun FileDoc.exists(
 
 fun FileDoc.exists(): Boolean {
     return if (uri.isContentScheme()) {
-        asDocumentFile()!!.exists()
+        asDocumentFile()?.exists() ?: false
     } else {
         FileUtils.exist(uri.path!!)
     }
@@ -363,7 +367,7 @@ fun FileDoc.checkWrite(): Boolean {
     asFile()?.let {
         return it.checkWrite()
     }
-    return asDocumentFile()!!.checkWrite()
+    return asDocumentFile()?.checkWrite() ?: false
 }
 
 /**

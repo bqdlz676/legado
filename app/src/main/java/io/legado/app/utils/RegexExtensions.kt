@@ -19,8 +19,6 @@ import splitties.init.appCtx
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-private val handler by lazy { buildMainHandler() }
-
 /**
  * 带有超时检测的正则替换
  */

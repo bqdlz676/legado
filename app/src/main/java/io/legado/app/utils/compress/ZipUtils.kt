@@ -388,10 +388,6 @@ object ZipUtils {
         return comments
     }
 
-    private fun createOrExistsDir(file: File?): Boolean {
-        return file != null && if (file.exists()) file.isDirectory else file.mkdirs()
-    }
-
     private fun getFileByPath(filePath: String): File? {
         return if (isSpace(filePath)) null else File(filePath)
     }
