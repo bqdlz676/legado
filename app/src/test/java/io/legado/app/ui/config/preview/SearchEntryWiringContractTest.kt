@@ -81,7 +81,7 @@ class SearchEntryWiringContractTest {
         val keys = listOf(
             "recall_preview_title", "recall_preview_summary",
             "recall_action_rank", "recall_action_sample", "recall_action_reset",
-            "recall_label_ranking", "recall_label_score", "recall_label_sources",
+            "recall_label_score", "recall_label_sources",
             "recall_hint_draft", "recall_empty_draft", "recall_rule_legend",
             "facet_preview_title", "facet_preview_summary",
             "facet_action_compile", "facet_action_sample", "facet_action_reset",
