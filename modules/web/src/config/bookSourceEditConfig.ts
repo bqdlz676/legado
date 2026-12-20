@@ -632,11 +632,6 @@ export default {
         id: 'enabledExplore',
         type: 'Boolean',
       },
-      // {
-      //   title: "启用段评",
-      //   id: "enabledReview",
-      //   type: "Boolean",
-      // },
       {
         title: 'CookieJar',
         id: 'enabledCookieJar',

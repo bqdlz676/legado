@@ -43,9 +43,7 @@ public class URLEncodeUtil {
 
         for (int i = 0; i < s.length(); ) {
             int c = s.charAt(i);
-            //System.out.println("Examining character: " + c);
             if (dontNeedEncoding.get(c)) {
-                //System.out.println("Storing: " + c);
                 out.append((char) c);
                 i++;
             } else {

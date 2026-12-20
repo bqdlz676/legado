@@ -109,8 +109,6 @@ export const parseLeagdoHttpUrlWithDefault = (
   return [http_entry_point, webSocket_entry_point]
 }
 
-//export const useLeagdoRemoteUrlDialog = () => { }
-
 setApiEntryPoint(
   ...parseLeagdoHttpUrlWithDefault(ajax.defaults.baseURL as string),
 )

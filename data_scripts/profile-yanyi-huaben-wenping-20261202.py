@@ -11,7 +11,6 @@
 
 输出机读 JSON：``data_scripts/_cache/yanyi-huaben-wenping-profile-20261202.json``。
 """
-import hashlib
 import json
 import os
 import re

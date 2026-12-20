@@ -11,7 +11,6 @@
 退出码：0 合规 / 1 违规
 """
 import pathlib
-import re
 import shutil
 import sys
 import tempfile

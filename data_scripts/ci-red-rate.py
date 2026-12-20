@@ -18,7 +18,6 @@
 # 为什么在脚本顶部设：GIT_OPTIONAL_LOCKS=0 让 git 放弃刷新索引（只读足够）。
 import os as _os; _os.environ.setdefault('GIT_OPTIONAL_LOCKS', '0')
 import json
-import os
 import re
 import subprocess
 import sys

@@ -358,7 +358,6 @@ class XMLName extends Ref {
 
     @Override
     public String toString() {
-        // return qname.localName();
         StringBuilder buff = new StringBuilder();
         if (isDescendants) buff.append("..");
         if (isAttributeName) buff.append('@');

@@ -99,7 +99,6 @@ class BiliDanmukuParser : BaseDanmakuParser() {
                     val color = values[3]?.toLongOrNull()?.let {
                         ((0x00000000ff000000L or it) and 0x00000000ffffffffL).toInt()
                     } ?: return
-                    // int poolType = Integer.parseInt(values[5]); // 弹幕池类型（忽略
                     item = mContext.mDanmakuFactory.createDanmaku(type, mContext)
                     if (item != null) {
                         item!!.setTime(time)
@@ -140,7 +139,6 @@ class BiliDanmukuParser : BaseDanmakuParser() {
                 if (item!!.getType() == BaseDanmaku.TYPE_SPECIAL && text.startsWith("[")
                     && text.endsWith("]")
                 ) {
-                    //text = text.substring(1, text.length() - 1);
                     var textArr: Array<String?>? = null //text.split(",", -1);
                     try {
                         val jsonArray = JSONArray(text)

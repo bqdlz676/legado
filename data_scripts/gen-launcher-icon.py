@@ -29,7 +29,6 @@ PNG 与 vector XML 共用同一组几何，避免位图与矢量两套造型漂�
 
 import argparse
 import math
-import os
 import random
 import re
 import sys

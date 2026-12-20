@@ -126,7 +126,6 @@ public class ResourcesLoader {
             if ((zipEntry == null) || zipEntry.isDirectory()) {
                 continue;
             }
-            //String href = zipEntry.getName();
 
             // store resource
             Resource resource = ResourceUtil.createResource(zipEntry.getName(), zipInputStream);
@@ -148,7 +147,6 @@ public class ResourcesLoader {
             //see <a href="https://github.com/psiegman/epublib/issues/122">Issue #122 Infinite loop</a>.
             //when reading a file that is not a real zip archive or a zero length file, zipInputStream.getNextEntry()
             //throws an exception and does not advance, so loadResources enters an infinite loop
-            //log.error("Invalid or damaged zip file.", e);
             Log.e(TAG, e.getLocalizedMessage());
             try {
                 zipInputStream.closeEntry();

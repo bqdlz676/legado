@@ -118,7 +118,6 @@ const readingRecent = ref<typeof store.readingBook>({
 })
 
 const shelfWrapper = ref<HTMLElement>()
-//const shelfWrapper = useTemplateRef<HTMLElement>("shelfWrapper")
 const { showLoading, closeLoading, loadingWrapper, isLoading } = useLoading(
   shelfWrapper,
   '正在获取书籍信息',
@@ -168,7 +167,6 @@ const searchBook = async () => {
       try {
         store.setSearchBooks(searcBooks)
         books.value = store.searchBooks
-        //store.searchBooks.forEach((item) => books.value.push(item));
       } catch (e) {
         ElMessage.error('后端数据错误')
         throw e

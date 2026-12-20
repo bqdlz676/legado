@@ -115,7 +115,6 @@ public class PackageDocumentWriter extends PackageDocumentBase {
 
         serializer.endTag(NAMESPACE_OPF, OPFTags.item);
 
-//		writeCoverResources(book, serializer);
 
         for (Resource resource : getAllResourcesSortById(book)) {
             writeItem(book, resource, serializer);

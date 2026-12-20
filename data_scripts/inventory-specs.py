@@ -17,7 +17,6 @@
 import argparse
 import glob
 import os
-import re
 from pathlib import Path
 
 # 十个数据域及其字面锚词：词表即口径，改词表等于改统计，故写死并注释。

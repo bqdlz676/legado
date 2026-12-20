@@ -39,7 +39,6 @@ import os as _os; _os.environ.setdefault('GIT_OPTIONAL_LOCKS', '0')
 import argparse
 import hashlib
 import json
-import os
 import pathlib
 import re
 import shutil

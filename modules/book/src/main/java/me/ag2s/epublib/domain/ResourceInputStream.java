@@ -12,7 +12,6 @@ import java.io.InputStream;
  */
 public class ResourceInputStream extends FilterInputStream {
 
-    //private final ZipFile zipFile;
 
     /**
      * Constructor.
@@ -21,13 +20,11 @@ public class ResourceInputStream extends FilterInputStream {
      */
     public ResourceInputStream(InputStream in) {
         super(in);
-        //this.zipFile = zipFile;
     }
 
     @Override
     public void close() throws IOException {
         super.close();
 
-        //zipFile.close();
     }
 }

@@ -129,7 +129,6 @@ public class NCXDocumentV2 {
 
     static TOCReference readTOCReference(Element navpointElement, EpubBook book) {
         String label = readNavLabel(navpointElement);
-        //Log.d(TAG,"label:"+label);
         String tocResourceRoot = StringUtil
                 .substringBeforeLast(book.getSpine().getTocResource().getHref(), '/');
         if (tocResourceRoot.length() == book.getSpine().getTocResource().getHref()
@@ -172,7 +171,6 @@ public class NCXDocumentV2 {
     }
 
     private static String readNavLabel(Element navpointElement) {
-        //Log.d(TAG,navpointElement.getTagName());
         Element navLabel = DOMUtil.getFirstChildElementByTagName(navpointElement, NCXTags.navLabel);
         if (navLabel == null) return "";
         return DOMUtil.getTextChildrenContent(DOMUtil
@@ -229,8 +227,6 @@ public class NCXDocumentV2 {
         serializer.startDocument(Constants.CHARACTER_ENCODING, false);
         serializer.setPrefix(EpubWriter.EMPTY_NAMESPACE_PREFIX, NAMESPACE_NCX);
         serializer.startTag(NAMESPACE_NCX, NCXTags.ncx);
-//		serializer.writeNamespace("ncx", NAMESPACE_NCX);
-//		serializer.attribute("xmlns", NAMESPACE_NCX);
         serializer
                 .attribute(EpubWriter.EMPTY_NAMESPACE_PREFIX, NCXAttributes.version,
                         NCXAttributeValues.version);

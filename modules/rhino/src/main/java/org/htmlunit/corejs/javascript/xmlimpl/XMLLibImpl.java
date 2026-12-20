@@ -396,7 +396,6 @@ public final class XMLLibImpl extends XMLLib implements Serializable {
     }
 
     QName constructQName(Context cx, Object nameValue) {
-        //        return constructQName(cx, Undefined.instance, nameValue);
         return this.qnamePrototype.constructQName(this, cx, nameValue);
     }
 

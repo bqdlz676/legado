@@ -1489,6 +1489,5 @@
     <string name="widget_poem_placeholder">今日诗句待展卷</string>
     <string name="widget_progress_placeholder">暂无在读</string>
     <string name="channel_daily_quote">每日一句</string>
-    <string name="recall_label_ranking">榜单</string>
     <string name="select_local_image">本地图片</string>
 </resources>
