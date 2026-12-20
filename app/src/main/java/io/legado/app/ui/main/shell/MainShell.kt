@@ -52,6 +52,9 @@ fun MainShell(
         }
     }
 
+    // 渲染层再钳一次：壳态持有槽若落在可见集外（偏好切换 / 恢复态残留），转场与底栏按可见槽呈现。
+    val selected = ShellRestorePolicy.clampToVisible(state.selectedTab, visibleTabs)
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -59,13 +62,13 @@ fun MainShell(
     ) {
         Box(modifier = Modifier.weight(1f)) {
             ShellPageTransition(
-                current = state.selectedTab,
+                current = selected,
                 reduceMotion = reduceMotion,
             )
         }
         ShellBottomBar(
             tabs = visibleTabs,
-            selected = state.selectedTab,
+            selected = selected,
             onSelect = state::select,
             badgeCount = badgeCount,
             reduceMotion = reduceMotion,

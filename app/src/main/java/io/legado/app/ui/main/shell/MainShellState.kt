@@ -42,9 +42,17 @@ class MainShellState internal constructor(
     }
 }
 
-/** 创建壳态；枚举可序列化，配置变更后经 saveable 恢复。初始槽位先过 [ShellRestorePolicy.sanitizeTab] 兜底。 */
+/** 创建壳态；枚举可序列化，配置变更后经 saveable 恢复。初始 / 恢复槽位先过 [ShellRestorePolicy.sanitizeTab] 对照可见集合兜底。 */
 @Composable
-fun rememberMainShellState(initialTab: ShellTab): MainShellState {
-    val holder = rememberSaveable { mutableStateOf(ShellRestorePolicy.sanitizeTab(initialTab)) }
+fun rememberMainShellState(
+    initialTab: ShellTab,
+    visibleTabs: List<ShellTab> = ShellTab.defaultOrder,
+): MainShellState {
+    val holder = rememberSaveable { mutableStateOf(ShellRestorePolicy.sanitizeTab(initialTab, visibleTabs)) }
+    // 配置变更后保存态可能是上一轮可见、本轮被隐藏的槽位；按当前可见集再钳一次，避免选中无 chip 槽。
+    val clamped = ShellRestorePolicy.clampToVisible(holder.value, visibleTabs)
+    if (clamped != holder.value) {
+        holder.value = clamped
+    }
     return remember(holder) { MainShellState(holder) }
 }

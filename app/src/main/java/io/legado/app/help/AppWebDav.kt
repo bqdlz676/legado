@@ -29,9 +29,13 @@ import io.legado.app.utils.normalizeFileName
 import io.legado.app.utils.removePref
 import io.legado.app.utils.runCatchingCancellable
 import io.legado.app.utils.toastOnUi
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
 import splitties.init.appCtx
 import java.io.File
 
@@ -53,10 +57,26 @@ object AppWebDav {
 
     val isJianGuoYun get() = rootWebDavUrl.startsWith(defaultWebDavUrl, true)
 
+    /** 装配协程作用域：后台 IO 跑 WebDav 建目录 / 鉴权，首触线程不被网络阻塞。 */
+    private val configScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /** 首次装配任务；null 表示尚未发起。 */
+    @Volatile
+    private var configJob: Job? = null
+
     init {
-        runBlocking {
-            upConfig()
-        }
+        // 不在首触线程同步跑网络：对象首触只在 IO 后台起一次装配；getter 只回读已装配状态，不阻塞装配。
+        kickConfig()
+    }
+
+    /** 发起一次后台装配（幂等）；返回装配任务，供 suspend 入口等待收口。 */
+    private fun kickConfig(): Job = synchronized(this) {
+        configJob ?: configScope.launch { upConfig() }.also { configJob = it }
+    }
+
+    /** 等待后台装配收口；suspend 网络入口先确认授权态已装配，再读 authorization。 */
+    private suspend fun awaitConfigured() {
+        kickConfig().join()
     }
 
     private val rootWebDavUrl: String
@@ -103,6 +123,7 @@ object AppWebDav {
 
     @Throws(Exception::class)
     suspend fun getBackupNames(): ArrayList<String> {
+        awaitConfigured()
         val names = arrayListOf<String>()
         authorization?.let {
             var files = WebDav(rootWebDavUrl, it).listFiles()
@@ -121,6 +142,7 @@ object AppWebDav {
 
     @Throws(WebDavException::class)
     suspend fun restoreWebDav(name: String) {
+        awaitConfigured()
         authorization?.let {
             val webDav = WebDav(rootWebDavUrl + name, it)
             val archive = File.createTempFile("webdav-restore-", ".zip", appCtx.cacheDir)
@@ -134,6 +156,7 @@ object AppWebDav {
     }
 
     suspend fun hasBackUp(backUpName: String): Boolean {
+        awaitConfigured()
         authorization?.let {
             val url = "$rootWebDavUrl${backUpName}"
             return WebDav(url, it).exists()
@@ -142,6 +165,7 @@ object AppWebDav {
     }
 
     suspend fun lastBackUp(): Result<WebDavFile?> {
+        awaitConfigured()
         return runCatchingCancellable {
             authorization?.let {
                 var lastBackupFile: WebDavFile? = null
@@ -165,6 +189,7 @@ object AppWebDav {
      */
     @Throws(Exception::class)
     suspend fun backUpWebDav(fileName: String) {
+        awaitConfigured()
         val authorization = authorization ?: throw NoStackTraceException("webDav未配置或授权失败")
         if (!NetworkUtils.isAvailable()) throw NoStackTraceException("网络未连接")
         val putUrl = "$rootWebDavUrl$fileName"
@@ -231,6 +256,7 @@ object AppWebDav {
      * 上传背景图片
      */
     suspend fun upBgs(files: Array<File>) {
+        awaitConfigured()
         val authorization = authorization ?: throw NoStackTraceException("webDav未配置或授权失败")
         if (!NetworkUtils.isAvailable()) throw NoStackTraceException("网络未连接")
         val bgWebDavFiles = getAllBgWebDavFiles().getOrThrow()
@@ -248,6 +274,7 @@ object AppWebDav {
      * 下载背景图片
      */
     suspend fun downBgs() {
+        awaitConfigured()
         val authorization = authorization ?: return
         if (!NetworkUtils.isAvailable()) return
         val bgWebDavFiles = getAllBgWebDavFiles().getOrThrow()
@@ -257,6 +284,7 @@ object AppWebDav {
 
     @Suppress("unused")
     suspend fun exportWebDav(byteArray: ByteArray, fileName: String) {
+        awaitConfigured()
         if (!NetworkUtils.isAvailable()) return
         try {
             authorization?.let {
@@ -271,6 +299,7 @@ object AppWebDav {
     }
 
     suspend fun exportWebDav(uri: Uri, fileName: String) {
+        awaitConfigured()
         if (!NetworkUtils.isAvailable()) return
         try {
             authorization?.let {
@@ -289,6 +318,7 @@ object AppWebDav {
         toast: Boolean = false,
         onSuccess: (() -> Unit)? = null
     ) {
+        awaitConfigured()
         val authorization = authorization ?: return
         if (!AppConfig.syncBookProgress) return
         if (!NetworkUtils.isAvailable()) return
@@ -306,6 +336,7 @@ object AppWebDav {
     }
 
     suspend fun uploadBookProgress(bookProgress: BookProgress, onSuccess: (() -> Unit)? = null) {
+        awaitConfigured()
         try {
             val authorization = authorization ?: return
             if (!AppConfig.syncBookProgress) return
@@ -332,6 +363,7 @@ object AppWebDav {
      * 获取书籍进度
      */
     suspend fun getBookProgress(book: Book): BookProgress? {
+        awaitConfigured()
         val url = getProgressUrl(book.name, book.author)
         kotlin.runCatching {
             val authorization = authorization ?: return null
@@ -349,6 +381,7 @@ object AppWebDav {
     }
 
     suspend fun downloadAllBookProgress() {
+        awaitConfigured()
         val authorization = authorization ?: return
         if (!NetworkUtils.isAvailable()) return
         val bookProgressFiles = WebDav(bookProgressUrl, authorization).listFiles()

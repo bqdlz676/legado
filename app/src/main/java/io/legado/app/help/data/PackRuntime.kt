@@ -157,18 +157,24 @@ object PackRuntime {
     }
 
     /** 列表行快照：按清单原始次序；已装 / 选中从现有索引现算，缺失口径走 [healthMissingPaths]。 */
-    fun rows(): List<PackRow> = manifest.specs.map { spec ->
-        PackRow(
-            packId = spec.packId,
-            tier = spec.tier,
-            bytes = spec.bytes,
-            // P0 片（字符层 / 日历 / 星宿 / 专题）按数据包分层契约第 21 行是随 APK 内置的；
-            // 若照索引判「未装」，用户会为同一批文件再下一次十几兆。故 P0 一律按可用口径呈现。
-            installed = spec.tier == PackTier.P0 || store.isInstalled(spec.packId),
-            chosen = selection.isChosen(spec.packId),
-            missing = healthMissingPaths().any { it in spec.memberPaths },
-            title = titleOf(spec.packId),
-        )
+    fun rows(): List<PackRow> {
+        // 缺失集在一轮快照内不变：提到 map 外算一次，避免逐片重读体检报告与快照集；
+        // 成员路径转 Set 做 O(1) 包含，去掉 List 线性查找叠出的平方。
+        val missing = healthMissingPaths()
+        return manifest.specs.map { spec ->
+            val memberSet = spec.memberPaths.toSet()
+            PackRow(
+                packId = spec.packId,
+                tier = spec.tier,
+                bytes = spec.bytes,
+                // P0 片（字符层 / 日历 / 星宿 / 专题）按数据包分层契约第 21 行是随 APK 内置的；
+                // 若照索引判「未装」，用户会为同一批文件再下一次十几兆。故 P0 一律按可用口径呈现。
+                installed = spec.tier == PackTier.P0 || store.isInstalled(spec.packId),
+                chosen = selection.isChosen(spec.packId),
+                missing = missing.any { it in memberSet },
+                title = titleOf(spec.packId),
+            )
+        }
     }
 
     /**

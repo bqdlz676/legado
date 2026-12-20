@@ -56,7 +56,9 @@ import io.legado.app.ui2.emptystate.EmptyStateVariants
 import io.legado.app.ui2.emptystate.EmptyVariant
 import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.ui2.skin.modifier.frostedGlass
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * 数据馆整页骨架：顶栏 + 汇总条 + 边界横幅 + 分组包列表 + 底部一键操作，四态齐全。
@@ -91,13 +93,17 @@ fun DataStoreScreen(
     // 待导入的包：文件选择器回调回来时按这个 packId 交安装器校验摘要与成员。
     var pendingImportPackId by remember { mutableStateOf<String?>(null) }
 
-    /** 回读清单：清单装配异常落到错误态，不抛穿透、不留空白。 */
+    /** 回读清单：清单装配异常落到错误态，不抛穿透、不留空白；快照装配走 IO，状态回主线程回填。 */
     fun refresh() {
-        val rows = runCatching { PackManagerController.snapshot() }.getOrElse {
-            state = DataStoreState.Error(it.message ?: "读取数据包清单失败")
-            return
+        scope.launch {
+            val rows = withContext(Dispatchers.IO) {
+                runCatching { PackManagerController.snapshot() }
+            }.getOrElse {
+                state = DataStoreState.Error(it.message ?: "读取数据包清单失败")
+                return@launch
+            }
+            state = if (rows.isEmpty()) DataStoreState.Empty else DataStoreState.Ready(rows)
         }
-        state = if (rows.isEmpty()) DataStoreState.Empty else DataStoreState.Ready(rows)
     }
 
     /** 动作结论收口：成功清边界；失败 / 边界挂横幅并保留可重试入口。 */
@@ -202,7 +208,9 @@ fun DataStoreScreen(
                 onReverify = { row ->
                     scope.launch {
                         busy = true
-                        val outcome = PackManagerController.verify(row.packId)
+                        val outcome = withContext(Dispatchers.IO) {
+                            PackManagerController.verify(row.packId)
+                        }
                         val msg = "${row.title}：${outcome.note}"
                         notice = msg
                         boundary = if (outcome.kind == PackManagerController.VerifyKind.Broken) {
@@ -217,7 +225,9 @@ fun DataStoreScreen(
                 onRemove = { row ->
                     scope.launch {
                         busy = true
-                        handle(PackManagerController.remove(row.packId))
+                        handle(withContext(Dispatchers.IO) {
+                            PackManagerController.remove(row.packId)
+                        })
                         busy = false
                         refresh()
                     }
@@ -232,8 +242,13 @@ fun DataStoreScreen(
                 },
                 onImport = ::launchImport,
                 onToggleChosen = { row ->
-                    PackRuntime.setChosen(row.packId, !row.chosen)
-                    refresh()
+                    scope.launch {
+                        // 偏好落盘与编排推送挪 IO；内存选中态由 setChosen 即时回写，避免点击闪烁。
+                        withContext(Dispatchers.IO) {
+                            PackRuntime.setChosen(row.packId, !row.chosen)
+                        }
+                        refresh()
+                    }
                 },
                 onRefresh = ::refresh,
                 onReinspect = ::runReinspect,

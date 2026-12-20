@@ -1,5 +1,6 @@
 package io.legado.app.ui2.dailyquote
 
+import io.legado.app.BuildConfig
 import io.legado.app.utils.getPrefStringSet
 import io.legado.app.utils.putPrefStringSet
 import splitties.init.appCtx
@@ -21,12 +22,29 @@ object DailyQuoteRepository {
     private val dayFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("MM-dd")
     private val dateParser: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
 
+    /** 全量清单进程内缓存；静态资产运行期不变，首读解析后复用，避免每次取句重读 assets 再解析。 */
+    @Volatile
+    private var cachedQuotes: List<DailyQuote>? = null
+
+    /** 缓存对应的资产版本号；版本变更（升级 / 重装）后缓存作废重读。 */
+    @Volatile
+    private var cachedVersion: Int = -1
+
     /** 全量清单；读不到 / 解析失败返空表。 */
-    fun loadQuotes(): List<DailyQuote> = runCatching {
-        appCtx.assets.open(DAILY_QUOTE_ASSET).bufferedReader().use {
-            parseDailyQuotes(it.readText())
+    fun loadQuotes(): List<DailyQuote> {
+        val version = BuildConfig.VERSION_CODE
+        cachedQuotes?.let { cached ->
+            if (cachedVersion == version) return cached
         }
-    }.getOrElse { emptyList() }
+        val parsed = runCatching {
+            appCtx.assets.open(DAILY_QUOTE_ASSET).bufferedReader().use {
+                parseDailyQuotes(it.readText())
+            }
+        }.getOrElse { emptyList() }
+        cachedQuotes = parsed
+        cachedVersion = version
+        return parsed
+    }
 
     /** 今日句；清单为空返 null，由上层落空态兜底。 */
     fun todayQuote(): DailyQuote? {

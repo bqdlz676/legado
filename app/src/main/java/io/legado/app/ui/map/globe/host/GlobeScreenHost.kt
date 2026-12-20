@@ -48,6 +48,7 @@ import io.legado.app.ui.map.globe.astro.ui.SkySheet
 import io.legado.app.ui.map.globe.offline.DegradationLevel
 import io.legado.app.ui.map.globe.render.FrameSnapshot
 import io.legado.app.ui.map.replay.ReplayActivity
+import io.legado.app.utils.toastOnUi
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -138,6 +139,12 @@ fun GlobeScreenHost(
             renderer = SkyCanvasRenderer,
             pyramidLoader = { level -> starStore.ensurePyramid(level, StarStoreProvider.pyramidCacheDir) },
             onPyramidError = { msg -> SkyCanvasRenderer.externalPyramidError = msg },
+            // 局部天区按需下载链路尚未装配：手势触发后回一次性提示，不挂伪进度条。
+            onLocalChartUnavailable = {
+                scope.launch(Dispatchers.Main) {
+                    context.toastOnUi("局部星图尚未提供")
+                }
+            },
             // 下载 / 落盘 / 解析走 IO 协程；四态结果回主线程分流，主线程不做网络 IO。
             backgroundRunner = { block -> scope.launch(Dispatchers.IO) { block() } },
             foregroundRunner = { block -> scope.launch(Dispatchers.Main) { block() } },

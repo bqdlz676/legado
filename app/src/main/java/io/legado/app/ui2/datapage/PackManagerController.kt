@@ -171,12 +171,13 @@ object PackManagerController {
     enum class BoundaryKind { Offline, StorageFull, Corrupted }
 
     /** 装配当前清单快照；清单装配异常向上抛，由页面回落错误态，不在本件造一份假清单。 */
-    fun snapshot(): List<PackView> {
+    suspend fun snapshot(): List<PackView> = withContext(Dispatchers.IO) {
         val manifest = DataAssets.manifest
         val builtAt = manifestGeneratedAt()
         // 基线行复用 PackRuntime.rows()：已装 / 选中 / 缺片口径与既有批次编排一致，本件只叠校验与来源信息。
         // 快照层只做成员在场轻核对；分块哈希深校验走 [verify] / [repairPack]，不在装配快照里吃整表 IO。
-        return PackRuntime.rows().map { row: PackRow ->
+        // 成员在场 / mtime 读取走 IO 调度，主线程不碰磁盘。
+        PackRuntime.rows().map { row: PackRow ->
             val spec = manifest.specOf(row.packId)
             val entry = DataAssets.store.entryOf(row.packId)
             val verify = verifySpec(row.tier, packId = row.packId, hasEntry = entry != null)
@@ -224,10 +225,10 @@ object PackManagerController {
      * 单片重校验（X99 深校验）：成员在场 → 逐件分块哈希可读 → 摘要比对。
      * 纯读盘，不下载不删件；摘要比对口径见 [verifyDeep]。
      */
-    fun verify(packId: String): VerifyOutcome {
+    suspend fun verify(packId: String): VerifyOutcome = withContext(Dispatchers.IO) {
         val spec = DataAssets.manifest.specOf(packId)
-            ?: return VerifyOutcome(VerifyKind.NotInstalled, emptyList(), "清单未登记 $packId")
-        return verifyDeep(spec)
+            ?: return@withContext VerifyOutcome(VerifyKind.NotInstalled, emptyList(), "清单未登记 $packId")
+        verifyDeep(spec)
     }
 
     /**
@@ -410,13 +411,13 @@ object PackManagerController {
     }
 
     /** 移除一片：摘索引、删正式目录与残留临时件 / 暂存目录；未登记返失败结论。 */
-    fun remove(packId: String): ActionResult {
+    suspend fun remove(packId: String): ActionResult = withContext(Dispatchers.IO) {
         val hit = PackRuntime.uninstall(packId)
         if (hit) {
             // 卸载同时摘成员摘要缓存：残留缓存条目无索引记录可对照，避免下次复校吃旧值。
             PackIntegrity.MemberDigestCache.evict(packId)
         }
-        return if (hit) {
+        if (hit) {
             ActionResult.Done("已移除：$packId")
         } else {
             ActionResult.Failed("该片未登记或已移除：$packId")

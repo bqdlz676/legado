@@ -168,8 +168,6 @@ object SkyCanvasRenderer {
     fun selectAsterismForStar(starId: Long): String? =
         asterismLayer.codeOfStar(starId)?.also { asterismLayer.select(it) }
 
-    /** 双指 ≥2× 请求局部星图：金字塔按需下载 TODO；先置可见金线进度反馈，不静默（§九.3）。 */
-    fun notifyLocalChartRequested() { loadingProgress = LOCAL_CHART_PROGRESS }
     private fun projectStars(sky: SkyFrame, store: StarStore?, placeholder: Boolean, w: Float, h: Float, magLimit: Float, out: ProjectedStars) {
         if (placeholder || store == null) { // 空态兜底：确定性散点，种子 9173 口径（§七.6）
             repeat(300) { i ->
@@ -440,9 +438,6 @@ internal fun skyArgb(token: Long, alphaRatio: Float? = null): Int {
     val a = (alphaRatio.coerceIn(0f, 1f) * 255f).toInt()
     return (a shl 24) or (base and 0xFFFFFF)
 }
-/** 局部星图请求中的占位进度（0..1）；真实金字塔下载进度由后续接线单回填（§七.4、§九.3）。 */
-private const val LOCAL_CHART_PROGRESS: Float = 0.2f
-
 /** 观测金针长度 dp（§八.11）。 */
 private const val NEEDLE_LEN_DP: Float = 12f
 /** 观测金针方点边长 px（§八.11）。 */

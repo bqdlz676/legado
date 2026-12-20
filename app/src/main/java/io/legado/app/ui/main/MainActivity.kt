@@ -98,13 +98,17 @@ class MainActivity : AppCompatActivity(), MainViewModel.CallBack {
             finish()
             return
         }
-        requestedTab = ShellTab.initialTab(AppConfig.defaultHomePage)
+        // 偏好默认槽先对照可见槽位集合钳制：默认发现但发现页被关时落到首个可见槽，不落隐藏槽。
+        requestedTab = ShellRestorePolicy.clampToVisible(
+            ShellTab.initialTab(AppConfig.defaultHomePage),
+            visibleTabs(),
+        )
         setContent {
             shellRevision // 事件到达后驱动重组，重算可见槽位 / 角标
             // 皮肤宿主：全 App 只在壳根注入一次 LocalSkin；未选过皮肤时为空串，由注册表回落绢帛墨金。
             val skin = SkinRegistry.byId(SkinId(AppConfig.uiSkinId))
             SkinProvider(skin = skin) {
-            val state = rememberMainShellState(initialTab = requestedTab)
+            val state = rememberMainShellState(initialTab = requestedTab, visibleTabs = visibleTabs())
             // O1 恢复顺序：首 composition（代次 0）不覆盖 rememberSaveable 恢复态；
             // 无保存态时默认槽已由 initialTab 兜底。仅活进程显式请求代次自增后才同步进壳态。
             LaunchedEffect(shellRequestGeneration) {

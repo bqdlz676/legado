@@ -293,22 +293,22 @@ class MainViewModel(application: Application) : BaseViewModel(application) {
     }
 
     fun postUpBooksLiveData(reset: Boolean = false) {
-        if (AppConfig.showWaitUpCount) {
-            onUpBooksLiveData.postValue(tocUpdateRequests.pendingCount())
-        } else if (reset) {
-            onUpBooksLiveData.postValue(0)
-        }
+        // 空闲收口一律先归零：关闭等待数开关时完成态不再留上一次非零角标；刷新中再覆盖为计数。
+        onUpBooksLiveData.postValue(
+            resolveUpBadgeValue(AppConfig.showWaitUpCount, reset, tocUpdateRequests.pendingCount())
+        )
     }
 
     @Synchronized
     private fun addDownload(source: BookSource, book: Book) {
         if (AppConfig.preDownloadNum == 0) return
-        val endIndex = min(
-            book.totalChapterNum - 1,
-            book.durChapterIndex.plus(AppConfig.preDownloadNum)
-        )
+        val range = clampDownloadRange(
+            book.totalChapterNum,
+            book.durChapterIndex,
+            AppConfig.preDownloadNum,
+        ) ?: return
         val cacheBook = CacheBook.getOrCreate(source, book)
-        cacheBook.addDownload(book.durChapterIndex, endIndex, refreshResources = true)
+        cacheBook.addDownload(range.first, range.last, refreshResources = true)
     }
 
     /**
@@ -372,6 +372,34 @@ class MainViewModel(application: Application) : BaseViewModel(application) {
 
     interface CallBack {
         fun openImportUi(type: Int, source: String)
+    }
+
+    companion object {
+        /**
+         * 角标收口口径（纯 JVM 可测）：刷新中且未显式复位时上发待更计数；其余态（关闭等待数 / 完成收口 /
+         * 显式复位）一律归零，避免完成后残留上一次非零角标。
+         */
+        internal fun resolveUpBadgeValue(
+            showWaitUpCount: Boolean,
+            reset: Boolean,
+            pendingCount: Int,
+        ): Int = if (showWaitUpCount && !reset) pendingCount else 0
+
+        /**
+         * 预下载区间钳制（纯 JVM 可测）：空目录、当前章越界、起点晚于终点都不入队；
+         * 返回 null 表示区间非法，调用方直接丢弃。
+         */
+        internal fun clampDownloadRange(
+            totalChapterNum: Int,
+            durChapterIndex: Int,
+            preDownloadNum: Int,
+        ): IntRange? {
+            if (totalChapterNum <= 0) return null
+            if (durChapterIndex !in 0 until totalChapterNum) return null
+            val endIndex = min(totalChapterNum - 1, durChapterIndex.plus(preDownloadNum))
+            if (durChapterIndex > endIndex) return null
+            return durChapterIndex..endIndex
+        }
     }
 
 }
