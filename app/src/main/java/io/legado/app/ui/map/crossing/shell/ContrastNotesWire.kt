@@ -31,7 +31,8 @@ internal object ContrastNotesWire {
 
     /**
      * @param player 玩家当前推演线；可为 null / 空表（壳层尚未推进）。
-     * @param baseline 史载基线快照线；当前仓内无数据源，调用处传 null。只读注入，不参与裁决。
+     * @param baseline 史载基线快照线：由基线工厂按战役资产无头回放生成，只读注入，
+     *        不参与裁决；null / 空表走基线缺失提示句。
      */
     fun assemble(
         player: List<TurnSnapshot>?,

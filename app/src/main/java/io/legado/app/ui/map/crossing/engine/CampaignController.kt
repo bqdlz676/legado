@@ -94,8 +94,6 @@ class CampaignController private constructor(
         private set
     var winnerSide: String? = null
         private set
-    var finishReason: String = ""
-        private set
 
     private val firedEvents: MutableSet<Int> = mutableSetOf()
     private val captureHold: MutableMap<String, Int> = mutableMapOf()
@@ -356,7 +354,8 @@ class CampaignController private constructor(
         if (outcome.finished) {
             status = outcome.status
             winnerSide = outcome.winnerSide
-            finishReason = outcome.reason
+            // 终局理由走事件日志通道（outcome.reason 入账后投影进快照 events），结算面板与
+            // 桥接层一律从该通道读取；控制器不另存一份只写不读的理由副本。
             log(outcome.reason)
         }
 
@@ -1090,7 +1089,6 @@ class CampaignController private constructor(
         }
         status = BattleStatus.ONGOING
         winnerSide = null
-        finishReason = ""
         log("已恢复分支存档（第 $turn 回合）")
     }
 

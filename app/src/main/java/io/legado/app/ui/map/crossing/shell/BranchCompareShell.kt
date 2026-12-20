@@ -62,6 +62,8 @@ fun BranchCompareShell(
     session: CompareSession,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    // 史载基线快照线：由壳层按战役身份缓存注入，只读不回写；null / 空表走原「无史实基线」提示句。
+    baseline: List<TurnSnapshot>? = null,
 ) {
     Column(
         modifier = modifier
@@ -91,13 +93,13 @@ fun BranchCompareShell(
                 title = session.reason,
                 body = "该分支已不可用，可重置战局后另存新档",
             )
-            is CompareSession.Ready -> ReadyCompareBody(session)
+            is CompareSession.Ready -> ReadyCompareBody(session, baseline)
         }
     }
 }
 
 @Composable
-private fun ReadyCompareBody(session: CompareSession.Ready) {
+private fun ReadyCompareBody(session: CompareSession.Ready, baseline: List<TurnSnapshot>?) {
     val safeLeft = session.left
     val safeRight = session.right
     val maxTurns = maxOf(safeLeft.size, safeRight.size)
@@ -150,10 +152,12 @@ private fun ReadyCompareBody(session: CompareSession.Ready) {
         )
     }
 
-    // P3-15 史实对照注记：史载基线线仓内暂无数据源，调用处传 null；基线缺失时只显示克制提示，
-    // 不把「无史载」写成「史载一致」。既有「本线 × 分支线」双栏对比口径不动，注记只挂在其旁。
-    val contrastNotes = remember(session.left) {
-        ContrastNotesWire.assemble(player = session.left, baseline = null)
+    // P3-15 史实对照注记：基线线由父壳按战役身份缓存注入（无头确定性回放），本件只读不重算；
+    // 基线 null / 空表时只显示克制提示，不把「无史载」写成「史载一致」。既有「本线 × 分支线」
+    // 双栏对比口径不动，注记只挂在其旁。玩家线推进后 session.left 变化，注记随 remember 键刷新；
+    // 基线引用不变即不随玩家操作重算。
+    val contrastNotes = remember(session.left, baseline) {
+        ContrastNotesWire.assemble(player = session.left, baseline = baseline)
     }
     if (contrastNotes.notes.isNotEmpty()) {
         Column(

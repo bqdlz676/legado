@@ -121,8 +121,12 @@ class CampaignScenarioTest {
         val xiangyu = controller.corps.firstOrNull { it.id == "xiangyu" }
         assertNotNull("目标军 xiangyu 应在棋盘名册内", xiangyu)
         assertFalse("歼灭口径：项羽部已失去作战能力", xiangyu!!.combatReady())
-        assertTrue("终局理由应回带目标军 id：${controller.finishReason}",
-            controller.finishReason.contains("xiangyu"))
+
+        // 终局理由经事件日志通道投影进末份快照 events（控制器不再另存理由副本）；
+        // 断言末份快照事件含目标军 id，覆盖终局 reason 不回归。
+        val terminalEvents = snapshots.last().events.map { it.text }
+        assertTrue("终局理由应随事件日志回带目标军 id：$terminalEvents",
+            terminalEvents.any { it.contains("xiangyu") })
     }
 
     // ── 用例 2：四面楚歌 · 第 8 回合触发器命中并写入事件日志 ──────────────────────────

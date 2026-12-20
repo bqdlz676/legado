@@ -65,6 +65,7 @@ import io.legado.app.ui.map.crossing.engine.HapticDispatcher
 import io.legado.app.ui.map.crossing.engine.HapticEvent
 import io.legado.app.ui.map.crossing.engine.HapticGate
 import io.legado.app.ui.map.crossing.engine.HapticKind
+import io.legado.app.ui.map.crossing.engine.HistoryBaselineFactory
 import io.legado.app.ui.map.crossing.model.BranchCompareAssembly
 import io.legado.app.ui.map.crossing.model.BranchSnapshot
 import io.legado.app.ui.map.crossing.model.CompareEntry
@@ -530,12 +531,20 @@ fun CrossingCampaignShell(
             )
         }
 
+        // M2 史载基线：按战役身份经仓库做无头确定性回放，参考轨迹缓存在记忆内；基线不随玩家
+        // 操作变化，换仗（host.definition.id 变）才重算。资产残缺时工厂回 null，注记走原
+        // 「无史实基线」提示句，不补造史载回合。
+        val baselineLine = remember(host.definition.id) {
+            HistoryBaselineFactory.build(CampaignShellAssets.repository(), host.definition.id)
+        }
+
         // B10 对比面板覆盖层：会话非空时双栏并看；关闭只清会话态，不回写活控制器与存档列表。
         state.compareSession?.let { session ->
             BranchCompareShell(
                 session = session,
                 onClose = { state.compareSession = null },
                 modifier = Modifier.fillMaxSize(),
+                baseline = baselineLine,
             )
         }
 
