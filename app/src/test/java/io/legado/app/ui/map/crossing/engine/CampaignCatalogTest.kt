@@ -1,6 +1,7 @@
 package io.legado.app.ui.map.crossing.engine
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -88,9 +89,10 @@ class CampaignCatalogTest {
         // 并发追加每条故障都留痕，不丢条。
         assertEquals(threads * perThread, catalog.catalogDiagnostics().size)
 
-        // getter 快照是独立新表：改返回值不影响下次 getter 看到的内部台账。
+        // getter 快照是独立新表：每次取都是新实例，内容与内部台账一致。
         val snapshot = catalog.catalogDiagnostics()
-        snapshot.clear()
+        assertNotSame(snapshot, catalog.catalogDiagnostics())
+        assertEquals(snapshot, catalog.catalogDiagnostics())
         assertEquals(threads * perThread, catalog.catalogDiagnostics().size)
     }
 

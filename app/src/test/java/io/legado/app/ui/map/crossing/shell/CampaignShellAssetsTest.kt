@@ -1,6 +1,7 @@
 package io.legado.app.ui.map.crossing.shell
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotSame
 import org.junit.Test
 
 /**
@@ -37,9 +38,10 @@ class CampaignShellAssetsTest {
         val expected = threads * perThread * 3
         assertEquals(before + expected, CampaignShellAssets.assetDiagnostics().size)
 
-        // getter 快照是独立新表：清返回值不影响内部台账，下次 getter 仍取全量。
+        // getter 快照是独立新表：每次取都是新实例，内容与内部台账一致。
         val snapshot = CampaignShellAssets.assetDiagnostics()
-        snapshot.clear()
+        assertNotSame(snapshot, CampaignShellAssets.assetDiagnostics())
+        assertEquals(snapshot, CampaignShellAssets.assetDiagnostics())
         assertEquals(before + expected, CampaignShellAssets.assetDiagnostics().size)
     }
 }
