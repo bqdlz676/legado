@@ -55,7 +55,6 @@ import io.legado.app.ui.book.read.config.ReadStyleDialog
 import io.legado.app.ui.book.read.page.ContentTextView
 import io.legado.app.ui.book.read.page.HighlightDraw
 import io.legado.app.ui.book.read.page.ReadView
-import io.legado.app.ui.book.read.ReadMenu
 
 import io.legado.app.ui.book.read.page.BatteryLevelSpan
 import io.legado.app.ui.book.read.page.entities.TextLine
@@ -64,7 +63,6 @@ import io.legado.app.ui.book.read.page.entities.column.TextBaseColumn
 import io.legado.app.ui.book.read.page.provider.HighlightSpacing
 import io.legado.app.ui.book.read.page.entities.TextPage
 import io.legado.app.ui.book.read.page.entities.column.TextColumn
-import io.legado.app.ui.book.read.page.entities.column.BaseColumn
 import io.legado.app.ui.book.read.page.entities.column.ImageColumn
 import io.legado.app.ui.book.read.page.entities.column.ReviewColumn
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
@@ -86,7 +84,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import org.hamcrest.Matchers
 
 import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
@@ -115,8 +112,6 @@ private fun View.findViewByType(type: Class<*>): View? {
 private val ReadBookActivity.readerView: ReadView
     get() = decorView().findViewByType(ReadView::class.java) as ReadView
 
-private val ReadBookActivity.menuView: ReadMenu
-    get() = decorView().findViewByType(ReadMenu::class.java) as ReadMenu
 
 @RunWith(AndroidJUnit4::class)
 class TitleFontWeightRenderingTest {

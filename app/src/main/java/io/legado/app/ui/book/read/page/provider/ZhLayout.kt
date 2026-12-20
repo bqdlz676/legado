@@ -34,7 +34,7 @@ class ZhLayout(
     var lineStart = IntArray(defaultCapacity)
     var lineWidth = FloatArray(defaultCapacity)
     private var lineCount = 0
-    private val curPaint = textPaint
+    // 已删未用私有镜像 curPaint：构造参 textPaint 直接进超类与字宽缓存，该镜像全文件零读取。
     private val cnCharWidth = cnCharWidthCache[textPaint]
         ?: getDesiredWidth("我", textPaint).also {
             cnCharWidthCache[textPaint] = it

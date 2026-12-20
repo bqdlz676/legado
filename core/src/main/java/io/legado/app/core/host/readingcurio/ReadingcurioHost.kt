@@ -228,13 +228,6 @@ class ReadingcurioHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        // 非有限输入进 Failed 属 INVALID 收口，不计 rejectedCount；拒数只记空态 / Failed 下被挡回的动作。
-        reason = reasonText
-        stage = ReadingcurioStage.Failed
-        lastMark = ReadingcurioMark.INVALID
-    }
-
     private fun publish(): CurioState {
         state = CurioState(
             spec = CurioSpec(shelfCount = shelves, spotlightCount = spots),

@@ -230,13 +230,6 @@ class ReadingrefectoriumHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ReadingrefectoriumStage.Failed
-        lastMark = ReadingrefectoriumMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
-    }
-
     private fun publish(): RefectoriumState {
         state = RefectoriumState(
             spec = RefectoriumSpec(longTableCount = tables, pickupHatchCount = hatches),

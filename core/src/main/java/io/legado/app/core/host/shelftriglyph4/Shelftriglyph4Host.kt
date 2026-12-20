@@ -206,11 +206,6 @@ class Shelftriglyph4Host {
      * 运行期不可达；后续若新增浮点入参，需先接此校验并补对应测试。
      */
     @Suppress("unused")
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = Shelftriglyph4Stage.Failed
-        lastMark = Shelftriglyph4Mark.INVALID
-    }
 
     private fun publish(): Triglyph4State {
         val spec = Triglyph4Spec(grooves = grooves ?: 0, glyphMm = glyph)

@@ -16,7 +16,6 @@ import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.swipeUp
 import androidx.test.espresso.matcher.RootMatchers.withDecorView
-import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.legado.app.R
@@ -32,7 +31,6 @@ import io.legado.app.ui.book.read.config.ClickActionConfigDialog
 import io.legado.app.ui.book.read.config.ReadStyleDialog
 import io.legado.app.ui.book.read.page.ContentTextView
 import io.legado.app.ui.book.read.page.ReadView
-import io.legado.app.ui.book.read.ReadMenu
 
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
 import org.hamcrest.Matchers
@@ -59,8 +57,6 @@ private fun View.findViewByType(type: Class<*>): View? {
 private val ReadBookActivity.readerView: ReadView
     get() = decorView().findViewByType(ReadView::class.java) as ReadView
 
-private val ReadBookActivity.menuView: ReadMenu
-    get() = decorView().findViewByType(ReadMenu::class.java) as ReadMenu
 
 @RunWith(AndroidJUnit4::class)
 class ReadingLayoutTransitionTest {

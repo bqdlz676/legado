@@ -230,13 +230,6 @@ class ReadingauditoriumHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        // 内部不变量破裂进 Failed 属 INVALID 收口；公开事件集当前不会触达本路径。
-        reason = reasonText
-        stage = ReadingauditoriumStage.Failed
-        lastMark = ReadingauditoriumMark.INVALID
-    }
-
     private fun publish(): AuditoriumState {
         state = AuditoriumState(
             spec = AuditoriumSpec(seatRows = seatRows, sources = sources),

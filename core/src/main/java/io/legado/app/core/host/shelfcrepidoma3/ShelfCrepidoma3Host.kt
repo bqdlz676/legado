@@ -202,12 +202,6 @@ class ShelfCrepidoma3Host {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ShelfCrepidoma3Stage.Failed
-        lastMark = ShelfCrepidoma3Mark.INVALID
-    }
-
     private fun publish(): Crepidoma3State {
         state = Crepidoma3State(
             spec = Crepidoma3Spec(courses = courses ?: 0, plinthMm = plinth),

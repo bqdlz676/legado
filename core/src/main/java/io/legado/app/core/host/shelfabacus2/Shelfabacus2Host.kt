@@ -200,12 +200,6 @@ class Shelfabacus2Host {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = Shelfabacus2Stage.Failed
-        lastMark = Shelfabacus2Mark.INVALID
-    }
-
     private fun publish(): Abacus2State {
         val spec = Abacus2Spec(panelMm = panel ?: 0, coffers = coffers)
         state = Abacus2State(spec = spec, spread = spreadOf(), gappy = gappyOf())

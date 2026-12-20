@@ -2,7 +2,6 @@ package io.legado.app.core.host.readingatrium2
 
 import org.junit.Test
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 
 /**

@@ -1,6 +1,5 @@
 package io.legado.app.core.provider.relation
 
-import io.legado.app.core.data.parse.TsvTable
 import io.legado.app.core.data.parse.TsvTableParser
 
 /**

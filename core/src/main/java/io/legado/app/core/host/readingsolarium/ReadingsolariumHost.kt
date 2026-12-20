@@ -212,12 +212,6 @@ class ReadingsolariumHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ReadingsolariumStage.Failed
-        lastMark = ReadingsolariumMark.INVALID
-    }
-
     private fun publish(): SolariumState {
         val spec = SolariumSpec(terraceMm = terrace ?: 0, awnings = awnings)
         state = SolariumState(spec = spec, glare = glareOf(), harsh = terraceSet && harsh)

@@ -9,15 +9,6 @@
         <item>影片</item>
     </string-array>
 
-
-    <string-array name="theme_mode">
-        <item>跟隨系統</item>
-        <item>亮色主題</item>
-        <item>暗色主題</item>
-        <item>E-Ink(墨水螢幕)</item>
-    </string-array>
-
-
     <string-array name="screen_time_out">
         <item>默認</item>
         <item>1分鐘</item>
@@ -71,5 +62,4 @@
         <item>訂閲源</item>
         <item>替換規則</item>
     </string-array>
-
 </resources>

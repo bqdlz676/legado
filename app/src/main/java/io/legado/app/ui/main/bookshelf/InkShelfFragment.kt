@@ -344,6 +344,8 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
                     AppDatabase.BOOK_GROUP_TABLE_NAME,
                 )
                 .catch {
+                    // 订阅失败落空列表兜底；先留痕再回退，不吞分组流异常堆栈。
+                    AppLog.put("落文分组订阅失败，落空列表\n${it.localizedMessage}", it)
                     groups = emptyList()
                 }
                 .conflate()

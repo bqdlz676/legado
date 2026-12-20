@@ -17,14 +17,6 @@
         <item>@string/screen_landscape_reversed</item>
 	</string-array>
 
-    <string-array name="theme_mode">
-        <item>Theo hệ thống</item>
-        <item>Chế độ sáng</item>
-        <item>Chế độ tối</item>
-        <item>Chế độ E-Ink</item>
-    </string-array>
-
-
     <string-array name="screen_time_out">
         <item>Mặc định</item>
         <item>1 phút</item>
@@ -87,5 +79,4 @@
         <item>Nguồn RSS</item>
         <item>Quy tắc thay thế</item>
     </string-array>
-
 </resources>

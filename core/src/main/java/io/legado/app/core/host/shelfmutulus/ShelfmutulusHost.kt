@@ -200,12 +200,6 @@ class ShelfmutulusHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = MutulusStage.Failed
-        lastMark = MutulusMark.INVALID
-    }
-
     private fun publish(): MutulusState {
         val spec = MutulusSpec(blockMm = block ?: 0, pegs = pegs)
         state = MutulusState(spec = spec, hold = holdOf(), loose = looseOf())

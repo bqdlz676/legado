@@ -193,11 +193,6 @@ class ReadingLibrarium3Host {
     }
 
     /** 落 Failed（本包入参为 Int，无有限性校验入口，方法为三包契约对称保留）。 */
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = Readinglibrarium3Stage.Failed
-        lastMark = Readinglibrarium3Mark.INVALID
-    }
 
     private fun publish(): Librarium3State {
         val spec = Librarium3Spec(cases = cases ?: 0, tableMm = table)

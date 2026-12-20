@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookGroup
@@ -199,6 +200,8 @@ fun rememberBookGroupManageState(): BookGroupManageState {
         ) { groupList, bookList -> groupList to bookList }
             .flowOn(Dispatchers.Default)
             .catch {
+                // 订阅失败落空列表兜底；先留痕再回退，不吞分组/书卷池流异常堆栈。
+                AppLog.put("落文分组/书卷池订阅失败，落空列表\n${it.localizedMessage}", it)
                 groups = emptyList()
                 pool = emptyList()
             }

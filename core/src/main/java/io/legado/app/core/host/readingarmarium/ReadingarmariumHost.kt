@@ -227,13 +227,6 @@ class ReadingarmariumHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ReadingarmariumStage.Failed
-        lastMark = ReadingarmariumMark.INVALID
-        stats = stats.copy(failedCount = stats.failedCount + 1)
-    }
-
     private fun publish(): ArmariumState {
         state = ArmariumState(
             spec = ArmariumSpec(shelfCount = shelves, volumeCount = volumes),

@@ -41,7 +41,6 @@ public class UmdHeader {
     private String bookMan;
 
     private String shopKeeper;
-    private final static byte B_type_umd = (byte) 0x01;
     private final static byte B_type_title = (byte) 0x02;
     private final static byte B_type_author = (byte) 0x03;
     private final static byte B_type_year = (byte) 0x04;

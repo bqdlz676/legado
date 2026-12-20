@@ -137,6 +137,8 @@ object FileUtils {
         try {
             c.close()
         } catch (ignored: IOException) {
+            // 为何可吞：close 失败不影响已读到的内容与调用方控制流；本工具即 JDK closeQuietly 口径，
+            // 不在每个流关闭处重复留痕，避免正常关闭路径刷日志。
         }
 
     }

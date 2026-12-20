@@ -69,7 +69,6 @@ import io.legado.app.ui.rss.ink.rssGap
 import io.legado.app.ui.rss.ink.rssGold
 import io.legado.app.ui.rss.ink.rssInk
 import io.legado.app.ui.rss.ink.rssPaper
-import io.legado.app.ui.rss.ink.rssSecondary
 import io.legado.app.ui.rss.ink.rssSerifFamily
 import io.legado.app.ui.rss.ink.rssSurface
 import io.legado.app.ui.rss.ink.rssTertiary

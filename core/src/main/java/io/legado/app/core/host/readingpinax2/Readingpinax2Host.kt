@@ -209,13 +209,6 @@ class Readingpinax2Host {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        // 本包入参全 Int，Failed/INVALID 路径不可达；保留私有收口与同族体例对称。
-        reason = reasonText
-        stage = Readingpinax2Stage.Failed
-        lastMark = Readingpinax2Mark.INVALID
-    }
-
     private fun publish(): Pinax2State {
         val spec = Pinax2Spec(tablets = tablets ?: TABLETS_MIN, railMm = rail)
         state = Pinax2State(spec = spec, reach = reachOf(), cramped = crampedOf())

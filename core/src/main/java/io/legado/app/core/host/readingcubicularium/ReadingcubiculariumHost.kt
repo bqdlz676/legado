@@ -204,12 +204,6 @@ class ReadingcubiculariumHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ReadingcubiculariumStage.Failed
-        lastMark = ReadingcubiculariumMark.INVALID
-    }
-
     private fun publish(): CubiculariumState {
         val spec = CubiculariumSpec(cells = cells ?: 0, deskMm = desk)
         state = CubiculariumState(

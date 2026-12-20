@@ -1,7 +1,6 @@
 package io.legado.app.core.host.timefmt
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** 时长文本格式化纯 JVM 单测：断言均为具体值——改坏行为即变红。 */

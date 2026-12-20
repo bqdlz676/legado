@@ -190,12 +190,6 @@ class ReadingcartulariumHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ReadingcartulariumStage.Failed
-        lastMark = ReadingcartulariumMark.INVALID
-    }
-
     private fun publish(): CartulariumState {
         val spec = CartulariumSpec(cabinets = cabinets ?: 0, yearRange = yearRange)
         state = CartulariumState(spec = spec, hitRate = hitRateOf(), missingFile = missingOf())

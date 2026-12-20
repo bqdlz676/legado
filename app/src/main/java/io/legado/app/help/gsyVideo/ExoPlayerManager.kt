@@ -7,7 +7,6 @@ import android.os.Build
 import android.os.Message
 import android.view.Surface
 import android.view.SurfaceControl
-import androidx.annotation.RequiresApi
 import androidx.core.net.toUri
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.video.PlaceholderSurface

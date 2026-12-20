@@ -4,7 +4,6 @@ import io.legado.app.core.lock.gesture.pattern.PatternPoint
 import io.legado.app.core.lock.gesture.pattern.PatternValidator
 import io.legado.app.core.lock.gesture.pattern.PatternVerdict
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test

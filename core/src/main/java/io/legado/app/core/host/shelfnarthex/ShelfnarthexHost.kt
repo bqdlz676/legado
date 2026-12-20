@@ -200,12 +200,6 @@ class ShelfnarthexHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ShelfnarthexStage.Failed
-        lastMark = ShelfnarthexMark.INVALID
-    }
-
     private fun publish(): NarthexState {
         val spec = NarthexSpec(doors = doors ?: 0, porchMm = porch)
         state = NarthexState(spec = spec, throughput = throughputOf(), congested = congestedOf())

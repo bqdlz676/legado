@@ -237,13 +237,6 @@ class ReadingtabulariumHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ReadingtabulariumStage.Failed
-        lastMark = ReadingtabulariumMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
-    }
-
     private fun publish(): TabulariumState {
         state = TabulariumState(
             spec = TabulariumSpec(cabinetColumnCount = cabinetColumnCount, tagCount = tagCount),

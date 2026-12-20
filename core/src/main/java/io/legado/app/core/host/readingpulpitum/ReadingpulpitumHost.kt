@@ -189,12 +189,6 @@ class ReadingpulpitumHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ReadingpulpitumStage.Failed
-        lastMark = ReadingpulpitumMark.INVALID
-    }
-
     private fun publish(): PulpitumState {
         val spec = PulpitumSpec(slopeDeg = slope ?: 0, bracketCount = brackets)
         state = PulpitumState(spec = spec, comfort = comfortOf(), slipping = slippingOf())

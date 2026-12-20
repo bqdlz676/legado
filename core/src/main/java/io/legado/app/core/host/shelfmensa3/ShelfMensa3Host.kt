@@ -193,12 +193,6 @@ class ShelfMensa3Host {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = Shelfmensa3Stage.Failed
-        lastMark = Shelfmensa3Mark.INVALID
-    }
-
     private fun publish(): Mensa3State {
         val spec = Mensa3Spec(tables = tables ?: 0, topMm = topMm)
         state = Mensa3State(spec = spec, surface = surfaceOf(), rickety = ricketyOf())

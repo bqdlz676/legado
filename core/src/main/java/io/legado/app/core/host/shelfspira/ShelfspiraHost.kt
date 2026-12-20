@@ -192,12 +192,6 @@ class ShelfspiraHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = SpiraStage.Failed
-        lastMark = SpiraMark.INVALID
-    }
-
     private fun publish(): SpiraState {
         val spec = SpiraSpec(turns = turns ?: 0, pitchMm = pitch)
         state = SpiraState(spec = spec, tension = tensionOf(), slack = slackOf())

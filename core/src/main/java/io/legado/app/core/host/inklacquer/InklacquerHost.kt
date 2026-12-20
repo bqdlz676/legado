@@ -232,13 +232,6 @@ class InklacquerHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = InklacquerStage.Failed
-        lastMark = InklacquerMark.FAILED_INPUT
-        stats = stats.copy(failedCount = stats.failedCount + 1)
-    }
-
     private fun publish(): LacquerState {
         state = LacquerState(
             spec = LacquerSpec(coatCount = coat, polishTurns = polish),

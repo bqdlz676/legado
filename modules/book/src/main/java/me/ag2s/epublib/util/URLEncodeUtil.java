@@ -61,22 +61,9 @@ public class URLEncodeUtil {
                      * any other character.
                      */
                     if (c >= 0xD800 && c <= 0xDBFF) {
-                        /*
-                          System.out.println(Integer.toHexString(c)
-                          + " is high surrogate");
-                        */
                         if ((i + 1) < s.length()) {
                             int d = (int) s.charAt(i + 1);
-                            /*
-                              System.out.println("\tExamining "
-                              + Integer.toHexString(d));
-                            */
                             if (d >= 0xDC00 && d <= 0xDFFF) {
-                                /*
-                                  System.out.println("\t"
-                                  + Integer.toHexString(d)
-                                  + " is low surrogate");
-                                */
                                 charArrayWriter.write(d);
                                 i++;
                             }

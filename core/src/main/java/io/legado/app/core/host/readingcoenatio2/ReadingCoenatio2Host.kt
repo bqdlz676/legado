@@ -193,12 +193,6 @@ class ReadingCoenatio2Host {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = Readingcoenatio2Stage.Failed
-        lastMark = Readingcoenatio2Mark.INVALID
-    }
-
     private fun publish(): Coenatio2State {
         val spec = Coenatio2Spec(tables = tables ?: 0, courtMm = courtMm)
         state = Coenatio2State(spec = spec, convivial = convivialOf(), drafty = draftyOf())

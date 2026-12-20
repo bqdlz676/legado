@@ -57,7 +57,7 @@ class InkShelfBar @JvmOverloads constructor(
     private val cInk get() = if (night) Color(palette.paperBase).toArgb() else Color(palette.textPrimary).toArgb()
     private val cDim get() = Color(palette.textTertiary).toArgb()
     private val cVermilion get() = Color(palette.accent).toArgb()
-    private val cGold get() = Color(palette.gold1).toArgb()
+    // 已删未用金色槽位 cGold：暖金线直接取 palette.gold1 绘制，该 getter 全文件零读取。
 
     private val tabStartX get() = dp(84f)
     private val tabWidth get() = dp(52f)

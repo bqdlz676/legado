@@ -1434,7 +1434,7 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         private val pad = 14f * dm.density
         private val arrowH = 9f * dm.density
         private val arrowW = 8f * dm.density
-        private val radius = 12f * dm.density
+        // 已删未用私有尺寸 radius：气泡纸面走撕边 Path，不走圆角半径，该值全文件零引用。
         private val maxBoxW = 236f * dm.density
         private val gap = 4f * dm.density
         private val detH = 22f * dm.density

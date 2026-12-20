@@ -220,13 +220,6 @@ class ReadingchapterhouseHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ReadingchapterhouseStage.Failed
-        lastMark = ReadingchapterhouseMark.INVALID
-        // INVALID 收口不计入 rejectedCount；拒数只记空态 / Failed 下被挡回的动作。
-    }
-
     private fun publish(): ChapterhouseState {
         state = ChapterhouseState(
             spec = ChapterhouseSpec(seatCount = seats, sessionMinutes = minutes),

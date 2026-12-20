@@ -8,7 +8,6 @@ import io.legado.app.ui.map.crossing.model.TerrainKind
 import kotlin.math.atan
 import kotlin.math.hypot
 import kotlin.math.max
-import kotlin.math.min
 
 /**
  * 地形分析层（纯 JVM，§二 地形通用算法）。

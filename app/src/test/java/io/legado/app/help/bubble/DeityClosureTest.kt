@@ -3,7 +3,6 @@ package io.legado.app.help.bubble
 import io.legado.app.help.artifact.closure.DeityClosure
 import io.legado.app.help.artifact.provider.InMemoryArtifactSeedSource
 import io.legado.app.help.artifact.provider.RegistryEntityProvider
-import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.contract.MISSING_SOURCE
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.ui.book.read.ink.InkActionDispatcher

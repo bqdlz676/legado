@@ -193,11 +193,6 @@ class ShelfSpira2Host {
     }
 
     /** 落 Failed（本包入参为 Int，无有限性校验入口，方法为三包契约对称保留）。 */
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = Shelfspira2Stage.Failed
-        lastMark = Shelfspira2Mark.INVALID
-    }
 
     private fun publish(): Spira2State {
         val spec = Spira2Spec(coils = coils ?: 0, bandMm = band)

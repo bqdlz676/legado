@@ -227,13 +227,6 @@ class ReadingmunimentHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ReadingmunimentStage.Failed
-        lastMark = ReadingmunimentMark.INVALID
-        // INVALID 收口不计入 rejectedCount；拒数只记空态 / Failed 下被挡回的动作。
-    }
-
     private fun publish(): MunimentState {
         state = MunimentState(
             spec = MunimentSpec(chestCount = chests, securityGrade = grade),

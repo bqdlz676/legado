@@ -193,11 +193,6 @@ class ShelfArmilla2Host {
     }
 
     /** 落 Failed（本包入参为 Int，无有限性校验入口，方法为三包契约对称保留）。 */
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = Shelfarmilla2Stage.Failed
-        lastMark = Shelfarmilla2Mark.INVALID
-    }
 
     private fun publish(): Armilla2State {
         val spec = Armilla2Spec(rings = rings ?: 0, bandMm = band)

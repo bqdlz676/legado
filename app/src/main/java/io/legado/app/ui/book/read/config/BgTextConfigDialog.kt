@@ -91,11 +91,7 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
 
     private val configFileName = "readConfig.zip"
     private val importFormNet = "网络导入"
-    private val selectBgImage = registerForActivityResult(HandleFileContract()) {
-        it.uri?.let { uri ->
-            setBgFromUri(uri)
-        }
-    }
+    // 已删死启动器 selectBgImage：本文件从未 launch 它；背景图改走 onSelectBgImage 内置资产链，无残留引用。
     private val selectExportDir = registerForActivityResult(HandleFileContract()) {
         it.uri?.let { uri ->
             exportConfig(uri)

@@ -7,7 +7,6 @@ import io.legado.app.core.quote.NestingResult.Unbalanced
 import io.legado.app.core.quote.QuoteFamily.CORNER
 import io.legado.app.core.quote.QuoteFamily.SINGLE
 import io.legado.app.core.quote.QuoteFamily.STRAIGHT_DOUBLE
-import io.legado.app.core.quote.QuoteFamily.WHITE_CORNER
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

@@ -1,8 +1,6 @@
 package io.legado.app.help.source
 
 import android.content.Intent
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import io.legado.app.constant.SourceType
 import io.legado.app.data.appDb

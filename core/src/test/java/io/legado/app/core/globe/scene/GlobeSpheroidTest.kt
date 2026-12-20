@@ -1,7 +1,6 @@
 package io.legado.app.core.globe.scene
 
 import io.legado.app.core.globe.GlobeProjection
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs

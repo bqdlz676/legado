@@ -46,31 +46,6 @@ public class UmdCover {
     }
 
     public void initDefaultCover(String title) throws IOException {
-//		BufferedImage img = new BufferedImage(DEFAULT_COVER_WIDTH, DEFAULT_COVER_HEIGHT, BufferedImage.TYPE_INT_RGB);
-//		Graphics g = img.getGraphics();
-//		g.setColor(Color.BLACK);
-//		g.fillRect(0, 0, img.getWidth(), img.getHeight());
-//		g.setColor(Color.WHITE);
-//		g.setFont(new Font("����", Font.PLAIN, 12));
-//
-//		FontMetrics fm = g.getFontMetrics();
-//		int ascent = fm.getAscent();
-//		int descent = fm.getDescent();
-//		int strWidth = fm.stringWidth(title);
-//		int x = (img.getWidth() - strWidth) / 2;
-//		int y = (img.getHeight() - ascent - descent) / 2;
-//		g.drawString(title, x, y);
-//		g.dispose();
-//
-//		ByteArrayOutputStream baos = new ByteArrayOutputStream();
-//
-//		JPEGImageEncoder encoder = JPEGCodec.createJPEGEncoder(baos);
-//		JPEGEncodeParam param = encoder.getDefaultJPEGEncodeParam(img);
-//		param.setQuality(0.5f, false);
-//		encoder.setJPEGEncodeParam(param);
-//		encoder.encode(img);
-//
-//		coverData = baos.toByteArray();
     }
 
     public void buildCover(WrapOutputStream wos) throws IOException {

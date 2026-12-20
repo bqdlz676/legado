@@ -193,12 +193,6 @@ class ShelfProthyrum2Host {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = Shelfprothyrum2Stage.Failed
-        lastMark = Shelfprothyrum2Mark.INVALID
-    }
-
     private fun publish(): Prothyrum2State {
         val spec = Prothyrum2Spec(posts = posts ?: 0, canopyMm = canopyMm)
         state = Prothyrum2State(spec = spec, portal = portalOf(), bare = bareOf())

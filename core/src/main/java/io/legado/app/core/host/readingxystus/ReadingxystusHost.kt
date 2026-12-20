@@ -200,12 +200,6 @@ class ReadingxystusHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ReadingxystusStage.Failed
-        lastMark = ReadingxystusMark.INVALID
-    }
-
     private fun publish(): XystusState {
         val spec = XystusSpec(lengthMm = length ?: 0, trees = trees)
         state = XystusState(spec = spec, calm = calmOf(), bare = bareOf())

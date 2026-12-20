@@ -29,7 +29,6 @@ import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.model.ReadBook
 import io.legado.app.model.localBook.TextFile
 import io.legado.app.ui.book.read.page.ReadView
-import io.legado.app.ui.book.read.ReadMenu
 
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
 import io.legado.app.ui.book.read.paragraph.ParagraphReadView
@@ -42,7 +41,6 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import org.hamcrest.Matchers
 
 import org.junit.runner.RunWith
 import java.io.File
@@ -65,8 +63,6 @@ private fun View.findViewByType(type: Class<*>): View? {
 private val ReadBookActivity.readerView: ReadView
     get() = decorView().findViewByType(ReadView::class.java) as ReadView
 
-private val ReadBookActivity.menuView: ReadMenu
-    get() = decorView().findViewByType(ReadMenu::class.java) as ReadMenu
 
 private val ReadBookActivity.paragraphView: ParagraphReadView
     get() = decorView().findViewByType(ParagraphReadView::class.java) as ParagraphReadView

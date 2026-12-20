@@ -15,7 +15,6 @@ import java.nio.charset.StandardCharsets;
 
 public class UmdUtils {
 
-    private static final int EOF = -1;
     private static final int BUFFER_SIZE = 8 * 1024;
 
 

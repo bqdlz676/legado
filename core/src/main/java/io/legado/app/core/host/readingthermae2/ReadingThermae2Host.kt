@@ -193,12 +193,6 @@ class ReadingThermae2Host {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = Readingthermae2Stage.Failed
-        lastMark = Readingthermae2Mark.INVALID
-    }
-
     private fun publish(): Thermae2State {
         val spec = Thermae2Spec(pools = pools ?: 0, hallMm = hallMm)
         state = Thermae2State(spec = spec, steam = steamOf(), chilly = chillyOf())

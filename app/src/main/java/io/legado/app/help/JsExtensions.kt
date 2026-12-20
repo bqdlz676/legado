@@ -27,7 +27,6 @@ import io.legado.app.help.source.SourceVerificationHelp
 import io.legado.app.help.source.shouldSuppressSourceNavigation
 import io.legado.app.help.source.VerificationResult
 import io.legado.app.help.source.getSourceType
-import io.legado.app.help.book.BookHelp
 import io.legado.app.model.BatchContentContext
 import io.legado.app.model.Debug
 import io.legado.app.model.VideoPlay

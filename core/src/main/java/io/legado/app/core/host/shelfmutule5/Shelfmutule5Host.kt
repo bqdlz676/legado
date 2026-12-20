@@ -246,13 +246,6 @@ class Shelfmutule5Host {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        // 本包入参均为 Int，无非有限浮点入口；该分支为契约对齐保留，运行期不可达。
-        reason = reasonText
-        stage = Shelfmutule5Stage.Failed
-        lastMark = Shelfmutule5Mark.INVALID
-    }
-
     private fun publish(): Mutule5State {
         state = Mutule5State(
             spec = Mutule5Spec(blockMm = block, guttae = guttae),

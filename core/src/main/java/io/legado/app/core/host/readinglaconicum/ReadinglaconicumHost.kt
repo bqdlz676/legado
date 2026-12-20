@@ -222,13 +222,6 @@ class ReadinglaconicumHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ReadinglaconicumStage.Failed
-        lastMark = ReadinglaconicumMark.FAILED_INPUT
-        stats = stats.copy(failedCount = stats.failedCount + 1)
-    }
-
     private fun publish(): LaconicumState {
         state = LaconicumState(
             spec = LaconicumSpec(chamberTempC = chamberTemp, heatSourceCount = sources),

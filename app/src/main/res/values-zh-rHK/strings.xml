@@ -981,4 +981,5 @@
     <string name="inspector_miss">未命中</string>
     <string name="inspector_reset">復位</string>
     <string name="inspector_close">關閉</string>
+    <string name="select_local_image">本地圖片</string>
 </resources>

@@ -60,7 +60,6 @@ import io.legado.app.help.webView.WebViewPool
 import io.legado.app.help.webView.WebViewSecurityBaseline
 import io.legado.app.help.webView.shouldInjectPreloadJs
 import io.legado.app.model.analyzeRule.AnalyzeUrl
-import io.legado.app.ui.association.OnLineImportActivity
 import io.legado.app.ui.widget.DialogHosts
 import io.legado.app.utils.invisible
 import io.legado.app.utils.keepScreenOn
@@ -68,7 +67,6 @@ import io.legado.app.utils.longSnackbar
 import io.legado.app.utils.openUrl
 import io.legado.app.utils.runOnUI
 import io.legado.app.utils.setLayout
-import io.legado.app.utils.startActivity
 import io.legado.app.utils.toastOnUi
 import io.legado.app.utils.viewbindingdelegate.viewBinding
 import io.legado.app.utils.visible

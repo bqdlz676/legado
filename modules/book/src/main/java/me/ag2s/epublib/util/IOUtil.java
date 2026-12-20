@@ -28,7 +28,6 @@ import me.ag2s.epublib.util.commons.io.IOConsumer;
  * and using my own implementation saves the inclusion of a 200Kb jar file.
  */
 public class IOUtil {
-    private static final String TAG = IOUtil.class.getName();
 
     /**
      * Represents the end-of-file (or stream).

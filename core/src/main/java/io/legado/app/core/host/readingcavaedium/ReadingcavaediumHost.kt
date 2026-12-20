@@ -192,12 +192,6 @@ class ReadingcavaediumHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ReadingcavaediumStage.Failed
-        lastMark = ReadingcavaediumMark.INVALID
-    }
-
     private fun publish(): CavaediumState {
         val spec = CavaediumSpec(courtMm = court ?: 0, roofPct = roof)
         state = CavaediumState(spec = spec, brightness = brightnessOf(), damp = dampOf())

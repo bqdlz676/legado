@@ -746,14 +746,7 @@ class AnalyzeUrl(
      */
     private fun setCookie() {
         val cookie = kotlin.run {
-            /* 每次调用getXX cookieJar已经保存过了
-            if (enabledCookieJar) {
-                val key = "${domain}_cookieJar"
-                CacheManager.getFromMemory(key)?.let {
-                    return@run it
-                }
-            }
-            */
+            // 每次调用 getXX 时 cookieJar 已保存过，这里直接取数据库 cookie（原注释分支已清理）
             CookieStore.getCookie(domain)
         }
         if (cookie.isNotEmpty()) {

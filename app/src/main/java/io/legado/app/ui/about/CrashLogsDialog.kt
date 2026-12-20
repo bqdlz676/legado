@@ -25,10 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.viewModelScope
 import io.legado.app.R
 import io.legado.app.base.BaseViewModel
-import io.legado.app.data.appDb
 import io.legado.app.help.config.AppConfig
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
@@ -43,9 +41,6 @@ import io.legado.app.utils.getFile
 import io.legado.app.utils.list
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.toastOnUi
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.FileFilter
 
 /**

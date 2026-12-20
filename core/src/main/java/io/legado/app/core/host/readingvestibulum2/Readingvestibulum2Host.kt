@@ -202,11 +202,6 @@ class Readingvestibulum2Host {
      * 运行期不可达；后续若新增浮点入参，需先接此校验并补对应测试。
      */
     @Suppress("unused")
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = Readingvestibulum2Stage.Failed
-        lastMark = Readingvestibulum2Mark.INVALID
-    }
 
     private fun publish(): Vestibulum2State {
         val spec = Vestibulum2Spec(depthMm = depth ?: 0, openingMm = opening)

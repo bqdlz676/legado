@@ -228,13 +228,6 @@ class ReadingcellaHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        // 预留收口：本包输入恒为 Int，无非法浮点可进；保留分支与 Failed 态以对齐三包四态契约。
-        reason = reasonText
-        stage = ReadingcellaStage.Failed
-        lastMark = ReadingcellaMark.INVALID
-    }
-
     private fun publish(): CellaState {
         state = CellaState(
             spec = CellaSpec(wallThicknessMm = wall, nicheCount = niches),

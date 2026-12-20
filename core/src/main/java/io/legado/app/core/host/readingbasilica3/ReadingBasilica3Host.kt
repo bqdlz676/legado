@@ -231,12 +231,6 @@ class ReadingBasilica3Host {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ReadingBasilica3Stage.Failed
-        lastMark = ReadingBasilica3Mark.INVALID
-    }
-
     private fun publish(): Basilica3State {
         state = Basilica3State(
             spec = Basilica3Spec(apses = apses, naveMm = nave),

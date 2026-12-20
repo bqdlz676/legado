@@ -200,12 +200,6 @@ class ReadingtricliniumHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ReadingtricliniumStage.Failed
-        lastMark = ReadingtricliniumMark.INVALID
-    }
-
     private fun publish(): TricliniumState {
         val spec = TricliniumSpec(couches = couches ?: 0, lampMm = lamp)
         state = TricliniumState(spec = spec, conviviality = convivialityOf(), dim = dimOf())

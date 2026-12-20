@@ -110,10 +110,6 @@ public class UmdReader {
 
                 break;
             default:
-                    /*Console.WriteLine("未知内容");
-                    Console.WriteLine("Seg Type = " + (object) segType);
-                    Console.WriteLine("Seg Len = " + (object) length);
-                    Console.WriteLine("content = " + (object) reader.ReadBytes((int) length));*/
                 break;
         }
     }

@@ -205,12 +205,6 @@ class ShelfbaculusHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = BaculusStage.Failed
-        lastMark = BaculusMark.INVALID
-    }
-
     private fun publish(): BaculusState {
         val spec = BaculusSpec(rodMm = rod ?: 0, sockets = sockets)
         state = BaculusState(spec = spec, grip = gripOf(), loose = looseOf())

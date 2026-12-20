@@ -202,12 +202,6 @@ class ReadingScriptorium3Host {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ReadingScriptorium3Stage.Failed
-        lastMark = ReadingScriptorium3Mark.INVALID
-    }
-
     private fun publish(): Scriptorium3State {
         state = Scriptorium3State(
             spec = Scriptorium3Spec(desks = desks ?: 0, windowMm = window),

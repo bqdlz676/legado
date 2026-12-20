@@ -77,7 +77,7 @@ class BookSourceEditActivity : FragmentActivity(), SourceEditActions, VariableDi
     private var pendingEditTab: EditTab? = null
     private var pendingEditKey: String? = null
     private var pendingResultText: String? = null
-    private var pendingResultCursor: Int = -1
+    // 已删死字段 pendingResultCursor：回传游标位置只写入不读取，落盘只取 pendingResultText，无残留引用。
     private var pendingEditTextPath: String? = null
 
     private var showExitConfirm by mutableStateOf(false)
@@ -118,7 +118,6 @@ class BookSourceEditActivity : FragmentActivity(), SourceEditActions, VariableDi
                 ?: result.data?.getStringExtra("textFile")?.let { path ->
                     CodeTextTransfer.read(this, path).also { CodeTextTransfer.delete(this, path) }
                 }
-            pendingResultCursor = result.data?.getIntExtra("cursorPosition", -1) ?: -1
             applyPendingEditResult()
         } else {
             clearPendingEditResult()
@@ -314,7 +313,6 @@ class BookSourceEditActivity : FragmentActivity(), SourceEditActions, VariableDi
         pendingEditTab = null
         pendingEditKey = null
         pendingResultText = null
-        pendingResultCursor = -1
     }
 
     // ───────────────────────────── 对话框 / 帮助 ─────────────────────────────

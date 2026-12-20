@@ -209,11 +209,6 @@ class ShelfpluteusHost {
     }
 
     /** Failed 收口（Int-only 包当前不可达，四态契约预留；后续接浮点事件须先补有限值校验）。 */
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = PluteusStage.Failed
-        lastMark = PluteusMark.INVALID
-    }
 
     private fun publish(): PluteusState {
         val spec = PluteusSpec(shelfMm = shelf ?: 0, brackets = brackets)

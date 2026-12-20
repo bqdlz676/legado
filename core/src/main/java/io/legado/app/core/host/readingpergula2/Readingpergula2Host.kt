@@ -204,12 +204,6 @@ class Readingpergula2Host {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = Readingpergula2Stage.Failed
-        lastMark = Readingpergula2Mark.INVALID
-    }
-
     private fun publish(): Pergula2State {
         val spec = Pergula2Spec(bays = bays ?: 0, canvasPct = canvas)
         state = Pergula2State(spec = spec, shade = shadeOf(), sagging = saggingOf())

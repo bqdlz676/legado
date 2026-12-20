@@ -246,13 +246,6 @@ class Shelfcymatium5Host {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        // 本包入参均为 Int，无非有限浮点入口；该分支为契约对齐保留，运行期不可达。
-        reason = reasonText
-        stage = Shelfcymatium5Stage.Failed
-        lastMark = Shelfcymatium5Mark.INVALID
-    }
-
     private fun publish(): Cymatium5State {
         state = Cymatium5State(
             spec = Cymatium5Spec(waveMm = wave, pitchMm = pitch),

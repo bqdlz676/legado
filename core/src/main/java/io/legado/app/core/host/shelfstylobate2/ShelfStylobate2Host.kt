@@ -193,12 +193,6 @@ class ShelfStylobate2Host {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = Shelfstylobate2Stage.Failed
-        lastMark = Shelfstylobate2Mark.INVALID
-    }
-
     private fun publish(): Stylobate2State {
         val spec = Stylobate2Spec(columns = columns ?: 0, baseMm = baseMm)
         state = Stylobate2State(spec = spec, footing = footingOf(), shallow = shallowOf())

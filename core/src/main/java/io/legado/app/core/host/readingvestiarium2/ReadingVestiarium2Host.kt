@@ -235,11 +235,6 @@ class ReadingVestiarium2Host {
      * Failed 收口（预留）：本包两字段恒为 Int，不存在 NaN / 无穷大入口，当前公共事件不可达；
      * 后续若接入浮点事件，须先补有限值校验再激活本分支。
      */
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ReadingVestiarium2Stage.Failed
-        lastMark = ReadingVestiarium2Mark.INVALID
-    }
 
     private fun publish(): Vestiarium2State {
         state = Vestiarium2State(

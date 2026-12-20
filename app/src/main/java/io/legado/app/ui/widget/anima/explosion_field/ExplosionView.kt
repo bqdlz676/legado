@@ -82,7 +82,7 @@ class ExplosionView @JvmOverloads constructor(context: Context, attrs: Attribute
                     view.scaleX = 1f
                     view.scaleY = 1f
                     view.alpha = 1f
-                    //view.setOnClickListener(mOnClickListener)//set event
+                    // 旧注释已清：动画结束回填点击监听的旧口径废弃；复位只改缩放与透明度。
                 }
             }
         })

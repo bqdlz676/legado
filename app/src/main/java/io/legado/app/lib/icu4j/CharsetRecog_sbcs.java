@@ -143,10 +143,6 @@ abstract class CharsetRecog_sbcs extends CharsetRecognizer {
 
             double rawPercent = (double) hitCount / (double) ngramCount;
 
-//                if (rawPercent <= 2.0) {
-//                    return 0;
-//                }
-
             // TODO - This is a bit of a hack to take care of a case
             // were we were getting a confidence of 135...
             if (rawPercent > 0.33) {

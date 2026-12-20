@@ -94,11 +94,5 @@
 
     <color name="book_ant_10">#141414</color>
     <!-- LAUNCHER-A:BEGIN 绢帛墨山启动图标色块（规格 §4，脚本生成，勿手改） -->
-<!-- B1 绢帛底 = cardPaper -->
-<!-- B2/F3 墨 = ink -->
-<!-- F5 薄雾 = cloudGray -->
-<!-- F4 暖金 = warmGold -->
-<!-- F1 远山 = stoneBlue→cloudGray lerp 20%（§4 标称35%不达§9对比度地板，收口见脚本注释） -->
-<!-- F2 近山 = ink→stoneBlue lerp 20% -->
     <!-- LAUNCHER-A:END -->
 </resources>

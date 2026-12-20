@@ -4,7 +4,6 @@ import io.legado.app.core.map3ddeepen.label.LabelAvoider
 import io.legado.app.core.map3ddeepen.label.LabelHideReason
 import io.legado.app.core.map3ddeepen.label.LabelSlot
 import io.legado.app.core.map3ddeepen.label.MapLabelCandidate
-import io.legado.app.core.map3ddeepen.label.MapLabelOutcome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows

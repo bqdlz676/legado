@@ -68,9 +68,6 @@ object CelestialCoordinateSolver {
     /** GMST 世纪立方项分母。 */
     private const val GMST_T3_DENOM: Double = 38_710_000.0
 
-    /** 判等 / 退化判定容差（度）。 */
-    private const val EPS_DEG: Double = 1.0e-9
-
     /** 贴地平容差带（度，5 角分）：高度角落在 ±此带内记 [Visibility.ON_HORIZON]。 */
     const val HORIZON_TOL_DEG: Double = 5.0 / 60.0
 

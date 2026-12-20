@@ -231,12 +231,6 @@ class ShelfVitta2Host {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ShelfVitta2Stage.Failed
-        lastMark = ShelfVitta2Mark.INVALID
-    }
-
     private fun publish(): Vitta2State {
         state = Vitta2State(
             spec = Vitta2Spec(bands = bands, ribbonMm = ribbon),

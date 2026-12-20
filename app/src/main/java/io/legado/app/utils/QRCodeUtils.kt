@@ -309,12 +309,16 @@ object QRCodeUtils {
                 //采用HybridBinarizer解析
                 result = reader.decodeWithState(BinaryBitmap(HybridBinarizer(source)))
             } catch (_: Exception) {
+                // 为何可吞：第一种二值化器失败属预期内的重试，回落下方 GlobalHistogramBinarizer；
+                // 此处异常不代表图片损坏，留痕会在正常交替解析时刷屏。
             }
             if (result == null) {
                 //如果没有解析成功，再采用GlobalHistogramBinarizer解析一次
                 result = reader.decodeWithState(BinaryBitmap(GlobalHistogramBinarizer(source)))
             }
         } catch (_: Exception) {
+            // 为何仍是静默 catch：第二次二值化失败按原口径返回 null；不调用 DebugLog/Log，
+            // 因为纯 JVM 单测里 android.util.Log 未 mock 会抛异常并顶掉正常解码结果。
         }
         return result
     }

@@ -177,13 +177,7 @@ class TitleBar @JvmOverloads constructor(
         }
 
         if (!isInEditMode) {
-//            if (fitStatusBar) {
-//                setPadding(paddingLeft, context.statusBarHeight, paddingRight, paddingBottom)
-//            }
-//
-//            if (fitNavigationBar) {
-//                setPadding(paddingLeft, paddingTop, paddingRight, context.navigationBarHeight)
-//            }
+            // 旧直接 setPadding 分栏口径已由下方 WindowInsets 监听承接；注释旧实现移除，横竖屏与压边统一走 insets 回调
 
             if (fitStatusBar || fitNavigationBar) {
                 setOnApplyWindowInsetsListenerCompat { _, windowInsets ->
@@ -313,10 +307,7 @@ class TitleBar @JvmOverloads constructor(
     }
 
     fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, fullScreen: Boolean) {
-//        if (fitStatusBar) {
-//            val topPadding = if (!isInMultiWindowMode && fullScreen) context.statusBarHeight else 0
-//            setPadding(paddingLeft, topPadding, paddingRight, paddingBottom)
-//        }
+        // 宿主（BaseActivity）多窗口回调钩子保留；旧 statusBarHeight 直填口径已由 WindowInsets 监听承接，方法体清空
     }
 
     private fun attachToActivity() {

@@ -3,7 +3,6 @@ package io.legado.app.core.host.readingcryptoporticus2
 import org.junit.Test
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assert.assertFalse
 
 /**
  * 地下廊状态机单测：逐条对照派单判据，断言均为具体值——改坏行为即变红。

@@ -193,12 +193,6 @@ class ReadingAndron2Host {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = Readingandron2Stage.Failed
-        lastMark = Readingandron2Mark.INVALID
-    }
-
     private fun publish(): Andron2State {
         val spec = Andron2Spec(beds = beds ?: 0, passageMm = passageMm)
         state = Andron2State(spec = spec, privacy = privacyOf(), cramped = crampedOf())

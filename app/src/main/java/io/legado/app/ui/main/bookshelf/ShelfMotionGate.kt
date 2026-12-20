@@ -5,6 +5,7 @@ import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import io.legado.app.constant.AppLog
 import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
@@ -35,6 +36,8 @@ private fun readSystemReduceMotion(context: Context): Boolean = try {
         Settings.Global.ANIMATOR_DURATION_SCALE,
         1f,
     ) == 0f
-} catch (_: Throwable) {
+    // 兜底留痕：读取异常（无 ContentResolver 的预览/单测环境）仍按 false 回落，不吞掉堆栈。
+} catch (e: Throwable) {
+    AppLog.put("读系统减少动画设置失败，保留动效\n${e.localizedMessage}", e)
     false
 }

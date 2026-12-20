@@ -233,13 +233,6 @@ class ShelfsconceHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ShelfsconceStage.Failed
-        lastMark = ShelfsconceMark.FAILED_INPUT
-        stats = stats.copy(failedCount = stats.failedCount + 1)
-    }
-
     private fun publish(): SconceState {
         state = SconceState(
             spec = SconceSpec(lampCount = lamp, bookCount = book),

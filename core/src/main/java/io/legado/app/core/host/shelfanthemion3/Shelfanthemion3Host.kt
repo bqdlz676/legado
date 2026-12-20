@@ -197,12 +197,6 @@ class Shelfanthemion3Host {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = Shelfanthemion3Stage.Failed
-        lastMark = Shelfanthemion3Mark.INVALID
-    }
-
     private fun publish(): Anthemion3State {
         val spec = Anthemion3Spec(petals = petals ?: 0, curlMm = curl)
         state = Anthemion3State(

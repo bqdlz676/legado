@@ -5,7 +5,6 @@ import io.legado.app.core.index.TocPositionTracker.PositionConflict
 import io.legado.app.core.index.TocPositionTracker.ReadState
 import io.legado.app.core.index.TocPositionTracker.ReadingCursor
 import io.legado.app.core.index.TocPositionTracker.TocPositionItem
-import io.legado.app.core.index.TocPositionTracker.TocPositionResult
 import io.legado.app.core.index.TocPositionTracker.TocPositionResult.EmptyCatalog
 import io.legado.app.core.index.TocPositionTracker.TocPositionResult.Located
 import io.legado.app.core.index.TocPositionTracker.TocPositionResult.MalformedStructure

@@ -193,11 +193,6 @@ class ReadingCartularium3Host {
     }
 
     /** 落 Failed（本包入参为 Int，无有限性校验入口，方法为三包契约对称保留）。 */
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = Readingcartularium3Stage.Failed
-        lastMark = Readingcartularium3Mark.INVALID
-    }
 
     private fun publish(): Cartularium3State {
         val spec = Cartularium3Spec(drawers = drawers ?: 0, counterMm = counter)

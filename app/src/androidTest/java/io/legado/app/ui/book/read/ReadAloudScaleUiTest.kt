@@ -6,7 +6,6 @@ import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 
-import androidx.core.view.isVisible
 import androidx.preference.SeekBarPreference
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -38,7 +37,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import org.hamcrest.Matchers
 
 import org.junit.runner.RunWith
 

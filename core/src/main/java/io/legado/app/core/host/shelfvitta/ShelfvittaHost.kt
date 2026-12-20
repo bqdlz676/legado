@@ -192,12 +192,6 @@ class ShelfvittaHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ShelfvittaStage.Failed
-        lastMark = ShelfvittaMark.INVALID
-    }
-
     private fun publish(): VittaState {
         val spec = VittaSpec(bandMm = band ?: 0, ties = ties)
         state = VittaState(spec = spec, binding = bindingOf(), fraying = frayingOf())

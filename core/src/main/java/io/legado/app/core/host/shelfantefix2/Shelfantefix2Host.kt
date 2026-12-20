@@ -203,13 +203,6 @@ class Shelfantefix2Host {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        // 本包入参全 Int，Failed/INVALID 路径不可达；保留私有收口与同族体例对称。
-        reason = reasonText
-        stage = Shelfantefix2Stage.Failed
-        lastMark = Shelfantefix2Mark.INVALID
-    }
-
     private fun publish(): Antefix2State {
         val spec = Antefix2Spec(tileMm = tile, fixed = fixed)
         state = Antefix2State(spec = spec, seal = sealOf(), leaking = leakingOf())

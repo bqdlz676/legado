@@ -207,12 +207,6 @@ class ShelfPeribolos2Host {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ShelfPeribolos2Stage.Failed
-        lastMark = ShelfPeribolos2Mark.INVALID
-    }
-
     private fun publish(): Peribolos2State {
         state = Peribolos2State(
             spec = Peribolos2Spec(walls = walls ?: 0, courtMm = court),

@@ -140,11 +140,6 @@ class PteromaHost {
         return PteromaStage.Ready
     }
 
-    private fun reject() {
-        lastMark = PteromaMark.REJECTED
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
-    }
-
     private fun snapshot(): PteromaState {
         val curBays = bays ?: BAYS_MIN
         val curInset = inset ?: INSET_MIN_MM

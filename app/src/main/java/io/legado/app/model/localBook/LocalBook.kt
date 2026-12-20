@@ -541,6 +541,10 @@ object LocalBook {
             if (deleteOriginal) {
                 FileDoc.fromUri(book.getLocalUri(), false).delete()
             }
+            // 为何留痕：缓存/封面/原书清理失败原本不外抛，调用方感知不到残留；
+            // 按原口径不回滚、不改返回值，仅补 AppLog 记录，便于排查陈旧缓存与封面残留。
+        }.onFailure {
+            AppLog.put("清理本地书籍缓存/封面失败\n${book.name}\n${it.localizedMessage}", it)
         }
     }
 

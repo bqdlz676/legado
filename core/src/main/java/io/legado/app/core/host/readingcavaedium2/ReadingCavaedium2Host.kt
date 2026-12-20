@@ -202,12 +202,6 @@ class ReadingCavaedium2Host {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ReadingCavaedium2Stage.Failed
-        lastMark = ReadingCavaedium2Mark.INVALID
-    }
-
     private fun publish(): Cavaedium2State {
         state = Cavaedium2State(
             spec = Cavaedium2Spec(impluvia = impluvia ?: 0, roofMm = roof),

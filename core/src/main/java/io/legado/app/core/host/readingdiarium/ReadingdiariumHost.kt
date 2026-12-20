@@ -223,13 +223,6 @@ class ReadingdiariumHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        // 非有限输入进 Failed 属 INVALID 收口，不计 rejectedCount；本包入参均为 Int，该分支公开事件不可达，保留以对齐四态契约。
-        reason = reasonText
-        stage = ReadingdiariumStage.Failed
-        lastMark = ReadingdiariumMark.INVALID
-    }
-
     private fun publish(): DiariumState {
         state = DiariumState(
             spec = DiariumSpec(journalCount = journals, yearSpan = span),

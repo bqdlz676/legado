@@ -52,7 +52,6 @@ class HttpServer(port: Int) : NanoHTTPD(port) {
                     response.addHeader("Access-Control-Allow-Methods", "GET, POST")
                     response.addHeader("Access-Control-Allow-Headers", "content-type, x-legado-token")
                     response.addWebHeaders(session.headers["origin"], uri)
-                    //response.addHeader("Access-Control-Max-Age", "3600");
                     return response
                 }
 

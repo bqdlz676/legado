@@ -8,7 +8,6 @@
 		<item>Vídeo</item>
 	</string-array>
 
-
 	<string-array name="indent">
 		<item>@string/indent_0</item>
 		<item>@string/indent_1</item>
@@ -16,16 +15,6 @@
 		<item>@string/indent_3</item>
 		<item>@string/indent_4</item>
 	</string-array>
-
-
-
-	<string-array name="theme_mode">
-		<item>Adaptar do sistema</item>
-		<item>Tema Claro</item>
-		<item>Tema Oscuro</item>
-		<item>Tema E-Ink</item>
-	</string-array>
-
 
 	<string-array name="screen_time_out">
 		<item>Predeterminado</item>
@@ -99,5 +88,4 @@
 		<item>FuenteRSS</item>
 		<item>SustituirRegla</item>
 	</string-array>
-
 </resources>

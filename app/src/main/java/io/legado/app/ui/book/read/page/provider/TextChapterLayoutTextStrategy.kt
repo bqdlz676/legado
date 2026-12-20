@@ -716,13 +716,7 @@ internal suspend fun TextChapterLayout.addCharToLine(
                 click = click
             )
         }
-//            isLineEnd && char == ChapterProvider.reviewChar -> {
-//                ReviewColumn(
-//                    start = absStartX + xStart,
-//                    end = absStartX + xEnd,
-//                    count = 10
-//                )
-//            }
+        // 旧 ReviewColumn 批注列内联分支已由既有 reviewStr 分支与批注列装配路径承接，注释旧分支移除
 
         else -> {
             TextColumn(

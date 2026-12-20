@@ -193,13 +193,6 @@ class ReadingdawnHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ReadingdawnStage.Failed
-        lastMark = ReadingdawnMark.FAILED_INPUT
-        stats = stats.copy(invalidCount = stats.invalidCount + 1)
-    }
-
     private fun publish(): DawnState {
         state = DawnState(
             spec = DawnSpec(dawnMinute = dawnMinute, nowMinute = nowMinute),

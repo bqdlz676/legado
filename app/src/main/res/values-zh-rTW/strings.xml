@@ -973,4 +973,5 @@
     <string name="ttsvoice_label_chosen">已選音色</string>
     <string name="ttsvoice_label_gender">性別</string>
     <string name="ttsvoice_label_language">語種</string>
+    <string name="select_local_image">本機圖片</string>
 </resources>

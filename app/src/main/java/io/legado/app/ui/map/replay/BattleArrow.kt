@@ -1,7 +1,6 @@
 package io.legado.app.ui.map.replay
 
 import io.legado.app.ui.map.sandbox.TerrainElevation
-import kotlin.math.min
 
 /**
  * 箭头兵锋样式（切片-07 箭头状态对应军队意图）。

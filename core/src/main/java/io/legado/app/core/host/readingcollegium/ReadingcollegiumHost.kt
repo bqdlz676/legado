@@ -229,13 +229,6 @@ class ReadingcollegiumHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        // 终态保留收口：当前 Int 事件集不触发，留待后续接入异常输入时置 Failed 并给原因。
-        reason = reasonText
-        stage = ReadingcollegiumStage.Failed
-        lastMark = ReadingcollegiumMark.INVALID
-    }
-
     private fun publish(): CollegiumState {
         state = CollegiumState(
             spec = CollegiumSpec(seatRingCount = seats, topicVolumeCount = volumes),

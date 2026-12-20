@@ -6,7 +6,6 @@ import io.legado.app.core.settings.sync.SyncEnvelope
 import io.legado.app.core.settings.sync.SyncPlanner
 import io.legado.app.core.settings.sync.SyncStats
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 

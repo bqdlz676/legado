@@ -232,13 +232,6 @@ class ReadingchartophylaxHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        // 终态保留收口：当前 Int 事件集不触发，留待后续接入异常输入时置 Failed 并给原因。
-        reason = reasonText
-        stage = ReadingchartophylaxStage.Failed
-        lastMark = ReadingchartophylaxMark.INVALID
-    }
-
     private fun publish(): ChartophylaxState {
         state = ChartophylaxState(
             spec = ChartophylaxSpec(capsaCount = capsae, sealGrade = seal),

@@ -1,8 +1,5 @@
 package io.legado.app.core.a2.render2
 
-import kotlin.math.max
-import kotlin.math.min
-
 /**
  * 绘制参数三态契约。
  *

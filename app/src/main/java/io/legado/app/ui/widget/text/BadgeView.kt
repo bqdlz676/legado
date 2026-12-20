@@ -88,7 +88,7 @@ class BadgeView @JvmOverloads constructor(
             setLayoutParams(layoutParams)
         }
 
-        //setTypeface(Typeface.DEFAULT_BOLD);
+        // 旧注释已清：旧粗体字型口径弃用；徽章字形沿用当前类型面。
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
         setPadding(dip2Px(5f), dip2Px(1f), dip2Px(5f), dip2Px(1f))
         radius = radios.toFloat()

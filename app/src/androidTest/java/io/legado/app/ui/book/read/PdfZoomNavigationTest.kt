@@ -39,7 +39,6 @@ import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
-import org.hamcrest.Matchers
 
 import org.junit.runner.RunWith
 import java.io.File
@@ -58,8 +57,6 @@ private fun View.findViewByType(type: Class<*>): View? {
     return null
 }
 
-private val ReadBookActivity.readerView: ReadView
-    get() = decorView().findViewByType(ReadView::class.java) as ReadView
 
 private val ReadBookActivity.menuView: ReadMenu
     get() = decorView().findViewByType(ReadMenu::class.java) as ReadMenu

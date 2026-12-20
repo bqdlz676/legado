@@ -16,7 +16,7 @@ import java.io.IOException
 
 @Keep
 @Suppress("unused")
-class CronetInterceptor(cookieJar: CookieJar) : Interceptor {
+class CronetInterceptor(private val cookieJar: CookieJar) : Interceptor {
 
     @Throws(IOException::class)
     override fun intercept(chain: Interceptor.Chain): Response {

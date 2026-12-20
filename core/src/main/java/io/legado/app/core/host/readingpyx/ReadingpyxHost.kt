@@ -232,13 +232,6 @@ class ReadingpyxHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ReadingpyxStage.Failed
-        lastMark = ReadingpyxMark.INVALID
-        // INVALID 收口不计入 rejectedCount；拒数只记空态 / Failed 下被挡回的动作。
-    }
-
     private fun publish(): PyxState {
         state = PyxState(
             spec = PyxSpec(compartmentCount = compartments, latchCount = latches),

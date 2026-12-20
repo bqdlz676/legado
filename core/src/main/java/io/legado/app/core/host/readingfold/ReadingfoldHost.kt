@@ -194,13 +194,6 @@ class ReadingfoldHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ReadingfoldStage.Failed
-        lastMark = ReadingfoldMark.INVALID
-        stats = stats.copy(invalidCount = stats.invalidCount + 1)
-    }
-
     private fun publish(): FoldState {
         state = FoldState(
             spec = FoldSpec(folds = folds, linesPerFold = linesPerFold),

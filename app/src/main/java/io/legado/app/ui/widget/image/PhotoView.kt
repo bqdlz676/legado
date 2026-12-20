@@ -772,7 +772,7 @@ class PhotoView @JvmOverloads constructor(
 
         override fun run() {
 
-            // if (!isRuning) return;
+            // 旧注释已清：旧运行态早退闸门（拼写 isRuning）已移除，滚动回调直接执行。
             var endAnima = true
             if (mScaleScroller.computeScrollOffset()) {
                 mScale = mScaleScroller.currX / 10000f
@@ -989,7 +989,7 @@ class PhotoView @JvmOverloads constructor(
             val mcx = mine.mRect.left + mine.mRect.width() / 2
             val mcy = mine.mRect.top + mine.mRect.height() / 2
             mAnimMatrix.reset()
-            // mAnimaMatrix.postTranslate(-mBaseRect.left, -mBaseRect.top);
+            // 旧注释已清：旧基准矩形平移口径弃用；矩阵平移以双图中心差值为准。
             mAnimMatrix.postTranslate(ocx - mcx, ocy - mcy)
             mAnimMatrix.postScale(scale, scale, ocx, ocy)
             mAnimMatrix.postRotate(info.mDegrees, ocx, ocy)
@@ -1145,7 +1145,7 @@ class PhotoView @JvmOverloads constructor(
             doTranslateReset(mImgRect)
             mTranslate.withFling(vx, vy)
             mTranslate.start()
-            // onUp(e2);
+            // 旧注释已清：fling 链内旧抬起回调废弃；落点交给超类 onFling 处理。
             return super.onFling(e1, e2, velocityX, velocityY)
         }
 
@@ -1243,7 +1243,7 @@ class PhotoView @JvmOverloads constructor(
             val scaleFactor = detector.scaleFactor
             if (java.lang.Float.isNaN(scaleFactor) || java.lang.Float.isInfinite(scaleFactor)) return false
             mScale *= scaleFactor
-            //mScaleCenter.set(detector.getFocusX(), detector.getFocusY());
+            // 旧注释已清：旧缩放中心直填口径弃用；缩放中心由下方 postScale 自行取焦点。
             mAnimMatrix.postScale(
                 scaleFactor,
                 scaleFactor,

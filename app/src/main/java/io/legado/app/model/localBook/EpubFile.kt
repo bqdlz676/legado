@@ -460,7 +460,10 @@ class EpubFile(var book: Book) : AutoCloseable {
                                 title = elements[0].text()
                             }
                         } catch (e: IOException) {
-                            e.printStackTrace()
+                            // 标题正文解析失败：保留空标题继续走 spine 兜底，不中断目录装配；
+                            // 对齐本文件其它 catch 口径，AppLog 留痕并在调试期打印栈，不再只走 printStackTrace。
+                            AppLog.put("Epub: spine 资源标题解析失败\n${e.localizedMessage}", e)
+                            e.printOnDebug()
                         }
                     }
                     val chapter = BookChapter()

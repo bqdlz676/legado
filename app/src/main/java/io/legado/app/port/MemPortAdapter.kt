@@ -1,7 +1,6 @@
 package io.legado.app.port
 
 import io.legado.app.core.port.MemPort
-import io.legado.app.core.port.MemSamplePolicy
 
 /**
  * [MemPort] 的唯一生产实现（占位骨架，待 R3 接线）。

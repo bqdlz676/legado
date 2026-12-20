@@ -35,12 +35,6 @@ public class ResourceUtil {
      * @return 返回Resource
      */
     public static Resource createChapterResource(String title, String txt, String model, String href) {
-        //String[] title_list = title.split("\\s+", 2);
-        //String title_part1 = title_list[0];
-        //String title_part2 = "";
-        //if (title_list.length == 2) {
-        //    title_part2 = title_list[1];
-        //}
         String ori_title = title;
         title = title.replaceFirst("\\s+", "</span><br />");
         if (title.contains("</span>")) {

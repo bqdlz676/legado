@@ -101,14 +101,6 @@ public class AndroidZipFile implements ZipConstants {
      *                      archive.
      * @since JDK1.3
      */
-//    public AndroidZipFile(File file, int mode) throws ZipException, IOException {
-//        if ((mode & OPEN_DELETE) != 0) {
-//            throw new IllegalArgumentException
-//                    ("OPEN_DELETE mode not supported yet in net.sf.jazzlib.AndroidZipFile");
-//        }
-//        this.raf = new RandomAccessFile(file, "r");
-//        this.name = file.getPath();
-//    }
 
     /**
      * Read an unsigned short in little endian byte order from the given

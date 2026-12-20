@@ -200,12 +200,6 @@ class ReadingapodyteriumHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ApodyteriumStage.Failed
-        lastMark = ApodyteriumMark.INVALID
-    }
-
     private fun publish(): ApodyteriumState {
         val spec = ApodyteriumSpec(lockers = locker ?: 0, benchMm = bench)
         state = ApodyteriumState(spec = spec, order = orderOf(), cluttered = clutteredOf())

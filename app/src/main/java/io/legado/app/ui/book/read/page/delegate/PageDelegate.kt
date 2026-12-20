@@ -53,7 +53,7 @@ abstract class PageDelegate(protected val readView: ReadView) {
     var isRunning = false
     var isStarted = false
 
-    private var selectedOnDown = false
+    // 已删未用旧选区标记 selectedOnDown：选区按下态已由 ReadView 自持字段承载，本基类字段零读写。
 
     init {
         curPage.resetPageOffset()

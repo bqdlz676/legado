@@ -2,7 +2,6 @@ package io.legado.app.core.compute
 
 import kotlin.math.floor
 import kotlin.math.max
-import kotlin.math.min
 
 /**
  * 正文中简易表格的排版网格纯 JVM 内核（零 Android / ui 依赖，不持平台 `Paint`、不读皮肤谱系）。

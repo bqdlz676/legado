@@ -20,7 +20,7 @@ import io.legado.app.help.sensor.GyroBridge
  */
 class RelativitySkyActivity : AppCompatActivity() {
 
-    private var host: RelativitySkyHost? = null
+    // 已删死字段 host：持有引用只写入不读取；界面接线与定位注入均走局部 skyHost，无残留引用。
     private var sensorAvailable: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,7 +44,6 @@ class RelativitySkyActivity : AppCompatActivity() {
                 satellites = emptyList(),
             )
         }
-        host = skyHost
 
         // 姿态桥持牌：level>0 即罗盘 / 陀螺仪至少一路在线；false 退回触屏手动拖动。
         sensorAvailable = GyroBridge.acquire(SENSOR_HOST, this)
@@ -85,7 +84,6 @@ class RelativitySkyActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         GyroBridge.release(SENSOR_HOST)
-        host = null
     }
 
     private companion object {

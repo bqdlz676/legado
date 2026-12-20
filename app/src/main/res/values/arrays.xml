@@ -13,15 +13,6 @@
 		<item>视频</item>
 	</string-array>
 
-	<string-array name="layout_type">
-		<item>列表</item>
-		<item>单列</item>
-		<item>双列</item>
-		<item>瀑布</item>
-        <item>三列</item>
-	</string-array>
-
-
 	<string-array name="book_sort">
 		<item>@string/text_default</item>
 		<item>@string/bookshelf_px_0</item>
@@ -42,12 +33,6 @@
 
 
 
-	<string-array name="theme_mode">
-		<item>跟随系统</item>
-		<item>亮色主题</item>
-		<item>暗色主题</item>
-		<item>E-Ink(墨水屏)</item>
-	</string-array>
 
 
 	<string-array name="screen_time_out">

@@ -230,13 +230,6 @@ class ReadingchartophylaciumHost {
         return publish()
     }
 
-    private fun fail(reasonText: String) {
-        // 终态保留收口：当前 Int 事件集不触发，留待后续接入异常输入时置 Failed 并给原因。
-        reason = reasonText
-        stage = ReadingchartophylaciumStage.Failed
-        lastMark = ReadingchartophylaciumMark.INVALID
-    }
-
     private fun publish(): ChartophylaciumState {
         state = ChartophylaciumState(
             spec = ChartophylaciumSpec(capsae = capsae, catalogDepth = depth),

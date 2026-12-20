@@ -443,7 +443,7 @@ class CacheActivity : VMBaseActivity<ViewBinding, CacheViewModel>(),
                     }
                 }
                 etEpubSize.setText("1")
-                // lyEtEpubFilename.endIconMode = TextInputLayout.END_ICON_NONE
+                // 旧注释已清：endIconMode 直填口径已下线；文件名条目不挂结束图标，后续若要恢复图标再在此接线。
                 etEpubFilename.text?.append(AppConfig.episodeExportFileName)
                 // 存储解析文件名的jsStr
                 etEpubFilename.let {

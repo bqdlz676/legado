@@ -116,7 +116,7 @@ class SettingsDialog(private val context: Context, private val callBack: CallBac
     }
 
     interface CallBack {
-        //        fun upUi()
+        // 旧注释已清：空 CallBack 壳内旧 upUi 回调已无宿主接线；接口保留供后续扩展。
     }
 
 }

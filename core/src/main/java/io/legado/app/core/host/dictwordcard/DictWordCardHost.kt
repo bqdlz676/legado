@@ -6,7 +6,6 @@ import io.legado.app.core.host.dictwordcard.DictWordCardStage
 import io.legado.app.core.host.dictwordcard.DictWordCardStats
 import io.legado.app.core.host.dictwordcard.WordCard
 import io.legado.app.core.host.dictwordcard.WordCardState
-import io.legado.app.core.host.dictwordcard.WordSense
 
 /**
  * 词条卡片状态机迁移器（纯 JVM，可单测）。

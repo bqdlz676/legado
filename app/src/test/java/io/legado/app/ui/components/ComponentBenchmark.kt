@@ -1,6 +1,5 @@
 package io.legado.app.ui.components
 
-import kotlin.math.roundToLong
 
 /**
  * 组件模型层 bench（JVM 可跑，不依赖 Compose 渲染）。
@@ -123,5 +122,3 @@ fun BenchReport.summary(): String = buildString {
     }
 }
 
-@Suppress("unused")
-private fun Long.roundToMs(): Long = (this / 1_000_000.0).roundToLong()

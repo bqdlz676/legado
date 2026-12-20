@@ -226,12 +226,6 @@ class ReadingcartularyHost {
     }
 
     /** 契约对称保留：Int 入参公开事件路径无非法有限值触发点，Failed 分支留待后续扩展。 */
-    private fun fail(reasonText: String) {
-        reason = reasonText
-        stage = ReadingcartularyStage.Failed
-        lastMark = ReadingcartularyMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
-    }
 
     private fun publish(): CartularyState {
         state = CartularyState(

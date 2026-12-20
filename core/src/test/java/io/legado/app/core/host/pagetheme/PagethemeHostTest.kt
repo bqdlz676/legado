@@ -1,7 +1,6 @@
 package io.legado.app.core.host.pagetheme
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** 主题三态状态机单测：断言均为具体值——改坏行为即变红。 */
