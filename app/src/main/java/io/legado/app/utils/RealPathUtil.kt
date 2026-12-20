@@ -116,6 +116,8 @@ object RealPathUtil {
         context: Context, uri: Uri?, selection: String?,
         selectionArgs: Array<String>?
     ): String? {
+        // media 分支按类型拼 contentUri，非 image/video/audio 时为 null；直接返回 null 而不是强解包
+        uri ?: return null
         var cursor: Cursor? = null
         val column = "_data"
         val projection = arrayOf(
@@ -123,7 +125,7 @@ object RealPathUtil {
         )
         try {
             cursor =
-                context.contentResolver.query(uri!!, projection, selection, selectionArgs, null)
+                context.contentResolver.query(uri, projection, selection, selectionArgs, null)
             if (cursor != null && cursor.moveToFirst()) {
                 val index = cursor.getColumnIndexOrThrow(column)
                 return cursor.getString(index)

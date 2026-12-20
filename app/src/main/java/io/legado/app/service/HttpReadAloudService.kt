@@ -591,6 +591,10 @@ class HttpReadAloudService : BaseReadAloudService(),
                     } else {
                         createSilentSound(fileName)
                     }
+                }.onFailure {
+                    // 预取音频失败原来被整段吞掉；协程取消照常上抛，其余异常补留痕，本条预取跳过。
+                    if (it is CancellationException) throw it
+                    AppLog.put("下一章语音预取失败: $fileName", it)
                 }
             }
         }
@@ -1108,7 +1112,7 @@ class HttpReadAloudService : BaseReadAloudService(),
             return
         }
         val mediaItem = exoPlayer.currentMediaItem ?: return
-        val filePath = mediaItem.localConfiguration!!.uri.path!!
+        val filePath = mediaItem.localConfiguration?.uri?.path ?: return
         File(filePath).delete()
     }
 

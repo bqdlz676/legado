@@ -824,7 +824,7 @@ interface JsExtensions : JsEncodeUtils {
             cachePath + File.separator + path
         }
         val file = File(aPath)
-        val safeDir = appCtx.externalCache.parentFile!!
+        val safeDir = appCtx.externalCache.parentFile ?: appCtx.externalCache
         if (!file.isSameOrDescendantOf(safeDir)) {
             throw SecurityException("非法路径")
         }

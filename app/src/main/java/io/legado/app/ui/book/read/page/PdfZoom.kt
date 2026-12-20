@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.ViewConfiguration
-import io.legado.app.help.book.isPdf
 import io.legado.app.model.ReadBook
 import kotlin.math.abs
 

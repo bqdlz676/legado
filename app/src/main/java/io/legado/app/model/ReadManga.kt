@@ -200,7 +200,7 @@ object ReadManga : CoroutineScope by MainScope() {
 
     private fun loadContent(index: Int) {
         Coroutine.async {
-            val book = book!!
+            val book = book ?: return@async
             val chapter = appDb.bookChapterDao.getChapter(book.bookUrl, index) ?: return@async
             if (addLoading(index)) {
                 BookHelp.getContent(book, chapter)?.let {

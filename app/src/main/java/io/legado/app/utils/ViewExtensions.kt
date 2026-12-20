@@ -36,6 +36,7 @@ import androidx.core.view.marginBottom
 import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager.widget.ViewPager
+import io.legado.app.constant.AppLog
 import io.legado.app.help.GlideImageGetter
 import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.theme.TintHelper
@@ -118,7 +119,9 @@ fun ViewPager.setEdgeEffectColor(@ColorInt color: Int) {
             val edge = field.get(this)
             (edge as EdgeEffect).color = color
         }
-    } catch (ignored: Exception) {
+    } catch (e: Exception) {
+        // 反射取 EdgeEffect 在改版 ViewPager 上可能失败，留痕后保持默认滑动颜色
+        AppLog.putDebug("EdgeEffect 反射着色兜底失败", e)
     }
 }
 

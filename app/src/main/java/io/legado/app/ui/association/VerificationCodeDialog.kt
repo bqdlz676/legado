@@ -1,6 +1,5 @@
 package io.legado.app.ui.association
 
-import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
 import android.os.Bundle

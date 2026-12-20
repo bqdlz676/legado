@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import android.view.Display
+import io.legado.app.constant.AppLog
 import splitties.init.appCtx
 import splitties.systemservices.displayManager
 import splitties.systemservices.powerManager
@@ -26,7 +27,9 @@ object SystemUtils {
                 val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
                 intent.data = Uri.parse("package:" + activity.packageName)
                 activity.startActivity(intent)
-            } catch (ignored: Throwable) {
+            } catch (e: Throwable) {
+                // 机型缺失电池优化设置页时跳转失败，留痕后不阻断流程
+                AppLog.putDebug("跳转电池优化设置页失败", e)
             }
 
         }

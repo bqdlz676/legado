@@ -5,37 +5,25 @@
          色值以 0xAARRGGBB 的 Long 原文换算为 #AARRGGBB，未做四舍五入或取近似。 -->
 
     <!-- 墨色五阶 · 墨色一阶（最深） -->
-    <color name="skin_ink1">#FF1A1712</color>
     <!-- 墨色五阶 · 墨色二阶 -->
-    <color name="skin_ink2">#FF2E2922</color>
     <!-- 墨色五阶 · 墨色三阶 -->
-    <color name="skin_ink3">#FF4A4237</color>
     <!-- 墨色五阶 · 墨色四阶 -->
-    <color name="skin_ink4">#FF6E6354</color>
     <!-- 墨色五阶 · 墨色五阶（最浅） -->
-    <color name="skin_ink5">#FF9A8E7A</color>
 
     <!-- 描金三阶 · 金一阶（最亮） -->
-    <color name="skin_gold1">#FFA8823C</color>
     <!-- 描金三阶 · 金二阶 -->
-    <color name="skin_gold2">#FF8A6A2E</color>
     <!-- 描金三阶 · 金三阶（最暗） -->
-    <color name="skin_gold3">#FF6B5223</color>
 
     <!-- 契约槽位 paperBase（纸面底色） -->
     <color name="skin_paper_base">#FFF6F1E6</color>
     <!-- 契约槽位 paperRaised（浮起面） -->
     <color name="skin_paper_raised">#FFFCF8EF</color>
     <!-- 契约槽位 paperSunken（凹陷面） -->
-    <color name="skin_paper_sunken">#FFEDE5D3</color>
 
     <!-- 契约槽位 surfaceOverlay（浮层叠色） -->
-    <color name="skin_surface_overlay">#14000000</color>
 
     <!-- 契约槽位 strokeHairline（细线描边） -->
-    <color name="skin_stroke_hairline">#2DA8823C</color>
     <!-- 契约槽位 strokeStrong（粗线描边） -->
-    <color name="skin_stroke_strong">#FF8A6A2E</color>
 
     <!-- 契约槽位 textPrimary（正文墨色） -->
     <color name="skin_text_primary">#FF221D15</color>
@@ -47,22 +35,15 @@
     <!-- 契约槽位 accent（强调金） -->
     <color name="skin_accent">#FFA8823C</color>
     <!-- 契约槽位 warn（警示状态色） -->
-    <color name="skin_warn">#FFB86432</color>
     <!-- 契约槽位 success（成功状态色） -->
-    <color name="skin_success">#FF5E8A4E</color>
     <!-- 契约槽位 info（信息状态色） -->
-    <color name="skin_info">#FF4E7E9E</color>
 
     <!-- 契约槽位 scrim（遮罩层，自带 alpha） -->
     <color name="skin_scrim">#55EDE5D3</color>
 
     <!-- 契约槽位 glowWarm（暖辉光） -->
-    <color name="skin_glow_warm">#33A8823C</color>
     <!-- 契约槽位 glowCool（冷辉光） -->
-    <color name="skin_glow_cool">#224E7E9E</color>
 
     <!-- 契约槽位 particleInk（粒子墨色） -->
-    <color name="skin_particle_ink">#FF4A4237</color>
     <!-- 契约槽位 particleGold（粒子金色） -->
-    <color name="skin_particle_gold">#FFA8823C</color>
 </resources>

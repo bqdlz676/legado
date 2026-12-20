@@ -4,6 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.jayway.jsonpath.DocumentContext
+import io.legado.app.exception.NoStackTraceException
 import io.legado.app.utils.GSON
 import io.legado.app.utils.jsonPath
 import io.legado.app.utils.readBool
@@ -65,8 +66,8 @@ data class HttpTTS(
                 val loginUi = doc.read<Any>("$.loginUi")
                 HttpTTS(
                     id = doc.readLong("$.id") ?: System.currentTimeMillis(),
-                    name = doc.readString("$.name")!!,
-                    url = doc.readString("$.url")!!,
+                    name = doc.readString("$.name") ?: throw NoStackTraceException("HttpTTS 缺少 name 字段"),
+                    url = doc.readString("$.url") ?: throw NoStackTraceException("HttpTTS 缺少 url 字段"),
                     contentType = doc.readString("$.contentType"),
                     pauseDuration = doc.readLong("$.pauseDuration")
                         ?.coerceIn(0L, 10_000L)

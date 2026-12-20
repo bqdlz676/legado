@@ -142,10 +142,13 @@ class BackstageWebView(
                     webView.loadDataWithBaseURL(url, html, "text/html", getEncoding(), url)
                 }
 
-                else -> if (requestConfig.additionalHeaders.isEmpty()) {
-                    webView.loadUrl(url!!)
-                } else {
-                    webView.loadUrl(url!!, requestConfig.additionalHeaders)
+                else -> {
+                    val targetUrl = url ?: return
+                    if (requestConfig.additionalHeaders.isEmpty()) {
+                        webView.loadUrl(targetUrl)
+                    } else {
+                        webView.loadUrl(targetUrl, requestConfig.additionalHeaders)
+                    }
                 }
             }
         } catch (e: Exception) {
@@ -367,10 +370,11 @@ class BackstageWebView(
         }
 
         private fun shouldOverrideUrlLoading(requestUrl: String): Boolean {
+            val baseUrl = url ?: return false
             overrideUrlRegex?.let {
                 if (requestUrl.matches(it.toRegex())) {
                     try {
-                        val response = StrResponse(url!!, requestUrl)
+                        val response = StrResponse(baseUrl, requestUrl)
                         callback?.onResult(response)
                     } catch (e: Exception) {
                         callback?.onError(e)
@@ -386,8 +390,9 @@ class BackstageWebView(
             if (!ownsWebView(view, navigationContext)) return
             sourceRegex?.let {
                 if (resUrl.matches(it.toRegex())) {
+                    val baseUrl = url ?: return
                     try {
-                        val response = StrResponse(url!!, resUrl)
+                        val response = StrResponse(baseUrl, resUrl)
                         callback?.onResult(response)
                     } catch (e: Exception) {
                         callback?.onError(e)

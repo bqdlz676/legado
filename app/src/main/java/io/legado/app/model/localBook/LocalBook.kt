@@ -583,7 +583,8 @@ object LocalBook {
             val treeUri = defaultBookTreeUri.toUri()
             return if (treeUri.isContentScheme()) {
                 val treeDoc = DocumentFile.fromTreeUri(appCtx, treeUri)
-                var doc = treeDoc!!.findFile(fileName)
+                    ?: throw SecurityException("请重新设置书籍保存位置\nPermission Denial")
+                var doc = treeDoc.findFile(fileName)
                 if (doc == null) {
                     doc = treeDoc.createFile(
                         FileUtils.getMimeType(fileName),
@@ -592,14 +593,16 @@ object LocalBook {
                         ?: throw SecurityException("请重新设置书籍保存位置\nPermission Denial")
                 }
                 withParserCacheInvalidated(doc.uri, fileName) {
-                    appCtx.contentResolver.openOutputStream(doc.uri)!!.use { oStream ->
+                    (appCtx.contentResolver.openOutputStream(doc.uri)
+                        ?: throw SecurityException("打开OutputStream失败")).use { oStream ->
                         it.copyTo(oStream)
                     }
                 }
                 doc.uri
             } else {
                 try {
-                    val treeFile = File(treeUri.path!!)
+                    val treePath = treeUri.path ?: throw NoBooksDirException()
+                    val treeFile = File(treePath)
                     val file = prepareLocalBookOutputFile(treeFile, fileName)
                     withParserCacheInvalidated(Uri.fromFile(file), fileName) {
                         FileOutputStream(file).use { oStream ->

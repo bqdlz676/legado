@@ -118,7 +118,7 @@ object BookContent {
                 )
                 val res = analyzeUrl.getStrResponseAwait() //控制并发访问
                 analyzeContent(
-                    book, urlStr, res.url, res.body!!, contentRule,
+                    book, urlStr, res.url, res.body ?: "", contentRule,
                     bookChapter, bookSource, mNextChapterUrl,
                     getNextPageUrl = false,
                     printLog = false

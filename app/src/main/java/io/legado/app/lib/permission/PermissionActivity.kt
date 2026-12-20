@@ -42,7 +42,12 @@ class PermissionActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val rationale = intent.getStringExtra(KEY_RATIONALE)
 //        val requestCode = intent.getIntExtra(KEY_INPUT_PERMISSIONS_CODE, 1000)
-        val permissions = intent.getStringArrayExtra(KEY_INPUT_PERMISSIONS)!!
+        // extra 可能在进程重建或外部进入时缺失；缺失则关闭页面，不强解包崩
+        val permissions = intent.getStringArrayExtra(KEY_INPUT_PERMISSIONS) ?: run {
+            AppLog.putDebug("权限页缺少 $KEY_INPUT_PERMISSIONS extra，关闭页面")
+            finish()
+            return
+        }
         when (intent.getIntExtra(KEY_INPUT_REQUEST_TYPE, Request.TYPE_REQUEST_PERMISSION)) {
             //权限请求
             Request.TYPE_REQUEST_PERMISSION -> showSettingDialog(permissions, rationale) {

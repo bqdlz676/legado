@@ -120,7 +120,7 @@ object HighlightWire {
     private fun channelFallback(hits: List<HitStyle>): HighlightStyle {
         var merged: HighlightStyle? = null
         hits.forEach { merged = HighlightStyle.merge(merged, it.style) }
-        return merged!!.normalized()
+        return merged?.normalized() ?: HighlightStyle().normalized()
     }
 
     private fun tierKeyFor(hit: HitStyle): String = hit.tierKey ?: DEFAULT_TIER

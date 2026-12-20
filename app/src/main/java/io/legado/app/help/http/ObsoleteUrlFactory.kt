@@ -547,8 +547,10 @@ class ObsoleteUrlFactory(private var client: OkHttpClient) : URLStreamHandlerFac
                 var request: Request = chain.request()
                 synchronized(lock) {
                     connectPending = false
-                    proxy = chain.connection()!!.route().proxy
-                    handshake = chain.connection()!!.handshake()
+                    // 拦截链在连接建立前可能拿不到 connection，空连接回落为 null，不取 route/handshake 崩溃。
+                    val connection = chain.connection()
+                    proxy = connection?.route()?.proxy
+                    handshake = connection?.handshake()
                     lock.notifyAll()
                     try {
                         while (!proceed) {
@@ -563,7 +565,7 @@ class ObsoleteUrlFactory(private var client: OkHttpClient) : URLStreamHandlerFac
                 // Try to lock in the Content-Length before transmitting the request body.
                 if (request.body is OutputStreamRequestBody) {
                     val requestBody = request.body as OutputStreamRequestBody?
-                    request = requestBody!!.prepareToSendRequest(request)
+                    request = requestBody?.prepareToSendRequest(request) ?: request
                 }
                 val response: Response = chain.proceed(request)
                 synchronized(lock) {

@@ -219,11 +219,11 @@ class ExportBookService : BaseService() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             IntentAction.start -> kotlin.runCatching {
-                val bookUrl = intent.getStringExtra("bookUrl")!!
+                val bookUrl = intent.getStringExtra("bookUrl") ?: return@runCatching
                 if (!exportProgress.contains(bookUrl)) {
                     val exportConfig = ExportConfig(
-                        path = intent.getStringExtra("exportPath")!!,
-                        type = intent.getStringExtra("exportType")!!,
+                        path = intent.getStringExtra("exportPath") ?: return@runCatching,
+                        type = intent.getStringExtra("exportType") ?: return@runCatching,
                         epubSize = intent.getIntExtra("epubSize", 1),
                         epubScope = intent.getStringExtra("epubScope")
                     )
@@ -349,6 +349,9 @@ class ExportBookService : BaseService() {
             appDb.bookChapterDao.insert(*it.toTypedArray())
             book.update()
             ReadBook.onChapterListUpdated(book)
+        }.onFailure {
+            // 本地目录解析失败原来无留痕；补记录，失败时不回写既有目录，行为不变。
+            AppLog.put("刷新本地书籍目录失败: ${book.name}", it)
         }
     }
 
@@ -851,9 +854,9 @@ class ExportBookService : BaseService() {
 
     private fun setAssetsExternal(doc: FileDoc, book: Book, epubBook: EpubBook): String {
         var contentModel = ""
-        doc.list()!!.forEach { folder ->
+        doc.list().orEmpty().forEach { folder ->
             if (folder.isDir && folder.name == "Text") {
-                folder.list()!!.sortedWith { o1, o2 ->
+                folder.list().orEmpty().sortedWith { o1, o2 ->
                     o1.name.cnCompare(o2.name)
                 }.forEach loop@{ file ->
                     if (file.isDir) {
@@ -893,7 +896,7 @@ class ExportBookService : BaseService() {
                 }
             } else if (folder.isDir) {
                 //资源文件
-                folder.list()!!.forEach loop2@{
+                folder.list().orEmpty().forEach loop2@{
                     if (it.isDir) {
                         return@loop2
                     }

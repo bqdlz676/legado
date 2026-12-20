@@ -24,7 +24,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
@@ -119,7 +118,7 @@ fun RssSurfaceCard(
 }
 
 /**
- * 暖金未读小点：3dp 实心金圆，替代旧版红色角标；只表达“有待读 / 待办”，不承载数字。
+ * 暖金未读小点：3dp 实心金圆，替代旧版红色角标；只表达“未读 / 待办”，不承载数字。
  * 适用：订阅源条目右侧、收藏条目未读标记。
  */
 @Composable

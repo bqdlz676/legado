@@ -88,22 +88,25 @@ data class FileDoc(
         fun fromUri(uri: Uri, isDir: Boolean): FileDoc {
             if (uri.isContentScheme()) {
                 val doc = if (isDir) {
-                    DocumentFile.fromTreeUri(appCtx, uri)!!
+                    DocumentFile.fromTreeUri(appCtx, uri)
                 } else if (uri.host == "downloads") {
                     val query = DownloadManager.Query()
-                    query.setFilterById(uri.lastPathSegment!!.toLong())
+                    // downloads URI 末段可能缺失；缺失则返回空元数据文档，不强解包
+                    val downloadId = uri.lastPathSegment?.toLongOrNull()
+                        ?: return FileDoc("", isDir, 0, 0, uri)
+                    query.setFilterById(downloadId)
                     downloadManager.query(query).use {
                         if (it.moveToFirst()) {
                             val lUriColum = it.getColumnIndex(DownloadManager.COLUMN_LOCAL_URI)
                             val lUri = it.getString(lUriColum)
-                            DocumentFile.fromSingleUri(appCtx, Uri.parse(lUri))!!
+                            lUri?.let { lu -> DocumentFile.fromSingleUri(appCtx, Uri.parse(lu)) }
                         } else {
-                            DocumentFile.fromSingleUri(appCtx, uri)!!
+                            DocumentFile.fromSingleUri(appCtx, uri)
                         }
                     }
                 } else {
-                    DocumentFile.fromSingleUri(appCtx, uri)!!
-                }
+                    DocumentFile.fromSingleUri(appCtx, uri)
+                } ?: FileDoc("", isDir, 0, 0, uri)
                 return FileDoc(doc.name ?: "", isDir, doc.length(), doc.lastModified(), doc.uri)
             }
             val file = File(uri.path!!)
@@ -269,7 +272,10 @@ fun FileDoc.createFileIfNotExist(
 ): FileDoc {
     return if (uri.isContentScheme()) {
         val documentFile = asDocumentFile()!!
-        val tmp = DocumentUtils.createFileIfNotExist(documentFile, fileName, *subDirs)!!
+        val path = FileUtils.getPath(uri.path ?: return this, *subDirs) + File.separator + fileName
+        // 文档创建可能失败返回 null；回退到本地路径建文件，保持非空返回
+        val tmp = DocumentUtils.createFileIfNotExist(documentFile, fileName, *subDirs)
+            ?: return FileDoc.fromFile(FileUtils.createFileIfNotExist(path))
         FileDoc.fromDocumentFile(tmp)
     } else {
         val path = FileUtils.getPath(uri.path!!, *subDirs) + File.separator + fileName
@@ -283,7 +289,10 @@ fun FileDoc.createFolderIfNotExist(
 ): FileDoc {
     return if (uri.isContentScheme()) {
         val documentFile = asDocumentFile()!!
-        val tmp = DocumentUtils.createFolderIfNotExist(documentFile, *subDirs)!!
+        val path = FileUtils.getPath(uri.path ?: return this, *subDirs)
+        // 目录创建可能失败返回 null；回退到本地路径建目录，保持非空返回
+        val tmp = DocumentUtils.createFolderIfNotExist(documentFile, *subDirs)
+            ?: return FileDoc.fromFile(FileUtils.createFolderIfNotExist(path))
         FileDoc.fromDocumentFile(tmp)
     } else {
         val path = FileUtils.getPath(uri.path!!, *subDirs)

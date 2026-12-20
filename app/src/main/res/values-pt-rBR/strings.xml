@@ -21,7 +21,6 @@
     <string name="empty_directory_input">O caminho do diretório não pode estar vazio</string>
 
     <string name="dynamic_click_retry">Tentar novamente</string>
-    <string name="dynamic_loading">Carregando</string>
     <string name="draw">Aviso</string>
     <string name="edit">Editar</string>
     <string name="delete">Excluir</string>
@@ -29,27 +28,21 @@
     <string name="delete_all">Excluir tudo</string>
     <string name="replace">Substituir</string>
     <string name="replace_purify">Substituição</string>
-    <string name="replace_purify_desc">Configurar regras de substituição</string>
     <string name="custom_export_section">Custom export chapter of epub</string>
     <string name="enable">Ativar</string>
     <string name="bookshelf">Estante</string>
-    <string name="favorites">Favoritos</string>
     <string name="favorite">Favorito</string>
     <string name="in_favorites">em Favoritos</string>
     <string name="out_favorites">Não está em Favoritos</string>
     <string name="rss">Assinatura</string>
     <string name="all">Tudo</string>
-    <string name="last_read">Última leitura</string>
     <string name="action_download">Download</string>
     <string name="bookshelf_layout">Layout</string>
     <string name="book_source">Fontes de livros</string>
     <string name="book_source_manage">Gerenciar fontes</string>
-    <string name="book_source_manage_desc">Criar/Importar/Editar/Gerenciar fontes de livros</string>
     <string name="setting">Configurações</string>
     <string name="theme_setting">Configurações de Temas</string>
-    <string name="theme_setting_s">Alguns ajustes relacionados à interface ou cor</string>
     <string name="other_setting">Outras configurações</string>
-    <string name="other_setting_s">Algumas configurações relacionadas à funcionamento</string>
     <string name="exit">Sair</string>
     <string name="exit_no_save">Não foi salvo. Você quer continuar editando?</string>
     <string name="version">Versão</string>
@@ -62,14 +55,12 @@
     <string name="check_add_bookshelf">Você gostaria de adicionar %s à sua Estante?</string>
     <string name="retry">Tentar novamente</string>
     <string name="web_service">Serviço Web</string>
-    <string name="web_service_desc">Fonte de edição web e livro lidos</string>
     <string name="offline_cache">Cache off-line</string>
     <string name="change_origin">Alterar a origem</string>
     <string name="pt_auto_refresh">Atualização automática</string>
     <string name="ps_auto_refresh">Atualizar os livros automaticamente ao abrir o App</string>
     <string name="backup_restore">Backup e restauração</string>
     <string name="web_dav_set">Configurações de WebDav</string>
-    <string name="web_dav_set_import_old">Configurações/importação WebDav de dados Legado </string>
     <string name="backup">Fazer Backup</string>
     <string name="restore">Restaurar</string>
     <string name="ok">OK</string>
@@ -92,8 +83,6 @@
     <string name="toc_volume_tag_summary">%1$s · %2$s</string>
     <string name="toc_expand_volume">Expandir volume</string>
     <string name="toc_collapse_volume">Recolher volume</string>
-    <string name="interface_setting">Interface</string>
-    <string name="brightness">Brilho</string>
     <string name="chapter_list">Capítulos</string>
     <string name="next_chapter">Próximo</string>
     <string name="previous_chapter">Anterior</string>
@@ -139,7 +128,6 @@
     <string name="import_on_line">Importar on-line</string>
     <string name="replace_rule_title">Substituição</string>
     <string name="img_cover">Capa</string>
-    <string name="book">Livro</string>
     <string name="volume_key_page">Botões de volume para virar páginas</string>
     <string name="mouse_wheel_page">Rolagem do mouse para virar páginas</string>
     <string name="page_anim">Virar animação</string>
@@ -152,7 +140,6 @@
     <string name="select_all">Selecionar tudo</string>
     <string name="select_all_count">Selecionar tudo(%1$d/%2$d)</string>
     <string name="select_cancel_count">Cancelar a seleção de todos(%1$d/%2$d)</string>
-    <string name="dark_theme">Modo escuro</string>
     <string name="download_start">Iníciar o download</string>
     <string name="download_count">Baixado %1$d/%2$d</string>
     <string name="import_select_book">Importar livro(s) selecionado(s)</string>
@@ -166,7 +153,6 @@
     <string name="book_intro_collapse">Recolher</string>
     <string name="intro_show">Descrição:%s</string>
     <string name="intro_show_null">Descrição: sem introdução</string>
-    <string name="origin_show">Origem: %s</string>
     <string name="import_replace_rule">Import replace rule</string>
     <string name="bookshelf_px_0">Por recentes</string>
     <string name="bookshelf_px_1">Por data de atualização</string>
@@ -185,11 +171,8 @@
     <string name="bookmark_add">Adicionar aos Favoritos</string>
     <string name="load_over_time">Tempo limite de carregamento</string>
     <string name="copy_complete">Copiado com sucesso</string>
-    <string name="bookshelf_management">A organização da estante</string>
     <string name="search_book_source">Pesquisar fontes de livros</string>
-    <string name="search_rss_source">Buscar fontes de assinatura</string>
     <string name="text_font">Fonte</string>
-    <string name="text">Texto</string>
     <string name="right">Direita</string>
     <string name="left">Esquerda</string>
     <string name="padding">Com espaço</string>
@@ -216,7 +199,6 @@
     <string name="auto_next_page">Deslize automático</string>
     <string name="auto_next_page_stop">Impedir deslize automático</string>
     <string name="book_info">Informações sobre livro</string>
-    <string name="book_info_edit">Editar informações do livro</string>
     <string name="ps_default_read">Definir a Estante como página inicial</string>
     <string name="pt_default_read">Vá automaticamente à lista de Recentes</string>
     <string name="menu_action_group">Grupos</string>
@@ -241,7 +223,6 @@
     <string name="imm_navigation_bar">barra de navegação de imersão</string>
     <string name="imm_navigation_bar_s">A barra de navegação fica transparente</string>
     <string name="add_to_bookshelf">Adicionar à Estante</string>
-    <string name="cover_path">Pasta das capas</string>
     <string name="page_anim_cover">Capa</string>
     <string name="page_anim_slide">Deslizar</string>
     <string name="page_anim_simulation">Simulação</string>
@@ -262,7 +243,6 @@
     <string name="diy_source_group">自定义源分组</string>
     <string name="diy_edit_source_group">输入自定义源分组名称</string>
     <string name="concurrent_rate">并发率(taxaSimultânea)</string>
-    <string name="sort_url">分类Url(ordenarUrl)</string>
     <string name="login_url">登录URL(loginUrl)</string>
     <string name="login_ui">登UI(loginIU)</string>
     <string name="login_check_js">登录检查JS(loginVerifJs)</string>
@@ -298,17 +278,6 @@
     <string name="rule_image_style">图片样式(imagemFormato)</string>
     <string name="rule_pay_action">购买操作(payAction)</string>
 
-    <string name="source_icon">图标(fonteÍcone)</string>
-    <string name="r_articles">列表规则(regrasArtigos)</string>
-    <string name="r_next">列表下一页规则(regrasNextArtigos)</string>
-    <string name="r_title">标题规则(regrasTítulo)</string>
-    <string name="r_date">时间规则(regraPubData)</string>
-    <string name="r_description">描述规则(regraDescrição)</string>
-    <string name="r_image">图片url规则(regraImagem)</string>
-    <string name="r_content">内容规则(regraConteúdo)</string>
-    <string name="r_style">样式(formato)</string>
-    <string name="r_inject_js">注入Js(injectJs)</string>
-    <string name="r_link">链接规则(regraLink)</string>
     <string name="check_key_word">校验关键字(checkKeyWord)</string>
     <string name="rule_is_pay">购买标识(isPay)</string>
     <!-- source end-->
@@ -329,7 +298,6 @@
     <string name="share_selected_source">Compartilhar fontes selecionadas</string>
     <string name="scan_qr_code">Digitalizar código QR</string>
     <string name="theme_mode">Tipo de tema</string>
-    <string name="theme_mode_desc">Selecionar tema que você preferir</string>
     <string name="discovery">Descoberta</string>
     <string name="get_storage_per">requer permissão</string>
     <string name="double_click_exit">Toque novamente para sair do App</string>
@@ -373,8 +341,6 @@
     <string name="skip_next">Próximo</string>
     <string name="audio">Áudio</string>
     <string name="is_enable">Ativar</string>
-    <string name="enable_js">Ativar js</string>
-    <string name="load_with_base_url">Carregar a Url-base</string>
     <string name="all_source">Todas as fontes</string>
     <string name="cannot_empty">O conteúdo de entrada não pode estar vazio</string>
     <string name="change_icon_summary">Alternar o ícone do software exibido na área de trabalho</string>
@@ -412,30 +378,22 @@
     <string name="web_dav_url">Endereço do servidor WebDav</string>
     <string name="web_dav_account">Conta WebDav</string>
     <string name="web_dav_account_s">Digite sua conta WebDav</string>
-    <string name="rss_source">Fonte de assinatura</string>
-    <string name="rss_source_edit">Editar a fonte de assinatura</string>
     <string name="screen">Filtrar</string>
-    <string name="screen_find">Search Discovery sources</string>
     <string name="service_starting">Iniciação do serviço</string>
     <string name="empty">Vazio</string>
     <string name="file_chooser">Seletor de arquivos</string>
     <string name="folder_chooser">Seletor de pastas</string>
     <string name="bottom_line">Concluído!</string>
-    <string name="refresh_cover">Atualizar capa</string>
     <string name="change_cover_source">Alterar a fonte</string>
-    <string name="select_local_image">Imagem local</string>
     <string name="book_type">Tipo:</string>
     <string name="to_backstage">Segundo plano</string>
     <string name="importing">Importando</string>
     <string name="custom_page_key">Definir que botões viram as páginas</string>
-    <string name="prev_page_key">Botão de página anterior</string>
-    <string name="next_page_key">Botão de página seguinte</string>
     <string name="no_group">Sem grupo</string>
     <string name="prev_sentence">Frase anterior</string>
     <string name="next_sentence">Frase seguinte</string>
     <string name="other_folder">Outra pasta</string>
     <string name="text_too_long_qr_error">Demasiadas palavras para criar um código QR</string>
-    <string name="share_rss_source">Compartilhar fontes de assinatura</string>
     <string name="share_book_source">Compartilhar fontes de livros</string>
     <string name="go_back">Voltar</string>
     <string name="show_rss">Exibir assinatura</string>
@@ -483,7 +441,6 @@
     <string name="media_button_on_exit_title">Os botões de fones de ouvido estão sempre disponíveis</string>
     <string name="media_button_on_exit_summary">Os botões de fones de ouvido estão disponíveis mesmo ao sair do App.</string>
     <string name="license">Licença</string>
-    <string name="other">Outros</string>
     <string name="source_auto_changing">Alteração de fonte</string>
     <string name="middle">Médio</string>
     <string name="information">Informação</string>
@@ -532,7 +489,6 @@
     <string name="language">Idioma</string>
     <string name="import_rss_source">Importar fonte de RSS</string>
     <string name="read_record">Histórico de leitura</string>
-    <string name="read_record_summary">Leia o resumo do histórico</string>
     <string name="thread_count">Contagem de tópicos</string>
     <string name="import_str">Importar</string>
     <string name="export_str">Exportar</string>
@@ -543,9 +499,6 @@
     <string name="theme_list_summary">Salvar, Importar, Compartilhar tema</string>
     <string name="sort_by_lastUpdateTime">Ordenar por tempo de atualização</string>
     <string name="search_content">Pesquisar conteúdo</string>
-    <string name="rss_source_empty">Empty now!</string>
-    <string name="explore_empty">Atualmente não há nenhuma fonte!</string>
-    <string name="page_key_set_help">将焦点放到输入框按下物理按键会自动录入键值,多个按键会自动用英文逗号隔开.</string>
     <string name="theme_name">Nome de tema</string>
     <string name="auto_clear_expired">Excluir automaticamente dados vencidos da busca</string>
     <string name="auto_clear_expired_summary">Histórico de busca mais de um dia</string>
@@ -565,7 +518,6 @@
     <string name="show_hide">Mostrar/ocultar</string>
     <string name="header_footer">rodapé <![CDATA[&]]> cabeçalho</string>
     <string name="rule_subscription">Assinatura de regras</string>
-    <string name="rule_sub_empty_msg">添加大佬们提供的规则导入地址\n添加后点击可导入规则</string>
     <string name="get_book_progress">Obter o progresso da nuvem</string>
     <string name="cover_book_progress">Phủ sóng tiến độ trên đám mây</string>
     <string name="current_progress_exceeds_cloud">O progresso atual excede o progresso da nuvem. Você quer sincronizar?</string>
@@ -604,7 +556,6 @@
     <string name="boo_src">Código fonte do livro</string>
     <string name="toc_src">Código fonte dos capítulos</string>
     <string name="content_src">Código fonte do conteúdo</string>
-    <string name="list_src">Listar código fonte</string>
     <string name="title_font_size">Tamanho de letra</string>
     <string name="title_margin_top">Borda superior</string>
     <string name="title_margin_bottom">Borda inferior</string>
@@ -689,7 +640,6 @@
     <string name="check_source_config_summary">校验超时: %1$s秒\n校验项目:%2$s</string>
     <string name="record_debug_log">记录调试日志</string>
     <string name="sub_dir">子文件夹</string>
-    <string name="general">全局</string>
     <string name="use_replace">使用替换</string>
     <string name="scope_content">作用于正文</string>
     <string name="menu_refresh_dur">刷新当前章节</string>
@@ -717,12 +667,9 @@
     <string name="cover_rule_summary">进入详情页时使用封面规则重新获取封面</string>
     <string name="sys_tts_config">系统tts设置</string>
     <string name="sys_tts_config_summary">打开系统tts设置界面</string>
-    <string name="all_bookmark">Todos os marcadores</string>
     <string name="change_source_batch">批量换源</string>
     <string name="book_type_different">书籍类型不一样</string>
     <string name="soure_change_source">是否确认换源</string>
-    <string name="input_verification_code">输入验证码</string>
-    <string name="verification_code">验证码</string>
     <string name="file_not_supported">Continue to open although %1$s is not supported ?</string>
     <string name="import_tts">导入TTS</string>
     <string name="import_theme">导入主题</string>
@@ -745,7 +692,6 @@
     <string name="page_touch_slop_title">滑动翻页阈值</string>
     <string name="page_touch_slop_dialog_title">滑动翻页阈值（0 = 系统默认值）</string>
     <string name="page_touch_slop_summary">滑动多长距离才会触发滑动翻页（系统默认值 %s px）</string>
-    <string name="example">Exemplo</string>
     <string name="check_selected_interval">选中所选区间</string>
     <string name="show_add_to_shelf_alert_title">返回时提示放入书架</string>
     <string name="show_add_to_shelf_alert_summary">阅读未放入书架的书籍在返回时提示放入书架</string>
@@ -784,17 +730,11 @@
     <string name="same_title_removed">移除重复标题</string>
     <string name="update_book_fail">更新失败</string>
     <string name="notification_permission_rationale">阅读需要发送通知来显示朗读控制和下载进度</string>
-    <string name="c_whitelist">白名单(contentWhitelist)</string>
-    <string name="c_blacklist">黑名单(contentBlacklist)</string>
     <string name="confirm">确认</string>
     <string name="jump_to_another_app">跳转其它应用</string>
     <string name="clear_webview_data">清除 WebView 数据</string>
     <string name="clear_webview_data_summary">清除内置浏览器所有数据</string>
-    <string name="source_tab_list">列表</string>
-    <string name="dict_rule">字典规则</string>
-    <string name="config_dict_rule">配置字典规则</string>
     <string name="create">新建</string>
-    <string name="config_txt_toc_rule">配置 TXT 目录规则</string>
     <string name="import_dict_rule">导入字典规则</string>
     <string name="keep_group">保留分组</string>
     <string name="server_config">服务器配置</string>
@@ -805,7 +745,6 @@
     <string name="archive_not_found">Can not find archive selected, continue to download ?</string>
     <string name="privacy_policy">用户隐私与协议</string>
     <string name="file_manage">文件管理</string>
-    <string name="file_manage_summary">管理私有文件夹的文件</string>
     <string name="allow_drop_down_refresh">允许下拉刷新</string>
     <string name="text_underline">文字下划线</string>
     <string name="select_new_source">选中新增源</string>
@@ -881,19 +820,9 @@
     <string name="setting_manga_auto_page_speed">设置自动翻页速度</string>
     <string name="menu_download_after">Faça o download do próximo capítulo</string>
     <string name="menu_download_all">Download de todos os capítulos</string>
-    <string name="manga_header_chapter">《章节和文案》隐藏</string>
-    <string name="manga_check_chapter_label">《章节.》文案</string>
     <string name="manga_check_chapter">章节</string>
-    <string name="manga_check_chapter_name">章节名称</string>
-    <string name="manga_header_page">《页数和文案》隐藏</string>
-    <string name="manga_check_page_label">《页数.》文案</string>
     <string name="manga_check_page_number">页数</string>
-    <string name="manga_header_progress">《总进度和文案》隐藏</string>
-    <string name="manga_check_progress_label">《总进度.》文案</string>
     <string name="manga_check_progress">总进度</string>
-    <string name="manga_header_footer">页脚</string>
-    <string name="manga_radio_left">靠左</string>
-    <string name="manga_radio_center">居中</string>
     <string name="enable_manga_horizontal_scroll">水平滚动</string>
     <string name="manga_color_filter">滤镜</string>
     <string name="hide_manga_title">隐藏漫画列表标题</string>
@@ -901,7 +830,6 @@
     <string name="padding_display_cutouts">Padding display cutouts</string>
     <string name="manga_epaper">墨水屏</string>
     <string name="manga_epaper_stting">墨水屏设置</string>
-    <string name="manga_epaper_value">阈值</string>
     <string name="disable_horizontal_page_snap">禁用水平翻页效果</string>
     <string name="enable_manga_gray">开启图片灰色</string>
     <string name="sure_cache_book">是否确认开始缓存？</string>

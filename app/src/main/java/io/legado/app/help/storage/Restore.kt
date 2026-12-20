@@ -214,11 +214,16 @@ object Restore {
     ) {
         FileUtils.delete(targetPath)
         if (uri.isContentScheme()) {
-            DocumentFile.fromSingleUri(context, uri)!!.openInputStream()!!.use {
+            val doc = DocumentFile.fromSingleUri(context, uri)
+                ?: throw NoStackTraceException("备份文件无效")
+            val input = doc.openInputStream()
+                ?: throw NoStackTraceException("读取备份文件失败")
+            input.use {
                 ZipUtils.unZipToPath(it, targetPath)
             }
         } else {
-            ZipUtils.unZipToPath(File(uri.path!!), targetPath)
+            val localPath = uri.path ?: throw NoStackTraceException("备份文件路径无效")
+            ZipUtils.unZipToPath(File(localPath), targetPath)
         }
     }
 

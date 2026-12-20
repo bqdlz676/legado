@@ -33,7 +33,7 @@ class ChoiceSpeedDialog(private val mContext: Context) : Dialog(
     }
 
     override fun onStop() {
-        onItemClickListener!!.finishDialog()
+        onItemClickListener?.finishDialog()
         super.onStop()
     }
 
@@ -49,10 +49,10 @@ class ChoiceSpeedDialog(private val mContext: Context) : Dialog(
         listView = view.findViewById(R.id.switch_dialog_list)
         setContentView(view)
         adapter = SwitchVideoAdapter(mContext, data) { item -> item.toString() + "X" }
-        listView!!.setAdapter(adapter)
-        listView!!.onItemClickListener = this@ChoiceSpeedDialog.OnItemClickListener()
-        val dialogWindow = window
-        val lp = dialogWindow!!.attributes
+        listView?.setAdapter(adapter)
+        listView?.onItemClickListener = this@ChoiceSpeedDialog.OnItemClickListener()
+        val dialogWindow = window ?: return
+        val lp = dialogWindow.attributes
         val d = mContext.resources.displayMetrics // 获取屏幕宽、高用
         lp.width = (d.widthPixels * 0.3).toInt() // 宽度设置为屏幕的0.3
         lp.height = d.heightPixels
@@ -68,7 +68,7 @@ class ChoiceSpeedDialog(private val mContext: Context) : Dialog(
             id: Long
         ) {
             dismiss()
-            onItemClickListener!!.onItemClick(data?.get(position) ?: 1.0f)
+            onItemClickListener?.onItemClick(data?.get(position) ?: 1.0f)
         }
     }
 }

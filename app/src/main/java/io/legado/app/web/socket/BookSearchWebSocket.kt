@@ -10,6 +10,8 @@ import io.legado.app.ui.book.search.SearchScope
 import io.legado.app.utils.GSON
 import io.legado.app.utils.fromJsonObject
 import io.legado.app.utils.isJson
+import io.legado.app.utils.printOnDebug
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.MainScope
@@ -53,6 +55,16 @@ class BookSearchWebSocket(handshakeRequest: NanoHTTPD.IHTTPSession) :
                     if (isOpen) {
                         ping("ping".toByteArray())
                     }
+                }
+            }.onFailure {
+                if (it is CancellationException) throw it
+                it.printOnDebug()
+                runCatching {
+                    close(
+                        NanoWSD.WebSocketFrame.CloseCode.InternalServerError,
+                        "搜索连接异常",
+                        false
+                    )
                 }
             }
         }
@@ -98,6 +110,16 @@ class BookSearchWebSocket(handshakeRequest: NanoHTTPD.IHTTPSession) :
                     close(
                         NanoWSD.WebSocketFrame.CloseCode.PolicyViolation,
                         "认证数据格式错误",
+                        false
+                    )
+                }
+            }.onFailure {
+                if (it is CancellationException) throw it
+                it.printOnDebug()
+                runCatching {
+                    close(
+                        NanoWSD.WebSocketFrame.CloseCode.InternalServerError,
+                        "搜索调试失败",
                         false
                     )
                 }

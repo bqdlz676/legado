@@ -640,15 +640,16 @@ object ReviewController {
             "<base href=\"${escapeHtmlAttribute(it)}\">"
         }.orEmpty()
         val injection = base + bridge
-        val headIndex = page.html!!.indexOf("<head", ignoreCase = true)
+        val html = page.html ?: return injection
+        val headIndex = html.indexOf("<head", ignoreCase = true)
         if (headIndex >= 0) {
-            val headEnd = page.html.indexOf('>', headIndex)
+            val headEnd = html.indexOf('>', headIndex)
             if (headEnd >= 0) {
-                return page.html.substring(0, headEnd + 1) + injection +
-                        page.html.substring(headEnd + 1)
+                return html.substring(0, headEnd + 1) + injection +
+                        html.substring(headEnd + 1)
             }
         }
-        return injection + page.html
+        return injection + html
     }
 
     private fun respond(block: suspend () -> Any): ReturnData {

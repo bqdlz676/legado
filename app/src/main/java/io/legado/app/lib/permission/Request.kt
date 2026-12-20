@@ -7,6 +7,7 @@ import android.os.Environment
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import io.legado.app.constant.AppLog
 import io.legado.app.utils.startActivity
 import splitties.init.appCtx
 import splitties.systemservices.powerManager
@@ -150,7 +151,9 @@ internal class Request : OnRequestPermissionsResultCallback {
     private fun onPermissionsGranted() {
         try {
             grantedCallback?.onPermissionsGranted()
-        } catch (ignore: Exception) {
+        } catch (e: Exception) {
+            // 回调异常留痕；不打断后续统一结果回调
+            AppLog.putDebug("权限授予回调执行异常", e)
         }
 
         RequestPlugins.sResultCallback?.onPermissionsGranted()
@@ -159,7 +162,9 @@ internal class Request : OnRequestPermissionsResultCallback {
     private fun onPermissionsDenied(deniedPermissions: Array<String>) {
         try {
             deniedCallback?.onPermissionsDenied(deniedPermissions)
-        } catch (ignore: Exception) {
+        } catch (e: Exception) {
+            // 回调异常留痕；不打断后续统一结果回调
+            AppLog.putDebug("权限拒绝回调执行异常", e)
         }
 
         RequestPlugins.sResultCallback?.onPermissionsDenied(deniedPermissions)

@@ -1513,7 +1513,7 @@ object ReadBook : CoroutineScope by MainScope() {
     }
 
     private suspend fun downloadAwait(chapter: BookChapter): String {
-        val book = book!!
+        val book = book ?: return ""
         val bookSource = bookSource
         if (bookSource != null) {
             return CacheBook.getOrCreate(bookSource, book).downloadAwait(chapter)

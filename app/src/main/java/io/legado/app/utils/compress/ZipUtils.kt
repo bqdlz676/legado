@@ -81,7 +81,8 @@ object ZipUtils {
         if (srcFilePaths == null || zipFilePath == null) return@withContext false
         ZipOutputStream(FileOutputStream(zipFilePath)).use {
             for (srcFile in srcFilePaths) {
-                if (!zipFile(getFileByPath(srcFile)!!, "", it, comment))
+                // 路径无效时 getFileByPath 返回 null；该条目失败即中断打包，不强解包崩
+                if (!zipFile(getFileByPath(srcFile) ?: return@withContext false, "", it, comment))
                     return@withContext false
             }
             return@withContext true

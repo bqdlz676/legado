@@ -396,8 +396,14 @@ fun Context.openFileUri(uri: Uri, type: String? = null) {
         //7.0版本以上
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    val uri = if (uri.isContentScheme()) uri
-    else FileProvider.getUriForFile(this, AppConst.authority, File(uri.path!!))
+    val uri = if (uri.isContentScheme()) uri else {
+        // 非 content 的 Uri 可能没有 path（残缺 scheme-only Uri）；取不到路径则跳过，不强解包
+        val path = uri.path ?: run {
+            AppLog.putDebug("打开文件 Uri 缺少路径，跳过: $uri")
+            return
+        }
+        FileProvider.getUriForFile(this, AppConst.authority, File(path))
+    }
     intent.setDataAndType(uri, type ?: IntentType.from(uri))
     try {
         startActivity(intent)

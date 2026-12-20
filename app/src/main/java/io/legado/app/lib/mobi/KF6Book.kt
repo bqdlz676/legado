@@ -66,12 +66,13 @@ class KF6Book(
 
     private fun processNCX() {
         val ncx = getNCX() ?: return
-        fun fmap(item: NCX): TOC {
-            val filepos = item.offset!!
+        fun fmap(item: NCX): TOC? {
+            // offset 由解析层 ?.getOrNull 填充，坏记录可能为 null；跳过该节点而不是崩
+            val filepos = item.offset ?: return null
             val href = "filepos:${filepos.toString().padStart(10, '0')}"
-            return TOC(item.label, href, item.children?.map(::fmap))
+            return TOC(item.label, href, item.children?.mapNotNull(::fmap))
         }
-        toc = ncx.map(::fmap)
+        toc = ncx.mapNotNull(::fmap)
     }
 
     private fun processSections() {

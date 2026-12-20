@@ -96,7 +96,8 @@ class RemoteBookWebDav(
         if (localBookUri.isContentScheme()) {
             webDav.upload(localBookUri, overwrite = overwrite)
         } else {
-            webDav.upload(localBookUri.path!!, overwrite = overwrite)
+            val localPath = localBookUri.path ?: throw NoStackTraceException("本地书籍路径无效")
+            webDav.upload(localPath, overwrite = overwrite)
         }
         book.origin = BookType.webDavTag + CustomUrl(putUrl)
             .putAttribute("serverID", serverID)

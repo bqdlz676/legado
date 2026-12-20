@@ -21,7 +21,6 @@
     <string name="empty_directory_input">Directory path cannot be empty</string>
 
     <string name="dynamic_click_retry">Retry</string>
-    <string name="dynamic_loading">Loading</string>
     <string name="draw">Warning</string>
     <string name="edit">Edit</string>
     <string name="delete">Delete</string>
@@ -29,27 +28,21 @@
     <string name="delete_all">Delete all</string>
     <string name="replace">Replace</string>
     <string name="replace_purify">Replacement</string>
-    <string name="replace_purify_desc">Configure replacement rules</string>
     <string name="enable">Enable</string>
     <string name="bookshelf">Bookshelf</string>
-    <string name="favorites">Favorites</string>
     <string name="favorite">Favorite</string>
     <string name="in_favorites">in Favorites</string>
     <string name="out_favorites">Not in Favorites</string>
     <string name="rss">Subscription</string>
     <string name="all">All</string>
     <string name="custom_export_section">カスタムEPUBエクスポートの章</string>
-    <string name="last_read">Last reading</string>
     <string name="action_download">Download</string>
     <string name="bookshelf_layout">Layout</string>
     <string name="book_source">Book sources</string>
     <string name="book_source_manage">Sources management</string>
-    <string name="book_source_manage_desc">Create/Import/Edit/Manage Book sources</string>
     <string name="setting">Settings</string>
     <string name="theme_setting">Theme settings</string>
-    <string name="theme_setting_s">Some settings related to interface or color</string>
     <string name="other_setting">Other settings</string>
-    <string name="other_setting_s">Some function-related settings</string>
     <string name="exit">Exit</string>
     <string name="exit_no_save">It has not been saved. Do you want to continue editing?</string>
     <string name="version">Version</string>
@@ -62,14 +55,12 @@
     <string name="check_add_bookshelf">Would you like to add %s to your Bookshelf?</string>
     <string name="retry">Retry</string>
     <string name="web_service">Web service</string>
-    <string name="web_service_desc">Web edit source and read book</string>
     <string name="offline_cache">Offline cache</string>
     <string name="change_origin">Change Origin</string>
     <string name="pt_auto_refresh">Auto-refresh</string>
     <string name="ps_auto_refresh">Update books automatically when opening the software</string>
     <string name="backup_restore">Backup and restore</string>
     <string name="web_dav_set">WebDav settings</string>
-    <string name="web_dav_set_import_old">WebDav settings/Import legacy data</string>
     <string name="backup">Backup</string>
     <string name="restore">Restore</string>
     <string name="ok">OK</string>
@@ -92,8 +83,6 @@
     <string name="toc_volume_tag_summary">%1$s · %2$s</string>
     <string name="toc_expand_volume">巻を展開</string>
     <string name="toc_collapse_volume">巻を折りたたむ</string>
-    <string name="interface_setting">Interface</string>
-    <string name="brightness">Brightness</string>
     <string name="chapter_list">Chapters</string>
     <string name="next_chapter">Next</string>
     <string name="previous_chapter">Prior</string>
@@ -139,7 +128,6 @@
     <string name="import_on_line">Import online</string>
     <string name="replace_rule_title">Replacement</string>
     <string name="img_cover">Cover</string>
-    <string name="book">Book</string>
     <string name="volume_key_page">Volume keys to turn page</string>
     <string name="mouse_wheel_page">Mouse wheel to turn page</string>
     <string name="page_anim">Flip animation</string>
@@ -152,7 +140,6 @@
     <string name="select_all">Select all</string>
     <string name="select_all_count">Select all(%1$d/%2$d)</string>
     <string name="select_cancel_count">Cancel select all(%1$d/%2$d)</string>
-    <string name="dark_theme">Dark mode</string>
     <string name="download_start">Download start</string>
     <string name="download_count">Downloaded %1$d/%2$d</string>
     <string name="import_select_book">Import selected book(s)</string>
@@ -166,7 +153,6 @@
     <string name="book_intro_collapse">折りたたむ</string>
     <string name="intro_show">Description:%s</string>
     <string name="intro_show_null">Description: no introduction</string>
-    <string name="origin_show">Origin: %s</string>
     <string name="import_replace_rule">Import replace rules</string>
     <string name="bookshelf_px_0">By recent list</string>
     <string name="bookshelf_px_1">By update time</string>
@@ -185,11 +171,8 @@
     <string name="bookmark_add">Add to Bookmarks</string>
     <string name="load_over_time">Loading timeout</string>
     <string name="copy_complete">Copied successfully</string>
-    <string name="bookshelf_management">Bookshelf management</string>
     <string name="search_book_source">Search book sources</string>
-    <string name="search_rss_source">Search subscription sources</string>
     <string name="text_font">Font</string>
-    <string name="text">Text</string>
     <string name="right">Right</string>
     <string name="left">Left</string>
     <string name="padding">Padding</string>
@@ -216,7 +199,6 @@
     <string name="auto_next_page">Auto scroll</string>
     <string name="auto_next_page_stop">Stop Auto scroll</string>
     <string name="book_info">Book information</string>
-    <string name="book_info_edit">Edit book information</string>
     <string name="ps_default_read">Use Bookshelf as start page</string>
     <string name="pt_default_read">Auto jump to Recent list</string>
     <string name="menu_action_group">Groups</string>
@@ -243,7 +225,6 @@
     <string name="imm_navigation_bar">immersion navigation bar</string>
     <string name="imm_navigation_bar_s">The navigation bar becomes transparent</string>
     <string name="add_to_bookshelf">Add to Bookshelf</string>
-    <string name="cover_path">Cover path</string>
     <string name="page_anim_cover">Cover</string>
     <string name="page_anim_slide">Slide</string>
     <string name="page_anim_simulation">Simulation</string>
@@ -264,7 +245,6 @@
     <string name="diy_source_group">自定义源分组</string>
     <string name="diy_edit_source_group">输入自定义源分组名称</string>
     <string name="concurrent_rate">并发率(concurrentRate)</string>
-    <string name="sort_url">分类Url(sortUrl)</string>
     <string name="login_url">登录URL(loginUrl)</string>
     <string name="login_ui">登录UI(loginUi)</string>
     <string name="login_check_js">登录检查JS(loginCheckJs)</string>
@@ -300,17 +280,6 @@
     <string name="rule_image_style">图片样式(imageStyle)</string>
     <string name="rule_pay_action">pay action(payAction)</string>
 
-    <string name="source_icon">图标(sourceIcon)</string>
-    <string name="r_articles">列表规则(ruleArticles)</string>
-    <string name="r_next">列表下一页规则(ruleNextArticles)</string>
-    <string name="r_title">标题规则(ruleTitle)</string>
-    <string name="r_date">时间规则(rulePubDate)</string>
-    <string name="r_description">描述规则(ruleDescription)</string>
-    <string name="r_image">图片url规则(ruleImage)</string>
-    <string name="r_content">内容规则(ruleContent)</string>
-    <string name="r_style">样式(style)</string>
-    <string name="r_inject_js">注入Js(injectJs)</string>
-    <string name="r_link">链接规则(ruleLink)</string>
     <string name="check_key_word">校验关键字(checkKeyWord)</string>
     <string name="rule_is_pay">购买标识(isPay)</string>
     <!-- source end-->
@@ -331,7 +300,6 @@
     <string name="share_selected_source">Share selected sources</string>
     <string name="scan_qr_code">Scan QR code</string>
     <string name="theme_mode">Theme mode</string>
-    <string name="theme_mode_desc">Select a theme you want</string>
     <string name="discovery">Discovery</string>
     <string name="get_storage_per">requires storage permission</string>
     <string name="double_click_exit">Tap again to exit the program</string>
@@ -375,8 +343,6 @@
     <string name="skip_next">Next</string>
     <string name="audio">Audio</string>
     <string name="is_enable">Enable</string>
-    <string name="enable_js">Enable js</string>
-    <string name="load_with_base_url">Load BaseUrl</string>
     <string name="all_source">All Sources</string>
     <string name="cannot_empty">The input content cannot be empty</string>
     <string name="change_icon_summary">Switch the software icon displayed on the desktop</string>
@@ -414,30 +380,22 @@
     <string name="web_dav_url">WebDav server address</string>
     <string name="web_dav_account">WebDav account</string>
     <string name="web_dav_account_s">Input your WebDav account</string>
-    <string name="rss_source">Subscription source</string>
-    <string name="rss_source_edit">Edit Subscription source</string>
     <string name="screen">Filter</string>
-    <string name="screen_find">Search Discovery sources</string>
     <string name="service_starting">Starting service</string>
     <string name="empty">Empty</string>
     <string name="file_chooser">File selection</string>
     <string name="folder_chooser">Folder selection</string>
     <string name="bottom_line">I AM OVER!</string>
-    <string name="refresh_cover">Refresh cover</string>
     <string name="change_cover_source">Change origin</string>
-    <string name="select_local_image">Local image</string>
     <string name="book_type">Type:</string>
     <string name="to_backstage">Background</string>
     <string name="importing">Importing</string>
     <string name="custom_page_key">Set page-turning buttons</string>
-    <string name="prev_page_key">Page up button</string>
-    <string name="next_page_key">Page down button</string>
     <string name="no_group">Ungrouped</string>
     <string name="prev_sentence">Prior sentence</string>
     <string name="next_sentence">Next sentence</string>
     <string name="other_folder">Other folder</string>
     <string name="text_too_long_qr_error">There are too many words to create a QR code</string>
-    <string name="share_rss_source">Subscription sources sharing</string>
     <string name="share_book_source">Book sources sharing</string>
     <string name="go_back">Go back</string>
     <string name="show_rss">Display Subscription</string>
@@ -485,7 +443,6 @@
     <string name="media_button_on_exit_title">Headset buttons are always available</string>
     <string name="media_button_on_exit_summary">Headset buttons are available even exit the app.</string>
     <string name="license">License</string>
-    <string name="other">Other</string>
     <string name="source_auto_changing">Changing source</string>
     <string name="middle">Middle</string>
     <string name="information">Information</string>
@@ -534,7 +491,6 @@
     <string name="language">Language</string>
     <string name="import_rss_source">Import rss source</string>
     <string name="read_record">Read record</string>
-    <string name="read_record_summary">Read record summary</string>
     <string name="thread_count">Thread count</string>
     <string name="import_str">Import</string>
     <string name="export_str">Export</string>
@@ -545,9 +501,6 @@
     <string name="theme_list_summary">Save, Import, Share theme</string>
     <string name="sort_by_lastUpdateTime">Sort by update time</string>
     <string name="search_content">Search content</string>
-    <string name="rss_source_empty">Empty now!</string>
-    <string name="explore_empty">Empty now!</string>
-    <string name="page_key_set_help">将焦点放到输入框按下物理按键会自动录入键值,多个按键会自动用英文逗号隔开.</string>
     <string name="theme_name">Theme name</string>
     <string name="auto_clear_expired">"Clear expired search histories automatically "</string>
     <string name="auto_clear_expired_summary">Search histories more than one day</string>
@@ -567,7 +520,6 @@
     <string name="show_hide">Show/Hide</string>
     <string name="header_footer">footer <![CDATA[&]]> header</string>
     <string name="rule_subscription">Rule Subscription</string>
-    <string name="rule_sub_empty_msg">添加大佬们提供的规则导入地址\n添加后点击可导入规则</string>
     <string name="get_book_progress">クラウド上の進捗状況のカバー</string>
     <string name="cover_book_progress">Cobertura do progresso na nuvem</string>
     <string name="current_progress_exceeds_cloud">The current progress exceeds the cloud progress. Do you want to synchronize?</string>
@@ -606,7 +558,6 @@
     <string name="boo_src">Book source code</string>
     <string name="toc_src">Chapters source code</string>
     <string name="content_src">Content source code</string>
-    <string name="list_src">List source code</string>
     <string name="title_font_size">Font size</string>
     <string name="title_margin_top">Margin top</string>
     <string name="title_margin_bottom">Marigin bottom</string>
@@ -689,7 +640,6 @@
     <string name="check_source_config_summary">校验超时: %1$s秒\n校验项目:%2$s</string>
     <string name="record_debug_log">记录调试日志</string>
     <string name="sub_dir">子文件夹</string>
-    <string name="general">全局</string>
     <string name="use_replace">使用替换</string>
     <string name="scope_content">作用于正文</string>
     <string name="menu_refresh_dur">刷新当前章节</string>
@@ -717,12 +667,9 @@
     <string name="cover_rule_summary">进入详情页时使用封面规则重新获取封面</string>
     <string name="sys_tts_config">系统tts设置</string>
     <string name="sys_tts_config_summary">打开系统tts设置界面</string>
-    <string name="all_bookmark">すべてのブックマーク</string>
     <string name="change_source_batch">批量换源</string>
     <string name="book_type_different">书籍类型不一样</string>
     <string name="soure_change_source">是否确认换源</string>
-    <string name="input_verification_code">输入验证码</string>
-    <string name="verification_code">验证码</string>
     <string name="file_not_supported">Continue to open although %1$s is not supported ?</string>
     <string name="import_tts">导入TTS</string>
     <string name="import_theme">导入主题</string>
@@ -745,7 +692,6 @@
     <string name="page_touch_slop_title">滑动翻页阈值</string>
     <string name="page_touch_slop_dialog_title">滑动翻页阈值（0 = 系统默认值）</string>
     <string name="page_touch_slop_summary">滑动多长距离才会触发滑动翻页（系统默认值 %s px）</string>
-    <string name="example">例</string>
     <string name="check_selected_interval">选中所选区间</string>
     <string name="show_add_to_shelf_alert_title">返回时提示放入书架</string>
     <string name="show_add_to_shelf_alert_summary">阅读未放入书架的书籍在返回时提示放入书架</string>
@@ -784,17 +730,11 @@
     <string name="same_title_removed">移除重复标题</string>
     <string name="update_book_fail">更新失败</string>
     <string name="notification_permission_rationale">阅读需要发送通知来显示朗读控制和下载进度</string>
-    <string name="c_whitelist">白名单(contentWhitelist)</string>
-    <string name="c_blacklist">黑名单(contentBlacklist)</string>
     <string name="confirm">确认</string>
     <string name="jump_to_another_app">跳转其它应用</string>
     <string name="clear_webview_data">清除 WebView 数据</string>
     <string name="clear_webview_data_summary">清除内置浏览器所有数据</string>
-    <string name="source_tab_list">列表</string>
-    <string name="dict_rule">字典规则</string>
-    <string name="config_dict_rule">配置字典规则</string>
     <string name="create">新建</string>
-    <string name="config_txt_toc_rule">配置 TXT 目录规则</string>
     <string name="import_dict_rule">导入字典规则</string>
     <string name="keep_group">保留分组</string>
     <string name="server_config">服务器配置</string>
@@ -805,7 +745,6 @@
     <string name="archive_not_found">Can not find archive selected, continue to download ?</string>
     <string name="privacy_policy">用户隐私与协议</string>
     <string name="file_manage">文件管理</string>
-    <string name="file_manage_summary">管理私有文件夹的文件</string>
     <string name="allow_drop_down_refresh">允许下拉刷新</string>
     <string name="text_underline">文字下划线</string>
     <string name="select_new_source">选中新增源</string>
@@ -881,19 +820,9 @@
     <string name="setting_manga_auto_page_speed">设置自动翻页速度</string>
     <string name="menu_download_after">下载之后章节</string>
     <string name="menu_download_all">下载全部章节</string>
-    <string name="manga_header_chapter">《章节和文案》隐藏</string>
-    <string name="manga_check_chapter_label">《章节.》文案</string>
     <string name="manga_check_chapter">章节</string>
-    <string name="manga_check_chapter_name">章节名称</string>
-    <string name="manga_header_page">《页数和文案》隐藏</string>
-    <string name="manga_check_page_label">《页数.》文案</string>
     <string name="manga_check_page_number">页数</string>
-    <string name="manga_header_progress">《总进度和文案》隐藏</string>
-    <string name="manga_check_progress_label">《总进度.》文案</string>
     <string name="manga_check_progress">总进度</string>
-    <string name="manga_header_footer">页脚</string>
-    <string name="manga_radio_left">靠左</string>
-    <string name="manga_radio_center">居中</string>
     <string name="enable_manga_horizontal_scroll">水平滚动</string>
     <string name="manga_color_filter">滤镜</string>
     <string name="hide_manga_title">隐藏漫画列表标题</string>
@@ -901,7 +830,6 @@
     <string name="padding_display_cutouts">Padding display cutouts</string>
     <string name="manga_epaper">墨水屏</string>
     <string name="manga_epaper_stting">墨水屏设置</string>
-    <string name="manga_epaper_value">阈值</string>
     <string name="disable_horizontal_page_snap">禁用水平翻页效果</string>
     <string name="enable_manga_gray">开启图片灰色</string>
     <string name="sure_cache_book">是否确认开始缓存？</string>

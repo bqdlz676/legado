@@ -116,8 +116,9 @@ class TextFile(private var book: Book) {
     }
 
     fun getContent(chapter: BookChapter): String {
-        val start = chapter.start!!
-        val end = chapter.end!!
+        // 章节起止位置可由持久化层带回 null；缺失时不进入缓冲区读取，返回空串兜底，避免取位移时崩溃。
+        val start = chapter.start ?: return ""
+        val end = chapter.end ?: return ""
         if (txtBuffer == null || start > bufferEnd || end < bufferStart) {
             LocalBook.getBookInputStream(book).use { bis ->
                 bufferStart = txtBufferSize * (start / txtBufferSize)

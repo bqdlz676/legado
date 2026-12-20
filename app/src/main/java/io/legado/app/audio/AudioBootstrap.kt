@@ -31,6 +31,9 @@ object AudioBootstrap {
                 }
             })
             InkSoundPool.preload()
+        }.onFailure {
+            // 装配/预加载异常原来被 runCatching 整段吞掉，启动期失败无留痕；补一条记录，降级行为不变。
+            AppLog.put("音效链路初始化失败", it)
         }
 
         runCatching {
@@ -41,6 +44,8 @@ object AudioBootstrap {
                     AppLog.put(message, throwable)
                 }
             })
+        }.onFailure {
+            AppLog.put("BGM 链路初始化失败", it)
         }
     }
 }

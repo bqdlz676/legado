@@ -119,7 +119,8 @@ class PdfFile(var book: Book) : AutoCloseable {
         val descriptor = if (uri.isContentScheme()) {
             appCtx.contentResolver.openFileDescriptor(uri, "r")
         } else {
-            ParcelFileDescriptor.open(File(uri.path!!), ParcelFileDescriptor.MODE_READ_ONLY)
+            val localPath = uri.path ?: return null
+            ParcelFileDescriptor.open(File(localPath), ParcelFileDescriptor.MODE_READ_ONLY)
         } ?: return null
         return try {
             PdfRenderer(descriptor).also {

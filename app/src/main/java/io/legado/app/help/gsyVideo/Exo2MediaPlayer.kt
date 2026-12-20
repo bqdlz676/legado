@@ -50,7 +50,8 @@ class Exo2MediaPlayer(context: Context) : IjkExo2MediaPlayer(context) {
 
     @OptIn(UnstableApi::class)
     override fun prepareAsyncInternal() {
-        Handler(Looper.myLooper()!!).post {
+        val looper = Looper.myLooper() ?: return
+        Handler(looper).post {
             if (mTrackSelector == null) {
                 mTrackSelector = DefaultTrackSelector(mAppContext)
             }
@@ -63,7 +64,7 @@ class Exo2MediaPlayer(context: Context) : IjkExo2MediaPlayer(context) {
                 mLoadControl = DecoderConfig.createLoadControl()
             }
             mInternalPlayer =
-                ExoPlayer.Builder(mAppContext, mRendererFactory).setLooper(Looper.myLooper()!!)
+                ExoPlayer.Builder(mAppContext, mRendererFactory).setLooper(Looper.myLooper())
                     .setTrackSelector(mTrackSelector).setLoadControl(mLoadControl)
                     .setMediaSourceFactory(
                         DefaultMediaSourceFactory(
