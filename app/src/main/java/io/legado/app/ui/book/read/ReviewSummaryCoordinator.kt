@@ -199,6 +199,7 @@ internal class ReviewSummaryCoordinator(private val activity: ReadBookActivity) 
                     currentBook,
                     currentSource,
                     currentSource.mainJs.hashCode(),
+                    ReadBook.durChapterIndex,
                 ) != key
             ) return@onError
             ChapterProvider.clearReviewProviders()

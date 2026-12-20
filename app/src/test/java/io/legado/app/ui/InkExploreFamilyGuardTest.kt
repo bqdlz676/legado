@@ -21,12 +21,13 @@ class InkExploreFamilyGuardTest {
             ?: File(".")
     }
 
-    private val targetFile: File = File(sourceRoot, REL_PATH)
+    /** 探索屏已拆三件：守卫按整屏拼读，避免族选择迁到子件后正向断言落空。 */
+    private val targetFiles: List<File> = REL_PATHS.map { File(sourceRoot, it) }
 
     @Test
     fun `explore screen has no bare serif or sans serif family`() {
-        assertTrue("target source missing: ${targetFile.absolutePath}", targetFile.isFile)
-        val source = targetFile.readText(Charsets.UTF_8)
+        targetFiles.forEach { assertTrue("target source missing: ${it.absolutePath}", it.isFile) }
+        val source = targetFiles.joinToString("\n") { it.readText(Charsets.UTF_8) }
         assertFalse("bare FontFamily.Serif must be closed", source.contains("FontFamily.Serif"))
         assertFalse("bare FontFamily.SansSerif must be closed", source.contains("FontFamily.SansSerif"))
         assertTrue("source must route through InkFonts slots", source.contains("InkFonts."))
@@ -34,6 +35,10 @@ class InkExploreFamilyGuardTest {
 
     private companion object {
         // 相对仓库根书写，含 app/src/main/java 前缀，与 sourceRoot 口径一致。
-        const val REL_PATH = "app/src/main/java/io/legado/app/ui/main/explore/InkExploreScreen.kt"
+        val REL_PATHS = listOf(
+            "app/src/main/java/io/legado/app/ui/main/explore/InkExploreScreen.kt",
+            "app/src/main/java/io/legado/app/ui/main/explore/ExploreColumns.kt",
+            "app/src/main/java/io/legado/app/ui/main/explore/ExploreSkeleton.kt",
+        )
     }
 }

@@ -23,24 +23,28 @@ class PersonDetailFamilyGuardTest {
 
     @Test
     fun `person detail source carries no inline serif sans-serif literal`() {
-        val source = readSource(REL_PATH)
+        val source = readSource(REL_PATHS)
         assertTrue("人物详情页不得内联 FontFamily.Serif", !source.contains("FontFamily.Serif"))
         assertTrue("人物详情页不得内联 FontFamily.SansSerif", !source.contains("FontFamily.SansSerif"))
     }
 
     @Test
     fun `person detail source resolves family through InkFonts`() {
-        val source = readSource(REL_PATH)
+        val source = readSource(REL_PATHS)
         assertTrue("人物详情页族选择必须走 InkFonts 槽位", source.contains("InkFonts."))
     }
 
-    private fun readSource(relative: String): String {
+    /** 人物详情已拆 Activity + Components 两件：守卫逐件存在性校验后拼读整屏。 */
+    private fun readSource(relatives: List<String>): String = relatives.joinToString("\n") { relative ->
         val file = File(sourceRoot, relative)
         assertTrue("源码缺失：$relative", file.isFile)
-        return file.readText()
+        file.readText()
     }
 
     private companion object {
-        const val REL_PATH = "io/legado/app/ui/main/PersonDetailActivity.kt"
+        val REL_PATHS = listOf(
+            "io/legado/app/ui/main/PersonDetailActivity.kt",
+            "io/legado/app/ui/main/PersonDetailComponents.kt",
+        )
     }
 }

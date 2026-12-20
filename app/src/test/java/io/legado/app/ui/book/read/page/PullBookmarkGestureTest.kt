@@ -183,9 +183,8 @@ class PullBookmarkGestureTest {
     @Test
     fun `bookmark indicator follows the animated page in both header modes`() {
         // —— 降级兜底：View 渲染 / 资源 / delegate 接线（源码文本守卫，不验行为）——
-        val activity = bookmarkSource()
+        val activity = source("app/src/main/java/io/legado/app/ui/book/read/BookmarkController.kt")
         val update = activity.substringAfter("fun upBookmarkIndicator()")
-            .substringBefore("override fun changeReplaceRuleState")
         assertTrue(update.contains("pageView.showBookmarkIndicator(showIndicator)"))
         assertFalse(update.contains("readView.bookmarkIndicator"))
 

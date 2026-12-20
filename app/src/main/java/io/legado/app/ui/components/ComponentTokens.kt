@@ -34,7 +34,7 @@ object ComponentTokens {
     val colorGlow: Color = Color(ComponentPalette.COLOR_GLOW)
     val stoneBlue: Color = Color(ComponentPalette.STONE_BLUE)
 
-    /** 墨笔宽度预览条淡墨底（rgba(26,20,16,.20)，旧壳 0x331A1410 等值）。 */
+    /** 墨笔宽度预览条淡墨底（rgba(26,20,16,.20)，与旧壳同值）。 */
     val inkPreviewTrack: Color = Color(ComponentPalette.INK_PREVIEW_TRACK)
 
     // ── R60 对比度变体（转发 ComponentPalette 加深 / 可读档；主品牌色原值不动） ──

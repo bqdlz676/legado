@@ -213,7 +213,6 @@ class DesignTokenGuardTest {
          */
         val legacyBaseline = setOf(
             "io/legado/app/ui/book/read/HighlightStyleDialog.kt",
-            "io/legado/app/ui/book/read/ReadBookActivity.kt",
             // RENDERHEX 批次（2026-12-14）：阅读页自绘件裸色已收口到默认皮肤色板槽，文件内 8 位 hex
             // 命中归零，按双向对账移出基线（unexpected 分支仍拦新增裸色值，断言未放宽）：
             //   ContentTextView / InkMoodView / ReadView / InkView。
@@ -230,9 +229,6 @@ class DesignTokenGuardTest {
             // 双向对账摘除（不是放宽断言：unexpected 分支仍会拦下任何新增裸色值）。曲线 / 时长本地副本见文件头 KDoc。
             "io/legado/app/ui/map/globe/astro/StarField.kt",
             "io/legado/app/ui/map/globe/terrain/FbmNoise.kt",
-            // D3：MapSilkWeave.kt 的 0x7fffffff 是 LCG 哈希掩码（非色值），与上两条同属地图伪随机批次；
-            // 登记基线避免误报，该文件颜色全部取自 ComponentPalette，无裸颜色字面量。
-            "io/legado/app/ui/map/MapSilkWeave.kt",
             "io/legado/app/ui/map/replay/BattleArrow.kt",
             "io/legado/app/ui/map/replay/ClashEffect.kt",
             "io/legado/app/ui/map/replay/PieceVisual.kt",
@@ -242,7 +238,9 @@ class DesignTokenGuardTest {
             //   InkDustView / InkPress / InkProgressLineView / InkShelfBar / InkSwitchView /
             //   InkThinProgress / InkTimelineView。
             // 仍留基线：InkPaperDrawable（纸纹白/墨/金叠加遮罩，待 D23 纸纹批次）、
-            // anima/RefreshProgressBar（透明黑默认值）、MapSilkWeave（LCG 哈希掩码）。
+            // anima/RefreshProgressBar（透明黑默认值）。
+            // MapSilkWeave 已改用具名 LCG_MASK 常量，8 位 hex 命中归零；ReadBookActivity 裸色随架构拆分收口，
+            // 两文件均按双向对账移出基线（unexpected 分支仍拦新增裸色）。
             "io/legado/app/ui/widget/InkPaperDrawable.kt",
             "io/legado/app/ui/widget/anima/RefreshProgressBar.kt",
         )

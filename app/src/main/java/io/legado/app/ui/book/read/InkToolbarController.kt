@@ -7,10 +7,12 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.compose.ui.graphics.toArgb
 import io.legado.app.R
 import io.legado.app.model.ReadBook
 import io.legado.app.ui.book.read.page.InkView
 import io.legado.app.ui.components.ComponentPalette
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.utils.dpToPx
 import io.legado.app.utils.toastOnUi
 import java.io.File
@@ -74,7 +76,7 @@ internal class InkToolbarController(private val activity: ReadBookActivity) {
         inkDotGray = inkDot(InkView.INK_GRAY, 12)
 
         inkWidthPreview = View(activity).apply {
-            setBackgroundColor(ComponentPalette.INK_PREVIEW_TRACK.toInt())
+            setBackgroundColor(ComponentTokens.inkPreviewTrack.toArgb())
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, 3.dpToPx(), Gravity.TOP or Gravity.CENTER_HORIZONTAL
             )
