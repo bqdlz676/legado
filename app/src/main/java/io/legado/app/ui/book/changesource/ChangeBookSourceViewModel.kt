@@ -34,6 +34,7 @@ import io.legado.app.utils.onEachIndexed
 import io.legado.app.utils.runCatchingCancellable
 import io.legado.app.utils.toastOnUi
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.withContext
 import io.legado.app.help.source.SuppressSourceNavigation
@@ -125,7 +126,8 @@ open class ChangeBookSourceViewModel(application: Application) : BaseViewModel(a
     val changeSourceProgress = _changeSourceProgress.asStateFlow()
     private var tocMapChapterCount = 0
     private val contentProcessor by lazy {
-        ContentProcessor.get(oldBook!!)
+        // oldBook 未就绪时给空名/空源的默认处理器，不在此非空断言。
+        ContentProcessor.get(oldBook?.name ?: "", oldBook?.origin ?: "")
     }
     private var searchCallback: SourceCallback? = null
     private var changeSourceTask: Coroutine<Triple<Book, List<BookChapter>, BookSource>>? = null
@@ -313,7 +315,8 @@ open class ChangeBookSourceViewModel(application: Application) : BaseViewModel(a
                 tocMap.clear()
                 bookMap.clear()
                 tocMapChapterCount = 0
-                bookSourceParts.add(appDb.bookSourceDao.getBookSourcePart(origin)!!)
+                val sourcePart = appDb.bookSourceDao.getBookSourcePart(origin) ?: return@withLock
+                bookSourceParts.add(sourcePart)
                 searchBooks.removeIf { it.origin == origin }
                 operationState.startTaskIfCurrent(operation) {
                     initSearchPool()
@@ -324,7 +327,7 @@ open class ChangeBookSourceViewModel(application: Application) : BaseViewModel(a
     }
 
     private fun search(operation: Long) {
-        task = viewModelScope.launch(searchPool!! + SuppressSourceNavigation) {
+        task = viewModelScope.launch((searchPool ?: Dispatchers.Default) + SuppressSourceNavigation) {
             flow {
                 for (bs in bookSourceParts) {
                     bs.getBookSource()?.let {
@@ -419,8 +422,10 @@ open class ChangeBookSourceViewModel(application: Application) : BaseViewModel(a
         book: Book,
         chapters: List<BookChapter>
     ) = coroutineScope {
-        val chapterIndex = if (fromReadBookActivity) {
-            BookHelp.getDurChapter(oldBook!!, chapters)
+        // oldBook 是 var 属性，Kotlin 不对其做智能转换；先绑局部非空副本供入参。
+        val prevBook = oldBook
+        val chapterIndex = if (fromReadBookActivity && prevBook != null) {
+            BookHelp.getDurChapter(prevBook, chapters)
         } else {
             chapters.lastIndex
         }
@@ -433,7 +438,11 @@ open class ChangeBookSourceViewModel(application: Application) : BaseViewModel(a
         val pair = try {
             val nextChapterUrl = chapters.getOrNull(chapterIndex + 1)?.url
             var content = WebBook.getContentAwait(source, book, bookChapter, nextChapterUrl, false)
-            content = contentProcessor.getContent(oldBook!!, bookChapter, content, false).toString()
+            content = if (prevBook != null) {
+                contentProcessor.getContent(prevBook, bookChapter, content, false).toString()
+            } else {
+                content
+            }
             val len = content.length
             len to "[${chapterIndex + 1}] ${title}\n字数：${len}"
         } catch (t: Throwable) {
@@ -578,7 +587,7 @@ open class ChangeBookSourceViewModel(application: Application) : BaseViewModel(a
     }
 
     private fun refreshList(books: List<SearchBook>, operation: Long) {
-        task = viewModelScope.launch(searchPool!! + SuppressSourceNavigation) {
+        task = viewModelScope.launch((searchPool ?: Dispatchers.Default) + SuppressSourceNavigation) {
             flow {
                 for (searchBook in books) {
                     emit(searchBook)
@@ -586,7 +595,8 @@ open class ChangeBookSourceViewModel(application: Application) : BaseViewModel(a
             }.onStart {
                 searchStateData.postValue(true)
             }.mapParallelSafe(threadCount) {
-                val source = appDb.bookSourceDao.getBookSource(it.origin)!!
+                // 源在搜索期间被删除时跳过该源，不整批崩。
+                val source = appDb.bookSourceDao.getBookSource(it.origin) ?: return@mapParallelSafe
                 withTimeout(60000L) {
                     loadBookInfo(source, it.toBook())
                 }
@@ -665,9 +675,9 @@ open class ChangeBookSourceViewModel(application: Application) : BaseViewModel(a
     ): Coroutine<Pair<List<BookChapter>, BookSource>> {
         return execute {
             val toc = tocMap[book.primaryStr()]
-            if (toc != null) {
-                val source = appDb.bookSourceDao.getBookSource(book.origin)
-                return@execute Pair(toc, source!!)
+            val cachedSource = appDb.bookSourceDao.getBookSource(book.origin)
+            if (toc != null && cachedSource != null) {
+                return@execute Pair(toc, cachedSource)
             }
             val result = getToc(book).getOrThrow()
             tocMap[book.primaryStr()] = result.first

@@ -148,8 +148,10 @@ class TTSReadAloudService : BaseReadAloudService() {
                 ensureActive()
                 if (!isCurrentPlayback(sessionId)) return@execute
                 val paragraphText = contentList[i]
-                val paragraph = paragraphs[i]
-                val firstOffset = if (i == startSpeak) startParagraphPos else 0
+                // 回调晚到/切章后下标可能越界：取不到段落即跳过本段，不直取下标。
+                val paragraph = paragraphs.getOrNull(i) ?: continue
+                val firstOffset = (if (i == startSpeak) startParagraphPos else 0)
+                    .coerceIn(0, paragraphText.length)
                 val text = paragraphText.substring(firstOffset)
                 if (text.matches(AppPattern.notReadAloudRegex)) continue
                 var chunkStart = paragraph.chapterPosition + firstOffset
@@ -291,7 +293,7 @@ class TTSReadAloudService : BaseReadAloudService() {
                     AppLog.putDebug("$TAG $msg")
                 }
                 if (textChapter != null) {
-                    if (contentList[nowSpeak].matches(AppPattern.notReadAloudRegex)) {
+                    if (contentList.getOrNull(nowSpeak)?.matches(AppPattern.notReadAloudRegex) == true) {
                         nextParagraph()
                     }
                     val position = utterancePosition(s)
@@ -357,8 +359,11 @@ class TTSReadAloudService : BaseReadAloudService() {
                     nextChapter(auto = true)
                     return
                 }
-                readAloudNumber = checkNotNull(textChapter).getParagraphs(readAloudByPage)[nowSpeak].chapterPosition
-            } while (contentList[nowSpeak].matches(AppPattern.notReadAloudRegex))
+                // 段落游标越界时收尾返回，不直取下标、不空转循环。
+                val nextParagraph = textChapter?.getParagraphs(readAloudByPage)?.getOrNull(nowSpeak)
+                    ?: return
+                readAloudNumber = nextParagraph.chapterPosition
+            } while (contentList.getOrNull(nowSpeak)?.matches(AppPattern.notReadAloudRegex) == true)
         }
 
         @Deprecated("Deprecated in Java")

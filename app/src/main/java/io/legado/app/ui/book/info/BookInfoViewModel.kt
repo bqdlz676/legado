@@ -364,7 +364,8 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
             webFiles.clear()
             val fileNameNoExtension = if (book.author.isBlank()) book.name
             else "${book.name} 作者：${book.author}"
-            book.downloadUrls!!.map {
+            val downloadUrls = book.downloadUrls ?: return@execute
+            downloadUrls.map {
                 val analyzeUrl = AnalyzeUrl(
                     it, source = bookSource,
                     coroutineContext = coroutineContext
@@ -396,17 +397,21 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
         bookSource ?: return
         execute {
             waitDialogData.postValue(true)
+            val currentBook = bookData.value ?: run {
+                AppLog.put("导入在线文件失败：书籍信息尚未加载")
+                return@execute
+            }
             if (webFile.isSupported) {
                 val book = LocalBook.importFileOnLine(
                     webFile.url,
-                    bookData.value!!.getExportFileName(webFile.suffix),
+                    currentBook.getExportFileName(webFile.suffix),
                     bookSource
                 )
                 changeToLocalBook(book)
             } else {
                 LocalBook.saveBookFile(
                     webFile.url,
-                    bookData.value!!.getExportFileName(webFile.suffix),
+                    currentBook.getExportFileName(webFile.suffix),
                     bookSource
                 )
             }
@@ -447,9 +452,13 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
     ) {
         execute {
             val suffix = archiveEntryName.substringAfterLast(".")
+            val currentBook = bookData.value ?: run {
+                AppLog.put("导入书籍失败：书籍信息尚未加载")
+                return@execute
+            }
             LocalBook.importArchiveFile(
                 archiveFileUri,
-                bookData.value!!.getExportFileName(suffix)
+                currentBook.getExportFileName(suffix)
             ) {
                 it.contains(archiveEntryName)
             }.first()

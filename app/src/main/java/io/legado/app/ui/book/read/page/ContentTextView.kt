@@ -1084,7 +1084,8 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
             page.lines.forEachIndexed { lineIndex, line ->
                 line.columns.forEachIndexed { columnIndex, column ->
                     if (column is TextBaseColumn) {
-                        column.highlightStyle = styles[lineIndex][columnIndex]
+                        // styles 形状与行列数不一致时按空样式兜底，短一不越界。
+                        column.highlightStyle = styles.getOrNull(lineIndex)?.getOrNull(columnIndex)
                     }
                 }
             }

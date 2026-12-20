@@ -73,6 +73,20 @@ object ReadAloud {
         BaseReadAloudService.restoreReadAloudFollow()
     }
 
+    /**
+     * 统一收口朗读服务启动：后台起服务被系统拒绝、机型权限受限等异常在此留痕并提示，
+     * 各入口共用同一套兜底口径，避免部分入口崩、部分入口静默降级。
+     */
+    private fun startCompat(context: Context, intent: Intent) {
+        try {
+            context.startForegroundServiceCompat(intent)
+        } catch (e: Exception) {
+            val msg = "启动朗读服务出错\n${e.localizedMessage}"
+            AppLog.put(msg, e)
+            context.toastOnUi(msg)
+        }
+    }
+
     private fun getReadAloudClass(): Class<*> {
         httpTTS = null
         val ttsEngine = ttsEngine
@@ -110,13 +124,7 @@ object ReadAloud {
         intent.putExtra("startPos", startPos)
         intent.putExtra("rewindToSentenceStart", rewindToSentenceStart)
         LogUtils.d("ReadAloud", intent.toString())
-        try {
-            context.startForegroundServiceCompat(intent)
-        } catch (e: Exception) {
-            val msg = "启动朗读服务出错\n${e.localizedMessage}"
-            AppLog.put(msg, e)
-            context.toastOnUi(msg)
-        }
+        startCompat(context, intent)
     }
 
     fun playByEventBus(
@@ -149,18 +157,12 @@ object ReadAloud {
             putExtra("paragraphBookUrl", ReadBook.book?.bookUrl)
             putExtra("paragraphChapterUrl", ReadBook.curTextChapter?.chapter?.url)
         }
-        try {
-            context.startForegroundServiceCompat(intent)
-        } catch (e: Exception) {
-            val msg = "启动朗读服务出错\n${e.localizedMessage}"
-            AppLog.put(msg, e)
-            context.toastOnUi(msg)
-        }
+        startCompat(context, intent)
     }
 
     fun changeParagraphChapter(context: Context, next: Boolean) {
         if (BaseReadAloudService.isRun && followReadAloudPosition) {
-            context.startForegroundServiceCompat(Intent(context, aloudClass).apply {
+            startCompat(context, Intent(context, aloudClass).apply {
                 action = ACTION_PARAGRAPH_CHAPTER
                 putExtra("next", next)
             })
@@ -179,7 +181,7 @@ object ReadAloud {
         if (BaseReadAloudService.isRun) {
             val intent = Intent(context, aloudClass)
             intent.action = IntentAction.pause
-            context.startForegroundServiceCompat(intent)
+            startCompat(context, intent)
         }
     }
 
@@ -187,7 +189,7 @@ object ReadAloud {
         if (BaseReadAloudService.isRun) {
             val intent = Intent(context, aloudClass)
             intent.action = IntentAction.resume
-            context.startForegroundServiceCompat(intent)
+            startCompat(context, intent)
         }
     }
 
@@ -195,7 +197,7 @@ object ReadAloud {
         if (BaseReadAloudService.isRun) {
             val intent = Intent(context, aloudClass)
             intent.action = IntentAction.stop
-            context.startForegroundServiceCompat(intent)
+            startCompat(context, intent)
         }
     }
 
@@ -203,7 +205,7 @@ object ReadAloud {
         if (BaseReadAloudService.isRun) {
             val intent = Intent(context, aloudClass)
             intent.action = IntentAction.prevParagraph
-            context.startForegroundServiceCompat(intent)
+            startCompat(context, intent)
         }
     }
 
@@ -211,7 +213,7 @@ object ReadAloud {
         if (BaseReadAloudService.isRun) {
             val intent = Intent(context, aloudClass)
             intent.action = IntentAction.nextParagraph
-            context.startForegroundServiceCompat(intent)
+            startCompat(context, intent)
         }
     }
 
@@ -219,7 +221,7 @@ object ReadAloud {
         if (BaseReadAloudService.isRun) {
             val intent = Intent(context, aloudClass)
             intent.action = IntentAction.prev
-            context.startForegroundServiceCompat(intent)
+            startCompat(context, intent)
         }
     }
 
@@ -227,7 +229,7 @@ object ReadAloud {
         if (BaseReadAloudService.isRun) {
             val intent = Intent(context, aloudClass)
             intent.action = IntentAction.next
-            context.startForegroundServiceCompat(intent)
+            startCompat(context, intent)
         }
     }
 
@@ -235,7 +237,7 @@ object ReadAloud {
         if (BaseReadAloudService.isRun) {
             val intent = Intent(context, aloudClass)
             intent.action = IntentAction.upTtsSpeechRate
-            context.startForegroundServiceCompat(intent)
+            startCompat(context, intent)
         }
     }
 
@@ -244,7 +246,7 @@ object ReadAloud {
             val intent = Intent(context, aloudClass)
             intent.action = IntentAction.setTimer
             intent.putExtra("minute", minute)
-            context.startForegroundServiceCompat(intent)
+            startCompat(context, intent)
         }
     }
 
@@ -253,7 +255,7 @@ object ReadAloud {
             val intent = Intent(context, aloudClass)
             intent.action = IntentAction.setChapterStop
             intent.putExtra("count", count)
-            context.startForegroundServiceCompat(intent)
+            startCompat(context, intent)
         }
     }
 

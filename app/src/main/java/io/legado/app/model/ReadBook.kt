@@ -1045,7 +1045,8 @@ object ReadBook : CoroutineScope by MainScope() {
         }
         if (durChapterIndex > 0) {
             val restartReadAloud = prepareReadAloudPageNavigation(syncReadAloudFollow)
-            durChapterPos = if (toLast) prevTextChapter?.lastReadLength ?: Int.MAX_VALUE else 0
+            // 上一章未缓存时位置回退 0，模型层自洽夹取，不落异常大值交给下游容忍。
+            durChapterPos = if (toLast) prevTextChapter?.lastReadLength ?: 0 else 0
             durChapterIndex--
             clearExpiredChapterLoadingJob()
             nextTextChapter?.invalidateHighlightRuleMatches()

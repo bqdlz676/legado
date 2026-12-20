@@ -149,13 +149,15 @@ class SearchContentViewModel(application: Application) : BaseViewModel(applicati
             return searchResultsWithinChapter
         }
         currentCoroutineContext().ensureActive()
-        chapter.title = when (AppConfig.chineseConverterType) {
+        // 繁简转换只用于本链展示，改局部变量，不回写 DB 实体标题，避免污染目录与进度比对。
+        val chapterTitle = when (AppConfig.chineseConverterType) {
             1 -> ChineseUtils.t2s(chapter.title)
             2 -> ChineseUtils.s2t(chapter.title)
             else -> chapter.title
         }
         currentCoroutineContext().ensureActive()
-        val processed = contentProcessor!!.getContent(
+        val processor = contentProcessor ?: return searchResultsWithinChapter
+        val processed = processor.getContent(
             book, chapter, chapterContent, useReplace = options.replace
         )
         val (mContent, titleLength) = if (options.scope == ContentSearchScope.ALL) {
@@ -178,7 +180,7 @@ class SearchContentViewModel(application: Application) : BaseViewModel(applicati
             val result = SearchResult(
                 resultCountWithinChapter = index,
                 resultText = construct.second,
-                chapterTitle = chapter.title,
+                chapterTitle = chapterTitle,
                 query = query,
                 chapterIndex = chapter.index,
                 queryIndexInResult = construct.first,

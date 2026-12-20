@@ -100,6 +100,10 @@ internal fun shouldLoadDetachedParagraphChapter(
     alreadyLoading: Boolean,
 ): Boolean = waiting && !following && !alreadyLoading
 
+/** 朗读段落游标夹取：空列表返回 -1，否则夹到 0..lastIndex，避免 -1/越界下标。 */
+internal fun clampSpeechIndex(index: Int, size: Int): Int =
+    if (size <= 0) -1 else index.coerceIn(0, size - 1)
+
 internal fun findReadAloudSentenceStart(text: String, visibleOffset: Int): Int {
     if (text.isEmpty()) return 0
     val limit = visibleOffset.coerceIn(0, text.length)
@@ -462,6 +466,9 @@ abstract class BaseReadAloudService : BaseService(),
                 cover = it
                 upReadAloudNotification()
             }
+        }.onError {
+            // 封面失败保留默认位图，失败原因落日志便于排查，不静默吞掉。
+            AppLog.put("朗读封面加载失败\n${it.localizedMessage}", it)
         }
     }
 
@@ -613,17 +620,29 @@ abstract class BaseReadAloudService : BaseService(),
                 .split("\n")
                 .filter { it.isNotEmpty() }
             var readAloudNumber = textChapter.getReadLength(pageIndex) + startPos
+            val rewindParagraphs = textChapter.paragraphs
+            if (rewindParagraphs.isEmpty()) return@execute
             if (shouldRewindReadAloudToSentenceStart(rewindToSentenceStart, toLast)) {
-                val paragraphIndex = textChapter.getParagraphNum(readAloudNumber + 1, false) - 1
-                val paragraph = textChapter.paragraphs[paragraphIndex]
+                // getParagraphNum 找不到时返回 -1，下标需夹取到段落数组范围内再取值。
+                val paragraphIndex = clampSpeechIndex(
+                    textChapter.getParagraphNum(readAloudNumber + 1, false) - 1,
+                    rewindParagraphs.size
+                )
+                val paragraph = rewindParagraphs.getOrNull(paragraphIndex) ?: return@execute
                 val sentenceStart = findReadAloudSentenceStart(
                     paragraph.text, readAloudNumber - paragraph.chapterPosition
                 )
                 readAloudNumber = paragraph.chapterPosition + sentenceStart
             }
             if (toLast) readAloudNumber = textChapter.getLastParagraphPosition()
-            val nowSpeak = textChapter.getParagraphNum(readAloudNumber + 1, readAloudByPage) - 1
-            val pos = readAloudNumber - textChapter.getParagraphs(readAloudByPage)[nowSpeak].chapterPosition
+            val speakParagraphs = textChapter.getParagraphs(readAloudByPage)
+            if (speakParagraphs.isEmpty()) return@execute
+            val nowSpeak = clampSpeechIndex(
+                textChapter.getParagraphNum(readAloudNumber + 1, readAloudByPage) - 1,
+                speakParagraphs.size
+            )
+            val speakParagraph = speakParagraphs.getOrNull(nowSpeak) ?: return@execute
+            val pos = readAloudNumber - speakParagraph.chapterPosition
             val prepared = PreparedReadAloud(
                 textChapter = textChapter,
                 pageIndex = textChapter.getPageIndexByCharIndex(readAloudNumber),
@@ -722,13 +741,17 @@ abstract class BaseReadAloudService : BaseService(),
             playStop()
             do {
                 nowSpeak--
-                readAloudNumber -= contentList[nowSpeak].length + 1 + paragraphStartPos
+                val current = contentList.getOrNull(nowSpeak) ?: break
+                readAloudNumber -= current.length + 1 + paragraphStartPos
                 paragraphStartPos = 0
-            } while (contentList[nowSpeak].matches(AppPattern.notReadAloudRegex))
+                // 段首命中跳过规则时下限锁在 0，避免游标下溢到 -1。
+            } while (nowSpeak > 0 && current.matches(AppPattern.notReadAloudRegex))
             textChapter?.let {
                 if (readAloudByPage) {
                     val paragraphs = it.getParagraphs(true)
-                    if (!paragraphs[nowSpeak].isParagraphEnd) readAloudNumber++
+                    paragraphs.getOrNull(nowSpeak)?.let { paragraph ->
+                        if (!paragraph.isParagraphEnd) readAloudNumber++
+                    }
                 }
                 if (readAloudNumber < it.getReadLength(pageIndex)) {
                     pageIndex--
@@ -750,13 +773,16 @@ abstract class BaseReadAloudService : BaseService(),
         }
         if (nowSpeak < contentList.size - 1) {
             playStop()
-            readAloudNumber += contentList[nowSpeak].length.plus(1) - paragraphStartPos
+            val currentLength = contentList.getOrNull(nowSpeak)?.length ?: 0
+            readAloudNumber += currentLength + 1 - paragraphStartPos
             paragraphStartPos = 0
             nowSpeak++
             textChapter?.let {
                 if (readAloudByPage) {
                     val paragraphs = it.getParagraphs(true)
-                    if (!paragraphs[nowSpeak].isParagraphEnd) readAloudNumber--
+                    paragraphs.getOrNull(nowSpeak)?.let { paragraph ->
+                        if (!paragraph.isParagraphEnd) readAloudNumber--
+                    }
                 }
                 if (pageIndex + 1 < it.pageSize
                     && readAloudNumber >= it.getReadLength(pageIndex + 1)
@@ -809,9 +835,8 @@ abstract class BaseReadAloudService : BaseService(),
             while (isActive) {
                 delay(60000)
                 if (!pause) {
-                    if (timeMinute >= 0) {
-                        timeMinute--
-                    }
+                    // setTimer 已把分钟夹取到 0..180，不存在负值路径，无需再判 >= 0。
+                    timeMinute--
                     if (timeMinute == 0) {
                         ReadAloud.stop(this@BaseReadAloudService)
                         postEvent(EventBus.READ_ALOUD_DS, timeMinute)
@@ -933,9 +958,9 @@ abstract class BaseReadAloudService : BaseService(),
         nTitle += ": ${ReadBook.book?.name}"
         val metadata = MediaMetadataCompat.Builder()
             .putBitmap(MediaMetadataCompat.METADATA_KEY_ART, cover)
-            .putText(MediaMetadataCompat.METADATA_KEY_TITLE, ReadBook.curTextChapter?.title ?: "null")
+            .putText(MediaMetadataCompat.METADATA_KEY_TITLE, ReadBook.curTextChapter?.title ?: "")
             .putText(MediaMetadataCompat.METADATA_KEY_ARTIST, nTitle)
-            .putText(MediaMetadataCompat.METADATA_KEY_ALBUM, ReadBook.book?.author ?: "null")
+            .putText(MediaMetadataCompat.METADATA_KEY_ALBUM, ReadBook.book?.author ?: "")
             .build()
         mediaSessionCompat.setMetadata(metadata)
     }
