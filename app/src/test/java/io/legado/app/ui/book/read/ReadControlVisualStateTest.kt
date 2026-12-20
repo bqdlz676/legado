@@ -16,8 +16,11 @@ class ReadControlVisualStateTest {
         val panels = readProjectFile(
             "src/main/java/io/legado/app/ui/book/read/ink/InkReaderPanels.kt"
         )
+        // 拆6 后章导航闸门业务体纯搬移到 ChromeMenuController；断言源并入该控制器，仍是生产源字面量。
         val activity = readProjectFile(
             "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
+        ) + "\n" + readProjectFile(
+            "src/main/java/io/legado/app/ui/book/read/ChromeMenuController.kt"
         )
 
         // 章前按钮：旧 tvPre 落点；回调与禁用闸门与旧壳一致。
