@@ -76,7 +76,9 @@ class ReadAloudSentenceStartTest {
         assertTrue(readAloud.contains("intent.putExtra(\"rewindToSentenceStart\", rewindToSentenceStart)"))
         assertTrue(rewind.contains("findReadAloudSentenceStart("))
         assertTrue(rewind.contains("readAloudNumber = paragraph.chapterPosition + sentenceStart"))
-        assertTrue(rewind.contains("getParagraphs(readAloudByPage)[nowSpeak].chapterPosition"))
+        // 阅读域修复把句首回退段改为夹取下标后取段（避免 getParagraphNum 返回 -1 时越界），断言随之对齐。
+        assertTrue(rewind.contains("rewindParagraphs.getOrNull(paragraphIndex)"))
+        assertTrue(rewind.contains("clampSpeechIndex("))
         val pagePreparation = service.substringAfter("private fun newReadAloud(")
             .substringBefore("@SuppressLint(\"WakelockTimeout\")")
         val cursorIndex = pagePreparation.indexOf("readAloudChapterStart = readAloudNumber")
