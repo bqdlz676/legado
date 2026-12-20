@@ -69,7 +69,6 @@ public class PackageDocumentReader extends PackageDocumentBase {
             throw new RuntimeException(e);
         }
 
-        //resources = fixHrefs(packageHref, resources);
         readGuide(packageDocument, epubReader, book, resources);
 
         // Books sometimes use non-identifier ids. We map these here to legal ones
@@ -173,7 +172,6 @@ public class PackageDocumentReader extends PackageDocumentBase {
         }
         List<Element> ensuredElements = ensureImageInfo(resources, manifestElement, packagePath, packageDocument);
         for (Element itemElement : ensuredElements) {
-//            Element itemElement = ;
             String id = DOMUtil
                     .getAttribute(itemElement, NAMESPACE_OPF, OPFAttributes.id);
             String href = DOMUtil

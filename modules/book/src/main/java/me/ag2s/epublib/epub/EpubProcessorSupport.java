@@ -92,7 +92,6 @@ public class EpubProcessorSupport {
             factory.setValidating(true);
             result = factory.newSerializer();
 
-            //result = new KXmlSerializer();
             result.setFeature(
                     "http://xmlpull.org/v1/doc/features.html#indent-output", true);
             result.setOutput(out);

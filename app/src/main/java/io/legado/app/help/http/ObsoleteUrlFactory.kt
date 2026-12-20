@@ -141,7 +141,6 @@ class ObsoleteUrlFactory(private var client: OkHttpClient) : URLStreamHandlerFac
         var call: Call? = null
 
         /** Like the superclass field of the same name, but a long and available on all platforms.  */
-        //var fixedContentLength = -1L
 
         // These fields are guarded by lock.
         private val lock = Any()

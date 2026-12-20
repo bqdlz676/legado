@@ -29,7 +29,6 @@ import json
 import os
 import re
 import sys
-import tempfile
 import zipfile
 from datetime import datetime, timezone
 

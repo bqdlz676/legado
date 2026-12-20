@@ -41,7 +41,6 @@ class PermissionActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val rationale = intent.getStringExtra(KEY_RATIONALE)
-//        val requestCode = intent.getIntExtra(KEY_INPUT_PERMISSIONS_CODE, 1000)
         // extra 可能在进程重建或外部进入时缺失；缺失则关闭页面，不强解包崩
         val permissions = intent.getStringArrayExtra(KEY_INPUT_PERMISSIONS) ?: run {
             AppLog.putDebug("权限页缺少 $KEY_INPUT_PERMISSIONS extra，关闭页面")

@@ -11,7 +11,6 @@
 
 幂等：连跑两次主表与未解表字节不变；前缀区段 sha256 在报告中与入库前快照比对。
 """
-import hashlib
 import os
 import re
 import sys

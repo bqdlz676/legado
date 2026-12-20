@@ -41,7 +41,6 @@ import re
 import shutil
 import sys
 from datetime import datetime
-from pathlib import Path
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(REPO_ROOT, "app", "src", "main", "assets")

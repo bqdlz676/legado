@@ -29,7 +29,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.legado.app.help.candlelight.CandleA11y
 import io.legado.app.help.candlelight.CandlelightAmbience
 import io.legado.app.help.candlelight.CandlelightAxis

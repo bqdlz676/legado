@@ -40,7 +40,6 @@ let wsOnMessage: typeof WebSocket.prototype.onmessage = () => {}
 export const setWebsocketOnMessage = (callback: typeof wsOnMessage) =>
   (wsOnMessage = callback)
 export const setWebsocketOnError = (callback: typeof wsOnError) => {
-  //WebSocket.prototype.onerror = callback
   wsOnError = callback
 }
 

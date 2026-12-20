@@ -12,7 +12,6 @@
 用法：python3 data_scripts/check-selftest-coverage.py [--write-baseline]
 """
 import json
-import os
 import pathlib
 import re
 import subprocess

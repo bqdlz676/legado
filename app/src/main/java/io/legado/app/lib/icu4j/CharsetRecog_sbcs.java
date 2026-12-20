@@ -23,7 +23,6 @@ abstract class CharsetRecog_sbcs extends CharsetRecognizer {
     abstract String getName();
 
     static class NGramParser {
-        //        private static final int N_GRAM_SIZE = 3;
         private static final int N_GRAM_MASK = 0xFFFFFF;
 
         protected int byteIndex = 0;

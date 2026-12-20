@@ -42,8 +42,6 @@ public class ResourceUtil {
         }
         String html = model.replace("{title}", title)
                 .replace("{ori_title}", ori_title)
-                //.replace("{title_part1}", title_part1)
-                //.replace("{title_part2}", title_part2)
                 .replace("{content}", StringUtil.formatHtml(txt));
         return new Resource(html.getBytes(), href);
     }
