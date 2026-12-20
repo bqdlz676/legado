@@ -131,7 +131,7 @@ class ReaderMenuShellMigrationTest {
         val activity = activitySource()
 
         assertTrue(chrome.contains("sourceLabel"))
-        assertTrue(activity.contains("popupActionMenu(this)"))
+        assertTrue(activity.contains("popupActionMenu(activity)"))
         // 轻菜单四项照旧壳：登录 / 本章付费 / 编辑书源 / 禁用书源。
         assertTrue(activity.contains("R.string.login"))
         assertTrue(activity.contains("R.string.chapter_pay"))
@@ -168,8 +168,11 @@ class ReaderMenuShellMigrationTest {
         "src/main/java/io/legado/app/ui/book/read/ink/InkReaderChrome.kt"
     )
 
-    private fun activitySource() = readProjectFile(
+    // 拆6 后壳菜单/亮度域业务体纯搬移到 ChromeMenuController；断言源合并两处，仍是读生产源字面量、不做自比。
+    private fun activitySource(): String = readProjectFile(
         "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
+    ) + "\n" + readProjectFile(
+        "src/main/java/io/legado/app/ui/book/read/ChromeMenuController.kt"
     )
 
     private fun readProjectFile(pathInApp: String): String = projectFile(pathInApp).readText()
