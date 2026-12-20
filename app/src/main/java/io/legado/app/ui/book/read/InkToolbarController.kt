@@ -1,6 +1,8 @@
 package io.legado.app.ui.book.read
 
 import android.content.res.ColorStateList
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -16,6 +18,10 @@ import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.utils.dpToPx
 import io.legado.app.utils.toastOnUi
 import java.io.File
+import java.util.concurrent.Callable
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Future
+import java.util.concurrent.TimeUnit
 
 /**
  * 墨笔工具条与辉光控制器：手写批注模式进出、四色 / 线宽滑杆 / 橡皮撤销完成按钮、
@@ -25,7 +31,16 @@ import java.io.File
 internal class InkToolbarController(private val activity: ReadBookActivity) {
 
     internal var isInkMode: Boolean = false
+    // 最近一次请求加载的页 key；主线程读写，后台回灌时据此丢弃过期结果
     private var inkLoadedKey: String? = null
+    // 视图里墨迹实际所属的页 key；仅主线程在回灌成功后回填，供落盘时对口径
+    private var viewKey: String? = null
+    // 页面已销毁收口标记：在途读盘回灌据此丢弃，不再触碰已销毁视图
+    private var closed = false
+
+    // 复用仓内既有单线程执行器：写盘/读盘按提交顺序串行排队，杜绝并发覆盖与乱序回灌
+    private val ioExecutor: ExecutorService get() = ReadBook.executor
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     private lateinit var inkDotRed: View
     private lateinit var inkDotBlue: View
@@ -195,20 +210,56 @@ internal class InkToolbarController(private val activity: ReadBookActivity) {
     fun loadInk() {
         val key = inkKey()
         inkLoadedKey = key
-        val dir = File(activity.filesDir, "ink").apply { mkdirs() }
-        val f = File(dir, "$key.json")
-        activity.inkView.fromJson(if (f.exists()) f.readText() else null)
+        ioExecutor.execute {
+            val dir = File(activity.filesDir, "ink").apply { mkdirs() }
+            val f = File(dir, "$key.json")
+            val json = if (f.exists()) f.readText() else null
+            // 反序列化也放后台：主线程只做灌视图，翻页热路径不再解析 JSON
+            val parsed = activity.inkView.parseStrokes(json)
+            mainHandler.post {
+                // 已销毁、已退出墨笔模式，或快速翻页/章节切换后 key 已变：丢弃过期回灌，防止错页串墨
+                if (closed || !isInkMode || inkLoadedKey != key) return@post
+                activity.inkView.applyStrokes(parsed)
+                viewKey = key
+            }
+        }
     }
 
     fun saveInk() {
-        val key = inkLoadedKey ?: return
-        val dir = File(activity.filesDir, "ink").apply { mkdirs() }
-        val f = File(dir, "$key.json")
-        if (activity.inkView.hasInk()) {
-            f.writeText(activity.inkView.toJson())
-        } else if (f.exists()) {
-            f.delete()
+        submitSave()
+    }
+
+    /** 提交一次后台落盘；返回 Future 供销毁路径 join 最末次写，不丢墨迹 */
+    private fun submitSave(): Future<*>? {
+        val key = viewKey ?: inkLoadedKey ?: return null
+        // 主线程只取有无墨迹标记与笔画深快照；序列化与磁盘 IO 均在后台串行队列完成
+        val hasInk = activity.inkView.hasInk()
+        val snapshot = if (hasInk) activity.inkView.snapshotStrokes() else null
+        // 视图尚未回灌到本页时（加载在途）不动旧文件，避免空屏误删上一页已落盘墨迹
+        val viewReady = viewKey != null
+        return ioExecutor.submit(Callable<Unit> {
+            val dir = File(activity.filesDir, "ink").apply { mkdirs() }
+            val f = File(dir, "$key.json")
+            if (hasInk && snapshot != null) {
+                f.writeText(activity.inkView.strokesToJson(snapshot))
+            } else if (viewReady && f.exists()) {
+                f.delete()
+            }
+        })
+    }
+
+    /** 退出页面收口：提交最末次落盘并等待其完成，保证墨迹不丢；只等本次写，不把读盘反序列化压回主线程 */
+    fun close() {
+        closed = true
+        if (isInkMode) {
+            val future = submitSave()
+            try {
+                future?.get(CLOSE_FLUSH_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+            } catch (_: Exception) {
+                // 销毁路径不阻塞：超时或中断即放弃等待，队列任务仍在后台跑完
+            }
         }
+        mainHandler.removeCallbacksAndMessages(null)
     }
 
     private companion object {
@@ -221,5 +272,8 @@ internal class InkToolbarController(private val activity: ReadBookActivity) {
         const val GLOW_FADE_IN_DURATION_MS = 90L
         const val GLOW_FADE_OUT_DURATION_MS = 120L
         const val GLOW_PEAK_ALPHA = 0.16f
+
+        // 销毁收口等待最末次落盘的超时（ms）：防止 IO 异常拖住销毁路径，超时即放弃等待
+        const val CLOSE_FLUSH_TIMEOUT_MS = 2000L
     }
 }

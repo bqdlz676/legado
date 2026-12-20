@@ -2321,7 +2321,8 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
 
     override fun onDestroy() {
-        if (inkToolbarController.isInkMode) inkToolbarController.saveInk()
+        // 收口墨笔后台落盘：最末次写在控制器内 join 兜底，不再在主线程同步序列化写盘
+        inkToolbarController.close()
         paragraphController.onDestroySessionReset()
         super.onDestroy()
         reviewDetailController?.close()
