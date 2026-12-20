@@ -87,7 +87,7 @@ data class FileDoc(
 
         fun fromUri(uri: Uri, isDir: Boolean): FileDoc {
             if (uri.isContentScheme()) {
-                val doc = if (isDir) {
+                val doc = (if (isDir) {
                     DocumentFile.fromTreeUri(appCtx, uri)
                 } else if (uri.host == "downloads") {
                     val query = DownloadManager.Query()
@@ -106,7 +106,7 @@ data class FileDoc(
                     }
                 } else {
                     DocumentFile.fromSingleUri(appCtx, uri)
-                } ?: FileDoc("", isDir, 0, 0, uri)
+                }) ?: return FileDoc("", isDir, 0, 0, uri)
                 return FileDoc(doc.name ?: "", isDir, doc.length(), doc.lastModified(), doc.uri)
             }
             val file = File(uri.path!!)

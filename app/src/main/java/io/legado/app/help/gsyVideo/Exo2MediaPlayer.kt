@@ -64,7 +64,7 @@ class Exo2MediaPlayer(context: Context) : IjkExo2MediaPlayer(context) {
                 mLoadControl = DecoderConfig.createLoadControl()
             }
             mInternalPlayer =
-                ExoPlayer.Builder(mAppContext, mRendererFactory).setLooper(Looper.myLooper())
+                ExoPlayer.Builder(mAppContext, mRendererFactory).setLooper(Looper.myLooper() ?: Looper.getMainLooper())
                     .setTrackSelector(mTrackSelector).setLoadControl(mLoadControl)
                     .setMediaSourceFactory(
                         DefaultMediaSourceFactory(
