@@ -43,9 +43,7 @@ class NativeReviewProviderSourceTest {
 
     @Test
     fun `summary providers stay scoped to their chapter`() {
-        val source = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
-        ).readText().normalizeLines()
+        val source = readerSource()
         val applyBlock = source.substringAfter("private fun applyReviewSummary(")
             .substringBefore("private fun prefetchAdjacentReviewSummary(")
 
@@ -77,12 +75,7 @@ class NativeReviewProviderSourceTest {
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
             .normalizeLines()
-        val layout = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayout.kt"
-        ).readText().lines()
-            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
-            .normalizeLines()
+        val layout = layoutSource()
         val refreshBlock = provider.substringAfter(
             "private fun refreshReviewColumns(textChapter: TextChapter?)"
         ).substringBefore("fun getReviewCount(")
@@ -127,7 +120,24 @@ class NativeReviewProviderSourceTest {
         assertTrue(visibleRectBlock.contains("visibleBottom.toFloat() + 10f.dpToPx()"))
     }
 
+    private fun layoutSource(): String = listOf(
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayout.kt",
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutCommon.kt",
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutHtmlStrategy.kt",
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutTextStrategy.kt",
+    ).joinToString("\n") { path ->
+        projectFile(path).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+    }.normalizeLines()
+
     private fun String.normalizeLines(): String = replace("\r\n", "\n")
+
+    /** 评论摘要子系统已拆到 ReviewSummaryCoordinator.kt：拼读同包两件，断言不放松。 */
+    private fun readerSource(): String = listOf(
+        "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt",
+        "src/main/java/io/legado/app/ui/book/read/ReviewSummaryCoordinator.kt",
+    ).joinToString("\n") { projectFile(it).readText() }.normalizeLines()
 
     private fun projectFile(pathInApp: String): File {
         return listOf(File(pathInApp), File("app/$pathInApp"))

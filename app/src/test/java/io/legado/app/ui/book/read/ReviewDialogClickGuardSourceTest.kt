@@ -14,11 +14,9 @@ class ReviewDialogClickGuardSourceTest {
 
     @Test
     fun reviewClickUsesVisibleStateGuardAndThrottle() {
-        val activity = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
-        ).readText()
+        val activity = readerSource()
         val clickBlock = activity.substringAfter("override fun onReviewClick(")
-            .substringBefore("private fun loadReviewSummaryIfNeeded(")
+            .substringBefore("fun loadReviewSummaryIfNeeded(")
 
         // 可见态守卫替代旧 fragmentManager.isStateSaved / findFragmentByTag / isRemoving
         assertTrue(clickBlock.contains("reviewDetailController != null"))
@@ -43,6 +41,11 @@ class ReviewDialogClickGuardSourceTest {
         assertTrue(reviewBlock.contains("if (!debounceClick)"))
         assertTrue(reviewBlock.contains("callBack.onReviewClick("))
     }
+
+    private fun readerSource(): String = listOf(
+        "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt",
+        "src/main/java/io/legado/app/ui/book/read/ReviewSummaryCoordinator.kt",
+    ).joinToString("\n") { projectFile(it).readText() }
 
     private fun projectFile(pathInApp: String): File {
         return listOf(File(pathInApp), File("app/$pathInApp"))

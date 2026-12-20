@@ -46,9 +46,7 @@ class ManualHighlightRenderTest {
 
     @Test
     fun `layout captures the exact raw title prefix before body content`() {
-        val layout = readProjectFile(
-            "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayout.kt"
-        )
+        val layout = layoutSource()
         val capture = layout.indexOf("textChapter.layoutTitleLength =")
         val body = layout.indexOf("contents.forEach")
 
@@ -344,6 +342,13 @@ class ManualHighlightRenderTest {
         assertTrue(image.contains("override val positionLength: Int = 1"))
         assertTrue(content.contains("line.columns.map { it.positionLength }"))
     }
+
+    private fun layoutSource(): String = listOf(
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayout.kt",
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutCommon.kt",
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutHtmlStrategy.kt",
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutTextStrategy.kt",
+    ).joinToString("\n") { readProjectFile(it) }
 
     private fun readProjectFile(pathInApp: String): String {
         return sequenceOf(File(pathInApp), File("app/$pathInApp"))

@@ -43,13 +43,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import android.content.res.ColorStateList
 import android.util.AttributeSet
 import android.util.Xml
 import android.widget.FrameLayout
 import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
 import com.jaredrummler.android.colorpicker.ColorPickerDialog
 import com.jaredrummler.android.colorpicker.ColorPickerDialogListener
@@ -65,15 +62,12 @@ import io.legado.app.constant.EventBus
 import io.legado.app.constant.PreferKey
 import io.legado.app.constant.Status
 import io.legado.app.data.appDb
-import io.legado.app.data.entities.BaseSource
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.replaceBookAfterSourceChange
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.data.entities.BookHighlight
 import io.legado.app.data.entities.BookProgress
 import io.legado.app.data.entities.BookSource
-import io.legado.app.data.entities.Bookmark
-import io.legado.app.data.entities.rule.ReviewRule
 import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.AppWebDav
 import io.legado.app.help.HanConv
@@ -104,7 +98,6 @@ import io.legado.app.help.annot.AnnotationProvider
 import io.legado.app.ui.book.read.annot.AnnotationBarState
 import io.legado.app.ui.book.read.annot.AnnotationBottomBar
 import io.legado.app.ui.book.read.annot.AnnotationEditionPanel
-import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.help.source.getSourceType
@@ -122,9 +115,6 @@ import io.legado.app.model.ParagraphTtsStopped
 import io.legado.app.model.analyzeRule.AnalyzeRule
 import io.legado.app.model.analyzeRule.AnalyzeRule.Companion.setChapter
 import io.legado.app.model.analyzeRule.AnalyzeRule.Companion.setCoroutineContext
-import io.legado.app.model.analyzeRule.AnalyzeUrl
-import io.legado.app.model.analyzeRule.ReviewRuleParser
-import io.legado.app.model.jsSource.JsSourceReview
 import io.legado.app.utils.GSON
 import io.legado.app.utils.fromJsonObject
 import io.legado.app.utils.isJsonObject
@@ -241,10 +231,7 @@ import kotlinx.coroutines.Dispatchers.Main
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
@@ -252,7 +239,6 @@ import com.script.rhino.runScriptWithContext
 import io.legado.app.model.analyzeRule.AnalyzeUrl.Companion.paramPattern
 import io.legado.app.ui.login.SourceLoginJsExtensions
 import io.legado.app.ui.association.ImportBookSourceDialog
-import java.io.File
 import java.io.StringReader
 import org.xmlpull.v1.XmlPullParser
 
@@ -298,7 +284,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         registerForActivityResult(StartActivityContract(BookSourceEditActivity::class.java)) {
             if (it.resultCode == RESULT_OK) {
                 viewModel.upBookSource {
-                    resetReviewSummaryState()
+                    reviewSummaryCoordinator.resetReviewSummaryState()
                     ReadBook.loadContent(resetPageOffset = false)
                     upMenuView()
                 }
@@ -347,16 +333,11 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
     private var menu: Menu? = null
     private var backupJob: Job? = null
-    private var bookmarkJob: Job? = null
     private var replacePreviewJob: Job? = null
     private var openSearchJob: Job? = null
     private var searchJumpJob: Job? = null
     private var searchJumpGeneration = 0L
     private var replacePreviewGeneration = 0L
-    private val bookmarkToggleMutex = Mutex()
-    private var bookmarkTogglePending = false
-    private var bookmarkBookKey: Pair<String, String>? = null
-    private var bookmarks: List<Bookmark> = emptyList()
     private var tts: TTS? = null
     val textActionMenu: TextActionMenu by lazy {
         TextActionMenu(this, this)
@@ -367,6 +348,11 @@ class ReadBookActivity : BaseReadBookActivity(),
      * 不滚动正文、不改写选中 / 下划线。Compose 覆盖层在 [onActivityCreated] 挂载。
      */
     private val readerSheetState = ReaderSheetState()
+
+    /** 按域拆出的子系统控制器：评论摘要 / 书签 / 墨笔工具条，装配与回调仍归本 Activity。 */
+    private val reviewSummaryCoordinator = ReviewSummaryCoordinator(this)
+    private val bookmarkController = BookmarkController(this)
+    private val inkToolbarController = InkToolbarController(this)
 
     // ── Compose 壳镜像：章 / 页 / 进度 / 日夜真值仍在 ReadBook / ReadBookConfig / AppConfig，
     // 这里只做组合回灌；不新增 VM 依赖，回调从本 Activity 既有方法透传。 ──
@@ -443,17 +429,17 @@ class ReadBookActivity : BaseReadBookActivity(),
     // textMenuPosition → cursorLeft/cursorRight → readMenu → searchMenu → navigationBar →
     // 朗读浮条容器 → inkToolbar。
     /** 排版引擎承载视图（内部持冻结 PageView），不改动其内部，仅经 AndroidView 包裹上屏。 */
-    private val readView: ReadView by lazy { ReadView(this, emptyAttrs) }
+    internal val readView: ReadView by lazy { ReadView(this, emptyAttrs) }
     private val inkMood: InkMoodView by lazy {
         InkMoodView(this).apply {
             isClickable = false
             isFocusable = false
         }
     }
-    private val paragraphReadView: ParagraphReadView by lazy {
+    internal val paragraphReadView: ParagraphReadView by lazy {
         ParagraphReadView(this).apply { visibility = View.GONE }
     }
-    private val inkView: InkView by lazy {
+    internal val inkView: InkView by lazy {
         InkView(this).apply { visibility = View.GONE }
     }
     /** 文本动作菜单 / 高亮动作菜单的 0 尺寸不可见锚点 View。 */
@@ -483,18 +469,6 @@ class ReadBookActivity : BaseReadBookActivity(),
     override val navigationBar: View by lazy { View(this) }
     /** 朗读浮条父容器；浮条本体由 ReadAloudControls 内部承载，宿主只提供挂靠父级。 */
     private val aloudFloatBarHost: FrameLayout by lazy { FrameLayout(this) }
-
-    // 手写批注工具条（原 ink_toolbar）内联子项。
-    private lateinit var inkDotRed: View
-    private lateinit var inkDotBlue: View
-    private lateinit var inkDotYellow: View
-    private lateinit var inkDotGray: View
-    private lateinit var inkWidthPreview: View
-    private lateinit var inkWidthLine: View
-    private lateinit var inkBtnEraser: TextView
-    private lateinit var inkBtnUndo: TextView
-    private lateinit var inkBtnDone: TextView
-    private val inkToolbar: LinearLayout by lazy { buildInkToolbar() }
     // endregion
 
     override val isInitFinish: Boolean get() = viewModel.isInitFinish
@@ -563,18 +537,8 @@ class ReadBookActivity : BaseReadBookActivity(),
             readMenu.upSeekBar()
         }
     }
-    private var reviewSummaryAppliedKey: String? = null
-    private var reviewSummaryLoadingKey: String? = null
     private var lastReviewDialogRequestAt = 0L
     private var reviewDetailController: ReviewDetailController? = null
-    private var reviewSummaryRequestToken = 0L
-    private val reviewSummaryCache = object :
-        LinkedHashMap<String, ReviewRuleParser.SummaryResult>(8, 0.75f, true) {
-        override fun removeEldestEntry(
-            eldest: MutableMap.MutableEntry<String, ReviewRuleParser.SummaryResult>
-        ): Boolean = size > 5
-    }
-    private val reviewSummaryPrefetchingKeys = HashSet<String>()
 
     //恢复跳转前进度对话框的交互结果
     private var confirmRestoreProcess: Boolean? = null
@@ -583,7 +547,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
     private var justInitData: Boolean = false
     private var syncDialog: AlertDialog? = null
-    private var paragraphModeActive = false
+    internal var paragraphModeActive = false
     private var pausedParagraphViewport: ParagraphReadView.Viewport? = null
     private data class SpokenLocation(val bookUrl: String, val chapterUrl: String, val itemId: String)
     private var pausedSpokenLocation: SpokenLocation? = null
@@ -751,7 +715,7 @@ class ReadBookActivity : BaseReadBookActivity(),
                 )
                 AndroidView(factory = { aloudFloatBarHost }, modifier = Modifier.fillMaxSize())
                 AndroidView(
-                    factory = { inkToolbar },
+                    factory = { inkToolbarController.toolbar },
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 48.dp),
                 )
 
@@ -1297,8 +1261,8 @@ class ReadBookActivity : BaseReadBookActivity(),
         paragraphBookOnPause = null
         setIntent(intent)
         editingHighlight = null
-        resetBookmarkObserver()
-        resetReviewSummaryState()
+        bookmarkController.resetBookmarkObserver()
+        reviewSummaryCoordinator.resetReviewSummaryState()
         viewModel.initData(intent)
     }
 
@@ -1316,7 +1280,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         super.onConfigurationChanged(newConfig)
         upSystemUiVisibility()
         readView.upStatusBar()
-        upBookmarkIndicator()
+        bookmarkController.upBookmarkIndicator()
     }
 
     override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
@@ -1658,7 +1622,7 @@ class ReadBookActivity : BaseReadBookActivity(),
                 "after" -> refreshAfterChapters()
                 "all" -> refreshAllChapters()
                 "resources" -> {
-                    resetReviewSummaryState()
+                    reviewSummaryCoordinator.resetReviewSummaryState()
                     ReadBook.book?.let { viewModel.refreshResources(it, includePreloaded = true) }
                 }
             }
@@ -1695,7 +1659,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
 
     private fun refreshDurChapter() {
-        resetReviewSummaryState()
+        reviewSummaryCoordinator.resetReviewSummaryState()
         if (ReadBook.bookSource == null) {
             upContent()
         } else {
@@ -1713,7 +1677,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
 
     private fun refreshAfterChapters() {
-        resetReviewSummaryState()
+        reviewSummaryCoordinator.resetReviewSummaryState()
         if (ReadBook.bookSource == null) {
             upContent()
         } else {
@@ -1727,7 +1691,7 @@ class ReadBookActivity : BaseReadBookActivity(),
 
     private fun refreshAllChapters() {
         if (ReadBook.bookSource == null) {
-            resetReviewSummaryState()
+            reviewSummaryCoordinator.resetReviewSummaryState()
             upContent()
         } else {
             ReadBook.book?.let {
@@ -1758,8 +1722,8 @@ class ReadBookActivity : BaseReadBookActivity(),
             R.id.menu_refresh -> refreshDurChapter()
 
             R.id.menu_download -> showDownloadDialog()
-            R.id.menu_add_bookmark -> addBookmark()
-            R.id.menu_hand_annotate -> startHandAnnotation()
+            R.id.menu_add_bookmark -> bookmarkController.addBookmark()
+            R.id.menu_hand_annotate -> inkToolbarController.startHandAnnotation()
             R.id.menu_relation -> startActivity(Intent(this, RelationActivity::class.java))
             R.id.menu_highlight_rule -> startActivity<HighlightRuleActivity>()
             R.id.menu_simulated_reading -> showSimulatedReading()
@@ -1881,23 +1845,10 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
 
     private fun refreshContentAll(book: Book) {
-        resetReviewSummaryState()
+        reviewSummaryCoordinator.resetReviewSummaryState()
         ReadBook.clearTextChapter()
         readView.upContent()
         viewModel.refreshContentAll(book)
-    }
-
-    private fun resetReviewSummaryState() {
-        reviewSummaryRequestToken++
-        reviewSummaryAppliedKey = null
-        reviewSummaryLoadingKey = null
-        synchronized(reviewSummaryCache) {
-            reviewSummaryCache.clear()
-        }
-        synchronized(reviewSummaryPrefetchingKeys) {
-            reviewSummaryPrefetchingKeys.clear()
-        }
-        ChapterProvider.clearReviewProviders()
     }
 
     /**
@@ -2575,13 +2526,13 @@ class ReadBookActivity : BaseReadBookActivity(),
      */
     override fun contentLoadFinish() {
         lifecycleScope.launch(Main.immediate) {
-            observeBookmarks()
+            bookmarkController.observeBookmarks()
             if (intent.getBooleanExtra("readAloud", false)) {
                 intent.removeExtra("readAloud")
                 ReadBook.readAloud()
             }
             loadStates = true
-            loadReviewSummaryIfNeeded()
+            reviewSummaryCoordinator.loadReviewSummaryIfNeeded()
             checkMissingPackHint()
             bindTtsReaderChapter()
         }
@@ -2629,14 +2580,14 @@ class ReadBookActivity : BaseReadBookActivity(),
             if (paragraphModeActive) renderParagraphContent()
             else readView.upContent(relativePosition, shouldResetPageOffset)
             scheduleAloudFollowCheck()
-            observeBookmarks()
-            upBookmarkIndicator()
+            bookmarkController.observeBookmarks()
+            bookmarkController.upBookmarkIndicator()
             bindTtsReaderChapter()
             if (relativePosition == 0) {
                 upSeekBarProgress()
             }
             loadStates = false
-            loadReviewSummaryIfNeeded()
+            reviewSummaryCoordinator.loadReviewSummaryIfNeeded()
             success?.invoke()
         }
     }
@@ -2661,19 +2612,19 @@ class ReadBookActivity : BaseReadBookActivity(),
         if (paragraphModeActive) renderParagraphContent()
         else readView.upContent(relativePosition, shouldResetPageOffset)
         scheduleAloudFollowCheck()
-        observeBookmarks()
-        upBookmarkIndicator()
+        bookmarkController.observeBookmarks()
+        bookmarkController.upBookmarkIndicator()
         if (relativePosition == 0) {
             upSeekBarProgress()
         }
         loadStates = false
-        loadReviewSummaryIfNeeded()
+        reviewSummaryCoordinator.loadReviewSummaryIfNeeded()
     }
 
     override fun upPageAnim(upRecorder: Boolean) {
         lifecycleScope.launch {
             readView.upPageAnim(upRecorder)
-            upBookmarkIndicator()
+            bookmarkController.upBookmarkIndicator()
         }
     }
 
@@ -2695,9 +2646,9 @@ class ReadBookActivity : BaseReadBookActivity(),
      */
     override fun pageChanged() {
         pageChanged = true
-        if (inkMode) {
-            saveInk()
-            loadInk()
+        if (inkToolbarController.isInkMode) {
+            inkToolbarController.saveInk()
+            inkToolbarController.loadInk()
         }
         if (!isScroll) aloudControls.onMovement(100f)
         readView.onPageChange()
@@ -2705,7 +2656,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         InkSoundPool.play(SfxAssetKeys.SFX_PAGE_TURN)
         highlightPopup?.dismiss()
         handler.post {
-            upBookmarkIndicator()
+            bookmarkController.upBookmarkIndicator()
             upSeekBarProgress()
             restoreAloudFollowOnVisiblePage()
         }
@@ -2899,7 +2850,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         toc: List<BookChapter>,
         onSuccess: () -> Unit,
     ) {
-        resetReviewSummaryState()
+        reviewSummaryCoordinator.resetReviewSummaryState()
         if (!book.isAudio) {
             viewModel.changeTo(book, toc, onSuccess)
         } else {
@@ -3046,7 +2997,7 @@ class ReadBookActivity : BaseReadBookActivity(),
      * 禁用书源
      */
     override fun disableSource() {
-        resetReviewSummaryState()
+        reviewSummaryCoordinator.resetReviewSummaryState()
         viewModel.disableSource()
     }
 
@@ -3315,287 +3266,6 @@ class ReadBookActivity : BaseReadBookActivity(),
         )
     }
 
-    private fun loadReviewSummaryIfNeeded() {
-        val source = ReadBook.bookSource ?: run {
-            clearReviewSummaryProviders()
-            return
-        }
-        val book = ReadBook.book ?: run {
-            clearReviewSummaryProviders()
-            return
-        }
-        val chapterIndex = ReadBook.durChapterIndex
-        val textChapter = ReadBook.curTextChapter
-        if (textChapter != null &&
-            textChapter.chapter.index == chapterIndex &&
-            !textChapter.hasBodyContent
-        ) {
-            clearReviewSummaryProviders()
-            return
-        }
-
-        if (source.isJsSource()) {
-            loadJsReviewSummaryIfNeeded(book, source, chapterIndex)
-            return
-        }
-        val rule = source.ruleReview ?: run {
-            clearReviewSummaryProviders()
-            return
-        }
-        val summaryUrl = rule.configuredSummaryUrl()
-        if (summaryUrl == null) {
-            clearReviewSummaryProviders()
-            return
-        }
-
-        val key = buildReviewSummaryKey(book, source, rule.hashCode(), chapterIndex)
-        if (reviewSummaryAppliedKey == key || reviewSummaryLoadingKey == key) return
-        synchronized(reviewSummaryCache) { reviewSummaryCache[key] }?.let { cached ->
-            applyReviewSummary(key, chapterIndex, cached)
-            prefetchAdjacentReviewSummary(book, source, rule, chapterIndex)
-            return
-        }
-
-        reviewSummaryLoadingKey = key
-        val requestToken = ++reviewSummaryRequestToken
-        if (reviewSummaryAppliedKey != key) {
-            ChapterProvider.clearReviewProviders()
-        }
-        Coroutine.async(lifecycleScope, IO) {
-            val chapter = appDb.bookChapterDao.getChapter(book.bookUrl, chapterIndex)
-                ?: return@async null
-            if (chapter.isVolume) return@async null
-            val analyzeUrl = AnalyzeUrl(
-                summaryUrl,
-                baseUrl = chapter.url,
-                source = source,
-                ruleData = book,
-                chapter = chapter,
-                coroutineContext = coroutineContext
-            )
-            val body = analyzeUrl.getStrResponseAwait(useWebView = false).body
-                ?: return@async null
-            ReviewRuleParser.parseSummary(
-                body,
-                rule,
-                source,
-                book,
-                chapter,
-                analyzeUrl.url,
-                coroutineContext
-            )
-        }.onSuccess(Main) { result ->
-            releaseReviewSummaryLoadingKey(key)
-            if (requestToken != reviewSummaryRequestToken) return@onSuccess
-            val currentBook = ReadBook.book ?: return@onSuccess
-            val currentSource = ReadBook.bookSource ?: return@onSuccess
-            val currentRule = currentSource.ruleReview ?: return@onSuccess
-            val currentKey = buildReviewSummaryKey(
-                currentBook,
-                currentSource,
-                currentRule.hashCode(),
-                ReadBook.durChapterIndex
-            )
-            if (currentKey != key) return@onSuccess
-            if (result == null) {
-                ChapterProvider.clearReviewProviders()
-                return@onSuccess
-            }
-            synchronized(reviewSummaryCache) {
-                reviewSummaryCache[key] = result
-            }
-            applyReviewSummary(key, chapterIndex, result)
-            prefetchAdjacentReviewSummary(book, source, rule, chapterIndex)
-        }.onError {
-            releaseReviewSummaryLoadingKey(key)
-            if (requestToken != reviewSummaryRequestToken) return@onError
-            val currentBook = ReadBook.book ?: return@onError
-            val currentSource = ReadBook.bookSource ?: return@onError
-            val currentRule = currentSource.ruleReview ?: return@onError
-            if (buildReviewSummaryKey(
-                    currentBook,
-                    currentSource,
-                    currentRule.hashCode(),
-                    ReadBook.durChapterIndex
-                ) != key
-            ) return@onError
-            ChapterProvider.clearReviewProviders()
-            AppLog.put("加载段评统计出错\n${it.localizedMessage}", it)
-        }
-    }
-
-    private fun loadJsReviewSummaryIfNeeded(
-        book: Book,
-        source: BookSource,
-        chapterIndex: Int,
-    ) {
-        val sourceHash = source.mainJs.hashCode()
-        val key = buildReviewSummaryKey(book, source, sourceHash, chapterIndex)
-        if (reviewSummaryAppliedKey == key || reviewSummaryLoadingKey == key) return
-        synchronized(reviewSummaryCache) { reviewSummaryCache[key] }?.let { cached ->
-            applyReviewSummary(key, chapterIndex, cached)
-            return
-        }
-
-        reviewSummaryLoadingKey = key
-        val requestToken = ++reviewSummaryRequestToken
-        if (reviewSummaryAppliedKey != key) {
-            ChapterProvider.clearReviewProviders()
-        }
-        Coroutine.async(lifecycleScope, IO) {
-            val chapter = appDb.bookChapterDao.getChapter(book.bookUrl, chapterIndex)
-                ?: return@async null
-            if (chapter.isVolume) return@async null
-            JsSourceReview.getReviewSummaryAwait(source, book, chapter)
-        }.onSuccess(Main) { result ->
-            releaseReviewSummaryLoadingKey(key)
-            if (requestToken != reviewSummaryRequestToken) return@onSuccess
-            val currentBook = ReadBook.book ?: return@onSuccess
-            val currentSource = ReadBook.bookSource ?: return@onSuccess
-            if (!currentSource.isJsSource()) return@onSuccess
-            val currentKey = buildReviewSummaryKey(
-                currentBook,
-                currentSource,
-                currentSource.mainJs.hashCode(),
-                ReadBook.durChapterIndex,
-            )
-            if (currentKey != key) return@onSuccess
-            if (result == null) {
-                reviewSummaryAppliedKey = key
-                ChapterProvider.clearReviewProviders()
-                return@onSuccess
-            }
-            synchronized(reviewSummaryCache) {
-                reviewSummaryCache[key] = result
-            }
-            applyReviewSummary(key, chapterIndex, result)
-        }.onError {
-            releaseReviewSummaryLoadingKey(key)
-            if (requestToken != reviewSummaryRequestToken) return@onError
-            val currentBook = ReadBook.book ?: return@onError
-            val currentSource = ReadBook.bookSource ?: return@onError
-            if (!currentSource.isJsSource()) return@onError
-            if (buildReviewSummaryKey(
-                    currentBook,
-                    currentSource,
-                    currentSource.mainJs.hashCode(),
-                    ReadBook.durChapterIndex,
-                ) != key
-            ) return@onError
-            ChapterProvider.clearReviewProviders()
-            AppLog.put("加载 JavaScript 段评统计出错\n${it.localizedMessage}", it)
-        }
-    }
-
-    private fun clearReviewSummaryProviders() {
-        reviewSummaryRequestToken++
-        reviewSummaryAppliedKey = null
-        reviewSummaryLoadingKey = null
-        ChapterProvider.clearReviewProviders()
-    }
-
-    private fun applyReviewSummary(
-        key: String,
-        chapterIndex: Int,
-        result: ReviewRuleParser.SummaryResult
-    ) {
-        ChapterProvider.setReviewProviders(
-            countProvider = { targetChapterIndex, reviewId ->
-                if (targetChapterIndex == chapterIndex) result.counts[reviewId] ?: 0 else 0
-            },
-            keyProvider = { targetChapterIndex, reviewId ->
-                if (targetChapterIndex == chapterIndex) result.keys[reviewId] else null
-            },
-            chapterIndex = chapterIndex,
-        )
-        reviewSummaryAppliedKey = key
-        readView.upContent(relativePosition = 0, resetPageOffset = false)
-    }
-
-    private fun prefetchAdjacentReviewSummary(
-        book: Book,
-        source: BaseSource,
-        rule: ReviewRule,
-        chapterIndex: Int
-    ) {
-        val maxIndex = if (ReadBook.simulatedChapterSize > 0) {
-            ReadBook.simulatedChapterSize
-        } else {
-            ReadBook.chapterSize
-        }
-        if (maxIndex <= 0) return
-
-        val requestToken = reviewSummaryRequestToken
-        for (targetIndex in intArrayOf(chapterIndex - 1, chapterIndex + 1)) {
-            if (targetIndex !in 0 until maxIndex) continue
-            val loadedChapter = sequenceOf(
-                ReadBook.prevTextChapter,
-                ReadBook.curTextChapter,
-                ReadBook.nextTextChapter
-            ).filterNotNull().firstOrNull { it.chapter.index == targetIndex }
-            if (loadedChapter == null || !loadedChapter.hasBodyContent) continue
-
-            val key = buildReviewSummaryKey(book, source, rule.hashCode(), targetIndex)
-            if (reviewSummaryLoadingKey == key) continue
-            if (synchronized(reviewSummaryCache) { reviewSummaryCache.containsKey(key) }) continue
-            val shouldPrefetch = synchronized(reviewSummaryPrefetchingKeys) {
-                reviewSummaryPrefetchingKeys.add(key)
-            }
-            if (!shouldPrefetch) continue
-
-            Coroutine.async(lifecycleScope, IO) {
-                val chapter = appDb.bookChapterDao.getChapter(book.bookUrl, targetIndex)
-                    ?: return@async null
-                if (chapter.isVolume) return@async null
-                val summaryUrl = rule.reviewSummaryUrl?.takeIf { it.isNotBlank() }
-                    ?: return@async null
-                val analyzeUrl = AnalyzeUrl(
-                    summaryUrl,
-                    baseUrl = chapter.url,
-                    source = source,
-                    ruleData = book,
-                    chapter = chapter,
-                    coroutineContext = coroutineContext
-                )
-                val body = analyzeUrl.getStrResponseAwait(useWebView = false).body
-                    ?: return@async null
-                ReviewRuleParser.parseSummary(
-                    body,
-                    rule,
-                    source,
-                    book,
-                    chapter,
-                    analyzeUrl.url,
-                    coroutineContext
-                )
-            }.onSuccess(Main) { result ->
-                synchronized(reviewSummaryPrefetchingKeys) {
-                    reviewSummaryPrefetchingKeys.remove(key)
-                }
-                if (requestToken != reviewSummaryRequestToken || result == null) return@onSuccess
-                synchronized(reviewSummaryCache) {
-                    reviewSummaryCache[key] = result
-                }
-            }.onError {
-                synchronized(reviewSummaryPrefetchingKeys) {
-                    reviewSummaryPrefetchingKeys.remove(key)
-                }
-            }
-        }
-    }
-
-    private fun buildReviewSummaryKey(
-        book: Book,
-        source: BaseSource,
-        reviewHash: Int,
-        chapterIndex: Int
-    ): String = "${source.getKey()}|${book.bookUrl}|$reviewHash#$chapterIndex"
-
-    private fun releaseReviewSummaryLoadingKey(key: String) {
-        if (reviewSummaryLoadingKey == key) {
-            reviewSummaryLoadingKey = null
-        }
-    }
 
 
     /**
@@ -3914,314 +3584,12 @@ class ReadBookActivity : BaseReadBookActivity(),
         }
     }
 
-    private var inkMode = false
 
-    /**
-     * 手写批注：在书页上直接写，不跳转
-     */
-    private fun startHandAnnotation() {
-        if (inkMode) {
-            exitInkMode()
-            return
-        }
-        if (ReadBook.book == null) return
-        inkView.visibility = View.VISIBLE
-        inkToolbar.visibility = View.VISIBLE
-        inkView.inputEnabled = true
-        readView.translationY = 4f * resources.displayMetrics.density
-        inkMode = true
-        bindInkToolbar()
-        loadInk()
-        toastOnUi("手写批注已开启，再点菜单退出")
-    }
+    override fun addBookmark() = bookmarkController.addBookmark()
 
-    /**
-     * 重建原 ink_toolbar 工具条：四色墨点 + 线宽滑杆 + 橡皮 / 撤销 / 完成。
-     * 懒持有首次装配时创建，子项字段回填给 [bindInkToolbar] 接事件；外观参数对照旧 XML 逐项复原。
-     */
-    private fun buildInkToolbar(): LinearLayout {
-        fun inkDot(color: Int, marginEndDp: Int): View = View(this).apply {
-            background = resources.getDrawable(R.drawable.ink_dot, theme).mutate()
-            backgroundTintList = ColorStateList.valueOf(color)
-            layoutParams = LinearLayout.LayoutParams(18.dpToPx(), 18.dpToPx()).apply {
-                marginEnd = marginEndDp.dpToPx()
-            }
-        }
-        inkDotRed = inkDot(InkView.INK_RED, 8)
-        inkDotBlue = inkDot(InkView.INK_BLUE, 8)
-        inkDotYellow = inkDot(InkView.INK_YELLOW, 8)
-        inkDotGray = inkDot(InkView.INK_GRAY, 12)
+    override fun toggleBookmark() = bookmarkController.toggleBookmark()
 
-        inkWidthPreview = View(this).apply {
-            setBackgroundColor(ComponentPalette.INK_PREVIEW_TRACK.toInt())
-            layoutParams = FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, 3.dpToPx(), Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            )
-        }
-        inkWidthLine = View(this).apply {
-            // 保持旧壳原值 0x5C4F3A（alpha=0 的透明线）：调色板无等值透明槽，换色会改变观感，故不 token 化。
-            setBackgroundColor(0x5C4F3A)
-            layoutParams = FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, 1.dpToPx(), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-            )
-        }
-        val widthBox = FrameLayout(this).apply {
-            layoutParams = LinearLayout.LayoutParams(104.dpToPx(), 30.dpToPx()).apply {
-                marginEnd = 8.dpToPx()
-            }
-            addView(inkWidthPreview)
-            addView(inkWidthLine)
-        }
-
-        fun toolButton(text: String): TextView = TextView(this).apply {
-            this.text = text
-            gravity = Gravity.CENTER
-            textSize = INK_TOOL_BUTTON_TEXT_SIZE_SP
-            setTextColor(resources.getColor(R.color.ink_text_primary, theme))
-            setPadding(10.dpToPx(), 6.dpToPx(), 10.dpToPx(), 6.dpToPx())
-        }
-        inkBtnEraser = toolButton("橡")
-        inkBtnUndo = toolButton("撤")
-        inkBtnDone = toolButton("✓")
-
-        return LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            background = resources.getDrawable(R.drawable.bg_ink_bar, theme)
-            setPadding(10.dpToPx(), 6.dpToPx(), 6.dpToPx(), 6.dpToPx())
-            visibility = View.GONE
-            addView(inkDotRed)
-            addView(inkDotBlue)
-            addView(inkDotYellow)
-            addView(inkDotGray)
-            addView(widthBox)
-            addView(inkBtnEraser)
-            addView(inkBtnUndo)
-            addView(inkBtnDone)
-        }
-    }
-
-    private fun bindInkToolbar() = run {
-        // 四色圆点内联，不弹 ColorPicker
-        listOf(
-            inkDotRed to InkView.INK_RED,
-            inkDotBlue to InkView.INK_BLUE,
-            inkDotYellow to InkView.INK_YELLOW,
-            inkDotGray to InkView.INK_GRAY
-        ).forEach { (dot, color) ->
-            dot.setOnClickListener {
-                inkView.eraser = false
-                inkView.brushColor = color
-            }
-        }
-
-        inkBtnEraser.setOnClickListener {
-            inkView.eraser = !inkView.eraser
-        }
-        inkBtnUndo.setOnClickListener { inkView.undo() }
-        inkBtnDone.setOnClickListener { exitInkMode() }
-
-        // 线宽不是 SeekBar：一根淡墨横线，手指在线上滑，线上方预览同宽笔画段
-        val density = resources.displayMetrics.density
-        inkWidthLine.setOnTouchListener { v, e ->
-            val wpx = v.width.toFloat().coerceAtLeast(1f)
-            val ratio = (e.x / wpx).coerceIn(0f, 1f)
-            val dp = INK_BRUSH_MIN_DP + INK_BRUSH_RANGE_DP * ratio
-            val px = dp * density
-            inkView.brushWidth = px
-            val lp = inkWidthPreview.layoutParams
-            lp.height = px.toInt().coerceAtLeast(1)
-            inkWidthPreview.layoutParams = lp
-            true
-        }
-    }
-
-    private fun exitInkMode() {
-        if (!inkMode) return
-        inkMode = false
-        inkView.inputEnabled = false
-        saveInk()
-        flashGold()
-        inkView.visibility = View.GONE
-        inkToolbar.visibility = View.GONE
-        readView.translationY = 0f
-    }
-
-    /** 完成退出那一瞬：最外圈闪一圈弱金光，表示已写进本地 */
-    private fun flashGold() {
-        val box = window.decorView as? ViewGroup ?: return
-        val glow = View(this)
-        glow.setBackgroundColor(ComponentPalette.BRAND_GOLD.toInt())
-        glow.alpha = 0f
-        box.addView(glow, android.widget.FrameLayout.LayoutParams(
-            android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
-            android.widget.FrameLayout.LayoutParams.MATCH_PARENT
-        ))
-        glow.animate().alpha(GLOW_PEAK_ALPHA).setDuration(GLOW_FADE_IN_DURATION_MS).withEndAction {
-            glow.animate().alpha(0f).setDuration(GLOW_FADE_OUT_DURATION_MS).withEndAction {
-                box.removeView(glow)
-            }
-        }
-    }
-
-    private fun inkKey(): String {
-        val book = ReadBook.book ?: return "unknown"
-        return "${book.bookUrl.hashCode()}_${ReadBook.durChapterIndex}_${ReadBook.durPageIndex}"
-    }
-
-    private var inkLoadedKey: String? = null
-
-    private fun loadInk() {
-        val key = inkKey()
-        inkLoadedKey = key
-        val dir = File(filesDir, "ink").apply { mkdirs() }
-        val f = File(dir, "$key.json")
-        inkView.fromJson(if (f.exists()) f.readText() else null)
-    }
-
-    private fun saveInk() {
-        val key = inkLoadedKey ?: return
-        val dir = File(filesDir, "ink").apply { mkdirs() }
-        val f = File(dir, "$key.json")
-        if (inkView.hasInk()) {
-            f.writeText(inkView.toJson())
-        } else if (f.exists()) {
-            f.delete()
-        }
-    }
-
-    override fun addBookmark() {
-        val book = ReadBook.book
-        val page = ReadBook.curTextChapter?.getPage(ReadBook.durPageIndex)
-        if (book != null && page != null) {
-            val bookmark = book.createBookMark().apply {
-                chapterIndex = ReadBook.durChapterIndex
-                chapterPos = ReadBook.durChapterPos
-                chapterName = page.title
-                bookText = page.text.trim()
-            }
-            showDialogFragment(BookmarkDialog(bookmark))
-        }
-    }
-
-    override fun toggleBookmark() {
-        if (bookmarkTogglePending) return
-        val book = ReadBook.book ?: return
-        if (paragraphModeActive) paragraphReadView.reportTopItem()
-        val page = if (paragraphModeActive) {
-            ReadBook.curTextChapter?.getPageByReadPos(ReadBook.durChapterPos) ?: return
-        } else readView.curPage.textPage
-        if (page.lines.isEmpty()) {
-            toastOnUi(R.string.create_bookmark_error)
-            return
-        }
-        val pageStart = page.chapterPosition
-        val pageEnd = pageStart + page.charSize
-        bookmarkTogglePending = true
-        lifecycleScope.launch {
-            var awaitingConfirmation = false
-            try {
-                val confirmDelete = bookmarkToggleMutex.withLock {
-                    val pageBookmarks = withContext(IO) {
-                        appDb.bookmarkDao.getByBook(book.name, book.author).filter {
-                            it.chapterIndex == page.chapterIndex && it.chapterPos in pageStart..<pageEnd
-                        }
-                    }
-                    when {
-                        pageBookmarks.size > 1 -> pageBookmarks
-                        pageBookmarks.isNotEmpty() -> {
-                            deleteBookmarks(pageBookmarks)
-                            null
-                        }
-
-                        else -> {
-                            val bookmark = book.createBookMark().apply {
-                                chapterIndex = page.chapterIndex
-                                chapterPos = pageStart
-                                chapterName = page.title
-                                bookText = page.text.trim()
-                            }
-                            withContext(IO) {
-                                appDb.bookmarkDao.insert(bookmark)
-                            }
-                            toastOnUi(R.string.bookmark_added)
-                            null
-                        }
-                    }
-                }
-                confirmDelete?.let { pageBookmarks ->
-                    var deleteConfirmed = false
-                    alert(titleResource = R.string.bookmark) {
-                        setMessage(getString(R.string.delete_page_bookmarks, pageBookmarks.size))
-                        okButton {
-                            deleteConfirmed = true
-                            lifecycleScope.launch {
-                                try {
-                                    bookmarkToggleMutex.withLock {
-                                        deleteBookmarks(pageBookmarks)
-                                    }
-                                } finally {
-                                    bookmarkTogglePending = false
-                                }
-                            }
-                        }
-                        noButton()
-                        onDismiss {
-                            if (!deleteConfirmed) {
-                                bookmarkTogglePending = false
-                            }
-                        }
-                    }
-                    awaitingConfirmation = true
-                }
-            } finally {
-                if (!awaitingConfirmation) {
-                    bookmarkTogglePending = false
-                }
-            }
-        }
-    }
-
-    private suspend fun deleteBookmarks(pageBookmarks: List<Bookmark>) {
-        withContext(IO) {
-            appDb.bookmarkDao.delete(*pageBookmarks.toTypedArray())
-        }
-        toastOnUi(R.string.bookmark_removed)
-    }
-
-    private fun observeBookmarks() {
-        val book = ReadBook.book ?: return
-        val bookKey = book.name to book.author
-        if (bookmarkBookKey == bookKey) return
-        bookmarkJob?.cancel()
-        bookmarkBookKey = bookKey
-        bookmarks = emptyList()
-        bookmarkJob = lifecycleScope.launch {
-            appDb.bookmarkDao.flowByBook(book.name, book.author).collect {
-                bookmarks = it
-                upBookmarkIndicator()
-            }
-        }
-    }
-
-    private fun resetBookmarkObserver() {
-        bookmarkJob?.cancel()
-        bookmarkJob = null
-        bookmarkBookKey = null
-        bookmarks = emptyList()
-        readView.curPage.showBookmarkIndicator(false)
-    }
-
-    fun upBookmarkIndicator() {
-        val pageView = readView.curPage
-        val textPage = pageView.textPage
-        val hasBookmark = textPage.lines.isNotEmpty() && bookmarks.any {
-            it.chapterIndex == textPage.chapterIndex && textPage.containPos(it.chapterPos)
-        }
-        val showIndicator = AppConfig.pullToToggleBookmark &&
-                !readView.isScroll && hasBookmark
-        pageView.showBookmarkIndicator(showIndicator)
-    }
+    fun upBookmarkIndicator() = bookmarkController.upBookmarkIndicator()
 
     override fun changeReplaceRuleState() {
         ReadBook.book?.let {
@@ -4315,7 +3683,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
 
     override fun onDestroy() {
-        if (inkMode) saveInk()
+        if (inkToolbarController.isInkMode) inkToolbarController.saveInk()
         if (ReadBook.paragraphReaderVisibleSession == paragraphReaderSession) {
             ReadBook.paragraphReaderVisibleSession = 0L
         }
@@ -4323,7 +3691,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         reviewDetailController?.close()
         reviewDetailController = null
         // 销毁时清掉评论摘要缓存与预取键集合，避免实例字段在窗口/ Provider 残留引用。
-        resetReviewSummaryState()
+        reviewSummaryCoordinator.resetReviewSummaryState()
         aloudControls.dispose()
         ttsReaderHost.release()
         ttsBoundChapter = null
@@ -4368,7 +3736,7 @@ class ReadBookActivity : BaseReadBookActivity(),
                     1 -> readView.upBg()
                     2 -> {
                         readView.upStyle()
-                        upBookmarkIndicator()
+                        bookmarkController.upBookmarkIndicator()
                     }
                     3 -> readView.upBgAlpha()
                     4 -> readView.upPageSlopSquare()
@@ -4554,16 +3922,6 @@ class ReadBookActivity : BaseReadBookActivity(),
         private const val ACTION_HIGHLIGHT_RULE_MANAGE = "highlightRuleManage"
         private const val ACTION_HIGHLIGHT_RULE_DISABLE = "highlightRuleDisable"
         private const val STATE_EDITING_HIGHLIGHT = "editingHighlight"
-
-        // 墨笔工具条：按钮字号（sp）与滑杆线宽公式（基准 dp + 量程 dp × 比例），与旧壳直写数值逐字等价。
-        private const val INK_TOOL_BUTTON_TEXT_SIZE_SP = 13f
-        private const val INK_BRUSH_MIN_DP = 1.5f
-        private const val INK_BRUSH_RANGE_DP = 6.5f
-
-        // 退出墨笔辉光：淡入/淡出时长（ms）与峰值透明度；与旧壳动画数值逐字等价。
-        private const val GLOW_FADE_IN_DURATION_MS = 90L
-        private const val GLOW_FADE_OUT_DURATION_MS = 120L
-        private const val GLOW_PEAK_ALPHA = 0.16f
     }
 
 }

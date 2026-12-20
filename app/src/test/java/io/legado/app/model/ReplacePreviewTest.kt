@@ -59,9 +59,7 @@ class ReplacePreviewTest {
             "app/src/main/java/io/legado/app/ui/book/read/page/provider/ChapterProvider.kt"
         )
         assertTrue(chapterProvider.contains("isTransient = !saveChapterData"))
-        val layout = source(
-            "app/src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayout.kt"
-        )
+        val layout = layoutSource()
         assertTrue(layout.contains("if (saveChapterData)"))
         val contentView = source(
             "app/src/main/java/io/legado/app/ui/book/read/page/ContentTextView.kt"
@@ -137,6 +135,13 @@ class ReplacePreviewTest {
             position = next
         }
     }
+
+    private fun layoutSource(): String = listOf(
+        "app/src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayout.kt",
+        "app/src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutCommon.kt",
+        "app/src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutHtmlStrategy.kt",
+        "app/src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutTextStrategy.kt",
+    ).joinToString("\n") { source(it) }
 
     private fun source(relativePath: String): String {
         val userDir = requireNotNull(System.getProperty("user.dir"))

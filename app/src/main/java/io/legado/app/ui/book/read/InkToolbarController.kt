@@ -1,0 +1,223 @@
+package io.legado.app.ui.book.read
+
+import android.content.res.ColorStateList
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import io.legado.app.R
+import io.legado.app.model.ReadBook
+import io.legado.app.ui.book.read.page.InkView
+import io.legado.app.ui.components.ComponentPalette
+import io.legado.app.utils.dpToPx
+import io.legado.app.utils.toastOnUi
+import java.io.File
+
+/**
+ * 墨笔工具条与辉光控制器：手写批注模式进出、四色 / 线宽滑杆 / 橡皮撤销完成按钮、
+ * 退出瞬时光与批注笔迹落盘收口在此。纯搬移自 [ReadBookActivity]，外观参数与动画
+ * 数值逐字保留；宿主视图经 [ReadBookActivity] 既有内部访问器透传，不改变既有行为。
+ */
+internal class InkToolbarController(private val activity: ReadBookActivity) {
+
+    internal var isInkMode: Boolean = false
+    private var inkLoadedKey: String? = null
+
+    private lateinit var inkDotRed: View
+    private lateinit var inkDotBlue: View
+    private lateinit var inkDotYellow: View
+    private lateinit var inkDotGray: View
+    private lateinit var inkWidthPreview: View
+    private lateinit var inkWidthLine: View
+    private lateinit var inkBtnEraser: TextView
+    private lateinit var inkBtnUndo: TextView
+    private lateinit var inkBtnDone: TextView
+
+    val toolbar: LinearLayout by lazy { buildInkToolbar() }
+
+    /**
+     * 手写批注：在书页上直接写，不跳转
+     */
+    fun startHandAnnotation() {
+        if (isInkMode) {
+            exitInkMode()
+            return
+        }
+        if (ReadBook.book == null) return
+        activity.inkView.visibility = View.VISIBLE
+        toolbar.visibility = View.VISIBLE
+        activity.inkView.inputEnabled = true
+        activity.readView.translationY = 4f * activity.resources.displayMetrics.density
+        isInkMode = true
+        bindInkToolbar()
+        loadInk()
+        activity.toastOnUi("手写批注已开启，再点菜单退出")
+    }
+
+    /**
+     * 重建原 ink_toolbar 工具条：四色墨点 + 线宽滑杆 + 橡皮 / 撤销 / 完成。
+     * 懒持有首次装配时创建，子项字段回填给 [bindInkToolbar] 接事件；外观参数对照旧 XML 逐项复原。
+     */
+    private fun buildInkToolbar(): LinearLayout {
+        fun inkDot(color: Int, marginEndDp: Int): View = View(activity).apply {
+            background = activity.resources.getDrawable(R.drawable.ink_dot, activity.theme).mutate()
+            backgroundTintList = ColorStateList.valueOf(color)
+            layoutParams = LinearLayout.LayoutParams(18.dpToPx(), 18.dpToPx()).apply {
+                marginEnd = marginEndDp.dpToPx()
+            }
+        }
+        inkDotRed = inkDot(InkView.INK_RED, 8)
+        inkDotBlue = inkDot(InkView.INK_BLUE, 8)
+        inkDotYellow = inkDot(InkView.INK_YELLOW, 8)
+        inkDotGray = inkDot(InkView.INK_GRAY, 12)
+
+        inkWidthPreview = View(activity).apply {
+            setBackgroundColor(ComponentPalette.INK_PREVIEW_TRACK.toInt())
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, 3.dpToPx(), Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            )
+        }
+        inkWidthLine = View(activity).apply {
+            // 保持旧壳原值 0x5C4F3A（alpha=0 的透明线）：调色板无等值透明槽，换色会改变观感，故不 token 化。
+            setBackgroundColor(0x5C4F3A)
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, 1.dpToPx(), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            )
+        }
+        val widthBox = FrameLayout(activity).apply {
+            layoutParams = LinearLayout.LayoutParams(104.dpToPx(), 30.dpToPx()).apply {
+                marginEnd = 8.dpToPx()
+            }
+            addView(inkWidthPreview)
+            addView(inkWidthLine)
+        }
+
+        fun toolButton(text: String): TextView = TextView(activity).apply {
+            this.text = text
+            gravity = Gravity.CENTER
+            textSize = INK_TOOL_BUTTON_TEXT_SIZE_SP
+            setTextColor(activity.resources.getColor(R.color.ink_text_primary, activity.theme))
+            setPadding(10.dpToPx(), 6.dpToPx(), 10.dpToPx(), 6.dpToPx())
+        }
+        inkBtnEraser = toolButton("橡")
+        inkBtnUndo = toolButton("撤")
+        inkBtnDone = toolButton("✓")
+
+        return LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = activity.resources.getDrawable(R.drawable.bg_ink_bar, activity.theme)
+            setPadding(10.dpToPx(), 6.dpToPx(), 6.dpToPx(), 6.dpToPx())
+            visibility = View.GONE
+            addView(inkDotRed)
+            addView(inkDotBlue)
+            addView(inkDotYellow)
+            addView(inkDotGray)
+            addView(widthBox)
+            addView(inkBtnEraser)
+            addView(inkBtnUndo)
+            addView(inkBtnDone)
+        }
+    }
+
+    private fun bindInkToolbar() = run {
+        // 四色圆点内联，不弹 ColorPicker
+        listOf(
+            inkDotRed to InkView.INK_RED,
+            inkDotBlue to InkView.INK_BLUE,
+            inkDotYellow to InkView.INK_YELLOW,
+            inkDotGray to InkView.INK_GRAY
+        ).forEach { (dot, color) ->
+            dot.setOnClickListener {
+                activity.inkView.eraser = false
+                activity.inkView.brushColor = color
+            }
+        }
+
+        inkBtnEraser.setOnClickListener {
+            activity.inkView.eraser = !activity.inkView.eraser
+        }
+        inkBtnUndo.setOnClickListener { activity.inkView.undo() }
+        inkBtnDone.setOnClickListener { exitInkMode() }
+
+        // 线宽不是 SeekBar：一根淡墨横线，手指在线上滑，线上方预览同宽笔画段
+        val density = activity.resources.displayMetrics.density
+        inkWidthLine.setOnTouchListener { v, e ->
+            val wpx = v.width.toFloat().coerceAtLeast(1f)
+            val ratio = (e.x / wpx).coerceIn(0f, 1f)
+            val dp = INK_BRUSH_MIN_DP + INK_BRUSH_RANGE_DP * ratio
+            val px = dp * density
+            activity.inkView.brushWidth = px
+            val lp = inkWidthPreview.layoutParams
+            lp.height = px.toInt().coerceAtLeast(1)
+            inkWidthPreview.layoutParams = lp
+            true
+        }
+    }
+
+    private fun exitInkMode() {
+        if (!isInkMode) return
+        isInkMode = false
+        activity.inkView.inputEnabled = false
+        saveInk()
+        flashGold()
+        activity.inkView.visibility = View.GONE
+        toolbar.visibility = View.GONE
+        activity.readView.translationY = 0f
+    }
+
+    /** 完成退出那一瞬：最外圈闪一圈弱金光，表示已写进本地 */
+    private fun flashGold() {
+        val box = activity.window.decorView as? ViewGroup ?: return
+        val glow = View(activity)
+        glow.setBackgroundColor(ComponentPalette.BRAND_GOLD.toInt())
+        glow.alpha = 0f
+        box.addView(glow, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+        glow.animate().alpha(GLOW_PEAK_ALPHA).setDuration(GLOW_FADE_IN_DURATION_MS).withEndAction {
+            glow.animate().alpha(0f).setDuration(GLOW_FADE_OUT_DURATION_MS).withEndAction {
+                box.removeView(glow)
+            }
+        }
+    }
+
+    private fun inkKey(): String {
+        val book = ReadBook.book ?: return "unknown"
+        return "${book.bookUrl.hashCode()}_${ReadBook.durChapterIndex}_${ReadBook.durPageIndex}"
+    }
+
+    fun loadInk() {
+        val key = inkKey()
+        inkLoadedKey = key
+        val dir = File(activity.filesDir, "ink").apply { mkdirs() }
+        val f = File(dir, "$key.json")
+        activity.inkView.fromJson(if (f.exists()) f.readText() else null)
+    }
+
+    fun saveInk() {
+        val key = inkLoadedKey ?: return
+        val dir = File(activity.filesDir, "ink").apply { mkdirs() }
+        val f = File(dir, "$key.json")
+        if (activity.inkView.hasInk()) {
+            f.writeText(activity.inkView.toJson())
+        } else if (f.exists()) {
+            f.delete()
+        }
+    }
+
+    private companion object {
+        // 墨笔工具条：按钮字号（sp）与滑杆线宽公式（基准 dp + 量程 dp × 比例），与旧壳直写数值逐字等价。
+        const val INK_TOOL_BUTTON_TEXT_SIZE_SP = 13f
+        const val INK_BRUSH_MIN_DP = 1.5f
+        const val INK_BRUSH_RANGE_DP = 6.5f
+
+        // 退出墨笔辉光：淡入/淡出时长（ms）与峰值透明度；与旧壳动画数值逐字等价。
+        const val GLOW_FADE_IN_DURATION_MS = 90L
+        const val GLOW_FADE_OUT_DURATION_MS = 120L
+        const val GLOW_PEAK_ALPHA = 0.16f
+    }
+}

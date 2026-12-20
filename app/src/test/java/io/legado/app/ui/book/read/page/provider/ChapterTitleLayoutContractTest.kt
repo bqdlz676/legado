@@ -9,7 +9,7 @@ class ChapterTitleLayoutContractTest {
 
     @Test
     fun `split titles preserve text positions and review ownership`() {
-        val layout = projectFile("TextChapterLayout.kt")
+        val layout = layoutSource()
         val provider = projectFile("ChapterProvider.kt")
         val titleImage = layout.indexOf("else -> setTypeImage(", layout.indexOf("val titleImg ="))
         val titleLoop = layout.indexOf("titleLines.forEachIndexed")
@@ -29,10 +29,10 @@ class ChapterTitleLayoutContractTest {
 
     @Test
     fun `right titles shift only when chapter reviews exist`() {
-        val layout = projectFile("TextChapterLayout.kt")
+        val layout = layoutSource()
 
-        assertTrue(layout.contains("private val rightTitleHasReview ="))
-        assertTrue(layout.contains("private val rightTitleMayHaveReview ="))
+        assertTrue(layout.contains("internal val rightTitleHasReview ="))
+        assertTrue(layout.contains("internal val rightTitleMayHaveReview ="))
         assertTrue(layout.contains("ChapterProvider.hasReviewCountProvider(bookChapter.index)"))
         assertTrue(layout.contains("JsSourceReview.hasReviewCapability(source)"))
         assertTrue(layout.contains("source.ruleReview?.configuredSummaryUrl() != null"))
@@ -58,6 +58,13 @@ class ChapterTitleLayoutContractTest {
         assertTrue(provider.contains("column.start += delta"))
         assertTrue(provider.contains("column.end += delta"))
     }
+
+    private fun layoutSource(): String = listOf(
+        "TextChapterLayout.kt",
+        "TextChapterLayoutCommon.kt",
+        "TextChapterLayoutHtmlStrategy.kt",
+        "TextChapterLayoutTextStrategy.kt",
+    ).joinToString("\n") { projectFile(it) }
 
     private fun projectFile(name: String): String {
         val relative = "src/main/java/io/legado/app/ui/book/read/page/provider/$name"

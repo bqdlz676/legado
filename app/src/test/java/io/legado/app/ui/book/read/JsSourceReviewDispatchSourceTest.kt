@@ -9,12 +9,10 @@ class JsSourceReviewDispatchSourceTest {
 
     @Test
     fun `JavaScript review dispatch runs before declarative rule gates`() {
-        val activity = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
-        ).readText().normalizeLines()
+        val activity = readerSource()
         val clickBlock = activity.substringAfter("override fun onReviewClick(")
             .substringBefore("private fun loadReviewSummaryIfNeeded(")
-        val summaryBlock = activity.substringAfter("private fun loadReviewSummaryIfNeeded(")
+        val summaryBlock = activity.substringAfter("fun loadReviewSummaryIfNeeded(")
             .substringBefore("private fun loadJsReviewSummaryIfNeeded(")
         val jsSummaryBlock = activity.substringAfter("private fun loadJsReviewSummaryIfNeeded(")
             .substringBefore("private fun clearReviewSummaryProviders(")
@@ -80,9 +78,7 @@ class JsSourceReviewDispatchSourceTest {
 
     @Test
     fun `review summary refresh preserves read aloud position on the main thread`() {
-        val activity = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
-        ).readText().normalizeLines()
+        val activity = readerSource()
         val applyBlock = activity.substringAfter("private fun applyReviewSummary(")
             .substringBefore("private fun prefetchAdjacentReviewSummary(")
         val contentLoadFinishBlock = activity.substringAfter("override fun contentLoadFinish()")
@@ -108,6 +104,12 @@ class JsSourceReviewDispatchSourceTest {
     private fun reviewSource(): String = listOf(
         "src/main/java/io/legado/app/ui/book/read/ReviewDetailSheet.kt",
         "src/main/java/io/legado/app/ui/book/read/ReviewDetailController.kt",
+    ).joinToString("\n") { projectFile(it).readText() }.normalizeLines()
+
+    /** 评论摘要子系统已拆到 ReviewSummaryCoordinator.kt：拼读同包两件，断言不放松。 */
+    private fun readerSource(): String = listOf(
+        "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt",
+        "src/main/java/io/legado/app/ui/book/read/ReviewSummaryCoordinator.kt",
     ).joinToString("\n") { projectFile(it).readText() }.normalizeLines()
 
     private fun projectFile(pathInApp: String): File {
