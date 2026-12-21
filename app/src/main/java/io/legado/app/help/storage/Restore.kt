@@ -484,8 +484,8 @@ object Restore {
                     directCookies.forEach { appDb.cookieDao.insert(it) }
                 }
             }
-            cookies.filter { '|' !in it.url }.forEach {
-                CookieStore.restoreCookie(it.url, it.cookie)
+            cookies.filter { '|' !in it.url }.forEach { cookie ->
+                CookieStore.restoreCookie(cookie.url, cookie.cookie)
             }
         }
         restoredRuntimeSourceCaches?.takeIf { it.isNotEmpty() }?.let { caches ->
