@@ -6,6 +6,7 @@ import androidx.documentfile.provider.DocumentFile
 import com.jayway.jsonpath.DocumentContext
 import io.legado.app.R
 import io.legado.app.constant.AppConst
+import io.legado.app.constant.AppLog
 import io.legado.app.constant.BookSourceType
 import io.legado.app.constant.BookType
 import io.legado.app.data.appDb
@@ -165,10 +166,18 @@ object ImportOldData {
     private fun fromOldBookSources(json: String): MutableList<BookSource> {
         val sources = mutableListOf<BookSource>()
         val items: List<Map<String, Any>> = jsonPath.parse(json).read("$")
-        for (item in items) {
+        items.forEachIndexed { index, item ->
             val jsonItem = jsonPath.parse(item)
-            val source = fromOldBookSource(jsonItem)
-            sources.add(source)
+            // 单条坏源不得打断整批：解析/入库失败记日志后跳过，有效源照常收集；与书架旧格式导入的逐条跳过口径对齐。
+            runCatching {
+                fromOldBookSource(jsonItem)
+            }.onSuccess { source ->
+                sources.add(source)
+            }.onFailure {
+                val label = jsonItem.readString("bookSourceName")
+                    ?: jsonItem.readString("bookSourceUrl") ?: "未命名"
+                AppLog.put("旧书源第${index + 1}条导入跳过：$label\n${it.localizedMessage}", it)
+            }
         }
         return sources
     }
@@ -335,7 +344,11 @@ object ImportOldData {
         var urlList = url.split("|")
         url = urlList[0]
         if (urlList.size > 1) {
-            map["charset"] = urlList[1].split("=")[1]
+            // 残缺段（如 `|utf-8`、`|` 后为空）缺 `=` 时忽略该段，不按下标取值越界。
+            val charsetSeg = urlList[1].split("=")
+            if (charsetSeg.size > 1) {
+                map["charset"] = charsetSeg[1].trim()
+            }
         }
         mather = jsPattern.matcher(url)
         val jsList = arrayListOf<String>()
@@ -358,7 +371,11 @@ object ImportOldData {
         url = urlList[0]
         if (urlList.size > 1) {
             map["method"] = "POST"
-            map["body"] = urlList[1]
+            val body = urlList[1]
+            // body 段为空时不落残缺串；方法标记 POST 保留原口径。
+            if (body.isNotBlank()) {
+                map["body"] = body
+            }
         }
         if (map.size > 0) {
             url += "," + GSON.toJson(map)

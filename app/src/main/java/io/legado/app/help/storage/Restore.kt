@@ -377,15 +377,20 @@ object Restore {
             }
         }
         fileToListT<BookSource>(path, "bookSource.json")?.let { sources ->
-            appDb.runInTransaction {
-                appDb.bookSourceDao.insert(*sources.toTypedArray())
+            // 旧扁平格式（老字段名）直接走旧解析链；现代格式再做有效性过滤，残缺条目不落库。
+            if (looksLikeLegacyBookSourceBackup(path)) {
+                importLegacyBookSourceBackup(path)
+            } else {
+                val valid = sources.filter { it.bookSourceUrl.isNotBlank() }
+                if (valid.size != sources.size) {
+                    AppLog.put("恢复书源：${sources.size - valid.size} 条残缺条目已跳过")
+                }
+                appDb.runInTransaction {
+                    appDb.bookSourceDao.insert(*valid.toTypedArray())
+                }
             }
         } ?: run {
-            val bookSourceFile = File(path, "bookSource.json")
-            if (bookSourceFile.exists()) {
-                val json = bookSourceFile.readText()
-                ImportOldData.importOldSource(json)
-            }
+            importLegacyBookSourceBackup(path)
         }
         fileToListT<RssSource>(path, "rssSources.json")?.let { sources ->
             appDb.runInTransaction {
@@ -752,6 +757,27 @@ object Restore {
             FileUtils.atomicWriteText(local, json)
         }.onFailure {
             AppLog.put("恢复配置出错\n${it.localizedMessage}", it)
+        }
+    }
+
+    /**
+     * 旧扁平格式书源备份探测：命中老字段名（`ruleSearchUrl` / `ruleFindUrl` / `ruleSearchList`）即按旧格式走
+     * [ImportOldData] 链；新格式规则挂在 `ruleSearch` / `ruleExplore` / `ruleBookInfo` 嵌套对象下，
+     * 不含这些扁平键名，不会误伤现代源。
+     */
+    private fun looksLikeLegacyBookSourceBackup(path: String): Boolean {
+        val file = File(path, "bookSource.json")
+        if (!file.exists()) return false
+        val raw = runCatching { file.readText() }.getOrNull() ?: return false
+        return raw.contains("\"ruleSearchUrl\"") ||
+            raw.contains("\"ruleFindUrl\"") ||
+            raw.contains("\"ruleSearchList\"")
+    }
+
+    private fun importLegacyBookSourceBackup(path: String) {
+        val bookSourceFile = File(path, "bookSource.json")
+        if (bookSourceFile.exists()) {
+            ImportOldData.importOldSource(bookSourceFile.readText())
         }
     }
 

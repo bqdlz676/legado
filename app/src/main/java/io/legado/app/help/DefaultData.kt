@@ -28,17 +28,25 @@ object DefaultData {
     fun upVersion() {
         if (LocalConfig.versionCode < AppConst.appInfo.versionCode) {
             Coroutine.async {
-                if (LocalConfig.needUpHttpTTS) {
-                    importDefaultHttpTTS()
-                }
-                if (LocalConfig.needUpTxtTocRule) {
-                    importDefaultTocRules()
-                }
-                if (LocalConfig.needUpRssSources) {
-                    importDefaultRssSources()
-                }
-                if (LocalConfig.needUpDictRule) {
-                    importDefaultDictRules()
+                // 四条内置数据链路收口后再落盘版本码；任一条失败则不写，保留下次启动重试。
+                // 版本码落盘前不重入：种子播种与版本码写回都在同一 IO 协程顺序执行。
+                runCatching {
+                    if (LocalConfig.needUpHttpTTS) {
+                        importDefaultHttpTTS()
+                    }
+                    if (LocalConfig.needUpTxtTocRule) {
+                        importDefaultTocRules()
+                    }
+                    if (LocalConfig.needUpRssSources) {
+                        importDefaultRssSources()
+                    }
+                    if (LocalConfig.needUpDictRule) {
+                        importDefaultDictRules()
+                    }
+                }.onSuccess {
+                    LocalConfig.versionCode = AppConst.appInfo.versionCode
+                }.onFailure {
+                    it.printOnDebug()
                 }
             }.onError {
                 it.printOnDebug()
