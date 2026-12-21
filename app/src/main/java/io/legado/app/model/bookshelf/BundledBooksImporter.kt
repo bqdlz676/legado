@@ -183,8 +183,7 @@ object BundledBooksImporter {
         if (appDb.bookChapterDao.getChapterCount(book.bookUrl) > 0) return
         val chapters = runCatching { LocalBook.getChapterList(book) }.getOrNull() ?: return
         if (chapters.isEmpty()) return
-        appDb.bookChapterDao.delByBook(book.bookUrl)
-        appDb.bookChapterDao.insert(*chapters.toTypedArray())
+        appDb.bookChapterDao.replaceChapters(book.bookUrl, chapters)
     }
 
     /**

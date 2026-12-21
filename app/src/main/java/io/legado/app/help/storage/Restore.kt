@@ -50,6 +50,8 @@ import io.legado.app.help.config.LocalConfig
 import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.help.config.ReplacePreviewConfig
 import io.legado.app.help.config.ThemeConfig
+import io.legado.app.help.config.parseReadConfigArray
+import io.legado.app.help.config.parseReadConfigObject
 import io.legado.app.help.http.CookieStore
 import io.legado.app.lib.theme.WallpaperTheme
 import io.legado.app.model.VideoPlay.VIDEO_PREF_NAME
@@ -285,8 +287,10 @@ object Restore {
         }
         val restoredAutoTasks = fileToListT<AutoTaskRule>(path, "autoTask.json")
         val restoredBookUrls = hashSetOf<String>()
-        fileToListT<Book>(path, "bookshelf.json")?.let {
-            it.forEach { book ->
+        // 分组事务恢复：解析在事务外完成，组内删/插同一 Room 事务要么全成要么全不提交；
+        // 组间失败互不拖垮，避免中途异常留下新旧混合的库状态。
+        fileToListT<Book>(path, "bookshelf.json")?.let { rawBooks ->
+            rawBooks.forEach { book ->
                 if (lanTransfer) book.variable = null
                 book.upType()
                 book.normalizeLegacyPersistedCover()
@@ -297,51 +301,66 @@ object Restore {
                     remapRestoredCoverPath(coverPath, backupRoot, appCtx.externalFiles)
                 }
             }
-            it.filter { book -> book.isLocal }
+            rawBooks.filter { book -> book.isLocal }
                 .forEach { book ->
                     book.coverUrl = LocalBook.getCoverPath(book)
                 }
-            val newBooks = arrayListOf<Book>()
             val ignoreLocalBook = BackupConfig.ignoreLocalBook
-            it.forEach { book ->
+            val restoredBooks = arrayListOf<Book>()
+            rawBooks.forEach { book ->
                 if (ignoreLocalBook && book.isLocal) {
                     return@forEach
                 }
                 restoredBookUrls.add(book.bookUrl)
-                if (lanTransfer) {
-                    appDb.bookDao.upsertPreservingVariable(book)
-                    return@forEach
-                }
-                if (appDb.bookDao.has(book.bookUrl)) {
-                    try {
-                        appDb.bookDao.update(book)
-                    } catch (_: SQLiteConstraintException) {
-                        appDb.bookDao.insert(book)
-                    }
-                } else {
-                    newBooks.add(book)
-                }
+                restoredBooks.add(book)
             }
-            appDb.bookDao.insert(*newBooks.toTypedArray())
+            val newBooks = arrayListOf<Book>()
+            appDb.runInTransaction {
+                restoredBooks.forEach { book ->
+                    if (lanTransfer) {
+                        appDb.bookDao.upsertPreservingVariable(book)
+                        return@forEach
+                    }
+                    if (appDb.bookDao.has(book.bookUrl)) {
+                        try {
+                            appDb.bookDao.update(book)
+                        } catch (_: SQLiteConstraintException) {
+                            appDb.bookDao.insert(book)
+                        }
+                    } else {
+                        newBooks.add(book)
+                    }
+                }
+                appDb.bookDao.insert(*newBooks.toTypedArray())
+            }
         }
         fileToListT<BookMemo>(path, "bookMemo.json")?.let { memos ->
-            appDb.bookMemoDao.restore(memos.filter { it.bookUrl in restoredBookUrls })
+            appDb.runInTransaction {
+                appDb.bookMemoDao.restore(memos.filter { it.bookUrl in restoredBookUrls })
+            }
         }
-        fileToListT<Bookmark>(path, "bookmark.json")?.let {
-            appDb.bookmarkDao.insert(*it.toTypedArray())
+        fileToListT<Bookmark>(path, "bookmark.json")?.let { bookmarks ->
+            appDb.runInTransaction {
+                appDb.bookmarkDao.insert(*bookmarks.toTypedArray())
+            }
         }
         fileToListT<BookHighlight>(path, "highlight.json")?.let { highlights ->
             kotlin.runCatching {
-                applyLegacyHighlightStyles(File(path, "highlight.json").readText(), highlights)
-                applyLegacyHighlightOwners(highlights)
-                appDb.bookHighlightDao.insert(*highlights.toTypedArray())
+                appDb.runInTransaction {
+                    // 旧归属/样式迁移在事务内完成，迁移改完再入库，不留事务外改完再写的中间态。
+                    applyLegacyHighlightStyles(File(path, "highlight.json").readText(), highlights)
+                    applyLegacyHighlightOwners(highlights)
+                    appDb.bookHighlightDao.insert(*highlights.toTypedArray())
+                }
             }.onFailure {
                 AppLog.put("恢复高亮出错\n${it.localizedMessage}", it)
             }
         }
         fileToListT<HighlightRule>(path, "highlightRule.json")?.let { rules ->
             kotlin.runCatching {
-                appDb.highlightRuleDao.replaceAll(rules.map(HighlightRule::normalizeForRestore))
+                appDb.runInTransaction {
+                    appDb.highlightRuleDao.replaceAll(rules.map(HighlightRule::normalizeForRestore))
+                }
             }.onFailure {
                 AppLog.put("恢复高亮规则出错\n${it.localizedMessage}", it)
             }
@@ -352,10 +371,14 @@ object Restore {
                     remapRestoredCoverPath(coverPath, backupRoot, appCtx.externalFiles)
                 }
             }
-            appDb.bookGroupDao.insert(*groups.toTypedArray())
+            appDb.runInTransaction {
+                appDb.bookGroupDao.insert(*groups.toTypedArray())
+            }
         }
-        fileToListT<BookSource>(path, "bookSource.json")?.let {
-            appDb.bookSourceDao.insert(*it.toTypedArray())
+        fileToListT<BookSource>(path, "bookSource.json")?.let { sources ->
+            appDb.runInTransaction {
+                appDb.bookSourceDao.insert(*sources.toTypedArray())
+            }
         } ?: run {
             val bookSourceFile = File(path, "bookSource.json")
             if (bookSourceFile.exists()) {
@@ -363,34 +386,49 @@ object Restore {
                 ImportOldData.importOldSource(json)
             }
         }
-        fileToListT<RssSource>(path, "rssSources.json")?.let {
-            appDb.rssSourceDao.insert(*it.toTypedArray())
+        fileToListT<RssSource>(path, "rssSources.json")?.let { sources ->
+            appDb.runInTransaction {
+                appDb.rssSourceDao.insert(*sources.toTypedArray())
+            }
         }
-        fileToListT<RssStar>(path, "rssStar.json")?.let {
-            appDb.rssStarDao.insert(*it.toTypedArray())
+        fileToListT<RssStar>(path, "rssStar.json")?.let { stars ->
+            appDb.runInTransaction {
+                appDb.rssStarDao.insert(*stars.toTypedArray())
+            }
         }
-        fileToListT<ReplaceRule>(path, "replaceRule.json")?.let {
-            val insertedIds = appDb.replaceRuleDao.insert(*it.toTypedArray())
-            ReplacePreviewConfig.saveImportedSamples(it, insertedIds, clearMissing = true)
+        fileToListT<ReplaceRule>(path, "replaceRule.json")?.let { rules ->
+            val insertedIds = appDb.runInTransaction {
+                appDb.replaceRuleDao.insert(*rules.toTypedArray())
+            }
+            ReplacePreviewConfig.saveImportedSamples(rules, insertedIds, clearMissing = true)
         }
-        fileToListT<SearchKeyword>(path, "searchHistory.json")?.let {
-            appDb.searchKeywordDao.insert(*it.toTypedArray())
+        fileToListT<SearchKeyword>(path, "searchHistory.json")?.let { keywords ->
+            appDb.runInTransaction {
+                appDb.searchKeywordDao.insert(*keywords.toTypedArray())
+            }
         }
-        fileToListT<RuleSub>(path, "sourceSub.json")?.let {
-            appDb.ruleSubDao.insert(*it.toTypedArray())
+        fileToListT<RuleSub>(path, "sourceSub.json")?.let { subs ->
+            appDb.runInTransaction {
+                appDb.ruleSubDao.insert(*subs.toTypedArray())
+            }
         }
-        fileToListT<TxtTocRule>(path, "txtTocRule.json")?.let {
-            appDb.txtTocRuleDao.insert(*it.toTypedArray())
+        fileToListT<TxtTocRule>(path, "txtTocRule.json")?.let { rules ->
+            appDb.runInTransaction {
+                appDb.txtTocRuleDao.insert(*rules.toTypedArray())
+            }
         }
-        fileToListT<HttpTTS>(path, "httpTTS.json")?.let {
-            appDb.httpTTSDao.insert(*it.toTypedArray())
+        fileToListT<HttpTTS>(path, "httpTTS.json")?.let { tts ->
+            appDb.runInTransaction {
+                appDb.httpTTSDao.insert(*tts.toTypedArray())
+            }
         }
-        fileToListT<DictRule>(path, "dictRule.json")?.let {
-            appDb.dictRuleDao.insert(*it.toTypedArray())
+        fileToListT<DictRule>(path, "dictRule.json")?.let { rules ->
+            appDb.runInTransaction {
+                appDb.dictRuleDao.insert(*rules.toTypedArray())
+            }
         }
-        fileToListT<KeyboardAssist>(path, "keyboardAssists.json")?.let {
-            appDb.keyboardAssistsDao.deleteAll() //先删除所有,保证和备份数据一样
-            appDb.keyboardAssistsDao.insert(*it.toTypedArray())
+        fileToListT<KeyboardAssist>(path, "keyboardAssists.json")?.let { assists ->
+            appDb.keyboardAssistsDao.replaceAll(assists)
         }
         fileToListT<ReadRecord>(path, "readRecord.json")?.let {
             it.forEach { readRecord ->
@@ -416,7 +454,9 @@ object Restore {
         // 单条解码失败由 fileToListT 统一收口，本段异常不拖垮其余表恢复。
         fileToListT<ReadDailyRecord>(path, "readDailyRecords.json")?.let { records ->
             kotlin.runCatching {
-                appDb.readDailyRecordDao.insert(*records.toTypedArray())
+                appDb.runInTransaction {
+                    appDb.readDailyRecordDao.insert(*records.toTypedArray())
+                }
             }.onFailure {
                 AppLog.put("恢复逐日阅读明细出错\n${it.localizedMessage}", it)
             }
@@ -428,22 +468,30 @@ object Restore {
             if (!json.isJsonArray()) {
                 json = aes.decryptStr(json)
             }
-            GSON.fromJsonArray<Server>(json).getOrNull()?.let {
-                appDb.serverDao.insert(*it.toTypedArray())
+            GSON.fromJsonArray<Server>(json).getOrNull()?.let { servers ->
+                appDb.runInTransaction {
+                    appDb.serverDao.insert(*servers.toTypedArray())
+                }
             }
         }?.onFailure {
             AppLog.put("恢复服务器配置出错\n${it.localizedMessage}", it)
         }
-        restoredCookies?.filter { cookie -> cookie.url.isNotBlank() }?.forEach { cookie ->
-            if ('|' in cookie.url) {
-                appDb.cookieDao.insert(cookie)
-            } else {
-                CookieStore.restoreCookie(cookie.url, cookie.cookie)
+        restoredCookies?.filter { cookie -> cookie.url.isNotBlank() }?.let { cookies ->
+            val directCookies = cookies.filter { '|' in it.url }
+            if (directCookies.isNotEmpty()) {
+                appDb.runInTransaction {
+                    directCookies.forEach { appDb.cookieDao.insert(it) }
+                }
+            }
+            cookies.filter { '|' !in it.url }.forEach {
+                CookieStore.restoreCookie(it.url, it.cookie)
             }
         }
         restoredRuntimeSourceCaches?.takeIf { it.isNotEmpty() }?.let { caches ->
-            // REPLACE updates matching keys while leaving local-only runtime entries intact.
-            appDb.cacheDao.insert(*caches.toTypedArray())
+            // REPLACE updates matching keys while leaving local-only runtime entries intact。
+            appDb.runInTransaction {
+                appDb.cacheDao.insert(*caches.toTypedArray())
+            }
             AppCacheManager.clearSourceVariables()
         }
         File(path, DirectLinkUpload.ruleFileName).takeIf {
@@ -454,15 +502,18 @@ object Restore {
         }?.onFailure {
             AppLog.put("恢复直链上传出错\n${it.localizedMessage}", it)
         }
-        //恢复主题配置
+        //恢复主题配置：先校验备份 JSON 可解析，再原子替换本地；备份损坏时不删本地配置。
         File(path, ThemeConfig.configFileName).takeIf {
             it.exists()
-        }?.runCatching {
-            FileUtils.delete(ThemeConfig.configFilePath)
-            copyTo(File(ThemeConfig.configFilePath))
-            ThemeConfig.upConfig()
-        }?.onFailure {
-            AppLog.put("恢复主题出错\n${it.localizedMessage}", it)
+        }?.let { backup ->
+            kotlin.runCatching {
+                restoreConfigFileAtomically(backup, ThemeConfig.configFilePath) {
+                    GSON.fromJsonArray<ThemeConfig.Config>(it).getOrThrow()
+                }
+                ThemeConfig.upConfig()
+            }.onFailure {
+                AppLog.put("恢复主题出错\n${it.localizedMessage}", it)
+            }
         }
         File(path, BookCover.configFileName).takeIf {
             it.exists()
@@ -473,28 +524,34 @@ object Restore {
             AppLog.put("恢复封面规则出错\n${it.localizedMessage}", it)
         }
         if (!BackupConfig.ignoreReadConfig) {
-            //恢复阅读界面配置
+            //恢复阅读界面配置：先校验备份 JSON 可解析，再原子替换本地；备份损坏时不删本地配置。
             File(path, ReadBookConfig.configFileName).takeIf {
                 it.exists()
-            }?.runCatching {
-                FileUtils.delete(ReadBookConfig.configFilePath)
-                copyTo(File(ReadBookConfig.configFilePath))
-                ReadBookConfig.initConfigs()
-            }?.onFailure {
-                AppLog.put("恢复阅读界面出错\n${it.localizedMessage}", it)
+            }?.let { backup ->
+                kotlin.runCatching {
+                    restoreConfigFileAtomically(backup, ReadBookConfig.configFilePath) { json ->
+                        parseReadConfigArray(json).getOrThrow()
+                    }
+                    ReadBookConfig.initConfigs()
+                }.onFailure {
+                    AppLog.put("恢复阅读界面出错\n${it.localizedMessage}", it)
+                }
             }
             File(path, ReadBookConfig.shareConfigFileName).takeIf {
                 it.exists()
-            }?.runCatching {
-                FileUtils.delete(ReadBookConfig.shareConfigFilePath)
-                copyTo(File(ReadBookConfig.shareConfigFilePath))
-                // The restored readStyleSelect preference is applied below.
-                // Normalize only after that preference is available so a
-                // previous device's selected style cannot overwrite every
-                // style's underline settings during restore.
-                ReadBookConfig.initShareConfig(normalizeUnderline = false)
-            }?.onFailure {
-                AppLog.put("恢复阅读界面出错\n${it.localizedMessage}", it)
+            }?.let { backup ->
+                kotlin.runCatching {
+                    restoreConfigFileAtomically(backup, ReadBookConfig.shareConfigFilePath) { json ->
+                        parseReadConfigObject(json).getOrThrow()
+                    }
+                    // The restored readStyleSelect preference is applied below.
+                    // Normalize only after that preference is available so a
+                    // previous device's selected style cannot overwrite every
+                    // style's underline settings during restore.
+                    ReadBookConfig.initShareConfig(normalizeUnderline = false)
+                }.onFailure {
+                    AppLog.put("恢复阅读界面出错\n${it.localizedMessage}", it)
+                }
             }
         }
         restoredPreferences?.let { map ->
@@ -668,6 +725,32 @@ object Restore {
             }
             WallpaperTheme.syncWithPreferences(appCtx)
             ThemeConfig.applyDayNight(appCtx)
+        }
+    }
+
+    /**
+     * 配置文件恢复：先读备份件并按目标类型解析校验，通过后再原子替换本地目标；
+     * 备份不可读 / 解析失败时不删本地、直接跳过，保留既有配置。
+     * 替换前尽力把本地旧件留一份 `.bak` 供人工回退；校验不通过不触碰本地目标。
+     */
+    private fun restoreConfigFileAtomically(
+        backupFile: File,
+        targetPath: String,
+        parser: (String) -> Unit,
+    ) {
+        val json = runCatching { backupFile.readText() }.getOrNull() ?: return
+        runCatching { parser(json) }.getOrNull() ?: run {
+            AppLog.put("恢复配置出错：备份件解析失败，保留本地配置\n${backupFile.name}")
+            return
+        }
+        val local = File(targetPath)
+        runCatching {
+            if (local.exists()) {
+                FileUtils.copy(local, File(targetPath + ".bak"))
+            }
+            FileUtils.atomicWriteText(local, json)
+        }.onFailure {
+            AppLog.put("恢复配置出错\n${it.localizedMessage}", it)
         }
     }
 

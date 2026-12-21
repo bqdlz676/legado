@@ -219,8 +219,8 @@ fun OtherSection(actions: SectionActions) {
                 SwitchRow(PreferKey.jsSourceApiTokenRequired, stringRes(R.string.js_source_api_token_required_title), stringRes(R.string.js_source_api_token_required_summary), true),
                 ValueRow(stringRes(R.string.js_source_api_token_title), stringRes(R.string.js_source_api_token_summary)) {
                     if (textExit.canOpen) {
-                        textTarget = TextEditTarget(R.string.js_source_api_token_title, context.getPrefString(PreferKey.jsSourceApiToken)) { v ->
-                            context.putPrefString(PreferKey.jsSourceApiToken, v)
+                        textTarget = TextEditTarget(R.string.js_source_api_token_title, AppConfig.jsSourceApiToken) { v ->
+                            AppConfig.jsSourceApiToken = v
                         }
                         textExit.open()
                     }

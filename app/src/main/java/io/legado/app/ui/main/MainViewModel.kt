@@ -264,8 +264,7 @@ class MainViewModel(application: Application) : BaseViewModel(application) {
                     } else {
                         book.update()
                     }
-                    appDb.bookChapterDao.delByBook(bookUrl)
-                    appDb.bookChapterDao.insert(*toc.toTypedArray())
+                    appDb.bookChapterDao.replaceChapters(bookUrl, toc)
                     persisted = true
                 }
                 if (!persisted) return@runCatching

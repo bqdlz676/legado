@@ -146,10 +146,10 @@ object ThemeConfig {
         addConfigs(getConfigs())
     }
 
+    @Synchronized
     fun save() {
         val json = GSON.toJson(configList)
-        FileUtils.delete(configFilePath)
-        FileUtils.createFileIfNotExist(configFilePath).writeText(json)
+        FileUtils.atomicWriteText(File(configFilePath), json)
     }
 
     fun delConfig(index: Int) {

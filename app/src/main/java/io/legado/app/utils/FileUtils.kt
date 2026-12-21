@@ -3,6 +3,7 @@ package io.legado.app.utils
 import android.os.Environment
 import android.webkit.MimeTypeMap
 import androidx.annotation.IntDef
+import androidx.core.util.AtomicFile
 import io.legado.app.constant.AppLog
 import splitties.init.appCtx
 import java.io.*
@@ -65,6 +66,27 @@ object FileUtils {
             file.createNewFile()
         }
         return file
+    }
+
+    /**
+     * 原子落盘文本：先写同目录固定临时件，再 rename 覆盖目标；中途失败删临时件、保留旧目标。
+     * 调用方需自行保证同一目标串行（配置 saveNow 已有 @Synchronized；章节缓存按保存闸门串行）。
+     * 与 BookHelp.reverseContent 的 AtomicFile 口径一致，避免各写一套临时件命名。
+     */
+    @Synchronized
+    fun atomicWriteText(target: File, content: String) {
+        target.parent?.let { createFolderIfNotExist(it) }
+        val atomicFile = AtomicFile(target)
+        var output: FileOutputStream? = null
+        try {
+            output = atomicFile.startWrite()
+            output.write(content.toByteArray(Charsets.UTF_8))
+            atomicFile.finishWrite(output)
+            output = null
+        } catch (error: Throwable) {
+            atomicFile.failWrite(output)
+            throw error
+        }
     }
 
     fun getPath(rootPath: String, vararg subDirFiles: String): String {

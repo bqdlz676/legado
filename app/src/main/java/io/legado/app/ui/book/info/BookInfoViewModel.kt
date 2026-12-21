@@ -301,8 +301,7 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
             execute(scope) {
                 LocalBook.getChapterList(book).let {
                     book.update()
-                    appDb.bookChapterDao.delByBook(book.bookUrl)
-                    appDb.bookChapterDao.insert(*it.toTypedArray())
+                    appDb.bookChapterDao.replaceChapters(book.bookUrl, it)
                     ReadBook.onChapterListUpdated(book)
                     bookData.postValue(book)
                     chapterListData.postValue(it)
@@ -334,8 +333,7 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
                         if (oldBook.bookUrl != book.bookUrl) {
                             BookHelp.updateCacheFolder(oldBook, book)
                         }
-                        appDb.bookChapterDao.delByBook(oldBook.bookUrl)
-                        appDb.bookChapterDao.insert(*it.toTypedArray())
+                        appDb.bookChapterDao.replaceChapters(oldBook.bookUrl, it)
                         ReadBook.onChapterListUpdated(book)
                     }
                     bookData.postValue(book)

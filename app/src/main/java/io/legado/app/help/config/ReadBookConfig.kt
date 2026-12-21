@@ -320,12 +320,10 @@ object ReadBookConfig {
     internal fun saveNow() {
         normalizeUnderlineConfig()
         GSON.toJson(configList).let {
-            FileUtils.delete(configFilePath)
-            FileUtils.createFileIfNotExist(configFilePath).writeText(it)
+            FileUtils.atomicWriteText(File(configFilePath), it)
         }
         GSON.toJson(shareConfig).let {
-            FileUtils.delete(shareConfigFilePath)
-            FileUtils.createFileIfNotExist(shareConfigFilePath).writeText(it)
+            FileUtils.atomicWriteText(File(shareConfigFilePath), it)
         }
     }
 

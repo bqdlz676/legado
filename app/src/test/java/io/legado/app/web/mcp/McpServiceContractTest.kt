@@ -56,7 +56,10 @@ class McpServiceContractTest {
         // 不再需要旧 fragment 的“改令牌即 stop/start 服务”重启旁路；McpService.restart 保留给手动 / 瓦片重启。
         val section = projectFile("app/src/main/java/io/legado/app/ui/config/sections/OtherSection.kt")
         assertTrue(section.contains("SwitchRow(PreferKey.jsSourceApiTokenRequired,"))
-        assertTrue(section.contains("putPrefString(PreferKey.jsSourceApiToken, v)"))
+        // 令牌读写收口到 AppConfig.jsSourceApiToken 单一存储（专用 SP），不再直写默认 SP 键；
+        // 断言初始值读取与保存写回都走该属性的 getter/setter。
+        assertTrue(section.contains("TextEditTarget(R.string.js_source_api_token_title, AppConfig.jsSourceApiToken)"))
+        assertTrue(section.contains("AppConfig.jsSourceApiToken = v"))
         assertTrue(section.contains("R.string.js_source_api_token_title"))
         assertTrue(section.contains("R.string.js_source_api_token_summary"))
         assertTrue(service.contains("tokenProvider = { AppConfig.jsSourceApiToken }"))

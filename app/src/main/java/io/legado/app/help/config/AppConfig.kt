@@ -809,8 +809,27 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
         get() = appCtx.getPrefBoolean(PreferKey.jsSourceApiTokenRequired, true)
 
     var jsSourceApiToken: String?
-        get() = appCtx.getSharedPreferences(JS_SOURCE_API_PREFS, MODE_PRIVATE)
-            .getString(JS_SOURCE_API_TOKEN, null)
+        get() {
+            val dedicated = appCtx.getSharedPreferences(JS_SOURCE_API_PREFS, MODE_PRIVATE)
+            var token = dedicated?.getString(JS_SOURCE_API_TOKEN, null)
+            // 一次性兜底迁移：旧版本设置页把 Token 写在默认 SP 键下；专用 SP 为空时把旧值规范化迁入专用 SP 并清掉默认键。
+            // 迁移幂等：迁入后默认键已移除，后续 getter 不再进入该分支；整段包 runCatching，异常不外抛，避免鉴权链路读 getter 崩溃。
+            if (token == null) {
+                runCatching {
+                    val legacy = appCtx.defaultSharedPreferences
+                        .getString(PreferKey.jsSourceApiToken, null)
+                    val migrated = normalizeJsSourceApiToken(legacy) ?: return@runCatching null
+                    val committed = dedicated?.edit()
+                        ?.apply { putString(JS_SOURCE_API_TOKEN, migrated) }?.commit() ?: false
+                    if (committed) {
+                        appCtx.defaultSharedPreferences.edit()
+                            .remove(PreferKey.jsSourceApiToken).commit()
+                    }
+                    migrated
+                }.getOrNull()?.let { token = it }
+            }
+            return token
+        }
         set(value) {
             val normalizedValue = normalizeJsSourceApiToken(value)
             appCtx.getSharedPreferences(JS_SOURCE_API_PREFS, MODE_PRIVATE)

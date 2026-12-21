@@ -490,13 +490,14 @@ object BookHelp {
         fileName: String,
         content: String,
     ) {
-        //保存文本
-        FileUtils.createFileIfNotExist(
+        //保存文本：原子落盘（临时件 + rename 覆盖），写盘中断不留半截目标件。
+        val target = FileUtils.createFileIfNotExist(
             downloadDir,
             cacheFolderName,
             folderName,
             fileName,
-        ).writeText(content)
+        )
+        FileUtils.atomicWriteText(target, content)
         // A fresh download or a manual edit replaces the reversed cache.
         File(downloadDir.getFile(cacheFolderName, folderName, fileName).path + ".reversed").delete()
         if (book.isOnLineTxt && AppConfig.tocCountWords) {
@@ -808,8 +809,11 @@ object BookHelp {
         )
         val token = contentSaveToken(book, bookChapter)
         if (file.exists()) {
-            val string = file.readText()
-            if (string.isEmpty()) {
+            // 空文件或读取/解码失败（半截缓存、编码损坏）视为缓存缺失：删件后回源重取，
+            // 不把残缺文本交给排版与朗读；完整性口径不新增字段、不做长度/哈希硬校验。
+            val string = runCatching { file.readText() }.getOrNull()
+            if (string.isNullOrEmpty()) {
+                runCatching { file.delete() }
                 return@exclusive null
             }
             if (book.isEpub) {
