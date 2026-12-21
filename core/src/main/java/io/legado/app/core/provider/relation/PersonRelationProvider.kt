@@ -113,8 +113,8 @@ class InMemoryPersonRelationProvider(
             if (text == null) return InMemoryPersonRelationProvider(emptyList())
             val table = TsvTableParser.parse(text)
             val out = table.rows.mapNotNull { row ->
-                val source = row["source_person"]?.takeIf { it.isNotBlank() ?: false } ?: return@mapNotNull null
-                val target = row["target_person"]?.takeIf { it.isNotBlank() ?: false } ?: return@mapNotNull null
+                val source = row["source_person"]?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                val target = row["target_person"]?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
                 val kind = RelationKind.of(row["relation"]) ?: return@mapNotNull null
                 val directed = row["directed"]?.trim() == "1"
                 Relation(
@@ -122,8 +122,8 @@ class InMemoryPersonRelationProvider(
                     target = target,
                     kind = kind,
                     directed = directed,
-                    era = row["era"]?.takeIf { it.isNotBlank() ?: false },
-                    book = row["book"]?.takeIf { it.isNotBlank() ?: false },
+                    era = row["era"]?.takeIf { it.isNotBlank() },
+                    book = row["book"]?.takeIf { it.isNotBlank() },
                 )
             }
             return InMemoryPersonRelationProvider(out)

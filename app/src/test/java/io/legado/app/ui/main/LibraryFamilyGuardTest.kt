@@ -54,7 +54,7 @@ class LibraryFamilyGuardTest {
         sequenceOf(File("app/src/main/java"), File("src/main/java"))
             .firstOrNull { it.isDirectory }
             ?.let { return it }
-        var dir: File? = File(System.getProperty("user.dir", ".")).absoluteFile
+        var dir: File? = File(System.getProperty("user.dir", ".") ?: ".").absoluteFile
         while (dir != null) {
             val appMain = File(dir, "app/src/main/java")
             if (appMain.isDirectory) return appMain
