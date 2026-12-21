@@ -10,8 +10,8 @@ class JsSourceReviewDispatchSourceTest {
     @Test
     fun `JavaScript review dispatch runs before declarative rule gates`() {
         val activity = readerSource()
-        val clickBlock = activity.substringAfter("override fun onReviewClick(")
-            .substringBefore("override fun onClickReadAloud()")
+        val clickBlock = activity.substringAfter("fun onReviewClick(")
+            .substringBefore("companion object")
         val summaryBlock = activity.substringAfter("fun loadReviewSummaryIfNeeded(")
             .substringBefore("private fun loadJsReviewSummaryIfNeeded(")
         val jsSummaryBlock = activity.substringAfter("private fun loadJsReviewSummaryIfNeeded(")
@@ -106,8 +106,10 @@ class JsSourceReviewDispatchSourceTest {
         "src/main/java/io/legado/app/ui/book/read/ReviewDetailController.kt",
     ).joinToString("\n") { projectFile(it).readText() }.normalizeLines()
 
-    /** 评论摘要子系统已拆到 ReviewSummaryCoordinator.kt：拼读同包两件，断言不放松。 */
+    /** 评论摘要子系统已拆到 ReviewSummaryCoordinator.kt；段评点击分发已拆到 SourceCallbackController.kt：
+     * 拼读同包三件，断言不放松。控制器前置以保持 onReviewClick → onClickReadAloud 文本相邻。 */
     private fun readerSource(): String = listOf(
+        "src/main/java/io/legado/app/ui/book/read/SourceCallbackController.kt",
         "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt",
         "src/main/java/io/legado/app/ui/book/read/ReviewSummaryCoordinator.kt",
     ).joinToString("\n") { projectFile(it).readText() }.normalizeLines()

@@ -168,11 +168,14 @@ class ReaderMenuShellMigrationTest {
         "src/main/java/io/legado/app/ui/book/read/ink/InkReaderChrome.kt"
     )
 
-    // 拆6 后壳菜单/亮度域业务体纯搬移到 ChromeMenuController；断言源合并两处，仍是读生产源字面量、不做自比。
+    // 拆6 后壳菜单/亮度域业务体纯搬移到 ChromeMenuController；拆7 后书源脚本回调搬到 SourceCallbackController。
+    // 断言源合并三处，仍是读生产源字面量、不做自比。
     private fun activitySource(): String = readProjectFile(
         "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
     ) + "\n" + readProjectFile(
         "src/main/java/io/legado/app/ui/book/read/ChromeMenuController.kt"
+    ) + "\n" + readProjectFile(
+        "src/main/java/io/legado/app/ui/book/read/SourceCallbackController.kt"
     )
 
     private fun readProjectFile(pathInApp: String): String = projectFile(pathInApp).readText()

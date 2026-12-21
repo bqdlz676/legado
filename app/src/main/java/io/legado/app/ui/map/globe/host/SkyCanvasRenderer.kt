@@ -365,6 +365,10 @@ private class SkyLineRenderer {
         floatArrayOf(SkyParams.FIELD_BORDER_DASH_PX, SkyParams.FIELD_BORDER_GAP_PX), 0f)
     // 凸包入参列表跨帧复用：帧内 clear 后承接命中点，不再每帧新建临时列表。
     private val hullInput = ArrayList<Pair<Float, Float>>()
+    // 凸包上下链 / 输出缓冲跨帧复用：帧内 clear 后原地装填，不再每帧 new 临时列表。
+    private val hullLower = ArrayList<Pair<Float, Float>>()
+    private val hullUpper = ArrayList<Pair<Float, Float>>()
+    private val hullOut = ArrayList<Pair<Float, Float>>()
     fun render(canvas: Canvas, sky: SkyFrame, stars: ProjectedStars, constellation: ConstellationLayer, asterism: AsterismLayer, field: FieldAllocationLayer, nowMs: Long, pressStartMs: Long, contentMode: String) {
         // 星主键 → 下标映射：findPos 由 O(N) 线性扫改为 O(1) 直取，线段数 × 星数的 N² 降为 N + 线段数。
         idIndex.clear()
@@ -435,24 +439,30 @@ private class SkyLineRenderer {
         return stars.x[i] to stars.y[i]
     }
 
-    /** 2D 单调链凸包；点数 <3 原样返回，调用方按 <3 跳过描边。 */
+    /** 2D 单调链凸包；点数 <3 原样返回，调用方按 <3 跳过描边。输出逐元素与原排序口径一致。 */
     private fun convexHull(pts: List<Pair<Float, Float>>): List<Pair<Float, Float>> {
         if (pts.size < 3) return pts
-        val sorted = pts.sortedWith(compareBy({ it.first }, { it.second }))
+        hullLower.clear()
+        hullUpper.clear()
+        hullOut.clear()
+        hullOut.addAll(pts)
+        hullOut.sortWith(compareBy({ it.first }, { it.second }))
+        val sorted = hullOut
         fun cross(o: Pair<Float, Float>, a: Pair<Float, Float>, b: Pair<Float, Float>): Float =
             (a.first - o.first) * (b.second - o.second) - (a.second - o.second) * (b.first - o.first)
-        val lower = ArrayList<Pair<Float, Float>>()
         for (p in sorted) {
-            while (lower.size >= 2 && cross(lower[lower.size - 2], lower.last(), p) <= 0f) lower.removeLast()
-            lower.add(p)
+            while (hullLower.size >= 2 && cross(hullLower[hullLower.size - 2], hullLower.last(), p) <= 0f) hullLower.removeLast()
+            hullLower.add(p)
         }
-        val upper = ArrayList<Pair<Float, Float>>()
         for (p in sorted.asReversed()) {
-            while (upper.size >= 2 && cross(upper[upper.size - 2], upper.last(), p) <= 0f) upper.removeLast()
-            upper.add(p)
+            while (hullUpper.size >= 2 && cross(hullUpper[hullUpper.size - 2], hullUpper.last(), p) <= 0f) hullUpper.removeLast()
+            hullUpper.add(p)
         }
-        lower.removeLast(); upper.removeLast()
-        return lower + upper
+        hullLower.removeLast(); hullUpper.removeLast()
+        hullOut.clear()
+        hullOut.addAll(hullLower)
+        hullOut.addAll(hullUpper)
+        return hullOut
     }
 }
 // 文件级共享工具：token Long ARGB → Int；可选 alpha 比率覆盖（UI 色只走 token，不写裸 hex）。

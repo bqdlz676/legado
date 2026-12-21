@@ -248,7 +248,10 @@ internal class InkToolbarController(private val activity: ReadBookActivity) {
         })
     }
 
-    /** 退出页面收口：提交最末次落盘并等待其完成，保证墨迹不丢；只等本次写，不把读盘反序列化压回主线程 */
+    /**
+     * 退出页面收口：提交最末次落盘并短等其完成；只等本次写，不把读盘反序列化压回主线程。
+     * 等待预算收紧到覆盖「线程空闲时的一次落盘 + 队首一条短解析」，超时即放行，任务仍在后台跑完。
+     */
     fun close() {
         closed = true
         if (isInkMode) {
@@ -256,7 +259,7 @@ internal class InkToolbarController(private val activity: ReadBookActivity) {
             try {
                 future?.get(CLOSE_FLUSH_TIMEOUT_MS, TimeUnit.MILLISECONDS)
             } catch (_: Exception) {
-                // 销毁路径不阻塞：超时或中断即放弃等待，队列任务仍在后台跑完
+                // 销毁路径不长等：超时或中断即放弃等待，队列任务仍在后台跑完
             }
         }
         mainHandler.removeCallbacksAndMessages(null)
@@ -273,7 +276,8 @@ internal class InkToolbarController(private val activity: ReadBookActivity) {
         const val GLOW_FADE_OUT_DURATION_MS = 120L
         const val GLOW_PEAK_ALPHA = 0.16f
 
-        // 销毁收口等待最末次落盘的超时（ms）：防止 IO 异常拖住销毁路径，超时即放弃等待
-        const val CLOSE_FLUSH_TIMEOUT_MS = 2000L
+        // 销毁收口短等最末次落盘的预算（ms）：快照已在提交前取好，后台只剩写盘；300ms 覆盖空闲线程的
+        // 一次落盘与队首短解析，超时即放弃等待，防止主线程销毁路径被排队拥堵长时间拖住；任务仍在后台跑完。
+        const val CLOSE_FLUSH_TIMEOUT_MS = 300L
     }
 }

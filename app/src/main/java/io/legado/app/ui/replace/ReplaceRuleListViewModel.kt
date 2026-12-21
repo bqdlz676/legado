@@ -11,7 +11,9 @@ import io.legado.app.help.config.ReplacePreviewConfig
 import io.legado.app.utils.moveRelativeTo
 import io.legado.app.utils.renameGroupExact
 import io.legado.app.utils.toastOnUi
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.conflate
@@ -29,6 +31,10 @@ class ReplaceRuleListViewModel(application: Application) : BaseViewModel(applica
 
     private val _uiState = kotlinx.coroutines.flow.MutableStateFlow(ReplaceRuleListState())
     val uiState: kotlinx.coroutines.flow.StateFlow<ReplaceRuleListState> = _uiState.asStateFlow()
+
+    // 各流收集协程句柄：重建订阅前先 cancel 旧句柄，避免双份收集并发回写同一状态
+    private var rulesJob: Job? = null
+    private var groupsJob: Job? = null
 
     init {
         observeGroups()
@@ -51,7 +57,8 @@ class ReplaceRuleListViewModel(application: Application) : BaseViewModel(applica
     }
 
     private fun observeRules() {
-        viewModelScope.launch {
+        rulesJob?.cancel()
+        rulesJob = viewModelScope.launch {
             _uiState.update { it.copy(loading = true) }
             val filter = currentFilter(_uiState.value.query)
             val flow = when (filter) {
@@ -65,6 +72,8 @@ class ReplaceRuleListViewModel(application: Application) : BaseViewModel(applica
             flow.flowOn(Dispatchers.IO)
                 .conflate()
                 .catch { error ->
+                    // 旧句柄被 cancel 抛出的取消异常不是加载失败，向上透传，不得覆盖正常数据为错误态
+                    if (error is CancellationException) throw error
                     AppLog.put("替换规则管理界面更新数据出错", error)
                     _uiState.update { it.copy(loading = false, error = error.localizedMessage) }
                 }
@@ -83,10 +92,13 @@ class ReplaceRuleListViewModel(application: Application) : BaseViewModel(applica
     }
 
     private fun observeGroups() {
-        viewModelScope.launch {
+        groupsJob?.cancel()
+        groupsJob = viewModelScope.launch {
             appDb.replaceRuleDao.flowGroups()
                 .flowOn(Dispatchers.IO)
                 .catch { error ->
+                    // 旧句柄被 cancel 抛出的取消异常不是分组失败，向上透传，不得把正常分组降级为空组
+                    if (error is CancellationException) throw error
                     AppLog.put("替换规则分组刷新出错", error)
                     // 分组流独立降级空组，不污染规则主态；空组由 UI 隐藏组筛选项
                     _uiState.update { it.copy(groups = emptyList()) }
