@@ -87,6 +87,7 @@ import splitties.init.appCtx
 import java.io.File
 import java.io.FileInputStream
 import java.util.UUID
+import java.util.concurrent.Callable
 
 internal fun parseCookieBackup(json: String): List<Cookie> {
     return GSONStrict.fromJsonArray<JsonElement>(json).getOrThrow().map { element ->
@@ -397,9 +398,9 @@ object Restore {
             }
         }
         fileToListT<ReplaceRule>(path, "replaceRule.json")?.let { rules ->
-            val insertedIds = appDb.runInTransaction {
+            val insertedIds = appDb.runInTransaction(Callable {
                 appDb.replaceRuleDao.insert(*rules.toTypedArray())
-            }
+            })
             ReplacePreviewConfig.saveImportedSamples(rules, insertedIds, clearMissing = true)
         }
         fileToListT<SearchKeyword>(path, "searchHistory.json")?.let { keywords ->
