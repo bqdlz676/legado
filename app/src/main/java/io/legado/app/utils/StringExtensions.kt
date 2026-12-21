@@ -143,6 +143,9 @@ fun String.encodeURI(): String = URLEncodeUtil.encodeQuery(this)
  */
 private val fileNameControlCharRegex = Regex("[\\u0000-\\u001F\\u007F]")
 
+// 扩展名段白名单：1-5 位字母数字；非法字符/过长/含分隔符的后缀一律剥除，主名净化口径不变。
+private val fileExtRegex = Regex("^[A-Za-z\\d]{1,5}$")
+
 /** 单段文件名 UTF-8 字节上限，留出扩展名与 Provider 余量，低于文件系统 255 字节硬限。 */
 private const val FILE_NAME_MAX_BYTES = 200
 
@@ -187,13 +190,14 @@ fun String.sanitizeDirSegment(fallback: String): String {
 
 /**
  * 净化落盘书名文件（保留扩展名）：去控制字符/路径分隔符/保留字，剥首尾点与空格，
- * 按 UTF-8 字节钳长；扩展名原样保留。空值回落 [fallback]。
+ * 按 UTF-8 字节钳长；扩展名单独过白名单（1-5 位字母数字），非法/过长后缀剥除。空值回落 [fallback]。
  */
 fun String.sanitizeBookFileName(fallback: String): String {
     val base = substringBeforeLast('.', this)
     val ext = substringAfterLast('.', "")
     val safeBase = base.cleanFileNameComponent(FILE_NAME_MAX_BYTES).ifBlank { fallback }
-    return if (ext.isBlank()) safeBase else "$safeBase.$ext"
+    val safeExt = if (ext.matches(fileExtRegex)) ext else ""
+    return if (safeExt.isBlank()) safeBase else "$safeBase.$safeExt"
 }
 
 /**

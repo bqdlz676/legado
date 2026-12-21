@@ -228,7 +228,13 @@ class TtsReaderHost(private val activity: Activity) {
                 ) {
                     // 动作回调集只随控制器实例稳定，remember 后不在每次重组新建 lambda。
                     val actions = remember(controller) { panelActions() }
-                    TtsControlPanel(state = panelState(), actions = actions)
+                    // 面板快照按入参字段变化 remember 派生：任一字段不变则复用上次对象，
+                    // 避免每次重组都新建一份数据类；键覆盖快照全部来源字段（含句段文本与动作总闸）。
+                    val state = remember(
+                        playing, currentIndex, segmentCount, speed, remainingMs, issue,
+                        currentSegment?.text, engineReady, engineDead,
+                    ) { panelState() }
+                    TtsControlPanel(state = state, actions = actions)
                 }
             } else {
                 ChromeTogglePill(Modifier.align(Alignment.BottomEnd))

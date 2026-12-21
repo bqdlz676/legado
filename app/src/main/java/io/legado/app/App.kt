@@ -111,6 +111,9 @@ class App : Application() {
         runCatching { ShortCuts.buildShortCuts(this) }
             .onFailure { AppLog.put("重建桌面快捷方式失败", it) }
         defaultSharedPreferences.registerOnSharedPreferenceChangeListener(AppConfig)
+        // 通知渠道在 onCreate 主线程同步注册：避免冷启后朗读/缓存/下载先于渠道注册发通知，
+        // API26+ 对未注册渠道的通知不予显示（服务在跑但通知栏无入口，且系统不补发）。
+        createNotificationChannels()
         initRhino()
         Coroutine.async {
             LogUtils.init(this@App)
@@ -121,7 +124,6 @@ class App : Application() {
                 runCatching { Cronet.preDownload() }
                     .onFailure { AppLog.put("预下载Cronet失败", it) }
             }
-            createNotificationChannels()
             // 年报年度推送：12/31 20:00 一次性任务，失败收口不阻启动。
             AnnualReportScheduler.ensure(this@App)
             LiveEventBus.config()

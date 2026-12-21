@@ -154,10 +154,24 @@ inline fun <reified T : BroadcastReceiver> Context.broadcastPendingIntent(
 }
 
 fun Context.startForegroundServiceCompat(intent: Intent) {
-    try {
-        startService(intent)
-    } catch (error: IllegalStateException) {
-        ContextCompat.startForegroundService(this, intent)
+    // 后台拉起 FGS 被系统策略拒绝（ForegroundServiceStartNotAllowedException）时，
+    // 兜底分支自身也可能再抛同一异常；此处统一 runCatching 收口并留痕，
+    // 避免拒绝异常沿朗读/缓存/联网校验链路外泄到界面层。
+    runCatching {
+        try {
+            startService(intent)
+        } catch (error: IllegalStateException) {
+            ContextCompat.startForegroundService(this, intent)
+        }
+    }.onFailure { error ->
+        AppLog.put(
+            if (error.isForegroundServiceStartDenied()) {
+                "前台服务被后台策略拒绝：${intent.component}"
+            } else {
+                "前台服务启动失败：${intent.component}"
+            },
+            error
+        )
     }
 }
 

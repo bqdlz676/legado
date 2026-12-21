@@ -18,7 +18,11 @@
     <uses-permission
         android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <!-- maxSdkVersion=32：API33+ 系统不再授予 READ_EXTERNAL_STORAGE，媒体细分读取走 SAF/MediaStore；
+         旧版外部存储读权限声明上界，避免高版本触发多余权限审核与运行时弹窗。 -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
     <!-- maxSdkVersion=28：分享卡导出只需旧版外部存储写权限；API29+ 走 MediaStore/SAF，声明上界避免
          新系统上触发"多余高危权限"审核与运行时弹窗（卡片判据 7 宿主侧闭环）。 -->
     <uses-permission

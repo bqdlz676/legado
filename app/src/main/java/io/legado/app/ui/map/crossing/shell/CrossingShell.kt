@@ -1311,7 +1311,8 @@ private fun BriefOverlay(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val view = mapBriefToView(brief)
+    // 简报视图映射为纯函数：按 brief 缓存，弹层重组不重算侧别表（与顶栏 briefView 同口径）。
+    val view = remember(brief) { mapBriefToView(brief) }
     Column(
         modifier = modifier
             .fillMaxSize()
