@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,6 +37,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -598,23 +606,42 @@ private fun FollowUpCapsule(
 @Composable
 private fun FollowSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     val palette = LocalSkin.current.palette
+    // 快照：semantics 接收者上同名 `selected` 扩展读即抛，不能直接 `selected = checked`。
+    val checkedSnapshot = checked
+    val label = stringResource(R.string.follow_switch_label)
+    val stateDesc = stringResource(
+        if (checkedSnapshot) R.string.switch_state_on else R.string.switch_state_off,
+    )
     Box(
         Modifier
-            .size(width = 34.dp, height = 20.dp)
-            .clip(RoundedCornerShape(10.dp))
-            // 选中轨道取一阶金；未选轨道取发丝线槽（旧未选墨线口径）。
-            .background(if (checked) Color(palette.gold1) else Color(palette.strokeHairline))
-            .clickable { onCheckedChange(!checked) }
-            .padding(2.dp),
-        contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
+            // 命中区与视觉分离：外层最小 48dp×48dp 触控目标，内层胶囊保留原 34×20 视觉。
+            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+            .semantics {
+                role = Role.Switch
+                contentDescription = label
+                stateDescription = stateDesc
+                this.selected = checkedSnapshot
+            }
+            .clickable { onCheckedChange(!checked) },
+        contentAlignment = Alignment.Center,
     ) {
         Box(
             Modifier
-                .size(16.dp)
-                .clip(RoundedCornerShape(8.dp))
-                // 未选拇指取二级文字色：旧次阶墨在新皮肤的对应槽。
-                .background(if (checked) ComponentTokens.brandGold else Color(palette.textSecondary)),
-        )
+                .size(width = 34.dp, height = 20.dp)
+                .clip(RoundedCornerShape(10.dp))
+                // 选中轨道取一阶金；未选轨道取发丝线槽（旧未选墨线口径）。
+                .background(if (checked) Color(palette.gold1) else Color(palette.strokeHairline))
+                .padding(2.dp),
+            contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
+        ) {
+            Box(
+                Modifier
+                    .size(16.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    // 未选拇指取二级文字色：旧次阶墨在新皮肤的对应槽。
+                    .background(if (checked) ComponentTokens.brandGold else Color(palette.textSecondary)),
+            )
+        }
     }
 }
 
