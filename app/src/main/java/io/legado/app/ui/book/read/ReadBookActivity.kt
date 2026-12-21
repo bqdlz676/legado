@@ -16,7 +16,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
 import androidx.core.view.doOnLayout
 import androidx.core.view.get
 import androidx.fragment.app.Fragment
@@ -55,7 +54,6 @@ import io.legado.app.data.entities.BookChapter
 import io.legado.app.data.entities.BookHighlight
 import io.legado.app.data.entities.BookProgress
 import io.legado.app.data.entities.BookSource
-import io.legado.app.help.AppWebDav
 import io.legado.app.help.HanConv
 import io.legado.app.help.chrono.Chronology
 import io.legado.app.help.HighlightStyle
@@ -63,7 +61,6 @@ import io.legado.app.help.HighlightStyles
 import io.legado.app.help.IntentData
 import io.legado.app.help.book.isAudio
 import io.legado.app.help.book.removeType
-import io.legado.app.help.book.update
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.AllusionDict
 import io.legado.app.help.ChineseDict
@@ -98,7 +95,6 @@ import io.legado.app.ui.book.read.page.ReaderDetailRequest
 import io.legado.app.ui.book.read.page.InkView
 import io.legado.app.ui.book.read.page.InkMoodView
 import io.legado.app.ui.book.read.page.ReadView
-import io.legado.app.ui.book.read.ink.PackMissingHintConnector
 import io.legado.app.ui.book.read.ink.InkMoreMenuSheet
 import io.legado.app.ui.book.read.ink.InkPageTurnSheet
 import io.legado.app.ui.book.read.ink.InkReaderMenuBridge
@@ -136,7 +132,6 @@ import io.legado.app.utils.buildMainHandler
 import io.legado.app.utils.dismissDialogFragment
 import io.legado.app.utils.dpToPx
 import io.legado.app.utils.getPrefBoolean
-import io.legado.app.utils.getPrefString
 import io.legado.app.utils.iconItemOnLongClick
 import io.legado.app.utils.invisible
 import io.legado.app.utils.launch
@@ -154,8 +149,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.Dispatchers.Main
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.core.net.toUri
@@ -254,7 +247,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         }
     }
     private var menu: Menu? = null
-    private var backupJob: Job? = null
+    internal var backupJob: Job? = null
     private var replacePreviewJob: Job? = null
     private var replacePreviewGeneration = 0L
     internal val textActionMenu: TextActionMenu by lazy {
@@ -281,6 +274,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     private val chromeMenuController = ChromeMenuController(this)
     private val sourceCallbackController = SourceCallbackController(this)
     private val menuActionController = MenuActionController(this)
+    private val sessionController = ReaderSessionController(this)
 
     // ── Compose 壳镜像：章 / 页 / 进度 / 日夜真值仍在 ReadBook / ReadBookConfig / AppConfig，
     // 这里只做组合回灌；不新增 VM 依赖，回调从本 Activity 既有方法透传。 ──
@@ -419,7 +413,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             field = value && isShowingSearchResult
         }
     private val timeBatteryReceiver = TimeBatteryReceiver()
-    private var screenTimeOut: Long = 0
+    internal var screenTimeOut: Long = 0
     private var loadStates: Boolean = false
     override val pageFactory get() = readView.pageFactory
     override val pageDelegate get() = readView.pageDelegate
@@ -428,8 +422,6 @@ class ReadBookActivity : BaseReadBookActivity(),
     private var bookChanged = false
     internal var pageChanged = false
 
-    /** 已提示过缺包的书籍 bookUrl；同一本书只提示一次，换书后按新 bookUrl 重新判定（口径同 InkReadActivity）。 */
-    private var hintedBookUrl: String? = null
 
     /** 测试接缝：朗读浮条当前只读快照（仅供 androidTest 状态 / 令牌断言，不改任何行为）。 */
     fun aloudBarUiState(): ReadAloudBarUiState = readAloudController.aloudBarUiState()
@@ -450,12 +442,11 @@ class ReadBookActivity : BaseReadBookActivity(),
     internal var reviewDetailController: ReviewDetailController? = null
 
     //恢复跳转前进度对话框的交互结果
-    private var confirmRestoreProcess: Boolean? = null
+    internal var confirmRestoreProcess: Boolean? = null
     private val networkChangedListener by lazy {
         NetworkChangedListener(this)
     }
     private var justInitData: Boolean = false
-    private var syncDialog: AlertDialog? = null
     @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
         highlightController.editingHighlight = savedInstanceState?.getParcelable(STATE_EDITING_HIGHLIGHT)
@@ -816,7 +807,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         // 原宿主在子 View 上的点击接线收口到下面三个动作出口，由 controls 重建侧接回回调
         // （见回执「跨模块挂账」R9-C1）。业务动作本体不删、不改空。
         window.setBackgroundDrawable(null)
-        upScreenTimeOut()
+        sessionController.upScreenTimeOut()
         ReadBook.register(this)
         paragraphController.attachParagraphReadView()
         paragraphController.updateParagraphMode()
@@ -824,12 +815,12 @@ class ReadBookActivity : BaseReadBookActivity(),
         onBackPressedDispatcher.addCallback(this) {
             if (isShowingSearchResult) {
                 exitSearchMenu()
-                restoreLastBookProcess()
+                sessionController.restoreLastBookProcess()
                 return@addCallback
             }
             //拦截返回供恢复阅读进度
             if (ReadBook.lastBookProgress != null && confirmRestoreProcess != false) {
-                restoreLastBookProcess()
+                sessionController.restoreLastBookProcess()
                 return@addCallback
             }
             if (BaseReadAloudService.isPlay()) {
@@ -1293,34 +1284,8 @@ class ReadBookActivity : BaseReadBookActivity(),
             }
             loadStates = true
             reviewSummaryCoordinator.loadReviewSummaryIfNeeded()
-            checkMissingPackHint()
+            sessionController.checkMissingPackHint()
             readAloudController.bindTtsReaderChapter()
-        }
-    }
-
-    /**
-     * 缺包提示：书籍归属未安装数据包时弹可操作提示（去补齐 → 跳数据馆）。
-     * 判定 / 跳转口径复用 [PackMissingHintConnector]，与 InkReadActivity 同口径，旧壳不另写匹配规则；
-     * 同一本书只提示一次。
-     */
-    private fun checkMissingPackHint() {
-        val book = ReadBook.book ?: return
-        if (hintedBookUrl == book.bookUrl) return
-        hintedBookUrl = book.bookUrl
-        when (val state = PackMissingHintConnector.evaluate(book)) {
-            is PackMissingHintConnector.PackHintState.Absent -> Unit
-            is PackMissingHintConnector.PackHintState.Present -> showMissingPackHint(state)
-        }
-    }
-
-    /** 缺包提示框：主按钮跳数据馆补齐；次按钮关闭，不阻断阅读。 */
-    private fun showMissingPackHint(state: PackMissingHintConnector.PackHintState.Present) {
-        alert("数据包未安装") {
-            setMessage(state.reason)
-            positiveButton("去补齐") {
-                PackMissingHintConnector.requestOpenDataStore(state.packId, state.reason)
-            }
-            negativeButton("暂不")
         }
     }
 
@@ -1417,7 +1382,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             readAloudController.restoreAloudFollowOnVisiblePage()
         }
         executor.execute {
-            startBackupJob()
+            sessionController.startBackupJob()
         }
     }
 
@@ -1523,7 +1488,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             readMenu.setAutoPage(false)
             chromeAutoPageActive = false
             dismissDialogFragment<AutoReadDialog>()
-            upScreenTimeOut()
+            sessionController.upScreenTimeOut()
         }
     }
 
@@ -1609,29 +1574,6 @@ class ReadBookActivity : BaseReadBookActivity(),
 
     override fun exitSearchMenu() = searchController.exitSearchMenu()
 
-    /* 恢复到 全文搜索/进度条跳转前的位置 */
-    private fun restoreLastBookProcess() {
-        if (confirmRestoreProcess == true) {
-            ReadBook.restoreLastBookProgress()
-        } else if (confirmRestoreProcess == null) {
-            alert(R.string.draw) {
-                setMessage(R.string.restore_last_book_process)
-                yesButton {
-                    confirmRestoreProcess = true
-                    ReadBook.restoreLastBookProgress() //恢复启动全文搜索前的进度
-                }
-                noButton {
-                    ReadBook.lastBookProgress = null
-                    confirmRestoreProcess = false
-                }
-                onCancelled {
-                    ReadBook.lastBookProgress = null
-                    confirmRestoreProcess = false
-                }
-            }
-        }
-    }
-
     override fun showLogin() = sourceCallbackController.showLogin()
 
     override fun payAction() = sourceCallbackController.payAction()
@@ -1711,15 +1653,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         }
     }
 
-    internal fun sureSyncProgress(progress: BookProgress) {
-        alert(R.string.get_book_progress) {
-            setMessage(R.string.current_progress_exceeds_cloud)
-            okButton {
-                ReadBook.setProgress(progress)
-            }
-            noButton()
-        }
-    }
+    internal fun sureSyncProgress(progress: BookProgress) = sessionController.sureSyncProgress(progress)
 
     /* 进度条跳转到指定章节 */
     override fun skipToChapter(index: Int) {
@@ -1804,39 +1738,16 @@ class ReadBookActivity : BaseReadBookActivity(),
         }
     }
 
-    private fun startBackupJob() {
-        backupJob?.cancel()
-        backupJob = lifecycleScope.launch(IO) {
-            delay(300000)
-            ReadBook.book?.let {
-                AppWebDav.uploadBookProgress(it)
-                ensureActive()
-                it.update()
-                Backup.autoBack(this@ReadBookActivity)
-            }
-        }
-    }
-
-    override fun sureNewProgress(progress: BookProgress) {
-        syncDialog?.dismiss()
-        syncDialog = alert(R.string.get_book_progress) {
-            setMessage(R.string.cloud_progress_exceeds_current)
-            okButton {
-                ReadAloud.detachReadAloudFollow()
-                ReadBook.setProgress(progress)
-            }
-            noButton()
-        }
-    }
+    override fun sureNewProgress(progress: BookProgress) = sessionController.sureNewProgress(progress)
 
     override fun finish() {
         val book = ReadBook.book ?: return super.finish()
         if (ReadBook.inBookshelf) {
-            callBackBookEnd()
+            sessionController.callBackBookEnd()
             return super.finish()
         }
         if (!AppConfig.showAddToShelfAlert) {
-            callBackBookEnd()
+            sessionController.callBackBookEnd()
             viewModel.removeFromBookshelf { super.finish() }
         } else {
             alert(title = getString(R.string.add_to_bookshelf)) {
@@ -1849,15 +1760,11 @@ class ReadBookActivity : BaseReadBookActivity(),
                     setResult(RESULT_OK)
                 }
                 noButton {
-                    callBackBookEnd()
+                    sessionController.callBackBookEnd()
                     viewModel.removeFromBookshelf { super.finish() }
                 }
             }
         }
-    }
-
-    private fun callBackBookEnd() {
-        SourceCallBack.callBackBook(SourceCallBack.END_READ, ReadBook.bookSource, ReadBook.book, ReadBook.curTextChapter?.chapter)
     }
 
     override fun onDestroy() {
@@ -1949,7 +1856,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             paragraphController.onParagraphTtsStop(event)
         }
         observeEvent<Boolean>(PreferKey.keepLight) {
-            upScreenTimeOut()
+            sessionController.upScreenTimeOut()
         }
         observeEvent<Boolean>(PreferKey.textSelectAble) {
             readView.curPage.upSelectAble(it)
@@ -1978,12 +1885,6 @@ class ReadBookActivity : BaseReadBookActivity(),
                 }
             }
         }
-    }
-
-    private fun upScreenTimeOut() {
-        val keepLightPrefer = getPrefString(PreferKey.keepLight)?.toInt() ?: 0
-        screenTimeOut = keepLightPrefer * 1000L
-        screenOffTimerStart()
     }
 
     /**

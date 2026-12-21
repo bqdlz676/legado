@@ -97,9 +97,11 @@ class ReplacePreviewTest {
 
         val activity = source(
             "app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
+        ) + source(
+            "app/src/main/java/io/legado/app/ui/book/read/ReaderSessionController.kt"
         )
         val preview = activity.substringAfter("override fun setReplacePreview")
-            .substringBefore("private fun startBackupJob")
+            .substringBefore("internal fun startBackupJob()")
         assertTrue(preview.contains("++replacePreviewGeneration"))
         assertTrue(preview.contains("generation != replacePreviewGeneration"))
         assertTrue(preview.contains("readView.getReadPosition()"))
