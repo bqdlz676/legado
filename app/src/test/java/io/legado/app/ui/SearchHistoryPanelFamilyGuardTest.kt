@@ -35,7 +35,7 @@ class SearchHistoryPanelFamilyGuardTest {
     private val sourceRoot: File by lazy { resolveSourceRoot() }
 
     private fun resolveSourceRoot(): File {
-        val cwd = File(System.getProperty("user.dir"))
+        val cwd = File(System.getProperty("user.dir") ?: ".")
         val candidates = listOf(
             File(cwd, "app/src/main/java"),
             File(cwd, "src/main/java"),

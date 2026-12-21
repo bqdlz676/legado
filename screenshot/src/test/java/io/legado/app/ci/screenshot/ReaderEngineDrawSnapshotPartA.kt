@@ -222,7 +222,7 @@ internal object ReaderEngineDrawFixtures {
     }
 
     /** 从 `user.dir` 向上定位仓库根（与 `SkyStateFixtures.repoRoot` 同口径），找内置子集字体文件。 */
-    private fun repoRoot(): File? = generateSequence(File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
+    private fun repoRoot(): File? = generateSequence(File(System.getProperty("user.dir") ?: ".").absoluteFile) { it.parentFile }
         .firstOrNull { File(it, "app/src/main/assets/fonts/NotoSerifSC-Regular.otf").isFile }
 
     /**
