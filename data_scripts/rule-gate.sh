@@ -200,7 +200,6 @@ gate_active() {
   return 0
 }
 skip_audit() { say "$1" "SKIP(audit：--blocking-only 跳过，分级与补偿见 data_scripts/gate-levels.json)"; }
-skip_full() { say "$1" "SKIP(fast 档：重闸留待 --full 全量，档位见 data_scripts/gate-levels.json)"; }
 
 # ---- 每闸耗时上报（2026-11-30 全量超时治理）----
 # 为什么：旧版只回显 ok/FAIL，「谁在拖时间」不可见；本次超时复盘证明没有逐闸耗时就定位不到重闸。
