@@ -17,6 +17,7 @@ import io.legado.app.utils.getPrefString
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 
 /**
  * 阅读会话收尾控制器：缺包提示 / 上次进度恢复确认 / 进度同步确认 / 定时备份 / 读完回调 / 熄屏超时，
