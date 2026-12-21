@@ -16,15 +16,21 @@ class HighlightRuleUiContractTest {
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
         val readMenu = parseXml("src/main/res/menu/book_read.xml")
+        // 菜单命令分派已搬入 MenuActionController；拼读 Activity + 分派控制器两件，断言不弱化。
         val activity = projectFile(
             "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
+            .joinToString("\n") +
+            projectFile(
+                "src/main/java/io/legado/app/ui/book/read/MenuActionController.kt"
+            ).readText().lines()
+                .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+                .joinToString("\n")
 
         assertTrue(manifest.contains(".ui.highlight.HighlightRuleActivity"))
         assertEquals(1, readMenu.elementsWithAndroidId("@+id/menu_highlight_rule"))
-        assertTrue(activity.contains("R.id.menu_highlight_rule -> startActivity<HighlightRuleActivity>()"))
+        assertTrue(activity.contains("R.id.menu_highlight_rule -> activity.startActivity<HighlightRuleActivity>()"))
     }
 
     @Test

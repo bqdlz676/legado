@@ -169,12 +169,13 @@ class ReadBookPopupActionMigrationTest {
 
     @Test
     fun `toolbar clicks route through the same reader actions`() {
-        val source = readProjectFile(READ_BOOK_ACTIVITY)
+        // 菜单命令分派已搬入 MenuActionController；拼读 Activity + 分派控制器两件，断言不弱化。
+        val source = readProjectFile(READ_BOOK_ACTIVITY) + readProjectFile(MENU_ACTION_CONTROLLER)
 
         assertContains(source, "menu.iconItemOnLongClick(R.id.menu_change_source)")
         assertContains(source, "menu.iconItemOnLongClick(R.id.menu_refresh)")
-        assertContains(source, "R.id.menu_change_source -> readerMenuController.showBookChangeSource()")
-        assertContains(source, "R.id.menu_refresh -> readerMenuController.refreshDurChapter()")
+        assertContains(source, "R.id.menu_change_source -> activity.readerMenuController.showBookChangeSource()")
+        assertContains(source, "R.id.menu_refresh -> activity.readerMenuController.refreshDurChapter()")
         listOf(
             "R.id.menu_book_change_source",
             "R.id.menu_chapter_change_source",
@@ -213,6 +214,7 @@ class ReadBookPopupActionMigrationTest {
 
     private companion object {
         const val READ_BOOK_ACTIVITY = "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
+        const val MENU_ACTION_CONTROLLER = "src/main/java/io/legado/app/ui/book/read/MenuActionController.kt"
         const val READ_MENU_CONTROLLER = "src/main/java/io/legado/app/ui/book/read/ReaderMenuController.kt"
         const val READ_MENU = "src/main/java/io/legado/app/ui/book/read/ReadMenu.kt"
         const val CHANGE_SOURCE_MENU = "src/main/res/menu/book_read_change_source.xml"

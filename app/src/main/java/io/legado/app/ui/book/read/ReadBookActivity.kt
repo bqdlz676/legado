@@ -63,11 +63,7 @@ import io.legado.app.help.chrono.Chronology
 import io.legado.app.help.HighlightStyle
 import io.legado.app.help.HighlightStyles
 import io.legado.app.help.IntentData
-import io.legado.app.help.book.BookHelp
-import io.legado.app.help.book.ContentProcessor
 import io.legado.app.help.book.isAudio
-import io.legado.app.help.book.isEpub
-import io.legado.app.help.book.isMobi
 import io.legado.app.help.book.removeType
 import io.legado.app.help.book.update
 import io.legado.app.help.config.AppConfig
@@ -84,23 +80,18 @@ import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.help.storage.Backup
 import io.legado.app.lib.dialogs.SelectItem
 import io.legado.app.lib.dialogs.alert
-import io.legado.app.lib.dialogs.selector
 import io.legado.app.lib.theme.accentColor
 import io.legado.app.model.ReadAloud
 import io.legado.app.model.ReadBook
 import io.legado.app.model.ParagraphTtsStart
 import io.legado.app.model.ParagraphTtsStopped
-import io.legado.app.model.localBook.EpubFile
-import io.legado.app.model.localBook.MobiFile
 import io.legado.app.receiver.NetworkChangedListener
 import io.legado.app.receiver.TimeBatteryReceiver
 import io.legado.app.service.BaseReadAloudService
-import io.legado.app.ui.about.AppLogDialog
 import io.legado.app.ui.book.changesource.ChangeBookSourceDialog
 import io.legado.app.ui.book.changesource.ChangeChapterSourceDialog
 import io.legado.app.ui.book.info.BookInfoActivity
 import io.legado.app.ui.book.read.config.AutoReadDialog
-import io.legado.app.ui.main.RelationActivity
 import io.legado.app.ui.book.read.config.MoreConfigDialog
 import io.legado.app.ui.book.read.config.ReadAloudDialog
 import io.legado.app.ui.book.read.config.ReaderMenuConfigDialog
@@ -137,7 +128,6 @@ import io.legado.app.ui.book.source.edit.BookSourceEditActivity
 import io.legado.app.ui.book.toc.TocActivityResult
 import io.legado.app.ui.book.toc.rule.TxtTocRuleDialog
 import io.legado.app.ui.file.HandleFileContract
-import io.legado.app.ui.highlight.HighlightRuleActivity
 import io.legado.app.ui.replace.ReplaceRuleActivity
 import io.legado.app.ui.widget.PopupAction
 import io.legado.app.ui.widget.dialog.PhotoDialog
@@ -159,7 +149,6 @@ import io.legado.app.utils.postEvent
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.showHelp
 import io.legado.app.utils.printOnDebug
-import io.legado.app.utils.startActivity
 import io.legado.app.utils.startActivityForBook
 import io.legado.app.utils.sysScreenOffTime
 import io.legado.app.utils.toastOnUi
@@ -283,10 +272,10 @@ class ReadBookActivity : BaseReadBookActivity(),
 
     /** 按域拆出的子系统控制器：评论摘要 / 书签 / 墨笔工具条 / 全文搜索 / 阅读菜单 / 选区光标菜单 / 高亮注记，装配与回调仍归本 Activity。 */
     internal val reviewSummaryCoordinator = ReviewSummaryCoordinator(this)
-    private val bookmarkController = BookmarkController(this)
-    private val inkToolbarController = InkToolbarController(this)
+    internal val bookmarkController = BookmarkController(this)
+    internal val inkToolbarController = InkToolbarController(this)
     private val searchController = SearchController(this)
-    private val readerMenuController = ReaderMenuController(this)
+    internal val readerMenuController = ReaderMenuController(this)
     internal val selectionController = SelectionController(this)
     internal val highlightController = HighlightController(this)
     internal val paragraphController = ParagraphModeController(this)
@@ -294,6 +283,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     private val pagingController = PagingController(this)
     private val chromeMenuController = ChromeMenuController(this)
     private val sourceCallbackController = SourceCallbackController(this)
+    private val menuActionController = MenuActionController(this)
 
     // ── Compose 壳镜像：章 / 页 / 进度 / 日夜真值仍在 ReadBook / ReadBookConfig / AppConfig，
     // 这里只做组合回灌；不新增 VM 依赖，回调从本 Activity 既有方法透传。 ──
@@ -1014,140 +1004,7 @@ class ReadBookActivity : BaseReadBookActivity(),
      * 菜单
      */
     override fun onCompatOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.menu_reader_more -> {
-                val anchor = readMenu.findViewById<View>(R.id.title_bar)
-                    ?: readMenu
-                menu?.let { readerMenuController.showReaderMoreMenu(anchor, it) }
-                return true
-            }
-
-            R.id.menu_reader_all_features -> {
-                showReaderMenuConfig()
-                return true
-            }
-
-            R.id.menu_change_source -> readerMenuController.showBookChangeSource()
-
-            R.id.menu_refresh -> readerMenuController.refreshDurChapter()
-
-            R.id.menu_download -> showDownloadDialog()
-            R.id.menu_add_bookmark -> bookmarkController.addBookmark()
-            R.id.menu_hand_annotate -> inkToolbarController.startHandAnnotation()
-            R.id.menu_relation -> startActivity(Intent(this, RelationActivity::class.java))
-            R.id.menu_highlight_rule -> startActivity<HighlightRuleActivity>()
-            R.id.menu_simulated_reading -> showSimulatedReading()
-            R.id.menu_edit_content -> ContentEditDialog.newInstance()?.let {
-                showDialogFragment(it)
-            }
-            R.id.menu_reimport_source -> viewModel.prepareSourceReimport()
-            R.id.menu_update_toc -> ReadBook.book?.let {
-                if (it.isEpub) {
-                    BookHelp.clearCache(it)
-                    EpubFile.clear()
-                }
-                if (it.isMobi) {
-                    MobiFile.clear()
-                }
-                loadChapterList(it)
-            }
-
-            R.id.menu_enable_replace -> changeReplaceRuleState()
-            R.id.menu_manual_replace_rule -> showDialogFragment<ManualReplaceRulesDialog>()
-            R.id.menu_re_segment -> ReadBook.book?.let {
-                it.setReSegment(!it.getReSegment())
-                item.isChecked = it.getReSegment()
-                ReadBook.loadContent(false)
-            }
-
-            // 评审调试菜单切换分支已下线：旧反转配置勾选与重载正文的注释分支移除，不另挂第二套评审链路
-
-            R.id.menu_del_ruby_tag -> ReadBook.book?.let {
-                item.isChecked = !item.isChecked
-                if (item.isChecked) {
-                    it.addDelTag(Book.rubyTag)
-                } else {
-                    it.removeDelTag(Book.rubyTag)
-                }
-                readerMenuController.refreshContentAll(it)
-            }
-
-            R.id.menu_del_h_tag -> ReadBook.book?.let {
-                item.isChecked = !item.isChecked
-                if (item.isChecked) {
-                    it.addDelTag(Book.hTag)
-                } else {
-                    it.removeDelTag(Book.hTag)
-                }
-                readerMenuController.refreshContentAll(it)
-            }
-
-            R.id.menu_page_anim -> showPageAnimConfig {
-                readView.upPageAnim()
-                ReadBook.loadContent(false)
-            }
-
-            R.id.menu_log -> showDialogFragment<AppLogDialog>()
-            R.id.menu_toc_regex -> showDialogFragment(
-                TxtTocRuleDialog(ReadBook.book?.tocUrl)
-            )
-
-            R.id.menu_reverse_content -> ReadBook.book?.let {
-                viewModel.reverseContent(it)
-            }
-
-            R.id.menu_set_charset -> showCharsetConfig()
-            R.id.menu_image_style -> {
-                val imgStyles =
-                    arrayListOf(
-                        Book.imgStyleDefault, Book.imgStyleFull, Book.imgStyleText,
-                        Book.imgStyleSingle
-                    )
-                selector(
-                    R.string.image_style,
-                    imgStyles
-                ) { _, index ->
-                    val imageStyle = imgStyles[index]
-                    ReadBook.book?.setImageStyle(imageStyle)
-                    if (imageStyle == Book.imgStyleSingle) {
-                        ReadBook.book?.setPageAnim(0)  // 切换图片样式single后，自动切换为覆盖
-                        readView.upPageAnim()
-                    }
-                    ReadBook.loadContent(false)
-                }
-            }
-
-            R.id.menu_get_progress -> ReadBook.book?.let {
-                viewModel.syncBookProgress(it) { progress ->
-                    sureSyncProgress(progress)
-                }
-            }
-
-            R.id.menu_cover_progress -> ReadBook.book?.let {
-                ReadBook.uploadProgress(true) { toastOnUi(R.string.upload_book_success) }
-            }
-
-            R.id.menu_same_title_removed -> {
-                ReadBook.book?.let {
-                    val contentProcessor = ContentProcessor.get(it)
-                    val textChapter = ReadBook.curTextChapter
-                    if (textChapter != null
-                        && !textChapter.sameTitleRemoved
-                        && !contentProcessor.removeSameTitleCache.contains(
-                            textChapter.chapter.getFileName("nr")
-                        )
-                    ) {
-                        toastOnUi("未找到可移除的重复标题")
-                    }
-                }
-                viewModel.reverseRemoveSameTitle()
-            }
-
-            R.id.menu_effective_replaces -> showDialogFragment<EffectiveReplacesDialog>()
-
-            R.id.menu_help -> showHelp()
-        }
-        return super.onCompatOptionsItemSelected(item)
+        return menuActionController.dispatch(item) || super.onCompatOptionsItemSelected(item)
     }
 
     /**
@@ -1857,7 +1714,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         }
     }
 
-    private fun sureSyncProgress(progress: BookProgress) {
+    internal fun sureSyncProgress(progress: BookProgress) {
         alert(R.string.get_book_progress) {
             setMessage(R.string.current_progress_exceeds_cloud)
             okButton {
