@@ -39,7 +39,7 @@ internal class SourceCallbackController(private val activity: ReadBookActivity) 
 
     internal fun showLogin() {
         ReadBook.bookSource?.let {
-            startActivity<SourceLoginActivity> {
+            activity.startActivity<SourceLoginActivity> {
                 putExtra("bookType", BookType.text)
             }
         }
@@ -50,10 +50,10 @@ internal class SourceCallbackController(private val activity: ReadBookActivity) 
         if (book.isLocal) return
         val chapter = appDb.bookChapterDao.getChapter(book.bookUrl, ReadBook.durChapterIndex)
         if (chapter == null) {
-            toastOnUi("no chapter")
+            activity.toastOnUi("no chapter")
             return
         }
-        alert(R.string.chapter_pay) {
+        activity.alert(R.string.chapter_pay) {
             setMessage(chapter.title)
             yesButton {
                 Coroutine.async(activity.lifecycleScope) {
@@ -77,7 +77,7 @@ internal class SourceCallbackController(private val activity: ReadBookActivity) 
                     }
                 }.onSuccess(IO) {
                     if (it.isAbsUrl()) {
-                        startActivity<WebViewActivity> {
+                        activity.startActivity<WebViewActivity> {
                             val bookSource = ReadBook.bookSource
                             putExtra("title", activity.getString(R.string.chapter_pay))
                             putExtra("url", it)
@@ -171,7 +171,7 @@ internal class SourceCallbackController(private val activity: ReadBookActivity) 
     internal fun onReviewClick(paragraphNum: Int, count: Int, chapterIndex: Int) {
         if (paragraphNum != -1 && paragraphNum <= 0) return
         if (count <= 0) {
-            toastOnUi(R.string.review_empty)
+            activity.toastOnUi(R.string.review_empty)
             return
         }
         val source = ReadBook.bookSource ?: return
@@ -202,19 +202,19 @@ internal class SourceCallbackController(private val activity: ReadBookActivity) 
             return
         }
         val rule = source.ruleReview ?: run {
-            toastOnUi(R.string.review_rule_missing)
+            activity.toastOnUi(R.string.review_rule_missing)
             return
         }
         if (!rule.enabled) {
-            toastOnUi(R.string.review_rule_missing)
+            activity.toastOnUi(R.string.review_rule_missing)
             return
         }
         if (rule.reviewDetailUrl.isNullOrBlank()) {
-            toastOnUi(R.string.review_detail_url_missing)
+            activity.toastOnUi(R.string.review_detail_url_missing)
             return
         }
         if (rule.detailListRule.isNullOrBlank() || rule.detailContentRule.isNullOrBlank()) {
-            toastOnUi(R.string.review_detail_rule_missing)
+            activity.toastOnUi(R.string.review_detail_rule_missing)
             return
         }
         val book = ReadBook.book ?: return
