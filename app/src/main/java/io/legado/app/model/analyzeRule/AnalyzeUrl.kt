@@ -17,6 +17,7 @@ import io.legado.app.constant.AppPattern
 import io.legado.app.data.entities.BaseSource
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
+import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.CacheManager
 import io.legado.app.help.ConcurrentRateLimiter
 import io.legado.app.help.JsExtensions
@@ -63,6 +64,7 @@ import okhttp3.Response
 import okhttp3.Request
 import okhttp3.ResponseBody.Companion.toResponseBody
 import java.io.ByteArrayInputStream
+import java.io.FilterInputStream
 import java.io.InputStream
 import java.net.URLEncoder
 import java.nio.charset.Charset
@@ -695,7 +697,14 @@ class AnalyzeUrl(
         getByteArrayIfDataUri()?.let {
             return it
         }
-        return getResponseAwait().body.bytes()
+        val response = getResponseAwait()
+        val body = response.body ?: throw NoStackTraceException("响应体为空")
+        try {
+            return body.bytes()
+        } finally {
+            // 读完体后显式归还连接，不依赖「读体后连接自动归还」的实现细节。
+            response.close()
+        }
     }
 
     fun getByteArray(): ByteArray {
@@ -711,7 +720,19 @@ class AnalyzeUrl(
         getByteArrayIfDataUri()?.let {
             return ByteArrayInputStream(it)
         }
-        return getResponseAwait().body.byteStream()
+        val response = getResponseAwait()
+        val body = response.body ?: throw NoStackTraceException("响应体为空")
+        val stream = body.byteStream()
+        // 流关闭链上挂回 Response：调用方只关流即可同时释放响应与连接，口径不依赖 OkHttp 实现细节。
+        return object : FilterInputStream(stream) {
+            override fun close() {
+                try {
+                    super.close()
+                } finally {
+                    response.close()
+                }
+            }
+        }
     }
 
     fun getInputStream(): InputStream {
@@ -880,7 +901,8 @@ class AnalyzeUrl(
         }
 
         fun setRetry(value: String?) {
-            retry = if (value.isNullOrEmpty()) null else value.toIntOrNull()
+            // 重试次数上界钳制 0..5：损坏/异常源写入超大数值不得放大重试循环；空值按 null 走默认 0 次。
+            retry = if (value.isNullOrEmpty()) null else value.toIntOrNull()?.coerceIn(0, 5)
         }
 
         fun getRetry(): Int {

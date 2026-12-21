@@ -3,8 +3,11 @@ package io.legado.app.help
 import io.legado.app.core.port.ClockPort
 import io.legado.app.data.entities.BaseSource
 import io.legado.app.exception.ConcurrentException
+import io.legado.app.exception.NoStackTraceException
 import io.legado.app.model.analyzeRule.AnalyzeUrl.ConcurrentRecord
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import java.util.concurrent.ConcurrentHashMap
 
 class ConcurrentRateLimiter(
@@ -15,6 +18,9 @@ class ConcurrentRateLimiter(
 
     companion object {
         val concurrentRecordMap = ConcurrentHashMap<String, ConcurrentRecord>()
+
+        // 排队等待总预算：超过即放弃排队交上层按失败兜底，避免争用下无限 delay/ sleep 直到协程或线程被取消。
+        private const val MAX_WAIT_MILLIS = 30_000L
 
         // 时间敏感点：静态配置刷新时新记录的窗口起点；companion 无实例入口，持一份默认时钟。
         private val clock: ClockPort = SystemClockPort
@@ -117,20 +123,30 @@ class ConcurrentRateLimiter(
      * 获取并发记录，若处于并发限制状态下则会等待
      */
     suspend fun getConcurrentRecord(): ConcurrentRecord? {
+        val deadline = clock.nowMillis() + MAX_WAIT_MILLIS
         while (true) {
+            // 取消立即退出，而不是等下一次 delay 唤醒才响应。
+            currentCoroutineContext().ensureActive()
             try {
                 return fetchStart()
             } catch (e: ConcurrentException) {
+                if (clock.nowMillis() >= deadline) {
+                    throw NoStackTraceException("并发限流等待超时")
+                }
                 delay(e.waitTime)
             }
         }
     }
 
     fun getConcurrentRecordBlocking(): ConcurrentRecord? {
+        val deadline = clock.nowMillis() + MAX_WAIT_MILLIS
         while (true) {
             try {
                 return fetchStart()
             } catch (e: ConcurrentException) {
+                if (clock.nowMillis() >= deadline) {
+                    throw NoStackTraceException("并发限流等待超时")
+                }
                 Thread.sleep(e.waitTime)
             }
         }

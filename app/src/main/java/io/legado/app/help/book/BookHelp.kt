@@ -13,6 +13,7 @@ import io.legado.app.data.entities.BookChapter
 import io.legado.app.data.entities.BookSource
 import io.legado.app.data.entities.getFolderName
 import io.legado.app.data.entities.isEpub
+import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.config.AppConfig
 import io.legado.app.model.ContentGate
 import io.legado.app.model.analyzeRule.AnalyzeUrl
@@ -633,8 +634,13 @@ object BookHelp {
             declaredLength = null
         } else {
             val response = analyze.getResponseAwait()
-            raw = response.body.bytes()
-            declaredLength = response.header("Content-Length")?.toLongOrNull()
+            try {
+                val body = response.body ?: throw NoStackTraceException("响应体为空")
+                raw = body.bytes()
+                declaredLength = response.header("Content-Length")?.toLongOrNull()
+            } finally {
+                response.close()
+            }
         }
         val decoded = runScriptWithContext { ImageUtils.decode(src, raw, isCover = false, bookSource, book) }
         if (decoded == null) return null

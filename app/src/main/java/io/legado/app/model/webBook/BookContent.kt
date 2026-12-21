@@ -37,6 +37,9 @@ import kotlinx.coroutines.currentCoroutineContext
  */
 object BookContent {
 
+    // 正文串联最大页数：防环仅靠 URL 精确去重，规则/JS 产物换参（时间戳、签名、随机段）会使去重失效；超限停止串联，已抓页照常保留。
+    private const val MAX_CONTENT_PAGES = 300
+
     @Throws(Exception::class)
     suspend fun analyzeContent(
         bookSource: BookSource,
@@ -77,6 +80,10 @@ object BookContent {
             val webJs = contentRule.webJs
             var nextUrl = contentData.second[0]
             while (nextUrl.isNotEmpty() && !nextUrlList.contains(nextUrl)) {
+                if (contentList.size >= MAX_CONTENT_PAGES) {
+                    Debug.log(bookSource.bookSourceUrl, "◇正文分页超过上限 $MAX_CONTENT_PAGES 页，停止串联")
+                    break
+                }
                 if (!mNextChapterUrl.isNullOrEmpty()
                     && NetworkUtils.getAbsoluteURL(redirectUrl, nextUrl)
                     == NetworkUtils.getAbsoluteURL(redirectUrl, mNextChapterUrl)
