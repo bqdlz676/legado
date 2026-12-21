@@ -5,6 +5,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -16,10 +17,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
 import kotlinx.coroutines.flow.collectLatest
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.contract.ComponentSystemParams
 
 /**
  * InkButton 墨触基类（契约第四节）：不写 Material ripple；
@@ -82,6 +85,11 @@ fun InkIconButton(
 
     Box(
         modifier = modifier
+            // 最小触控热区 48dp×48dp（Material 无障碍指南）：内容视觉尺寸不变，仅把命中区向外扩。
+            .sizeIn(
+                minWidth = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp,
+                minHeight = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp,
+            )
             .background(overlay, RoundedCornerShape(ComponentTokens.bubbleRadius))
             .then(gestureModifier),
     ) {

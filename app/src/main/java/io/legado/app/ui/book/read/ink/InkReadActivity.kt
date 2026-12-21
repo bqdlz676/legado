@@ -746,7 +746,7 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
                             onPickEngine = {
                                 runCatching {
                                     SpeakEngineDialog().show(supportFragmentManager, "speakEngineDialog")
-                                }.onFailure { toastOnUi("朗读引擎选择暂时打不开，请稍后再试") }
+                                }.onFailure { toastOnUi(R.string.tip_read_aloud_engine_open_failed) }
                             },
                             onPrevChapter = {
                                 if (ReadAloud.followReadAloudPosition) {
@@ -784,7 +784,7 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
                                             BaseReadAloudService.chapterToStop,
                                         ),
                                     )
-                                }.onFailure { toastOnUi("定时选择暂时打不开，请稍后再试") }
+                                }.onFailure { toastOnUi(R.string.tip_sleep_timer_open_failed) }
                             },
                             onFollowSystemChange = { checked ->
                                 aloudFollowSystem = checked
@@ -1178,7 +1178,7 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
             putExtra(PaintActivity.EXTRA_CHAPTER_NAME, ReadBook.curTextChapter?.title.orEmpty())
         }
         runCatching { startActivity(intent) }
-            .onFailure { toastOnUi("画板暂时打不开，请稍后再试") }
+            .onFailure { toastOnUi(R.string.tip_paint_slate_open_failed) }
     }
 
     /**

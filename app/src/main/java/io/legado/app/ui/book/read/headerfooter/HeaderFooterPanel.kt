@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -21,9 +22,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.constant.EventBus
 import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.help.config.ReadTipConfig
@@ -821,11 +829,19 @@ private fun StepperButton(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
+    // 按符号方向取可读描述：「+」加大一档，「−」减小一档。
+    val description = stringResource(
+        if (symbol == "+") R.string.stepper_step_up else R.string.stepper_step_down,
+    )
     Box(
         modifier = Modifier
-            .size(32.dp)
-            .alpha(if (enabled) 1f else ComponentTokens.disabledAlpha)
-            .background(ComponentTokens.bgSurface)
+            // 命中区与视觉分离：外层最小 48dp×48dp 触控目标，内层保留原 32dp 视觉。
+            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+            .semantics {
+                role = Role.Button
+                contentDescription = description
+                if (!enabled) disabled()
+            }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -834,13 +850,21 @@ private fun StepperButton(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        BasicText(
-            text = symbol,
-            style = TextStyle(
-                color = ComponentTokens.textPrimary,
-                fontSize = 16.sp,
-                fontFamily = InkFonts.composeSansFamily,
-            ),
-        )
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .alpha(if (enabled) 1f else ComponentTokens.disabledAlpha)
+                .background(ComponentTokens.bgSurface),
+            contentAlignment = Alignment.Center,
+        ) {
+            BasicText(
+                text = symbol,
+                style = TextStyle(
+                    color = ComponentTokens.textPrimary,
+                    fontSize = 16.sp,
+                    fontFamily = InkFonts.composeSansFamily,
+                ),
+            )
+        }
     }
 }
