@@ -141,8 +141,8 @@ fun GlobeScreenHost(
             pyramidLoader = { level ->
                 // 占位星表态（后台解析未就绪 / 失败回落共享空实例）：目录为空，金字塔无可增量并入；
                 // 短路返回 null，不挂后台下载任务；真值回填后触发链自然走正常 ensurePyramid。
-                if (starStore.isPlaceholder) return@pyramidLoader null
-                starStore.ensurePyramid(level, StarStoreProvider.pyramidCacheDir)
+                if (starStore.isPlaceholder) null else
+                    starStore.ensurePyramid(level, StarStoreProvider.pyramidCacheDir)
             },
             onPyramidError = { msg -> SkyCanvasRenderer.externalPyramidError = msg },
             // 局部天区按需下载链路尚未装配：手势触发后回一次性提示，不挂伪进度条。
