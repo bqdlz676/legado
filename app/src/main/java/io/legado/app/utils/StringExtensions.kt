@@ -169,7 +169,7 @@ private fun String.cleanFileNameComponent(maxBytes: Int): String {
         kept.append(codePoint)
         bytes += cpBytes
     }
-    return kept.trim().trimStart('.', ' ').trimEnd('.', ' ')
+    return kept.trim().trimStart('.', ' ').trimEnd('.', ' ').toString()
 }
 
 fun String.normalizeFileName(): String {
