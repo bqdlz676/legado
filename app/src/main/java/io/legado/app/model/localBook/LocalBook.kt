@@ -54,6 +54,7 @@ import io.legado.app.utils.isAbsUrl
 import io.legado.app.utils.isContentScheme
 import io.legado.app.utils.isDataUrl
 import io.legado.app.utils.printOnDebug
+import io.legado.app.utils.sanitizeBookFileName
 import kotlinx.coroutines.runBlocking
 import org.apache.commons.text.StringEscapeUtils
 import splitties.init.appCtx
@@ -588,15 +589,18 @@ object LocalBook {
             return if (treeUri.isContentScheme()) {
                 val treeDoc = DocumentFile.fromTreeUri(appCtx, treeUri)
                     ?: throw SecurityException("请重新设置书籍保存位置\nPermission Denial")
-                var doc = treeDoc.findFile(fileName)
+                // 归档条目名/在线文件名不可信：先净化（去路径分隔符、..、控制字符，保留扩展名）再落盘，
+                // 与本地 File 分支的 canonical 前缀守卫对齐，避免夹带路径段落到书目录之外。
+                val safeFileName = fileName.sanitizeBookFileName("book")
+                var doc = treeDoc.findFile(safeFileName)
                 if (doc == null) {
                     doc = treeDoc.createFile(
-                        FileUtils.getMimeType(fileName),
-                        fileName
+                        FileUtils.getMimeType(safeFileName),
+                        safeFileName
                     )
                         ?: throw SecurityException("请重新设置书籍保存位置\nPermission Denial")
                 }
-                withParserCacheInvalidated(doc.uri, fileName) {
+                withParserCacheInvalidated(doc.uri, safeFileName) {
                     (appCtx.contentResolver.openOutputStream(doc.uri)
                         ?: throw SecurityException("打开OutputStream失败")).use { oStream ->
                         it.copyTo(oStream)

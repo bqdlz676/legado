@@ -37,6 +37,7 @@ import io.legado.app.utils.getFile
 import io.legado.app.utils.isContentScheme
 import io.legado.app.utils.onEachParallel
 import io.legado.app.utils.postEvent
+import io.legado.app.utils.sanitizeBookFileName
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
@@ -182,7 +183,7 @@ object BookHelp {
             cleanupSnapshot.imageBooks.forEach(::clearComicCache)
             cleanupSnapshot.books.forEach {
                 bookFolderNames.add(it.getFolderName())
-                if (it.isEpub) originNames.add(it.originName)
+                if (it.isEpub) originNames.add(it.originName.sanitizeBookFileName("book.epub"))
             }
             downloadDir.getFile(cacheFolderName)
                 .listFiles()?.forEach { bookFile ->
@@ -677,15 +678,26 @@ object BookHelp {
         val uri = book.getLocalUri()
         if (uri.isContentScheme()) {
             FileUtils.createFolderIfNotExist(downloadDir, cacheEpubFolderName)
-            val path = FileUtils.getPath(downloadDir, cacheEpubFolderName, book.originName)
-            val file = File(path)
+            // originName 不可信：先净化段名再拼缓存路径，保留 .epub 后缀。
+            val safeName = book.originName.sanitizeBookFileName("book.epub")
+            val epubDir = downloadDir.getFile(cacheEpubFolderName)
+            val file = File(epubDir, safeName)
             val doc = DocumentFile.fromSingleUri(appCtx, uri)
                 ?: throw IOException("文件不存在")
             if (!file.exists() || doc.lastModified() > book.latestChapterTime) {
-                LocalBook.getBookInputStream(book).use { inputStream ->
-                    FileOutputStream(file).use { outputStream ->
-                        inputStream.copyTo(outputStream)
+                // 先写 AtomicFile 备份件，校验非零后再激活；失败回滚旧副本，避免半截缓存被当有效 epub 复用。
+                val atomicFile = AtomicFile(file)
+                val targetOut = atomicFile.startWrite()
+                try {
+                    LocalBook.getBookInputStream(book).use { inputStream ->
+                        inputStream.copyTo(targetOut)
                     }
+                    targetOut.flush()
+                    check(file.length() > 0) { "epub 缓存副本为空: $safeName" }
+                    atomicFile.finishWrite(targetOut)
+                } catch (error: Throwable) {
+                    atomicFile.failWrite(targetOut)
+                    throw error
                 }
             }
             return ZipFile(file)

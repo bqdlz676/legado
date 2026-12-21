@@ -137,8 +137,63 @@ fun String.escapeRegex(): String {
 
 fun String.encodeURI(): String = URLEncodeUtil.encodeQuery(this)
 
+/**
+ * 文件名/目录段中的 C0 控制字符（0x00-0x1F）与 DEL（0x7F）。
+ * 书源规则可夹带不可见字符，落盘前统一替换为下划线；保留可见空白与标点。
+ */
+private val fileNameControlCharRegex = Regex("[\\u0000-\\u001F\\u007F]")
+
+/** 单段文件名 UTF-8 字节上限，留出扩展名与 Provider 余量，低于文件系统 255 字节硬限。 */
+private const val FILE_NAME_MAX_BYTES = 200
+
+/** 目录段 UTF-8 字节上限，导出图片三级目录段更短。 */
+private const val DIR_SEGMENT_MAX_BYTES = 40
+
+/** 净化后为空时的回落占位名。 */
+private const val FILE_NAME_FALLBACK = "untitled"
+
+/**
+ * 按 UTF-8 字节钳长的共享净化内核：替换保留字/控制字符，剥首尾点与空格，按码点累加字节，
+ * 避免在多字节字符中间切断。返回空串表示净化后无有效字符。
+ */
+private fun String.cleanFileNameComponent(maxBytes: Int): String {
+    val cleaned = fileNameControlCharRegex.replace(this, "_")
+        .replace(AppPattern.fileNameRegex2, "_")
+        .trim().trimStart('.', ' ').trimEnd('.', ' ')
+    if (cleaned.isBlank()) return ""
+    val kept = StringBuilder()
+    var bytes = 0
+    for (codePoint in cleaned.toStringArray()) {
+        val cpBytes = codePoint.toByteArray(Charsets.UTF_8).size
+        if (bytes + cpBytes > maxBytes) break
+        kept.append(codePoint)
+        bytes += cpBytes
+    }
+    return kept.trim().trimStart('.', ' ').trimEnd('.', ' ')
+}
+
 fun String.normalizeFileName(): String {
-    return replace(AppPattern.fileNameRegex2, "_")
+    return cleanFileNameComponent(FILE_NAME_MAX_BYTES).ifBlank { FILE_NAME_FALLBACK }
+}
+
+/**
+ * 净化单层目录段（导出图片子目录等）：去路径分隔符/保留字/控制字符，剥首尾点与空格，
+ * 按 UTF-8 字节钳到 [DIR_SEGMENT_MAX_BYTES]；空值回落 [fallback]。
+ * 与 [normalizeFileName] 同口径，目录段不保留扩展名。
+ */
+fun String.sanitizeDirSegment(fallback: String): String {
+    return cleanFileNameComponent(DIR_SEGMENT_MAX_BYTES).ifBlank { fallback }
+}
+
+/**
+ * 净化落盘书名文件（保留扩展名）：去控制字符/路径分隔符/保留字，剥首尾点与空格，
+ * 按 UTF-8 字节钳长；扩展名原样保留。空值回落 [fallback]。
+ */
+fun String.sanitizeBookFileName(fallback: String): String {
+    val base = substringBeforeLast('.', this)
+    val ext = substringAfterLast('.', "")
+    val safeBase = base.cleanFileNameComponent(FILE_NAME_MAX_BYTES).ifBlank { fallback }
+    return if (ext.isBlank()) safeBase else "$safeBase.$ext"
 }
 
 /**
