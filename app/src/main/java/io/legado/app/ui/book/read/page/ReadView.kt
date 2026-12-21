@@ -957,6 +957,7 @@ class ReadView(context: Context, attrs: AttributeSet) :
      * 销毁事件
      */
     fun onDestroy() {
+        upProgressThrottle.cancel()
         curPage.closePdfRenderer()
         cancelTouchGestures()
         dismissTextMagnifier()
