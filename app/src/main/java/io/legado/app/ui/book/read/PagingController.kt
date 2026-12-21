@@ -93,4 +93,15 @@ internal class PagingController(private val activity: ReadBookActivity) {
         activity.readView.pageDelegate?.isCancel = false
         activity.readView.pageDelegate?.keyTurnPage(direction)
     }
+
+    /**
+     * 销毁收口：取消尚未触发的翻页防抖尾部回调。
+     * 防抖句柄挂在 Debounce 伴生共享主线程 Handler 上，Activity onDestroy 清自有 Handler 消息
+     * 覆盖不到；此处先摘除排队回调，避免残留回调触碰已销毁的 readView。
+     * cancel 幂等，重复调用不抛异常；未使用过的 lazy 防抖器在此调用仅新建空句柄、无定时任务。
+     */
+    fun dispose() {
+        nextPageDebounce.cancel()
+        prevPageDebounce.cancel()
+    }
 }

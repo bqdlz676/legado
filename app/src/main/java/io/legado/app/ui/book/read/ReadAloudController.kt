@@ -402,8 +402,11 @@ internal class ReadAloudController(private val activity: ReadBookActivity) {
     /** 分页完成后节流刷新进度条与菜单朗读状态。 */
     internal fun onLayoutPageCompleted() = upSeekBarThrottle.invoke()
 
-    /** 销毁收口：释放浮条视图、解绑引擎桥、清空句段绑定与本地 TTS 实例。 */
+    /** 销毁收口：取消进度节流尾部回调，释放浮条视图、解绑引擎桥、清空句段绑定与本地 TTS 实例。 */
     fun dispose() {
+        // 节流句柄挂在 Debounce 伴生共享主线程 Handler 上：先摘排队回调，避免销毁后残留回调
+        // 经 runOnUiThread 触碰已销毁的菜单与阅读视图；cancel 幂等，重复调用不抛异常。
+        upSeekBarThrottle.cancel()
         aloudControls.dispose()
         ttsReaderHost.release()
         ttsBoundChapter = null

@@ -1777,6 +1777,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         // 销毁时清掉评论摘要缓存与预取键集合，避免实例字段在窗口/ Provider 残留引用。
         reviewSummaryCoordinator.resetReviewSummaryState()
         readAloudController.dispose()
+        pagingController.dispose()
         textActionMenu.dismiss()
         popupAction.dismiss()
         readerMenuController.dismissOverflowPopup()

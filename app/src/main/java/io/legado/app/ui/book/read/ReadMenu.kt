@@ -295,6 +295,9 @@ class ReadMenu @JvmOverloads constructor(
                 }
             }
             if (isSunMax) {
+                // 覆盖字段前先摘挂上一个已注册的旧 observer：旧监听若残留会被 ContentResolver 持有，
+                // 其闭包捕获宿主 Activity，且重复回调会叠加 setBrightness。
+                releaseBrightnessObserver()
                 val observer = object : ContentObserver(buildMainHandler()) {
                     override fun onChange(selfChange: Boolean, uri: Uri?) {
                         super.onChange(selfChange, uri)
@@ -342,10 +345,21 @@ class ReadMenu @JvmOverloads constructor(
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
-        contentObserver?.let {
-            context.contentResolver.unregisterContentObserver(it)
-            contentObserver = null
+        releaseBrightnessObserver()
+    }
+
+    /**
+     * 摘挂系统亮度监听：先摘挂既有 observer 再置空字段（顺序与注册表状态对齐）；
+     * 重复注销 / 已注销经 runCatching 兜底不抛异常，重入与离场路径幂等。
+     * 重注册前与视图摘挂共用本方法，避免旧监听残留持有宿主引用。
+     */
+    private fun releaseBrightnessObserver() {
+        contentObserver?.let { observer ->
+            runCatching {
+                context.contentResolver.unregisterContentObserver(observer)
+            }
         }
+        contentObserver = null
     }
 
     fun runMenuIn(anim: Boolean = !AppConfig.isEInkMode) {
