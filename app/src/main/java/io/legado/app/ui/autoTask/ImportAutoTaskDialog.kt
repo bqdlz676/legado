@@ -166,7 +166,7 @@ class ImportAutoTaskDialog() : DialogFragment() {
                 }
 
                 state.error != null -> InkEmptyState(
-                    message = state.error ?: "解析失败",
+                    message = state.error,
                     offline = true,
                     state = ComponentVisualState.OFFLINE,
                     actionLabel = "关闭",

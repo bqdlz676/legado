@@ -235,12 +235,12 @@ internal fun segmentScreenDistance(
     val abx = bx - ax
     val aby = by - ay
     val len2 = abx * abx + aby * aby
-    if (len2 <= 0f) return kotlin.math.hypot(px - ax, py - ay).toFloat()
+    if (len2 <= 0f) return kotlin.math.hypot(px - ax, py - ay)
     val t = ((px - ax) * abx + (py - ay) * aby) / len2
     val clamped = t.coerceIn(0f, 1f)
     val cx = ax + clamped * abx
     val cy = ay + clamped * aby
-    return kotlin.math.hypot(px - cx, py - cy).toFloat()
+    return kotlin.math.hypot(px - cx, py - cy)
 }
 
 internal fun centroidOf(rings: List<List<WaterLatLng>>): WaterLatLng? {

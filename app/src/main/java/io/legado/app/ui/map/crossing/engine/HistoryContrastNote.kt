@@ -84,8 +84,8 @@ object HistoryContrastNote {
     /** 战役档位 / 胜负归属差异行；胜负名优先沿用快照原值，缺省回落档位标签。 */
     private fun resultLine(diff: TurnDiff): String? {
         if (!diff.resultDiff) return null
-        val left = diff.winnerLeft ?: statusLabel(diff.statusLeft) ?: "未记"
-        val right = diff.winnerRight ?: statusLabel(diff.statusRight) ?: "未记"
+        val left = diff.winnerLeft ?: statusLabel(diff.statusLeft)
+        val right = diff.winnerRight ?: statusLabel(diff.statusRight)
         return "回合 ${diff.turn}：推演线 $left，史载线 $right"
     }
 

@@ -144,7 +144,7 @@ class InkChromeA11yW75AuditTest {
     // W75 独有边界：标记二（STX）可解析槽口径；主桶 A11yTest:90 守的是标记一图标槽，
     // 标记二可解析路径仅此处登记，保留不删。
     @Test
-    fun `标记二可解析图标槽描述为电量 N%`() {
+    fun `标记二可解析图标槽描述为电量 Npct`() {
         val iconText = "${BATTERY_NUMBER_MARKER}72"
         assertEquals("电量 72%", descOf(slotDescription(iconText)))
     }

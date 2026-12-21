@@ -26,7 +26,7 @@ object StreakCounter {
         var prevDay: Int? = null
         for (bucket in sorted) {
             val active = bucket.minutes > 0
-            val adjacent = prevDay != null && bucket.dayIndex == prevDay!! + 1
+            val adjacent = prevDay != null && bucket.dayIndex == prevDay + 1
             run = when {
                 active && adjacent -> run + 1
                 active -> 1

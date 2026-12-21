@@ -16,7 +16,7 @@ data class Geo(val lat: Double, val lng: Double) {
         fun fromLngLat(arr: List<Double?>?): Geo {
             val lng = arr?.getOrNull(0) ?: 0.0
             val lat = arr?.getOrNull(1) ?: 0.0
-            return Geo(lat = lat ?: 0.0, lng = lng ?: 0.0)
+            return Geo(lat = lat, lng = lng)
         }
     }
 }

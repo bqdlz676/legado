@@ -230,7 +230,7 @@ object PersonProvider : BubbleProvider {
     }
 
     private fun inSpan(p: PersonProfile, year: Int): Boolean =
-        p.birthYear != null && p.deathYear != null && year in p.birthYear!!..p.deathYear!!
+        p.birthYear != null && p.deathYear != null && year in p.birthYear..p.deathYear
 
     /** 该候选在锚点书是否有出场记录；按主键直查出场表，不走称呼归并，避免同名二次错配。 */
     private fun candidateHasRecordInBook(p: PersonProfile, bookId: String): Boolean =
@@ -241,7 +241,7 @@ object PersonProvider : BubbleProvider {
 
     private fun overlaps(p: PersonProfile, range: IntRange): Boolean =
         p.birthYear != null && p.deathYear != null &&
-            p.birthYear!! <= range.last && p.deathYear!! >= range.first
+            p.birthYear <= range.last && p.deathYear >= range.first
 
     private fun nearestMidpoint(candidates: List<PersonProfile>, target: Int): PersonProfile? {
         val withMid = candidates.mapNotNull { p ->

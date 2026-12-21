@@ -140,7 +140,7 @@ object PlaceProvider : BubbleProvider {
             }
             if (entry.geo?.regionLabel != null) {
                 if (isNotEmpty()) append("\n")
-                append("今地：").append(entry.geo!!.regionLabel)
+                append("今地：").append(entry.geo.regionLabel)
             }
             if (isEmpty()) append(if (entry.kind.code == 'A') "古政区" else "古城邑")
         }

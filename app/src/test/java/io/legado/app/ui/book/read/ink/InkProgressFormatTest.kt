@@ -25,14 +25,14 @@ class InkProgressFormatTest {
     // ────────────────────────── 边界值 ──────────────────────────
 
     @Test
-    fun `零进度出 0% 双模板一致`() {
+    fun `零进度出 0pct 双模板一致`() {
         assertEquals(0, InkProgressFormat.percentOf(0f))
         assertEquals("0%", InkProgressFormat.visibleLabel(0f))
         assertEquals("已读 0%", InkProgressFormat.a11yDescription(0f))
     }
 
     @Test
-    fun `满进度出 100% 双模板一致`() {
+    fun `满进度出 100pct 双模板一致`() {
         assertEquals(100, InkProgressFormat.percentOf(1f))
         assertEquals("100%", InkProgressFormat.visibleLabel(1f))
         assertEquals("已读 100%", InkProgressFormat.a11yDescription(1f))
@@ -48,14 +48,14 @@ class InkProgressFormatTest {
     // ────────────────────────── 越界与 NaN ──────────────────────────
 
     @Test
-    fun `大于 1 的进度夹到 100%`() {
+    fun `大于 1 的进度夹到 100pct`() {
         assertEquals(100, InkProgressFormat.percentOf(1.7f))
         assertEquals("100%", InkProgressFormat.visibleLabel(1.7f))
         assertEquals("已读 100%", InkProgressFormat.a11yDescription(1.7f))
     }
 
     @Test
-    fun `小于 0 的进度夹到 0%`() {
+    fun `小于 0 的进度夹到 0pct`() {
         assertEquals(0, InkProgressFormat.percentOf(-0.3f))
         assertEquals("0%", InkProgressFormat.visibleLabel(-0.3f))
         assertEquals("已读 0%", InkProgressFormat.a11yDescription(-0.3f))

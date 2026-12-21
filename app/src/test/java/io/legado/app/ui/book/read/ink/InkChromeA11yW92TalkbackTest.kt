@@ -114,7 +114,7 @@ class InkChromeA11yW92TalkbackTest {
     }
 
     @Test
-    fun `72 未充电描述电量 72%`() {
+    fun `72 未充电描述电量 72pct`() {
         assertEquals("电量 72%", batteryDescription(batteryIconSpec(72)))
         assertEquals("电量 72%", batteryDescription(72, charging = false))
     }

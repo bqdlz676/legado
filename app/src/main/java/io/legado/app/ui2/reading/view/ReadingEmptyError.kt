@@ -42,12 +42,10 @@ fun ReadingEmptyError(
     val message = when (state) {
         is ReadingUiState.Empty -> state.hint
         is ReadingUiState.Error -> state.reason
-        else -> ""
     }
     val glyphColor = when (state) {
         is ReadingUiState.Empty -> Color(spec.palette.textSecondary)
         is ReadingUiState.Error -> Color(spec.palette.warn)
-        else -> Color(spec.palette.textTertiary)
     }
 
     Box(
@@ -82,7 +80,6 @@ fun ReadingEmptyError(
                 is ReadingUiState.Error -> if (state.retryable) {
                     ActionButton("重试") { onEvent(ReadingEvent.TapCenter) }
                 }
-                else -> Unit
             }
         }
     }

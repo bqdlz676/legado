@@ -194,7 +194,7 @@ object InkStrokeProfile {
             val a = points[i]
             val b = points[i + 1]
             val dt = if (a.elapsedSeconds != null && b.elapsedSeconds != null) {
-                val raw = b.elapsedSeconds!! - a.elapsedSeconds!!
+                val raw = b.elapsedSeconds - a.elapsedSeconds
                 if (raw > 0.0) raw else REFERENCE_DT
             } else {
                 REFERENCE_DT

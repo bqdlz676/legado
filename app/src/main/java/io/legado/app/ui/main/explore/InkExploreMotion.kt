@@ -53,7 +53,7 @@ fun rememberRevealState(index: Int, enabled: Boolean = true): RevealState {
         // 错开延迟走内核公式：夹紧与负值兜底在 core 维护，本处只给步长与槽位；
         // 延迟只作调度，补间曲线一律走 spring 物理（InkMotion.revealSpring），不用固定时长 tween。
         val stagger = revealHost.delayFor(index, REVEAL_STEP_MS, REVEAL_MAX_SLOT)
-        if (stagger > 0f) delay(stagger.toLong())
+        if (stagger > 0f) delay(stagger)
         progress.animateTo(
             targetValue = 1f,
             // 旧 EasternTokens.revealSpring() 收口到 InkMotion.revealSpring()，稳落错峰档原值保留。

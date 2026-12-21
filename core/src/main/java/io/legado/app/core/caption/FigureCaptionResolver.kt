@@ -289,8 +289,8 @@ object FigureCaptionResolver {
 
         val hasPrefix = matchesPrefix(trimmed)
         val smallFont = block.fontSizeLevel != null &&
-            block.fontSizeLevel!!.isFinite() &&
-            block.fontSizeLevel!! <= bodyFontSize * CAPTION_FONT_RATIO_MAX
+            block.fontSizeLevel.isFinite() &&
+            block.fontSizeLevel <= bodyFontSize * CAPTION_FONT_RATIO_MAX
         val nearImage = neighborImages(index, blocks, effectiveChapter).isNotEmpty()
 
         val signals = ArrayList<String>()

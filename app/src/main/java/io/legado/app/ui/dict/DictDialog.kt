@@ -169,7 +169,7 @@ class DictDialog() : DialogFragment() {
                 }
 
                 state.error != null -> InkEmptyState(
-                    message = state.error ?: "释义获取失败",
+                    message = state.error,
                     offline = true,
                     state = ComponentVisualState.OFFLINE,
                     actionLabel = "重试",

@@ -145,7 +145,7 @@ fun ReplaceRuleScreen(
         )
         when {
             state.loading -> LoadingBody()
-            state.error != null -> ErrorBody(state.error ?: "", onRetry)
+            state.error != null -> ErrorBody(state.error, onRetry)
             state.rules.isEmpty() -> EmptyBody(onAdd)
             else -> RuleList(
                 state = state,

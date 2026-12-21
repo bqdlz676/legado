@@ -104,14 +104,14 @@ object Skyline {
                     .filter { it.height >= ph && it.usedW + pw <= pageW }
                     .minByOrNull { it.top + it.height }
                 if (fit != null && (bestRow == null ||
-                    fit.top + fit.height < bestRow!!.top + bestRow!!.height)
+                    fit.top + fit.height < bestRow.top + bestRow.height)
                 ) {
                     bestRow = fit
                     bestPage = pageIdx
                 }
             }
             if (bestRow != null) {
-                val row = bestRow!!
+                val row = bestRow
                 placements += Placement(
                     box = box,
                     page = bestPage,

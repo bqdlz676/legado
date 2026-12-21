@@ -74,7 +74,7 @@ class ShelfTokensTest {
     }
 
     @Test
-    fun `按下泛色收口 8%`() {
+    fun `按下泛色收口 8pct`() {
         assertEquals(0.08f, ShelfTokens.PRESS_ALPHA, 1e-6f)
     }
 }

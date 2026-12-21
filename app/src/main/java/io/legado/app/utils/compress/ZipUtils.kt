@@ -259,7 +259,7 @@ object ZipUtils {
             if (filter != null && !filter.invoke(entryName)) continue
             entryCount++
             // R15 解压炸弹防线：条目数 / 单条目体积 / 累计体积预算；路径穿越仍由 ArchivePathUtils 兜底。
-            val declaredSize = entry!!.size.coerceAtLeast(0L)
+            val declaredSize = entry.size.coerceAtLeast(0L)
             SourceImportGuard.ZipBombGuard.checkEntry(entryName, declaredSize, runningTotal, entryCount)
             val entryFile = prepareArchiveEntryFile(dir, entryName, isDirectory = false)
             val remainingCap = (SourceImportGuard.ZipBombGuard.MAX_TOTAL_UNCOMPRESSED - runningTotal)

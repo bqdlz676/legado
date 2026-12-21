@@ -51,12 +51,12 @@ class InkChromeNumberBoundTest {
     }
 
     @Test
-    fun `0 电量 PLAIN_PERCENT 输出 0%`() {
+    fun `0 电量 PLAIN_PERCENT 输出 0pct`() {
         assertEquals("0%", InkChromeValues.batteryPercentText(0, BatteryTextFormat.PLAIN_PERCENT))
     }
 
     @Test
-    fun `100 电量 PLAIN_PERCENT 输出 100%`() {
+    fun `100 电量 PLAIN_PERCENT 输出 100pct`() {
         assertEquals("100%", InkChromeValues.batteryPercentText(100, BatteryTextFormat.PLAIN_PERCENT))
     }
 
@@ -77,7 +77,7 @@ class InkChromeNumberBoundTest {
     }
 
     @Test
-    fun `72 PREFIXED 前缀短语 电量 72%`() {
+    fun `72 PREFIXED 前缀短语 电量 72pct`() {
         assertEquals("电量 72%", InkChromeValues.batteryPercentText(72, BatteryTextFormat.PREFIXED))
     }
 

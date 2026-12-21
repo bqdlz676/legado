@@ -108,7 +108,7 @@ object ExternalAssetResolver {
         val extListing = runCatching {
             extDir.takeIf { it.isDirectory }?.list()
         }.getOrNull()
-        if (extListing != null) return extListing ?: emptyArray()
+        if (extListing != null) return extListing
         return apkLister(safe)
     }
 

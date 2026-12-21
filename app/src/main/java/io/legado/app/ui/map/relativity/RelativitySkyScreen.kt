@@ -295,7 +295,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLabel(
     val color = if (dim) ComponentTokens.textTertiary else ComponentTokens.textSecondary
     val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
         this.color = android.graphics.Color.argb(
-            (if (dim) 0x99 else 0xCC).toInt(),
+            (if (dim) 0x99 else 0xCC),
             (color.red * 255).toInt(),
             (color.green * 255).toInt(),
             (color.blue * 255).toInt(),

@@ -115,7 +115,7 @@ fun AutoTaskScreen(
         SearchBox(query = state.query, onQueryChange = onQueryChange)
         when {
             state.loading -> LoadingBody()
-            state.error != null -> ErrorBody(state.error ?: "", onRetry)
+            state.error != null -> ErrorBody(state.error, onRetry)
             visibleRules.isEmpty() -> EmptyBody(onAdd)
             else -> RuleList(
                 rules = visibleRules,

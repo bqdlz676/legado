@@ -122,7 +122,7 @@ class DialogRewriteSnapshotPartB {
                         styleLabel = "Style",
                         previewText = "Highlight",
                         previewFill = true,
-                        previewColor = 0x80FFF176.toLong(),
+                        previewColor = 0x80FFF176,
                         okEnabled = true,
                     ),
                     onName = {},
@@ -147,13 +147,13 @@ class DialogRewriteSnapshotPartB {
             Centered {
                 HighlightStylePanel(
                     state = HighlightStyleState(
-                        presets = listOf(0x80FFF176.toLong(), 0xFFE53935.toLong(), 0xFF888888.toLong()),
+                        presets = listOf(0x80FFF176, 0xFFE53935, 0xFF888888),
                         channels = listOf(
                             HighlightChannelUi(
                                 id = 8101,
                                 label = "Background",
                                 enabled = true,
-                                swatchColor = 0x80FFF176.toLong(),
+                                swatchColor = 0x80FFF176,
                                 extra = "Pill",
                                 tuneLabel = "Padding",
                             ),
@@ -161,7 +161,7 @@ class DialogRewriteSnapshotPartB {
                                 id = 8102,
                                 label = "Text color",
                                 enabled = true,
-                                swatchColor = 0xFFE53935.toLong(),
+                                swatchColor = 0xFFE53935,
                                 extra = null,
                                 tuneLabel = null,
                             ),

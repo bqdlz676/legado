@@ -48,14 +48,14 @@ object ConflictMerge {
             val remotePresent = !remote.isNullOrBlank()
 
             when {
-                !localPresent && remotePresent -> merged[name] = remote!!
-                localPresent && !remotePresent -> merged[name] = local!!
-                localPresent && remotePresent && local == remote -> merged[name] = local!!
+                !localPresent && remotePresent -> merged[name] = remote
+                localPresent && !remotePresent -> merged[name] = local
+                localPresent && remotePresent && local == remote -> merged[name] = local
                 localPresent && remotePresent -> {
                     val localCandidate = PickCandidate(name, PickSource.LOCAL, field.localAtMs)
                     val remoteCandidate = PickCandidate(name, PickSource.REMOTE, field.remoteAtMs)
                     val winner = ConflictPick.winner(localCandidate, remoteCandidate)
-                    merged[name] = if (winner.source == PickSource.LOCAL) local!! else remote!!
+                    merged[name] = if (winner.source == PickSource.LOCAL) local else remote
                     conflicts.add(name)
                     winners[name] = winner.source
                 }

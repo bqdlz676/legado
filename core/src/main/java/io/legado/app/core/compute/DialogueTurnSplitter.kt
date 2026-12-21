@@ -137,7 +137,7 @@ object DialogueTurnSplitter {
                 prev.speaker == attribution.speaker &&
                 prev.segments.lastOrNull()?.kind == kind
             if (merged) {
-                val mergedSegments = prev!!.segments.toMutableList()
+                val mergedSegments = prev.segments.toMutableList()
                 mergedSegments += seg
                 turns[turns.lastIndex] = prev.copy(segments = mergedSegments)
             } else {

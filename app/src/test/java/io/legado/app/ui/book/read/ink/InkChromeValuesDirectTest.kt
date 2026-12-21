@@ -110,28 +110,28 @@ class InkChromeValuesDirectTest {
     // ---- B. of 真值装配：ReaderInfoValues + 占位符真替换 ----
 
     @Test
-    fun `电量 37 中值渲染为 37%`() {
+    fun `电量 37 中值渲染为 37pct`() {
         // 37 ≥ 0 夹取仍为 37：{电量} 逐字渲染 `37%`，不回落、不改写。
         assertEquals("37%", InkChromeSix.renderTemplate(ReaderInfoTemplate.BATTERY, values(battery = 37)))
     }
 
     @Test
-    fun `电量 0 渲染为 0%`() {
+    fun `电量 0 渲染为 0pct`() {
         assertEquals("0%", InkChromeSix.renderTemplate(ReaderInfoTemplate.BATTERY, values(battery = 0)))
     }
 
     @Test
-    fun `电量 1 渲染为 1%`() {
+    fun `电量 1 渲染为 1pct`() {
         assertEquals("1%", InkChromeSix.renderTemplate(ReaderInfoTemplate.BATTERY, values(battery = 1)))
     }
 
     @Test
-    fun `电量 100 渲染为 100%`() {
+    fun `电量 100 渲染为 100pct`() {
         assertEquals("100%", InkChromeSix.renderTemplate(ReaderInfoTemplate.BATTERY, values(battery = 100)))
     }
 
     @Test
-    fun `电量超出 100 夹取到 100%`() {
+    fun `电量超出 100 夹取到 100pct`() {
         assertEquals("100%", InkChromeSix.renderTemplate(ReaderInfoTemplate.BATTERY, values(battery = 120)))
     }
 

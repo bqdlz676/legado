@@ -173,7 +173,7 @@ class InkChromeGoldenSnapshotTest {
     }
 
     @Test
-    fun `黄金快照06 100%进度`() {
+    fun `黄金快照06 100pct进度`() {
         val values = ReaderInfoValues(
             bookName = "红楼梦",
             chapterTitle = "终章 尾声",
@@ -200,7 +200,7 @@ class InkChromeGoldenSnapshotTest {
     }
 
     @Test
-    fun `黄金快照07 0%进度`() {
+    fun `黄金快照07 0pct进度`() {
         val values = ReaderInfoValues(
             bookName = "红楼梦",
             chapterTitle = "第一章 开局",
@@ -767,7 +767,7 @@ class InkChromeGoldenSnapshotTest {
     }
 
     @Test
-    fun `黄金快照28 进度50%标准`() {
+    fun `黄金快照28 进度50pct标准`() {
         val values = ReaderInfoValues(
             bookName = "红楼梦",
             chapterTitle = "第一章 风起",
@@ -821,7 +821,7 @@ class InkChromeGoldenSnapshotTest {
     }
 
     @Test
-    fun `黄金快照30 9999页0%电量负一`() {
+    fun `黄金快照30 9999页0pct电量负一`() {
         val values = ReaderInfoValues(
             bookName = "红楼梦",
             chapterTitle = "第二章",
@@ -1010,7 +1010,7 @@ class InkChromeGoldenSnapshotTest {
     }
 
     @Test
-    fun `黄金快照37 组合长书名60加100%加电量负一`() {
+    fun `黄金快照37 组合长书名60加100pct加电量负一`() {
         val values = ReaderInfoValues(
             bookName = "梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦梦",
             chapterTitle = "第一章 终章",
@@ -1037,7 +1037,7 @@ class InkChromeGoldenSnapshotTest {
     }
 
     @Test
-    fun `黄金快照38 组合长章节40加0%加剩余空`() {
+    fun `黄金快照38 组合长章节40加0pct加剩余空`() {
         val values = ReaderInfoValues(
             bookName = "红楼梦",
             chapterTitle = "风风风风风风风风风风风风风风风风风风风风风风风风风风风风风风风风风风风风风风风风",

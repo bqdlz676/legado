@@ -402,9 +402,9 @@ interface DynasticVitalityContract {
                 val vb = valueAt(b.points, year)
                 val diff = va - vb
                 if (prevYear != null && prevDiff != null && prevA != null && prevB != null &&
-                    prevDiff!! * diff < 0.0
+                    prevDiff * diff < 0.0
                 ) {
-                    out += Crossing(prevYear!!, a.regime, b.regime, prevA!!, prevB!!)
+                    out += Crossing(prevYear, a.regime, b.regime, prevA, prevB)
                 }
                 prevYear = year
                 prevDiff = diff

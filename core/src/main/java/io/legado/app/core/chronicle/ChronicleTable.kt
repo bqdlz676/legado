@@ -238,8 +238,8 @@ interface ChronicleTableContract {
                 if (conflict) {
                     conflicts += YearConflict(
                         id = event.id,
-                        originalYear = event.originalYear!!,
-                        factualYear = event.factualYear!!,
+                        originalYear = event.originalYear,
+                        factualYear = event.factualYear,
                         note = "原著纪年 ${event.originalYear} 与史实纪年 ${event.factualYear} 不一致，两说并列留痕，不静默择一",
                     )
                 }
@@ -330,7 +330,7 @@ interface ChronicleTableContract {
                 if (event.era == null && event.eraYear != null) {
                     return "序年 ${event.eraYear} 无对应年号标注，纪年不可归属"
                 }
-                if (event.eraYear != null && event.eraYear!! < 1) {
+                if (event.eraYear != null && event.eraYear < 1) {
                     return "改元无元年：序年 ${event.eraYear} 小于元年（元年 = 1）"
                 }
                 if (event.era != null) {

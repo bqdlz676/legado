@@ -73,7 +73,7 @@ object ForceLayout2 {
             Triple(a, b, edge.weight)
         }
 
-        val k = sqrt((safeWidth * safeHeight / ids.size).toFloat())
+        val k = sqrt(safeWidth * safeHeight / ids.size)
         val minDist = k * 0.2f
         val t0 = minOf(safeWidth, safeHeight) * 0.1f
         val rounds = if (iterations < 1) 1 else iterations

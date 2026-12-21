@@ -29,17 +29,17 @@ class InkChromeA11yTest {
     }
 
     @Test
-    fun `72 电量描述为电量 72%`() {
+    fun `72 电量描述为电量 72pct`() {
         assertEquals("电量 72%", batteryDescription(specOf(72)))
     }
 
     @Test
-    fun `0 电量描述为电量 0%`() {
+    fun `0 电量描述为电量 0pct`() {
         assertEquals("电量 0%", batteryDescription(specOf(0)))
     }
 
     @Test
-    fun `100 电量描述为电量 100%`() {
+    fun `100 电量描述为电量 100pct`() {
         assertEquals("电量 100%", batteryDescription(specOf(100)))
     }
 
@@ -87,13 +87,13 @@ class InkChromeA11yTest {
     // ---- 图标槽 ----
 
     @Test
-    fun `图标槽单槽描述为电量 72%`() {
+    fun `图标槽单槽描述为电量 72pct`() {
         val iconText = "${BATTERY_ICON_MARKER}72"
         assertEquals("电量 72%", descOf(slotDescription(iconText)))
     }
 
     @Test
-    fun `整行图标槽描述为电量 N% 且不带标记`() {
+    fun `整行图标槽描述为电量 Npct 且不带标记`() {
         val slots = ChromeSlotTexts(
             headerLeft = "长夜",
             headerMiddle = "",

@@ -96,7 +96,7 @@ fun layout(
     }
     if (links.isEmpty()) return points(ids, xs, ys)
 
-    val k = sqrt((safeWidth * safeHeight / ids.size).toFloat()).toFloat()
+    val k = sqrt(safeWidth * safeHeight / ids.size)
     val minDist = k * SPACING_RELATIVE
     val t0 = minOf(safeWidth, safeHeight) * TEMP_RELATIVE
     val rounds = if (iterations < 1) 1 else iterations
@@ -113,7 +113,7 @@ fun layout(
         for (i in ids.indices) {
             // 单步位移向量长度封顶到当前温度：方向保角等比缩放，防强引力首轮过冲对撞后被斥力
             // 反弹到画布边、振荡停在远端（重边被算得比轻边更远的根因）。
-            val disp = hypot(fx[i], fy[i]).toFloat()
+            val disp = hypot(fx[i], fy[i])
             val stepScale = when {
                 disp <= temp || disp == 0f -> 1f
                 else -> temp / disp
@@ -165,7 +165,7 @@ private fun accumulateRepulsion(
         for (j in i + 1 until n) {
             var dx = xs[j] - xs[i]
             var dy = ys[j] - ys[i]
-            var d = hypot(dx, dy).toFloat()
+            var d = hypot(dx, dy)
             if (d < COINCIDENT_EPS) {
                 // 重合点：方向由下标 × 黄金角派生（确定性，无随机），先推到最小分离距离以上。
                 val angle = i * GOLDEN_ANGLE + j * INDEX_STEP
@@ -196,7 +196,7 @@ private fun accumulateAttraction(
     for ((a, b, weight) in links) {
         val dx = xs[b] - xs[a]
         val dy = ys[b] - ys[a]
-        val d = hypot(dx, dy).toFloat()
+        val d = hypot(dx, dy)
         if (d < COINCIDENT_EPS) continue
         val ux = dx / d
         val uy = dy / d
@@ -215,7 +215,7 @@ private fun relaxSpacing(xs: FloatArray, ys: FloatArray, minDist: Float) {
         for (j in i + 1 until n) {
             val dx = xs[j] - xs[i]
             val dy = ys[j] - ys[i]
-            val d = hypot(dx, dy).toFloat()
+            val d = hypot(dx, dy)
             if (d >= minDist || d < COINCIDENT_EPS) continue
             val push = (minDist - d) / 2f
             val ux = dx / d

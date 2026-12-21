@@ -325,7 +325,7 @@ object ArtifactSuggestContract {
             }
 
             if (directHit != null) {
-                if (direct == null || ITEM_COMPARATOR.compare(directHit, direct!!) > 0) direct = directHit
+                if (direct == null || ITEM_COMPARATOR.compare(directHit, direct) > 0) direct = directHit
             } else {
                 val distance = editDistance(normalizedQuery, normalizedName)
                 if (distance <= threshold) {
@@ -334,7 +334,7 @@ object ArtifactSuggestContract {
                         note = "与「$rawName」编辑距离 $distance（阈值 $threshold）",
                         distance = distance,
                     )
-                    if (bestFuzzy == null || ITEM_COMPARATOR.compare(fuzzyItem, bestFuzzy!!) > 0) {
+                    if (bestFuzzy == null || ITEM_COMPARATOR.compare(fuzzyItem, bestFuzzy) > 0) {
                         bestFuzzy = fuzzyItem
                     }
                 }

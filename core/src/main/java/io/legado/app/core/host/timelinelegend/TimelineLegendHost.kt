@@ -34,7 +34,7 @@ class TimelineLegendHost {
         if (a.startYear == null && b.startYear == null) return@Comparator 0
         if (a.startYear == null) return@Comparator 1
         if (b.startYear == null) return@Comparator -1
-        a.startYear!!.compareTo(b.startYear!!)
+        a.startYear.compareTo(b.startYear)
     }
 
     /** 当前图例快照（不可变，外部只读）。 */

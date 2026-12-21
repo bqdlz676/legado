@@ -40,7 +40,7 @@ class EpubImageIndexAccessTest {
 
         val failed = EpubImageIndexResult.ReadFailed(IllegalStateException("bad epub"))
         assertTrue(failed is EpubImageIndexResult.ReadFailed)
-        assertEquals("bad epub", (failed as EpubImageIndexResult.ReadFailed).cause?.message)
+        assertEquals("bad epub", failed.cause?.message)
     }
 
     @Test

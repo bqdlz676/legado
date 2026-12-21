@@ -462,7 +462,7 @@ internal suspend fun TextChapterLayout.setTypeHtml(
                         columns.add(
                             TextHtmlColumn(
                                 (absStartX + leftInset).toFloat(),
-                                (absStartX + wrapRight - paddingRight).toFloat(),
+                                (absStartX + wrapRight - paddingRight),
                                 HR_PLACE_STR,
                                 textSize,
                                 textColor,

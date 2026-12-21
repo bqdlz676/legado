@@ -218,8 +218,8 @@ class CalendarTables(
             if (days.handle == null || years.handle == null || terms.handle == null ||
                 moons.handle == null || shushu.handle == null
             ) return null
-            return fromText(days.handle?.text, years.handle?.text, terms.handle?.text,
-                moons.handle?.text, shushu.handle?.text)
+            return fromText(days.handle.text, years.handle.text, terms.handle.text,
+                moons.handle.text, shushu.handle.text)
         }
 
         /** 句柄装配口径：文本由供给方注入；测试 / 生产互换实现不改解析件。 */

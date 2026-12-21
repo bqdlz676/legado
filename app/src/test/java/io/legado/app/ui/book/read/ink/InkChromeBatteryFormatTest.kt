@@ -18,7 +18,7 @@ class InkChromeBatteryFormatTest {
     // ---- 三种格式常规输出（percent = 72） ----
 
     @Test
-    fun `PLAIN_PERCENT 72 输出带百分号 72%`() {
+    fun `PLAIN_PERCENT 72 输出带百分号 72pct`() {
         assertEquals("72%", text(72, BatteryTextFormat.PLAIN_PERCENT))
     }
 
@@ -28,14 +28,14 @@ class InkChromeBatteryFormatTest {
     }
 
     @Test
-    fun `PREFIXED 72 输出前缀短语 电量 72%`() {
+    fun `PREFIXED 72 输出前缀短语 电量 72pct`() {
         assertEquals("电量 72%", text(72, BatteryTextFormat.PREFIXED))
     }
 
     // ---- 0 边界 ----
 
     @Test
-    fun `0 边界 PLAIN_PERCENT 输出 0%`() {
+    fun `0 边界 PLAIN_PERCENT 输出 0pct`() {
         assertEquals("0%", text(0, BatteryTextFormat.PLAIN_PERCENT))
     }
 
@@ -45,14 +45,14 @@ class InkChromeBatteryFormatTest {
     }
 
     @Test
-    fun `0 边界 PREFIXED 输出 电量 0%`() {
+    fun `0 边界 PREFIXED 输出 电量 0pct`() {
         assertEquals("电量 0%", text(0, BatteryTextFormat.PREFIXED))
     }
 
     // ---- 100 边界 ----
 
     @Test
-    fun `100 边界 PLAIN_PERCENT 输出 100%`() {
+    fun `100 边界 PLAIN_PERCENT 输出 100pct`() {
         assertEquals("100%", text(100, BatteryTextFormat.PLAIN_PERCENT))
     }
 
@@ -62,7 +62,7 @@ class InkChromeBatteryFormatTest {
     }
 
     @Test
-    fun `100 边界 PREFIXED 输出 电量 100%`() {
+    fun `100 边界 PREFIXED 输出 电量 100pct`() {
         assertEquals("电量 100%", text(100, BatteryTextFormat.PREFIXED))
     }
 
@@ -104,7 +104,7 @@ class InkChromeBatteryFormatTest {
     }
 
     @Test
-    fun `默认组合 72 文本槽 72% 图标槽 72 现状观感逐字不变`() {
+    fun `默认组合 72 文本槽 72pct 图标槽 72 现状观感逐字不变`() {
         assertEquals("72%", text(72, InkChromeValues.defaultBatteryTextSlotFormat))
         assertEquals("72", text(72, InkChromeValues.defaultBatteryIconNumberFormat))
     }

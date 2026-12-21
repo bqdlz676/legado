@@ -97,7 +97,7 @@ object MultiKeySorter {
                         return@Comparator if (key.missingLast) -1 else 1
                     }
                     else -> {
-                        val cmp = va!!.compareTo(vb!!)
+                        val cmp = va.compareTo(vb)
                         if (cmp != 0) {
                             return@Comparator if (key.descending) -cmp else cmp
                         }

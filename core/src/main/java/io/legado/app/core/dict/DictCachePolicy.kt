@@ -227,7 +227,7 @@ object DictCachePolicy {
 
     /** 全角字符 → 半角：全角空格 U+3000 → 半角空格；全角 ASCII 区减固定偏移；其余原样。 */
     private fun halfWidth(ch: Char): Char? {
-        val code = ch.toInt()
+        val code = ch.code
         return when (code) {
             0x3000 -> ' '
             in 0xFF10..0xFF19, in 0xFF21..0xFF3A, in 0xFF41..0xFF5A -> Char(code - 0xFEE0)

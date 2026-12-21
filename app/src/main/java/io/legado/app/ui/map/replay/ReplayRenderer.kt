@@ -345,7 +345,7 @@ private fun DrawScope.drawClash(clash: ClashEffect, proj: ReplayProjection, nowM
         ClashStage.CHARGE -> {
             val cycle = (nowMs % ReplayConfig.CHARGE_CYCLE_MS).toFloat() /
                 ReplayConfig.CHARGE_CYCLE_MS * (2f * PI).toFloat()
-            val sway = sin(cycle).toFloat() * ReplayConfig.CHARGE_SWAY_DP.dp.toPx()
+            val sway = sin(cycle) * ReplayConfig.CHARGE_SWAY_DP.dp.toPx()
             val halfGap = ReplayConfig.CHARGE_SWAY_DP.dp.toPx()
             val goldPos = Offset(center.x - halfGap + sway, center.y)
             val bluePos = Offset(center.x + halfGap - sway, center.y)

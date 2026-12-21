@@ -161,7 +161,7 @@ class ShelfSortHost {
 
     private fun rebuild() {
         missing = books.count { !hasValue(it) }
-        clamped = books.count { it.progress != null && (it.progress!! < 0f || it.progress!! > 1f) }
+        clamped = books.count { it.progress != null && (it.progress < 0f || it.progress > 1f) }
         if (clamped > 0) recorder.recordClamped()
         val sorted = sortBooks()
         val next = when {

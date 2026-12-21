@@ -236,7 +236,7 @@ class InkChromeSixTest {
     // ---- N6：页眉进度槽按槽门禁 ----
 
     @Test
-    fun `页眉阅读进度槽章未就绪落空 不出孤立0%`() {
+    fun `页眉阅读进度槽章未就绪落空 不出孤立0pct`() {
         val bindings = InkChromeSix.bindingsOf(
             headerLeft = 0, headerLeftTemplate = "{阅读进度}",
             headerMiddle = 0, headerMiddleTemplate = null,

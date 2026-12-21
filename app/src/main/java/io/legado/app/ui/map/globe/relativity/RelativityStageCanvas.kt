@@ -73,7 +73,7 @@ private fun DrawScope.drawGlobeStage(controller: RelativityDemoController) {
 
     // 六星点位：按数据集源序 deterministically 布点；选中星暖金环，其余灰褐小点。
     val positions = sats.mapIndexed { i, item ->
-        val angle = Math.toRadians((-90 + i * (360.0 / sats.size)).toDouble())
+        val angle = Math.toRadians((-90 + i * (360.0 / sats.size)))
         Offset(cx + orbitRx * cos(angle).toFloat(), cy + orbitRy * sin(angle).toFloat()) to item
     }
     positions.forEach { (pos, item) ->
@@ -200,7 +200,7 @@ private fun DrawScope.drawStagePips(
     tertiary: Color,
 ) {
     (1..RelativityDemoController.STAGE_COUNT).forEach { index ->
-        val angle = Math.toRadians((-90 + index * (360.0 / RelativityDemoController.STAGE_COUNT)).toDouble())
+        val angle = Math.toRadians((-90 + index * (360.0 / RelativityDemoController.STAGE_COUNT)))
         val p = Offset(
             cx + earthRadius * 1.35f * cos(angle).toFloat(),
             cy + earthRadius * 1.35f * sin(angle).toFloat(),

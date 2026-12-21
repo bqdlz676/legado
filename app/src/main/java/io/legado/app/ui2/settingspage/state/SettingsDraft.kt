@@ -50,7 +50,7 @@ class SettingsDraft(private val origin: List<SettingGroup>) {
         val clamped = v.coerceIn(kind.min, kind.max)
         val stepped = if (kind.step > 0f) {
             val scaled = (clamped / kind.step).roundToInt() * kind.step
-            scaled.toFloat().coerceIn(kind.min, kind.max)
+            scaled.coerceIn(kind.min, kind.max)
         } else {
             clamped
         }

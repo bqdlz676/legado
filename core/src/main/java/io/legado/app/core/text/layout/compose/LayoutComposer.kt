@@ -226,7 +226,7 @@ internal class Composer(private val faultAt: ComposeLayer? = null) {
                 val columnLeft = request.page.width - column * metrics.columnPitch - metrics.columnWidth
                 val chars = placed.map {
                     val x = columnLeft + (metrics.columnWidth - metrics.charHeight) / 2f
-                    MidChar(it.char, x.toDouble(), metrics.charHeight.toDouble())
+                    MidChar(it.char, x, metrics.charHeight.toDouble())
                 }
                 val text = placed.joinToString("") { it.char.toString() }
                 MidLine(

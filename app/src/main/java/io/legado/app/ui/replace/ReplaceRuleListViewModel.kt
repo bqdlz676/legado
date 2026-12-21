@@ -66,8 +66,8 @@ class ReplaceRuleListViewModel(application: Application) : BaseViewModel(applica
                 ReplaceFilter.Enabled -> appDb.replaceRuleDao.flowEnabled()
                 ReplaceFilter.Disabled -> appDb.replaceRuleDao.flowDisabled()
                 ReplaceFilter.NoGroup -> appDb.replaceRuleDao.flowNoGroup()
-                is ReplaceFilter.Group -> appDb.replaceRuleDao.flowGroupSearch((filter as ReplaceFilter.Group).name)
-                is ReplaceFilter.Text -> appDb.replaceRuleDao.flowSearch("%${(filter as ReplaceFilter.Text).key}%")
+                is ReplaceFilter.Group -> appDb.replaceRuleDao.flowGroupSearch(filter.name)
+                is ReplaceFilter.Text -> appDb.replaceRuleDao.flowSearch("%${filter.key}%")
             }
             flow.flowOn(Dispatchers.IO)
                 .conflate()

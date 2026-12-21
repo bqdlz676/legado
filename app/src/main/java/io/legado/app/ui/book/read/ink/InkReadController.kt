@@ -951,7 +951,7 @@ class InkReadController(
     private fun schedulePassiveAppearanceScan() {
         val book = ReadBook.book ?: return
         val chapter = ReadBook.curTextChapter ?: return
-        val chapterId = chapter.chapter?.url.orEmpty()
+        val chapterId = chapter.chapter.url.orEmpty()
         // 章标识为空 / 本章已扫过：静默返回，不重复登记；写层同书同章覆盖另有兜底。
         if (chapterId.isEmpty() || chapterId == lastScannedChapterId) return
         val body = chapter.verticalBodyText()

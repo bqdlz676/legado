@@ -66,7 +66,7 @@ class BookDetailPaneHost {
 
     /** 字段展示值：null 或纯空白返回 [UNKNOWN_PLACEHOLDER]，否则返回原值。 */
     fun displayValue(field: DetailField): String =
-        if (field.value.isNullOrBlank()) UNKNOWN_PLACEHOLDER else field.value!!
+        if (field.value.isNullOrBlank()) UNKNOWN_PLACEHOLDER else field.value
 
     private fun onDataReady(title: String, fields: List<DetailField>, coverPath: String?): DetailState {
         val normalized = dedupe(fields)

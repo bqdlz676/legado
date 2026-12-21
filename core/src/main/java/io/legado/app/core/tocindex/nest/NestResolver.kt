@@ -115,7 +115,7 @@ object NestResolver {
                 // 新卷开启：先封存上一卷的章列表，再开当前卷；原始下标随卷句柄直接记录，避免回查。
                 if (currentVolumeId != null) {
                     volumes += NestVolume(
-                        volumeId = currentVolumeId!!,
+                        volumeId = currentVolumeId,
                         title = currentVolumeTitle,
                         ordinal = volumeOrdinal,
                         chapters = currentChapters.toList(),
@@ -163,7 +163,7 @@ object NestResolver {
                         entryId = entry.entryId,
                         title = chapterTitle,
                         level = level,
-                        volumeId = currentVolumeId!!,
+                        volumeId = currentVolumeId,
                         volumeTitle = currentVolumeTitle,
                         ordinalInVolume = currentChapters.size + 1,
                         orphan = false,
@@ -176,7 +176,7 @@ object NestResolver {
         // 封存最后一卷；默认卷（若有）排在真实卷之后。
         if (currentVolumeId != null) {
             volumes += NestVolume(
-                volumeId = currentVolumeId!!,
+                volumeId = currentVolumeId,
                 title = currentVolumeTitle,
                 ordinal = volumeOrdinal,
                 chapters = currentChapters.toList(),

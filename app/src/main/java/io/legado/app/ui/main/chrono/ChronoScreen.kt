@@ -212,7 +212,7 @@ fun ChronoScreen(
                         .padding(horizontal = ComponentTokens.spaceLg),
                 ) {
                     InkEmptyState(
-                        message = loadError ?: "纪年资料暂未就绪",
+                        message = loadError,
                         actionLabel = "重试",
                         onAction = onRetry,
                         modifier = Modifier.fillMaxWidth(),

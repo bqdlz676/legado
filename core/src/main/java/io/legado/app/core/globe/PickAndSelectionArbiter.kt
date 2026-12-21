@@ -447,7 +447,7 @@ object PickAndSelectionArbiter {
         val selection = resolveSelection(input, chosen, hits)
         val payload = chosen?.let { buildPayload(it) }
         val persisted = selection != null && input.currentSelection != null &&
-            input.currentSelection!!.primaryId == selection.primaryId &&
+            input.currentSelection.primaryId == selection.primaryId &&
             input.candidates.none { it.id == selection.primaryId }
         val protected = selection == null || selection.primaryLayer in input.visibleLayers
 
@@ -567,7 +567,7 @@ object PickAndSelectionArbiter {
         chosen == null && selection != null -> SelectionTransition.RETAIN_SAME
         old == null -> SelectionTransition.PROMOTE_NEW
         old.primaryId == chosen!!.id -> SelectionTransition.RETAIN_SAME
-        old.primaryLayer == chosen!!.layer -> SelectionTransition.COMPARE_DEMOTE
+        old.primaryLayer == chosen.layer -> SelectionTransition.COMPARE_DEMOTE
         else -> SelectionTransition.PROMOTE_NEW
     }
 

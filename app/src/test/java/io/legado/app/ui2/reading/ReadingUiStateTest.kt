@@ -17,7 +17,7 @@ class ReadingUiStateTest {
     fun `loading state retains progress`() {
         val state = ReadingUiState.Loading(0.42f)
         assertTrue(state is ReadingUiState.Loading)
-        assertEquals(0.42f, (state as ReadingUiState.Loading).progress, 0f)
+        assertEquals(0.42f, state.progress, 0f)
     }
 
     @Test
@@ -29,7 +29,7 @@ class ReadingUiStateTest {
             progress = 0.32f,
         )
         assertTrue(state is ReadingUiState.Content)
-        val content = state as ReadingUiState.Content
+        val content = state
         assertEquals("红楼梦", content.bookTitle)
         assertEquals("第一回", content.chapterTitle)
         assertEquals(listOf("段落一", "段落二"), content.paragraphs)
@@ -44,7 +44,7 @@ class ReadingUiStateTest {
             paragraphs = emptyList(),
             progress = 0f,
         )
-        assertTrue((state as ReadingUiState.Content).paragraphs.isEmpty())
+        assertTrue(state.paragraphs.isEmpty())
     }
 
     @Test

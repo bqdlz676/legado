@@ -227,7 +227,7 @@ object NameResolver {
                     if (isNotEmpty()) append('\n')
                     append("今地：").append(e.modern)
                 }
-                if (foreign && e.en != null) {
+                if (foreign) {
                     if (isNotEmpty()) append('\n')
                     append("原名：").append(e.en)
                 }

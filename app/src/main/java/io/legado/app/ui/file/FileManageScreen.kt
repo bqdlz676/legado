@@ -79,7 +79,7 @@ fun FileManageScreen(
             }
 
             state.error != null -> InkEmptyState(
-                message = state.error ?: "目录读取失败",
+                message = state.error,
                 offline = true,
                 state = ComponentVisualState.OFFLINE,
                 actionLabel = "重试",

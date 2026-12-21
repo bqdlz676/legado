@@ -258,7 +258,7 @@ object TextNormalizer {
 
     /** 全角字符到半角的映射：数字 ０-９、大写 Ａ-Ｚ、小写 ａ-ｚ 各减固定偏移。 */
     private fun halfWidthChar(ch: Char): Char? {
-        val code = ch.toInt()
+        val code = ch.code
         val target = when (code) {
             in 0xFF10..0xFF19, in 0xFF21..0xFF3A, in 0xFF41..0xFF5A -> code - 0xFEE0
             else -> return null

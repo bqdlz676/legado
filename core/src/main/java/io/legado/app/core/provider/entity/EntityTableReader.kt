@@ -72,10 +72,10 @@ class EntityTableReader(
         val text = source.load(category) ?: return Cached(present = false, entries = emptyList())
         val table = TsvTableParser.parse(text)
         val out = table.rows.mapNotNull { row ->
-            val name = row["name"]?.takeIf { it?.isNotBlank() ?: false } ?: return@mapNotNull null
-            val alias = row["alias"]?.takeIf { it?.isNotBlank() ?: false }
-            val gloss = row["gloss"]?.takeIf { it?.isNotBlank() ?: false }
-                ?: row["note"]?.takeIf { it?.isNotBlank() ?: false }
+            val name = row["name"]?.takeIf { it.isNotBlank() ?: false } ?: return@mapNotNull null
+            val alias = row["alias"]?.takeIf { it.isNotBlank() ?: false }
+            val gloss = row["gloss"]?.takeIf { it.isNotBlank() ?: false }
+                ?: row["note"]?.takeIf { it.isNotBlank() ?: false }
             EntityEntry(category = category, name = name, alias = alias, gloss = gloss)
         }
         return Cached(present = true, entries = out)

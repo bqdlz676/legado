@@ -145,7 +145,7 @@ class GluegripHost {
     )
 
     private fun suggestedPull(pageCount: Int): Int {
-        val needed = PER_PAGE_MIN.toLong() * pageCount.toLong()
+        val needed = PER_PAGE_MIN * pageCount.toLong()
         return if (needed >= MAX_FORCE.toLong()) MAX_FORCE else needed.toInt()
     }
 

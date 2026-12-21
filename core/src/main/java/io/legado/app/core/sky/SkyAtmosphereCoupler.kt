@@ -215,9 +215,9 @@ object SkyAtmosphereCoupler {
 
         val moment = request.moment
         val timeKnown = moment != null && (
-            moment.julianDay != null && moment.julianDay!!.isFinite() ||
+            moment.julianDay != null && moment.julianDay.isFinite() ||
                 moment.utcMillis != null ||
-                moment.localSolarHours != null && moment.localSolarHours!!.isFinite()
+                moment.localSolarHours != null && moment.localSolarHours.isFinite()
             )
         if (moment == null) notes += "观测时刻缺失：未做昼夜压制，按暗夜保守基线出参数"
 
@@ -232,13 +232,13 @@ object SkyAtmosphereCoupler {
         val twilight = twilightOf(dayPhase)
 
         // ② 极昼极夜：需纬度与赤纬；缺视点 / 时刻双标记 false 并留痕。
-        val declination = if (observerKnown && timeKnown) solarDeclination(moment!!) else Double.NaN
+        val declination = if (observerKnown && timeKnown) solarDeclination(moment) else Double.NaN
         val polarDay: Boolean
         val polarNight: Boolean
         when {
             !observerKnown || !timeKnown -> { polarDay = false; polarNight = false }
             else -> {
-                val phi = observer!!.latDeg
+                val phi = observer.latDeg
                 polarDay = phi * declination >= 0.0 && abs(phi) + abs(declination) >= 90.0
                 polarNight = phi * declination < 0.0 && abs(phi) + abs(declination) >= 90.0
             }
@@ -331,19 +331,19 @@ object SkyAtmosphereCoupler {
             }
         }
         request.moment?.let { m ->
-            if (m.julianDay != null && !m.julianDay!!.isFinite()) {
+            if (m.julianDay != null && !m.julianDay.isFinite()) {
                 return "儒略日非有限值：${m.julianDay}"
             }
             if (m.localSolarHours != null &&
-                (!m.localSolarHours!!.isFinite() || m.localSolarHours!! < 0.0 || m.localSolarHours!! >= 24.0)
+                (!m.localSolarHours.isFinite() || m.localSolarHours < 0.0 || m.localSolarHours >= 24.0)
             ) {
                 return "地方太阳时非法：须 ∈ [0,24)，实得 ${m.localSolarHours}"
             }
         }
-        if (request.sunAltitudeDeg != null && !request.sunAltitudeDeg!!.isFinite()) {
+        if (request.sunAltitudeDeg != null && !request.sunAltitudeDeg.isFinite()) {
             return "太阳高度角非有限值：${request.sunAltitudeDeg}"
         }
-        if (request.moonElongationDeg != null && !request.moonElongationDeg!!.isFinite()) {
+        if (request.moonElongationDeg != null && !request.moonElongationDeg.isFinite()) {
             return "日月黄经差非有限值：${request.moonElongationDeg}"
         }
         request.moonIllumination?.let { k ->
@@ -420,7 +420,7 @@ object SkyAtmosphereCoupler {
             return moonProfile(elongation, illumination, notes, ephemeris = false)
         }
         if (request.moonIllumination != null) {
-            val illumination = request.moonIllumination!!
+            val illumination = request.moonIllumination
             notes += "未给日月离角：月相按照面比例定性，离角记 0"
             return MoonProfile(phaseByIllumination(illumination), 0.0, illumination,
                 illumination * MOON_MAG_PENALTY_MAX)

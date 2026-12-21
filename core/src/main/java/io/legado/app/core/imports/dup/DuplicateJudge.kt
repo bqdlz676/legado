@@ -40,8 +40,8 @@ object DuplicateJudge {
         val degraded = authorA == null || authorB == null || wcA == null || wcB == null
 
         if (!degraded) {
-            val authorScore = jaccard(normalize(authorA!!), normalize(authorB!!))
-            val wcRatio = wordCountRatio(wcA!!, wcB!!)
+            val authorScore = jaccard(normalize(authorA), normalize(authorB))
+            val wcRatio = wordCountRatio(wcA, wcB)
             val hitTitle = titleScore >= thresholds.titleMin
             val hitAuthor = authorScore >= thresholds.authorMin
             val hitWc = wcRatio <= thresholds.wordCountRatio

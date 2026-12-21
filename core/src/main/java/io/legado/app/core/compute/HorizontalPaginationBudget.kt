@@ -250,7 +250,7 @@ object HorizontalPaginationBudget {
                         blockIndex += 1
                         continue
                     }
-                    val gapLines = ceil(spec.paragraphGapCells / lineHeightCells).toFloat()
+                    val gapLines = ceil(spec.paragraphGapCells / lineHeightCells)
                     val need = totalLines + gapLines
 
                     if (used + need <= linesPerPage + SQUEEZE_EPSILON) {

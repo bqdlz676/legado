@@ -117,7 +117,7 @@ class PageTurnEffectHost {
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
         anchorX = null
-        state = state.copy(dragging = false, dragRatio = state.dragRatio, settleMs = settle.toLong())
+        state = state.copy(dragging = false, dragRatio = state.dragRatio, settleMs = settle)
         lastMark = if (settle != rawMs) TurnMark.CLAMPED else TurnMark.PLAIN
         lastHint = if (complete) "COMPLETED" else "REBOUND"
         reason = null

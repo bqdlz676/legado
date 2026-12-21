@@ -33,7 +33,7 @@ class VerticalLayoutGuardTest {
     // ── §3.1 版心 / 字号 / 行距 / 列距（VerticalReaderParams 单源） ──────────────
 
     @Test
-    fun `版心宽度比例 0点82 与左侧注音栏 18%`() {
+    fun `版心宽度比例 0点82 与左侧注音栏 18pct`() {
         assertEquals(0.82, VerticalReaderParams.COLUMN_WIDTH_RATIO, delta) // 切片-09:7「列宽 = 屏幕宽 × 0.82」
         assertEquals(0.18f, VerticalTokens.NOTE_BAND_RATIO, 1e-6f) // 切片-09:7「左侧 18% 留给注音/批注小字」
         // 注音栏比例必须由版心比例派生，不允许出现第三套系数。
@@ -86,7 +86,7 @@ class VerticalLayoutGuardTest {
     // ── §3.3 翻页掀角：时长 / 背面透印 alpha / 缓动曲线 ────────────────────────
 
     @Test
-    fun `掀角翻页时长 400ms 背面墨透 15%`() {
+    fun `掀角翻页时长 400ms 背面墨透 15pct`() {
         assertEquals(400, VerticalTokens.PAGE_PEEK_DURATION_MS) // 切片-09:7「整页像真实纸张翻过去（400ms）」；切片-03:102「掀角 400ms」；切片-15:7「翻页掀角400ms」
         assertEquals(0.15f, VerticalTokens.BACK_INK_ALPHA, 1e-6f) // 切片-09:7「texture alpha 15%」；切片-03:102「背面墨透 15%」
     }

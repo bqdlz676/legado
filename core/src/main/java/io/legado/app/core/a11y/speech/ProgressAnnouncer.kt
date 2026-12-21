@@ -73,7 +73,7 @@ object ProgressAnnouncer {
 
         val remaining = remainingChars.coerceAtLeast(0)
         val useFallback = speedCharsPerMin == null || speedCharsPerMin < MIN_SPEED
-        val speed = if (useFallback) DEFAULT_SPEED_CHARS_PER_MIN else speedCharsPerMin!!
+        val speed = if (useFallback) DEFAULT_SPEED_CHARS_PER_MIN else speedCharsPerMin
         val minutes = if (remaining <= 0) 0 else (remaining + speed - 1) / speed
         val spoken = if (remaining <= 0) {
             "已读完"

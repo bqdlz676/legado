@@ -28,9 +28,9 @@ data class LineMetrics(
             val rawAscent = fontSize * ASCENT_RATIO
             val rawDescent = fontSize * DESCENT_RATIO
             val rawLineHeight = fontSize * lineRatio
-            val ascent = Math.round(rawAscent).toInt()
-            val descent = Math.round(rawDescent).toInt()
-            val lineHeight = Math.round(rawLineHeight).toInt()
+            val ascent = Math.round(rawAscent)
+            val descent = Math.round(rawDescent)
+            val lineHeight = Math.round(rawLineHeight)
             return LineMetrics(
                 ascentPx = ascent,
                 descentPx = descent,

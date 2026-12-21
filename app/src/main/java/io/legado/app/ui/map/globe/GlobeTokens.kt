@@ -79,7 +79,7 @@ object GlobeTokens {
     /** RGB 三通道各乘 factor，alpha 保留；factor 钳 [0,1]。 */
     private fun darken(token: Long, factor: Float): Long {
         val f = factor.coerceIn(0f, 1f)
-        val a = (token shr 24 and 0xFF).toLong()
+        val a = (token shr 24 and 0xFF)
         val r = ((token shr 16 and 0xFF) * f).roundToInt().toLong()
         val g = ((token shr 8 and 0xFF) * f).roundToInt().toLong()
         val b = ((token and 0xFF) * f).roundToInt().toLong()

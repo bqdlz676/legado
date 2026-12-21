@@ -116,7 +116,7 @@ class AncientCoords(
             val place = resolver.resolve(DataDomain.ANCIENT_COORD, "map/ancient/ancient_coords.tsv")
                 ?: return null
             if (place.handle == null) return null
-            return fromText(place.handle?.text)
+            return fromText(place.handle.text)
         }
 
         /** 句柄装配口径：文本由供给方注入；测试 / 生产互换实现不改解析件。 */

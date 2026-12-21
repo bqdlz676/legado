@@ -37,7 +37,7 @@ data class NoteTag(
 
         /** 全角 ASCII（U+FF01…U+FF5E）折半角；全角空格 U+3000 折普通空格；余者原样。 */
         private fun toHalfWidth(ch: Char): Char = when {
-            ch.toInt() in 0xFF01..0xFF5E -> Char(ch.toInt() - 0xFEE0)
+            ch.code in 0xFF01..0xFF5E -> Char(ch.code - 0xFEE0)
             ch == '　' -> ' '
             else -> ch
         }

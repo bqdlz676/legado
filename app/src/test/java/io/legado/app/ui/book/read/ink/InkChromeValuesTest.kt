@@ -31,7 +31,7 @@ class InkChromeValuesTest {
     }
 
     @Test
-    fun `电量 87 渲染为 87%`() {
+    fun `电量 87 渲染为 87pct`() {
         assertEquals("87%", InkChromeSix.renderTemplate(ReaderInfoTemplate.BATTERY, values(battery = 87)))
     }
 }

@@ -49,7 +49,7 @@ data class ViewBox(
             val safeScale = if (scaleBad) 1.0 else scale
 
             val modeKnown = fitModeName != null && FitMode.entries.any { it.name == fitModeName }
-            val safeMode = if (modeKnown) FitMode.valueOf(fitModeName!!) else FitMode.FIT_BOTH
+            val safeMode = if (modeKnown) FitMode.valueOf(fitModeName) else FitMode.FIT_BOTH
 
             val panXBad = !panX.isFinite()
             val panYBad = !panY.isFinite()
