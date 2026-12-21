@@ -36,7 +36,6 @@ import io.legado.app.ui.config.settings.SwitchRow
 import io.legado.app.ui.config.settings.TextEditSheet
 import io.legado.app.ui.config.settings.rememberSheetExitController
 import io.legado.app.ui.config.settings.ValueRow
-import io.legado.app.utils.getPrefString
 import io.legado.app.utils.putPrefString
 import io.legado.app.utils.removePref
 

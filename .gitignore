@@ -39,7 +39,9 @@ data_scripts/_cache/*
 !data_scripts/_cache/**/*.csv
 !data_scripts/_cache/**/*.jsonl
 !data_scripts/_cache/**/*.xml
-!data_scripts/_cache/**/*.log
+# 缓存日志默认不入库（运行期构建/下载留痕曾误跟踪 23 件并被波9清除）；只放行 ci-red 复盘证据日志
+data_scripts/_cache/**/*.log
+!data_scripts/_cache/ci-red-*.log
 !data_scripts/_cache/**/*.sha256
 !data_scripts/_cache/**/*.sql
 
