@@ -1,6 +1,6 @@
 package io.legado.app.ui.config.backuptool.state
 
-import android.annotation.StringRes
+import androidx.annotation.StringRes
 import io.legado.app.R
 import io.legado.app.core.backup.model.BackupCategory
 import splitties.init.appCtx
