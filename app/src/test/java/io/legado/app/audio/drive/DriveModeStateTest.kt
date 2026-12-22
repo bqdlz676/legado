@@ -71,7 +71,7 @@ class DriveModeStateTest {
     }
 
     @Test
-    fun `播放暂停仅驾驶 / 确认态可切`() {
+    fun `播放暂停仅驾驶与确认态可切`() {
         val state = DriveModeState()
         assertFalse(state.togglePlay())
         state.enter(0L)
