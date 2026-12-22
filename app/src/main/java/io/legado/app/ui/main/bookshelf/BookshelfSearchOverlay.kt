@@ -50,6 +50,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
+import io.legado.app.help.voice.AndroidVoiceSearchAdapter
+import io.legado.app.utils.toastOnUi
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.WindowInsets
@@ -158,6 +161,23 @@ internal fun ShelfSearchOverlay(
                         fieldValue = TextFieldValue(query, TextRange(query.length.coerceIn(0, query.length)))
                     }
                 }
+                // 语音搜索接线：平台识别器经适配件接内核降级裁决；文本落回本输入框，
+                // 浮层离组合销毁识别器，避免悬空持有宿主。
+                val voiceContext = LocalContext.current
+                val voiceAdapter = remember {
+                    AndroidVoiceSearchAdapter(
+                        onQueryText = { text ->
+                            fieldValue = TextFieldValue(text, TextRange(text.length))
+                            onQueryChange(text)
+                        },
+                        onOutcome = { outcome ->
+                            if (outcome.degradedToText) {
+                                voiceContext.toastOnUi(outcome.reason ?: outcome.textHint.orEmpty())
+                            }
+                        },
+                    )
+                }
+                DisposableEffect(Unit) { onDispose { voiceAdapter.dispose() } }
                 BasicTextField(
                     value = fieldValue,
                     onValueChange = { next ->
@@ -184,6 +204,10 @@ internal fun ShelfSearchOverlay(
                     keyboardActions = androidx.compose.foundation.text.KeyboardActions(
                         onSearch = { onSubmit() },
                     ),
+                )
+                // 语音入口：无图标资源，以「语音」文字钮陈列；权限 / 设备不可用走内核降级文本路径。
+                OverlayVoiceButton(
+                    onTap = { voiceAdapter.start(voiceContext, voiceAdapter.hasPermission(voiceContext)) },
                 )
                 if (query.isNotBlank()) {
                     // 清空走既有搜索栈 ClearQuery 归约：复位关键词与分页态，回到空闲面板。
@@ -226,6 +250,29 @@ internal fun ShelfSearchOverlay(
                 )
             }
         }
+    }
+}
+
+/** 浮层语音钮：「语音」文字槽位，墨触无 ripple；读屏描述「语音搜索」。 */
+@Composable
+private fun OverlayVoiceButton(onTap: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(28.dp)
+            .semantics { contentDescription = "语音搜索" }
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = { onTap() })
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(
+            text = "语音",
+            style = TextStyle(
+                color = ShelfTokens.textTertiaryReadable,
+                fontSize = 14.sp,
+                fontFamily = ShelfTokens.serifBody,
+            ),
+        )
     }
 }
 

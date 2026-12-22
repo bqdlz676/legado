@@ -100,6 +100,7 @@ fun InkMoreMenuSheet(
                         MenuRow(
                             label = "画板",
                             iconRes = ReaderActionIcons.iconFor(ReaderAction.PAINT),
+                            iconDescription = ReaderActionLabels.labelFor(ReaderAction.PAINT),
                             onClick = onOpenPaint,
                         )
                     }
@@ -126,6 +127,7 @@ private fun MenuRow(
     label: String,
     onClick: () -> Unit,
     iconRes: Int? = null,
+    iconDescription: String? = null,
 ) {
     InkIconButton(
         onClick = onClick,
@@ -144,7 +146,7 @@ private fun MenuRow(
                 Image(
                     painter = painterResource(iconRes),
                     colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(InkTokens.textPrimary),
-                    contentDescription = null,
+                    contentDescription = iconDescription,
                     modifier = Modifier.size(18.dp),
                 )
             }

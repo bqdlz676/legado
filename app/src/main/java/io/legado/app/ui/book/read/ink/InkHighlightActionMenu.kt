@@ -46,7 +46,7 @@ fun InkHighlightActionMenu(
                     Image(
                         painter = painterResource(ReaderActionIcons.iconFor(ReaderAction.ANNOTATE)),
                         colorFilter = ColorFilter.tint(ComponentTokens.textPrimary),
-                        contentDescription = null,
+                        contentDescription = ReaderActionLabels.labelFor(ReaderAction.ANNOTATE),
                         modifier = Modifier.size(18.dp),
                     )
                 }

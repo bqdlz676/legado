@@ -55,7 +55,7 @@ fun D20ThemePanel(
                         Image(
                             painter = painterResource(ReaderActionIcons.iconFor(ReaderAction.THEME_SWATCH)),
                             colorFilter = ColorFilter.tint(themeDotColor(theme)),
-                            contentDescription = null,
+                            contentDescription = ReaderActionLabels.labelFor(ReaderAction.THEME_SWATCH),
                             modifier = Modifier.size(18.dp),
                         )
                     },

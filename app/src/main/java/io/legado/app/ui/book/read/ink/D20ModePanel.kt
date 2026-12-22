@@ -66,7 +66,7 @@ fun D20ModePanel(
                             if (state.isHorizontal) ComponentTokens.textSecondary
                             else ComponentTokens.brandGold
                         ),
-                        contentDescription = null,
+                        contentDescription = ReaderActionLabels.labelFor(ReaderAction.TOGGLE_LAYOUT),
                         modifier = Modifier.size(18.dp),
                     )
                 },
@@ -83,7 +83,7 @@ fun D20ModePanel(
                             if (state.isHorizontal) ComponentTokens.brandGold
                             else ComponentTokens.textSecondary
                         ),
-                        contentDescription = null,
+                        contentDescription = ReaderActionLabels.labelFor(ReaderAction.TOGGLE_LAYOUT),
                         modifier = Modifier.size(18.dp),
                     )
                 },
