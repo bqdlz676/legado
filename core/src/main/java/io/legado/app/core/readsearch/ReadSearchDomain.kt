@@ -127,8 +127,8 @@ class MemoryReadSearchHistoryStore : ReadSearchHistoryStore {
         entries.toList()
     }
 
-    override fun add(entry: ReadSearchHistoryEntry) = synchronized(lock) {
-        entries.add(entry)
+    override fun add(entry: ReadSearchHistoryEntry) {
+        synchronized(lock) { entries.add(entry) }
     }
 
     override fun clear() = synchronized(lock) { entries.clear() }

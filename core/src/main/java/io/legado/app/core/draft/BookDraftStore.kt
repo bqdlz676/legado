@@ -143,8 +143,8 @@ class MemoryDraftStore : DraftStore {
         draft
     }
 
-    override fun discard(bookKey: String, kind: DraftKind) = synchronized(lock) {
-        records.remove(key(bookKey, kind))
+    override fun discard(bookKey: String, kind: DraftKind) {
+        synchronized(lock) { records.remove(key(bookKey, kind)) }
     }
 
     override fun allForBook(bookKey: String): List<BookDraft> = synchronized(lock) {

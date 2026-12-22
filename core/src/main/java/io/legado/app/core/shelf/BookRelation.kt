@@ -169,8 +169,8 @@ class MemoryBookRelationStore : BookRelationStore {
         assignment
     }
 
-    override fun remove(bookKey: String) = synchronized(lock) {
-        records.remove(bookKey)
+    override fun remove(bookKey: String) {
+        synchronized(lock) { records.remove(bookKey) }
     }
 
     /** 测试/兜底用：当前记录条数（去重校验）。 */

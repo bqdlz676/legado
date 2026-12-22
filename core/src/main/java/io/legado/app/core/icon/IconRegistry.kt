@@ -17,7 +17,7 @@ package io.legado.app.core.icon
  *  - 字体加载失败：回退既有 vector 资源，不依赖 iconfont 运行时。
  */
 data class IconEntry(
-    /** 矢量资源名（不含扩展名，对应 res/drawable/*.xml）。 */
+    /** 矢量资源名（不含扩展名，对应 drawable 目录下的 .xml 矢量）。 */
     val name: String,
     /** 图标语义描述（无障碍标签用）。 */
     val description: String,

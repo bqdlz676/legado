@@ -54,14 +54,14 @@ object SceneFallbackRuntime {
     }
 
     /** 按原因分类的兜底触发计数只读快照。 */
-    @Synchronized
+    @get:Synchronized
     val currentCounters: FallbackCounters get() = controller.currentCounters
 
     /** 最后一次新进入的兜底原因；从未触发过为 null。 */
-    @Synchronized
+    @get:Synchronized
     val lastTriggerReason: FallbackReason? get() = controller.lastTriggerReason
 
     /** 最近一次决策结果；未决策过为 null。 */
-    @Synchronized
+    @get:Synchronized
     val currentDecision: SceneDecision? get() = controller.currentDecision
 }

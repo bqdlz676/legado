@@ -28,7 +28,7 @@ data class PackSpec(
     val minCoreVersion: String,
     val requires: List<String>,
     val memberDigests: Map<String, String> = emptyMap(),
-    val schemaVersion: Int = CURRENT_SCHEMA,
+    val schemaVersion: Int = PackManifest.CURRENT_SCHEMA,
     val deprecated: Boolean = false,
     val deprecationReason: String? = null,
 ) {

@@ -4,7 +4,7 @@ package io.legado.app.core.importx
  * NAV-IMPORT-01 外部导入统一入口兜底内核。
  *
  * 规格落点（§6.6 NAV-IMPORT-01）：系统分享文本/图片到落文；扫书封/OCR 识别入库；导入失败/格式不支持
- * 给可行动提示；深链/分享落地页失效要有说明页。断言：text/plain 与 image/* 两类分享均能落库；
+ * 给可行动提示；深链/分享落地页失效要有说明页。断言：text/plain 与 image 类型 两类分享均能落库；
  * 失效链接出说明页不白屏。kill switch：识别失败给手动录入入口。
  *
  * 基线差距：文本分享 / 文件 / 深链在 Manifest 已接；图片 Bitmap 入库与书封 OCR 无落点。本件先把
