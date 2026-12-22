@@ -63,7 +63,7 @@ class FocusSessionTest {
         session.start(10)
         session.tick(120)
         session.requestEnd()
-        val result = session.end(confirmed = true)
+        val result = requireNotNull(session.end(confirmed = true)) { "确认结束应产出结算" }
         assertEquals(3, result.milestone)
     }
 
@@ -74,7 +74,7 @@ class FocusSessionTest {
         session.start(10)
         session.tick(120)
         session.requestEnd()
-        val result = session.end(confirmed = true)
+        val result = requireNotNull(session.end(confirmed = true)) { "确认结束应产出结算" }
         assertNull(result.milestone)
     }
 

@@ -17,7 +17,7 @@ class EnmityStyleTest {
         listOf("敌对", "仇怨", "背叛", "陷害", "征伐").forEach { label ->
             assertTrue(label, EnmityStyle.isHostile(label))
             assertEquals(EnmityStyle.HOSTILE_COLOR_ARGB, EnmityStyle.colorFor(label))
-            assertArrayEquals(EnmityStyle.HOSTILE_DASH, EnmityStyle.dashFor(label))
+            assertArrayEquals(EnmityStyle.HOSTILE_DASH, EnmityStyle.dashFor(label), 1e-6f)
         }
     }
 

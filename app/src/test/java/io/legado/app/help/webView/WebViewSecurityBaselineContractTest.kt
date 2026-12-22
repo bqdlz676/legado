@@ -21,17 +21,17 @@ class WebViewSecurityBaselineContractTest {
             assertTrue(
                 "书源桥 $bridge 必须在 RemoteSource 剖面放行",
                 WebViewSecurityBaseline.bridgePermission(WebProfile.RemoteSource, bridge)
-                    is WebViewSecurityBaseline.BridgePermission.Allowed,
+                    is BridgePermission.Allowed,
             )
             assertFalse(
                 "书源桥 $bridge 不得越界到 LocalAsset 剖面",
                 WebViewSecurityBaseline.bridgePermission(WebProfile.LocalAsset, bridge)
-                    is WebViewSecurityBaseline.BridgePermission.Allowed,
+                    is BridgePermission.Allowed,
             )
             assertFalse(
                 "书源桥 $bridge 不得越界到 LocalEditor 剖面",
                 WebViewSecurityBaseline.bridgePermission(WebProfile.LocalEditor, bridge)
-                    is WebViewSecurityBaseline.BridgePermission.Allowed,
+                    is BridgePermission.Allowed,
             )
         }
     }
@@ -41,22 +41,22 @@ class WebViewSecurityBaselineContractTest {
         assertTrue(
             "陀螺仪桥仅 LocalAsset 放行",
             WebViewSecurityBaseline.bridgePermission(WebProfile.LocalAsset, "GyroBridge")
-                is WebViewSecurityBaseline.BridgePermission.Allowed,
+                is BridgePermission.Allowed,
         )
         assertFalse(
             "陀螺仪桥不得进 RemoteSource",
             WebViewSecurityBaseline.bridgePermission(WebProfile.RemoteSource, "GyroBridge")
-                is WebViewSecurityBaseline.BridgePermission.Allowed,
+                is BridgePermission.Allowed,
         )
         assertTrue(
             "草稿桥仅 LocalEditor 放行",
             WebViewSecurityBaseline.bridgePermission(WebProfile.LocalEditor, "EditorDraft")
-                is WebViewSecurityBaseline.BridgePermission.Allowed,
+                is BridgePermission.Allowed,
         )
         assertFalse(
             "草稿桥不得进 LocalAsset",
             WebViewSecurityBaseline.bridgePermission(WebProfile.LocalAsset, "EditorDraft")
-                is WebViewSecurityBaseline.BridgePermission.Allowed,
+                is BridgePermission.Allowed,
         )
     }
 
@@ -64,7 +64,7 @@ class WebViewSecurityBaselineContractTest {
     fun `unknown bridge denied in every profile`() {
         WebProfile.entries.forEach { profile ->
             val permission = WebViewSecurityBaseline.bridgePermission(profile, "EvilBridge")
-            assertTrue("未知桥 $profile 必须拒绑", permission is WebViewSecurityBaseline.BridgePermission.Denied)
+            assertTrue("未知桥 $profile 必须拒绑", permission is BridgePermission.Denied)
         }
     }
 
