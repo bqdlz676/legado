@@ -12,6 +12,7 @@ import io.legado.app.ui.map.globe.math.Vec3
 import io.legado.app.ui.map.globe.mesh.LodLevel
 import io.legado.app.ui.map.globe.render.FrameSnapshot
 import io.legado.app.ui.map.globe.terrain.TerrainSource
+import kotlin.math.abs
 
 /*
  * 地球昼夜球壳 / 晨昏带栅格（从 EarthGlobePass 按 400 行上限拆出）。
