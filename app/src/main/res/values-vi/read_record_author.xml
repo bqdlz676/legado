@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="read_record_remove_author">Xóa tên tác giả</string>
+    <string name="read_record_remove_author_confirm">Xóa «%1$s» và giữ toàn bộ thời lượng đọc? Nếu tác giả còn bản ghi khác, thời lượng đọc hai bản sẽ được gộp.</string>
+</resources>

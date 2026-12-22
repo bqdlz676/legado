@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="show_source_check_status">Exibir status de verificação</string>
+    <string name="source_check_failed">Verificação falhou</string>
+    <string name="source_check_needed">Precisa de verificação</string>
+    <string name="source_check_passed">Verificação aprovada</string>
+    <string name="source_check_uncheckable">Não é possível verificar</string>
+</resources>

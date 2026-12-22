@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="read_aloud_start">First-playback start setting</string>
+    <string-array name="read_aloud_start_entries">
+        <item>@string/read_aloud_start_page</item>
+        <item>@string/read_aloud_start_sentence</item>
+    </string-array>
+    <string name="read_aloud_start_page">Start from page top</string>
+    <string name="read_aloud_start_sentence">Start from sentence start</string>
+</resources>

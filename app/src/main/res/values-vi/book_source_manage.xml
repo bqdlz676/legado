@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_source_manage_title">Quản lý nguồn</string>
+    <string name="debug_help_mine">Của tôi</string>
+    <string name="debug_placeholder_content">--https://www.zhaishuyuan.com/chapter/30394/20940996</string>
+    <string name="debug_placeholder_info">https://m.qidian.com/book/1015609210</string>
+    <string name="debug_placeholder_toc">++https://www.zhaishuyuan.com/read/30394</string>
+    <string name="js_lib">jsLib</string>
+    <string name="source_add_group_title">Thêm vào nhóm</string>
+    <string name="source_filter_all">Tất cả</string>
+    <string name="source_group_name_hint">Tên nhóm</string>
+    <string name="debug_empty_log">Chưa có nhật ký gỡ lỗi, nhập từ khóa hoặc chọn mẫu phía trên để bắt đầu gỡ lỗi</string>
+    <string name="debug_help_content">Gỡ lỗi trang nội dung &gt;&gt; Nhập URL trang nội dung, ví dụ:</string>
+    <string name="debug_help_explore">Gỡ lỗi Khám phá &gt;&gt; Nhập URL Khám phá, ví dụ:</string>
+    <string name="debug_help_info">Gỡ lỗi trang chi tiết &gt;&gt; Nhập URL trang chi tiết, ví dụ:</string>
+    <string name="debug_help_search">Gỡ lỗi tìm kiếm &gt;&gt; Nhập từ khóa, ví dụ:</string>
+    <string name="debug_help_system">Hệ thống</string>
+    <string name="debug_help_toc">Gỡ lỗi mục lục &gt;&gt; Nhập URL mục lục, ví dụ:</string>
+    <string name="debug_pick_explore">Chọn Khám phá</string>
+    <string name="source_check_busy">Kênh gỡ lỗi nguồn sách đang bận, vui lòng thử lại sau</string>
+    <string name="source_check_keyword_hint">Từ khóa tìm kiếm</string>
+    <string name="source_check_select_first">Vui lòng tích chọn nguồn sách cần kiểm tra trước</string>
+    <string name="source_check_start_failed">Không thể khởi động kiểm tra nguồn sách</string>
+    <string name="source_copied">Đã sao chép</string>
+    <string name="source_copy_path">Sao chép đường dẫn</string>
+    <string name="source_debug_title">Gỡ lỗi nguồn sách</string>
+    <string name="source_edit_title">Chỉnh sửa nguồn sách</string>
+    <string name="source_empty_all">Chưa có nguồn sách, nhấn nút phía dưới để thêm</string>
+    <string name="source_empty_filter">Không có nguồn sách khớp</string>
+    <string name="source_exit_confirm">Thay đổi chưa được lưu trước khi thoát</string>
+    <string name="source_export_title">Xuất hoàn tất</string>
+    <string name="source_field_error">Trường có lỗi, vui lòng kiểm tra rồi lưu</string>
+    <string name="source_js_tutorial">Hướng dẫn JS</string>
+    <string name="source_more">Thêm</string>
+    <string name="source_online_import_hint">Địa chỉ nguồn sách (http/https)</string>
+    <string name="source_passphrase_copied">Khẩu lệnh đã sao chép</string>
+    <string name="source_passphrase_unsuitable">Địa chỉ này không phù hợp chia sẻ khẩu lệnh</string>
+    <string name="source_regex_tutorial">Hướng dẫn regex</string>
+    <string name="source_remove_group_title">Thêm khỏi nhóm</string>
+    <string name="source_selection_count">Đã chọn %1$d mục</string>
+    <string name="source_share_passphrase">Chia sẻ khẩu lệnh</string>
+    <string name="sure_rename">Đổi tên</string>
+</resources>

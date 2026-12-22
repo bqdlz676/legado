@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_book_save_path">Ruta de guardado de importación local</string>
+    <string name="shared_local_books_copied">Copiados y añadidos a la estantería %1$d libros, %2$d fallidos. Los archivos originales se conservaron.</string>
+    <string name="shared_local_books_mixed_types">Los archivos a importar contienen datos de distintos tipos; impórtelos por separado según el tipo.</string>
+    <string name="shared_local_books_private">Ruta predeterminada de la aplicación</string>
+    <string name="shared_local_books_storage">Los libros se copiarán al directorio seleccionado. También puede usar el directorio privado de la aplicación; el archivo original permanece intacto.</string>
+</resources>

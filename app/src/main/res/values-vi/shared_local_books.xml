@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_book_save_path">Đường dẫn lưu nhập cục bộ</string>
+    <string name="shared_local_books_copied">Đã sao chép và thêm vào tủ sách %1$d cuốn, thất bại %2$d cuốn. Tệp gốc được giữ nguyên.</string>
+    <string name="shared_local_books_mixed_types">Tệp chờ nhập chứa nhiều loại dữ liệu khác nhau, vui lòng nhập theo từng loại.</string>
+    <string name="shared_local_books_private">Đường dẫn mặc định ứng dụng</string>
+    <string name="shared_local_books_storage">Sách sẽ được sao chép vào thư mục đã chọn. Cũng có thể dùng thư mục riêng ứng dụng, tệp gốc giữ nguyên.</string>
+</resources>

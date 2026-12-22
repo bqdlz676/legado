@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <string-array name="book_type">
         <item>Văn bản</item>
@@ -78,5 +78,73 @@
         <item>Nguồn sách</item>
         <item>Nguồn RSS</item>
         <item>Quy tắc thay thế</item>
+    </string-array>
+    <string-array name="book_metadata_sync_options">
+        <item>@string/book_metadata_sync_always</item>
+        <item>@string/book_metadata_sync_never</item>
+        <item>@string/book_metadata_sync_ask</item>
+    </string-array>
+    <string-array name="book_metadata_sync_values">
+        <item>always</item>
+        <item>never</item>
+        <item>ask</item>
+    </string-array>
+    <string-array name="book_sort">
+		<item>@string/text_default</item>
+		<item>@string/bookshelf_px_0</item>
+		<item>@string/bookshelf_px_1</item>
+		<item>@string/bookshelf_px_2</item>
+		<item>@string/bookshelf_px_3</item>
+		<item>@string/bookshelf_px_4</item>
+		<item>@string/bookshelf_px_5</item>
+	</string-array>
+    <string-array name="default_home_page_value">
+		<item>bookshelf</item>
+		<item>explore</item>
+		<item>rss</item>
+		<item>my</item>
+	</string-array>
+    <string-array name="highlight_action_trigger_title">
+        <item>@string/highlight_action_trigger_click</item>
+        <item>@string/highlight_action_trigger_double_tap</item>
+        <item>@string/highlight_action_trigger_long_press</item>
+        <item>@string/highlight_action_trigger_off</item>
+    </string-array>
+    <string-array name="icon_names" tools:ignore="Typos">
+		<item>iconMain</item>
+		<item>icon1</item>
+		<item>icon2</item>
+		<item>icon3</item>
+		<item>icon4</item>
+		<item>icon5</item>
+		<item>icon6</item>
+	</string-array>
+    <string-array name="indent">
+		<item>@string/indent_0</item>
+		<item>@string/indent_1</item>
+		<item>@string/indent_2</item>
+		<item>@string/indent_3</item>
+		<item>@string/indent_4</item>
+	</string-array>
+    <string-array name="punctuation_compress_title">
+		<item>@string/punctuation_compress_none</item>
+		<item>@string/punctuation_compress_line_end</item>
+		<item>@string/punctuation_compress_adjacent</item>
+		<item>@string/punctuation_compress_adjacent_line_end</item>
+		<item>@string/punctuation_compress_all</item>
+	</string-array>
+    <string-array name="server_type">
+		<item>WEBDAV</item>
+	</string-array>
+    <string-array name="click_image_way_title">
+        <item>Hành động mặc định</item>
+        <item>Xem trước ảnh</item>
+        <item>Tương thích bản cũ</item>
+        <item>Tắt chạm ảnh</item>
+        <item>Nhấp đúp mới hiệu lực</item>
+    </string-array>
+    <string-array name="tip_color">
+        <item>Theo nội dung</item>
+        <item>Tùy chỉnh</item>
     </string-array>
 </resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_bookshelf_count">書棚：%1$d 冊</string>
+</resources>

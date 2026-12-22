@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="read_record_remove_author">Eliminar nombre de autor</string>
+    <string name="read_record_remove_author_confirm">¿Eliminar «%1$s» y conservar todo el tiempo de lectura? Si el autor restante ya tiene un registro, se fusionarán los tiempos de lectura de ambos.</string>
+</resources>

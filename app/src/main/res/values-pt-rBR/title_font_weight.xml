@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_font_weight">Peso da fonte do título</string>
+    <string name="title_font_weight_follow">Acompanhar o conteúdo (efeito original do título)</string>
+</resources>

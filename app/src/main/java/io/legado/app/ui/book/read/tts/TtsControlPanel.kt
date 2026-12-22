@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.audio.TtsBoundaryMessage
+import io.legado.app.audio.focus.FocusScenario
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.frostGlass
 import io.legado.app.ui.components.motion.InkMotion
@@ -77,6 +78,14 @@ data class TtsPanelUiState(
     val driveMaskedTitle: String? = null,
     /** 专注态摘要文案；未进入专注为 null。 */
     val focusSummary: String? = null,
+    /** 专注场景目录；选择面板展开时由壳层传入。 */
+    val focusScenarios: List<FocusScenario> = emptyList(),
+    /** 专注选择面板是否展开。 */
+    val focusPickerOpen: Boolean = false,
+    /** 专注计时进行中；节拍驱动按此状态收口。 */
+    val focusRunning: Boolean = false,
+    /** 驾驶退出确认卡片是否可见。 */
+    val driveExitConfirm: Boolean = false,
     /** 试听入口是否可用；引擎不可用时为 false。 */
     val previewEnabled: Boolean = true,
 )
@@ -96,6 +105,16 @@ data class TtsPanelActions(
     val onDriveToggle: () -> Unit = {},
     /** 专注结束确认；取消继续由壳层会话态收口。 */
     val onFocusEnd: () -> Unit = {},
+    /** 选择专注场景；转发控制器 `choose`。 */
+    val onFocusPick: (FocusScenario) -> Unit = {},
+    /** 展开 / 收起专注场景选择面板。 */
+    val onFocusPickerToggle: () -> Unit = {},
+    /** 开始专注计时；转发控制器 `start`。 */
+    val onFocusStart: () -> Unit = {},
+    /** 驾驶退出确认：恢复进入前进度并解除遮罩。 */
+    val onDriveExitConfirm: () -> Unit = {},
+    /** 驾驶退出取消：留在驾驶态，进度与遮罩不变。 */
+    val onDriveExitCancel: () -> Unit = {},
 )
 
 @Composable
@@ -134,6 +153,13 @@ fun TtsControlPanel(
         MetaRow(state)
         SpeedRow(state, actions)
         TtsModeRow(state, actions)
+        if (state.focusPickerOpen) {
+            FocusScenarioPanel(
+                scenarios = state.focusScenarios,
+                onPick = actions.onFocusPick,
+                onFocusStart = actions.onFocusStart,
+            )
+        }
     }
 }
 

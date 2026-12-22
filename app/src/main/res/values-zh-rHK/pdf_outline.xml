@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_outline_page">第 %1$d 頁</string>
+    <string name="pdf_outline_untitled">未命名目錄</string>
+</resources>

@@ -26,6 +26,7 @@ import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import com.script.ScriptException
 import io.legado.app.R
+import io.legado.app.audio.net.NetTierParams
 import io.legado.app.constant.AppLog
 import io.legado.app.constant.AppPattern
 import io.legado.app.constant.EventBus
@@ -184,7 +185,7 @@ class HttpReadAloudService : BaseReadAloudService(),
             .setCache(cache)
     }
     private val loadErrorHandlingPolicy by lazy {
-        CustomLoadErrorHandlingPolicy()
+        CustomLoadErrorHandlingPolicy { readAloudNetParams() }
     }
     private var speechRate: Int = AppConfig.speechRatePlay + 5
     private var downloadTask: Coroutine<*>? = null
@@ -277,6 +278,7 @@ class HttpReadAloudService : BaseReadAloudService(),
         exoPlayer.stop()
         exoPlayer.clearMediaItems()
         playIndexJob?.cancel()
+        resetSentenceSnapshot()
     }
 
     private fun updateNextPos() {
@@ -1210,9 +1212,16 @@ class HttpReadAloudService : BaseReadAloudService(),
         return httpTtsMediaSessionId(mediaItem.mediaId)?.let(::isSessionActive) == true
     }
 
-    class CustomLoadErrorHandlingPolicy : DefaultLoadErrorHandlingPolicy(0) {
+    /**
+     * 重试 / 延迟口径收口到弱网调度桥：档位允许重试时取桥件延迟，否则不重试。
+     * 分档判断不写在本策略内，统一由 [readAloudNetParams] 经调度桥取数。
+     */
+    class CustomLoadErrorHandlingPolicy(
+        private val netParams: () -> NetTierParams,
+    ) : DefaultLoadErrorHandlingPolicy(0) {
         override fun getRetryDelayMsFor(loadErrorInfo: LoadErrorHandlingPolicy.LoadErrorInfo): Long {
-            return C.TIME_UNSET
+            val params = netParams()
+            return if (params.retries > 0) params.latencyMs.toLong() else C.TIME_UNSET
         }
     }
 

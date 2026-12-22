@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""locale 键集合漂移门禁（槽6 新增）。
+"""locale 键集合漂移门禁（槽11 升级：覆盖 arrays 与其他 values 文件）。
 
 为什么要有它：
-    此前多语言漏译、en 孤儿键全靠人工波次清扫，多轮复发后才发现（差距清单四、六节）。
-    本闸机械比对各 locale strings.xml 与默认表 values/strings.xml 的键集合，防止继续漂移。
+    多语言漏译、孤儿键全靠人工波次清扫，多轮复发后才发现。本闸机械比对
+    各 locale 可翻译资源键与默认表的键集合，防止继续漂移。
 
-口径：
-    - 默认表：app/src/main/res/values/strings.xml。
-    - 中文兜底 locale（values-zh / values-zh-rHK / values-zh-rTW）：缺键必须为 0，
-      缺键按默认表简体兜底补登，不机翻。
-    - 外文 locale（values-en / values-es-rES / values-ja-rJP / values-pt-rBR / values-vi）：
+口径（与槽11补齐脚本一致）：
+    - 收集范围：values/<locale>/ 下所有 *.xml，而不只是 strings.xml；
+      可翻译类型为 string / string-array / plurals；translatable="false" 不计。
+    - 默认表：values/ 下全部可翻译键并集。
+    - 中文兜底（values-zh / values-zh-rHK / values-zh-rTW）：缺键必须为 0。
+    - 外文（values-en / values-es-rES / values-ja-rJP / values-pt-rBR / values-vi）：
       允许缺译（不把中文塞进外文），缺键只计数告警。
-    - 孤儿键（locale 有、默认表无）：先在代码与 XML 里查引用；
-      未被任何引用的孤儿键判 FAIL（可安全删除）；仍被引用的孤儿键判 WARN 并列出，
-      说明是默认表缺键，应回补默认表而不是删外文译文。
+    - 孤儿键（locale 有、默认表无）：先在代码与 XML 查引用；未被引用判 FAIL，
+      仍被引用判 WARN（属默认表缺键，应回补默认表而非删外文译文）。
 
 退出码：
     0 PASS   无失败项（允许 WARN）
@@ -26,36 +26,52 @@
 """
 import os
 import re
-import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join('app', 'src', 'main', 'res')
-DEFAULT = os.path.join(RES, 'values', 'strings.xml')
+DEFAULT_DIR = os.path.join(RES, 'values')
 
 # 中文兜底：缺键必须清零；外文：缺译允许，仅计数
 STRICT_ZH = ['values-zh', 'values-zh-rHK', 'values-zh-rTW']
 PARTIAL_I18N = ['values-en', 'values-es-rES', 'values-ja-rJP', 'values-pt-rBR', 'values-vi']
+
+TRANSLATABLE = {'string', 'string-array', 'plurals'}
+ELEM_RE = re.compile(
+    r'<(string-array|plurals|string)\b[^>]*?\bname="([^"]+)"[^>]*?(?:/>|>.*?</\1>)', re.S)
 
 RE_REF_R = re.compile(r'R\.(string|array|plurals)\.([A-Za-z0-9_]+)')
 RE_REF_XML = re.compile(r'@(string|array|plurals)/([A-Za-z0-9_]+)')
 RE_REF_ID = re.compile(r'getIdentifier\(\s*"([A-Za-z0-9_]+)"')
 
 
-def parse_keys(xml_text):
-    """返回 (键名集合, 重复键列表, XML 解析错误)。键不区分资源类型，按名比对。"""
-    try:
-        root = ET.fromstring(xml_text)
-    except ET.ParseError as e:
-        return set(), [], str(e)
-    names = [el.attrib['name'] for el in root if 'name' in el.attrib]
+def parse_dir(loc_dir):
+    """返回 (键名集合, 重复键列表, XML 错误)。收集该目录下全部 xml。"""
+    names = []
+    errors = []
+    if not os.path.isdir(loc_dir):
+        return set(), [], '目录不存在: %s' % loc_dir
+    for fn in sorted(os.listdir(loc_dir)):
+        if not fn.endswith('.xml'):
+            continue
+        path = os.path.join(loc_dir, fn)
+        try:
+            text = open(path, encoding='utf-8').read()
+            ET.fromstring(text)
+        except (OSError, ET.ParseError) as e:
+            errors.append('%s: %s' % (fn, e))
+            continue
+        for m in ELEM_RE.finditer(text):
+            if 'translatable="false"' in m.group(0):
+                continue
+            names.append(m.group(2))
     dup = sorted({n for n in names if names.count(n) > 1})
-    return set(names), dup, None
+    return set(names), dup, '; '.join(errors)
 
 
 def collect_references():
-    """扫 app/src/main 收集被引用的资源名（R.string.x / @string/x / getIdentifier("x")）。"""
+    """扫 app/src/main 收集被引用的资源名（R.string.x / @string/x / getIdentifier）。"""
     refs = set()
     src = os.path.join(ROOT, 'app', 'src', 'main')
     if not os.path.isdir(src):
@@ -64,9 +80,8 @@ def collect_references():
         for fn in fns:
             if not fn.endswith(('.kt', '.java', '.xml')):
                 continue
-            p = os.path.join(dp, fn)
             try:
-                text = open(p, encoding='utf-8').read()
+                text = open(os.path.join(dp, fn), encoding='utf-8').read()
             except OSError:
                 continue
             for _, n in RE_REF_R.findall(text):
@@ -78,22 +93,13 @@ def collect_references():
     return refs
 
 
-def read_rel(rel):
-    return open(os.path.join(ROOT, rel), encoding='utf-8').read()
-
-
 def main():
-    default_path = os.path.join(ROOT, DEFAULT)
-    if not os.path.isfile(default_path):
-        print('ENV: 默认表不存在: %s' % DEFAULT)
-        return 3
-    try:
-        default_text = read_rel(DEFAULT)
-    except OSError as e:
-        print('ENV: 默认表不可读: %s' % e)
+    default_path = os.path.join(ROOT, DEFAULT_DIR)
+    if not os.path.isdir(default_path):
+        print('ENV: 默认表目录不存在: %s' % DEFAULT_DIR)
         return 3
 
-    default_keys, dup, err = parse_keys(default_text)
+    default_keys, dup, err = parse_dir(default_path)
     if err:
         print('FAIL: 默认表 XML 非法: %s' % err)
         return 1
@@ -104,19 +110,11 @@ def main():
     refs = collect_references()
     fails, warns = [], []
     locales = STRICT_ZH + PARTIAL_I18N
-    print('默认表键数: %d；代码/XML 引用资源名: %d' % (len(default_keys), len(refs)))
+    print('默认表可翻译键: %d；代码/XML 引用资源名: %d' % (len(default_keys), len(refs)))
 
     for loc in locales:
-        rel = os.path.join(RES, loc, 'strings.xml')
-        if not os.path.isfile(os.path.join(ROOT, rel)):
-            fails.append('%s: 缺 strings.xml' % loc)
-            continue
-        try:
-            text = read_rel(rel)
-        except OSError as e:
-            fails.append('%s: 不可读: %s' % (loc, e))
-            continue
-        keys, dup, err = parse_keys(text)
+        loc_dir = os.path.join(RES, loc)
+        keys, dup, err = parse_dir(loc_dir)
         if err:
             fails.append('%s: XML 非法: %s' % (loc, err))
             continue

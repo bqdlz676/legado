@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,12 +35,14 @@ import io.legado.app.audio.TtsPlaybackController
 import io.legado.app.audio.TtsSegment
 import io.legado.app.audio.drive.DriveModeController
 import io.legado.app.audio.focus.FocusPhase
+import io.legado.app.audio.focus.FocusScenario
 import io.legado.app.audio.focus.FocusSessionController
 import io.legado.app.audio.preview.SystemTtsPreviewSpeaker
 import io.legado.app.audio.preview.TtsPreviewBridge
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.frostGlass
 import io.legado.app.ui2.skin.compose.LocalSkin
+import kotlinx.coroutines.delay
 import java.util.Locale
 
 /**
@@ -91,6 +94,16 @@ class TtsReaderHost(private val activity: Activity) {
     private var segmentCount by mutableStateOf(0)
     private var remainingMs by mutableStateOf(0L)
     private var speed by mutableStateOf(1.0f)
+    private var focusPickerOpen by mutableStateOf(false)
+    private var driveExitConfirm by mutableStateOf(false)
+
+    /** 专注场景目录：阅读 / 写作 / 沉思 / 自习；目录可在后续槽位接偏好记忆。 */
+    private val focusScenarios = listOf(
+        FocusScenario("read", "阅读"),
+        FocusScenario("write", "写作"),
+        FocusScenario("think", "沉思"),
+        FocusScenario("study", "自习"),
+    )
 
     private var engineInitStarted = false
     private var released = false
@@ -220,6 +233,10 @@ class TtsReaderHost(private val activity: Activity) {
             trackOverflowHint = controller.activeTrackSet?.overflowHint,
             driveMaskedTitle = if (driveSnap.active) driveSnap.maskedTitle else null,
             focusSummary = if (focusSnap.phase == FocusPhase.SELECTING) null else focusSnap.summary,
+            focusScenarios = focusScenarios,
+            focusPickerOpen = focusPickerOpen,
+            focusRunning = focusSnap.phase == FocusPhase.RUNNING,
+            driveExitConfirm = driveExitConfirm,
             previewEnabled = engineReady && !engineDead,
         )
     }
@@ -233,6 +250,11 @@ class TtsReaderHost(private val activity: Activity) {
         onPreview = { previewCurrentSentence() },
         onDriveToggle = { toggleDrive() },
         onFocusEnd = { endFocus() },
+        onFocusPick = { scenario -> focusController.choose(scenario) },
+        onFocusPickerToggle = { focusPickerOpen = !focusPickerOpen },
+        onFocusStart = { startFocus() },
+        onDriveExitConfirm = { confirmDriveExit() },
+        onDriveExitCancel = { cancelDriveExit() },
     )
 
     /** 试听一句：快照当前位置后试播当前句；失败由内核静默跳过，不改阅读位置。 */
@@ -245,15 +267,36 @@ class TtsReaderHost(private val activity: Activity) {
         }
     }
 
-    /** 驾驶模式进出切换；退出先进入确认态，取消留驾驶态由后续确认弹窗承接。 */
+    /** 驾驶模式进出切换；进入直接落内核，退出先弹确认卡片，确认 / 取消见下方两个动作。 */
     private fun toggleDrive() {
         if (released) return
         val snap = driveController.snapshot()
         if (snap.active) {
-            driveController.exitRequest()
+            driveExitConfirm = true
         } else {
             // 进度快照取 0：本面板不持有播放进度毫秒；内核进入时保存、退出确认后原样回传，不丢进度。
             driveController.enter(0L)
+        }
+    }
+
+    /** 确认驾驶退出：请求退出后原样恢复进入前进度，解除遮罩。 */
+    private fun confirmDriveExit() {
+        driveController.exitRequest()
+        driveController.exitConfirm()
+        driveExitConfirm = false
+    }
+
+    /** 取消驾驶退出：留在驾驶态，进度与遮罩不变。 */
+    private fun cancelDriveExit() {
+        driveController.exitCancel()
+        driveExitConfirm = false
+    }
+
+    /** 开始专注计时：选场完成后落控制器默认时长；未选场景由内核拒绝，面板不收口。 */
+    private fun startFocus() {
+        if (released) return
+        if (focusController.start(DEFAULT_FOCUS_MINUTES)) {
+            focusPickerOpen = false
         }
     }
 
@@ -270,9 +313,32 @@ class TtsReaderHost(private val activity: Activity) {
 
     @Composable
     private fun ReaderTtsOverlay() {
-        BackHandler(enabled = panelOpen) { closePanel() }
+        val driveSnap = driveController.snapshot()
+        val focusRunning = focusController.snapshot().phase == FocusPhase.RUNNING
+        // 专注节拍：运行中每秒推一拍给内核；内核不读系统钟，节拍由壳层驱动。
+        LaunchedEffect(focusRunning) {
+            if (focusRunning) {
+                while (true) {
+                    delay(1_000)
+                    focusController.tick(1)
+                }
+            }
+        }
+        BackHandler(enabled = panelOpen && !driveSnap.active) { closePanel() }
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-            if (panelOpen) {
+            if (driveSnap.active) {
+                TtsDriveOverlay(
+                    snapshot = driveSnap,
+                    confirmVisible = driveExitConfirm,
+                    onTogglePlay = { driveController.togglePlay() },
+                    onSeekBack15 = { driveController.seekBack15() },
+                    onSeekForward30 = { driveController.seekForward30() },
+                    onCycleSpeed = { driveController.cycleSpeed() },
+                    onExitRequest = { driveExitConfirm = true },
+                    onExitConfirm = { confirmDriveExit() },
+                    onExitCancel = { cancelDriveExit() },
+                )
+            } else if (panelOpen) {
                 // 遮罩只收点关闭，不挡正文手势以外的区域；覆盖层不重排正文。透明遮罩仍取 Color.Transparent 常量。
                 Box(
                     Modifier
@@ -288,13 +354,13 @@ class TtsReaderHost(private val activity: Activity) {
                     verticalArrangement = Arrangement.Bottom,
                 ) {
                     // 动作回调集只随控制器实例稳定，remember 后不在每次重组新建 lambda。
-                    // 动作回调集只随控制器实例稳定，remember 后不在每次重组新建 lambda。
                     val actions = remember(controller) { panelActions() }
                     // 面板快照按入参字段变化 remember 派生：任一字段不变则复用上次对象，
                     // 避免每次重组都新建一份数据类；键覆盖快照全部来源字段（含句段文本与动作总闸）。
                     val state = remember(
                         playing, currentIndex, segmentCount, speed, remainingMs, issue,
                         currentSegment?.text, engineReady, engineDead,
+                        focusPickerOpen, driveExitConfirm,
                     ) { panelState() }
                     TtsControlPanel(state = state, actions = actions)
                 }
@@ -337,5 +403,10 @@ class TtsReaderHost(private val activity: Activity) {
                 ),
             )
         }
+    }
+
+    private companion object {
+        /** 专注默认时长（分钟）；后续槽位接可选时长档位。 */
+        const val DEFAULT_FOCUS_MINUTES: Int = 25
     }
 }

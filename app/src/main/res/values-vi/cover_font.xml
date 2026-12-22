@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cover_author_large_size">Cỡ chữ tác giả lớn</string>
+    <string name="cover_author_small_size">Cỡ chữ tác giả nhỏ</string>
+    <string name="cover_custom_font_size">Cỡ chữ tùy chỉnh</string>
+    <string name="cover_custom_font_size_summary">Cỡ chữ lớn và nhỏ dùng cùng một chuẩn, giá trị bằng nhau thì hiển thị bằng nhau, 100% là cỡ chữ lớn chuẩn. Cỡ nhỏ dùng cho chữ dài hoặc hàng sau; tắt đi thì khôi phục kiểu bìa cũ.</string>
+    <string name="cover_font_config">Cài đặt kiểu tên sách mặc định</string>
+    <string name="cover_font_select">Cài đặt phông chữ tên sách</string>
+    <string name="cover_title_large_size">Cỡ chữ tên sách lớn</string>
+    <string name="cover_title_small_size">Cỡ chữ tên sách nhỏ</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="show_source_check_status">Hiển thị trạng thái kiểm tra</string>
+    <string name="source_check_failed">Kiểm tra thất bại</string>
+    <string name="source_check_needed">Cần kiểm tra</string>
+    <string name="source_check_passed">Kiểm tra thành công</string>
+    <string name="source_check_uncheckable">Không thể kiểm tra</string>
+</resources>

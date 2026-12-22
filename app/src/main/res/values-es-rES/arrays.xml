@@ -88,4 +88,66 @@
 		<item>FuenteRSS</item>
 		<item>SustituirRegla</item>
 	</string-array>
+    <string-array name="book_metadata_sync_options">
+        <item>@string/book_metadata_sync_always</item>
+        <item>@string/book_metadata_sync_never</item>
+        <item>@string/book_metadata_sync_ask</item>
+    </string-array>
+    <string-array name="book_metadata_sync_values">
+        <item>always</item>
+        <item>never</item>
+        <item>ask</item>
+    </string-array>
+    <string-array name="book_sort">
+		<item>@string/text_default</item>
+		<item>@string/bookshelf_px_0</item>
+		<item>@string/bookshelf_px_1</item>
+		<item>@string/bookshelf_px_2</item>
+		<item>@string/bookshelf_px_3</item>
+		<item>@string/bookshelf_px_4</item>
+		<item>@string/bookshelf_px_5</item>
+	</string-array>
+    <string-array name="default_home_page_value">
+		<item>bookshelf</item>
+		<item>explore</item>
+		<item>rss</item>
+		<item>my</item>
+	</string-array>
+    <string-array name="highlight_action_trigger_title">
+        <item>@string/highlight_action_trigger_click</item>
+        <item>@string/highlight_action_trigger_double_tap</item>
+        <item>@string/highlight_action_trigger_long_press</item>
+        <item>@string/highlight_action_trigger_off</item>
+    </string-array>
+    <string-array name="progress_bar_behavior_title">
+		<item>@string/adjust_chapter_page</item>
+		<item>@string/adjust_chapter_index</item>
+	</string-array>
+    <string-array name="punctuation_compress_title">
+		<item>@string/punctuation_compress_none</item>
+		<item>@string/punctuation_compress_line_end</item>
+		<item>@string/punctuation_compress_adjacent</item>
+		<item>@string/punctuation_compress_adjacent_line_end</item>
+		<item>@string/punctuation_compress_all</item>
+	</string-array>
+    <string-array name="server_type">
+		<item>WEBDAV</item>
+	</string-array>
+    <string-array name="click_image_way_title">
+		<item>Comportamiento predeterminado</item>
+		<item>Previsualizar imagen</item>
+		<item>Compatible con versiones antiguas</item>
+		<item>Desactivar pulsación</item>
+		<item>Pulsación doble activa</item>
+	</string-array>
+    <string-array name="double_page_title">
+		<item>Una página global</item>
+		<item>Doble página global</item>
+		<item>Doble página en horizontal</item>
+		<item>Doble página en tableta/horizontal</item>
+	</string-array>
+    <string-array name="tip_color">
+		<item>Seguir el contenido</item>
+		<item>Personalizado</item>
+	</string-array>
 </resources>

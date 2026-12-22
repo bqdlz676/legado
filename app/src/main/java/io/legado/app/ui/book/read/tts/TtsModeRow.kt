@@ -57,7 +57,7 @@ fun TtsAuxHints(state: TtsPanelUiState) {
     }
 }
 
-/** 模式入口行：试听 / 驾驶 / 专注结束三个等距胶囊钮。 */
+/** 模式入口行：试听 / 驾驶 / 专注场景 / 专注结束四个等距胶囊钮。 */
 @Composable
 fun TtsModeRow(state: TtsPanelUiState, actions: TtsPanelActions) {
     Row(
@@ -74,6 +74,11 @@ fun TtsModeRow(state: TtsPanelUiState, actions: TtsPanelActions) {
             label = if (state.driveMaskedTitle != null) "退出驾驶" else "驾驶",
             enabled = state.actionsEnabled,
             onClick = actions.onDriveToggle,
+        )
+        ModeChip(
+            label = if (state.focusPickerOpen) "收起场景" else "专注场景",
+            enabled = state.actionsEnabled,
+            onClick = actions.onFocusPickerToggle,
         )
         ModeChip(
             label = "专注结束",

@@ -245,6 +245,7 @@ class TTSReadAloudService : BaseReadAloudService() {
         textToSpeech?.runCatching {
             stop()
         }
+        resetSentenceSnapshot()
     }
 
     /**

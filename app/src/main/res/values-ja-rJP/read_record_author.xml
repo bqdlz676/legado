@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="read_record_remove_author">作者名を削除</string>
+    <string name="read_record_remove_author_confirm">「%1$s」を削除し、読書時間はすべて残しますか？残りの作者に既存の記録がある場合、両方の読書時間を結合します</string>
+</resources>

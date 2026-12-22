@@ -19,4 +19,11 @@
     <string formatted="false" name="read_aloud_controls_reset_summary">清除拖動位置；貼邊開啟時仍貼靠邊緣</string>
     <string name="read_aloud_back_short">原進度</string>
     <string name="read_aloud_here_short">從本頁聽</string>
+    <string name="read_aloud_start">首次朗讀起始設置</string>
+    <string-array name="read_aloud_start_entries">
+        <item>@string/read_aloud_start_page</item>
+        <item>@string/read_aloud_start_sentence</item>
+    </string-array>
+    <string name="read_aloud_start_page">頁首開始朗讀</string>
+    <string name="read_aloud_start_sentence">句首開始朗讀</string>
 </resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="read_aloud_start_entries">
+        <item>@string/read_aloud_start_page</item>
+        <item>@string/read_aloud_start_sentence</item>
+    </string-array>
+    <string name="read_aloud_back_short">Progreso anterior</string>
+    <string name="read_aloud_controls">Ajustes del control de reproducción de lectura</string>
+    <string name="read_aloud_controls_auto_hide">Ocultar automáticamente</string>
+    <string name="read_aloud_controls_dock">Adherir a los bordes laterales</string>
+    <string name="read_aloud_controls_drag">Permitir arrastre</string>
+    <string name="read_aloud_controls_opacity">Opacidad del fondo (%)</string>
+    <string name="read_aloud_controls_opacity_summary">0 transparente, 100 opaco; los iconos y el texto se mantienen nítidos</string>
+    <string name="read_aloud_controls_pause">Mostrar control de pausa/continúa</string>
+    <string name="read_aloud_controls_position">Mostrar control de progreso original / escuchar desde esta página</string>
+    <string name="read_aloud_controls_realtime">Mostrar estado en tiempo real de la lectura</string>
+    <string name="read_aloud_controls_reset">Restablecer posición predeterminada</string>
+    <string name="read_aloud_controls_reset_summary">Borrar la posición de arrastre; si el adherido al borde está activado, se mantiene adherido al borde</string>
+    <string name="read_aloud_controls_reveal">Volver a mostrar el control</string>
+    <string name="read_aloud_controls_reveal_summary">Se muestra al cerrar la lectura y el menú de lectura; el tipo de control sigue dependiendo de la posición actual de lectura</string>
+    <string name="read_aloud_controls_size">Ancho del control largo (dp)</string>
+    <string name="read_aloud_controls_size_summary">85–432 dp, sin superar la pantalla; la altura, el texto y el botón circular de pausa escalan con el ancho</string>
+    <string name="read_aloud_controls_threshold">Umbral de ocultación automática (% de página)</string>
+    <string name="read_aloud_controls_threshold_summary">Pasar una página cuenta como 100; el desplazamiento hacia abajo se acumula por altura de página; abrir y cerrar el menú de lectura puede volver a mostrar el control</string>
+    <string name="read_aloud_here_short">Escuchar desde esta página</string>
+    <string name="read_aloud_start">Ajuste de inicio de la primera lectura en voz alta</string>
+    <string name="read_aloud_start_page">Leer desde el inicio de página</string>
+    <string name="read_aloud_start_sentence">Leer desde el inicio de oración</string>
+</resources>

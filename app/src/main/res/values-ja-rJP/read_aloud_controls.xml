@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="read_aloud_start_entries">
+        <item>@string/read_aloud_start_page</item>
+        <item>@string/read_aloud_start_sentence</item>
+    </string-array>
+    <string name="read_aloud_back_short">元の位置</string>
+    <string name="read_aloud_controls">読み上げ再生コントロール設定</string>
+    <string name="read_aloud_controls_auto_hide">自動非表示</string>
+    <string name="read_aloud_controls_dock">左右の端に固定</string>
+    <string name="read_aloud_controls_drag">ドラッグを許可</string>
+    <string name="read_aloud_controls_opacity">背景の不透明度（%）</string>
+    <string name="read_aloud_controls_opacity_summary">0 で透明、100 で不透明です。アイコンと文字は鮮明に保たれます</string>
+    <string name="read_aloud_controls_pause">一時停止／再開コントロールを表示</string>
+    <string name="read_aloud_controls_position">元の位置／このページから読み上げコントロールを表示</string>
+    <string name="read_aloud_controls_realtime">読み上げのリアルタイム状態を表示</string>
+    <string name="read_aloud_controls_reset">既定の位置に戻す</string>
+    <string name="read_aloud_controls_reset_summary">ドラッグ位置をクリアします。端に固定が有効な場合は端に留まります</string>
+    <string name="read_aloud_controls_reveal">コントロールを再表示</string>
+    <string name="read_aloud_controls_reveal_summary">読み上げと読書メニューを閉じた後に表示します。コントロールの種類は現在の読み上げ位置に基づいて決まります</string>
+    <string name="read_aloud_controls_size">横長コントロールの幅（dp）</string>
+    <string name="read_aloud_controls_size_summary">85–432dp で、画面幅を超えません。高さ・文字・一時停止ボタンは幅に合わせて拡縮します</string>
+    <string name="read_aloud_controls_threshold">自動非表示のしきい値（ページ%）</string>
+    <string name="read_aloud_controls_threshold_summary">1ページめくると100、下へスクロールするとページ高さに応じて加算されます。読書メニューを開いて閉じると再表示されます</string>
+    <string name="read_aloud_here_short">このページから</string>
+    <string name="read_aloud_start">初回読み上げの開始位置設定</string>
+    <string name="read_aloud_start_page">ページの先頭から読み上げ</string>
+    <string name="read_aloud_start_sentence">文の先頭から読み上げ</string>
+</resources>

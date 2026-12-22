@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_book_save_path">本地導入保存路徑</string>
+    <string name="shared_local_books_copied">已複製並加入書架 %1$d 本，失敗 %2$d 本。原文件已保留。</string>
+    <string name="shared_local_books_mixed_types">待導入文件包含不同類型的數據，請按類型分別導入。</string>
+    <string name="shared_local_books_private">應用默認路徑</string>
+    <string name="shared_local_books_storage">書籍將複製到所選目錄。也可使用應用私有目錄，原文件保持不變。</string>
+</resources>

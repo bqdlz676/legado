@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_interval_days">バックアップ間隔（日）</string>
+    <string name="backup_destination_summary">ローカルのみ、またはローカルと WebDAV のバックアップを選択</string>
+    <string name="backup_local_only">ローカルのみバックアップ</string>
+    <string name="backup_local_webdav">ローカルと WebDAV をバックアップ</string>
+</resources>
