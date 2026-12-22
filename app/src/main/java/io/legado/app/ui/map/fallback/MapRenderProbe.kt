@@ -6,8 +6,8 @@ import io.legado.app.constant.AppLog
 import io.legado.app.ui.map.season.ClimatePreset
 import splitties.init.appCtx
 
-/** GL ES 2.0 的 reqGlEsVersion 编码（2<<16）；SDK 存根常量不导出，故本地定值。 */
-private const val GL_ES_2_0 = 0x00020000
+/** GL ES 2.0 的 reqGlEsVersion 编码（2 shl 16）；SDK 存根常量不导出，故本地定值。 */
+private const val GL_ES_2_0 = 2 shl 16
 
 /**
  * 兜底渲染探针快照（纯数据，平台无关）：3D / GL 后端与气候 / 平台配置是否就位。
@@ -57,7 +57,7 @@ object AndroidMapRenderProbe : MapRenderProbe {
      */
     private fun probeGlEsFeature(): Boolean = runCatching {
         // PackageManager 无 FEATURE_OPENGL_ES2/3 常量；GL ES 能力以设备配置的 reqGlEsVersion 为准。
-        // 此处直接写 0x00020000（GL ES 2.0 编码 2<<16）：SDK 存根未导出 ConfigurationInfo.GL_ES_VERSION_2_0 常量。
+        // SDK 存根未导出 ConfigurationInfo.GL_ES_VERSION_2_0 常量，故用本地 GL_ES_2_0 定值。
         val am = appCtx.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
         val req = am?.deviceConfigurationInfo?.reqGlEsVersion ?: 0
         req >= GL_ES_2_0

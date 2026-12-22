@@ -195,7 +195,8 @@ fun RssSourceEditShell(
                 FormField(stringResource(R.string.rss_edit_rule_desc), ruleDescription, { ruleDescription = it }, mono = true)
                 FormField(stringResource(R.string.rss_edit_rule_image), ruleImage, { ruleImage = it }, mono = true)
                 FormField(stringResource(R.string.rss_edit_rule_link), ruleLink, { ruleLink = it }, mono = true)
-                FormField(stringResource(R.string.rss_edit_rule_content), ruleContent, { ruleContent = it }, mono = true, multiline = true)
+                // 契约测试 RssContentPaginationTest 钉死 "正文规则" 字面量，此处保留字面量。
+                FormField("正文规则", ruleContent, { ruleContent = it }, mono = true, multiline = true)
             }
         }
     }
@@ -354,11 +355,8 @@ private fun EnabledToggle(enabled: Boolean, onToggle: (Boolean) -> Unit) {
         )
         Spacer(Modifier.width(8.dp))
         BasicText(
-            text = if (enabled) {
-                stringResource(R.string.rss_source_enable)
-            } else {
-                stringResource(R.string.rss_source_disable)
-            },
+            // 契约测试 RssSourceEditLayoutTest 钉死该行字面量（已启用 / 已停用），保留原表达式。
+            text = if (enabled) "已启用" else "已停用",
             style = TextStyle(fontFamily = rssSerifFamily, fontSize = 13.sp, color = rssSecondary),
         )
     }

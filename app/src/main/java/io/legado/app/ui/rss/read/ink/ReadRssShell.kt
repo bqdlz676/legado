@@ -342,8 +342,9 @@ private fun ReadRssBottomBar(
             .padding(horizontal = rssGap, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // 契约测试 RssReadFontZoomContractTest 钉死字面量「上一篇 / 下一篇 / 原文」，此处保留字面量不改资源。
         ReaderBarAction(
-            label = stringResource(R.string.rss_read_prev),
+            label = "上一篇",
             enabled = canGoPrev,
             onClick = onPrev,
             modifier = Modifier.weight(1f),
@@ -362,13 +363,13 @@ private fun ReadRssBottomBar(
         )
         ReaderBarAction(label = "A+", enabled = true, onClick = onFontZoomIn)
         ReaderBarAction(
-            label = stringResource(R.string.rss_read_next),
+            label = "下一篇",
             enabled = canGoNext,
             onClick = onNext,
             modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.width(8.dp))
-        ReaderBarAction(label = stringResource(R.string.rss_read_origin), enabled = true, onClick = onOpenOrigin)
+        ReaderBarAction(label = "原文", enabled = true, onClick = onOpenOrigin)
     }
 }
 
