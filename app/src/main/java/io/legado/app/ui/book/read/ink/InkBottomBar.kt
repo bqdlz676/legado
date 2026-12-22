@@ -4,8 +4,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -251,8 +252,14 @@ private fun ProgressTrack(
                 contentDescription = InkA11y.progressDescription(progress)
             }
             .pointerInput(Unit) {
-                awaitFirstDown().let { down -> onSeek(fractionAt(down.position.x)) }
-                detectDragGestures { change, _ -> onSeek(fractionAt(change.position.x)) }
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    onSeek(fractionAt(down.position.x))
+                    drag(down.id) { change ->
+                        onSeek(fractionAt(change.position.x))
+                        change.consume()
+                    }
+                }
             },
         contentAlignment = Alignment.CenterStart,
     ) {

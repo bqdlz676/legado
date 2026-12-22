@@ -123,7 +123,7 @@ class MainActivity : AppCompatActivity(), MainViewModel.CallBack {
             val skin = SkinRegistry.byId(SkinId(AppConfig.uiSkinId))
             SkinProvider(skin = skin) {
             // D-4 减少动效单点注入：系统档 OR 皮肤 reduced 档，组件经 LocalReduceMotion 读取。
-            CompositionLocalProvider(LocalReduceMotion provides reduceMotion() || LocalSkin.current.motion.reduced) {
+            CompositionLocalProvider(LocalReduceMotion provides (reduceMotion() || LocalSkin.current.motion.reduced)) {
             val state = rememberMainShellState(initialTab = requestedTab, visibleTabs = visibleTabs())
             // O1 恢复顺序：首 composition（代次 0）不覆盖 rememberSaveable 恢复态；
             // 无保存态时默认槽已由 initialTab 兜底。仅活进程显式请求代次自增后才同步进壳态。

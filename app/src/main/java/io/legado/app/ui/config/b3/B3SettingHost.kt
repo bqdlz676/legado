@@ -152,6 +152,12 @@ fun B3SettingHost(
                 if (action.key == PreferKey.noParticle) NoParticleRuntimeState.setNoParticle(action.next)
             }
 
+            is B3SettingAction.RequestSwitchConfirm -> {
+                context.putPrefBoolean(action.key, action.next)
+                if (action.key == PreferKey.no3D) No3DRuntimeState.setNo3D(action.next)
+                if (action.key == PreferKey.noParticle) NoParticleRuntimeState.setNoParticle(action.next)
+            }
+
             is B3SettingAction.PickThemeMode -> context.putPrefString(PreferKey.themeMode, action.value)
 
             is B3SettingAction.PickFontFolder ->

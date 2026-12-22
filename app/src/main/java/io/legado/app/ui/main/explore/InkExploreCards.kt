@@ -101,9 +101,9 @@ private fun InkText(
             letterSpacing = letterSpacing,
             textAlign = textAlign ?: TextAlign.Start,
             lineHeight = lineHeight,
-            overflow = overflow,
         ),
-        maxLines = maxLines
+        maxLines = maxLines,
+        overflow = overflow,
     )
 }
 

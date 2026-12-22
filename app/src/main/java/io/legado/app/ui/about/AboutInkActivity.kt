@@ -71,12 +71,13 @@ class AboutInkActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { AboutInkBrand(onBack = { finish() }) }
+        // 合规 / 反馈弹窗需要 Activity 的 FragmentManager，显式把宿主传进内容层。
+        setContent { AboutInkBrand(activity = this, onBack = { finish() }) }
     }
 }
 
 @Composable
-private fun AboutInkBrand(onBack: () -> Unit) {
+private fun AboutInkBrand(activity: AppCompatActivity, onBack: () -> Unit) {
     val density = LocalDensity.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -85,6 +86,7 @@ private fun AboutInkBrand(onBack: () -> Unit) {
     var checkingUpdate by remember { mutableStateOf(false) }
     var updateManifest by remember { mutableStateOf<UpdateManifest?>(null) }
     val brandName = stringResource(R.string.about_brand_name)
+    val backDesc = stringResource(R.string.about_back)
     Column(
         Modifier
             .fillMaxSize()
@@ -99,7 +101,7 @@ private fun AboutInkBrand(onBack: () -> Unit) {
                     .clip(RoundedCornerShape(ComponentTokens.cardRadius))
                     .clickable(onClick = onBack)
                     .semantics {
-                        contentDescription = stringResource(R.string.about_back)
+                        contentDescription = backDesc
                         role = Role.Button
                     }
                     .padding(ComponentTokens.spaceSm),
@@ -175,7 +177,7 @@ private fun AboutInkBrand(onBack: () -> Unit) {
             summary = stringResource(R.string.feedback_summary),
         ) {
             runCatching {
-                FeedbackDialog().show(supportFragmentManager, FeedbackDialog::class.java.simpleName)
+                FeedbackDialog().show(activity.supportFragmentManager, FeedbackDialog::class.java.simpleName)
             }.onFailure { e ->
                 AppLog.put("问题反馈弹窗拉起失败", e)
                 context.toastOnUi(R.string.tip_cannot_jump_setting_page)
@@ -215,21 +217,21 @@ private fun AboutInkBrand(onBack: () -> Unit) {
             title = stringResource(R.string.privacy_policy),
             summary = stringResource(R.string.privacy_policy_summary),
         ) {
-            showAboutMdAsset(context, "privacyPolicy.md", R.string.privacy_policy)
+            showAboutMdAsset(activity, "privacyPolicy.md", R.string.privacy_policy)
         }
 
         AboutEntryRow(
             title = stringResource(R.string.license),
             summary = stringResource(R.string.license_summary),
         ) {
-            showAboutMdAsset(context, "LICENSE.md", R.string.license)
+            showAboutMdAsset(activity, "LICENSE.md", R.string.license)
         }
 
         AboutEntryRow(
             title = stringResource(R.string.disclaimer),
             summary = stringResource(R.string.disclaimer_summary),
         ) {
-            showAboutMdAsset(context, "disclaimer.md", R.string.disclaimer)
+            showAboutMdAsset(activity, "disclaimer.md", R.string.disclaimer)
         }
 
         Spacer(Modifier.weight(1f))

@@ -364,7 +364,7 @@ private val geoPolylinePath = Path()
 
 /** 势力色块缓存：角点投影 + 持久 Path；按「势力数据 id + 姿态签名」整体失效（签名为标量哈希，不拼串）。 */
 private object PowerBlockCache {
-    var key: Int = 0
+    var key: Long = 0L
     var corners: List<List<ProjectedPoint>> = emptyList()
     val paths = ArrayList<Path>()
 }

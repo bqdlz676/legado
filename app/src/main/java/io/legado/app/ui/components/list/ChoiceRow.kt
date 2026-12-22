@@ -23,9 +23,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.checkedState
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -103,14 +104,15 @@ fun ChoiceRow(
             .clip(if (fillet) RoundedCornerShape(ComponentTokens.bubbleRadius) else RoundedCornerShape(0.dp))
             .background(if (fillet) ComponentTokens.bgSurface else Color.Transparent)
             .semantics {
-                role = when (kind) {
+                val resolvedRole = when (kind) {
                     ChoiceKind.CHECKBOX -> Role.Checkbox
                     ChoiceKind.RADIO -> Role.RadioButton
                     ChoiceKind.SWITCH -> Role.Switch
                     else -> null
                 }
-                if (kind == ChoiceKind.CHECKBOX || kind == ChoiceKind.RADIO || kind == ChoiceKind.SWITCH) {
-                    checkedState(checked)
+                if (resolvedRole != null) {
+                    role = resolvedRole
+                    toggleableState = if (checked) ToggleableState.On else ToggleableState.Off
                 }
             }
             .clickable(onClick = { if (kind == ChoiceKind.SPINNER) onSelect?.invoke(selectedIndex) else onToggle() })

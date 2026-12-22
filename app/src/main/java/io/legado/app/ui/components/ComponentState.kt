@@ -79,6 +79,7 @@ data class InkInteraction(
         ComponentInteractionContract.ComponentInteractionState.LOADING -> ComponentVisualState.LOADING
         ComponentInteractionContract.ComponentInteractionState.EMPTY -> ComponentVisualState.EMPTY
         ComponentInteractionContract.ComponentInteractionState.OFFLINE -> ComponentVisualState.OFFLINE
+        ComponentInteractionContract.ComponentInteractionState.ERROR -> ComponentVisualState.ERROR
     }
 
     /**

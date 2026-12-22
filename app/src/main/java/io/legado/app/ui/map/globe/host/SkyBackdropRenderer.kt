@@ -167,10 +167,10 @@ internal class SkyBackdropRenderer {
     // ───────────────────── 银河星幕 / 星尘常量 ─────────────────────
 
     /** 中带 / 侧带柔边幕不透明度比率。 */
-    private const val GALAXY_BAND_ALPHA_MID: Float = 0.22f
-    private const val GALAXY_BAND_ALPHA_SIDE: Float = 0.12f
+    private val GALAXY_BAND_ALPHA_MID: Float = 0.22f
+    private val GALAXY_BAND_ALPHA_SIDE: Float = 0.12f
     /** 星尘 fbm 落阈值 / 不透明度比率 / 半径（px）。 */
-    private const val GALAXY_DOT_THRESHOLD: Double = 0.5
-    private const val GALAXY_DOT_ALPHA: Float = 0.18f
-    private const val GALAXY_DOT_RADIUS: Float = 1.2f
+    private val GALAXY_DOT_THRESHOLD: Double = 0.5
+    private val GALAXY_DOT_ALPHA: Float = 0.18f
+    private val GALAXY_DOT_RADIUS: Float = 1.2f
 }
