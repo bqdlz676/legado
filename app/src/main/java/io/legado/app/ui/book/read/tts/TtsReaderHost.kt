@@ -166,7 +166,7 @@ class TtsReaderHost(private val activity: Activity) {
             }
 
             override fun onIssue(issue: TtsIssue, detail: String) {
-                this.issue = TtsBoundary.describe(issue, detail)
+                this@TtsReaderHost.issue = TtsBoundary.describe(issue, detail)
                 // 任一引擎 / 语言边界未解除前动作收口，避免空念；横幅指引用户去系统设置补齐。
                 engineDead = true
             }

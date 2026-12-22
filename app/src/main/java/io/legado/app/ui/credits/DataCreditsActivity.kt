@@ -20,7 +20,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.onClickLabel
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -161,9 +160,8 @@ private fun LedgerCard(entry: LicenseEntry, uriHandler: UriHandler) {
                 modifier = Modifier
                     .semantics {
                         role = Role.Button
-                        onClickLabel = "打开 ${entry.sourceName} 来源页"
                     }
-                    .clickable { uriHandler.openUri(link.url) },
+                    .clickable(onClickLabel = "打开来源页") { uriHandler.openUri(link.url) },
             )
             BasicText(
                 text = entry.licenseName,
@@ -174,9 +172,8 @@ private fun LedgerCard(entry: LicenseEntry, uriHandler: UriHandler) {
                 modifier = Modifier
                     .semantics {
                         role = Role.Button
-                        onClickLabel = "打开 ${entry.licenseName} 许可页"
                     }
-                    .clickable { uriHandler.openUri(link.url) },
+                    .clickable(onClickLabel = "打开来源页") { uriHandler.openUri(link.url) },
             )
         } else {
             BasicText(

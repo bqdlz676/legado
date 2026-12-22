@@ -24,18 +24,18 @@ object PinyinBookIndex {
 
     /** 内置兜底音节表：覆盖常见书名用字；缺字走原字保留，宿主可注入全量表补缺。 */
     private val BUILTIN_PINYIN: Map<Char, String> = mapOf(
-        "红" to "hong", "楼" to "lou", "梦" to "meng", "贾" to "jia", "宝" to "bao",
-        "林" to "lin", "黛" to "dai", "玉" to "yu", "薛" to "xue", "钗" to "chai",
-        "秦" to "qin", "雪" to "xue", "山" to "shan", "水" to "shui", "西" to "xi",
-        "游" to "you", "记" to "ji", "三" to "san", "国" to "guo", "演" to "yan",
-        "义" to "yi", "武" to "wu", "宋" to "song", "江" to "jiang", "湖" to "hu",
-        "岳" to "yue", "飞" to "fei", "狐" to "hu", "鬼" to "gui", "聊" to "liao",
-        "斋" to "zhai", "笔" to "bi", "花" to "hua", "月" to "yue", "风" to "feng",
-        "云" to "yun", "天" to "tian", "下" to "xia", "人" to "ren", "名" to "ming",
-        "传" to "chuan", "厢" to "xiang", "看" to "kan", "剑" to "jian",
-        "侠" to "xia", "情" to "qing", "缘" to "yuan", "春" to "chun", "秋" to "qiu",
-        "史" to "shi", "诗" to "shi", "文" to "wen", "集" to "ji", "论" to "lun",
-        "曹" to "cao", "芹" to "qin",
+        '红' to "hong", '楼' to "lou", '梦' to "meng", '贾' to "jia", '宝' to "bao",
+        '林' to "lin", '黛' to "dai", '玉' to "yu", '薛' to "xue", '钗' to "chai",
+        '秦' to "qin", '雪' to "xue", '山' to "shan", '水' to "shui", '西' to "xi",
+        '游' to "you", '记' to "ji", '三' to "san", '国' to "guo", '演' to "yan",
+        '义' to "yi", '武' to "wu", '宋' to "song", '江' to "jiang", '湖' to "hu",
+        '岳' to "yue", '飞' to "fei", '狐' to "hu", '鬼' to "gui", '聊' to "liao",
+        '斋' to "zhai", '笔' to "bi", '花' to "hua", '月' to "yue", '风' to "feng",
+        '云' to "yun", '天' to "tian", '下' to "xia", '人' to "ren", '名' to "ming",
+        '传' to "chuan", '厢' to "xiang", '看' to "kan", '剑' to "jian",
+        '侠' to "xia", '情' to "qing", '缘' to "yuan", '春' to "chun", '秋' to "qiu",
+        '史' to "shi", '诗' to "shi", '文' to "wen", '集' to "ji", '论' to "lun",
+        '曹' to "cao", '芹' to "qin",
     )
 
     /** 单字读音：注入表优先 → 内置兜底；缺字返 null（调用方保留原字）。 */
