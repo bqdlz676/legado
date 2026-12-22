@@ -219,6 +219,9 @@ fun BookshelfScreen(
     // 藏书印半屏开合态：仅画面层持有；桥由本屏 remember 后注入半屏，半屏与落印拖拽共读同一座桥，不跨层接 VM。
     var sealSheetOpen by remember { mutableStateOf(false) }
     val sealBridge = remember { BooksealBridge() }
+    // NAV-NEG-01 负反馈桥：长按「不再推荐」登记 / 撤销 / 生效查询经此落本地册；回调恒非空，
+    // 半屏层按可空入参决定条目进场；存储件内存态缓存由桥内复用，屏内不另建册。
+    val feedbackBridge = rememberShelfFeedbackBridge()
     // 分区推导按状态记忆：每敲一字整屏重组一次，不记忆就让 bodyOf 在每次重组重跑一遍，
     // 面板里几十个派生分支也跟着重算（纯函数但非零成本）；key 用两个真源，语义不变。
     val overlayBody = remember(searchState, searchUiState) {
@@ -510,6 +513,15 @@ fun BookshelfScreen(
                     onDeleteBook(it)
                     actionTarget = null
                 },
+                onNegativeFeedback = { book, reason ->
+                    feedbackBridge.onFeedback(book, reason)
+                    actionTarget = null
+                },
+                onUndoFeedback = { book ->
+                    feedbackBridge.onUndo(book)
+                    actionTarget = null
+                },
+                isSuppressed = feedbackBridge.isSuppressed,
                 onDismiss = { actionTarget = null },
             )
         }

@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import io.legado.app.R
+import io.legado.app.ui.config.sections.A11yPreferenceSection
 import io.legado.app.ui.config.sections.BackupSection
 import io.legado.app.ui.config.sections.CoverFontSection
 import io.legado.app.ui.config.sections.CoverSection
@@ -123,6 +124,7 @@ class ConfigActivity : AppCompatActivity() {
                 ConfigTag.COVER_CONFIG -> R.string.cover_config
                 ConfigTag.COVER_FONT_CONFIG -> R.string.cover_font_config
                 ConfigTag.WELCOME_CONFIG -> R.string.welcome_style
+                ConfigTag.A11Y_CONFIG -> R.string.a11y_setting
                 else -> R.string.other_setting
             }
 
@@ -139,6 +141,8 @@ class ConfigActivity : AppCompatActivity() {
                     ConfigTag.COVER_CONFIG -> CoverSection(actions)
                     ConfigTag.COVER_FONT_CONFIG -> CoverFontSection(actions)
                     ConfigTag.WELCOME_CONFIG -> WelcomeSection(actions)
+                    // 无障碍四开关分区：桥接自读 / 自落既有偏好键，不借 SectionActions 侧效通道。
+                    ConfigTag.A11Y_CONFIG -> A11yPreferenceSection()
                     else -> OtherSection(actions)
                 }
             }

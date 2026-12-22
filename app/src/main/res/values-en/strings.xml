@@ -44,6 +44,7 @@
     <string name="setting">Settings</string>
     <string name="theme_setting">Theme settings</string>
     <string name="other_setting">Other settings</string>
+    <string name="a11y_setting">Accessibility</string>
     <string name="exit">Exit</string>
     <string name="exit_no_save">It has not been saved. Do you want to continue editing?</string>
     <string name="version">Version</string>
