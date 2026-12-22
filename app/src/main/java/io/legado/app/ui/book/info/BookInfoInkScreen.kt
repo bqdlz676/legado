@@ -158,7 +158,7 @@ fun BookInfoInkScreen(
     onOriginClick: () -> Unit,
     onChangeSource: () -> Unit,
     onViewToc: () -> Unit,
-    onViewPersons: () -> Unit,
+    onViewPersons: () -> Unit = {},
     onChangeGroup: () -> Unit,
     onKindClick: (String) -> Unit,
     onToggleIntro: () -> Unit,
@@ -310,7 +310,7 @@ private fun ScrollableColumn(
     onOriginClick: () -> Unit,
     onChangeSource: () -> Unit,
     onViewToc: () -> Unit,
-    onViewPersons: () -> Unit,
+    onViewPersons: () -> Unit = {},
     onChangeGroup: () -> Unit,
     onKindClick: (String) -> Unit,
     onToggleIntro: () -> Unit,
@@ -413,7 +413,7 @@ private fun MetaBlock(
     onOriginClick: () -> Unit,
     onChangeSource: () -> Unit,
     onViewToc: () -> Unit,
-    onViewPersons: () -> Unit,
+    onViewPersons: () -> Unit = {},
     onChangeGroup: () -> Unit,
 ) {
     Column(
