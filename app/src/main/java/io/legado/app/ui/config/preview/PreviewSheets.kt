@@ -87,7 +87,7 @@ fun DictpickPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             view.reason?.let { PreviewRow(stringResource(R.string.preview_label_reason), it, accent = true) }
             PreviewRow(
                 stringResource(R.string.preview_label_stats),
-                "解析 ${view.stats.parses} · 剥标点 ${view.stats.stripped} · 归并 ${view.stats.variants} · 空 ${view.stats.empty} · 非法 ${view.stats.invalid} · 最长 ${view.stats.longest}",
+                stringResource(R.string.dictpick_stats, view.stats.parses, view.stats.stripped, view.stats.variants, view.stats.empty, view.stats.invalid, view.stats.longest),
             )
         }
     }
@@ -172,7 +172,7 @@ fun DictionaryPopupPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             view.reason?.let { PreviewRow(stringResource(R.string.preview_label_reason), it, accent = true) }
             PreviewRow(
                 stringResource(R.string.preview_label_stats),
-                "事件 ${view.stats.eventTotal} · 拒 ${view.stats.rejectedCount} · 去重 ${view.stats.dedupCount} · 丢弃 ${view.stats.staleCount} · 缓存 ${view.stats.cachedCount}",
+                stringResource(R.string.dict_popup_stats, view.stats.eventTotal, view.stats.rejectedCount, view.stats.dedupCount, view.stats.staleCount, view.stats.cachedCount),
             )
             Spacer(Modifier.height(12.dp))
             BasicText(

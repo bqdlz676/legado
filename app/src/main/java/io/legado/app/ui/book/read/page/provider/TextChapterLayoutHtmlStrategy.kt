@@ -24,6 +24,7 @@ import io.legado.app.data.entities.Book
 import io.legado.app.help.TextViewTagHandler
 import io.legado.app.help.TextViewTagHandler.Companion.HR_PLACE_CHAR
 import io.legado.app.help.TextViewTagHandler.Companion.HR_PLACE_STR
+import io.legado.app.help.TextViewTagHandler.RubySpan
 import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.model.ImageProvider
 import io.legado.app.model.ReadBook
@@ -141,7 +142,13 @@ internal suspend fun TextChapterLayout.setTypeHtml(
             if (staticLayout.getParagraphAlignment(lineIndex) == Layout.Alignment.ALIGN_CENTER) leadingInset else 0
         val mLineTop = staticLayout.getLineTop(lineIndex).toFloat()
         val mLineBottom = staticLayout.getLineBottom(lineIndex).toFloat()
-        val lineHeight = mLineBottom - mLineTop
+        // 含注音的行在正文上方预留注音层高度；无注音行高与原口径一致。
+        val rubyExtra = if (RubyLayout.lineHasRuby(spanned, lineStart, lineEnd)) {
+            RubyLayout.layerHeightPx(textPaint.textSize)
+        } else {
+            0f
+        }
+        val lineHeight = mLineBottom - mLineTop + rubyExtra
         prepareNextPageIfNeed(durY + lineHeight)
         textLine.startX = absStartX + leftInset + lineLeft //x坐标
         if (doublePage) {
@@ -176,6 +183,10 @@ internal suspend fun TextChapterLayout.setTypeHtml(
             val textSize = extractTextSize(spanned, charIndex, textPaint.textSize)
             val textColor = extractTextColor(spanned, charIndex)
             val linkUrl = extractLinkUrl(spanned, charIndex)
+            val rubySpan = spanned.getSpans(charIndex, charIndex + 1, RubySpan::class.java).firstOrNull()
+            val rubyText = rubySpan?.rubyText?.takeIf { it.isNotBlank() }
+            val rubyHead = rubySpan != null && rubyText != null &&
+                charIndex == spanned.getSpanStart(rubySpan)
             val charRight = if (nextChar < lineEnd) {
                 staticLayout.getPrimaryHorizontal(nextChar) - leadingInset + nativeAdvanceShift
             } else if (char.isNotEmpty() && char.all(Char::isWhitespace)) {
@@ -283,7 +294,10 @@ internal suspend fun TextChapterLayout.setTypeHtml(
                         char,
                         textSize,
                         textColor,
-                        linkUrl
+                        linkUrl,
+                        rubyText,
+                        rubyHead,
+                        0f
                     )
                 )
             }
@@ -368,7 +382,11 @@ internal suspend fun TextChapterLayout.setTypeHtml(
             )
             val lineText = StringBuilder()
             // 行高按 paint 真实 fontMetrics + 高亮段 ascent/descent 极值度量，不再用整段常量。
-            val lineHeight = coreHtmlLineHeight(chapterStart, lineStart, lineEnd)
+            var lineHeight = coreHtmlLineHeight(chapterStart, lineStart, lineEnd)
+            // 含注音的行在正文上方预留注音层高度；无注音行高保持原口径。
+            if (RubyLayout.lineHasRuby(spanned, lineStart, lineEnd)) {
+                lineHeight += RubyLayout.layerHeightPx(contentPaint.textSize)
+            }
             prepareNextPageIfNeed(durY + lineHeight)
             textLine.startX = absStartX + leftInset + (geom.slots.firstOrNull()?.x ?: 0f)
             if (doublePage) {
@@ -393,6 +411,19 @@ internal suspend fun TextChapterLayout.setTypeHtml(
                 val textSize = extractTextSize(spanned, offset, contentPaint.textSize)
                 val textColor = extractTextColor(spanned, offset)
                 val linkUrl = extractLinkUrl(spanned, offset)
+                val rubySpan = spanned.getSpans(offset, offset + 1, RubySpan::class.java).firstOrNull()
+                val rubyText = rubySpan?.rubyText?.takeIf { it.isNotBlank() }
+                val rubyHead = rubySpan != null && rubyText != null &&
+                    offset == spanned.getSpanStart(rubySpan)
+                // 组右沿：首字列按注音区间末槽实测右沿落位；取不到回落本列右沿。
+                var rubyGroupEnd = 0f
+                if (rubyHead) {
+                    rubySpan?.let { span ->
+                        val spanEnd = spanned.getSpanEnd(span)
+                        rubyGroupEnd = geom.slots.lastOrNull { it.start in offset until spanEnd }
+                            ?.let { absStartX + leftInset + it.x + it.width } ?: 0f
+                    }
+                }
                 val slotLeft = leftInset + slot.x
                 val slotRight = slot.x + slot.width
                 val columnCount = columns.size
@@ -482,6 +513,9 @@ internal suspend fun TextChapterLayout.setTypeHtml(
                             textSize,
                             textColor,
                             linkUrl,
+                            rubyText,
+                            rubyHead,
+                            rubyGroupEnd,
                         )
                     )
                 }

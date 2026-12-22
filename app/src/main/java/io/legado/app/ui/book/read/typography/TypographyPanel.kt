@@ -13,7 +13,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import splitties.init.appCtx
 import com.github.liuyueyi.quick.transfer.constants.TransType
 import io.legado.app.R
 import io.legado.app.constant.EventBus
@@ -26,16 +25,11 @@ import io.legado.app.ui.book.read.ink.InkPageAnim
 import io.legado.app.ui.components.dialog.DialogRadioOption
 import io.legado.app.ui.components.dialog.DialogSectionLabel
 import io.legado.app.utils.ChineseUtils
-import io.legado.app.utils.FileUtils
 import io.legado.app.utils.getPrefString
 import io.legado.app.utils.postEvent
 import io.legado.app.utils.putPrefBoolean
 import io.legado.app.utils.putPrefString
-import java.io.File
 import kotlin.math.roundToInt
-
-/** 系统内置字体档位数：与 `R.array.system_typefaces` 同序，0 默认 / 1 衬线 / 2 等宽。 */
-private const val SYSTEM_TYPEFACE_COUNT = 3
 
 /** 正文字重档位数：与 `R.array.text_font_weight` 同序，0 正常 / 1 粗体 / 2 细体。 */
 private const val WEIGHT_TIER_COUNT = 3
@@ -381,26 +375,3 @@ private fun compressLabel(mode: PunctuationCompressMode, context: android.conten
         PunctuationCompressMode.AdjacentLineEnd -> context.getString(R.string.punctuation_compress_adjacent_line_end)
         PunctuationCompressMode.All -> context.getString(R.string.punctuation_compress_all)
     }
-
-/**
- * 扫描真实可选字体：系统内置三档先行；私有字体目录（`externalFiles/font`）内
- * `.ttf/.otf` 文件按文件名排序追加。目录缺失 / 读取异常回落仅系统三档，不抛空白态。
- */
-private fun scanInstalledFonts(systemLabels: List<String>): List<TypoFontEntry> {
-    val system = List(SYSTEM_TYPEFACE_COUNT) { index ->
-        TypoFontEntry(
-            label = systemLabels.getOrElse(index) { "系统字体 $index" },
-            path = "",
-            systemTypeface = index,
-        )
-    }
-    val fontRegex = Regex("(?i).*\\.[ot]tf")
-    val files = runCatching {
-        File(FileUtils.getPath(appCtx.getExternalFilesDir(null) ?: return@runCatching emptyList(), "font"))
-            .listFiles { file -> file.name.matches(fontRegex) }
-            ?.sortedBy { it.name }
-            ?.map { TypoFontEntry(label = it.name, path = it.absolutePath) }
-            .orEmpty()
-    }.getOrDefault(emptyList())
-    return system + files
-}

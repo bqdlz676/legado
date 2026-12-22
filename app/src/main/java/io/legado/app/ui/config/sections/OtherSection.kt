@@ -342,21 +342,21 @@ fun OtherSection(actions: SectionActions) {
                     }
                 },
                 // core 书架域：排序 / 分组规则对照查看（只读面板，不改既有书架链路）。
-                ValueRow("书架排序 / 分组规则", "core 排序键位、缺失兜底与分组规则对照") {
+                ValueRow(stringRes(R.string.arrange_preview_title), stringRes(R.string.arrange_preview_summary)) {
                     if (previewExit.canOpen) {
                         previewTarget = PreviewTarget.Arrange
                         previewExit.open()
                     }
                 },
                 // core 书源域：健康度评分规则对照查看（只读面板，不改既有书源检查链路）。
-                ValueRow("书源校验 / 评分规则", "core 成功率基数、新鲜度扣减与五级映射对照") {
+                ValueRow(stringRes(R.string.sourcehealth_preview_title), stringRes(R.string.sourcehealth_preview_summary)) {
                     if (previewExit.canOpen) {
                         previewTarget = PreviewTarget.SourceHealth
                         previewExit.open()
                     }
                 },
                 // core 书架域：书卡网格布局规格推导查看（只读面板，不改既有书架卡片链路）。
-                ValueRow("书卡 / 网格布局规格", "core 列数 / 行数推导与兜底文案对照") {
+                ValueRow(stringRes(R.string.gridspec_preview_title), stringRes(R.string.gridspec_preview_summary)) {
                     if (previewExit.canOpen) {
                         previewTarget = PreviewTarget.GridSpec
                         previewExit.open()
@@ -384,14 +384,14 @@ fun OtherSection(actions: SectionActions) {
                     }
                 },
                 // core 无障碍域：字号 / 行距 / 对比度 / 控件触达适配判定与建议对照（只读面板，不改既有无障碍设置）。
-                ValueRow("无障碍适配检查", "core 字号行距对比度裁决、建议色与 48dp 触达校验对照") {
+                ValueRow("无障碍适配检查", stringRes(R.string.a11y_check_preview_summary)) {
                     if (a11yPreviewExit.canOpen) {
                         a11yPreviewTarget = A11yPreviewTarget.Check
                         a11yPreviewExit.open()
                     }
                 },
                 // core 无障碍域：按场景推导的权限申请顺序 / 时机 / 理由对照（只读面板，不实际申请权限）。
-                ValueRow("权限申请计划", "core 时机档、本轮裁决、拒绝降级路径与申请顺序对照") {
+                ValueRow("权限申请计划", stringRes(R.string.permplan_preview_summary)) {
                     if (permPlanPreviewExit.canOpen) {
                         permPlanPreviewTarget = PermPlanPreviewTarget.Plan
                         permPlanPreviewExit.open()

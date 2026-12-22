@@ -70,7 +70,7 @@ class ThemeListDialog : DialogFragment() {
                     ),
                 )
                 androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                InkButton("剪贴板导入", variant = InkButtonVariant.GHOST) {
+                InkButton(context.getString(R.string.theme_import_clipboard), variant = InkButtonVariant.GHOST) {
                     context.getClipText()?.let { json ->
                         if (ThemeConfig.addConfig(json)) {
                             items = ThemeConfig.configList.toList()
@@ -92,7 +92,7 @@ class ThemeListDialog : DialogFragment() {
                             style = androidx.compose.ui.text.TextStyle(color = ComponentTokens.textPrimary, fontSize = 15.sp15()),
                         )
                         InkButton(context.getString(R.string.share), variant = InkButtonVariant.GHOST) {
-                            context.share(GSON.toJson(config), "主题分享")
+                            context.share(GSON.toJson(config), context.getString(R.string.theme_share_subject))
                         }
                         InkButton(context.getString(R.string.delete), variant = InkButtonVariant.GHOST) {
                             if (exit.canOpen) {

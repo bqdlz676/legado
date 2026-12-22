@@ -16,10 +16,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -38,6 +38,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
@@ -45,9 +47,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
@@ -947,10 +951,12 @@ private fun MapCanvas(
             val piece = pieceColor(corps.role)
             drawCircle(piece.copy(alpha = fillAlpha), radius = step * 0.72f, center = pos)
             val dim = !corps.alive || corps.surrendered
-            drawCircle(
+            // 内标按阵营落形状（圆 / 三角 / 方块 / 菱形），色弱场景不靠色相单点区分。
+            drawRoleMarker(
+                role = corps.role,
                 color = piece.copy(alpha = if (dim) 0.35f else 1.0f),
-                radius = step * 0.30f,
                 center = pos,
+                radius = step * 0.30f,
             )
             drawCircle(
                 color = Color(CrossingTokens.colorGlow),
@@ -1049,12 +1055,14 @@ private fun CorpsDetailCard(
     modifier: Modifier = Modifier,
 ) {
     val detail = buildCorpsDetail(corps)
+    // 信息卡复述阵营名：可见行与读屏语义同源，点选棋子即可读出己方 / 盟友 / 敌方 / 中立。
+    val factionName = factionLabel(corps.role)
     Column(
         modifier = modifier
             .background(Color(CrossingTokens.bgSurface).copy(alpha = 0.94f))
             .border(1.dp, Color(CrossingTokens.colorDivider), RoundedCornerShape(10.dp))
             .padding(12.dp)
-            .semantics { contentDescription = detail.semantics },
+            .semantics { contentDescription = "${detail.name}，$factionName，${detail.semantics}" },
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1077,6 +1085,25 @@ private fun CorpsDetailCard(
                 modifier = Modifier.pointerInput(corps.id) {
                     detectTapGestures { onDismiss() }
                 },
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = stringResource(R.string.crossing_faction_row),
+                style = TextStyle(
+                    color = Color(CrossingTokens.brandGold),
+                    fontSize = 11.sp,
+                    fontFamily = InkFonts.composeFamily,
+                ),
+                modifier = Modifier.width(56.dp),
+            )
+            BasicText(
+                text = factionName,
+                style = TextStyle(
+                    color = Color(CrossingTokens.textSecondary),
+                    fontSize = 12.sp,
+                    fontFamily = InkFonts.composeFamily,
+                ),
             )
         }
         detail.lines.forEach { line ->
@@ -1441,33 +1468,106 @@ private fun BriefRow(label: String, value: String?) {
     }
 }
 
-/** 势力图例：色点 + 中文短标，色值与散点 [pieceColor] 同源，避免看图需猜颜色归属。 */
+/** 阵营短标：组合层取资源键，与图例 / 信息卡同源。 */
+@Composable
+private fun factionLabel(role: FactionRole): String = when (role) {
+    FactionRole.OWN -> stringResource(R.string.crossing_faction_own)
+    FactionRole.ENEMY -> stringResource(R.string.crossing_faction_enemy)
+    FactionRole.ALLY -> stringResource(R.string.crossing_faction_ally)
+    FactionRole.NEUTRAL -> stringResource(R.string.crossing_faction_neutral)
+}
+
+/**
+ * 势力图例：常驻一枚可收纳的图例开关，展开后列四阵营色 + 形状 + 短标；
+ * 色值与散点 [pieceColor] 同源，形状与棋子内标 [FactionRole.shape] 同源，色弱场景不靠色相单点区分。
+ * 小屏收纳后只留 48dp 图例开关，不压军图线条。
+ */
 @Composable
 private fun FactionLegend(modifier: Modifier = Modifier) {
     val legendRoles = listOf(FactionRole.OWN, FactionRole.ENEMY, FactionRole.ALLY, FactionRole.NEUTRAL)
+    var expanded by remember { mutableStateOf(true) }
+    val legendTitle = stringResource(R.string.crossing_faction_legend)
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        legendRoles.forEach { role ->
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Box(
-                    Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(pieceColor(role)),
-                )
-                BasicText(
-                    text = role.label(),
-                    style = TextStyle(
-                        color = Color(CrossingTokens.textSecondary),
-                        fontSize = 11.sp,
-                        fontFamily = InkFonts.composeFamily,
-                    ),
-                )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .pointerInput(Unit) { detectTapGestures { expanded = !expanded } }
+                .semantics {
+                    role = Role.Button
+                    contentDescription = legendTitle
+                },
+        ) {
+            RoleMarker(FactionRole.OWN, 10.dp)
+            BasicText(
+                text = legendTitle,
+                style = TextStyle(
+                    color = Color(CrossingTokens.textSecondary),
+                    fontSize = 11.sp,
+                    fontFamily = InkFonts.composeFamily,
+                ),
+            )
+        }
+        if (expanded) {
+            legendRoles.forEach { role ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    RoleMarker(role, 8.dp)
+                    BasicText(
+                        text = factionLabel(role),
+                        style = TextStyle(
+                            color = Color(CrossingTokens.textSecondary),
+                            fontSize = 11.sp,
+                            fontFamily = InkFonts.composeFamily,
+                        ),
+                    )
+                }
             }
         }
     }
+}
+
+/** 图例 / 棋子共用的阵营形状标记：按 [FactionRole.shape] 落第二编码维度。 */
+@Composable
+private fun RoleMarker(role: FactionRole, size: Dp) {
+    Canvas(Modifier.size(size)) {
+        val radius = size.toPx() / 2f
+        drawRoleMarker(role, pieceColor(role), center, radius)
+    }
+}
+
+/** DrawScope 侧阵营形状绘制：圆 / 三角 / 方块 / 菱形，图例与棋子内标同形。 */
+private fun DrawScope.drawRoleMarker(role: FactionRole, color: Color, center: Offset, radius: Float) {
+    when (role.shape()) {
+        FactionShape.CIRCLE -> drawCircle(color, radius, center)
+        FactionShape.SQUARE -> drawRect(
+            color,
+            topLeft = Offset(center.x - radius, center.y - radius),
+            size = Size(radius * 2, radius * 2),
+        )
+        FactionShape.TRIANGLE -> drawPath(trianglePath(center, radius), color)
+        FactionShape.DIAMOND -> drawPath(diamondPath(center, radius), color)
+    }
+}
+
+/** 等边三角标记：顶点朝上，外接圆半径 [radius]。 */
+private fun trianglePath(center: Offset, radius: Float): Path = Path().apply {
+    moveTo(center.x, center.y - radius)
+    lineTo(center.x + radius * 0.87f, center.y + radius * 0.5f)
+    lineTo(center.x - radius * 0.87f, center.y + radius * 0.5f)
+    close()
+}
+
+/** 菱形标记：外接圆半径 [radius]，上下左右四点落轴。 */
+private fun diamondPath(center: Offset, radius: Float): Path = Path().apply {
+    moveTo(center.x, center.y - radius)
+    lineTo(center.x + radius, center.y)
+    lineTo(center.x, center.y + radius)
+    lineTo(center.x - radius, center.y)
+    close()
 }
 
 // ── 取色与小工具 ────────────────────────────────────────────

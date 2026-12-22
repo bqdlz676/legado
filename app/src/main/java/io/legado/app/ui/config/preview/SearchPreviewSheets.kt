@@ -96,7 +96,7 @@ fun RecallPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             view.reason?.let { PreviewRow(stringResource(R.string.search_preview_label_reason), it, accent = true) }
             PreviewRow(
                 stringResource(R.string.search_preview_label_stats),
-                "命中 ${view.stats.hits} · 上榜 ${view.stats.ranked} · 非法 ${view.stats.invalid} · 来源 ${view.stats.sources}",
+                stringResource(R.string.recall_stats, view.stats.hits, view.stats.ranked, view.stats.invalid, view.stats.sources),
             )
             Spacer(Modifier.height(12.dp))
             BasicText(
@@ -161,7 +161,7 @@ fun FacetPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             view.reason?.let { PreviewRow(stringResource(R.string.search_preview_label_reason), it, accent = true) }
             PreviewRow(
                 stringResource(R.string.search_preview_label_stats),
-                "条目 ${view.stats.items} · 来源桶 ${view.stats.sources} · 分类桶 ${view.stats.categories} · 年份桶 ${view.stats.years} · 非法 ${view.stats.invalid}",
+                stringResource(R.string.facet_stats, view.stats.items, view.stats.sources, view.stats.categories, view.stats.years, view.stats.invalid),
             )
             Spacer(Modifier.height(12.dp))
             BasicText(

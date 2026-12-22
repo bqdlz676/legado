@@ -126,6 +126,15 @@ object ComponentTokens {
     val bubbleArrowWidth: Dp = ComponentPalette.BUBBLE_ARROW_WIDTH_DP.dp
     val bubbleArrowHeight: Dp = ComponentPalette.BUBBLE_ARROW_HEIGHT_DP.dp
 
+    /** 注释条高度 40dp（规格 §8 毛玻璃底窄条；组件库无更窄条高度档，保留语义档）。 */
+    val annotationBarHeight: Dp = 40.dp
+
+    /** 注本多选小面板最大宽度 168dp（长注本名不顶破屏心；组件库无窄面板宽度档，保留语义档）。 */
+    val annotationPanelMaxWidth: Dp = 168.dp
+
+    /** 阅读壳目录列表内嵌高度 240dp（半屏外滚与列表内滚不互抢；组件库无列表高度档，保留语义档）。 */
+    val tocListHeight: Dp = 240.dp
+
     /** 墨触朱砂覆盖：悬浮 8% / 按下 16% */
     fun accentOverlay(pressed: Boolean, hovered: Boolean): Float = when {
         pressed -> ComponentPalette.PRESS_DOWN_ACCENT_ALPHA

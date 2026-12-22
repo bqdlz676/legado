@@ -152,7 +152,7 @@ fun InkBottomBar(
                 onSeek = onSeek,
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = ComponentTokens.spaceXl),
             )
 
             // 朗读三态文案（D1）：Idle「朗读」/ Reading「暂停」/ Paused「续播」，由壳按状态位传。
@@ -186,7 +186,7 @@ fun InkBottomBar(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(1.dp)
+                .height(ComponentTokens.borderWidth)
                 .background(ComponentTokens.colorDivider)
                 .align(Alignment.TopCenter),
         )
@@ -219,9 +219,9 @@ private fun BarAction(
                 role = Role.Button
                 contentDescription = description ?: label
             }
-            .padding(horizontal = 10.dp),
+            .padding(horizontal = ComponentTokens.space10),
     ) {
-        Box(modifier = Modifier.padding(vertical = 4.dp, horizontal = 4.dp)) {
+        Box(modifier = Modifier.padding(vertical = ComponentTokens.spaceSm, horizontal = ComponentTokens.spaceSm)) {
             if (icon != null) {
                 // F-12：线框图标 + 小标签（朗读三态文案仍可见；图标装饰语义置空，读屏走 BarAction 描述）。
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -269,8 +269,8 @@ private fun BarAction(
  */
 @Composable
 private fun SfxToggleButton(mode: SfxMode, onClick: () -> Unit) {
-    InkIconButton(onClick = onClick, modifier = Modifier.padding(horizontal = 10.dp)) {
-        Box(modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)) {
+    InkIconButton(onClick = onClick, modifier = Modifier.padding(horizontal = ComponentTokens.space10)) {
+        Box(modifier = Modifier.padding(vertical = ComponentTokens.spaceMd, horizontal = ComponentTokens.spaceSm)) {
             Image(
                 painter = painterResource(InkSfxIcons.iconFor(mode)),
                 // 图标与工具文案同级，同取 textSecondary 次级文字档；线色走 token 不写裸 hex。

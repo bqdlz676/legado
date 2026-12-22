@@ -12,10 +12,11 @@ import io.legado.app.R
 import io.legado.app.ui.book.read.page.PageView
 import io.legado.app.ui.book.read.page.ReadView
 import io.legado.app.ui.book.read.page.entities.PageDirection
+import io.legado.app.ui.components.ComponentPalette
 import kotlin.math.abs
 
-/** A-17：按键 / 外设翻页统一节流窗（ms）；与滚轮防抖同节奏，防止整定前叠翻多页。 */
-private const val KEY_TURN_THROTTLE_MS: Long = 250L
+/** A-17：按键 / 外设翻页统一节流窗（ms）；转发组件库单源 [ComponentPalette.PAGE_TURN_THROTTLE_MS]，与滚轮防抖同节奏。 */
+private val keyTurnThrottleMs: Long = ComponentPalette.PAGE_TURN_THROTTLE_MS.toLong()
 
 abstract class PageDelegate(protected val readView: ReadView) {
 
@@ -129,11 +130,13 @@ abstract class PageDelegate(protected val readView: ReadView) {
     abstract fun prevPageByAnim(animationSpeed: Int)
 
     open fun keyTurnPage(direction: PageDirection) {
+        // A-17：动画 / fling 整定期间按键一律拒绝（不排队、不缓存），各翻页委托共用基类此入口，
+        // 拒绝策略全站一致；整定完成后由下方时间戳闸门放行下一次翻页。
         if (isRunning) return
         // A-17：动画整定外再叠一层时间戳节流，音量键连点 / 长按重复与滚轮共用同一节奏，
-        // 避免 fling 未整定完成时叠翻多页；阈值取 250ms（快翻不迟钝、连发不连翻，真机连点复核）。
+        // 避免 fling 未整定完成时叠翻多页；长按重复同样受本档限速（250ms 一档，快翻不迟钝、连发不连翻）。
         val now = SystemClock.uptimeMillis()
-        if (now - lastKeyTurnMs < KEY_TURN_THROTTLE_MS) return
+        if (now - lastKeyTurnMs < keyTurnThrottleMs) return
         lastKeyTurnMs = now
         when (direction) {
             PageDirection.NEXT -> nextPageByAnim(100)

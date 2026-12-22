@@ -9,11 +9,12 @@ package io.legado.app.ui.book.read.ink
  */
 object D20TocPanelModel {
 
-    /** 宿主灌入的目录原始行：序号、标题、是否已读。 */
+    /** 宿主灌入的目录原始行：序号、标题、是否已读、页码（缺页记 -1，默认缺页兜底）。 */
     data class RawChapter(
         val index: Int,
         val title: String,
         val read: Boolean,
+        val page: Int = -1,
     )
 
     /**
@@ -25,7 +26,7 @@ object D20TocPanelModel {
         TocChapter(
             index = row.index,
             title = safeTitle,
-            page = -1,
+            page = row.page,
             read = row.read,
         )
     }

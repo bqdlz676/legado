@@ -8,7 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import io.legado.app.R
-import io.legado.app.audio.InkSoundPool
+import io.legado.app.audio.sfx.SfxPlaybackEntry
 import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.data.appDb
 import io.legado.app.help.AppWebDav
@@ -68,7 +68,7 @@ fun rememberB3SettingActions(): B3SettingActions {
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
                 }.onFailure {
                     // D27 失败/错误：低音木鱼短声，不刺耳。
-                    InkSoundPool.play(SfxAssetKeys.SFX_ERROR)
+                    SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_ERROR)
                     context.toastOnUi(R.string.tip_cannot_jump_setting_page)
                 }
             },
@@ -80,7 +80,7 @@ fun rememberB3SettingActions(): B3SettingActions {
                         FileUtils.delete(context.cacheDir.absolutePath)
                     }
                     // D27 成功：编钟单音；清缓存落库完成即播。
-                    InkSoundPool.play(SfxAssetKeys.SFX_SUCCESS)
+                    SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_SUCCESS)
                     context.toastOnUi(R.string.clear_cache_success)
                 }
             },
@@ -103,7 +103,7 @@ fun rememberB3SettingActions(): B3SettingActions {
                     withContext(Dispatchers.IO) {
                         appDb.openHelper.writableDatabase.execSQL("VACUUM")
                     }
-                    InkSoundPool.play(SfxAssetKeys.SFX_SUCCESS)
+                    SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_SUCCESS)
                     context.toastOnUi(R.string.success)
                 }
             },
@@ -115,10 +115,10 @@ fun rememberB3SettingActions(): B3SettingActions {
                         }
                     }
                     if (result.isSuccess) {
-                        InkSoundPool.play(SfxAssetKeys.SFX_SUCCESS)
+                        SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_SUCCESS)
                         context.toastOnUi(R.string.backup_success)
                     } else {
-                        InkSoundPool.play(SfxAssetKeys.SFX_ERROR)
+                        SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_ERROR)
                         context.toastOnUi(R.string.restore_fail)
                     }
                 }

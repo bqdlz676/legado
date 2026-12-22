@@ -21,12 +21,15 @@ internal fun pieceColor(role: FactionRole): Color = when (role) {
     FactionRole.NEUTRAL -> Color(CrossingTokens.textTertiary)
 }
 
-/** 势力图例中文短标：与棋子底色 [pieceColor] 一一对应，图例与散点共用同一套命名。 */
-internal fun FactionRole.label(): String = when (this) {
-    FactionRole.OWN -> "己方"
-    FactionRole.ENEMY -> "敌方"
-    FactionRole.ALLY -> "盟友"
-    FactionRole.NEUTRAL -> "中立"
+/** 色弱形状编码：与底色 [pieceColor] 并列的第二区分维度，色盲 / 低对比下阵营仍可辨。 */
+internal enum class FactionShape { CIRCLE, TRIANGLE, SQUARE, DIAMOND }
+
+/** 阵营 → 形状：己方圆 / 敌方三角 / 盟友方块 / 中立菱形；图例与棋子内标同源同形。 */
+internal fun FactionRole.shape(): FactionShape = when (this) {
+    FactionRole.OWN -> FactionShape.CIRCLE
+    FactionRole.ENEMY -> FactionShape.TRIANGLE
+    FactionRole.ALLY -> FactionShape.SQUARE
+    FactionRole.NEUTRAL -> FactionShape.DIAMOND
 }
 
 /** 行军路线色：己方朱砂主线 / 敌方灰青 / 盟友古铜 / 中立灰褐。 */

@@ -104,7 +104,7 @@ private fun CoverPreviewCard() {
     InkCard {
         Column(Modifier.padding(20.dp)) {
             BasicText(
-                text = "书名预览",
+                text = stringRes(R.string.cover_preview_title),
                 style = TextStyle(
                     // 旧 EasternTokens.ink 预览书名墨 → 当前皮肤 textPrimary。
                     color = Color(spec.palette.textPrimary),
@@ -114,7 +114,7 @@ private fun CoverPreviewCard() {
             )
             Spacer(Modifier.height(8.dp))
             BasicText(
-                text = "作者预览",
+                text = stringRes(R.string.cover_preview_author),
                 style = TextStyle(
                     // 旧 EasternTokens.muted 预览作者次阶墨 → 当前皮肤 textSecondary。
                     color = Color(spec.palette.textSecondary),

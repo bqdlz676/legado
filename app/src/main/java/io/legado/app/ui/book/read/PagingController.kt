@@ -4,6 +4,7 @@ import io.legado.app.help.config.AppConfig
 import io.legado.app.service.BaseReadAloudService
 import io.legado.app.ui.book.read.page.delegate.ScrollPageDelegate
 import io.legado.app.ui.book.read.page.entities.PageDirection
+import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.utils.Debounce
 
 /**
@@ -13,10 +14,11 @@ import io.legado.app.utils.Debounce
  */
 internal class PagingController(private val activity: ReadBookActivity) {
 
-    /** A-17：滚轮 / 按键翻页防抖统一节奏（ms）；原先滚轮 200ms、按键 600ms 口径不一，现收口同一窗。 */
-    private companion object {
-        const val PAGE_TURN_THROTTLE_MS: Long = 250L
-    }
+    /**
+     * A-17：滚轮 / 按键 / 长按重复翻页节流窗（ms），转发组件库单源 [ComponentPalette.PAGE_TURN_THROTTLE_MS]；
+     * 原先滚轮 200ms、按键 600ms 口径不一，现收口同一窗；动画整定完成前不叠下一页。
+     */
+    private val pageTurnThrottleMs: Long = ComponentPalette.PAGE_TURN_THROTTLE_MS.toLong()
 
     private val nextPageDebounce by lazy { Debounce { keyPage(PageDirection.NEXT) } }
     private val prevPageDebounce by lazy { Debounce { keyPage(PageDirection.PREV) } }
@@ -72,12 +74,12 @@ internal class PagingController(private val activity: ReadBookActivity) {
             return
         }
         nextPageDebounce.apply {
-            wait = PAGE_TURN_THROTTLE_MS
+            wait = pageTurnThrottleMs
             leading = !mouseWheel
             trailing = mouseWheel
         }
         prevPageDebounce.apply {
-            wait = PAGE_TURN_THROTTLE_MS
+            wait = pageTurnThrottleMs
             leading = !mouseWheel
             trailing = mouseWheel
         }

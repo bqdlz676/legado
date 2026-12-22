@@ -87,7 +87,7 @@ fun ThemeListSheet(
                 )
                 androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                 InkButton(
-                    "剪贴板导入",
+                    context.getString(R.string.theme_import_clipboard),
                     variant = InkButtonVariant.GHOST,
                 ) {
                     runCatching {
@@ -95,17 +95,17 @@ fun ThemeListSheet(
                             if (ThemeConfig.addConfig(json)) {
                                 refreshItems()
                             } else {
-                                context.toastOnUi("格式不对,添加失败")
+                                context.toastOnUi(R.string.theme_import_format_invalid)
                             }
                         }
-                    }.onFailure { context.toastOnUi("剪贴板为空或格式不对") }
+                    }.onFailure { context.toastOnUi(R.string.theme_clipboard_empty) }
                 }
             }
 
             if (items.isEmpty()) {
                 // 空态兜底：无已保存主题时给明确说明，不渲染空白列表。
                 androidx.compose.foundation.text.BasicText(
-                    text = "暂无已保存主题，可从剪贴板导入",
+                    text = context.getString(R.string.theme_empty_hint),
                     style = androidx.compose.ui.text.TextStyle(
                         // 旧 EasternTokens.mutedSoft 空态柔次阶 → 当前皮肤 textTertiary。
                         color = Color(spec.palette.textTertiary),
@@ -133,8 +133,8 @@ fun ThemeListSheet(
                                 context.getString(R.string.share),
                                 variant = InkButtonVariant.GHOST,
                             ) {
-                                runCatching { context.share(GSON.toJson(config), "主题分享") }
-                                    .onFailure { context.toastOnUi("分享失败") }
+                                runCatching { context.share(GSON.toJson(config), context.getString(R.string.theme_share_subject)) }
+                                    .onFailure { context.toastOnUi(R.string.theme_share_failed) }
                             }
                             InkButton(
                                 context.getString(R.string.delete),
@@ -162,7 +162,7 @@ fun ThemeListSheet(
                 onConfirm = {
                     runCatching { ThemeConfig.delConfig(index) }
                         .onSuccess { refreshItems() }
-                        .onFailure { context.toastOnUi("删除失败，请重试") }
+                        .onFailure { context.toastOnUi(R.string.theme_delete_failed) }
                 },
                 onDismiss = { exit.beginExit() },
             )

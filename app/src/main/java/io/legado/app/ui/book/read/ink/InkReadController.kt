@@ -312,6 +312,8 @@ class InkReadController(
     fun syncChapterFromReadBook() {
         val book = ReadBook.book
         val chapter = ReadBook.curTextChapter
+        // A-8：回源当前章下标同步给目录状态，目录面板当前章高亮 / 锚定随阅读进度保持新鲜。
+        tocState.setCurrentIndex(ReadBook.durChapterIndex)
 
         // 引擎页序回选页：同章已消费过存档则不再回读；章号不符 / 坏串由 Store 回落 null。
         engineResumeMark = if (ReadBook.durChapterIndex == engineResumeConsumedChapter) {
@@ -767,6 +769,8 @@ class InkReadController(
     /** 目录章节行回灌：宿主从 BookChapterDao 读取后折成原始行灌入，状态层映射目录条目。 */
     fun setTocChapters(rows: List<D20TocPanelModel.RawChapter>) {
         tocState.replaceChapters(D20TocPanelModel.build(rows))
+        // A-8：灌入当前阅读章下标，目录面板打开时锚定并高亮当前章；越界 / 空目录由状态层回落 null。
+        tocState.setCurrentIndex(ReadBook.durChapterIndex)
     }
 
     /** 选中段喂入书摘入口；选区通道（N05）接通后由宿主回灌选中文段与章节标题。 */

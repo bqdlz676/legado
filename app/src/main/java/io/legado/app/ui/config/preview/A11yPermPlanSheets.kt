@@ -15,9 +15,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.core.a11y.deepen.touch.TouchTarget
 import io.legado.app.core.a11y.deepen.touch.TouchVerdict
 import io.legado.app.core.host.permplan.ask.AskDecision
@@ -44,6 +46,8 @@ import io.legado.app.ui.config.settings.BasicText
 @Composable
 fun A11yCheckPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
     val bridge = remember { A11yCheckPreviewBridge() }
+    val emptyReadability = stringResource(R.string.a11y_empty_readability)
+    val emptyTouch = stringResource(R.string.a11y_empty_touch)
 
     var readAloud by remember { mutableStateOf(false) }
     var largeText by remember { mutableStateOf(false) }
@@ -58,28 +62,28 @@ fun A11yCheckPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
     var readabilityView by remember { mutableStateOf(bridge.snapshot().readability) }
     var touchView by remember { mutableStateOf(bridge.snapshot().touch) }
 
-    InkBottomSheet(visible = visible, onDismiss = onDismiss, title = "无障碍适配检查") {
+    InkBottomSheet(visible = visible, onDismiss = onDismiss, title = stringResource(R.string.a11y_check_sheet_title)) {
         Column(
             Modifier
                 .padding(horizontal = 20.dp, vertical = 8.dp)
                 .verticalScroll(rememberScrollState()),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PrefToggle("朗读", readAloud, Modifier.weight(1f)) {
+                PrefToggle(stringResource(R.string.a11y_check_pref_readaloud), readAloud, Modifier.weight(1f)) {
                     readAloud = !readAloud
                     pushPrefs(bridge, readAloud, largeText, highContrast, reduceMotion)
                 }
-                PrefToggle("大字", largeText, Modifier.weight(1f)) {
+                PrefToggle(stringResource(R.string.a11y_check_pref_large), largeText, Modifier.weight(1f)) {
                     largeText = !largeText
                     pushPrefs(bridge, readAloud, largeText, highContrast, reduceMotion)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PrefToggle("高对比", highContrast, Modifier.weight(1f)) {
+                PrefToggle(stringResource(R.string.a11y_check_pref_contrast), highContrast, Modifier.weight(1f)) {
                     highContrast = !highContrast
                     pushPrefs(bridge, readAloud, largeText, highContrast, reduceMotion)
                 }
-                PrefToggle("减少动效", reduceMotion, Modifier.weight(1f)) {
+                PrefToggle(stringResource(R.string.a11y_check_pref_motion), reduceMotion, Modifier.weight(1f)) {
                     reduceMotion = !reduceMotion
                     pushPrefs(bridge, readAloud, largeText, highContrast, reduceMotion)
                 }
@@ -87,21 +91,21 @@ fun A11yCheckPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
 
             val prefs = bridge.snapshot().prefs
             PreviewRow(
-                "偏好快照",
+                stringResource(R.string.a11y_check_snapshot_label),
                 "朗读：${boolText(prefs.readAloud)} · 大字：${boolText(prefs.largeText)} · " +
                     "高对比：${boolText(prefs.highContrast)} · 减少动效：${boolText(prefs.reduceMotion)}",
             )
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 InkButton(
-                    "字号 ${TEXT_SIZES[sizeIndex]}sp",
+                    stringResource(R.string.a11y_check_fontsize_prefix, TEXT_SIZES[sizeIndex]),
                     variant = InkButtonVariant.SECONDARY,
                     modifier = Modifier.weight(1f),
                 ) {
                     sizeIndex = (sizeIndex + 1) % TEXT_SIZES.size
                 }
                 InkButton(
-                    "行距 ${LINE_SPACING[spacingIndex]}",
+                    stringResource(R.string.a11y_check_line_prefix, LINE_SPACING[spacingIndex]),
                     variant = InkButtonVariant.SECONDARY,
                     modifier = Modifier.weight(1f),
                 ) {
@@ -117,7 +121,7 @@ fun A11yCheckPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                InkButton("评估字号 / 对比度", modifier = Modifier.weight(1f)) {
+                InkButton(stringResource(R.string.a11y_check_evaluate), modifier = Modifier.weight(1f)) {
                     val pair = COLOR_PAIRS[pairIndex]
                     readabilityView = bridge.evaluateReadability(
                         textSizeSp = TEXT_SIZES[sizeIndex],
@@ -127,7 +131,7 @@ fun A11yCheckPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                     ).readability
                 }
                 InkButton(
-                    "复位",
+                    stringResource(R.string.a11y_check_reset),
                     variant = InkButtonVariant.SECONDARY,
                     modifier = Modifier.weight(1f),
                 ) {
@@ -144,30 +148,30 @@ fun A11yCheckPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
 
             val readability = readabilityView
             if (readability == null) {
-                PreviewRow("可读性", "空：尚未评估字号 / 行距 / 对比度", accent = true)
+                PreviewRow(stringResource(R.string.a11y_check_readability_label), emptyReadability, accent = true)
             } else if (!readability.ready) {
-                PreviewRow("可读性", readability.invalidReason ?: "入参非法", accent = true)
+                PreviewRow(stringResource(R.string.a11y_check_readability_label), readability.invalidReason ?: stringResource(R.string.a11y_check_invalid_input), accent = true)
             } else {
                 PreviewRow(
-                    "可读性裁决",
-                    if (readability.passed) "达标" else "不达标",
+                    stringResource(R.string.a11y_check_readability_verdict),
+                    if (readability.passed) stringResource(R.string.a11y_check_passed) else stringResource(R.string.a11y_check_failed),
                     accent = !readability.passed,
                 )
                 PreviewRow(
-                    "对比度",
+                    stringResource(R.string.a11y_check_contrast_label),
                     "比值 ${"%.2f".format(readability.ratio)} · 阈值 ${"%.1f".format(readability.threshold)}" +
                         "（${if (readability.large) "大字档" else "正文档"}）",
                 )
                 PreviewRow(
-                    "字号 / 行距",
+                    stringResource(R.string.a11y_check_fontline_label),
                     "字号达标：${boolText(readability.fontSizeOk)} · 行距达标：${boolText(readability.lineSpacingOk)}",
                 )
                 val suggestion = readability.suggestionFg
                 if (suggestion == null) {
-                    PreviewRow("建议色", "达标，无需替代前景色")
+                    PreviewRow(stringResource(R.string.a11y_check_suggestion_label), stringResource(R.string.a11y_check_suggestion_ok))
                 } else {
                     PreviewRow(
-                        "建议色",
+                        stringResource(R.string.a11y_check_suggestion_label),
                         "#${suggestion.toString(16).padStart(8, '0')} · 复算 ${"%.2f".format(readability.suggestionRatio ?: 0.0)}" +
                             if (readability.reachedEndpoint) "（已抵端点，须换色相）" else "",
                         accent = true,
@@ -178,13 +182,13 @@ fun A11yCheckPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 InkButton(
-                    "密度 ${DENSITIES[densityIndex]}px/dp",
+                    stringResource(R.string.a11y_check_density_prefix, DENSITIES[densityIndex]),
                     variant = InkButtonVariant.SECONDARY,
                     modifier = Modifier.weight(1f),
                 ) {
                     densityIndex = (densityIndex + 1) % DENSITIES.size
                 }
-                InkButton("校验样例控件", modifier = Modifier.weight(1f)) {
+                InkButton(stringResource(R.string.a11y_check_validate_sample), modifier = Modifier.weight(1f)) {
                     touchView = bridge.checkTargets(
                         targets = sampleTargets(),
                         density = DENSITIES[densityIndex],
@@ -196,19 +200,19 @@ fun A11yCheckPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
 
             val touch = touchView
             if (touch == null) {
-                PreviewRow("控件触达", "空：尚未校验控件尺寸", accent = true)
+                PreviewRow(stringResource(R.string.a11y_check_touch_label), emptyTouch, accent = true)
             } else if (!touch.validated) {
-                PreviewRow("控件触达", touch.noTargetsReason ?: "无待校验目标", accent = true)
+                PreviewRow(stringResource(R.string.a11y_check_touch_label), touch.noTargetsReason ?: stringResource(R.string.a11y_check_no_target), accent = true)
             } else {
                 PreviewRow(
-                    "密度",
+                    stringResource(R.string.a11y_check_density_label),
                     "${touch.densityUsed}px/dp" + if (touch.densityFallback) "（非法密度已兜底）" else "",
                 )
                 touch.items.forEach { item ->
                     val verdict = when (item.verdict) {
-                        is TouchVerdict.Pass -> "达标"
-                        is TouchVerdict.TooSmall -> "过小，需扩大"
-                        is TouchVerdict.Invalid -> "尺寸非法"
+                        is TouchVerdict.Pass -> stringResource(R.string.a11y_check_verdict_pass)
+                        is TouchVerdict.TooSmall -> stringResource(R.string.a11y_check_verdict_too_small)
+                        is TouchVerdict.Invalid -> stringResource(R.string.a11y_check_verdict_invalid)
                     }
                     PreviewRow("${item.label}", "$verdict · 宽 ${item.originalWidthPx}px · 高 ${item.originalHeightPx}px")
                 }
@@ -216,8 +220,7 @@ fun A11yCheckPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
 
             Spacer(Modifier.height(12.dp))
             BasicText(
-                "口径：字号 ≥ 8sp、行距 1.0..2.0、对比度正文档 ≥4.5:1 / 大字档 ≥3.0:1；" +
-                    "控件触达最小 48dp。判定与建议色均由 core a11y 规则件产出，本面板只读查看。",
+                stringResource(R.string.a11y_check_rule_note),
                 TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily),
             )
         }
@@ -231,12 +234,13 @@ fun A11yCheckPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
 @Composable
 fun PermPlanPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
     val bridge = remember { PermPlanPreviewBridge() }
+    val emptyPlan = stringResource(R.string.permplan_empty_plan)
 
     var scenarioIndex by remember { mutableStateOf(0) }
     var triggeredByUser by remember { mutableStateOf(false) }
     var planView by remember { mutableStateOf(bridge.snapshot()) }
 
-    InkBottomSheet(visible = visible, onDismiss = onDismiss, title = "权限申请计划") {
+    InkBottomSheet(visible = visible, onDismiss = onDismiss, title = stringResource(R.string.permplan_sheet_title)) {
         Column(
             Modifier
                 .padding(horizontal = 20.dp, vertical = 8.dp)
@@ -244,14 +248,14 @@ fun PermPlanPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 InkButton(
-                    "场景：${SCENARIOS[scenarioIndex].label}",
+                    stringResource(R.string.permplan_scenario_prefix, SCENARIOS[scenarioIndex].label),
                     variant = InkButtonVariant.SECONDARY,
                     modifier = Modifier.weight(1f),
                 ) {
                     scenarioIndex = (scenarioIndex + 1) % SCENARIOS.size
                 }
                 InkButton(
-                    if (triggeredByUser) "手势：主动触发" else "手势：非主动",
+                    if (triggeredByUser) stringResource(R.string.permplan_gesture_active) else stringResource(R.string.permplan_gesture_idle),
                     variant = InkButtonVariant.SECONDARY,
                     modifier = Modifier.weight(1f),
                 ) {
@@ -260,7 +264,7 @@ fun PermPlanPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                InkButton("推导申请计划", modifier = Modifier.weight(1f)) {
+                InkButton(stringResource(R.string.permplan_derive_plan), modifier = Modifier.weight(1f)) {
                     planView = bridge.plan(
                         scenario = SCENARIOS[scenarioIndex].value,
                         triggeredByUser = triggeredByUser,
@@ -268,7 +272,7 @@ fun PermPlanPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                     )
                 }
                 InkButton(
-                    "复位",
+                    stringResource(R.string.a11y_check_reset),
                     variant = InkButtonVariant.SECONDARY,
                     modifier = Modifier.weight(1f),
                 ) {
@@ -279,21 +283,20 @@ fun PermPlanPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             Spacer(Modifier.height(16.dp))
 
             if (planView.empty) {
-                PreviewRow("计划", "空：尚未选择场景并推导申请计划", accent = true)
+                PreviewRow(stringResource(R.string.permplan_plan_label), emptyPlan, accent = true)
             } else {
                 planView.rows.forEachIndexed { index, row ->
                     PreviewRow(
                         "#${index + 1} ${row.kind.label()} · ${row.timing.label()} · ${row.decision.label()}",
                         row.reason,
                     )
-                    row.denyNote?.let { PreviewRow("降级说明", it, accent = true) }
+                    row.denyNote?.let { PreviewRow(stringResource(R.string.permplan_deny_note_label), it, accent = true) }
                 }
             }
 
             Spacer(Modifier.height(12.dp))
             BasicText(
-                "口径：存储 / 网络首次用到再问，通知 / 定位 / 麦克风等主动触发才问；" +
-                    "被拒一次非主动触发不重复弹，多次被拒转设置页引导。本面板只展示计划，不实际申请权限。",
+                stringResource(R.string.permplan_rule_note),
                 TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily),
             )
         }
@@ -339,7 +342,7 @@ private fun sampleTargets(): List<TouchTarget> = listOf(
 @Composable
 private fun PrefToggle(label: String, on: Boolean, modifier: Modifier, onToggle: () -> Unit) {
     InkButton(
-        "$label：${if (on) "开" else "关"}",
+        "$label：${if (on) stringResource(R.string.toggle_on) else stringResource(R.string.toggle_off)}",
         onClick = onToggle,
         modifier = modifier,
         variant = InkButtonVariant.SECONDARY,

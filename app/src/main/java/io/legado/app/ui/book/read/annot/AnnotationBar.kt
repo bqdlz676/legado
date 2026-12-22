@@ -29,7 +29,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.dp
 import io.legado.app.help.annot.ANNOTATION_BAR_FADE_MS
 import io.legado.app.ui.book.read.ink.InkIconButton
 import io.legado.app.ui.components.ComponentTokens
@@ -49,10 +48,7 @@ import io.legado.app.ui2.typo.typeface.TypographyTokens
  * 仍走既有 [io.legado.app.help.annot.AnnotationKeywordRouter]，本层不另造气泡协议。
  */
 
-// ── 度量常量（既有 token 无对应档位，集中在此具名并注释，不在调用处写裸 dp / sp） ──
-
-/** 注释条高度 40dp：规格 §8「毛玻璃底 40dp 高」；组件库高度阶梯无此窄条档，保留具名私有。 */
-private val AnnotationBarHeight: Dp = 40.dp
+// ── 度量常量：尺寸 / 字号 / 圆点直径全部转发组件库阶梯，不在本件写裸 dp / sp 字面量 ──
 
 /** 条体注文字号：转发组件库 fontSize12 档，不在本件另写 sp 字面量。 */
 private val AnnotationBarTextSize: TextUnit = ComponentTokens.fontSize12
@@ -62,9 +58,6 @@ private val AnnotationIconTextSize: TextUnit = ComponentTokens.fontSize13
 
 /** 面板条目勾选圆点直径：转发组件库 spaceMd（8dp）间距档。 */
 private val AnnotationDotSize: Dp = ComponentTokens.spaceMd
-
-/** 面板最大宽度：长注本名不顶破屏心；组件库宽度阶梯无此窄面板档，保留具名私有。 */
-private val AnnotationPanelMaxWidth: Dp = 168.dp
 
 /**
  * 右上角「注」图标。
@@ -135,7 +128,7 @@ fun AnnotationBottomBar(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(AnnotationBarHeight)
+                .height(ComponentTokens.annotationBarHeight)
                 .frostGlass(shape = shape)
                 // 磨砂保底 tint：与顶栏 / 底工具条同一 0.72 表面透明度，深色皮肤不留浅色割裂块。
                 .background(ComponentTokens.bgSurface.copy(alpha = 0.72f), shape),
@@ -199,7 +192,7 @@ fun AnnotationEditionPanel(
         FrostPanel {
             Column(
                 modifier = Modifier
-                    .widthIn(max = AnnotationPanelMaxWidth)
+                    .widthIn(max = ComponentTokens.annotationPanelMaxWidth)
                     .padding(vertical = ComponentTokens.spaceSm),
                 verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs),
             ) {

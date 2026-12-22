@@ -1,5 +1,7 @@
 package io.legado.app.ui.main.chrono
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -19,10 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -35,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
 import io.legado.app.ui.book.read.ink.InkFonts
+import io.legado.app.ui.components.ComponentTokens
 import kotlin.math.roundToInt
 
 /**
@@ -44,7 +44,8 @@ import kotlin.math.roundToInt
  *
  * 交互口径（轨迹原文）：左右滑动是「一整根轴向左 / 向右移动」，滑动本身不切朝代；
  * 切年只走左右箭头 / 吸附切换。拖拽偏移只作用于轴体平移；单节点态不挂横滑手势，
- * 避免竖滚列表上叠加无意义的轴体位移；多节点态平移量按轴宽余量钳制，不拖出屏幕。
+ * 避免竖滚列表上叠加无意义的轴体位移；多节点态平移量按轴宽余量钳制，不拖出屏幕，
+ * 松手 / 取消后按弹簧回弹回中（轴体无离散刻度，静态口径下最近刻度即原位 0）。
  */
 @Composable
 fun ChronoTimeline(
@@ -53,8 +54,8 @@ fun ChronoTimeline(
     onSelect: ((index: Int) -> Unit)? = null,
 ) {
     val density = LocalDensity.current
-    // 轴体横向平移量（px）；左右滑动整根轴移动，不触发年份切换
-    var axisPanPx by remember { mutableFloatStateOf(0f) }
+    // 轴体横向平移量（px）；弹簧托管，拖拽中 snapTo 跟手，松手 animateTo 回中回弹。
+    val axisPan = remember { Animatable(0f) }
     // 单节点态没有相邻节点可参照，横滑不产生对照语义：直接不挂手势，避免与竖滚竞争。
     val panEnabled = nodes.size > 1
     // 平移余量上限：约一个卡片宽度，超出钳制，节点与卡片不被拖出屏幕。
@@ -63,10 +64,27 @@ fun ChronoTimeline(
     LazyColumn(
         modifier = if (panEnabled) {
             modifier.pointerInput(nodes.size) {
-                detectHorizontalDragGestures { change, dragAmount ->
-                    change.consume()
-                    axisPanPx = (axisPanPx + dragAmount).coerceIn(-panLimitPx, panLimitPx)
-                }
+                detectHorizontalDragGestures(
+                    onDragEnd = {
+                        // 松手回弹到原位：轴体不保留拖拽偏移，避免节点 / 卡片停在偏出位置。
+                        axisPan.animateTo(
+                            0f,
+                            spring(dampingRatio = ChronoTokens.SPRING_DAMPING, stiffness = ChronoTokens.SPRING_STIFFNESS),
+                        )
+                    },
+                    onDragCancel = {
+                        // 手势被竖滚抢占 / 取消时同样回中，不留半吊偏移。
+                        axisPan.animateTo(
+                            0f,
+                            spring(dampingRatio = ChronoTokens.SPRING_DAMPING, stiffness = ChronoTokens.SPRING_STIFFNESS),
+                        )
+                    },
+                    onHorizontalDrag = { change, dragAmount ->
+                        change.consume()
+                        val next = (axisPan.value + dragAmount).coerceIn(-panLimitPx, panLimitPx)
+                        axisPan.snapTo(next)
+                    },
+                )
             }
         } else {
             modifier
@@ -82,7 +100,7 @@ fun ChronoTimeline(
             val node = nodes[index]
             TimelineNodeRow(
                 node = node,
-                axisPanDp = with(density) { axisPanPx.toDp() },
+                axisPanDp = with(density) { axisPan.value.toDp() },
                 onClick = { onSelect?.invoke(index) },
             )
         }
@@ -117,7 +135,7 @@ private fun TimelineNodeRow(
                 Modifier
                     .width(1.dp)
                     .weight(1f)
-                    .background(ChronoTokens.colorDivider),
+                    .background(ComponentTokens.colorDivider),
             )
         }
 
@@ -145,7 +163,7 @@ private fun NodeHeader(node: ChronoNode) {
         BasicText(
             text = node.state.ganzhi,
             style = TextStyle(
-                color = ChronoTokens.textPrimary,
+                color = ComponentTokens.textPrimary,
                 fontSize = 22.sp,
                 fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.SemiBold,
@@ -153,7 +171,7 @@ private fun NodeHeader(node: ChronoNode) {
         )
         BasicText(
             text = node.state.yearLabel,
-            style = TextStyle(color = ChronoTokens.textSecondary, fontSize = 13.sp),
+            style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 13.sp),
             modifier = Modifier.padding(top = 4.dp),
         )
         BasicText(
@@ -171,7 +189,7 @@ private fun ChronoRowItem(row: ChronoRow) {
             .fillMaxWidth()
             .padding(bottom = 8.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(ChronoTokens.bgSurface)
+            .background(ComponentTokens.bgSurface)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
@@ -179,7 +197,7 @@ private fun ChronoRowItem(row: ChronoRow) {
         BasicText(
             text = "${row.state} · ${row.title}",
             style = TextStyle(
-                color = ChronoTokens.textPrimary,
+                color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
                 fontFamily = InkFonts.composeFamily,
             ),
@@ -201,14 +219,14 @@ private fun FallbackRow(dayGanzhi: String) {
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(ChronoTokens.bgSurface)
+            .background(ComponentTokens.bgSurface)
             .padding(20.dp),
         verticalArrangement = Arrangement.Center,
     ) {
         BasicText(
             text = stringResource(R.string.chrono_rows_missing),
             style = TextStyle(
-                color = ChronoTokens.textSecondary,
+                color = ComponentTokens.textSecondary,
                 fontSize = 14.sp,
                 fontFamily = InkFonts.composeFamily,
             ),

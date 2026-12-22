@@ -73,7 +73,7 @@ class CoverRuleConfigDialog : DialogFragment() {
                 InkButton(stringRes(R.string.cancel), variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f), onClick = onDismiss)
                 InkButton(stringRes(R.string.ok), modifier = Modifier.weight(1f)) {
                     if (searchUrl.isBlank() || coverRule.isBlank()) {
-                        context.toastOnUi("搜索url和cover规则不能为空")
+                        context.toastOnUi(R.string.cover_rule_url_rule_empty)
                     } else {
                         BookCover.saveCoverRule(BookCover.CoverRule(enable, searchUrl, coverRule))
                         onDismiss()

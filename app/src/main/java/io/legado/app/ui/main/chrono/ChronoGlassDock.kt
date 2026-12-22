@@ -371,21 +371,22 @@ private fun GlassBackdrop(modifier: Modifier) {
                 modifier = Modifier.fillMaxSize(),
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop,
             )
-            // 亮度压到 0.62：叠一层 38% 深墨
-            Box(Modifier.fillMaxSize().background(ChronoTokens.bgDeep.copy(alpha = 1f - ChronoTokens.BAR_BRIGHTNESS)))
+            // 亮度压到 0.62：叠一层 38% 深墨；墨色取 ComponentTokens 主墨槽，随皮肤切换
+            Box(Modifier.fillMaxSize().background(ComponentTokens.textPrimary.copy(alpha = 1f - ChronoTokens.BAR_BRIGHTNESS)))
         } else {
-            // 占位暗底暖光渐变：沙盘实时源接入前的兜底，机制（模糊/压暗/叠色）一致
+            // 占位兜底渐变（G-9 定稿纸白）：沙盘实时源接入前的兜底，面取 ComponentTokens 表面色，
+            // 古铜只留低透明度暖辉一层；机制（模糊/压暗/叠色）与有快照分支一致。
             Box(
                 Modifier.fillMaxSize().background(
                     Brush.radialGradient(
                         colors = listOf(
-                            ChronoTokens.brandCopper.copy(alpha = 0.35f),
-                            ChronoTokens.bgDeep.copy(alpha = 0.85f),
+                            ChronoTokens.brandCopper.copy(alpha = 0.18f),
+                            ComponentTokens.bgSurface,
                         ),
                     ),
                 ),
             )
-            Box(Modifier.fillMaxSize().background(ChronoTokens.bgDeep.copy(alpha = 1f - ChronoTokens.BAR_BRIGHTNESS)))
+            Box(Modifier.fillMaxSize().background(ComponentTokens.bgSurface.copy(alpha = 1f - ChronoTokens.BAR_BRIGHTNESS)))
         }
     }
 }

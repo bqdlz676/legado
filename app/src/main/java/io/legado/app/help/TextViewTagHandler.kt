@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.drawable.GradientDrawable
 import android.text.Editable
 import android.text.Html
+import android.text.NoCopySpan
 import android.text.SpannableStringBuilder
 import android.text.TextPaint
 import android.text.style.ClickableSpan
@@ -22,12 +23,31 @@ class TextViewTagHandler(private val onButtonClickListener: OnButtonClickListene
         private const val BUTTON_TAG = "button"
         private const val BUTTON_SPLIT = "@onclick:"
         private const val HR_TAG = "hr"
+        private const val RUBY_TAG = "ruby"
+        private const val RT_TAG = "rt"
+        private const val RP_TAG = "rp"
         const val HR_PLACE_CHAR = "—"
         const val HR_PLACE_STR = "———"
     }
     interface OnButtonClickListener {
         fun onButtonClick(name: String, click: String)
     }
+
+    /**
+     * 注音标记：挂在 ruby 基字区间上，携带 rt 拼音文本。只作渲染回查锚点，
+     * 不替换字形、不占槽宽（非 ReplacementSpan），随 Spanned 装配到正文列。
+     */
+    class RubySpan(val rubyText: String) : NoCopySpan
+
+    /** ruby 解析栈帧：基字区间与已截下的注音文本。 */
+    private class RubyScope(
+        val rubyStart: Int,
+        var rtStart: Int? = null,
+        var rtText: String? = null,
+    )
+
+    private val rubyStack = mutableListOf<RubyScope>()
+    private val rpStack = mutableListOf<Int>()
 
     private val accentColor by lazy { ThemeStore.accentColor(appCtx) }
     private val textColor by lazy {
@@ -88,6 +108,29 @@ class TextViewTagHandler(private val onButtonClickListener: OnButtonClickListene
                     }
                 }
             }
+            tag.equals(RUBY_TAG, ignoreCase = true) -> {
+                if (opening) {
+                    rubyStack.add(RubyScope(output.length))
+                } else {
+                    closeRuby(output)
+                }
+            }
+            tag.equals(RT_TAG, ignoreCase = true) -> {
+                if (opening) {
+                    rubyStack.lastOrNull()?.rtStart = output.length
+                } else {
+                    closeRt(output)
+                }
+            }
+            tag.equals(RP_TAG, ignoreCase = true) -> {
+                // rp 是给不支持注音的浏览器兜底的括号，正文排版不保留，直接截除。
+                if (opening) {
+                    rpStack.add(output.length)
+                } else {
+                    val start = rpStack.removeLastOrNull() ?: return
+                    if (start < output.length) output.replace(start, output.length, "")
+                }
+            }
             tag.equals(HR_TAG, ignoreCase = true) && opening -> {
                 if (output.isNotEmpty() && output.last() != '\n') {
                     output.append('\n')
@@ -104,6 +147,30 @@ class TextViewTagHandler(private val onButtonClickListener: OnButtonClickListene
                 )
             }
         }
+    }
+
+    /** 截下 rt 注音文本并从可见输出移除；缺帧 / 越界 / 空音一律不崩，回落纯基字。 */
+    private fun closeRt(output: Editable) {
+        val scope = rubyStack.lastOrNull() ?: return
+        val rtStart = scope.rtStart ?: return
+        if (rtStart < 0 || rtStart > output.length) return
+        val rtText = output.substring(rtStart, output.length).trim()
+        if (rtStart < output.length) output.replace(rtStart, output.length, "")
+        scope.rtText = rtText
+    }
+
+    /** ruby 闭合：注音非空才在基字区间挂标记；未取到注音则基字原样保留。 */
+    private fun closeRuby(output: Editable) {
+        val scope = rubyStack.removeLastOrNull() ?: return
+        val rtText = scope.rtText?.takeIf { it.isNotBlank() } ?: return
+        val baseEnd = scope.rtStart ?: output.length
+        if (scope.rubyStart < 0 || baseEnd <= scope.rubyStart || baseEnd > output.length) return
+        output.setSpan(
+            RubySpan(rtText),
+            scope.rubyStart,
+            baseEnd,
+            SpannableStringBuilder.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
     }
 
     private class HorizontalRuleSpan(

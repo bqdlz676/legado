@@ -7,7 +7,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
+import io.legado.app.R
 import io.legado.app.ui.config.b3.A11yPreferenceBridge
 import io.legado.app.ui.config.settings.InkSwitch
 import io.legado.app.ui.config.settings.RowTitleBlock
@@ -31,7 +33,7 @@ fun A11yPreferenceSection(modifier: Modifier = Modifier) {
 
     Column(modifier = modifier) {
         A11ySwitchRow(
-            title = A11yPreferenceBridge.labelFor("reader.tts", "朗读"),
+            title = A11yPreferenceBridge.labelFor("reader.tts", stringResource(R.string.read_aloud)),
             checked = snapshot.readAloud,
             onToggle = { next ->
                 snapshot = snapshot.copy(readAloud = next)
@@ -39,7 +41,7 @@ fun A11yPreferenceSection(modifier: Modifier = Modifier) {
             },
         )
         A11ySwitchRow(
-            title = A11yPreferenceBridge.labelFor("reader.large_text", "大字"),
+            title = A11yPreferenceBridge.labelFor("reader.large_text", stringResource(R.string.a11y_large_text)),
             checked = snapshot.largeText,
             onToggle = { next ->
                 snapshot = snapshot.copy(largeText = next)
@@ -47,7 +49,7 @@ fun A11yPreferenceSection(modifier: Modifier = Modifier) {
             },
         )
         A11ySwitchRow(
-            title = A11yPreferenceBridge.labelFor("reader.high_contrast", "高对比"),
+            title = A11yPreferenceBridge.labelFor("reader.high_contrast", stringResource(R.string.a11y_high_contrast)),
             checked = snapshot.highContrast,
             onToggle = { next ->
                 snapshot = snapshot.copy(highContrast = next)
@@ -55,7 +57,7 @@ fun A11yPreferenceSection(modifier: Modifier = Modifier) {
             },
         )
         A11ySwitchRow(
-            title = A11yPreferenceBridge.labelFor("reader.reduce_motion", "减弱动效"),
+            title = A11yPreferenceBridge.labelFor("reader.reduce_motion", stringResource(R.string.a11y_reduce_motion)),
             checked = snapshot.reduceMotion,
             onToggle = { next ->
                 snapshot = snapshot.copy(reduceMotion = next)

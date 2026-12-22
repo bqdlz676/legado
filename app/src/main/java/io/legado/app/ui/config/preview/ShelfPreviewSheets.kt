@@ -15,9 +15,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.core.host.bookcardgrid.CardItem
 import io.legado.app.core.host.bookcardgrid.CardSize
 import io.legado.app.core.host.shelfgroup.GroupKind
@@ -50,8 +52,9 @@ fun ShelfArrangePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
     var groupKind by remember { mutableStateOf(GroupKind.CATEGORY) }
     var loaded by remember { mutableStateOf(false) }
     var view by remember { mutableStateOf(bridge.snapshot()) }
+    val emptyBookState = stringResource(R.string.shelf_empty_state_books)
 
-    InkBottomSheet(visible = visible, onDismiss = onDismiss, title = "书架排序 / 分组规则") {
+    InkBottomSheet(visible = visible, onDismiss = onDismiss, title = stringResource(R.string.arrange_sheet_title)) {
         Column(
             Modifier
                 .padding(horizontal = 20.dp, vertical = 8.dp)
@@ -59,14 +62,14 @@ fun ShelfArrangePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 InkButton(
-                    if (loaded) "重新载入样例" else "载入样例",
+                    if (loaded) stringResource(R.string.arrange_reload_sample) else stringResource(R.string.arrange_load_sample),
                     modifier = Modifier.weight(1f),
                 ) {
                     view = bridge.load(ArrangeSamples.sortable, ArrangeSamples.groupBooks)
                     loaded = true
                 }
                 InkButton(
-                    "复位",
+                    stringResource(R.string.arrange_reset),
                     variant = InkButtonVariant.SECONDARY,
                     modifier = Modifier.weight(1f),
                 ) {
@@ -77,7 +80,7 @@ fun ShelfArrangePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 InkButton(
-                    "排序键：${sortKey.label()}",
+                    stringResource(R.string.arrange_sort_key_prefix, sortKey.label()),
                     variant = InkButtonVariant.SECONDARY,
                     modifier = Modifier.weight(1f),
                 ) {
@@ -85,14 +88,14 @@ fun ShelfArrangePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                     view = bridge.setSortKey(sortKey)
                 }
                 InkButton(
-                    "翻转方向",
+                    stringResource(R.string.arrange_flip_direction),
                     variant = InkButtonVariant.SECONDARY,
                     modifier = Modifier.weight(1f),
                 ) {
                     view = bridge.toggleSortOrder()
                 }
                 InkButton(
-                    "分组：${groupKind.label()}",
+                    stringResource(R.string.arrange_group_prefix, groupKind.label()),
                     variant = InkButtonVariant.SECONDARY,
                     modifier = Modifier.weight(1f),
                 ) {
@@ -101,17 +104,17 @@ fun ShelfArrangePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(16.dp))
-            PreviewRow("排序态", view.sortState?.toString() ?: "空：尚未载入书籍")
-            PreviewRow("排序结果", view.orderedNames.joinToString("、").ifEmpty { "—" })
-            PreviewRow("缺失 / 钳制", "缺失 ${view.sortMissing} · 钳制 ${view.sortClamped}")
-            PreviewRow("分组态", view.groupState?.toString() ?: "空：尚未载入书籍")
+            PreviewRow(stringResource(R.string.arrange_state_label), view.sortState?.toString() ?: emptyBookState)
+            PreviewRow(stringResource(R.string.arrange_ordered_label), view.orderedNames.joinToString("、").ifEmpty { "—" })
+            PreviewRow(stringResource(R.string.arrange_missing_clamped_label), "缺失 ${view.sortMissing} · 钳制 ${view.sortClamped}")
+            PreviewRow(stringResource(R.string.arrange_group_state_label), view.groupState?.toString() ?: emptyBookState)
             PreviewRow(
-                "分组结果",
+                stringResource(R.string.arrange_group_result_label),
                 view.groups.joinToString("；") { "${it.title}（${it.bookNames.joinToString("、").ifEmpty { "—" }}）" }
                     .ifEmpty { "—" },
             )
-            view.sortReason?.let { PreviewRow("排序原因", it, accent = true) }
-            view.groupReason?.let { PreviewRow("分组原因", it, accent = true) }
+            view.sortReason?.let { PreviewRow(stringResource(R.string.arrange_sort_reason_label), it, accent = true) }
+            view.groupReason?.let { PreviewRow(stringResource(R.string.arrange_group_reason_label), it, accent = true) }
             Spacer(Modifier.height(12.dp))
             BasicText(view.sortAppNote, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily))
             Spacer(Modifier.height(6.dp))
@@ -128,19 +131,20 @@ fun ShelfArrangePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
 fun SourceHealthScorePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
     val bridge = remember { SourceHealthScorePreviewBridge() }
     var view by remember { mutableStateOf(bridge.snapshot()) }
+    val emptyRecordState = stringResource(R.string.sourcehealth_empty_state_records)
 
-    InkBottomSheet(visible = visible, onDismiss = onDismiss, title = "书源校验 / 评分规则") {
+    InkBottomSheet(visible = visible, onDismiss = onDismiss, title = stringResource(R.string.sourcehealth_sheet_title)) {
         Column(
             Modifier
                 .padding(horizontal = 20.dp, vertical = 8.dp)
                 .verticalScroll(rememberScrollState()),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                InkButton("按样例评分", modifier = Modifier.weight(1f)) {
+                InkButton(stringResource(R.string.sourcehealth_score_sample), modifier = Modifier.weight(1f)) {
                     view = bridge.submit(HealthSamples.records, HealthSamples.nowMs)
                 }
                 InkButton(
-                    "复位",
+                    stringResource(R.string.arrange_reset),
                     variant = InkButtonVariant.SECONDARY,
                     modifier = Modifier.weight(1f),
                 ) {
@@ -148,15 +152,15 @@ fun SourceHealthScorePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(16.dp))
-            PreviewRow("评分态", view.state?.toString() ?: "空：尚未录入记录")
-            PreviewRow("非法条目", view.invalid.toString())
+            PreviewRow(stringResource(R.string.sourcehealth_state_label), view.state?.toString() ?: emptyRecordState)
+            PreviewRow(stringResource(R.string.sourcehealth_invalid_label), view.invalid.toString())
             PreviewRow(
-                "名次",
+                stringResource(R.string.sourcehealth_rank_label),
                 view.ordered.joinToString("；") {
                     "#${it.rank} ${it.id} ${it.score} 分（${it.grade}，成功率 ${it.successShare}，扣减 ${it.penalty}）"
                 }.ifEmpty { "—" },
             )
-            view.reason?.let { PreviewRow("原因", it, accent = true) }
+            view.reason?.let { PreviewRow(stringResource(R.string.sourcehealth_reason_label), it, accent = true) }
             Spacer(Modifier.height(12.dp))
             BasicText(view.appNote, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily))
         }
@@ -174,7 +178,7 @@ fun ShelfGridSpecPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
     var widthDp by remember { mutableStateOf(360) }
     var view by remember { mutableStateOf(bridge.snapshot()) }
 
-    InkBottomSheet(visible = visible, onDismiss = onDismiss, title = "书卡 / 网格布局规格") {
+    InkBottomSheet(visible = visible, onDismiss = onDismiss, title = stringResource(R.string.gridspec_sheet_title)) {
         Column(
             Modifier
                 .padding(horizontal = 20.dp, vertical = 8.dp)
@@ -182,7 +186,7 @@ fun ShelfGridSpecPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 InkButton(
-                    "档位：${size.label()}",
+                    stringResource(R.string.gridspec_size_prefix, size.label()),
                     variant = InkButtonVariant.SECONDARY,
                     modifier = Modifier.weight(1f),
                 ) {
@@ -190,7 +194,7 @@ fun ShelfGridSpecPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                     view = bridge.applySpec(GridSamples.items, size, widthDp)
                 }
                 InkButton(
-                    "宽度 ${widthDp}dp",
+                    stringResource(R.string.gridspec_width_prefix, widthDp),
                     variant = InkButtonVariant.SECONDARY,
                     modifier = Modifier.weight(1f),
                 ) {
@@ -200,11 +204,11 @@ fun ShelfGridSpecPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                InkButton("按样例推导", modifier = Modifier.weight(1f)) {
+                InkButton(stringResource(R.string.gridspec_derive_sample), modifier = Modifier.weight(1f)) {
                     view = bridge.applySpec(GridSamples.items, size, widthDp)
                 }
                 InkButton(
-                    "复位",
+                    stringResource(R.string.arrange_reset),
                     variant = InkButtonVariant.SECONDARY,
                     modifier = Modifier.weight(1f),
                 ) {
@@ -212,11 +216,11 @@ fun ShelfGridSpecPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(16.dp))
-            PreviewRow("网格态", view.stage.toString())
-            PreviewRow("列数 / 行数", "${view.spanCount} 列 · ${view.layoutRows} 行（${view.itemCount} 条）")
-            PreviewRow("处置标记", view.lastMark.toString())
-            PreviewRow("上屏标题", view.sampleTitles.joinToString("、").ifEmpty { "—" })
-            view.reason?.let { PreviewRow("原因", it, accent = true) }
+            PreviewRow(stringResource(R.string.gridspec_stage_label), view.stage.toString())
+            PreviewRow(stringResource(R.string.gridspec_row_col_label), "${view.spanCount} 列 · ${view.layoutRows} 行（${view.itemCount} 条）")
+            PreviewRow(stringResource(R.string.gridspec_mark_label), view.lastMark.toString())
+            PreviewRow(stringResource(R.string.gridspec_title_label), view.sampleTitles.joinToString("、").ifEmpty { "—" })
+            view.reason?.let { PreviewRow(stringResource(R.string.sourcehealth_reason_label), it, accent = true) }
             Spacer(Modifier.height(12.dp))
             BasicText(view.appNote, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = InkFonts.composeFamily))
         }

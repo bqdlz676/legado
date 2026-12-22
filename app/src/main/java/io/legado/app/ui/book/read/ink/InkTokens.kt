@@ -6,6 +6,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui.book.read.vertical.VerticalTokens
 import io.legado.app.ui.components.ComponentPalette
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.VerticalReaderParams
 
 /**
@@ -148,8 +149,8 @@ object InkTokens {
     /** 底栏高度 60dp，Compose 全吃。 */
     val BOTTOM_BAR_HEIGHT: Dp = 60.dp
 
-    /** 气泡与原字间距 8dp。 */
-    val BUBBLE_GAP: Dp = 8.dp
+    /** 气泡与原字间距 8dp（转发组件库 [ComponentTokens.bubbleGap]，不在本件另立间距值）。 */
+    val BUBBLE_GAP: Dp = ComponentTokens.bubbleGap
 
     /** 气泡最大宽 = 屏宽 70%。 */
     const val BUBBLE_MAX_WIDTH_RATIO: Float = 0.7f
@@ -157,9 +158,9 @@ object InkTokens {
     /** 墨触按压朱砂覆盖透明度（0→8%）；不使用 Material 默认 ripple。 */
     const val PRESS_ACCENT_ALPHA: Float = 0.08f
 
-    /** 气泡尖角宽 / 高。 */
-    val BUBBLE_ARROW_WIDTH: Dp = 12.dp
-    val BUBBLE_ARROW_HEIGHT: Dp = 8.dp
+    /** 气泡尖角宽 / 高（转发组件库 [ComponentTokens.bubbleArrowWidth] / [ComponentTokens.bubbleArrowHeight]）。 */
+    val BUBBLE_ARROW_WIDTH: Dp = ComponentTokens.bubbleArrowWidth
+    val BUBBLE_ARROW_HEIGHT: Dp = ComponentTokens.bubbleArrowHeight
 
     // ─────────────────────────── 宣纸 / 光影 / 粒子 / 掀角（切片-09 §3.1~3.3） ───────────────────────────
 

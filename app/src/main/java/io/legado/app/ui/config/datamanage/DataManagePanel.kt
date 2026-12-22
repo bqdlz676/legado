@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import io.legado.app.R
 import io.legado.app.data.appDb
 import io.legado.app.help.AppCacheManager
 import io.legado.app.help.data.DataManagePilotStore
@@ -33,6 +34,7 @@ import io.legado.app.utils.startActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import splitties.init.appCtx
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -66,28 +68,28 @@ private data class BundledState(
 
 /** 巡检时刻展示：一分钟内显「刚刚」，否则 HH:mm；时刻取自 SP 快照，不落第二份进程内记忆。 */
 private fun formatPilotAt(millis: Long): String {
-    if (millis <= 0L) return "未巡检"
+    if (millis <= 0L) return appCtx.getString(R.string.data_pilot_unknown)
     val elapsed = System.currentTimeMillis() - millis
-    if (elapsed in 0L..60_000L) return "刚刚巡检"
+    if (elapsed in 0L..60_000L) return appCtx.getString(R.string.data_pilot_just_now)
     return SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(millis))
 }
 
 /** 拒收原因码上屏短标签：与 [BundledBookCatalog] 判定口径一一对应。 */
 private fun reasonLabel(code: String): String = when (code) {
-    AdmissionReason.CHECKSUM_INCOMPLETE -> "校验缺失"
-    AdmissionReason.LICENSE_MODERN -> "现代版权主张"
-    AdmissionReason.LICENSE_NC -> "NC 再分发限制"
-    AdmissionReason.LICENSE_REVIEW -> "待法务复核"
-    AdmissionReason.STATUS_UNVERIFIED -> "状态未核"
-    else -> "未准入"
+    AdmissionReason.CHECKSUM_INCOMPLETE -> appCtx.getString(R.string.data_reason_checksum)
+    AdmissionReason.LICENSE_MODERN -> appCtx.getString(R.string.data_reason_license_modern)
+    AdmissionReason.LICENSE_NC -> appCtx.getString(R.string.data_reason_license_nc)
+    AdmissionReason.LICENSE_REVIEW -> appCtx.getString(R.string.data_reason_license_review)
+    AdmissionReason.STATUS_UNVERIFIED -> appCtx.getString(R.string.data_reason_status_unverified)
+    else -> appCtx.getString(R.string.data_reason_fallback)
 }
 
 /** 待核清单摘要：按原因码分组计数；清单缺失 / 空清单分别给兜底文案，不显示 0 冒充。 */
 private fun rejectedBreakdown(list: List<RejectedEntry>, catalogPresent: Boolean): String {
-    if (!catalogPresent) return "目录清单缺失，待核条目无法列示"
-    if (list.isEmpty()) return "无待核条目"
+    if (!catalogPresent) return appCtx.getString(R.string.data_rejected_catalog_missing)
+    if (list.isEmpty()) return appCtx.getString(R.string.data_rejected_empty)
     return list.groupBy { it.reasonCode }.entries.joinToString(" · ") { (code, items) ->
-        "${reasonLabel(code)} ${items.size}"
+        appCtx.getString(R.string.data_rejected_group, reasonLabel(code), items.size)
     }
 }
 
@@ -185,18 +187,18 @@ internal fun b3DataManageGroup(
 
     // 装机行空闲文案：区分清单缺失 / 尚未装机 / 标记缺失 / 已装机四态，不把无记录显成 0 条。
     fun bundledIdleText(state: BundledState?): String = when {
-        state == null -> "读取装机状态…"
-        !state.catalogPresent -> "目录清单缺失，无法统计装机条目"
-        !state.installedFlag && state.records == 0 -> "尚未装机"
-        !state.installedFlag -> "装机标记缺失（记录 ${state.records} 条）"
-        else -> "已装 ${state.ready} · 待装 ${state.pending}" +
-            if (state.anomaly > 0) " · 异常 ${state.anomaly}" else ""
+        state == null -> context.getString(R.string.data_bundled_reading)
+        !state.catalogPresent -> context.getString(R.string.data_bundled_catalog_missing)
+        !state.installedFlag && state.records == 0 -> context.getString(R.string.data_bundled_not_installed)
+        !state.installedFlag -> context.getString(R.string.data_bundled_flag_missing, state.records)
+        else -> context.getString(R.string.data_bundled_ready_pending, state.ready, state.pending) +
+            if (state.anomaly > 0) context.getString(R.string.data_bundled_anomaly, state.anomaly) else ""
     }
 
     fun runReinstall() {
         if (reinstallRunning) return
         reinstallRunning = true
-        reinstallSummary = "正在重装内置古籍…"
+        reinstallSummary = context.getString(R.string.data_reinstall_running)
         scope.launch {
             val outcome = runCatching {
                 withContext(Dispatchers.IO) { BundledBooksBootstrap.reinstall() }
@@ -205,13 +207,15 @@ internal fun b3DataManageGroup(
             val summary = outcome.getOrNull()
             when {
                 outcome.isFailure ->
-                    reinstallSummary = "重装异常：${outcome.exceptionOrNull()?.message ?: "未知"}"
+                    reinstallSummary = context.getString(R.string.data_reinstall_failed, outcome.exceptionOrNull()?.message ?: context.getString(R.string.data_unknown))
                 summary == null ->
-                    reinstallSummary = "重装未产生批次结果（详见应用日志）"
+                    reinstallSummary = context.getString(R.string.data_reinstall_no_batch)
                 else -> {
                     val sample = summary.failures.firstOrNull()
-                    val samplePart = sample?.let { " · 失败样例：${it.file}（${it.reason}）" }.orEmpty()
-                    reinstallSummary = "已装 ${summary.ready} · 待装 ${summary.pending} · 失败 ${summary.failed}$samplePart"
+                    val samplePart = sample?.let {
+                        context.getString(R.string.data_reinstall_sample, it.file, it.reason)
+                    }.orEmpty()
+                    reinstallSummary = context.getString(R.string.data_reinstall_done, summary.ready, summary.pending, summary.failed) + samplePart
                 }
             }
             withContext(Dispatchers.IO) { bundledState = readBundledState() }
@@ -221,7 +225,7 @@ internal fun b3DataManageGroup(
     fun runRefreshReadiness() {
         if (refreshRunning) return
         refreshRunning = true
-        refreshSummary = "正在刷新就绪状态…"
+        refreshSummary = context.getString(R.string.data_refresh_running)
         scope.launch {
             val outcome = runCatching {
                 withContext(Dispatchers.IO) {
@@ -233,11 +237,11 @@ internal fun b3DataManageGroup(
             val state = outcome.getOrNull()
             when {
                 outcome.isFailure ->
-                    refreshSummary = "刷新异常：${outcome.exceptionOrNull()?.message ?: "未知"}"
+                    refreshSummary = context.getString(R.string.data_refresh_failed, outcome.exceptionOrNull()?.message ?: context.getString(R.string.data_unknown))
                 state != null ->
-                    refreshSummary = "已装 ${state.ready} · 待装 ${state.pending}" +
-                        if (state.anomaly > 0) " · 异常 ${state.anomaly}" else ""
-                else -> refreshSummary = "刷新未产生结果（详见应用日志）"
+                    refreshSummary = context.getString(R.string.data_bundled_ready_pending, state.ready, state.pending) +
+                        if (state.anomaly > 0) context.getString(R.string.data_bundled_anomaly, state.anomaly) else ""
+                else -> refreshSummary = context.getString(R.string.data_refresh_no_result)
             }
         }
     }
@@ -245,7 +249,7 @@ internal fun b3DataManageGroup(
     fun runPilotInspect() {
         if (pilotRunning) return
         pilotRunning = true
-        pilotSummary = "巡检中…"
+        pilotSummary = context.getString(R.string.data_pilot_running)
         scope.launch {
             val outcome = runCatching {
                 withContext(Dispatchers.IO) {
@@ -260,10 +264,10 @@ internal fun b3DataManageGroup(
             DataManagePilotStore.record(now, missing, error, ok)
             pilotSnapshot = DataManagePilotStore.snapshot()
             pilotRunning = false
-            val errorPart = error?.let { " · 失败：$it" }.orEmpty()
+            val errorPart = error?.let { context.getString(R.string.data_pilot_error_part, it) }.orEmpty()
             pilotSummary = when {
-                outcome.isFailure -> "巡检异常：${outcome.exceptionOrNull()?.message ?: "未知"}"
-                else -> "缺 $missing 包 · ${formatPilotAt(now)}$errorPart"
+                outcome.isFailure -> context.getString(R.string.data_pilot_failed, outcome.exceptionOrNull()?.message ?: context.getString(R.string.data_unknown))
+                else -> context.getString(R.string.data_pilot_summary, missing, formatPilotAt(now)) + errorPart
             }
         }
     }
@@ -273,14 +277,14 @@ internal fun b3DataManageGroup(
     fun runReinspect() {
         if (healthRunning) return
         healthRunning = true
-        healthSummary = "体检中…"
+        healthSummary = context.getString(R.string.data_health_running)
         scope.launch {
             val outcome = runCatching { DataPackStatusBridge.reinspect() }
             val summary = outcome.getOrNull()
             healthRunning = false
             healthSummary = when {
-                outcome.isFailure -> "体检异常：${outcome.exceptionOrNull()?.message ?: "未知"}"
-                summary == null -> "体检入口尚未装配，稍后再试"
+                outcome.isFailure -> context.getString(R.string.data_health_failed, outcome.exceptionOrNull()?.message ?: context.getString(R.string.data_unknown))
+                summary == null -> context.getString(R.string.data_health_not_assembled)
                 else -> summary
             }
             missingPathList = runCatching { DataPackStatusBridge.missingPaths() }.getOrDefault(emptyList())
@@ -290,7 +294,7 @@ internal fun b3DataManageGroup(
     fun runClearSourceCache() {
         if (cacheRunning) return
         cacheRunning = true
-        cacheSummary = "清理中…"
+        cacheSummary = context.getString(R.string.data_cache_running)
         scope.launch {
             val outcome = runCatching {
                 withContext(Dispatchers.IO) {
@@ -307,81 +311,81 @@ internal fun b3DataManageGroup(
             cacheRunning = false
             outcome.onSuccess { (count, freedBytes) ->
                 val kb = freedBytes / 1024
-                cacheSummary = if (count == 0) "书源缓存已是空的"
-                else "已清理 $count 条 · 约 $kb KB"
+                cacheSummary = if (count == 0) context.getString(R.string.data_cache_already_empty)
+                else context.getString(R.string.data_cache_done, count, kb)
             }.onFailure {
-                cacheSummary = "清理异常：${it.message ?: it.javaClass.simpleName}"
+                cacheSummary = context.getString(R.string.data_cache_failed, it.message ?: it.javaClass.simpleName)
             }
         }
     }
 
     // 巡检行空闲文案：SP 无值（at=0）显「未巡检」；有记录才显缺包数与时刻。
     fun pilotIdleText(snap: DataManagePilotStore.PilotSnapshot): String {
-        if (snap.at <= 0L) return "未巡检"
-        val errorPart = snap.error?.let { " · 失败：$it" }.orEmpty()
-        return "缺 ${snap.missing} 包 · ${formatPilotAt(snap.at)}$errorPart"
+        if (snap.at <= 0L) return context.getString(R.string.data_pilot_unknown)
+        val errorPart = snap.error?.let { context.getString(R.string.data_pilot_error_part, it) }.orEmpty()
+        return context.getString(R.string.data_pilot_summary, snap.missing, formatPilotAt(snap.at)) + errorPart
     }
 
     return B3SettingGroup(
-        title = "数据管理",
+        title = context.getString(R.string.data_manage_title),
         rows = listOf(
             // 数据馆常驻入口（既有）：缺包数量作副标题，点击进 DataStoreActivity 全量清单。
             B3ValueRow(
-                title = "数据馆",
+                title = context.getString(R.string.data_archive_title),
                 summary = if (missingPackCount > 0) {
-                    "缺 $missingPackCount 包 · 语料 / 数据包管理"
+                    context.getString(R.string.data_archive_summary_missing, missingPackCount)
                 } else {
-                    "语料 / 数据包管理"
+                    context.getString(R.string.data_archive_summary)
                 },
                 keywords = listOf("data", "数据", "数据包", "语料", "数据馆", "pack", "安装"),
                 onClick = { DataStoreActivity.start(context, null, null) },
             ),
             // 阅读统计：与书架页眉入口并存，直达既有 ReadStatsActivity（Manifest 已注册）。
             B3ValueRow(
-                title = "阅读统计",
-                summary = "阅读时长 / 章节 / 历法轨迹",
+                title = context.getString(R.string.data_stats_title),
+                summary = context.getString(R.string.data_stats_summary),
                 keywords = listOf("stats", "统计", "阅读", "时长", "章节", "history"),
                 onClick = { context.startActivity<ReadStatsActivity>() },
             ),
             // 重装内置古籍：清装机标记后重走首装链（判重幂等，不清阅读进度 / 封面）。
             B3ValueRow(
-                title = "重装内置古籍",
+                title = context.getString(R.string.data_reinstall_title),
                 summary = reinstallSummary ?: bundledIdleText(bundledState),
                 keywords = listOf("bundled", "古籍", "重装", "装机", "内置", "reinstall"),
                 onClick = { runReinstall() },
             ),
             // 刷新就绪状态：数据包补装后待装条目转可读；丢件条目回落待装，不删阅读痕迹。
             B3ValueRow(
-                title = "刷新就绪状态",
-                summary = refreshSummary ?: "核对正文是否就位，刷新待装 / 可读态",
+                title = context.getString(R.string.data_refresh_title),
+                summary = refreshSummary ?: context.getString(R.string.data_refresh_default_summary),
                 keywords = listOf("ready", "就绪", "刷新", "待装", "refresh", "书目"),
                 onClick = { runRefreshReadiness() },
             ),
             // 巡检数据包：走既有后台编排链（书源包装配 + 数据包 AutoPilot）；时刻 / 结论落 SP，重启回读。
             B3ValueRow(
-                title = "巡检数据包",
+                title = context.getString(R.string.data_pilot_title),
                 summary = pilotSummary ?: pilotIdleText(pilotSnapshot),
                 keywords = listOf("pack", "数据包", "巡检", "语料", "pilot", "autopilot"),
                 onClick = { runPilotInspect() },
             ),
             // 重新体检：触发已登记入口跑一轮全域对账；摘要与缺失明细随本轮结果回读，忙碌期防连点。
             B3ValueRow(
-                title = "重新体检",
-                summary = healthSummary ?: "重跑全库数据对账，刷新最近一轮报告",
+                title = context.getString(R.string.data_health_title),
+                summary = healthSummary ?: context.getString(R.string.data_health_default_summary),
                 keywords = listOf("health", "体检", "对账", "重新", "refresh", "inspect"),
                 onClick = { runReinspect() },
             ),
             // 待核条目清单：未准入条目逐条列示原因；半屏 ListPick 展开，清单缺失时不展开、不显示 0。
             B3ValueRow(
-                title = "待核条目清单（${rejected.size}）",
+                title = context.getString(R.string.data_rejected_title, rejected.size),
                 summary = rejectedBreakdown(rejected, catalogPresent),
                 keywords = listOf("待核", "准入", "清单", "版权", "review", "rejected", "license"),
                 onClick = {
                     if (catalogPresent && rejected.isNotEmpty()) {
                         openTarget(
                             B3SheetTarget.ListPick(
-                                title = "待核条目（${rejected.size}）",
-                                entries = rejected.map { "《${it.entry.title}》${it.entry.author} — ${it.reason}" },
+                                title = context.getString(R.string.data_rejected_sheet_title, rejected.size),
+                                entries = rejected.map { context.getString(R.string.data_rejected_entry, it.entry.title, it.entry.author, it.reason) },
                                 values = rejected.map { it.entry.file },
                                 current = "",
                                 onPick = { _ -> },
@@ -392,14 +396,14 @@ internal fun b3DataManageGroup(
             ),
             // 缺失明细全量清单：报告 Missing 桶优先、快照兜底；半屏 ListPick 展开全量，空清单不展开。
             B3ValueRow(
-                title = "缺失明细（${missingPathList.size}）",
-                summary = if (missingPathList.isEmpty()) "无缺失成员" else "共 ${missingPathList.size} 条 · 点击展开全量",
+                title = context.getString(R.string.data_missing_title, missingPathList.size),
+                summary = if (missingPathList.isEmpty()) context.getString(R.string.data_empty_missing) else context.getString(R.string.data_list_all, missingPathList.size),
                 keywords = listOf("missing", "缺失", "明细", "缺文件", "清单", "paths"),
                 onClick = {
                     if (missingPathList.isNotEmpty()) {
                         openTarget(
                             B3SheetTarget.ListPick(
-                                title = "缺失明细（共 ${missingPathList.size} 条）",
+                                title = context.getString(R.string.data_missing_sheet_title, missingPathList.size),
                                 entries = missingPathList,
                                 values = missingPathList,
                                 current = "",
@@ -412,7 +416,7 @@ internal fun b3DataManageGroup(
             // 漂移明细全量清单：报告 Drifted 桶；半屏 ListPick 展开全量，空清单不展开。
             B3ValueRow(
                 title = "漂移明细（${driftPathList.size}）",
-                summary = if (driftPathList.isEmpty()) "无漂移成员" else "共 ${driftPathList.size} 条 · 点击展开全量",
+                summary = if (driftPathList.isEmpty()) context.getString(R.string.data_empty_drift) else context.getString(R.string.data_list_all, driftPathList.size),
                 keywords = listOf("drift", "漂移", "明细", "字节", "不符", "paths"),
                 onClick = {
                     if (driftPathList.isNotEmpty()) {
@@ -431,7 +435,7 @@ internal fun b3DataManageGroup(
             // 未登记明细全量清单：报告 Unlisted 桶；半屏 ListPick 展开全量，空清单不展开。
             B3ValueRow(
                 title = "未登记明细（${unregisteredPathList.size}）",
-                summary = if (unregisteredPathList.isEmpty()) "无未登记成员" else "共 ${unregisteredPathList.size} 条 · 点击展开全量",
+                summary = if (unregisteredPathList.isEmpty()) context.getString(R.string.data_empty_unregistered) else context.getString(R.string.data_list_all, unregisteredPathList.size),
                 keywords = listOf("unlisted", "未登记", "明细", "在场", "清单", "paths"),
                 onClick = {
                     if (unregisteredPathList.isNotEmpty()) {
@@ -450,7 +454,7 @@ internal fun b3DataManageGroup(
             // 超时明细全量清单：报告 Timeout 桶；半屏 ListPick 展开全量，空清单不展开。
             B3ValueRow(
                 title = "超时明细（${timeoutPathList.size}）",
-                summary = if (timeoutPathList.isEmpty()) "无超时条目" else "共 ${timeoutPathList.size} 条 · 点击展开全量",
+                summary = if (timeoutPathList.isEmpty()) context.getString(R.string.data_empty_timeout) else context.getString(R.string.data_list_all, timeoutPathList.size),
                 keywords = listOf("timeout", "超时", "明细", "预算", "未核对", "paths"),
                 onClick = {
                     if (timeoutPathList.isNotEmpty()) {
@@ -468,23 +472,23 @@ internal fun b3DataManageGroup(
             ),
             // 存储与缓存：六类落盘占用总计作右侧摘要，点击进 StorageActivity 全量管理 / 逐项清理。
             B3ValueRow(
-                title = "存储与缓存",
-                summary = storageTotal?.let { "缓存总计 ${humanReadableBytes(it)}" } ?: "—",
+                title = context.getString(R.string.data_storage_title),
+                summary = storageTotal?.let { context.getString(R.string.data_storage_summary_total, humanReadableBytes(it)) } ?: "—",
                 keywords = listOf("storage", "存储", "缓存", "空间", "占用", "cache"),
                 onClick = { StorageActivity.start(context) },
             ),
             // 清理书源缓存：危险动作，二次确认后清运行时变量缓存；不删书源本身。
             B3ValueRow(
-                title = "清理书源缓存",
-                summary = cacheSummary ?: "登录态 / 规则变量 / 信息地图缓存",
+                title = context.getString(R.string.data_clear_cache_title),
+                summary = cacheSummary ?: context.getString(R.string.data_clear_cache_summary),
                 keywords = listOf("cache", "缓存", "书源", "变量", "source", "清理"),
                 danger = true,
                 onClick = {
                     openTarget(
                         B3SheetTarget.Confirm(
-                            title = "清理书源缓存",
-                            message = "清除书源运行时变量缓存（登录态 / 规则变量 / 信息地图）？不删除书源本身。",
-                            confirmLabel = "清理",
+                            title = context.getString(R.string.data_clear_cache_confirm_title),
+                            message = context.getString(R.string.data_clear_cache_confirm_message),
+                            confirmLabel = context.getString(R.string.data_clear_cache_confirm_label),
                             onConfirm = { runClearSourceCache() },
                         ),
                     )
@@ -492,8 +496,8 @@ internal fun b3DataManageGroup(
             ),
             // 进行中 / 结果口径说明行：失败桶来自安装器批内异常收口，便于排障定位。
             B3InfoRow(
-                title = "状态口径",
-                summary = "已装 / 待装按书架记录实时统计；失败桶为安装器批内异常收口条目并附样例；待核条目按许可 / 校验字段判定，拒收逐条列原因。",
+                title = context.getString(R.string.data_status_note_title),
+                summary = context.getString(R.string.data_status_note_summary),
                 keywords = listOf("口径", "状态", "说明", "日志"),
             ),
         ),

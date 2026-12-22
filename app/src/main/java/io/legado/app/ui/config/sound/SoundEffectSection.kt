@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -36,6 +37,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.audio.SfxMode
 import io.legado.app.audio.sfx.SfxPlaybackEntry
 import io.legado.app.ui.book.read.ink.InkFonts
@@ -72,7 +74,7 @@ fun SoundEffectRows(): List<B3Row> {
 
     val rows: List<B3Row> = listOf(
         B3ValueRow(
-            title = "音效反馈",
+            title = stringResource(R.string.sfx_feedback_title),
             summary = mode.toastLabel,
             keywords = listOf("sound", "音效", "声音", "InkSoundPool"),
             onClick = {
@@ -81,13 +83,13 @@ fun SoundEffectRows(): List<B3Row> {
             },
         ),
         B3ValueRow(
-            title = "音效档位",
+            title = stringResource(R.string.sfx_mode_title),
             summary = mode.toastLabel,
             keywords = listOf("sound", "档位", "三态", "全响", "仅音效"),
             onClick = { modeSheetVisible = true },
         ),
         B3ValueRow(
-            title = "音效音量",
+            title = stringResource(R.string.sfx_volume_title),
             summary = "$volume%",
             keywords = listOf("volume", "音量", "滑杆", "声音"),
             onClick = { volumeSheetVisible = true },
@@ -131,7 +133,7 @@ private fun SoundEffectModeSheet(
     val values = SfxMode.entries.map { it.code.toString() }
     ListPickSheet(
         visible = visible,
-        title = "音效档位",
+        title = stringResource(R.string.sfx_mode_title),
         entries = entries,
         values = values,
         current = current.code.toString(),
@@ -153,12 +155,13 @@ internal fun SoundEffectVolumeSheet(
     onDismiss: () -> Unit,
 ) {
     var level by remember(current) { mutableIntStateOf(current.coerceIn(0, 100)) }
+    val volumeDesc = stringResource(R.string.sfx_volume_title)
     val thumbHalfPx = with(LocalDensity.current) { 8.dp.toPx() }
     var trackWidthPx by remember { mutableFloatStateOf(0f) }
     InkBottomSheet(
         visible = visible,
         onDismiss = onDismiss,
-        title = "音效音量",
+        title = stringResource(R.string.sfx_volume_title),
     ) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 14.dp)) {
             Row(
@@ -166,7 +169,7 @@ internal fun SoundEffectVolumeSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 BasicText(
-                    text = "音量",
+                    text = stringResource(R.string.sfx_volume_label),
                     style = TextStyle(
                         color = ComponentTokens.textSecondary,
                         fontSize = 14.sp,
@@ -196,7 +199,7 @@ internal fun SoundEffectVolumeSheet(
                     // 这里补三件事（纯语义，不改布局、不改绘制）：念出标题与当前百分值、
                     // 报 0–100 区间、提供 setProgress 让读屏的加减手势能真正改值。
                     .semantics {
-                        contentDescription = "音效音量"
+                        contentDescription = volumeDesc
                         progressBarRangeInfo = ProgressBarRangeInfo(
                             current = level.toFloat(),
                             range = 0f..100f,
@@ -277,9 +280,9 @@ internal fun SoundEffectVolumeSheet(
                 // 依赖编译器"少用默认值者优先"的细则去裁决——首次进 CI 不该赌这个。
                 // 这里把 onClick 放成**第二个位置实参**：尾随 lambda 重载的第 2 位是 variant(InkButtonVariant)，
                 // 类型不匹配直接出局，只剩主重载，零歧义。
-                InkButton("取消", onDismiss, variant = InkButtonVariant.SECONDARY)
+                InkButton(stringResource(R.string.cancel), onDismiss, variant = InkButtonVariant.SECONDARY)
                 Spacer(Modifier.size(8.dp))
-                InkButton("确定", { onConfirm(level) }, variant = InkButtonVariant.PRIMARY)
+                InkButton(stringResource(R.string.sfx_volume_confirm), { onConfirm(level) }, variant = InkButtonVariant.PRIMARY)
             }
         }
     }
