@@ -76,13 +76,13 @@ class InkSoundPoolTest {
     }
 
     @Test
-    fun `注册表十四项齐全，十二可播键与两项静音标记在位`() {
-        assertEquals(14, SfxAssetRegistry.ALL.size)
+    fun `注册表十六项齐全，十四可播键与两项静音标记在位`() {
+        assertEquals(16, SfxAssetRegistry.ALL.size)
         assertEquals(
             SfxAssetKeys.ALL.toSet(),
             SfxAssetRegistry.ALL.map { it.assetKey }.toSet(),
         )
-        assertEquals(12, SfxAssetKeys.PLAYABLE.size)
+        assertEquals(14, SfxAssetKeys.PLAYABLE.size)
         assertEquals(2, SfxAssetKeys.SILENT.size)
 
         val silentEntries = SfxAssetRegistry.ALL.filter { it.silent }
@@ -155,7 +155,7 @@ class InkSoundPoolTest {
     }
 
     @Test
-    fun `预加载十二条落档资产逐条真 load，回填 soundId 后可发声`() {
+    fun `预加载十四条落档资产逐条真 load，回填 soundId 后可发声`() {
         val factory = FakeFactory()
         val sink = RecordingSink()
         InkSoundPool.bindFactory(factory)
@@ -165,7 +165,7 @@ class InkSoundPoolTest {
         InkSoundPool.preload()
 
         // 12 段随包资产（assets/sfx/{suffix}.wav）已落档：占位期"跳过解码"的口径到此结束。
-        assertEquals("十二条可播资产逐条 load", 12, factory.pools.first().loadCount)
+        assertEquals("十四条可播资产逐条 load", 14, factory.pools.first().loadCount)
         assertEquals(SfxAssetKeys.PLAYABLE, factory.pools.first().loadedKeys)
         assertTrue("落档资产不产生降级告警", sink.messages.isEmpty())
         assertTrue(sink.throwables.all { it == null })
@@ -294,7 +294,7 @@ class InkSoundPoolTest {
         // 切片-23:15 至 :28 逐行目标时长（复合层求和）：20 / 80+40 / 60+30 / 0 / 100 / 80 /
         // 50 / 0 / 15 / 80 / 30 / 40 / 120 / 50 ms；±20% 实测归批 1 资产入库后度量。
         val expectedBudgets = listOf(
-            20, 120, 90, 0, 100, 80, 50, 0, 15, 80, 30, 40, 120, 50,
+            20, 120, 90, 0, 100, 80, 50, 0, 15, 80, 30, 40, 120, 50, 80, 50,
         )
         assertEquals(expectedBudgets.size, SfxAssetRegistry.ALL.size)
         SfxAssetRegistry.ALL.forEachIndexed { index, entry ->

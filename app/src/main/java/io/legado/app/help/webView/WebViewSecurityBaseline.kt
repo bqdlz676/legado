@@ -224,8 +224,8 @@ object WebViewSecurityBaseline {
         /** 应用内书源 / 订阅源导入 scheme（legado / yuedu），走既有内部导入路由。 */
         object InternalImport : SchemeDecision
 
-        /** 未知 scheme：先拦截，经既有确认弹窗外跳；记录可回源证据。 */
-        data class ExternalConfirm(val uri: Uri) : SchemeDecision
+        /** 未知 scheme：先拦截，经既有确认弹窗外跳；记录可回源证据。纯字符串分类不触 Uri，uri 可空。 */
+        data class ExternalConfirm(val uri: Uri?) : SchemeDecision
     }
 
     /**
@@ -236,7 +236,7 @@ object WebViewSecurityBaseline {
         return when (scheme?.lowercase()) {
             "http", "https" -> SchemeDecision.Load
             "legado", "yuedu" -> SchemeDecision.InternalImport
-            else -> SchemeDecision.ExternalConfirm(Uri.EMPTY)
+            else -> SchemeDecision.ExternalConfirm(null)
         }
     }
 

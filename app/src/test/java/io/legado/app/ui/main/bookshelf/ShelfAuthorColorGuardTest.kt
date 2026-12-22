@@ -16,7 +16,8 @@ class ShelfAuthorColorGuardTest {
     @Test
     fun `书架卡作者行取石青单源不回退云灰`() {
         val card = File(sourceRoot, "io/legado/app/ui/main/bookshelf/ShelfBookCard.kt").readText().lines()
-        val authorTextIdx = card.indexOfFirst { it.contains("book.author") }
+        // 卡顶读屏合并描述也含 book.author，作者行必须定位到 BasicText 的文本表达式，不能误取语义描述行。
+        val authorTextIdx = card.indexOfFirst { it.contains("else \"\${book.author} · \${book.chapterText}\"") }
         assertTrue("作者行 BasicText 必须存在", authorTextIdx >= 0)
         // 作者行块：从 text 行起取到本 BasicText 收尾（overflow / modifier 行）为止，定位其 color 实参。
         val block = card.subList(authorTextIdx, minOf(authorTextIdx + 12, card.size))

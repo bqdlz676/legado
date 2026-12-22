@@ -63,8 +63,9 @@ class BookSourceEntryContractTest {
         val source = projectFile(MY_SCREEN).readText()
         assertTrue("我的页必须 import 书源宿主", source.contains("import io.legado.app.ui.book.source.manage.BookSourceActivity"))
         assertTrue("枚举必须有 BOOK_SOURCE 档", source.contains("BOOK_SOURCE,"))
-        assertTrue("书库组条目标题「书源管理」", source.contains("title = \"书源管理\""))
-        assertTrue("条目副文案锚定", source.contains("summary = \"检索 / 导入 / 校验书源\""))
+        // W2 把硬编码文案迁入 strings 资源（多语言同源），源码断言改为钉资源键，中文值另行核对。
+        assertTrue("书库组条目标题走 my_entry_source_title", source.contains("my_entry_source_title"))
+        assertTrue("条目副文案走 my_entry_source_summary", source.contains("my_entry_source_summary"))
         assertTrue("条目目标枚举 BOOK_SOURCE", source.contains("target = ProfileTarget.BOOK_SOURCE"))
     }
 

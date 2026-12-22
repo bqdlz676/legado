@@ -60,18 +60,15 @@ class ReadAloudTrackSet private constructor(
     val chapterUrl: String,
     val tracks: List<ReadAloudTrack>,
     val maxTracks: Int,
+    overflowCount: Int = 0,
 ) {
 
     /** 当前可播轨下标，默认 0（原文轨）。 */
     var activeIndex: Int = 0
         private set
 
-    /** 超出上限被截断的轨数；0 表示未触上限。 */
-    val overflow: Int
-
-    init {
-        overflow = (tracks.size - maxTracks).coerceAtLeast(0)
-    }
+    /** 超出上限被截断的轨数；0 表示未触上限。由工厂按截断前总数传入，不能用已截断列表反推。 */
+    val overflow: Int = overflowCount.coerceAtLeast(0)
 
     /** 当前可播轨；无可播轨返回 null。 */
     fun activeTrack(): ReadAloudTrack? = tracks.getOrNull(activeIndex)
@@ -116,8 +113,9 @@ class ReadAloudTrackSet private constructor(
             if (kinds.toSet().size != kinds.size) {
                 return Result.failure(IllegalArgumentException("轨类重复，同一章不得挂两条同类轨"))
             }
+            val overflowCount = (tracks.size - maxTracks).coerceAtLeast(0)
             val kept = tracks.take(maxTracks)
-            val set = ReadAloudTrackSet(chapterUrl, kept, maxTracks)
+            val set = ReadAloudTrackSet(chapterUrl, kept, maxTracks, overflowCount)
             return Result.success(set)
         }
     }
