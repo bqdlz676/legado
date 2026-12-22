@@ -224,8 +224,11 @@ object WebViewSecurityBaseline {
         /** 应用内书源 / 订阅源导入 scheme（legado / yuedu），走既有内部导入路由。 */
         object InternalImport : SchemeDecision
 
-        /** 未知 scheme：先拦截，经既有确认弹窗外跳；记录可回源证据。纯字符串分类不触 Uri，uri 可空。 */
-        data class ExternalConfirm(val uri: Uri?) : SchemeDecision
+        /** 未知 scheme：先拦截，经既有确认弹窗外跳；记录可回源证据。 */
+        data class ExternalConfirm(val rawUri: Uri?) : SchemeDecision {
+            /** 调用侧统一取非空 Uri；纯字符串分类未带 Uri 时回退 EMPTY（延迟取，避免纯 JVM 单测触 android.net.Uri 桩）。 */
+            val uri: Uri get() = rawUri ?: Uri.EMPTY
+        }
     }
 
     /**
