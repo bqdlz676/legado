@@ -32,6 +32,11 @@ import io.legado.app.audio.TtsEngineBridge
 import io.legado.app.audio.TtsIssue
 import io.legado.app.audio.TtsPlaybackController
 import io.legado.app.audio.TtsSegment
+import io.legado.app.audio.drive.DriveModeController
+import io.legado.app.audio.focus.FocusPhase
+import io.legado.app.audio.focus.FocusSessionController
+import io.legado.app.audio.preview.SystemTtsPreviewSpeaker
+import io.legado.app.audio.preview.TtsPreviewBridge
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.frostGlass
 import io.legado.app.ui2.skin.compose.LocalSkin
@@ -66,6 +71,15 @@ class TtsReaderHost(private val activity: Activity) {
     private val bridge = TtsEngineBridge(activity)
     private val controller = TtsPlaybackController(bridge)
 
+    /** 试听一句桥：发声经系统 TTS 适配器注入，不改当前阅读位置。 */
+    private val previewBridge = TtsPreviewBridge(SystemTtsPreviewSpeaker(bridge))
+
+    /** 驾驶模式状态控制器：进度快照 / 遮罩文案 / 大按钮动作转发到内核。 */
+    private val driveController = DriveModeController()
+
+    /** 专注闭环控制器：计时 / 结算 / 摘要快照转发到内核。 */
+    private val focusController = FocusSessionController()
+
     // —— 面板快照状态（Compose 状态，主线程读写）——
     private var panelOpen by mutableStateOf(false)
     private var issue by mutableStateOf<TtsBoundaryMessage?>(null)
@@ -95,6 +109,7 @@ class TtsReaderHost(private val activity: Activity) {
         controller.onIssue = { issueType, detail ->
             issue = TtsBoundary.describe(issueType, detail)
             engineDead = true
+            controller.markListenUnavailable()
         }
     }
 
@@ -146,6 +161,7 @@ class TtsReaderHost(private val activity: Activity) {
     fun release() {
         if (released) return
         released = true
+        previewBridge.stopPreview()
         controller.release()
         bridge.shutdown()
         onSegmentHighlight = null
@@ -163,12 +179,14 @@ class TtsReaderHost(private val activity: Activity) {
             override fun onReady() {
                 engineReady = true
                 engineDead = false
+                controller.reportEngineAvailability(hasEngine = true, voicePackOk = true, initOk = true)
             }
 
             override fun onIssue(issue: TtsIssue, detail: String) {
                 this@TtsReaderHost.issue = TtsBoundary.describe(issue, detail)
                 // 任一引擎 / 语言边界未解除前动作收口，避免空念；横幅指引用户去系统设置补齐。
                 engineDead = true
+                controller.markListenUnavailable()
             }
         })
     }
@@ -186,16 +204,25 @@ class TtsReaderHost(private val activity: Activity) {
         controller.setSpeed(next)
     }
 
-    private fun panelState(): TtsPanelUiState = TtsPanelUiState(
-        playing = playing,
-        currentIndex = currentIndex,
-        segmentCount = segmentCount,
-        speed = speed,
-        remainingMs = remainingMs,
-        issue = issue,
-        segmentPreview = currentSegment?.text,
-        actionsEnabled = engineReady && !engineDead,
-    )
+    private fun panelState(): TtsPanelUiState {
+        val driveSnap = driveController.snapshot()
+        val focusSnap = focusController.snapshot()
+        return TtsPanelUiState(
+            playing = playing,
+            currentIndex = currentIndex,
+            segmentCount = segmentCount,
+            speed = speed,
+            remainingMs = remainingMs,
+            issue = issue,
+            segmentPreview = currentSegment?.text,
+            actionsEnabled = engineReady && !engineDead,
+            listenLabel = controller.listenState.label,
+            trackOverflowHint = controller.activeTrackSet?.overflowHint,
+            driveMaskedTitle = if (driveSnap.active) driveSnap.maskedTitle else null,
+            focusSummary = if (focusSnap.phase == FocusPhase.SELECTING) null else focusSnap.summary,
+            previewEnabled = engineReady && !engineDead,
+        )
+    }
 
     private fun panelActions() = TtsPanelActions(
         onPlayPause = { playPause() },
@@ -203,7 +230,41 @@ class TtsReaderHost(private val activity: Activity) {
         onNext = { controller.next() },
         onSpeedIncrease = { adjustSpeed(0.1f) },
         onSpeedDecrease = { adjustSpeed(-0.1f) },
+        onPreview = { previewCurrentSentence() },
+        onDriveToggle = { toggleDrive() },
+        onFocusEnd = { endFocus() },
     )
+
+    /** 试听一句：快照当前位置后试播当前句；失败由内核静默跳过，不改阅读位置。 */
+    private fun previewCurrentSentence() {
+        if (released || engineDead) return
+        val segment = currentSegment ?: return
+        previewBridge.capturePosition(currentIndex)
+        if (previewBridge.prepare(segment.text, speed, null)) {
+            previewBridge.speakPreview()
+        }
+    }
+
+    /** 驾驶模式进出切换；退出先进入确认态，取消留驾驶态由后续确认弹窗承接。 */
+    private fun toggleDrive() {
+        if (released) return
+        val snap = driveController.snapshot()
+        if (snap.active) {
+            driveController.exitRequest()
+        } else {
+            // 进度快照取 0：本面板不持有播放进度毫秒；内核进入时保存、退出确认后原样回传，不丢进度。
+            driveController.enter(0L)
+        }
+    }
+
+    /** 专注结束确认：运行中请求结束并结算；未开始 / 取消继续由内核态收口。 */
+    private fun endFocus() {
+        if (released) return
+        if (focusController.focusSession.phase == FocusPhase.RUNNING) {
+            focusController.requestEnd()
+            focusController.end(confirmed = true)
+        }
+    }
 
     // —— 覆盖层视觉（绢帛磨砂 + 暖金描边，与面板同口径，自绘不跨目录取组件）——
 

@@ -8,9 +8,12 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -23,13 +26,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import io.legado.app.help.book.MapTrioPanelAssembler
+import io.legado.app.help.book.TrioPanel
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.No3DRuntimeState
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.chrono.EraAnchorResult
+import io.legado.app.help.data.DataAssets
 import io.legado.app.help.place.PlaceDict
 import io.legado.app.help.place.PlaceGeo
 import io.legado.app.help.sensor.GyroBridge
@@ -83,6 +90,9 @@ class PlaceMapActivity : AppCompatActivity() {
 
         val name = intent.getStringExtra("name").orEmpty()
 
+        // 事件层 tssv 原文：四要素面板就近 / 归并事件用；缺件返 null，面板事件清单落空清单，不崩。
+        val eventsText = DataAssets.readText("map/events/events.tssv")
+
         val wlat = intent.getDoubleExtra("wlat", Double.NaN)
         val wlng = intent.getDoubleExtra("wlng", Double.NaN)
         val isWorld = !wlat.isNaN() && !wlng.isNaN()
@@ -122,6 +132,7 @@ class PlaceMapActivity : AppCompatActivity() {
                         target = terrainTarget,
                         mode = layerMode,
                         notice = terrainNotice,
+                        panel = null,
                         onBattle = ::openBattle,
                         onSwitchLayer = { layerMode = it },
                         onTerrainUnavailable = ::onTerrainUnavailable,
@@ -139,6 +150,9 @@ class PlaceMapActivity : AppCompatActivity() {
         val candidates = PlaceDict.find(name, year)
         val hit = PlaceDict.defaultOf(candidates) ?: candidates.firstOrNull()
         val geo = hit?.geo ?: hit?.placeId?.let { PlaceGeo.of(it) }
+
+        // 四要素面板：地点 + 人物 + 事件 + 原典出处；查无此地回落未收录卡，不弹空。
+        val panel = MapTrioPanelAssembler.assemble(hit, eventsText, hit?.source.label.orEmpty())
 
         when {
             hit == null -> {
@@ -239,6 +253,7 @@ class PlaceMapActivity : AppCompatActivity() {
                     target = terrainTarget,
                     mode = layerMode,
                     notice = terrainNotice,
+                    panel = panel,
                     onBattle = ::openBattle,
                     onSwitchLayer = { layerMode = it },
                     onTerrainUnavailable = ::onTerrainUnavailable,
@@ -371,6 +386,7 @@ private fun PlaceMapScreen(
     target: TerrainTarget?,
     mode: TerrainLayerMode,
     notice: String?,
+    panel: TrioPanel?,
     onBattle: () -> Unit,
     onSwitchLayer: (TerrainLayerMode) -> Unit,
     onTerrainUnavailable: (String) -> Unit,
@@ -423,6 +439,14 @@ private fun PlaceMapScreen(
             )
             LayerChip(label = "推演", active = false, accent = true, onClick = onBattle)
         }
+
+        // 四要素面板：地点 / 人物 / 事件 / 原典出处，底部浮卡；未收录走兜底句，不弹空卡。
+        if (panel != null) {
+            TrioPanelCard(
+                panel = panel,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
     }
 }
 
@@ -453,5 +477,70 @@ private fun LayerChip(
                 fontSize = 13.sp,
             ),
         )
+    }
+}
+
+/**
+ * 四要素面板浮卡：地点名 + 沿革 / 人物 / 事件 / 原典出处；清单为空不画空段，
+ * 未收录挂兜底句；所有文案直取 [TrioPanel] 条目字段，不在画面层补造出处。
+ */
+@Composable
+private fun TrioPanelCard(
+    panel: TrioPanel,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .fillMaxWidth()
+            .background(ComponentTokens.bgSurface, RoundedCornerShape(ComponentTokens.sheetRadius))
+            .border(1.dp, ComponentTokens.colorDivider, RoundedCornerShape(ComponentTokens.sheetRadius))
+            .padding(14.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (panel.missing) {
+                BasicText(
+                    text = panel.message,
+                    style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 13.sp),
+                )
+            } else {
+                panel.place?.let { place ->
+                    BasicText(
+                        text = place.name,
+                        style = TextStyle(
+                            color = ComponentTokens.textPrimary,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                        ),
+                    )
+                    if (place.note.isNotBlank()) {
+                        BasicText(
+                            text = place.note,
+                            style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 13.sp),
+                        )
+                    }
+                }
+                panel.persons.forEach { person ->
+                    val role = person.role
+                    BasicText(
+                        text = "人物 · ${person.name}${if (role.isNotBlank()) "（$role）" else ""}",
+                        style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 13.sp),
+                    )
+                }
+                panel.events.forEach { event ->
+                    val chapter = event.chapter
+                    BasicText(
+                        text = "事件 · ${event.title}${if (chapter.isNotBlank()) "（$chapter）" else ""}",
+                        style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 13.sp),
+                    )
+                }
+                if (panel.citation.isNotBlank()) {
+                    BasicText(
+                        text = "出处：${panel.citation}",
+                        style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 12.sp),
+                    )
+                }
+            }
+        }
     }
 }

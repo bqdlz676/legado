@@ -69,6 +69,16 @@ data class TtsPanelUiState(
      * 播放与语速按钮一并禁用；面板仍展示边界横幅指引。
      */
     val actionsEnabled: Boolean = true,
+    /** 听文字 → 转文字链路文案（朗读中 / 文字阅读 / 不可用兜底）；null 不展示。 */
+    val listenLabel: String? = null,
+    /** 多轨上限提示；未触上限为 null。 */
+    val trackOverflowHint: String? = null,
+    /** 驾驶态隐私遮罩文案；非驾驶态为 null。 */
+    val driveMaskedTitle: String? = null,
+    /** 专注态摘要文案；未进入专注为 null。 */
+    val focusSummary: String? = null,
+    /** 试听入口是否可用；引擎不可用时为 false。 */
+    val previewEnabled: Boolean = true,
 )
 
 /** 面板动作槽；壳层把动作接到控制器对应方法。 */
@@ -80,6 +90,12 @@ data class TtsPanelActions(
     val onSpeedDecrease: () -> Unit,
     /** 句序号跳转；默认空实现，壳层需要句列表点跳时再接。 */
     val onJumpTo: (Int) -> Unit = {},
+    /** 试听一句：换语速 / 音色前试播当前句，不改阅读位置。 */
+    val onPreview: () -> Unit = {},
+    /** 驾驶模式进出切换。 */
+    val onDriveToggle: () -> Unit = {},
+    /** 专注结束确认；取消继续由壳层会话态收口。 */
+    val onFocusEnd: () -> Unit = {},
 )
 
 @Composable
@@ -113,9 +129,11 @@ fun TtsControlPanel(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         state.issue?.let { IssueBanner(it) }
+        TtsAuxHints(state)
         TransportRow(state, actions)
         MetaRow(state)
         SpeedRow(state, actions)
+        TtsModeRow(state, actions)
     }
 }
 

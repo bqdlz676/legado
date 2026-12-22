@@ -22,6 +22,8 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.data.appDb
+import io.legado.app.data.entities.Book
 import io.legado.app.help.ChineseDict
 import io.legado.app.help.artifact.entry.ArtifactEntry
 import io.legado.app.help.artifact.seed.ArtifactSeedTable
@@ -35,6 +37,7 @@ import io.legado.app.help.person.graph.Edge
 import io.legado.app.help.person.graph.Graph
 import io.legado.app.help.person.graph.Node
 import io.legado.app.help.person.graph.PersonGraphExtractor
+import io.legado.app.help.person.ner.NerEntryRoute
 import io.legado.app.model.ReadBook
 import io.legado.app.ui.components.InkEmptyState
 // 取色收口到组件 token：本页所有颜色只从 ComponentTokens 槽位取，禁止再内联 0x 裸色；与人物详情页同套口径。
@@ -67,6 +70,9 @@ class RelationActivity : AppCompatActivity() {
 
     /** 路由透传的当前人物名（人名气泡进关系图时带）；未带时一层切片回退提及次数最高者。 */
     private var centerName: String? = null
+
+    /** 详情页「人物」入口透传的书卷主键（[NerEntryRoute.EXTRA_BOOK_URL]）；空 = 走阅读菜单 / 气泡链路的当前书。 */
+    private var bookUrlExtra: String? = null
 
     /** Compose 展示态：抽取 / 缓存回填后驱动画布；空 = 骨架等待。 */
     private var viewState by mutableStateOf<RelationView?>(null)
@@ -110,6 +116,8 @@ class RelationActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         centerName = intent.getStringExtra("name")?.takeIf { it.isNotBlank() }
+        // 详情页人物入口按书卷主键透传；键与 [NerEntryRoute.EXTRA_BOOK_URL] 对齐，未带时回退当前阅读书。
+        bookUrlExtra = intent.getStringExtra(NerEntryRoute.EXTRA_BOOK_URL)?.takeIf { it.isNotBlank() }
         // 锚点年代：气泡路由透传优先；未带时回退共享锚点总线，供图页标注与下传人物详情。
         anchorYear = intent.getIntExtra("anchorYear", Int.MIN_VALUE)
             .takeIf { it != Int.MIN_VALUE } ?: ContextAnchor.getYear()
@@ -164,8 +172,20 @@ class RelationActivity : AppCompatActivity() {
         buildGraph()
     }
 
+    /**
+     * 书卷解析：详情页人物入口按 [NerEntryRoute.EXTRA_BOOK_URL] 透传的书卷主键查本地库；
+     * 查无 / 未透传时回退 [ReadBook.book] 当前阅读书。两类来源都为空时返回 null，由 [buildGraph] 收束页面。
+     */
+    private fun resolveBook(): Book? {
+        val url = bookUrlExtra
+        if (!url.isNullOrBlank()) {
+            runCatching { appDb.bookDao.getBook(url) }.getOrNull()?.let { return it }
+        }
+        return ReadBook.book
+    }
+
     private fun buildGraph() {
-        val book = ReadBook.book
+        val book = resolveBook()
         if (book == null) {
             Toast.makeText(this, "先打开一本书", Toast.LENGTH_SHORT).show()
             finish()

@@ -15,6 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -57,7 +59,10 @@ fun InkBookSearchPanel(
                 value = draft,
                 onValueChange = { draft = it },
                 singleLine = true,
-                modifier = Modifier.weight(1f),
+                // 无障碍：自绘输入框补文本替代，TalkBack 可播报「全书搜索输入框」。
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics { contentDescription = "全书搜索输入框" },
                 textStyle = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = ComponentTokens.fontSize14,

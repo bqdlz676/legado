@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import io.legado.app.data.entities.Book
+import io.legado.app.help.person.ner.NerEntryRoute
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.components.ComponentTokens
@@ -157,6 +158,7 @@ fun BookInfoInkScreen(
     onOriginClick: () -> Unit,
     onChangeSource: () -> Unit,
     onViewToc: () -> Unit,
+    onViewPersons: () -> Unit,
     onChangeGroup: () -> Unit,
     onKindClick: (String) -> Unit,
     onToggleIntro: () -> Unit,
@@ -226,6 +228,7 @@ fun BookInfoInkScreen(
                     onOriginClick = onOriginClick,
                     onChangeSource = onChangeSource,
                     onViewToc = onViewToc,
+                    onViewPersons = onViewPersons,
                     onChangeGroup = onChangeGroup,
                     onKindClick = onKindClick,
                     onToggleIntro = onToggleIntro,
@@ -307,6 +310,7 @@ private fun ScrollableColumn(
     onOriginClick: () -> Unit,
     onChangeSource: () -> Unit,
     onViewToc: () -> Unit,
+    onViewPersons: () -> Unit,
     onChangeGroup: () -> Unit,
     onKindClick: (String) -> Unit,
     onToggleIntro: () -> Unit,
@@ -340,6 +344,7 @@ private fun ScrollableColumn(
                 onOriginClick = onOriginClick,
                 onChangeSource = onChangeSource,
                 onViewToc = onViewToc,
+                onViewPersons = onViewPersons,
                 onChangeGroup = onChangeGroup,
             )
         }
@@ -408,6 +413,7 @@ private fun MetaBlock(
     onOriginClick: () -> Unit,
     onChangeSource: () -> Unit,
     onViewToc: () -> Unit,
+    onViewPersons: () -> Unit,
     onChangeGroup: () -> Unit,
 ) {
     Column(
@@ -483,6 +489,13 @@ private fun MetaBlock(
                 onTrailingClick = onViewToc,
             )
         }
+        // 人物入口：进既有关系图宿主（RelationActivity），按书卷主键透传；出图口径随副标题，路人不进图。
+        InfoRow(
+            label = NerEntryRoute.LABEL,
+            value = NerEntryRoute.SUBTITLE,
+            trailing = "关系图",
+            onTrailingClick = onViewPersons,
+        )
     }
 }
 

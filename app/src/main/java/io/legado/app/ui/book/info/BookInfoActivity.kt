@@ -62,6 +62,7 @@ import io.legado.app.help.book.update
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.LocalConfig
 import io.legado.app.help.http.ForegroundWebViewGate
+import io.legado.app.help.person.ner.NerEntryRoute
 import io.legado.app.help.webView.PooledWebView
 import io.legado.app.help.webView.WebProfile
 import io.legado.app.help.webView.WebJsExtensions
@@ -91,6 +92,7 @@ import io.legado.app.constant.ReadResultCodes
 import io.legado.app.ui.book.read.ink.InkReadActivity
 import io.legado.app.ui.book.search.SearchScope
 import io.legado.app.ui.book.search.SourceCompareSheetDialog
+import io.legado.app.ui.main.RelationActivity
 import io.legado.app.ui.main.bookshelf.ShelfSearchRouter
 import io.legado.app.model.SourceCallBack
 import io.legado.app.model.bookshelf.BundledBooksImporter
@@ -394,6 +396,7 @@ class BookInfoActivity :
         onOriginClick = { onOriginClick() },
         onChangeSource = { onChangeSource() },
         onViewToc = { onViewToc() },
+        onViewPersons = { onViewPersons() },
         onChangeGroup = { onChangeGroup() },
         onKindClick = { kind -> kindClick(kind) },
         onToggleIntro = { toggleIntro() },
@@ -555,6 +558,18 @@ class BookInfoActivity :
             }
         } else {
             openChapterList()
+        }
+    }
+
+    /** 人物入口：进既有关系图宿主，按书卷主键透传 [NerEntryRoute.EXTRA_BOOK_URL]；无书数据时不跳，交空态提示。 */
+    private fun onViewPersons() {
+        val book = viewModel.getBook(false)
+        if (book == null) {
+            toastOnUi(R.string.book_not_exist)
+            return
+        }
+        startActivity<RelationActivity> {
+            putExtra(NerEntryRoute.EXTRA_BOOK_URL, book.bookUrl)
         }
     }
 

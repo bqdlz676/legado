@@ -4,6 +4,7 @@ import io.legado.app.core.compute.DefaultTextNormalizer
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookGroup
 import io.legado.app.help.book.isLocal
+import io.legado.app.help.search.pinyin.PinyinBookIndex
 
 /**
  * X101 · 书架本地搜索 / 筛选纯 JVM 层（不依赖 Compose / Android，宿主单测可直接喂 `List<Book>`）。
@@ -82,21 +83,32 @@ object ShelfLocalFilter {
         DefaultTextNormalizer().normalize(raw).trim().lowercase()
 
     /**
-     * 查询词命中六字段子串：[Book.name] / [Book.author] / [Book.originName] / [Book.origin] /
-     * [Book.kind] / [Book.intro]，与旧 View 版 `Book.contains` 字段表一致；双侧规整后比较，
-     * 大小写不敏感（有意偏离旧版，见层 KDoc）；空词恒 true。
+     * 查询词命中判定：先跑六字段子串（[Book.name] / [Book.author] / [Book.originName] /
+     * [Book.origin] / [Book.kind] / [Book.intro]，与旧 View 版 `Book.contains` 字段表一致）；
+     * 子串未命中且查询为纯拉丁 / 数字串时，再走 [PinyinBookIndex] 拼音归一匹配书名 / 作者
+     * （离线可用，不依赖网络；缺音字按原字保留，不猜读音）。空词恒 true。
      * 每字段一次规整 + 一次包含判定，O(1) 内存，不建集合、不爆分配。
      */
     fun matchesQuery(book: Book, query: String): Boolean {
         val q = normalize(query)
         if (q.isEmpty()) return true
-        return normalize(book.name).contains(q)
+        if (substringHit(book, q)) return true
+        // 拉丁查询：拼音归一兜底；汉字查询不进拼音分支（汉字子串已在上一步覆盖）。
+        if (PinyinBookIndex.isLatinQuery(q)) {
+            val entry = PinyinBookIndex.BookEntry(book.name, book.author, book.originName)
+            return PinyinBookIndex.score(entry, q) >= 0
+        }
+        return false
+    }
+
+    /** 六字段子串包含：双侧规整后大小写不敏感；见层 KDoc 字段表。 */
+    private fun substringHit(book: Book, q: String): Boolean =
+        normalize(book.name).contains(q)
             || normalize(book.author).contains(q)
             || normalize(book.originName).contains(q)
             || normalize(book.origin).contains(q)
             || book.kind?.let { normalize(it).contains(q) } == true
             || book.intro?.let { normalize(it).contains(q) } == true
-    }
 
     /** 章节口径进度：与卡片同一把尺子（总章数未知时回落 0）。 */
     private fun progressOf(book: Book): Float =

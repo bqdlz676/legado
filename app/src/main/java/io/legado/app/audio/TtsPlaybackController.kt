@@ -1,6 +1,13 @@
 package io.legado.app.audio
 
 import android.speech.tts.TextToSpeech
+import io.legado.app.audio.tts.ListenChainState
+import io.legado.app.audio.tts.ListenModeStateMachine
+import io.legado.app.audio.tts.ReadAloudTrack
+import io.legado.app.audio.tts.ReadAloudTrackSet
+import io.legado.app.audio.tts.TtsFallback
+import io.legado.app.audio.tts.TtsFallbackPolicy
+import io.legado.app.audio.tts.TtsSentenceTracker
 import kotlin.math.roundToInt
 
 /**
@@ -29,6 +36,19 @@ class TtsPlaybackController(private val bridge: TtsEngineBridge) {
     private var speed = 1.0f
     /** 播放代数闸：每次播放 / 暂停 / 跳转 / 重灌正文 / 释放递增，迟到旧回调一律丢弃。 */
     private var activeGeneration = 0L
+
+    /** 句级状态跟踪器：通知 / MediaSession / 耳机回执 / 阅读高亮四处取同一句状态源。 */
+    private var tracker: TtsSentenceTracker = TtsSentenceTracker(emptyList())
+
+    /** 听文字 → 转文字链路状态机；壳层按当前态渲染横幅与入口。 */
+    private val listenMachine = ListenModeStateMachine()
+
+    /** 当前章朗读轨集合（原文 / 译文 / 注释）；未灌轨时为 null。 */
+    private var trackSet: ReadAloudTrackSet? = null
+
+    /** 引擎不可用兜底标记：true 时只显示文字高亮，不出声。 */
+    var fallbackTextOnly: Boolean = false
+        private set
 
     /** 当前句回调：参数为句段，含起止字符下标，供高亮。 */
     var onCurrentSegment: ((TtsSegment) -> Unit)? = null
@@ -99,6 +119,10 @@ class TtsPlaybackController(private val bridge: TtsEngineBridge) {
             segments = TtsSegmenter.segment(content, dictionary)
             currentIndex = 0
             playing = false
+            tracker = TtsSentenceTracker(segments)
+            listenMachine.reset()
+            trackSet = null
+            fallbackTextOnly = false
             activeGeneration++
             notifyCurrentSegment()
             notifyRemaining()
@@ -125,6 +149,12 @@ class TtsPlaybackController(private val bridge: TtsEngineBridge) {
                 return
             }
             playing = true
+            tracker.begin(currentIndex)
+            when (listenMachine.state) {
+                ListenChainState.IDLE -> listenMachine.startListen()
+                ListenChainState.READING_TEXT -> listenMachine.backToListen()
+                else -> Unit
+            }
             notifyPlaybackState()
             notifyCurrentSegment()
             notifyRemaining()
@@ -138,6 +168,7 @@ class TtsPlaybackController(private val bridge: TtsEngineBridge) {
             activeGeneration++
             bridge.stop()
             playing = false
+            tracker.pause()
             notifyPlaybackState()
         }
     }
@@ -159,6 +190,7 @@ class TtsPlaybackController(private val bridge: TtsEngineBridge) {
             activeGeneration++
             bridge.stop()
             currentIndex = index
+            tracker.begin(index)
             if (playing) {
                 val segment = currentSegment() ?: return
                 val result = bridge.speak(
@@ -202,6 +234,45 @@ class TtsPlaybackController(private val bridge: TtsEngineBridge) {
     /** 是否播放中。 */
     val isPlaying: Boolean get() = playing
 
+    /** 句级跟踪器只读快照；通知 / MediaSession / 高亮四处取同一状态源。 */
+    val sentenceTracker: TtsSentenceTracker get() = tracker
+
+    /** 听 → 转文字链路状态机快照。 */
+    val listenState: ListenModeStateMachine get() = listenMachine
+
+    /** 当前章朗读轨集合；未灌轨返回 null。 */
+    val activeTrackSet: ReadAloudTrackSet? get() = trackSet
+
+    /**
+     * 灌入本章朗读轨（原文 / 译文 / 注释）；校验失败（空轨 / 重复轨类 / 空章节标识）
+     * 回落 null，面板不渲染上限提示，不抛异常。
+     */
+    fun bindTracks(chapterUrl: String, tracks: List<ReadAloudTrack>) {
+        trackSet = ReadAloudTrackSet.create(chapterUrl, tracks).getOrNull()
+    }
+
+    /**
+     * 引擎可用性裁决：按内核三标志落 [TtsFallback]；不可用置纯文字高亮兜底标记，
+     * 并经 [onIssue] 回传对应边界。返回裁决结果供面板横幅选用。
+     */
+    fun reportEngineAvailability(hasEngine: Boolean, voicePackOk: Boolean, initOk: Boolean): TtsFallback {
+        val decision = TtsFallbackPolicy.decide(hasEngine, voicePackOk, initOk)
+        fallbackTextOnly = TtsFallbackPolicy.textOnly(decision)
+        TtsFallbackPolicy.issueOf(decision)?.let { issue ->
+            onIssue?.invoke(issue, "引擎可用性裁决=$decision")
+        }
+        return decision
+    }
+
+    /** 会话内切到看文字高亮；迁移非法时忽略。 */
+    fun showTextOnly() = listenMachine.showText()
+
+    /** 从文字高亮回到朗读；迁移非法时忽略。 */
+    fun backToListen() = listenMachine.backToListen()
+
+    /** 标记引擎不可用：链路落 UNAVAILABLE，只显示文字高亮。 */
+    fun markListenUnavailable() = listenMachine.markUnavailable()
+
     /**
      * 剩余时长估算（毫秒）：未朗读句段（含当前句整句，保守口径）字数 × 每字基准毫秒 ÷ 语速。
      * 估算值，供面板展示「约 N 分 N 秒」，不作为进度精确计时。
@@ -219,6 +290,8 @@ class TtsPlaybackController(private val bridge: TtsEngineBridge) {
         synchronized(this) {
             activeGeneration++
             playing = false
+            tracker.finish()
+            listenMachine.reset()
             bridge.stop()
             bridge.setProgressListener(null)
             onCurrentSegment = null
@@ -236,6 +309,7 @@ class TtsPlaybackController(private val bridge: TtsEngineBridge) {
         }
         val previous = currentSegment()
         currentIndex++
+        tracker.next()
         val segment = currentSegment() ?: return
         // 句段间留隙：取上一段后停顿与下一段前停顿的较大值；静音 utterance 排在句段之前。
         // 其回执 id 前缀 sil，进度解析按非 seg 忽略，不串台。

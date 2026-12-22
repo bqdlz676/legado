@@ -17,6 +17,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
@@ -27,6 +29,9 @@ import io.legado.app.ui.components.contract.ComponentSystemParams
 /**
  * InkButton 墨触基类（契约第四节）：不写 Material ripple；
  * 按压时泛朱砂 0→8% 覆盖层，120ms 回落。作为底栏按钮 / 列表项的统一基类。
+ *
+ * 无障碍：可选 [contentDescription] 挂到语义树；图标型按钮无可见文字时必须传入，
+ * 保证 TalkBack 有文本替代；默认 null 不改变既有调用点语义。
  */
 @Composable
 fun InkIconButton(
@@ -34,6 +39,7 @@ fun InkIconButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     onLongClick: (() -> Unit)? = null,
+    contentDescription: String? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -83,6 +89,9 @@ fun InkIconButton(
         )
     }
 
+    // 读屏描述：空串 / null 不挂语义，避免把空白描述念出来；描述只补文本替代，不改命中区与视觉。
+    val description = contentDescription?.takeIf { it.isNotBlank() }
+
     Box(
         modifier = modifier
             // 最小触控热区 48dp×48dp（Material 无障碍指南）：内容视觉尺寸不变，仅把命中区向外扩。
@@ -91,7 +100,11 @@ fun InkIconButton(
                 minHeight = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp,
             )
             .background(overlay, RoundedCornerShape(ComponentTokens.bubbleRadius))
-            .then(gestureModifier),
+            .then(gestureModifier)
+            .then(
+                if (description != null) Modifier.semantics { contentDescription = description }
+                else Modifier,
+            ),
     ) {
         androidx.compose.foundation.layout.Row(content = content)
     }

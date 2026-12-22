@@ -50,6 +50,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 
@@ -165,7 +167,11 @@ internal fun ShelfSearchOverlay(
                     },
                     singleLine = true,
                     // 自动聚焦 + IME Search 键提交；输入停顿后另走 [SearchDebounce] 自动检索。
-                    modifier = Modifier.weight(1f).focusRequester(focusRequester),
+                    // 无障碍：输入框补文本替代，TalkBack 可播报「搜索书籍输入框」。
+                    modifier = Modifier
+                        .weight(1f)
+                        .focusRequester(focusRequester)
+                        .semantics { contentDescription = "搜索书籍输入框" },
                     textStyle = TextStyle(
                         color = ShelfTokens.textPrimary,
                         fontSize = 16.sp,
@@ -223,12 +229,13 @@ internal fun ShelfSearchOverlay(
     }
 }
 
-/** 浮层清除叉：两笔斜线自绘，墨触无 ripple。 */
+/** 浮层清除叉：两笔斜线自绘，墨触无 ripple；图标型按钮补读屏描述「清空搜索词」。 */
 @Composable
 private fun OverlayClearButton(onClear: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .size(28.dp)
+            .semantics { contentDescription = "清空搜索词" }
             .pointerInput(Unit) {
                 detectTapGestures(onTap = { onClear() })
             },

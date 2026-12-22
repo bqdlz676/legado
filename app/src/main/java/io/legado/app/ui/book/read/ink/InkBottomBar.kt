@@ -49,6 +49,7 @@ import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
 import io.legado.app.ui2.skin.compose.LocalSkin
+import io.legado.app.ui.config.b3.A11yPreferenceBridge
 
 /**
  * 阅读底栏（契约第五节：底栏 60dp 用 Compose 全吃）。
@@ -132,7 +133,12 @@ fun InkBottomBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            BarAction("目录", onClick = onCatalog, testTag = "ll_catalog")
+            BarAction(
+                "目录",
+                onClick = onCatalog,
+                testTag = "ll_catalog",
+                description = A11yPreferenceBridge.labelFor("reader.toc", "目录"),
+            )
 
             ProgressTrack(
                 progress = clamped,
@@ -148,8 +154,9 @@ fun InkBottomBar(
                 onClick = onTts,
                 onLongClick = onTtsLongClick,
                 testTag = "ll_read_aloud",
+                description = ttsLabel,
             )
-            BarAction("更多", onClick = onMenu)
+            BarAction("更多", onClick = onMenu, description = A11yPreferenceBridge.labelFor("reader.menu", "更多"))
 
             // D27 阅读底栏最右端三态扬声器：点一下循环切 🔊/🔈/🔇，toast 浮出当前态文案。
             SfxToggleButton(
@@ -179,6 +186,7 @@ private fun BarAction(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
     testTag: String? = null,
+    description: String? = null,
 ) {
     val palette = LocalSkin.current.palette
     InkIconButton(
@@ -187,6 +195,7 @@ private fun BarAction(
             onClick()
         },
         onLongClick = onLongClick,
+        contentDescription = description,
         modifier = Modifier
             // 测试定位物：由调用方传入旧菜单条目 id，仅承载测试匹配，不改视觉/行为。
             .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
