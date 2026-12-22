@@ -74,8 +74,6 @@ object SkyCanvasRenderer {
     private var projCachePyramidSize = -1
     private var projCachePlaceholder = false
     private var backdrop: Bitmap? = null
-    /** 底图渲染落空时的纯色回落画笔；帧间复用，仅改色值，不每帧 new Paint。 */
-    private val fallbackBackdropPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     /** 加载进度金线复用画笔：帧内只改色值，不每帧 new Paint。 */
     private val progressPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     /** 地上观测金针复用画笔：帧内只改色值，样式 / 线宽保持构造默认。 */
@@ -111,13 +109,8 @@ object SkyCanvasRenderer {
             "星表校验 ${store.catalog.importAnomalies} 处异常，已回落内置兜底；点按重试" else null
         val bg = backdropRenderer.render(backdrop, sky, widthPx, heightPx, lowPower, offline)
         backdrop = bg
-        if (bg != null) {
-            canvas.drawBitmap(bg, 0f, 0f, null)
-        } else {
-            // 底图落空回落纯色夜空底：不崩、不留透明洞；色值随 token 走，不写裸黑。
-            fallbackBackdropPaint.color = skyArgb(GlobeTokens.skyNightBase)
-            canvas.drawRect(0f, 0f, widthPx, heightPx, fallbackBackdropPaint)
-        }
+        // render 签名返回非空 Bitmap：不再判空，避免「恒 true 条件」警告；纯色回落已在渲染器内部收口。
+        canvas.drawBitmap(bg, 0f, 0f, null)
         if (!projectionCacheMatches(sky, store, placeholder, widthPx, heightPx, magLimit, density)) {
             projected.clear()
             if (!layersLoaded && store != null) {

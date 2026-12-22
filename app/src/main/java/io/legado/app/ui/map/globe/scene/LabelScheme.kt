@@ -18,7 +18,12 @@ object LabelScheme {
     /** 单个地名在当前距离比下的可见透明度 0..1；都城恒为 1。 */
     fun fadeOf(place: GlobePlace, distanceRatio: Double): Float = when (place.tier) {
         PlaceTier.CAPITAL -> 1f
-        PlaceTier.NORMAL -> {
+        PlaceTier.PASS_FERRY -> {
+                if (distanceRatio >= NORMAL_LABEL_NEAR_RATIO) 0f
+                else ((NORMAL_LABEL_NEAR_RATIO - distanceRatio) / NORMAL_LABEL_NEAR_RATIO).toFloat()
+                    .coerceIn(0f, 1f)
+            }
+            PlaceTier.NORMAL -> {
             if (distanceRatio >= NORMAL_LABEL_NEAR_RATIO) 0f
             else ((NORMAL_LABEL_NEAR_RATIO - distanceRatio) / NORMAL_LABEL_NEAR_RATIO).toFloat()
                 .coerceIn(0f, 1f)

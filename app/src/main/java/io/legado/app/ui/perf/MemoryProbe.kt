@@ -4,12 +4,14 @@ import io.legado.app.ui.perf.contract.PerfTier
 import io.legado.app.ui.perf.contract.PerfTierParams
 
 /**
- * 内存三档的判定与降档映射（纯 JVM 层，读数由调用方注入）。
+ * 内存与包体红线的判定与降档映射（纯 JVM 层，读数由调用方注入）。
  *
- * 三档口径来源（三段各有出处，不许混成一句"内存别超"）：
+ * 口径来源（三段各有出处，不许混成一句"别超"）：
  *  1. 阅读缓存 60MB —— 切片-08:59-62「只保留前后各 3 章排版缓存，其余释放，峰值 ≤ 60MB」；
- *  2. 进程峰值 100MB —— 契约索引 D24 行「内存峰值 ≤100MB 三档」（定义权归 26 棒，本线只提供实测侧）；
- *  3. 内置资源 160MiB —— 契约索引 D24「包体积内置 ≤160MiB 硬上限」（超出须列明细，按需下载不受限；2026-12-16 口令放宽）。
+ *  2. 进程峰值 180MB PSS —— 总规格 §4.1「双引擎峰值 ≤180MB 硬红线」（PSS 总值，不含 GL 显存）；
+ *  3. 内置资源 25MB —— 总规格 §4.1「内置 APK ≤25MB 硬上限（不含按需下载资源）」。
+ * 〔口径冲突留痕〕旧 100MB 进程峰值 / 160MiB 内置资源为 2026-12-16 旧裁定，已由总规格
+ * 20261218 定稿取代，本件不再保留旧值。
  *
  * 为什么读数靠注入：本仓沙箱无 Android 设备，`Debug.MemoryInfo` / `Runtime` 只有真机有意义。
  * 把"取数"和"判定"拆开，判定部分就能在纯 JVM 单测里逐档断言；真机侧只做一次注入。
@@ -23,11 +25,11 @@ object MemoryProbe {
     /** 阅读缓存上限（MB）。 */
     const val READING_CACHE_LIMIT_MB: Int = 60
 
-    /** 进程峰值上限（MB）。 */
-    const val PROCESS_PEAK_LIMIT_MB: Int = 100
+    /** 进程峰值上限（MB，PSS 口径，总规格 §4.1）。 */
+    const val PROCESS_PEAK_LIMIT_MB: Int = 180
 
-    /** APK 内置资源上限（160 MiB 口径，整数 MB 档；2026-12-16 用户口令放宽）。 */
-    const val BUILTIN_ASSETS_LIMIT_MB: Int = 160
+    /** APK 内置资源上限（25MB 口径，整数 MB 档；总规格 §4.1）。 */
+    const val BUILTIN_ASSETS_LIMIT_MB: Int = 25
 
     /** 三档。 */
     enum class Kind(val label: String, val limitMb: Int) {

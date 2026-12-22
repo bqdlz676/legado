@@ -117,6 +117,29 @@ class PackStore(
     /** 摘除一片索引并写盘；未装返 false。 */
     fun remove(packId: String): Boolean = uninstall(packId)
 
+    /**
+     * LRU 淘汰：已装字节超过 [maxBytes] 时，按落位时刻从旧到新摘除非保留档位的片，
+     * 直到总量回落到上限内。保留档位（默认 P0 内置片）不参与淘汰；无可摘片时停手，
+     * 不强行摘内置片。返回被摘除的 packId 列表（旧→新顺序）。
+     */
+    fun evictLru(maxBytes: Long, keepTiers: Set<PackTier> = setOf(PackTier.P0)): List<String> {
+        ensureLoaded()
+        val evicted = ArrayList<String>()
+        var total = entries.values.sumOf { it.bytes }
+        while (total > maxBytes) {
+            val removable = entries.values
+                .filter { entry ->
+                    manifest.specs.firstOrNull { it.packId == entry.packId }?.tier !in keepTiers
+                }
+                .minByOrNull { it.installedAt }
+            if (removable == null) break
+            uninstall(removable.packId)
+            total -= removable.bytes
+            evicted.add(removable.packId)
+        }
+        return evicted
+    }
+
     /** 已装片字节合计；未登记片按 0 计。供 UI 下载前展示已占空间。 */
     fun installedSizeOf(packIds: Collection<String>): Long {
         ensureLoaded()
@@ -166,13 +189,13 @@ class PackStore(
             }
         }.getOrNull() ?: return
 
-        val root = PackJson.parse(text) as? Map<String, Any?>
-        if (root == null) {
+        val root = PackJson.obj(PackJson.parse(text))
+        if (root.isEmpty()) {
             parseError = "已装索引根节点不是 JSON 对象"
             return
         }
         for (raw in PackJson.arr(root["packs"])) {
-            val obj = raw as? Map<String, Any?> ?: continue
+            val obj = PackJson.obj(raw)
             val packId = PackJson.str(obj["packId"])?.trim().orEmpty()
             val sha = PackJson.str(obj["sha256"]).orEmpty()
             if (packId.isEmpty()) continue

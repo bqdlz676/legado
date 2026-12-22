@@ -3,6 +3,7 @@ package io.legado.app.help.gsyVideo
 import android.annotation.SuppressLint
 import android.content.Context
 import android.util.AttributeSet
+import android.util.Log
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.Surface
@@ -35,6 +36,10 @@ class VideoPlayer: StandardGSYVideoPlayer {
     constructor(context: Context?, fullFlag: Boolean?) : super(context, fullFlag) //必须的,全屏时依靠这个构建知道获取全屏布局
     constructor(context: Context?) : super(context)
     constructor(context: Context?, attrs: AttributeSet?) : super(context, attrs)
+
+    companion object {
+        private const val TAG = "VideoPlayer"
+    }
 
     private var episodeList: TextView? = null
     private var playbackSpeed: TextView? = null
@@ -369,7 +374,7 @@ class VideoPlayer: StandardGSYVideoPlayer {
                 }
             }
         } catch (e: IllegalDataException) {
-            e.printStackTrace()
+            Log.e(TAG, "弹幕数据加载失败", e)
         }
         val parser: BaseDanmakuParser = BiliDanmukuParser()
         val dataSource = loader.dataSource

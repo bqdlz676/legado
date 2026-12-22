@@ -123,7 +123,8 @@ class UnresolvedLedgerReader private constructor(
                 }
             }.getOrNull() ?: return null
 
-            val root = JsonMini.parse(indexText) as? Map<String, Any?> ?: return null
+            val root = JsonMini.obj(JsonMini.parse(indexText))
+            if (root.isEmpty()) return null
             val domains = JsonMini.obj(root["domains"])
             if (domains.isEmpty()) return null
 

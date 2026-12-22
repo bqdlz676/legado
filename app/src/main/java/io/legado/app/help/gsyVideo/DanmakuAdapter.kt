@@ -1,5 +1,6 @@
 package io.legado.app.help.gsyVideo
 
+import android.util.Log
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.text.Spannable
@@ -18,6 +19,9 @@ import java.net.URL
 import androidx.core.graphics.toColorInt
 
 class DanmakuAdapter(private val mDanmakuView: IDanmakuView?) : BaseCacheStuffer.Proxy() {
+    companion object {
+        private const val TAG = "DanmakuAdapter"
+    }
     private var mDrawable: Drawable? = null
 
 
@@ -36,9 +40,9 @@ class DanmakuAdapter(private val mDanmakuView: IDanmakuView?) : BaseCacheStuffer
                             drawable = BitmapDrawable.createFromStream(inputStream, "bitmap")
                             mDrawable = drawable
                         } catch (e: MalformedURLException) {
-                            e.printStackTrace()
+                            Log.e(TAG, "弹幕图片 URL 非法", e)
                         } catch (e: IOException) {
-                            e.printStackTrace()
+                            Log.e(TAG, "弹幕图片读取失败", e)
                         } finally {
                             IOUtils.closeQuietly(inputStream)
                         }

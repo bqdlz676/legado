@@ -77,6 +77,11 @@ object SeedAtlas {
     fun visible(distanceRatio: Double): List<Pair<GlobePlace, Float>> = places.map { p ->
         val fade = when (p.tier) {
             PlaceTier.CAPITAL -> 1f
+            PlaceTier.PASS_FERRY -> {
+                if (distanceRatio >= NORMAL_LABEL_NEAR_RATIO) 0f
+                else ((NORMAL_LABEL_NEAR_RATIO - distanceRatio) / NORMAL_LABEL_NEAR_RATIO).toFloat()
+                    .coerceIn(0f, 1f)
+            }
             PlaceTier.NORMAL -> {
                 if (distanceRatio >= NORMAL_LABEL_NEAR_RATIO) 0f
                 else ((NORMAL_LABEL_NEAR_RATIO - distanceRatio) / NORMAL_LABEL_NEAR_RATIO).toFloat()

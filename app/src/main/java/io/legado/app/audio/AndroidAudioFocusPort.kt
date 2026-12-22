@@ -1,8 +1,7 @@
 package io.legado.app.audio
 
+import android.media.AudioFocusRequest
 import android.media.AudioManager
-import androidx.media.AudioFocusRequestCompat
-import androidx.media.AudioManagerCompat
 import io.legado.app.core.port.AudioFocusPort
 import io.legado.app.core.port.FocusEvent
 import io.legado.app.core.port.FocusResult
@@ -10,11 +9,11 @@ import io.legado.app.core.port.FocusStrategy
 import io.legado.app.help.MediaHelp
 
 /**
- * [AudioFocusPort] 的 Android 生产适配器：经 [AudioManagerCompat] 申请 / 放弃音频焦点，
+ * [AudioFocusPort] 的 Android 生产适配器：经框架 AudioManager 申请 / 放弃音频焦点，
  * 系统焦点得失经 `OnAudioFocusChangeListener` 转成 [FocusEvent] 纯数据回执。
  *
  * 落点：与 D27 短音效池 [InkSoundPool] 同包；焦点请求构造复用 [MediaHelp] 既有
- * `AudioFocusRequestCompat` 构建面，不另造第二份焦点请求抽象。本适配器不做优先级裁决
+ * `AudioFocusRequest` 构建面，不另造第二份焦点请求抽象。本适配器不做优先级裁决
  * （归 core 侧 `SfxFocusDispatcher` / `SfxPriorityPolicy`），只承担平台句柄进出。
  *
  * 边界：空标识申请落 [FocusResult.Rejected]；未持有就让出落 [FocusResult.Rejected]；
@@ -31,7 +30,7 @@ class AndroidAudioFocusPort(
     private var currentStrategy: FocusStrategy = FocusStrategy.PAUSE
 
     /** 系统侧焦点请求句柄；让出时随 abandon 一并清掉。 */
-    private var focusRequest: AudioFocusRequestCompat? = null
+    private var focusRequest: AudioFocusRequest? = null
 
     private var sink: ((FocusEvent) -> Unit)? = null
 
@@ -55,8 +54,8 @@ class AndroidAudioFocusPort(
         }
         if (currentHolder == holder) return FocusResult.AlreadyHeld
 
-        val requestCompat = MediaHelp.buildAudioFocusRequestCompat(focusChangeListener)
-        val granted = AudioManagerCompat.requestAudioFocus(audioManager, requestCompat) ==
+        val requestCompat = MediaHelp.buildAudioFocusRequest(focusChangeListener)
+        val granted = audioManager.requestAudioFocus(requestCompat) ==
             AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         if (!granted) {
             return FocusResult.Rejected(holder, "系统未批准本次音频焦点申请")
@@ -71,7 +70,7 @@ class AndroidAudioFocusPort(
         if (currentHolder != holder) {
             return FocusResult.Rejected(holder, "当前未由该持有者持有，让出无效")
         }
-        focusRequest?.let { AudioManagerCompat.abandonAudioFocusRequest(audioManager, it) }
+        focusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
         sink?.invoke(FocusEvent.Released(holder))
         currentHolder = null
         focusRequest = null

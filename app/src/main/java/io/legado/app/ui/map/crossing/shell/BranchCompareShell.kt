@@ -365,9 +365,10 @@ private fun CompareCorpsRow(view: CorpsView, diff: CorpsDiff?) {
             modifier = Modifier.weight(1f),
         )
         if (highlighted) {
-            diff?.let { d ->
+            val diffValue = diff
+            if (diffValue != null) {
                 BasicText(
-                    text = d.fields.joinToString("·") { it.label },
+                    text = diffValue.fields.joinToString("·") { it.label },
                     style = TextStyle(color = Color(CrossingTokens.brandGold), fontSize = 11.sp),
                     modifier = Modifier.alpha(highlightAlpha),
                 )

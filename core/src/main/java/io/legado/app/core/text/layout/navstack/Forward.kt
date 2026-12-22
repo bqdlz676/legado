@@ -43,6 +43,8 @@ object Forward {
 
         if (forward.isEmpty()) {
             val exhausted = stats?.noteForwardEmpty() ?: false
+            // stats 静态类型仍为 NavStackStats?：exhausted 是由 Elvis 推出的局部 Boolean，
+            // Kotlin 不会把“exhausted 为真”反推为 stats 非空，两个分支都保留安全调用。
             if (exhausted) stats?.recordExhausted() else stats?.recordEmptyStack()
             stats?.sampleDepth(back, forward)
             return ForwardResult(

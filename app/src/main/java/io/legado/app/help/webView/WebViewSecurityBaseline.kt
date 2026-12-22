@@ -18,6 +18,17 @@ import io.legado.app.help.security.SecurityAudit
 enum class WebProfile { RemoteSource, LocalAsset, LocalEditor }
 
 /**
+ * JS 桥授权结论。
+ *
+ * - [Allowed]：该桥在当前剖面白名单内，可绑定；[scopeNote] 为用途说明。
+ * - [Denied]：该桥不在当前剖面授权集内，禁止绑定；[reason] 说明是未知桥还是剖面越界。
+ */
+sealed interface BridgePermission {
+    data class Allowed(val scopeNote: String) : BridgePermission
+    data class Denied(val reason: String) : BridgePermission
+}
+
+/**
  * WebView 统一安全基线入口。
  *
  * 现状（main 快照）：WebSettings 与 scheme 拦截散落在 BackstageWebView、WebViewPool、
@@ -25,7 +36,8 @@ enum class WebProfile { RemoteSource, LocalAsset, LocalEditor }
  * VideoPlayerActivity 八处，混合内容 ALLOW、content 访问常开、第三方 cookie 未收口、未知 scheme
  * 外跳不留痕。本对象把可统一的设置收口到一处，场景差异通过 [WebProfile] 显式声明，例外必须写明理由。
  *
- * 硬边界：本基线不替换各场景既有的 JS 业务桥，不改书源解析引擎；既有桥按 [BRIDGE_WHITELIST] 逐个登记用途。
+ * 硬边界：本基线不替换各场景既有的 JS 业务桥，不改书源解析引擎；既有桥按 [BRIDGE_WHITELIST]
+ * 逐个登记用途，并按 [BRIDGE_PROFILE_SCOPE] 收窄到对应剖面，越界剖面一律拒绑。
  */
 object WebViewSecurityBaseline {
 
@@ -37,6 +49,7 @@ object WebViewSecurityBaseline {
     const val RULE_BRIDGE = "R-WV-BRIDGE-01"
     const val RULE_SCHEME = "R-WV-SCHEME-01"
     const val RULE_SSL = "R-WV-SSL-01"
+    const val RULE_HOST = "R-WV-HOST-01"
 
     // endregion
 
@@ -60,12 +73,26 @@ object WebViewSecurityBaseline {
     )
 
     /**
+     * 桥的剖面授权集：桥只能在登记的剖面绑定，跨剖面即越界拒绑。
+     * 书源解析豁免只覆盖 [WebProfile.RemoteSource] 的四个运行时桥；本地剖面不得借书源桥放开宿主能力。
+     */
+    private val BRIDGE_PROFILE_SCOPE: Map<WebProfile, Set<String>> = mapOf(
+        WebProfile.RemoteSource to setOf("nameBasic", "nameJava", "nameSource", "nameCache"),
+        WebProfile.LocalAsset to setOf("GyroBridge"),
+        WebProfile.LocalEditor to setOf("EditorDraft"),
+    )
+
+    /** 本地剖面允许回连的主机：仅空主机（asset 同源）/ 回环地址；远程主机一律拒。 */
+    private val LOCAL_ALLOWED_HOSTS = setOf("localhost", "127.0.0.1", "::1")
+
+    /**
      * 统一施加 WebSettings 基线。
      *
      * @param settings 目标 WebView 的 settings
      * @param profile 场景剖面
      * @param tag 场景定位标签，用于证据回源
      */
+    @Suppress("DEPRECATION") // 旧 file/Universal 访问开关在新系统上为只读 no-op；保留关闭口径兜底旧版本
     fun apply(settings: WebSettings, profile: WebProfile, tag: String) {
         // JS 开关：三类剖面既有业务都需要脚本（书源规则、地图脚本、编辑器文档），不在这里砍 JS。
         settings.javaScriptEnabled = true
@@ -130,33 +157,62 @@ object WebViewSecurityBaseline {
     }
 
     /**
+     * 桥授权判定（纯字符串口径，可在纯 JVM 单测复用）：
+     * 桥必须同时落在全局白名单与当前剖面授权集内，才允许绑定。
+     */
+    fun bridgePermission(profile: WebProfile, bridgeName: String): BridgePermission {
+        val purpose = BRIDGE_WHITELIST[bridgeName]
+            ?: return BridgePermission.Denied("未登记的 JS 桥，禁止绑定：$bridgeName")
+        val allowed = BRIDGE_PROFILE_SCOPE[profile].orEmpty()
+        if (bridgeName in allowed) {
+            return BridgePermission.Allowed(purpose)
+        }
+        return BridgePermission.Denied("桥 $bridgeName 不属于剖面 $profile 的授权集，越界拒绑")
+    }
+
+    /**
      * 登记一个已绑定的 JS 桥。白名单内记录用途；不在白名单的桥记录 WARN 供复核。
+     * 越出剖面授权集的桥按 WARN 记录（与 [bridgePermission] 同口径），不得静默放行。
      *
      * @param tag 场景标签
      * @param bridgeName 页面侧桥名（随机名桥传宿主类别名）
+     * @param profile 场景剖面；旧调用点默认 [WebProfile.RemoteSource]，本地剖面场景必须显式传入
      */
-    fun auditBridge(tag: String, bridgeName: String) {
-        val purpose = BRIDGE_WHITELIST[bridgeName]
-        if (purpose != null) {
-            SecurityAudit.record(
+    fun auditBridge(tag: String, bridgeName: String, profile: WebProfile = WebProfile.RemoteSource) {
+        when (val permission = bridgePermission(profile, bridgeName)) {
+            is BridgePermission.Allowed -> SecurityAudit.record(
                 level = AuditLevel.INFO,
                 area = "webview",
                 source = tag,
                 field = bridgeName,
                 ruleId = RULE_BRIDGE,
-                excerpt = purpose,
-                message = "JS 桥已登记：$purpose",
+                excerpt = permission.scopeNote,
+                message = "JS 桥已登记：${permission.scopeNote}",
             )
-        } else {
-            SecurityAudit.record(
+            is BridgePermission.Denied -> SecurityAudit.record(
                 level = AuditLevel.WARN,
                 area = "webview",
                 source = tag,
                 field = bridgeName,
                 ruleId = RULE_BRIDGE,
-                excerpt = "未登记的 JS 桥",
-                message = "JS 桥 $bridgeName 不在白名单，需确认用途后补登记",
+                excerpt = permission.reason,
+                message = "JS 桥 $bridgeName 未通过剖面授权：${permission.reason}",
             )
+        }
+    }
+
+    /**
+     * 主机口径（纯字符串判定，可在纯 JVM 单测复用）：
+     * - [WebProfile.RemoteSource]：书源解析豁免，http/https 远程主机非空即放行（主机白名单仍归网络层与源校验）；
+     * - [WebProfile.LocalAsset] / [WebProfile.LocalEditor]：只允许空主机（asset 同源）与回环地址，
+     *   任何远程主机一律拒，避免本地页面借 WebView 外联。
+     */
+    fun isHostAllowed(profile: WebProfile, host: String?): Boolean {
+        val normalized = host?.trim()?.lowercase().orEmpty()
+        return when (profile) {
+            WebProfile.RemoteSource -> normalized.isNotEmpty()
+            WebProfile.LocalAsset, WebProfile.LocalEditor ->
+                normalized.isEmpty() || normalized in LOCAL_ALLOWED_HOSTS
         }
     }
 
@@ -173,14 +229,26 @@ object WebViewSecurityBaseline {
     }
 
     /**
+     * 纯字符串 scheme 分类（不触 Uri，便于单测）：
+     * http/https → Load；legado/yuedu → InternalImport；其余 → Blocked 口径。
+     */
+    fun schemeDecision(scheme: String?): SchemeDecision {
+        return when (scheme?.lowercase()) {
+            "http", "https" -> SchemeDecision.Load
+            "legado", "yuedu" -> SchemeDecision.InternalImport
+            else -> SchemeDecision.ExternalConfirm(Uri.EMPTY)
+        }
+    }
+
+    /**
      * 对导航 URL 做 scheme 分类并留痕。
      * 既有场景的外跳确认弹窗 / 内部导入路由保持不变；本方法只统一判定口径与证据记录。
      */
     fun classify(uri: Uri, tag: String): SchemeDecision {
-        return when (uri.scheme?.lowercase()) {
-            "http", "https" -> SchemeDecision.Load
-            "legado", "yuedu" -> SchemeDecision.InternalImport
-            else -> {
+        return when (schemeDecision(uri.scheme)) {
+            SchemeDecision.Load -> SchemeDecision.Load
+            SchemeDecision.InternalImport -> SchemeDecision.InternalImport
+            is SchemeDecision.ExternalConfirm -> {
                 SecurityAudit.record(
                     level = AuditLevel.WARN,
                     area = "webview",

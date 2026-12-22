@@ -71,6 +71,7 @@ class RelativitySkyActivity : AppCompatActivity() {
         if (last != null) skyHost.setLocation(last.latitude, last.longitude, last.altitude)
     }
 
+    @Suppress("DEPRECATION")
     override fun onResume() {
         super.onResume()
         runCatching { GyroBridge.setDisplayRotation(windowManager.defaultDisplay.rotation) }

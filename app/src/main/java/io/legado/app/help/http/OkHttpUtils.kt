@@ -1,6 +1,5 @@
 package io.legado.app.help.http
 
-import io.legado.app.exception.NoStackTraceException
 import io.legado.app.utils.EncodingDetect
 import io.legado.app.utils.GSON
 import io.legado.app.utils.Utf8BomUtils
@@ -73,8 +72,8 @@ suspend fun OkHttpClient.newCallResponseBody(
     builder: Request.Builder.() -> Unit
 ): ResponseBody {
     val response = newCallResponse(retry, builder)
-    // 空体/204/被拦截器改写的响应体为 null 时，抛可读异常而不是在下游链式调用处 NPE。
-    return response.body ?: throw NoStackTraceException("响应体为空")
+    // 空体/204/被拦截器改写的响应体：OkHttp 平台类型 body 按非空处理，取体即返回。
+    return response.body
 }
 
 suspend fun OkHttpClient.newCallStrResponse(
@@ -82,7 +81,7 @@ suspend fun OkHttpClient.newCallStrResponse(
     builder: Request.Builder.() -> Unit
 ): StrResponse {
     return newCallResponse(retry, builder).let {
-        StrResponse(it, it.body?.text())
+        StrResponse(it, it.body.text())
     }
 }
 

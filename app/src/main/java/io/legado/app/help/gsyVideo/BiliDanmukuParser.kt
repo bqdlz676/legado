@@ -1,5 +1,6 @@
 package io.legado.app.help.gsyVideo
 
+import android.util.Log
 import android.graphics.Color
 import android.text.TextUtils
 import master.flame.danmaku.danmaku.model.AlphaValue
@@ -23,6 +24,7 @@ import java.util.Locale
 
 class BiliDanmukuParser : BaseDanmakuParser() {
     companion object {
+        private const val TAG = "BiliDanmukuParser"
         private const val TRUE_STRING = "true"
         init {
             System.setProperty("org.xml.sax.driver", "org.xmlpull.v1.sax2.Driver")
@@ -41,9 +43,9 @@ class BiliDanmukuParser : BaseDanmakuParser() {
                 xmlReader.parse(InputSource(source.data()))
                 return contentHandler.result
             } catch (e: SAXException) {
-                e.printStackTrace()
+                Log.e(TAG, "弹幕 XML 解析失败", e)
             } catch (e: IOException) {
-                e.printStackTrace()
+                Log.e(TAG, "弹幕数据读取失败", e)
             }
         }
 
@@ -147,7 +149,7 @@ class BiliDanmukuParser : BaseDanmakuParser() {
                             textArr[i] = jsonArray.getString(i)
                         }
                     } catch (e: JSONException) {
-                        e.printStackTrace()
+                        Log.e(TAG, "特殊弹幕 JSON 解析失败", e)
                     }
 
                     if (textArr == null || textArr.size < 5 || TextUtils.isEmpty(textArr[4])) {

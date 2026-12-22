@@ -17,7 +17,7 @@ class ArtifactSchemaAlignmentTest {
     @Test
     fun everyRegistrationPointsToKnownTable() {
         val offenders = ArtifactRegistry.entityRegistrations
-            .filter { reg -> reg.schemaTable?.let { !ArtifactSchema.isKnownTable(it) } ?: true }
+            .filter { reg -> !ArtifactSchema.isKnownTable(reg.schemaTable) }
         assertEquals(emptyList<String>(), offenders.map { it.id })
     }
 
@@ -30,7 +30,7 @@ class ArtifactSchemaAlignmentTest {
         val newTableNames = ArtifactSchema.NEW_TABLES.map { it.name }
         val offenders = mutableListOf<String>()
         for (reg in ArtifactRegistry.entityRegistrations) {
-            val table = reg.schemaTable ?: continue
+            val table = reg.schemaTable
             for (type in reg.schemaTypes) {
                 val legal = if (table in newTableNames) {
                     ArtifactSchema.isValidType(table, type)

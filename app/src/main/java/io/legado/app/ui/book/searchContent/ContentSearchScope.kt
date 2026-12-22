@@ -48,7 +48,8 @@ internal fun directionalContentSearchText(
 }
 
 /** Holds at most 96 context characters, never a chapter in IntentData or a result list. */
-data class ContentSearchAnchor internal constructor(
+// 构造器对外可见：internal 主构造会经由生成的 copy() 暴露，触发告警。
+data class ContentSearchAnchor constructor(
     val chapterIndex: Int,
     val inTitle: Boolean,
     val position: Int,

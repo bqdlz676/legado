@@ -1,7 +1,6 @@
 package io.legado.app.help.artifact
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -205,7 +204,6 @@ class ArtifactAssetIndexTest {
         assertInstanceOf(ArtifactAssetLookup.InsufficientData::class.java, blank)
         assertInstanceOf(ArtifactAssetLookup.InsufficientData::class.java, spaces)
         assertTrue((blank as ArtifactAssetLookup.InsufficientData).reason.isNotBlank())
-        assertFalse(blank is ArtifactAssetLookup.UnknownEntry)
     }
 
     @Test
@@ -241,7 +239,6 @@ class ArtifactAssetIndexTest {
 
         assertInstanceOf(ArtifactAssetLookup.InsufficientData::class.java, result)
         assertTrue((result as ArtifactAssetLookup.InsufficientData).reason.isNotBlank())
-        assertFalse(result is ArtifactAssetLookup.NoAsset)
     }
 
     @Test

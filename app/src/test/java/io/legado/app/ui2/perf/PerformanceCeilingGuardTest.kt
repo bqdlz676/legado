@@ -54,36 +54,34 @@ class PerformanceCeilingGuardTest {
         assertEquals(16f, ChronoTokens.FRAME_BUDGET_MS, 0.0f)
     }
 
-    // ───────────────────── 二、内存三档与缓存上限 ─────────────────────
+    // ───────────────────── 二、内存红线与缓存上限 ─────────────────────
 
     @Test
-    fun `内存过档线 100MB 对齐切片21 27`() {
-        // 切片-21 L27：「≤100MB 过」；MemoryGate.kt:58。
-        assertEquals(100.0, MemoryGate.PASS_LIMIT_MB, 0.0)
+    fun `内存红线 180MB PSS 对齐总规格 4 1`() {
+        // 总规格 §4.1：「双引擎峰值 ≤180MB 硬红线」；MemoryGate.kt。旧 100/120MB 三档已作废。
+        assertEquals(180.0, MemoryGate.PASS_LIMIT_MB, 0.0)
     }
 
-    @Test
-    fun `内存打回线 120MB 对齐切片21 27`() {
-        // 切片-21 L27：「>120MB 打回」；MemoryGate.kt:61。
-        assertEquals(120.0, MemoryGate.REJECT_LIMIT_MB, 0.0)
-    }
+    // 〔口径交接〕InkTokens.MEMORY_PEAK_PASS_MB / MEMORY_PEAK_WARN_MB 仍在阅读域旧三档
+    // 100/120MB，属 ui/book/read/ink 域，不在本槽文件域；阅读域槽收口 InkTokens 后，本对断言
+    // 需同步改为 180MB PSS 单档。此处保留对未改源的等值断言，避免编译期悬空引用。
 
     @Test
-    fun `内存过档线 100MB InkTokens 对齐切片21 27`() {
-        // 切片-21 L27：三档判定；InkTokens.kt:285。
+    fun `内存过档线 InkTokens 旧三档留痕`() {
+        // 交接留痕：InkTokens.kt:285；阅读域收口后删除本对断言。
         assertEquals(100.0, InkTokens.MEMORY_PEAK_PASS_MB, 0.0)
     }
 
     @Test
-    fun `内存打回线 120MB InkTokens 对齐切片21 27`() {
-        // 切片-21 L27：三档判定；InkTokens.kt:285。
+    fun `内存打回线 InkTokens 旧三档留痕`() {
+        // 交接留痕：InkTokens.kt:285；阅读域收口后删除本对断言。
         assertEquals(120.0, InkTokens.MEMORY_PEAK_WARN_MB, 0.0)
     }
 
     @Test
-    fun `进程峰值 100MB 对齐切片21 27`() {
-        // 切片-21 L27：过档线 ≤100MB；MemoryProbe.kt:27。
-        assertEquals(100, MemoryProbe.PROCESS_PEAK_LIMIT_MB)
+    fun `进程峰值 180MB PSS 对齐总规格 4 1`() {
+        // 总规格 §4.1：峰值 PSS ≤180MB；MemoryProbe.kt。
+        assertEquals(180, MemoryProbe.PROCESS_PEAK_LIMIT_MB)
     }
 
     @Test
@@ -93,9 +91,9 @@ class PerformanceCeilingGuardTest {
     }
 
     @Test
-    fun `内置资源 160MiB 对齐切片21 2`() {
-        // 切片-21 L2：「包体积 ≤160MiB」；MemoryProbe.kt:30。
-        assertEquals(160, MemoryProbe.BUILTIN_ASSETS_LIMIT_MB)
+    fun `内置资源 25MB 对齐总规格 4 1`() {
+        // 总规格 §4.1：「内置 APK ≤25MB」；MemoryProbe.kt。
+        assertEquals(25, MemoryProbe.BUILTIN_ASSETS_LIMIT_MB)
     }
 
     // ───────────────────── 三、章节缓存半径与预取 ─────────────────────

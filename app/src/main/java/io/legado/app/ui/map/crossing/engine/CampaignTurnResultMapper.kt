@@ -40,13 +40,14 @@ object CampaignTurnResultMapper {
         // 空快照兜底：判据按部署回合处理；列表不得为 null，BGM 侧直接调 isNotEmpty。
         val turn = snapshot?.turn ?: 0
         val events = snapshot?.events.orEmpty().map { it.toFiredEvent() }
-        val winnerSide = snapshot?.winnerSide
-        val victory = if (winnerSide != null) {
+        // 先落一个非空本地引用：胜方存在即证明快照非空，下方去掉多余安全调用，避免「非空接收者再 ?.」警告。
+        val snapshotNonNull = snapshot
+        val victory = if (snapshotNonNull != null && snapshotNonNull.winnerSide != null) {
             VictoryResult(
-                winner = winnerSide,
+                winner = snapshotNonNull.winnerSide,
                 // type 透传快照终局状态名；SimEngine 侧 type 仅作展示，胜败分流只认 winner。
-                type = snapshot?.status?.name ?: "ONGOING",
-                description = "战役结束：胜方 $winnerSide",
+                type = snapshotNonNull.status?.name ?: "ONGOING",
+                description = "战役结束：胜方 ${snapshotNonNull.winnerSide}",
             )
         } else {
             null

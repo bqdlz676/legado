@@ -27,6 +27,7 @@ import io.legado.app.ui.config.ConfigTag
 import io.legado.app.ui.config.themelist.ThemeListSheet
 import io.legado.app.ui.config.settings.NumberPickerSheet
 import io.legado.app.ui.config.settings.NumberTarget
+import io.legado.app.core.font.FontScalePreset
 import io.legado.app.ui.config.settings.ColorSwatchRow
 import io.legado.app.ui.config.settings.SettingGroup
 import io.legado.app.ui.config.settings.SettingList
@@ -92,9 +93,20 @@ fun ThemeSection(actions: SectionActions) {
                     }
                 },
                 ValueRow(stringRes(R.string.font_scale), stringRes(R.string.font_scale_summary)) {
-                    val scale = context.getPrefInt(PreferKey.fontScale, 0).takeIf { it > 0 } ?: 10
+                    // READ-FONT-01：滑杆按七档+特大离散预设出档；旧 8..16 口径就近落档，
+                    // 落盘仍写旧整数倍率（×10），不破坏既有读取链路。
+                    val legacy = context.getPrefInt(PreferKey.fontScale, 0).takeIf { it > 0 } ?: 10
+                    val presetIndex = FontScalePreset.indexFromLegacy(legacy)
                     if (numberExit.canOpen) {
-                        numberTarget = NumberTarget(R.string.font_scale, 8, 16, scale) { context.putPrefInt(PreferKey.fontScale, it) }
+                        numberTarget = NumberTarget(
+                            R.string.font_scale,
+                            0,
+                            FontScalePreset.PRESETS.lastIndex,
+                            presetIndex,
+                        ) { idx ->
+                            val multiplier = FontScalePreset.presetAt(idx).multiplier
+                            context.putPrefInt(PreferKey.fontScale, (multiplier * 10).toInt())
+                        }
                         numberExit.open()
                     }
                 },

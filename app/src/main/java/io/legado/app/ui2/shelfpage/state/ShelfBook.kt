@@ -17,7 +17,8 @@ package io.legado.app.ui2.shelfpage.state
  * @param progress 阅读进度原始入参；对外读 [progress] 为归一后值。
  * @param unread 未读章数原始入参；对外读 [unread] 为收敛后值。
  */
-data class ShelfBook private constructor(
+// 构造器对外可见：非公开主构造会经由生成的 copy() 暴露，触发告警；归一仍在属性读取时完成。
+data class ShelfBook constructor(
     val id: String,
     val title: String,
     val author: String,

@@ -5,6 +5,7 @@ import android.content.Context
 import android.media.AudioManager
 import android.os.Build
 import android.os.Message
+import android.util.Log
 import android.view.Surface
 import android.view.SurfaceControl
 import androidx.core.net.toUri
@@ -25,6 +26,7 @@ import java.util.concurrent.ConcurrentHashMap
 @UnstableApi
 class ExoPlayerManager : BasePlayerManager() {
     companion object {
+        private const val TAG = "ExoPlayerManager"
         private const val SURFACE_CONTROL_NAME = "surfacedemo"
 
         // R65：已 prepare / 已播放媒体的采样探针表，key 为播放地址；供闸门解析器按 URL 回查。
@@ -111,7 +113,7 @@ class ExoPlayerManager : BasePlayerManager() {
                 mediaPlayer?.setSurface(dummySurface)
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.e(TAG, "播放器初始化失败", e)
         }
         initSuccess(model)
     }
@@ -133,7 +135,7 @@ class ExoPlayerManager : BasePlayerManager() {
             try {
                 mediaPlayer?.setSpeed(speed, 1f)
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.e(TAG, "播放器倍速设置失败", e)
             }
         }
     }

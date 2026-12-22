@@ -185,7 +185,8 @@ class CampaignScenarioTest {
 }
 """
         val harness = CampaignController.load(harnessJson, null)
-        repeat(siege.trigger.turn!!) { harness.step() }
+        val triggerTurn = requireNotNull(siege.trigger.turn) { "围城触发回合缺失" }
+        repeat(triggerTurn) { harness.step() }
 
         val logs = harness.saveBranch().eventLog.map { it.text }
         assertTrue("事件日志应包含「${siege.reason}」条目：$logs",

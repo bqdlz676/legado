@@ -1,12 +1,12 @@
+@file:Suppress("DEPRECATION") // 旧 media compat 会话层收口：焦点请求已升级到框架 AudioFocusRequest；会话动作常量沿用旧 compat 常量
 package io.legado.app.help
 
 import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.support.v4.media.session.PlaybackStateCompat
-import androidx.media.AudioAttributesCompat
-import androidx.media.AudioFocusRequestCompat
-import androidx.media.AudioManagerCompat
 import io.legado.app.R
 import splitties.systemservices.audioManager
 
@@ -34,25 +34,27 @@ object MediaHelp {
             or PlaybackStateCompat.ACTION_SET_SHUFFLE_MODE
             or PlaybackStateCompat.ACTION_SET_CAPTIONING_ENABLED)
 
-    fun buildAudioFocusRequestCompat(
-        audioFocusChangeListener: AudioManager.OnAudioFocusChangeListener
-    ): AudioFocusRequestCompat {
-        val mPlaybackAttributes = AudioAttributesCompat.Builder()
-            .setUsage(AudioAttributesCompat.USAGE_MEDIA)
-            .setContentType(AudioAttributesCompat.CONTENT_TYPE_MUSIC)
+    /**
+     * 构造音频焦点请求（框架 AudioFocusRequest，minSdk 26 等价 API；不再走 compat 包装）。
+     */
+    fun buildAudioFocusRequest(
+        audioFocusChangeListener: AudioManager.OnAudioFocusChangeListener,
+    ): AudioFocusRequest {
+        val playbackAttributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_MEDIA)
+            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
             .build()
-        return AudioFocusRequestCompat.Builder(AudioManagerCompat.AUDIOFOCUS_GAIN)
-            .setAudioAttributes(mPlaybackAttributes)
+        return AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(playbackAttributes)
             .setOnAudioFocusChangeListener(audioFocusChangeListener)
             .build()
     }
 
-
     /**
-     * @return 音频焦点
+     * @return 音频焦点是否获批
      */
-    fun requestFocus(focusRequest: AudioFocusRequestCompat): Boolean {
-        val request = AudioManagerCompat.requestAudioFocus(audioManager, focusRequest)
+    fun requestFocus(focusRequest: AudioFocusRequest): Boolean {
+        val request = audioManager.requestAudioFocus(focusRequest)
         return request == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
     }
 

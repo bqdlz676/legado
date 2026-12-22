@@ -297,6 +297,7 @@ class PlaceMapActivity : AppCompatActivity() {
         return web
     }
 
+    @Suppress("DEPRECATION")
     override fun onResume() {
         super.onResume()
         // 切回前台重申领；地形层 / 空数据分支 WebView 未附着，不申领传感器，省功耗（N5 持牌口径）

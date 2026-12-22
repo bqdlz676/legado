@@ -334,4 +334,42 @@ object PreferKey {
      * true 时共享 OkHttp 客户端放行自签 / 旧证书，仅用于兼容存量旧书源；存在中间人风险。
      */
     const val trustAllCerts = "trustAllCerts"
+
+    // ── 槽2 阅读交互补齐（§6.0/6.3/6.6/6.7）：新逻辑先接好再落键，不留旧格式兼容层 ──
+
+    /** 减弱动效总开关（FEED-THEME-01）：开启后翻页/高亮动画退化为静态切换。 */
+    const val reduceMotion = "reduceMotion"
+
+    /** 手动覆盖深色态（FEED-THEME-01 优先级状态机：手动 > 定时 > 跟随系统）；空串表示未手动覆盖。 */
+    const val themeManualOverride = "themeManualOverride"
+
+    /** 定时深色策略开关（FEED-THEME-01 NightWatchService 口径）。 */
+    const val themeScheduledEnabled = "themeScheduledEnabled"
+
+    /** 无障碍：大字模式开关（PRIV-ACCESS-01）。 */
+    const val a11yLargeText = "a11yLargeText"
+
+    /** 无障碍：高对比模式开关（PRIV-ACCESS-01）。 */
+    const val a11yHighContrast = "a11yHighContrast"
+
+    /** 无障碍：减弱动效开关（PRIV-ACCESS-01，与 reduceMotion 同源落盘）。 */
+    const val a11yReduceMotion = "a11yReduceMotion"
+
+    /** 无障碍：读屏播报开关（PRIV-ACCESS-01）。 */
+    const val a11yReadAloud = "a11yReadAloud"
+
+    /** 书架三分关系持久化（READ-SHELF-01：正在读/稍后再读/追更，JSON map）。 */
+    const val shelfRelation = "shelfRelation"
+
+    /** 批注/书评草稿持久化（READ-DRAFT-01，JSON map）。 */
+    const val draftStore = "draftStore"
+
+    /** 书内分域搜索历史（READ-SEARCH-01，JSON list）。 */
+    const val readSearchHistory = "readSearchHistory"
+
+    /** 图片分享待录入队列（NAV-IMPORT-01，OCR 缺位时的兜底落点）。 */
+    const val importManualQueue = "importManualQueue"
+
+    /** 桌面组件刷新幂等 token（WIDGET-HOME-01，同 token 两次刷新产物一致）。 */
+    const val widgetRefreshToken = "widgetRefreshToken"
 }

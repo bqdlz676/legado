@@ -216,7 +216,7 @@ class ChineseDictTest {
             val hit = ChineseDict.wordAt(text, pad)
             assertNotNull("词目 $word 应命中", hit)
             requireNotNull(hit)
-            assertEquals(word, hit!!.word)
+            assertEquals(word, hit.word)
             assertTrue("词长须在 2~5 之间", hit.end - hit.start in 2..5)
             assertTrue(hit.meaning.isNotBlank())
             assertTrue(hit.source.isNotBlank())

@@ -1,3 +1,4 @@
+@file:Suppress("DEPRECATION") // 旧 media compat 会话层收口：MediaSessionCompat / PlaybackStateCompat 等沿用旧 compat 包装，无框架等价落点；焦点请求已升级框架 API
 package io.legado.app.service
 
 import android.annotation.SuppressLint
@@ -8,6 +9,7 @@ import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF
 import android.os.Build
@@ -20,7 +22,6 @@ import androidx.annotation.OptIn
 import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
-import androidx.media.AudioFocusRequestCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -139,8 +140,8 @@ class AudioPlayService : BaseService(),
             setReferenceCounted(false)
         }
     }
-    private val mFocusRequest: AudioFocusRequestCompat by lazy {
-        MediaHelp.buildAudioFocusRequestCompat(this)
+    private val mFocusRequest: AudioFocusRequest by lazy {
+        MediaHelp.buildAudioFocusRequest(this)
     }
     private val exoPlayer: ExoPlayer by lazy {
         ExoPlayerHelper.createHttpExoPlayer(this)
@@ -985,8 +986,7 @@ class AudioPlayService : BaseService(),
      * 放弃音频焦点
      */
     private fun abandonFocus() {
-        @Suppress("DEPRECATION")
-        audioManager.abandonAudioFocus(this)
+        audioManager.abandonAudioFocusRequest(mFocusRequest)
     }
 
 }

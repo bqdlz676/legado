@@ -63,9 +63,11 @@ data class ImportRowUi(
 )
 
 /** LiveData → Compose 状态桥：既有 VM 的 LiveData 不动解析/落库逻辑，只在视图侧订阅。 */
+@Suppress("DEPRECATION") // 迁移到 lifecycle-runtime-compose 需新增依赖，本槽不扩依赖，暂留旧入口并收窄抑制范围
 @Composable
 fun <T> rememberLiveDataState(live: LiveData<T>, initial: T): State<T> {
     val owner = LocalLifecycleOwner.current
+    // owner 取不到时回退静态初值，不把可空 owner 传进 observe。
     if (owner == null) return remember { mutableStateOf(initial) }
     return produceState(initialValue = initial, live, owner) {
         val observer = Observer<T> { value = it }

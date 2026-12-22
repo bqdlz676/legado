@@ -90,11 +90,19 @@ class DemTerrainElevation private constructor(
             data: IntArray?,
             bbox: Bbox = DEFAULT_BBOX,
         ): DemTerrainElevation {
-            val valid = width > 0 && height > 0 && data != null &&
-                data.size == width * height &&
-                bbox.north > bbox.south && bbox.east > bbox.west
+            if (data == null) {
+                return DemTerrainElevation(
+                    width = width.coerceAtLeast(0),
+                    height = height.coerceAtLeast(0),
+                    data = IntArray(0),
+                    bbox = bbox,
+                    degraded = true,
+                )
+            }
             val source = data
-            if (!valid || source == null) {
+            val valid = width > 0 && height > 0 && source.size == width * height &&
+                bbox.north > bbox.south && bbox.east > bbox.west
+            if (!valid) {
                 return DemTerrainElevation(
                     width = width.coerceAtLeast(0),
                     height = height.coerceAtLeast(0),

@@ -114,9 +114,11 @@ class EventsShardLoader(
 
     /** 解析分片正文 events 段；根节点非对象返 null，交由调用方落 ParseFailure。 */
     private fun parseEvents(text: String): List<EventRecord>? {
-        val root = EventsJson.parse(text) as? Map<String, Any?> ?: return null
+        val root = EventsJson.obj(EventsJson.parse(text))
+        if (root.isEmpty()) return null
         return EventsJson.arr(root["events"]).mapNotNull { raw ->
-            val o = raw as? Map<String, Any?> ?: return@mapNotNull null
+            val o = EventsJson.obj(raw)
+            if (o.isEmpty()) return@mapNotNull null
             EventRecord(
                 book = EventsJson.str(o["book"]),
                 chapter = EventsJson.str(o["chapter"]),

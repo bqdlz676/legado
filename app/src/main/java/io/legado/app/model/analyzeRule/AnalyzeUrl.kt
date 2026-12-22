@@ -17,7 +17,6 @@ import io.legado.app.constant.AppPattern
 import io.legado.app.data.entities.BaseSource
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
-import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.CacheManager
 import io.legado.app.help.ConcurrentRateLimiter
 import io.legado.app.help.JsExtensions
@@ -543,7 +542,7 @@ class AnalyzeUrl(
                         else -> get(urlNoQuery, encodedQuery)
                     }
                 }.let {
-                    val isXml = it.raw.body?.contentType()?.toString()
+                    val isXml = it.raw.body.contentType()?.toString()
                         ?.matches(AppPattern.xmlContentTypeRegex) == true
                     if (isXml && it.body?.trim()?.startsWith("<?xml", true) == false) {
                         StrResponse(it.raw, "<?xml version=\"1.0\"?>" + it.body)
@@ -698,7 +697,7 @@ class AnalyzeUrl(
             return it
         }
         val response = getResponseAwait()
-        val body = response.body ?: throw NoStackTraceException("响应体为空")
+        val body = response.body
         try {
             return body.bytes()
         } finally {
@@ -721,7 +720,7 @@ class AnalyzeUrl(
             return ByteArrayInputStream(it)
         }
         val response = getResponseAwait()
-        val body = response.body ?: throw NoStackTraceException("响应体为空")
+        val body = response.body
         val stream = body.byteStream()
         // 流关闭链上挂回 Response：调用方只关流即可同时释放响应与连接，口径不依赖 OkHttp 实现细节。
         return object : FilterInputStream(stream) {

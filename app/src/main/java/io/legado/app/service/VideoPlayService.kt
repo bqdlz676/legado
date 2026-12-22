@@ -1,3 +1,4 @@
+@file:Suppress("DEPRECATION") // 旧 media compat 会话层收口：MediaSessionCompat / PlaybackStateCompat 等沿用旧 compat 包装，无框架等价落点
 package io.legado.app.service
 
 import android.animation.ObjectAnimator

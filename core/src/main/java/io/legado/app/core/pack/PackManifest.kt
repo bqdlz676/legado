@@ -15,6 +15,9 @@ import java.nio.charset.StandardCharsets
  * @param requires 前置片 packId 列表；前置未就绪则本片推迟。
  * @param memberDigests 成员相对路径 → 成员字节 SHA-256 小写 hex（打包链逐件流式算）；
  *     旧清单缺该字段为空表，读侧按「未做成员摘要比对」处理，不崩、不把在场可读记成摘要完好。
+ * @param schemaVersion 清单条目的 schema 版本；缺省 [CURRENT_SCHEMA]，读侧按版本识别废弃字段。
+ * @param deprecated 该片是否已废弃；废弃片不参与规划与下载，已装片走回滚 / 淘汰口径。
+ * @param deprecationReason 废弃原因（留痕给体检页）；未废弃为 null。
  */
 data class PackSpec(
     val packId: String,
@@ -25,17 +28,26 @@ data class PackSpec(
     val minCoreVersion: String,
     val requires: List<String>,
     val memberDigests: Map<String, String> = emptyMap(),
-)
+    val schemaVersion: Int = CURRENT_SCHEMA,
+    val deprecated: Boolean = false,
+    val deprecationReason: String? = null,
+) {
+    /** 该片是否可参与规划：未废弃才可用。 */
+    val usable: Boolean get() = !deprecated
+}
 
 /**
  * 数据包清单载入结果。
  *
  * 为什么保留 [parseError] 而不是失败抛异常：清单在首启可能尚未下发 / 被截断，
  * 此时内核必须落空清单继续开机，把「清单解析失败」留痕给体检页，而不是崩在启动链上。
+ *
+ * @param schema 清单根节点 schema 版本；缺字段为 null，读侧按 [PackSpec.schemaVersion] 兜底。
  */
 data class PackManifest(
     val specs: List<PackSpec>,
     val parseError: String?,
+    val schema: Int? = null,
 ) {
     /** 清单可读且解析完成；false 表示缺失 / 畸形，全部查询落空。 */
     val available: Boolean get() = parseError == null
@@ -46,6 +58,9 @@ data class PackManifest(
     companion object {
         /** 清单在资产根下的固定路径；与打包链发布台账口径一致。 */
         const val MANIFEST_PATH: String = "data_packs/manifest.json"
+
+        /** 当前读侧识别的清单 schema 版本；旧清单缺 schema_version 时按此兜底。 */
+        const val CURRENT_SCHEMA: Int = 1
 
         /** 空清单占位：[available]=false，所有规划落空。 */
         fun empty(parseError: String?): PackManifest = PackManifest(emptyList(), parseError)
@@ -63,13 +78,15 @@ data class PackManifest(
                 }
             }.getOrNull() ?: return empty("清单文件缺失：$MANIFEST_PATH")
 
-            val root = PackJson.parse(text) as? Map<String, Any?>
-                ?: return empty("清单根节点不是 JSON 对象")
+            val root = PackJson.obj(PackJson.parse(text))
+            if (root.isEmpty()) return empty("清单根节点不是 JSON 对象")
 
+            val rootSchema = PackJson.num(root["schema_version"] ?: root["schema"])?.toInt()
             val rawEntries = PackJson.arr(root["packs"].takeIf { it != null } ?: root["entries"])
             val specs = ArrayList<PackSpec>()
             for (raw in rawEntries) {
-                val obj = raw as? Map<String, Any?> ?: continue
+                val obj = PackJson.obj(raw)
+                if (obj.isEmpty()) continue
                 val packId = PackJson.str(obj["pack_id"] ?: obj["packId"])?.trim().orEmpty()
                 val tier = PackTier.fromWire(PackJson.str(obj["tier"]))
                 val sha = PackJson.str(obj["sha256"])?.trim().orEmpty()
@@ -86,6 +103,10 @@ data class PackManifest(
                     }.toMap()
                 val requires = PackJson.arr(obj["requires"])
                     .mapNotNull { PackJson.str(it)?.trim()?.takeIf { id -> id.isNotEmpty() } }
+                val schemaVersion = PackJson.num(obj["schema_version"] ?: obj["schemaVersion"])
+                    ?.toInt() ?: CURRENT_SCHEMA
+                val deprecated = PackJson.bool(obj["deprecated"])
+                val deprecationReason = PackJson.str(obj["deprecation_reason"] ?: obj["deprecationReason"])
                 specs.add(
                     PackSpec(
                         packId = packId,
@@ -96,10 +117,13 @@ data class PackManifest(
                         minCoreVersion = PackJson.str(obj["min_core_version"] ?: obj["minCoreVersion"]).orEmpty(),
                         requires = requires,
                         memberDigests = memberDigests,
+                        schemaVersion = schemaVersion,
+                        deprecated = deprecated,
+                        deprecationReason = deprecationReason,
                     ),
                 )
             }
-            return PackManifest(specs, null)
+            return PackManifest(specs, null, rootSchema)
         }
     }
 }
@@ -119,13 +143,18 @@ internal object PackJson {
     }
 
     /** 取对象视图：非对象返空表。 */
+    @Suppress("UNCHECKED_CAST")
     fun obj(value: Any?): Map<String, Any?> = value as? Map<String, Any?> ?: emptyMap()
 
     /** 取数组视图：非数组返空表。 */
+    @Suppress("UNCHECKED_CAST")
     fun arr(value: Any?): List<Any?> = value as? List<Any?> ?: emptyList()
 
     /** 取字符串：非字符串返 null。 */
     fun str(value: Any?): String? = value as? String
+
+    /** 取布尔：非布尔返 false。 */
+    fun bool(value: Any?): Boolean = value is Boolean && value
 
     /** 取数值：兼容 Double / Int / Long，非数值返 null。 */
     fun num(value: Any?): Double? = when (value) {

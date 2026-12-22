@@ -114,7 +114,7 @@ private fun DrawScope.drawArrow(arrow: BattleArrow, proj: ReplayProjection, nowM
             val ctrl = Offset((start.x + end.x) / 2 + perp.x, (start.y + end.y) / 2 + perp.y)
             arcPath.reset()
             arcPath.moveTo(start.x, start.y)
-            arcPath.quadraticBezierTo(ctrl.x, ctrl.y, end.x, end.y)
+            arcPath.quadraticTo(ctrl.x, ctrl.y, end.x, end.y)
             drawPath(arcPath, color.copy(alpha = 0.85f), style = baseStroke)
             arrowHead(ctrl, end, color)
         }

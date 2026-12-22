@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>加载超时</title>
+  <style>
+    /* 内置超时错误页（NAV-WEBVIEW-01）：纯静态内联样式，不引外部资源、不挂 JS bridge。 */
+    html, body { margin: 0; padding: 0; background: #F7F1E6; color: #3A3126; }
+    .wrap { max-width: 480px; margin: 0 auto; padding: 48px 24px; text-align: center; }
+    .mark { width: 40px; height: 40px; margin: 0 auto 20px; border-radius: 50%;
+      border: 1.5px solid #3E6B8B; }
+    h1 { font-size: 18px; font-weight: 600; margin: 0 0 12px; }
+    p { font-size: 14px; line-height: 1.7; margin: 0 0 8px; color: #6B5D4A; }
+    .hint { margin-top: 20px; font-size: 13px; color: #8B6914; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="mark"></div>
+    <h1>加载超时</h1>
+    <p>网络较慢，页面未能在限定时间内加载完成。</p>
+    <p class="hint">可切换省流模式后重试，或更换书源。</p>
+  </div>
+</body>
+</html>

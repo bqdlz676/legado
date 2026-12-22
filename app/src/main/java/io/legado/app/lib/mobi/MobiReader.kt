@@ -1,6 +1,7 @@
 package io.legado.app.lib.mobi
 
 import android.os.ParcelFileDescriptor
+import android.util.Log
 import io.legado.app.lib.mobi.entities.ExthRecordType
 import io.legado.app.lib.mobi.entities.KF8Header
 import io.legado.app.lib.mobi.entities.MobiEntryHeaders
@@ -14,6 +15,7 @@ import java.nio.ByteBuffer
 import java.nio.charset.Charset
 
 class MobiReader {
+
 
     fun readMobi(pfd: ParcelFileDescriptor): MobiBook {
         val pdbFile = PDBFile(pfd)
@@ -37,7 +39,7 @@ class MobiReader {
                     kf8BoundaryOffset = boundary
                     isKF8 = true
                 } catch (e: Exception) {
-                    e.printStackTrace()
+                    Log.e(TAG, "Mobi KF8 边界记录解析失败", e)
                 }
             }
         }
@@ -158,6 +160,7 @@ class MobiReader {
     }
 
     companion object {
+        private const val TAG = "MobiReader"
         val exthRecordTypeMap = mapOf(
             100 to ExthRecordType("creator", "string", true),
             101 to ExthRecordType("publisher"),

@@ -159,7 +159,8 @@ class Pathfinder(
         val enemySet = enemies.map { it.position }.toSet()
 
         while (open.isNotEmpty()) {
-            val current = open.poll()
+            // poll() 可空：先短路接住，下游 current 即非空，避免对 Node? 调成员报可空调用警告。
+            val current = open.poll() ?: continue
             if (current.key in closed) continue
             closed += current.key
             val cur = decode(current.key, n)

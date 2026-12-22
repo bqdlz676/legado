@@ -53,9 +53,10 @@ class StrongholdWireTest {
 
         val bonus = controller.strongholdBonusFor("a")
         assertNotNull("据点应有占据方裁决条目", bonus)
-        assertFalse("首回合未达据守阈值，增益不得生效", bonus!!.qualified)
-        assertEquals("未达阈值防御系数回落 1.0", 1.0, bonus!!.defenseCoefficient, 1e-9)
-        assertEquals("未达阈值疲劳缓解回落 0.0", 0.0, bonus!!.fatigueRelief, 1e-9)
+        val b = checkNotNull(bonus)
+        assertFalse("首回合未达据守阈值，增益不得生效", b.qualified)
+        assertEquals("未达阈值防御系数回落 1.0", 1.0, b.defenseCoefficient, 1e-9)
+        assertEquals("未达阈值疲劳缓解回落 0.0", 0.0, b.fatigueRelief, 1e-9)
 
         // 归属 / 计数与活表一致：投影不改写两张据点表。
         assertEquals(1, branch.captureHold.size)

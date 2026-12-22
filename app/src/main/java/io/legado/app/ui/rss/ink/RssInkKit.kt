@@ -423,7 +423,8 @@ fun stripHtmlToText(html: String?): String {
     return runCatching {
         val doc = Jsoup.parse(html)
         doc.select("script,style,noscript").remove()
-        val body = doc.body() ?: return ""
+        // body() 返回非空 Element，去掉恒左非空的 Elvis 兜底。
+        val body = doc.body()
         body.wholeText()
             .replace(Regex("\\r\\n?"), "\n")
             .replace(Regex("[ \\t]+"), " ")

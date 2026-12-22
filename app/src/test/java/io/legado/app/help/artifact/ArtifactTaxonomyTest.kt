@@ -2,7 +2,6 @@ package io.legado.app.help.artifact
 
 import io.legado.app.help.artifact.ArtifactTaxonomy.Companion.resolveByAliasIndex
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -162,9 +161,6 @@ class ArtifactTaxonomyTest {
         val deity = ArtifactCategory.DEITY.toTaxonomyAssignment()
         assertInstanceOf(CategoryAssignment.Extension::class.java, deity)
         assertTrue((deity as CategoryAssignment.Extension).reason.isNotBlank())
-
-        assertFalse(allusion is CategoryAssignment.Mapped)
-        assertFalse(deity is CategoryAssignment.Mapped)
     }
 
     @Test

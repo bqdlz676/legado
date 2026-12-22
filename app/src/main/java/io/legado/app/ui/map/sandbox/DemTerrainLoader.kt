@@ -120,6 +120,7 @@ object DemTerrainLoader {
                     }
                 }
 
+                @Suppress("DEPRECATION")
                 override fun onLowMemory() {
                     DemTerrainCache.clear()
                 }

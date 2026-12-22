@@ -67,6 +67,7 @@ import kotlinx.coroutines.withContext
  * 进度订阅控制器单片流与 [PackRuntime.progress] 批次流，按 packId 对齐到对应行；失败 / 边界结论
  * 优先展示本次操作返回文案，其次回落 [PackRuntime.lastError]。所有颜色取自 `LocalSkin.current.palette`。
  */
+@Suppress("DEPRECATION") // 迁移到 lifecycle-runtime-compose 需新增依赖，本槽不扩依赖，暂留旧入口并收窄抑制范围
 @Composable
 fun DataStoreScreen(
     onBack: () -> Unit,
@@ -160,7 +161,7 @@ fun DataStoreScreen(
     LaunchedEffect(Unit) { refresh() }
 
     // 跨页回读：他页重跑体检后本页 Resume 时重新拉取最近一轮报告摘要与清单；
-    // owner 取不到不订阅，Composition 释放随 onDispose 摘观察者，不留泄漏引用。
+    // Composition 释放随 onDispose 摘观察者，不留泄漏引用。
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -169,6 +170,7 @@ fun DataStoreScreen(
                 refresh()
             }
         }
+        // LocalLifecycleOwner.current 可空；取不到 owner 时不订阅，避免空引用崩溃。
         if (lifecycleOwner != null) lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             if (lifecycleOwner != null) lifecycleOwner.lifecycle.removeObserver(observer)

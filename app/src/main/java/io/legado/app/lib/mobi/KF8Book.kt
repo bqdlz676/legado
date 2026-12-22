@@ -1,5 +1,6 @@
 package io.legado.app.lib.mobi
 
+import android.util.Log
 import io.legado.app.lib.mobi.entities.FdstHeader
 import io.legado.app.lib.mobi.entities.Fragment
 import io.legado.app.lib.mobi.entities.KF8Pos
@@ -24,6 +25,7 @@ class KF8Book(
     kf8BoundaryOffset: Int,
     resourceStart: Int
 ) : MobiBook(pdbFile, headers, kf8BoundaryOffset, resourceStart) {
+
 
     private var fdstTableStarts: IntArray? = null
     private var fdstTableEnds: IntArray? = null
@@ -253,7 +255,7 @@ class KF8Book(
                 fdstTableEnds!![i] = fdstBuffer.readUInt32()
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.e(TAG, "KF8 FDST 表解析失败", e)
         }
     }
 
@@ -265,6 +267,7 @@ class KF8Book(
     }
 
     companion object {
+        private const val TAG = "KF8Book"
         val kindlePosRegex = "kindle:pos:fid:(\\w+):off:(\\w+)".toRegex()
         val kindleResourceRegex =
             "kindle:(flow|embed):(\\w+)(?:\\?mime=(\\w+/[-+.\\w]+))?".toRegex()

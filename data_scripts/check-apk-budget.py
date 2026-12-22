@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""D24 / F-05 包体棘轮门禁：APK 体积「只许降不许升」，160 MiB 仅作目标值（2026-12-16 用户口令放宽至 160 MiB）。
+"""D24 / F-05 包体棘轮门禁：APK 体积「只许降不许升」，25MB 为目标硬上限（总规格 §4.1）。
 
 规格回源：
-  - docs/落文-模块契约索引.md:219：「③包体积内置 ≤160MiB 硬上限（超出须列明细说明砍哪个资源，
-    按需下载资源不受限，F-05）」。
-  - docs/落文-规格切片/切片-21-架构层.md:25：「内置体积（dex+so+assets+res 内置部分）≤160MiB」。
+  - 总规格 §4.1：「内置 APK ≤25MB 硬上限（不含按需下载资源）」；超出须列明细说明砍哪个资源。
+  - 旧口径留痕：2026-12-16 旧裁定曾放宽至 160MiB，20261218 融合定稿以 25MB 为准，旧 160MiB 作废。
 
-阶段口径（2026-12-15 SLIMGATE）：
-  - 当前内置仍对照 160 MiB 预算，**本阶段不按 160 MiB 判失败**；160 MiB 只作为目标值打印差距。
-  - 棘轮基线见 data_scripts/apk-budget-baseline.json：本次实测 APK 字节数高于基线（超容差）
-    才失败；低于基线放行并提示更新基线；与基线持平（容差内）放行。
-  - 2026-12-16 用户口令放宽至 160 MiB（=160×1024×1024=167,772,160 B）；等内置真正降到预算以内，再把本闸切成硬闸（本单不提前切）。
+阶段口径（2026-12-15 SLIMGATE 起沿用）：
+  - 当前内置对照 25MB 预算打印差距；棘轮基线见 data_scripts/apk-budget-baseline.json：本次实测
+    APK 字节数高于基线（超容差）才失败；低于基线放行并提示更新基线；与基线持平（容差内）放行。
+  - TARGET_BUDGET_BYTES = 25×1024×1024 = 26,214,400 B；等内置真正降到预算以内，再把本闸切成硬闸。
 
 口径（本脚本只判 APK 文件字节数，不解包、不做内置/外置资源拆分）：
   - 同时打印十进制 MB（10^6）与二进制 MiB（2^20），两套换算并列，禁止只报一种单位。
@@ -40,7 +38,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE_PATH = ROOT / "data_scripts" / "apk-budget-baseline.json"
-TARGET_BUDGET_BYTES = 160 * 1024 * 1024  # 160 MiB（=167,772,160 B）；2026-12-16 用户口令放宽至 160 MiB，目标值，本阶段不据此判失败
+TARGET_BUDGET_BYTES = 25 * 1024 * 1024  # 25MB（=26,214,400 B，1024 口径）；总规格 §4.1 内置 APK ≤25MB 硬上限，目标值，本阶段先打印差距
 DEFAULT_EPSILON_BYTES = 65536  # 元数据漂移容差（64 KiB）
 
 
@@ -127,9 +125,9 @@ def format_line(res: dict) -> str:
     gap_text = ""
     if gap is not None:
         if gap >= 0:
-            gap_text = "；距 160 MiB 目标还差 %.2f MiB" % (gap / 1_048_576)
+            gap_text = "；距 25MB 目标还差 %.2f MiB" % (gap / 1_048_576)
         else:
-            gap_text = "；超出 160 MiB 目标 %.2f MiB（目标值未切硬闸）" % (-gap / 1_048_576)
+            gap_text = "；超出 25MB 目标 %.2f MiB（目标值未切硬闸）" % (-gap / 1_048_576)
     head = "%s %s：%d B（%s / %s）[变体 %s]" % (
         res["verdict"], res["path"], res["bytes"],
         res.get("mb_dec", "-"), res.get("mib", "-"), res["variant"])
@@ -206,12 +204,12 @@ def selftest() -> int:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="D24/F-05 APK 包体棘轮门禁（只许降不许升；160 MiB 为目标值）")
+    ap = argparse.ArgumentParser(description="D24/F-05 APK 包体棘轮门禁（只许降不许升；25MB 为目标值）")
     ap.add_argument("apks", nargs="*", help="被测 APK 路径（可多个）")
     ap.add_argument("--baseline", type=Path, default=BASELINE_PATH,
                     help="棘轮基线 JSON 路径，默认 data_scripts/apk-budget-baseline.json")
     ap.add_argument("--budget-bytes", type=int, default=TARGET_BUDGET_BYTES,
-                    help="兼容旧入参：目标预算字节数，默认 160*1024*1024（仅作目标值显示，不据此判失败）")
+                    help="兼容旧入参：目标预算字节数，默认 25*1024*1024（仅作目标值显示，不据此判失败）")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args(argv)
 
@@ -250,7 +248,7 @@ def main(argv=None) -> int:
     if bad:
         print("APK-BUDGET: FAIL（%d 个 APK 高于棘轮基线；%d 个通过）" % (bad, len(args.apks) - bad))
         return 1
-    print("APK-BUDGET: PASS（%d 个 APK 未高于基线；%d 个低于基线可考虑更新基线；160 MiB 目标仅参考）"
+    print("APK-BUDGET: PASS（%d 个 APK 未高于基线；%d 个低于基线可考虑更新基线；25MB 目标仅参考）"
           % (len(args.apks), below))
     return 0
 

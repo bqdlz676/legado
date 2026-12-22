@@ -163,14 +163,14 @@ object HostBus {
 
         // Kotlin 的非空基础类型在反射里仍是原始类型，必须给装箱值，null 会直接抛。
         when (type) {
-            java.lang.Boolean.TYPE, java.lang.Boolean::class.java -> return true
-            java.lang.Byte.TYPE, java.lang.Byte::class.java -> return 1.toByte()
-            java.lang.Short.TYPE, java.lang.Short::class.java -> return 1.toShort()
-            java.lang.Integer.TYPE, java.lang.Integer::class.java -> return seeds.count
-            java.lang.Long.TYPE, java.lang.Long::class.java -> return seeds.count.toLong()
-            java.lang.Float.TYPE, java.lang.Float::class.java -> return seeds.number.toFloat()
-            java.lang.Double.TYPE, java.lang.Double::class.java -> return seeds.number
-            java.lang.Character.TYPE, java.lang.Character::class.java -> return 'a'
+            java.lang.Boolean.TYPE, Boolean::class.java -> return true
+            java.lang.Byte.TYPE, Byte::class.java -> return 1.toByte()
+            java.lang.Short.TYPE, Short::class.java -> return 1.toShort()
+            java.lang.Integer.TYPE, Int::class.java -> return seeds.count
+            java.lang.Long.TYPE, Long::class.java -> return seeds.count.toLong()
+            java.lang.Float.TYPE, Float::class.java -> return seeds.number.toFloat()
+            java.lang.Double.TYPE, Double::class.java -> return seeds.number
+            java.lang.Character.TYPE, Char::class.java -> return 'a'
         }
 
         if (type == String::class.java) return seeds.text

@@ -131,13 +131,12 @@ object VictoryProgress {
     private fun annihilate(def: VictoryDef, corps: List<Corps>): ConditionProgress {
         val target = corps.firstOrNull { it.id == def.target }
         val met = target == null || !target.alive || target.surrendered
-        val frac = when {
-            met -> 1.0
-            target == null -> 1.0
-            else -> {
-                val total = target.strength + target.losses
-                if (total <= 0.0) 0.0 else target.losses / total
-            }
+        val frac = if (target == null || met) {
+            1.0
+        } else {
+            // 上一分支已排除 target == null，这里可安全取非空目标的兵力。
+            val total = target.strength + target.losses
+            if (total <= 0.0) 0.0 else target.losses / total
         }
         val detail = when {
             target == null -> "目标不在场上"

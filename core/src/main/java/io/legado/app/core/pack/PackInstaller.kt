@@ -111,6 +111,8 @@ class PackInstaller(
                 while (entry != null) {
                     val name = safeEntryName(entry.name)
                         ?: return "压缩条目路径非法：${entry.name}"
+                    // 成员类型拦截：脚本 / 可执行 / 归档条目落暂存前拒收，不写盘。
+                    PackMemberPolicy.rejectReason(name)?.let { return it }
                     if (entry.isDirectory) {
                         disk.mkdir("$staging/$name")
                     } else {

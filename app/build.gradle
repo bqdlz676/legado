@@ -349,13 +349,41 @@ if (externalizeAssets && booksSourceDir.isDirectory()) {
     }
 }
 
+// 按需下载包台账外置（总规格 §4.1 内置 APK ≤25MB / §6.0 四层资产包）：
+// 解析 data_packs/manifest.json，把 P1/P2/P3 成员从打包视图剔除；P0 成员随内置保留。
+// 〔外置明细〕
+//   P1 外置：p1-core（ci_pinyin.bin、person.txt、zh_ci.bin）。
+//   P2 外置：p2-dict-01、p2-en-dict、p2-entity、p2-lexicon、p2-map-geo-01..08、
+//     p2-people-01..08、p2-poetry、p2-reading、p2-root-data。
+//   P3 外置：p3-books-01..113、p3-height-battle-*、p3-height-china-*、p3-height-world-*、
+//     p3-height-meta。
+// 源资产保留在 src/main/assets 不删，首启后经下载通道补齐；台账未列的内置最小集（fonts/
+// sfx/bgm/books_bundled/协议文案/js_source_template/schema.txt/ui_tokens.txt 等）照常随包。
+def packManifestFile = new File(projectDir, "src/main/assets/data_packs/manifest.json")
+def onDemandAssetExcludes = new LinkedHashSet<String>()
+if (packManifestFile.isFile()) {
+    def ledger = new groovy.json.JsonSlurper().parse(packManifestFile)
+    (ledger?.packs ?: []).each { pack ->
+        if (pack.tier != "P0") {
+            (pack.memberPaths ?: []).each { rawMember ->
+                def member = rawMember.toString()
+                onDemandAssetExcludes.add(member)
+                // 目录型成员连带排除首段前缀整目录，避免同级派生件残留进内置包。
+                def slash = member.indexOf('/')
+                if (slash > 0) onDemandAssetExcludes.add(member.substring(0, slash) + '/**')
+            }
+        }
+    }
+}
+
 def preparePackagedAssets = tasks.register("preparePackagedAssets", Sync) {
     group = "build"
-    description = "铺打包视图：assets 去掉 books/map/people/_unresolved，books 只留随包十五部 + 派生表"
+    description = "铺打包视图：assets 去掉 books/map/people/_unresolved 与台账 P1/P2/P3 成员，books 只留随包十五部 + 派生表"
     into packagedAssetsDir
-    // 1) 其余资产原样铺（web / reading / entity / topics / defaultData / fonts …）
+    // 1) 其余内置资产原样铺；台账 P1/P2/P3 成员按台账剔除（精确路径 + 首段目录前缀）
     from("$projectDir/src/main/assets") {
         exclude "books/**", "map/**", "people/**", "_unresolved/**"
+        onDemandAssetExcludes.each { exclude it }
     }
     // 2) 随包典籍十五部
     from("$projectDir/src/main/assets/books") {

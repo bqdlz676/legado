@@ -6,6 +6,7 @@ import io.legado.app.ui.map.globe.scene.CloudSpec
 import io.legado.app.ui.map.globe.scene.GlobeScene
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -59,8 +60,8 @@ class MapLayerVisibilityTest {
         assertFalse(snapshot.layerOn(MapLayer.ATMOSPHERE))
         assertTrue(snapshot.layerOn(MapLayer.CLOUD))
         // 可见性与散射参数分离：规格对象仍在，半径 / 透明度不被开关抹掉，重开逐位恢复。
-        assertTrue(snapshot.atmosphere is AtmosphereSpec)
-        assertTrue(snapshot.clouds is CloudSpec)
+        assertNotNull(snapshot.atmosphere)
+        assertNotNull(snapshot.clouds)
     }
 
     @Test

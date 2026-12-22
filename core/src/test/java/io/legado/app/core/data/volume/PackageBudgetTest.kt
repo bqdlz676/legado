@@ -6,9 +6,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * [PackageBudget] 内置包体积拆解与 ≤160MiB 判定纯函数单测（纯 JVM）。
+ * [PackageBudget] 内置包体积拆解与 ≤25MB 判定纯函数单测（纯 JVM）。
  *
- * 断言回源切片-21 §1.5/§1.6：内置（dex+so+assets+res）合计 ≤160MiB 放行；超限出明细；
+ * 断言回源总规格 §4.1：内置（dex+so+assets+res）合计 ≤25MB 放行；超限出明细；
  * 按需下载豁免资源单独成清单、不计入内置上限；负字节钳 0；同输入两次拆解一致。
  * 每条用例标注「改坏哪条生产规则会让它红」。
  */
@@ -88,10 +88,10 @@ class PackageBudgetTest {
     }
 
     @Test
-    fun `内置上限单源钉死 160 MiB`() {
-        // 红点：LIMIT_BYTES 被改回 25 MiB、或拆出第二份字节常量；2026-12-16 用户拍板放宽到 160 MiB。
-        assertEquals(160L * 1024L * 1024L, PackageBudget.LIMIT_BYTES)
-        assertEquals(167_772_160L, PackageBudget.LIMIT_BYTES)
+    fun `内置上限单源钉死 25MB`() {
+        // 红点：LIMIT_BYTES 被改回旧 160MiB 或其它数值、或拆出第二份字节常量；总规格 §4.1 为 25MB。
+        assertEquals(25L * 1024L * 1024L, PackageBudget.LIMIT_BYTES)
+        assertEquals(26_214_400L, PackageBudget.LIMIT_BYTES)
     }
 
     @Test

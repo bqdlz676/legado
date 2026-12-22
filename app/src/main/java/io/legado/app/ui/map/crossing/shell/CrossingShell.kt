@@ -133,6 +133,7 @@ fun CrossingCampaignShell(
                 }
             }
 
+            @Suppress("DEPRECATION")
             override fun onConfigurationChanged(newConfig: Configuration) = Unit
 
             override fun onLowMemory() = Unit

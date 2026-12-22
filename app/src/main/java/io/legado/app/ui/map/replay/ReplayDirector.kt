@@ -273,6 +273,7 @@ class ReplayDirector(
 
             armies = armies.map { piece ->
                 if (piece.id != event.targetId) return@map piece
+                @Suppress("REDUNDANT_ELSE_IN_WHEN")
                 when (event.action) {
                     EventAction.MORALE_CHANGE ->
                         piece.withMorale(Morale.fromLabel(event.value))

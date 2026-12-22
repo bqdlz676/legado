@@ -112,7 +112,8 @@ class TextureCache(
     private fun writeMarker(kind: TextureKind, status: AssetStatus) {
         val file = markerFile(kind) ?: return
         try {
-            if (!file.parentFile.exists()) file.parentFile.mkdirs()
+            val parent = file.parentFile
+            if (parent != null && !parent.exists()) parent.mkdirs()
             if (status.hasRealTexture) {
                 file.writeText(status.name)
             } else if (file.exists()) {

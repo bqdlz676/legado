@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.net.wifi.WifiManager
 import android.os.Bundle
@@ -22,8 +23,6 @@ import android.telephony.TelephonyManager
 import androidx.annotation.CallSuper
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.lifecycleScope
-import androidx.media.AudioFocusRequestCompat
-import androidx.media.AudioManagerCompat
 import io.legado.app.R
 import io.legado.app.base.BaseService
 import io.legado.app.constant.AppConst
@@ -247,8 +246,8 @@ abstract class BaseReadAloudService : BaseService(),
                 setReferenceCounted(false)
             }
     }
-    private val mFocusRequest: AudioFocusRequestCompat by lazy {
-        MediaHelp.buildAudioFocusRequestCompat(this)
+    private val mFocusRequest: AudioFocusRequest by lazy {
+        MediaHelp.buildAudioFocusRequest(this)
     }
     private val mediaSessionCompat by lazy {
         MediaSessionCompat(this, "readAloud")
@@ -869,7 +868,7 @@ abstract class BaseReadAloudService : BaseService(),
      * 放弃音频焦点
      */
     private fun abandonFocus() {
-        AudioManagerCompat.abandonAudioFocusRequest(audioManager, mFocusRequest)
+        audioManager.abandonAudioFocusRequest(mFocusRequest)
     }
 
     /**

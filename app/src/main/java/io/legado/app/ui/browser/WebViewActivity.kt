@@ -43,6 +43,7 @@ import io.legado.app.ui.association.OnLineImportActivity
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.ui2.skin.spec.SkinRegistry
 import io.legado.app.ui2.toolpage.ToolPageChrome
+import io.legado.app.core.webview.WebViewErrorAsset
 import io.legado.app.ui2.toolpage.ToolPageState
 import io.legado.app.ui2.toolpage.attachToolPageShell
 import io.legado.app.utils.ACache
@@ -626,11 +627,10 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
             request: WebResourceRequest?,
             error: WebResourceError?
         ) {
-            // 失败浮层：回调只回灌既有 reload；不改动证书 / 白名单 / UA / JS 桥链路。
-            pageMessage = (
-                error?.description?.takeIf { it.isNotBlank() }
-                    ?: getString(R.string.draw)
-                ).toString()
+            // 失败浮层：按内核归类出原因与下一步文案；不改动证书 / 白名单 / UA / JS 桥链路。
+            // description 平台类型为 CharSequence!，归一为 String 再传入形参 String?。
+            val errorModel = WebViewErrorAsset.modelFor(error?.description?.toString(), sslError = false)
+            pageMessage = errorModel.message.ifBlank { getString(R.string.draw) }
             pageState = ToolPageState.Error
         }
 
@@ -660,7 +660,15 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
             error: SslError?
         ) {
             WebViewSecurityBaseline.recordSslError("WebViewActivity", view?.url, error)
-            handler?.proceed()
+            // NAV-WEBVIEW-01：证书校验未通过时停止加载，不再 proceed 放行不安全内容；
+            // 停在内置错误页（重试 / 返回入口由工具页壳承接），口径见 WebViewErrorAsset.shouldProceedOnSslError。
+            if (!WebViewErrorAsset.shouldProceedOnSslError()) {
+                handler?.cancel()
+                pageMessage = WebViewErrorAsset.modelFor(null, sslError = true).message
+                pageState = ToolPageState.Error
+            } else {
+                handler?.proceed()
+            }
         }
 
     }

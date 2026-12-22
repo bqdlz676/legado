@@ -425,9 +425,11 @@ class StarCatalog internal constructor(
         pyramidNanMag.addAndGet(nanMag)
         pyramidBandMag.addAndGet(bandMag)
         pyramidDupId.addAndGet(dupId)
+        // 规整为非空 String[]：空位回落空串，避免 Array<String?> 强转 Array<String> 的 unchecked cast 警告。
+        val consOut = Array(k) { cons[it] ?: "" }
         return PyramidParsed(
             ids.copyOf(k), ra.copyOf(k), dec.copyOf(k), mag.copyOf(k),
-            bv.copyOf(k), cons.copyOf(k) as Array<String>, k,
+            bv.copyOf(k), consOut, k,
         )
     }
 

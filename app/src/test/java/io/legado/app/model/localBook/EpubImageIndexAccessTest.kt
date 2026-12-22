@@ -1,6 +1,7 @@
 package io.legado.app.model.localBook
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -31,15 +32,13 @@ class EpubImageIndexAccessTest {
         val index = emptyIndex()
 
         val ready = EpubImageIndexResult.Ready(index)
-        assertTrue(ready is EpubImageIndexResult.Ready)
         assertSame(index, ready.index)
-        assertTrue(EpubImageIndexResult.NotEpub is EpubImageIndexResult.NotEpub)
+        assertSame(EpubImageIndexResult.NotEpub, EpubImageIndexResult.NotEpub)
 
         val missing = EpubImageIndexResult.BookMissing(null)
-        assertTrue(missing is EpubImageIndexResult.BookMissing)
+        assertNull(missing.cause)
 
         val failed = EpubImageIndexResult.ReadFailed(IllegalStateException("bad epub"))
-        assertTrue(failed is EpubImageIndexResult.ReadFailed)
         assertEquals("bad epub", failed.cause?.message)
     }
 
@@ -47,7 +46,6 @@ class EpubImageIndexAccessTest {
     fun `cache result branches dispatch without throwing`() {
         val file = File("images/a.png")
         val cached = EpubImageCacheResult.Cached(file)
-        assertTrue(cached is EpubImageCacheResult.Cached)
         assertSame(file, cached.file)
         assertTrue(EpubImageCacheResult.NotFound === EpubImageCacheResult.NotFound)
     }

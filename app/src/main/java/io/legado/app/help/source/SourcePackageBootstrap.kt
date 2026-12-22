@@ -79,7 +79,7 @@ object SourcePackageBootstrap {
     private suspend fun fetchRemotePackage(): List<BookSource> {
         if (!NetworkUtils.isAvailable()) error("network unavailable")
         val response = okHttpClient.newCallResponse(2) { url(REMOTE_PACKAGE_URL) }
-        val body = response.body?.string().orEmpty()
+        val body = response.body.string().orEmpty()
         val parsed = GSON.fromJsonArray<BookSource>(body).getOrThrow()
         return parsed
             .filter { it.bookSourceUrl.isNotBlank() && it.bookSourceName.isNotBlank() }

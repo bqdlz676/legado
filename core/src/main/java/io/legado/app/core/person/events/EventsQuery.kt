@@ -75,7 +75,7 @@ class EventsQuery(
             for (event in shard.events) {
                 when {
                     heap.size < limit -> heap.add(event)
-                    heap.peek().hits < event.hits -> {
+                    (heap.peek()?.hits ?: 0) < event.hits -> {
                         heap.poll()
                         heap.add(event)
                     }

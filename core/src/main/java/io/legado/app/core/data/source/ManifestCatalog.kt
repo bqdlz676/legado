@@ -82,11 +82,12 @@ class ManifestCatalog private constructor(
                     it.readBytes().toString(StandardCharsets.UTF_8)
                 }
             }.getOrNull() ?: return empty()
-            val root = ManifestJson.parse(text) as? Map<String, Any?> ?: return empty()
+            val root = ManifestJson.obj(ManifestJson.parse(text))
+            if (root.isEmpty()) return empty()
 
             val byPath = LinkedHashMap<String, ManifestEntry>()
             for (raw in ManifestJson.arr(root["entries"])) {
-                val obj = raw as? Map<String, Any?> ?: continue
+                val obj = ManifestJson.obj(raw)
                 val path = ManifestJson.str(obj["path"]) ?: continue
                 byPath[path] = ManifestEntry(
                     path = path,
@@ -101,7 +102,7 @@ class ManifestCatalog private constructor(
 
             val byDomain = LinkedHashMap<String, DomainStat>()
             for ((key, raw) in ManifestJson.obj(root["domains"])) {
-                val obj = raw as? Map<String, Any?> ?: continue
+                val obj = ManifestJson.obj(raw)
                 byDomain[key] = DomainStat(
                     domain = key,
                     label = ManifestJson.str(obj["label"]) ?: key,
@@ -128,9 +129,11 @@ internal object ManifestJson {
     }
 
     /** 取对象视图：非对象返空表，调用侧不必先判类型。 */
+    @Suppress("UNCHECKED_CAST")
     fun obj(value: Any?): Map<String, Any?> = value as? Map<String, Any?> ?: emptyMap()
 
     /** 取数组视图：非数组返空表，调用侧不必先判类型。 */
+    @Suppress("UNCHECKED_CAST")
     fun arr(value: Any?): List<Any?> = value as? List<Any?> ?: emptyList()
 
     /** 取字符串：非字符串返 null。 */

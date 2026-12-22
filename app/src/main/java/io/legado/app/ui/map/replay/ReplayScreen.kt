@@ -136,8 +136,10 @@ fun ReplayScreenHost(
                 }
             }
 
+            @Suppress("DEPRECATION")
             override fun onConfigurationChanged(newConfig: Configuration) = Unit
 
+            @Suppress("DEPRECATION")
             override fun onLowMemory() = Unit
         }
         context.applicationContext.registerComponentCallbacks(callbacks)

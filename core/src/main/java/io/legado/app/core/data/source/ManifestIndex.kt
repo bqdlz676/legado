@@ -26,11 +26,12 @@ object ManifestIndex {
                 it.readBytes().toString(StandardCharsets.UTF_8)
             }
         }.getOrNull() ?: return emptyMap()
-        val root = ManifestJson.parse(text) as? Map<String, Any?> ?: return emptyMap()
+        val root = ManifestJson.obj(ManifestJson.parse(text))
+        if (root.isEmpty()) return emptyMap()
 
         val out = LinkedHashMap<DataDomain, MutableList<ManifestEntry>>()
         for (raw in ManifestJson.arr(root["entries"])) {
-            val obj = raw as? Map<String, Any?> ?: continue
+            val obj = ManifestJson.obj(raw)
             val path = ManifestJson.str(obj["path"]) ?: continue
             val domainRaw = ManifestJson.str(obj["domain"]) ?: continue
             val domain = DataAssetRegistry.knownDomain(domainRaw) ?: continue

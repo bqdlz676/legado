@@ -94,8 +94,8 @@ object QRCodeUtils {
                 }
             }
 
-            // 生成二维码图片的格式；分配失败时 createBitmap 可能返回 null，返回 null 让调用链按无图处理
-            val created = Bitmap.createBitmap(heightPix, heightPix, Bitmap.Config.ARGB_8888) ?: return null
+            // 生成二维码图片的格式；本 SDK 平台类型 createBitmap 按非空处理，直接取用。
+            val created = Bitmap.createBitmap(heightPix, heightPix, Bitmap.Config.ARGB_8888)
             var bitmap: Bitmap? = created
             created.setPixels(pixels, 0, heightPix, 0, 0, heightPix, heightPix)
             if (logo != null) {

@@ -14,7 +14,8 @@ package io.legado.app.audio
  * 占位期边界：真实素材未入库，键位先登记；缺资产 / 解码失败一律静默降级，
  * 不下载、不伪造音频文件（docs/路线-D27-全App音效.md:153 至 :159）。
  *
- * 待登记组（本槽不新增 `SFX_` 常量、不扩 [PLAYABLE] / [SILENT] / [ALL]）：
+ * 待登记组（收藏 / 星宿两事件键已按 §6.7 AUDIO-SFX-01 补登进 [PLAYABLE]；其余推演新语义
+ * 当前无随包 wav，专用键只在映射层归并近义键或返回 null 静音）：
  * 推演新语义（设伏 / 攻城 / 溃散 / 撤退 / 部署）当前无随包 wav，专用键只在
  * `engine/SfxCueMap.kt` 映射层归并到既有近义键或返回 null 静音；日后若为某语义
  * 立专用键，必须同批落随包 wav、同批登记注册表、同批校准 12/2/14 计数断言与
@@ -64,7 +65,13 @@ object SfxAssetKeys {
     /** 推演渡口闪光：极轻水波拍岸（50ms）（切片-23:28）。 */
     const val SFX_RIVER_CROSS = "sfx.river_cross"
 
-    /** 十二可播键全表（两项静音键不在此表）；只追加既有键，不改名。 */
+    /** 收藏成功：一记轻编钟尾音，与通用成功音区分（§6.7 AUDIO-SFX-01 收藏事件）。 */
+    const val SFX_FAVORITE = "sfx.favorite"
+
+    /** 点击星宿 / 星官 / 地图点：极轻玉磬一点（§6.7 AUDIO-SFX-01 星宿事件）。 */
+    const val SFX_STAR_CLICK = "sfx.star_click"
+
+    /** 十四可播键全表（两项静音键不在此表）；只追加既有键，不改名。 */
     val PLAYABLE: List<String> = listOf(
         SFX_TAP_BUTTON,
         SFX_PAGE_TURN,
@@ -78,6 +85,8 @@ object SfxAssetKeys {
         SFX_DELETE,
         SFX_BATTLE_CLASH,
         SFX_RIVER_CROSS,
+        SFX_FAVORITE,
+        SFX_STAR_CLICK,
     )
 
     /** 两项明确无声键；`play` 命中即安全 no-op，不触达底层池（切片-23:18/:22）。 */
@@ -86,6 +95,6 @@ object SfxAssetKeys {
         SFX_MAGNIFIER_DISMISS,
     )
 
-    /** 全表（14 项 = 12 可播 + 2 静音），供遍历与计数断言。 */
+    /** 全表（16 项 = 14 可播 + 2 静音），供遍历与计数断言。 */
     val ALL: List<String> = PLAYABLE + SILENT
 }

@@ -55,8 +55,9 @@ fun computeBubbleExtras2(
 
     val partners = sameScenePartners2(occurrences, targetName, targetChapters, partnersOf, topN)
     val prefixes = commonPrefixes2(targetName, lexiconMaxMatch)
-    val first = targetAppearances.minWith(APPEARANCE_ORDER2)?.second
-    val last = targetAppearances.maxWith(APPEARANCE_ORDER2)?.second
+    // targetAppearances 非空（由 occurrences.first 过滤而来），minWith/maxWith 返回非空，去安全调用。
+    val first = targetAppearances.minWith(APPEARANCE_ORDER2).second
+    val last = targetAppearances.maxWith(APPEARANCE_ORDER2).second
 
     return BubbleExtras2(
         sameScenePartners = partners,

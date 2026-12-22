@@ -109,22 +109,22 @@ class SyncconflictHost {
             val localEntry = localMap[key]
             val remoteEntry = remoteMap[key]
             val baseEntry = baseMap[key]
-            val changedLocal = localEntry != null && changed(localEntry, baseEntry)
-            val changedRemote = remoteEntry != null && changed(remoteEntry, baseEntry)
+            // 直接在条件里判空并调 changed()：编译器据此把条目智能转非空，避免「已判空再判空」的恒真冗余条件。
             val rec: ConflictRecord
             when {
-                changedLocal && changedRemote && localEntry != null && remoteEntry != null &&
+                localEntry != null && remoteEntry != null &&
+                    changed(localEntry, baseEntry) && changed(remoteEntry, baseEntry) &&
                     localEntry.modifiedMs != remoteEntry.modifiedMs -> {
                     val winner = if (localEntry.modifiedMs > remoteEntry.modifiedMs) "local" else "remote"
                     conflict += 1
                     sawConflict = true
                     rec = record(key, baseEntry, localEntry, remoteEntry, winner, "conflict")
                 }
-                changedLocal -> {
+                localEntry != null && changed(localEntry, baseEntry) -> {
                     localWon += 1
                     rec = record(key, baseEntry, localEntry, remoteEntry, "local", "local-fresh")
                 }
-                changedRemote -> {
+                remoteEntry != null && changed(remoteEntry, baseEntry) -> {
                     remoteWon += 1
                     rec = record(key, baseEntry, localEntry, remoteEntry, "remote", "remote-fresh")
                 }

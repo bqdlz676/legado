@@ -269,7 +269,7 @@ fun SkySheet(
 
         // 空态补编号：store 为空 / 无记录且星名表也查不到时，显式给编号，不留空白（§七.6）。
         if (noRecord && names == null) {
-            BodyRow(label = "编号", value = selectedId?.toString() ?: "—")
+            BodyRow(label = "编号", value = selectedId.toString() ?: "—")
         }
 
         // 出处 14sp / textTertiary：弱化不缩字号（§五.5）。

@@ -4,6 +4,7 @@ import io.legado.app.ui.map.crossing.model.BattleStatus
 import io.legado.app.ui.map.crossing.model.TurnSnapshot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -70,9 +71,9 @@ class SnapshotLineTest {
         assertEquals(line.hashCode(), same.hashCode())
         assertEquals(listEquivalent.hashCode(), line.hashCode())
 
-        // 内容不同不等；非 List 类型 / null 不等。
+        // 内容不同不等；非 List 类型不等。null 由非空类型保证，不再写恒 false 判空断言。
         assertFalse(line == diff)
-        assertFalse(line == null)
+        assertNotNull(line)
         assertFalse(line.equals("not-a-list" as Any?))
     }
 

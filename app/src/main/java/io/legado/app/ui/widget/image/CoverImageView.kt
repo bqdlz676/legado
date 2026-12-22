@@ -15,6 +15,7 @@ import android.text.TextPaint
 import android.text.TextUtils
 import android.text.style.RelativeSizeSpan
 import android.util.AttributeSet
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.widget.AppCompatImageView
@@ -96,6 +97,7 @@ class CoverImageView @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : AppCompatImageView(context, attrs) {
     companion object {
+        private const val TAG = "CoverImageView"
         private val nameBitmapCache by lazy { LruCache<String, Bitmap>(33) }
         private val needNameBitmap by lazy { LruCache<String, Boolean>(99) }
     }
@@ -298,7 +300,7 @@ class CoverImageView @JvmOverloads constructor(
                 postInvalidate()
             } catch (_: CancellationException) {
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.e(TAG, "封面文字位图生成失败", e)
             }
         }
     }

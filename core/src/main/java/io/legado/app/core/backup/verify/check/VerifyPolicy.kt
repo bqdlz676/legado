@@ -12,7 +12,7 @@ package io.legado.app.core.backup.verify.check
  * @property stopOnFirstFailure 为 true 时遇首个失败即停，不再继续后续条目。
  * @property rawMaxFailures 调用方原样传入的上限；对外一律用 [maxFailures] 读钳后值，别直接读它。
  */
-data class VerifyPolicy private constructor(
+data class VerifyPolicy(
     val stopOnFirstFailure: Boolean,
     private val rawMaxFailures: Int,
 ) {

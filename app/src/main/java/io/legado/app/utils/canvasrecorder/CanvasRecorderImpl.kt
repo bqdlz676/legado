@@ -19,10 +19,10 @@ class CanvasRecorderImpl : BaseCanvasRecorder() {
         if (width <= 0 || height <= 0) {
             return
         }
-        // Glide 位图池未命中（或空实现适配器）时 get 返回 null；新建位图兜底，不强解包
+        // 位图池未命中可能返回 null：先按可空接住，未命中时新建位图兜底，避免 NPE。
         if (bitmap == null) {
-            bitmap = bitmapPool.get(width, height, Bitmap.Config.ARGB_8888)
-                ?: Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val pooled: Bitmap? = bitmapPool.get(width, height, Bitmap.Config.ARGB_8888)
+            bitmap = pooled ?: Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         }
         val reused = bitmap!!
         if (reused.width != width || reused.height != height) {
@@ -30,8 +30,8 @@ class CanvasRecorderImpl : BaseCanvasRecorder() {
                 reused.reconfigure(width, height, Bitmap.Config.ARGB_8888)
             } else {
                 bitmapPool.put(reused)
-                bitmap = bitmapPool.get(width, height, Bitmap.Config.ARGB_8888)
-                    ?: Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                val pooled: Bitmap? = bitmapPool.get(width, height, Bitmap.Config.ARGB_8888)
+                bitmap = pooled ?: Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             }
         }
     }

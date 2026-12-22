@@ -8,16 +8,16 @@ import java.io.File
 /**
  * 预算口径三源守卫（纯 JVM，只用 org.junit 与 java.io，不引 Android / ui 类型）。
  *
- * 红点：Kotlin 常量、Python 门禁脚本、JSON 基线三处 160 MiB 目标字节数任一被改动而其余未同步，
- * 本测即红；三处解析值必须全等且等于 160 * 1024 * 1024 = 167,772,160 字节。
+ * 红点：Kotlin 常量、Python 门禁脚本、JSON 基线三处 25MB 目标字节数任一被改动而其余未同步，
+ * 本测即红；三处解析值必须全等且等于 25 * 1024 * 1024 = 26,214,400 字节。
  * 本测只读源文件做核对，不改阈值、不动棘轮 epsilon，不碰既有体积判定断言。
  * 〔禁跳过〕core aggregate 闸口禁止任何 skipped：三源任一在检出树缺位时本测直接红并给出
  * 缺位路径，不 Assume 跳过（此前稀疏检出漏 data_scripts 两件被静默跳过，导致 aggregate 判红）。
  */
 class PackageBudgetTripleSourceGuardTest {
 
-    /** 期望值：160 MiB（1024 口径），与三源回源值逐项对照。 */
-    private val expectedBytes: Long = 160L * 1024L * 1024L
+    /** 期望值：25MB（1024 口径），与三源回源值逐项对照。 */
+    private val expectedBytes: Long = 25L * 1024L * 1024L
 
     /** Kotlin 源文件模块前缀双候选：core 模块与 app 模块并列，命中其一即认。 */
     private val kotlinSourceCandidates = listOf(
@@ -56,9 +56,9 @@ class PackageBudgetTripleSourceGuardTest {
         return null
     }
 
-    /** 三源预算字节数全等一百六十 MiB。 */
+    /** 三源预算字节数全等 25MB。 */
     @Test
-    fun `三源预算字节数全等一百六十 MiB`() {
+    fun `三源预算字节数全等二十五 MB`() {
         // 红点：Kotlin 常量与脚本、基线各写各的，后续减重口径互相漂移，CI 门禁失锚。
         val located = locateRepoRoot()
         assertNotNull(
@@ -82,7 +82,7 @@ class PackageBudgetTripleSourceGuardTest {
         assertEquals(pythonBytes, jsonBytes)
     }
 
-    /** 解析 Python 行 TARGET_BUDGET_BYTES = 160 * 1024 * 1024，三因子相乘得字节数。 */
+    /** 解析 Python 行 TARGET_BUDGET_BYTES = 25 * 1024 * 1024，三因子相乘得字节数。 */
     private fun parsePythonBudget(text: String): Long {
         val match = Regex("""TARGET_BUDGET_BYTES\s*=\s*(\d+)\s*\*\s*(\d+)\s*\*\s*(\d+)""")
             .find(text)

@@ -165,8 +165,8 @@ class TtsReaderHost(private val activity: Activity) {
                 engineDead = false
             }
 
-            override fun onIssue(issueType: TtsIssue, detail: String) {
-                issue = TtsBoundary.describe(issueType, detail)
+            override fun onIssue(issue: TtsIssue, detail: String) {
+                this.issue = TtsBoundary.describe(issue, detail)
                 // 任一引擎 / 语言边界未解除前动作收口，避免空念；横幅指引用户去系统设置补齐。
                 engineDead = true
             }
@@ -226,6 +226,7 @@ class TtsReaderHost(private val activity: Activity) {
                         .padding(horizontal = ComponentTokens.spaceXl, vertical = ComponentTokens.spaceLg),
                     verticalArrangement = Arrangement.Bottom,
                 ) {
+                    // 动作回调集只随控制器实例稳定，remember 后不在每次重组新建 lambda。
                     // 动作回调集只随控制器实例稳定，remember 后不在每次重组新建 lambda。
                     val actions = remember(controller) { panelActions() }
                     // 面板快照按入参字段变化 remember 派生：任一字段不变则复用上次对象，

@@ -15,5 +15,5 @@ fun <T> assertInstanceOf(expectedType: Class<T>, actual: Any?): T {
         "expected instance of ${expectedType.name} but was $actualName",
         expectedType.isInstance(actual)
     )
-    return expectedType.cast(actual)
+    return expectedType.cast(actual)!!
 }
