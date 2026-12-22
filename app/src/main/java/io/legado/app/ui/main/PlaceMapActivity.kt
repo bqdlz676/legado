@@ -152,7 +152,7 @@ class PlaceMapActivity : AppCompatActivity() {
         val geo = hit?.geo ?: hit?.placeId?.let { PlaceGeo.of(it) }
 
         // 四要素面板：地点 + 人物 + 事件 + 原典出处；查无此地回落未收录卡，不弹空。
-        val panel = MapTrioPanelAssembler.assemble(hit, eventsText, hit?.source.label.orEmpty())
+        val panel = MapTrioPanelAssembler.assemble(hit, eventsText, hit?.source?.label.orEmpty())
 
         when {
             hit == null -> {

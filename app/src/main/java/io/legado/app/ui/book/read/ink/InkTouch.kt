@@ -90,7 +90,7 @@ fun InkIconButton(
     }
 
     // 读屏描述：空串 / null 不挂语义，避免把空白描述念出来；描述只补文本替代，不改命中区与视觉。
-    val description = contentDescription?.takeIf { it.isNotBlank() }
+    val desc = contentDescription?.takeIf { it.isNotBlank() }
 
     Box(
         modifier = modifier
@@ -102,7 +102,8 @@ fun InkIconButton(
             .background(overlay, RoundedCornerShape(ComponentTokens.bubbleRadius))
             .then(gestureModifier)
             .then(
-                if (description != null) Modifier.semantics { contentDescription = description }
+                // 显式 this 指向 SemanticsPropertyReceiver，避免被函数形参 contentDescription 遮蔽成对 val 赋值。
+                if (desc != null) Modifier.semantics { this.contentDescription = desc }
                 else Modifier,
             ),
     ) {
