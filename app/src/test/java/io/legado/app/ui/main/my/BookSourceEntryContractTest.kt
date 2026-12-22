@@ -66,7 +66,8 @@ class BookSourceEntryContractTest {
         // W2 把硬编码文案迁入 strings 资源（多语言同源），源码断言改为钉资源键，中文值另行核对。
         assertTrue("书库组条目标题走 my_entry_source_title", source.contains("my_entry_source_title"))
         assertTrue("条目副文案走 my_entry_source_summary", source.contains("my_entry_source_summary"))
-        assertTrue("条目目标枚举 BOOK_SOURCE", source.contains("target = ProfileTarget.BOOK_SOURCE"))
+        // W2 列表项改为位置参数构造，断言目标枚举仍指向 BOOK_SOURCE。
+        assertTrue("条目目标枚举 BOOK_SOURCE", source.contains("ProfileTarget.BOOK_SOURCE)"))
     }
 
     @Test
