@@ -91,10 +91,10 @@ class InkIconSetTest {
     }
 
     @Test
-    fun wired_covers_sixty_one_icons_after_reconciliation() {
-        // 61 = 62 - 1（仅 SYNC 无宿主）；早先误挂的 PAINT / STATE_EMPTY / ATMOS / CLOUD 已迁出。
+    fun wired_covers_sixty_two_icons_after_reconciliation() {
+        // 62 = 63 - 1（仅 SYNC 无宿主）；W2 新增 STATE_OFFLINE 已上屏，未接线清单仍只有 SYNC。
         // 这不是拍脑袋数字：任一槽退回未接线或清单被误改，这条立刻红。
-        assertEquals(61, WIRED.size)
+        assertEquals(62, WIRED.size)
         assertEquals(1, NOT_WIRED.size)
     }
 

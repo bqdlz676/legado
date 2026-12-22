@@ -78,7 +78,8 @@ internal fun EarthGlobePass(
     // 昼夜球壳：逐格采样 Sun 内核（夜半球 0.15 亮度 + 偏蓝，晨昏 5° smoothstep 过渡，日出侧暖橙 / 日落侧蓝紫）。
     // 格密随距离档 / LOD 走：远距粗格保帧率，近距密格补细节；底色走程序化 fbm 海陆明暗兜底，
     // 真实 Blue Marble / landcover / 高程 PNG 插口见 [FrameSnapshot] 字段注释。
-    drawDayNightShell(proj, snapshot, center, radiusPx)
+    // 卫星底图门必须继续吃快照 layerMask：关卫星退回海面深蓝底，开卫星才叠程序化海陆覆盖。
+    drawDayNightShell(proj, snapshot, center, radiusPx, snapshot.layerOn(MapLayer.SATELLITE))
 
     // 势力色块（疆域层）：贴球壳半透明多边形（己方金 / 敌方石青 / 盟友铜 / 中立灰褐）。
     // 投影结果与 Path 按「势力数据 id + 姿态签名（画幅 / 半径 / 偏航 / 俯仰）」缓存；姿态不动则整份复用，
@@ -88,7 +89,7 @@ internal fun EarthGlobePass(
         val rotator = host.controller.scene.rotator
         // 姿态签名走标量哈希（id 序列 + 画幅 / 半径 / 偏航 / 俯仰逐项混入），热路径不拼字符串；
         // 浮点位按 int 位模式取整入哈希，姿态未变即整份缓存复用。
-        var powerSig = 0x9E3779B9
+        var powerSig = 0x9E3779B9L
         powers.forEach { p -> powerSig = powerSig * 31 + p.id.hashCode() }
         powerSig = powerSig * 31 + w.toInt()
         powerSig = powerSig * 31 + h.toInt()
@@ -257,7 +258,7 @@ private fun projOf(host: GlobeHostController, w: Float, h: Float): GlobeProjecti
  * Color 为值类；地形兜底源持文件级单例。
  */
 private fun DrawScope.drawDayNightShell(
-    proj: GlobeProjection, snapshot: FrameSnapshot, center: Offset, radiusPx: Float,
+    proj: GlobeProjection, snapshot: FrameSnapshot, center: Offset, radiusPx: Float, satelliteOn: Boolean,
 ) {
     val sunDir = snapshot.sunDir
     val steps = shellGridSteps(snapshot.distanceRatio, snapshot.lod)
@@ -270,8 +271,8 @@ private fun DrawScope.drawDayNightShell(
             val day = Sun.dayFactor(normal, sunDir)
             val bright = Sun.nightBrightness(day)
             val side = Sun.terminatorSide(normal, sunDir)
-            // 程序化海陆兜底：fbm 按经纬度出陆地 / 海面明暗带；卫星纹理档插口就位后替换取数。
-            val baseRgb = fallbackTerrain.coverRgb(normal)
+            // 卫星层关闭时退回海面深蓝；开启时走程序化 fbm 海陆覆盖（真实卫星纹理插口就位后替换取数）。
+            val baseRgb = if (satelliteOn) fallbackTerrain.coverRgb(normal) else GlobeSpecSurface.OCEAN_DEEP
             drawRect(color = shadeTerminator(baseRgb, bright, side, day), topLeft = Offset(px - cell / 2f, py - cell / 2f), size = Size(cell * 1.02f, cell * 1.02f))
         }
     }
