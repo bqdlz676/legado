@@ -130,6 +130,8 @@ class AndroidVoiceSearchAdapter(
 
         override fun onBeginningOfSpeech() = Unit
 
+        override fun onEndOfSpeech() = Unit
+
         override fun onRmsChanged(rmsdB: Float) = Unit
 
         override fun onBufferReceived(buffer: ByteArray?) = Unit

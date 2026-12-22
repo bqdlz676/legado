@@ -73,7 +73,7 @@ fun PlainTextRow(
                     Modifier
                         .clickable(onClick = onClick)
                         // J-11 合并后代：整行由标题文本统一朗读。
-                        .semantics(mergeDescendants = true)
+                        .semantics(mergeDescendants = true) {}
                         .padding(horizontal = 16.dp, vertical = 10.dp)
                 }
             ),

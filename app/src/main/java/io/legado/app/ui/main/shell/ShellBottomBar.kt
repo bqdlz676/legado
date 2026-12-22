@@ -156,7 +156,8 @@ private fun ShellTabItem(
             .semantics(mergeDescendants = true) {
                 role = Role.Tab
                 this.selected = selected
-                stateDescription = if (selected) currentDesc else null
+                // stateDescription 在 SemanticsPropertyReceiver 上是非空 String，未选中不设该属性。
+                if (selected) stateDescription = currentDesc
             },
         contentAlignment = Alignment.Center,
     ) {

@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.help.config.AppConfig
@@ -181,6 +182,7 @@ fun BattleSandboxCanvas(
                         val hit = findHitPlacement(
                             model, snapshot, terrain,
                             size.width.toFloat(), size.height.toFloat(), offset,
+                            density = this,
                         )
                         selectedLabel = hit
                         if (hit == null) {
@@ -412,7 +414,9 @@ private fun findHitPlacement(
     width: Float,
     height: Float,
     offset: Offset,
-): String? {
+    density: Density,
+): String? = with(density) {
+    // 顶层纯函数无 DrawScope/PointerInputScope 接收者，Dp.toPx 必须显式带 Density 作用域。
     val half = ((model?.focusRadiusKm ?: DEFAULT_FOCUS_RADIUS_KM) * 1000.0 / METERS_PER_DEG)
         .coerceIn(HALF_DEG_MIN, HALF_DEG_MAX)
     val proj = SandboxProjection(

@@ -1,6 +1,8 @@
 package io.legado.app.ui.map.fallback
 
-import android.content.pm.PackageManager
+import android.app.ActivityManager
+import android.content.Context
+import android.content.pm.ConfigurationInfo
 import io.legado.app.constant.AppLog
 import io.legado.app.ui.map.season.ClimatePreset
 import splitties.init.appCtx
@@ -52,9 +54,10 @@ object AndroidMapRenderProbe : MapRenderProbe {
      * 异常不外抛穿透渲染层。
      */
     private fun probeGlEsFeature(): Boolean = runCatching {
-        val pm = appCtx.packageManager
-        pm.hasSystemFeature(PackageManager.FEATURE_OPENGL_ES2) ||
-            pm.hasSystemFeature(PackageManager.FEATURE_OPENGL_ES3)
+        // PackageManager 无 FEATURE_OPENGL_ES2/3 常量；GL ES 能力以设备配置的 reqGlEsVersion 为准。
+        val am = appCtx.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+        val req = am?.deviceConfigurationInfo?.reqGlEsVersion ?: 0
+        req >= ConfigurationInfo.GL_ES_VERSION_2_0
     }.getOrElse {
         AppLog.put("地图 GL 探针：系统特性读取失败，保守判后端不可用", it)
         false

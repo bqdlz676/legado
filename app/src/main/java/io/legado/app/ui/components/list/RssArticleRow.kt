@@ -100,7 +100,7 @@ private fun SideImageArticle(
             .fillMaxWidth()
             .clickable(onClick = onRow)
             // J-11 合并后代：缩略图不单独播报，整行由标题 / 摘要统一朗读。
-            .semantics(mergeDescendants = true)
+            .semantics(mergeDescendants = true) {}
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

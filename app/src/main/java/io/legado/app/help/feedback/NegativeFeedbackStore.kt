@@ -118,9 +118,10 @@ object NegativeFeedbackStore {
 
     private fun decode(raw: String): List<NegativeFeedbackEntry> {
         val type = object : TypeToken<List<NegativeFeedbackDto>>() {}.type
-        val dtos: List<NegativeFeedbackDto> = runCatching {
+        // runCatching 的 R 无法从平台类型 fromJson(Type) 反推，显式给 R 并用可空收口（Gson 遇 null 返 null）。
+        val dtos: List<NegativeFeedbackDto> = runCatching<List<NegativeFeedbackDto>?> {
             gson.fromJson(raw, type)
-        }.getOrElse { emptyList() }
+        }.getOrNull().orEmpty()
         return dtos.mapNotNull { dto ->
             val reason = runCatching { NegativeReason.valueOf(dto.reason) }.getOrNull()
                 ?: return@mapNotNull null

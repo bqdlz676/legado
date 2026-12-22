@@ -102,7 +102,7 @@ fun InfoRow(
             .fillMaxWidth()
             .clickable(onClick = onRow)
             // J-11 合并后代：行内信息图不单独播报，整行由标题 / 副标题统一朗读。
-            .semantics(mergeDescendants = true)
+            .semantics(mergeDescendants = true) {}
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -768,7 +768,7 @@ abstract class BaseReadAloudService : BaseService(),
     /** 刷新当前句快照；空白文案归一为 null，避免通知 / 会话落空串占位。 */
     internal fun updateSentenceSnapshot(index: Int, text: String?) {
         readAloudSentenceIndex = index
-        readAloudSentenceText = text?.trim().takeIf { it.isNotEmpty() }
+        readAloudSentenceText = text?.trim()?.takeIf { it.isNotEmpty() }
     }
 
     /** 清空句级快照：换章 / 停止 / 销毁时收口，旧句预览不残留到新会话。 */

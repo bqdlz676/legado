@@ -134,14 +134,16 @@ fun ToolActionButton(
     contentDescription: String? = null,
 ) {
     val gesture = rememberInkGesture(enabled = action.enabled, onClick = action.onClick)
-    val description = action.description ?: contentDescription
+    // 形参名 contentDescription 与 SemanticsPropertyReceiver.contentDescription 同名，
+    // 语义块内直接赋值会被解析到形参(val) 报 'val cannot be reassigned'；改局部别名并用 this. 指派到接收器。
+    val desc = action.description ?: contentDescription
     Box(
         modifier = modifier
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
             .semantics {
                 role = Role.Button
-                description?.let { contentDescription = it }
+                desc?.let { this.contentDescription = it }
                 if (!action.enabled) disabled()
             }
             .then(gesture.gestureModifier)

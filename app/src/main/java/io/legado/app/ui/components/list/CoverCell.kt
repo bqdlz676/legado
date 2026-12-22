@@ -60,7 +60,7 @@ fun CoverCell(
             .fillMaxWidth()
             .clickable(onClick = onRow)
             // J-11 合并后代：封面图不单独播报，整行由标题文本统一朗读。
-            .semantics(mergeDescendants = true)
+            .semantics(mergeDescendants = true) {}
             .padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),

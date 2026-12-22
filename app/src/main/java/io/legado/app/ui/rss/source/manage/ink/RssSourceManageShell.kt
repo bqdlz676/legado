@@ -347,20 +347,20 @@ private fun ManageTopBar(
         )
         Spacer(Modifier.height(10.dp))
         // 横滑动作行走 LazyRow：带惯性甩动与子项预取，与馆藏 / 图鉴类目行同一口径。
+        // 文案先在组合层求值：LazyListScope.items 的列表实参不在 @Composable 上下文，不能内联 stringResource。
+        val actionItems = listOf(
+            stringResource(R.string.rss_source_add) to onAdd,
+            stringResource(R.string.rss_source_import_local) to onImportLocal,
+            stringResource(R.string.rss_source_import_online) to onImportOnline,
+            stringResource(R.string.rss_source_import_qr) to onImportQr,
+            stringResource(R.string.rss_source_group) to onGroupManage,
+            stringResource(R.string.rss_source_default) to onImportDefault,
+            stringResource(R.string.rss_source_reload) to onReload,
+        )
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            items(
-                listOf(
-                    stringResource(R.string.rss_source_add) to onAdd,
-                    stringResource(R.string.rss_source_import_local) to onImportLocal,
-                    stringResource(R.string.rss_source_import_online) to onImportOnline,
-                    stringResource(R.string.rss_source_import_qr) to onImportQr,
-                    stringResource(R.string.rss_source_group) to onGroupManage,
-                    stringResource(R.string.rss_source_default) to onImportDefault,
-                    stringResource(R.string.rss_source_reload) to onReload,
-                ),
-            ) { (label, action) ->
+            items(actionItems) { (label, action) ->
                 ManageAction(label, action)
             }
         }
@@ -494,10 +494,12 @@ private fun ManageRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (!source.sourceGroup.isNullOrBlank()) {
+                // 取局部快照：sourceGroup 是可变属性，isNullOrBlank 判定无法对属性做智能转换。
+                val groupText = source.sourceGroup
+                if (!groupText.isNullOrBlank()) {
                     Spacer(Modifier.height(2.dp))
                     BasicText(
-                        text = source.sourceGroup,
+                        text = groupText,
                         style = TextStyle(fontFamily = rssSerifFamily, fontSize = 12.sp, color = rssSecondary),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

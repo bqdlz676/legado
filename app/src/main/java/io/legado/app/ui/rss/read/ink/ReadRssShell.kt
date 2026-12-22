@@ -394,7 +394,7 @@ private fun ReaderBarAction(
             .semantics {
                 role = Role.Button
                 contentDescription = label
-                disabled = !enabled
+                if (!enabled) disabled()
             }
             .padding(horizontal = 12.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
