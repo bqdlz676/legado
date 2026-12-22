@@ -40,12 +40,12 @@ class SfxAssetLandedTest {
         }
 
         val paths = resolved.map { it.second }
-        assertEquals("12 条资产路径不得重复", 12, paths.toSet().size)
+        assertEquals("14 条资产路径不得重复", 14, paths.toSet().size)
 
         val onDiskWav = File(assetsDir, "sfx")
             .listFiles { f -> f.isFile && f.name.endsWith(".wav") }
             .orEmpty()
-        assertEquals("assets/sfx 随包 wav 必须为 12 段", 12, onDiskWav.size)
+        assertEquals("assets/sfx 随包 wav 必须为 14 段", 14, onDiskWav.size)
     }
 
     @Test

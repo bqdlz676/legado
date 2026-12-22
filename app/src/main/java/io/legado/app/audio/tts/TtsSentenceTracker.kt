@@ -44,9 +44,9 @@ class TtsSentenceTracker(
         return true
     }
 
-    /** 暂停朗读；仅朗读中 / 暂停态可进入暂停。 */
+    /** 暂停朗读；仅朗读中可进入暂停，重复暂停属非法迁移返回 false。 */
     fun pause(): Boolean {
-        if (state != TrackState.SPEAKING && state != TrackState.PAUSED) return false
+        if (state != TrackState.SPEAKING) return false
         state = TrackState.PAUSED
         return true
     }

@@ -166,6 +166,26 @@ object SfxAssetRegistry {
             status = SfxAssetStatus.PLACEHOLDER,
             countedInLicenseLedger = false,
         ),
+        SfxAssetEntry(
+            assetKey = SfxAssetKeys.SFX_FAVORITE,
+            triggerPoint = "收藏成功",
+            soundLabel = "一记轻编钟尾音（80ms）",
+            durationLabel = "80ms",
+            silent = false,
+            sourceTableEntry = null,
+            status = SfxAssetStatus.PLACEHOLDER,
+            countedInLicenseLedger = false,
+        ),
+        SfxAssetEntry(
+            assetKey = SfxAssetKeys.SFX_STAR_CLICK,
+            triggerPoint = "点击星宿 / 星官 / 地图点",
+            soundLabel = "极轻玉磬一点（50ms）",
+            durationLabel = "50ms",
+            silent = false,
+            sourceTableEntry = null,
+            status = SfxAssetStatus.PLACEHOLDER,
+            countedInLicenseLedger = false,
+        ),
     )
 
     /** 按键位查条目；未知键返回 null，由调用面走静默 no-op 降级。 */

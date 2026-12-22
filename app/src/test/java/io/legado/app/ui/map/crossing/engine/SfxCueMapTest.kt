@@ -123,8 +123,8 @@ class SfxCueMapTest {
             assertTrue("键位值必须为 sfx 前缀: $key", key.startsWith("sfx."))
         }
         assertEquals("全表键位不得重复", allKeys.size, allKeys.toSet().size)
-        assertEquals("可播计数冻结 12", 12, SfxAssetKeys.PLAYABLE.size)
+        assertEquals("可播计数冻结 14", 14, SfxAssetKeys.PLAYABLE.size)
         assertEquals("静音计数冻结 2", 2, SfxAssetKeys.SILENT.size)
-        assertEquals("全表计数冻结 14", 14, allKeys.size)
+        assertEquals("全表计数冻结 16", 16, allKeys.size)
     }
 }

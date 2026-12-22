@@ -47,10 +47,10 @@ class SfxAssetRegistryTest {
     }
 
     @Test
-    fun `项数钉死：12 可播 + 2 无声 = 注册表 14 行`() {
-        assertEquals("可播键必须为 12 个", 12, SfxAssetKeys.PLAYABLE.size)
+    fun `项数钉死：14 可播 + 2 无声 = 注册表 16 行`() {
+        assertEquals("可播键必须为 14 个", 14, SfxAssetKeys.PLAYABLE.size)
         assertEquals("无声键必须为 2 个", 2, SfxAssetKeys.SILENT.size)
-        assertEquals("注册表登记行必须为 14 行", 14, SfxAssetRegistry.ALL.size)
+        assertEquals("注册表登记行必须为 16 行", 16, SfxAssetRegistry.ALL.size)
         assertEquals(
             "PLAYABLE + SILENT 必须与注册表全表键位一致",
             (SfxAssetKeys.PLAYABLE + SfxAssetKeys.SILENT).toSet(),
@@ -64,7 +64,7 @@ class SfxAssetRegistryTest {
         assertEquals(SfxAssetKeys.SILENT, silentEntries.map { it.assetKey })
 
         val playableKeys = SfxAssetRegistry.ALL.filterNot { it.silent }.map { it.assetKey }
-        assertEquals("可播集必须为 12 个", 12, playableKeys.size)
+        assertEquals("可播集必须为 14 个", 14, playableKeys.size)
         assertEquals(SfxAssetKeys.PLAYABLE, playableKeys)
 
         silentEntries.forEach { entry ->

@@ -44,7 +44,7 @@ class SfxPackageBudgetTest {
             assertTrue("随包 wav 缺失: $path", file.isFile)
             assertTrue("随包 wav 为空: $path", file.length() > 0L)
         }
-        assertEquals("12 条资产路径不得重复", 12, resolved.map { it.second }.toSet().size)
+        assertEquals("14 条资产路径不得重复", 14, resolved.map { it.second }.toSet().size)
     }
 
     private fun repositoryRoot(): File {

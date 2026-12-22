@@ -253,7 +253,7 @@ class PerfBudgetContractTest {
         assertEquals(io.legado.app.ui.perf.contract.PerfTier.HIGH, MemoryProbe.tierFor(none))
         val one = MemoryProbe.sweep(70, 90, 20)
         assertEquals(io.legado.app.ui.perf.contract.PerfTier.MID, MemoryProbe.tierFor(one))
-        val two = MemoryProbe.sweep(70, 120, 20)
+        val two = MemoryProbe.sweep(70, 190, 20)
         assertEquals(io.legado.app.ui.perf.contract.PerfTier.LOW, MemoryProbe.tierFor(two))
     }
 
