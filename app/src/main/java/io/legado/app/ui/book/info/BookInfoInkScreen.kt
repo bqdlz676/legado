@@ -140,13 +140,13 @@ data class BookInfoInkLabels(
     val log: String,
     val retry: String,
     /** F-5：章节 / 字数元信息行标签。 */
-    val meta: String,
+    val meta: String = "",
     /** F-6：溢出菜单分组标题——书籍操作。 */
-    val groupAction: String,
+    val groupAction: String = "",
     /** F-6：溢出菜单分组标题——变量与链接。 */
-    val groupVariable: String,
+    val groupVariable: String = "",
     /** F-6：溢出菜单分组标题——维护。 */
-    val groupMaintain: String,
+    val groupMaintain: String = "",
 )
 
 /**
