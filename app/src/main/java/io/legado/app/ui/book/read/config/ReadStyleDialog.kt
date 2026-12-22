@@ -31,11 +31,13 @@ import io.legado.app.utils.showDialogFragment
  * （面板主体 ReadStyleConfigPanel：行距 / 标题行距 / 标题数字间距 / 提示字号）。
  *
  * F-1 挂载对照表（配置项 → 可达入口）：
- *  - 字距 / 共用布局：已挂到新皮 `TypographyPanel`（字距滑杆、共用布局开关），回写既有配置链；
+ *  - 字距 / 共用布局 / 正文字重 / 繁简转换：已挂到新皮 `TypographyPanel`（字距滑杆、共用布局
+ *    开关、字重循环档、繁简转换循环档），回写既有配置链；
  *  - 字号 / 行距 / 段距 / 边距 / 缩进 / 字体 / 翻页模式：`TypographyPanel` 既有条目承接；
  *  - 下列旧派发方法当前未被组合层调用，属保留的旧链死接线，逐条标注「未挂载」，
- *    待对应条目在新皮补全后再清理，避免与可达入口混淆：字体选择链、中文转换、字重、
- *    提示余项、背景文字预设（BgTextConfigDialog）、边距 / 缩进旧选择器。
+ *    待对应条目在新皮补全后再清理，避免与可达入口混淆：字体选择链、提示余项、
+ *    背景文字预设（BgTextConfigDialog）、边距 / 缩进旧选择器；其中中文转换 / 字重旧派发方法
+ *    仅留作旧链事件口径参照，新皮可达入口已在 `TypographyPanel`。
  */
 class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
     FontSelectDialog.CallBack {
@@ -130,13 +132,13 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
         postEvent(EventBus.UP_CONFIG, arrayListOf(1, 2, 5))
     }
 
-    /** 未挂载：旧中文转换器条目，卸载翻译类型并回灌配置（繁简转换链待宿主转换器接线）。 */
+    /** 旧链参照：繁简转换条目新皮可达入口已在 TypographyPanel（转换循环档）；本方法未被组合层调用，保留旧链卸载 / 回灌口径待清理。 */
     private fun onChineseConverterChanged() {
         ChineseUtils.unLoad(*TransType.entries.toTypedArray())
         postEvent(EventBus.UP_CONFIG, arrayListOf(5))
     }
 
-    /** 未挂载：旧字重转换器条目，回灌字重 / 行距 / 段落配置（配置层暂无独立字重字段）。 */
+    /** 旧链参照：正文字重条目新皮可达入口已在 TypographyPanel（字重循环档）；本方法未被组合层调用，保留旧链事件口径待清理。 */
     private fun onFontWeightConverterChanged() {
         postEvent(EventBus.UP_CONFIG, arrayListOf(8, 9, 6))
     }

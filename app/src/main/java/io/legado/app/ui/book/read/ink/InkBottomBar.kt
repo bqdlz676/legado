@@ -165,9 +165,9 @@ fun InkBottomBar(
                 testTag = "ll_read_aloud",
             )
             BarAction(
-                label = "更多",
+                label = stringResource(R.string.reader_menu_more),
                 icon = R.drawable.ic_menu,
-                description = A11yPreferenceBridge.labelFor("reader.menu", "更多"),
+                description = A11yPreferenceBridge.labelFor("reader.menu", stringResource(R.string.reader_menu_more)),
                 onClick = onMenu,
             )
 

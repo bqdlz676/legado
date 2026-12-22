@@ -36,8 +36,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.legado.app.R
-import io.legado.app.audio.InkSoundPool
-import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.constant.PreferKey
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.card.CardTextFit
@@ -139,20 +137,7 @@ fun B3SettingScreen(
 
     val openTarget: (B3SheetTarget) -> Unit = { target ->
         // 先过 canOpen 闸：离场动画播放中不叠同类新弹层；放行后再登记槽位、open() 回在场段。
-        val canOpen = when (target) {
-            is B3SheetTarget.Text -> textExit.canOpen
-            is B3SheetTarget.Number -> numberExit.canOpen
-            is B3SheetTarget.ListPick -> listExit.canOpen
-            is B3SheetTarget.Confirm -> confirmExit.canOpen
-            // 音量滑杆 / 三类 inspector 预览在本壳无独立槽位：弹层归各自面板宿主与声音分区，
-            // 这里不登记壳态，闸门按不可开收口，避免叠出无控制器的空 Sheet。
-            is B3SheetTarget.SfxVolume,
-            is B3SheetTarget.ContrastCheck,
-            is B3SheetTarget.DimmaskPreview,
-            is B3SheetTarget.FontsizeLadder -> false
-        }
-        // D27 半屏 Sheet 弹起：竹简展开轻擦声；闸不放行时不播，避免空响。池未绑定时静默 no-op。
-        if (canOpen) InkSoundPool.play(SfxAssetKeys.SFX_SHEET_OPEN)
+        // 开放音效由离场控制器状态层 open() 唯一触发；视图层不再直连音效池，闸不放行不播空响。
         when (target) {
             is B3SheetTarget.Text -> if (textExit.canOpen) {
                 textTarget = target
@@ -337,8 +322,7 @@ fun B3SettingScreen(
     // 不再 dismiss 即摘（旧 B3SheetHost 直清槽位路径已删，不留兼容层）。
     textTarget?.let { target ->
         SheetExitHost(textExit, onFinished = {
-            // D27 半屏 Sheet 关闭：竹简卷回反向轻擦声；离场动画收束摘子树时播。
-            InkSoundPool.play(SfxAssetKeys.SFX_SHEET_CLOSE)
+            // 关闭音效由离场控制器 beginExit() 状态层唯一触发；本回调只摘槽位。
             textTarget = null
         }) {
             TextEditSheet(
@@ -354,7 +338,6 @@ fun B3SettingScreen(
     }
     numberTarget?.let { target ->
         SheetExitHost(numberExit, onFinished = {
-            InkSoundPool.play(SfxAssetKeys.SFX_SHEET_CLOSE)
             numberTarget = null
         }) {
             NumberPickerSheet(
@@ -373,7 +356,6 @@ fun B3SettingScreen(
     }
     listTarget?.let { target ->
         SheetExitHost(listExit, onFinished = {
-            InkSoundPool.play(SfxAssetKeys.SFX_SHEET_CLOSE)
             listTarget = null
         }) {
             ListPickSheet(
@@ -389,7 +371,6 @@ fun B3SettingScreen(
     }
     confirmTarget?.let { target ->
         SheetExitHost(confirmExit, onFinished = {
-            InkSoundPool.play(SfxAssetKeys.SFX_SHEET_CLOSE)
             confirmTarget = null
         }) {
             ConfirmSheet(

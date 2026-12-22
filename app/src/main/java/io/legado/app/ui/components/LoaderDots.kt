@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,19 +49,26 @@ fun LoaderDots(
     val reduceMotion = rememberReduceMotion()
     // 读屏文案先在组合层取好，再塞进语义节点。
     val loadingDesc = stringResource(R.string.loading)
-    val transition = rememberInfiniteTransition(label = "loaderDots")
-    val sweep by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(
-                durationMillis = ComponentPalette.LOADER_DOT_CYCLE_MS,
-                easing = LinearEasing,
-            ),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "loaderDotsSweep",
-    )
+    // reduce-motion 下不建无限动画：三点定格常驻透明度，不进入无限过渡循环。
+    val sweep = if (reduceMotion) {
+        0f
+    } else {
+        val transition = rememberInfiniteTransition(label = "loaderDots")
+        transition
+            .animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(
+                        durationMillis = ComponentPalette.LOADER_DOT_CYCLE_MS,
+                        easing = LinearEasing,
+                    ),
+                    repeatMode = RepeatMode.Restart,
+                ),
+                label = "loaderDotsSweep",
+            )
+            .value
+    }
     Column(
         modifier = modifier
             // J-14 加载态读屏语义：播报「加载中」，骨架 / 点件不被读成可点内容。

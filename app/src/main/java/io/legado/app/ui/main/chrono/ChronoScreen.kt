@@ -42,12 +42,14 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.core.chronicle.calendar.CalendarFacade
 import io.legado.app.core.host.moonphase.MoonphaseEvent
 import io.legado.app.core.host.moonphase.MoonphaseHost
@@ -104,6 +106,7 @@ fun ChronoScreenHost(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val chronoLoadFallback = stringResource(R.string.chrono_load_fallback)
     val today = remember { LocalDate.now() }
     var year by remember { mutableStateOf<Int?>(initialYear ?: today.year) }
 
@@ -116,7 +119,7 @@ fun ChronoScreenHost(
         loading = true
         loadError = null
         runCatching { Chronology.ensureLoaded(context) }
-            .onFailure { loadError = it.localizedMessage ?: "纪年资料暂未就绪" }
+            .onFailure { loadError = it.localizedMessage ?: chronoLoadFallback }
         loading = false
     }
 
@@ -219,7 +222,7 @@ fun ChronoScreen(
                 ) {
                     InkEmptyState(
                         message = loadError,
-                        actionLabel = "重试",
+                        actionLabel = stringResource(R.string.retry),
                         onAction = onRetry,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -321,6 +324,7 @@ private fun HeaderBlock(
 ) {
     // 皮肤色板：描金细线取 strokeHairline，环心微光取 glowWarm；槽位随皮肤切换，不写裸色。
     val palette = LocalSkin.current.palette
+    val ringDesc = stringResource(R.string.chrono_header_ring_desc)
     // 环心微光极缓呼吸：低幅度透明度 + 半径起伏，周期走辉光呼吸档；低配不另加粒子。
     val breathTransition = rememberInfiniteTransition(label = "chrono-ring-breath")
     val breath by breathTransition.animateFloat(
@@ -337,7 +341,7 @@ private fun HeaderBlock(
         Canvas(
             Modifier
                 .size(120.dp)
-                .semantics { contentDescription = "纪年头环" },
+                .semantics { contentDescription = ringDesc },
         ) {
             drawCircle(
                 Color(palette.strokeHairline),
@@ -381,17 +385,17 @@ private fun YearSwitcher(onShift: (Int) -> Unit, modifier: Modifier) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            InkActionButton(label = "前十年", onClick = { onShift(-10) })
-            InkActionButton(label = "前一年", onClick = { onShift(-1) })
+            InkActionButton(label = stringResource(R.string.chrono_shift_decade_back), onClick = { onShift(-10) })
+            InkActionButton(label = stringResource(R.string.chrono_shift_year_back), onClick = { onShift(-1) })
         }
         BasicText(
-            text = "同年诸侯对照",
+            text = stringResource(R.string.chrono_peers_title),
             // 12sp 三级辅助字走可读档，口径同头环副行。
             style = TextStyle(color = ComponentTokens.textTertiaryReadable, fontSize = 12.sp),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            InkActionButton(label = "后一年", onClick = { onShift(1) })
-            InkActionButton(label = "后十年", onClick = { onShift(10) })
+            InkActionButton(label = stringResource(R.string.chrono_shift_year_next), onClick = { onShift(1) })
+            InkActionButton(label = stringResource(R.string.chrono_shift_decade_next), onClick = { onShift(10) })
         }
     }
 }
@@ -405,15 +409,15 @@ private fun YearSwitcher(onShift: (Int) -> Unit, modifier: Modifier) {
 private fun LinkBackRow(state: ChronoViewState, onBackToSky: () -> Unit, modifier: Modifier) {
     val link = state.dayLink
     val parts = listOfNotNull(
-        link?.dutyMansion?.let { "值日 $it" },
-        link?.sunMansion?.let { "日躔 $it" },
-        link?.moonMansion?.let { "月离 $it" },
+        link?.dutyMansion?.let { stringResource(R.string.chrono_duty, it) },
+        link?.sunMansion?.let { stringResource(R.string.chrono_sun_mansion, it) },
+        link?.moonMansion?.let { stringResource(R.string.chrono_moon_mansion, it) },
         link?.jieqi,
-        link?.hourGanzhi?.let { "时干支 $it" },
+        link?.hourGanzhi?.let { stringResource(R.string.chrono_hour_ganzhi, it) },
     )
     val leftText = when {
-        link == null -> "星象日候由星图页带入"
-        parts.isEmpty() -> "日候未载"
+        link == null -> stringResource(R.string.chrono_link_from_sky)
+        parts.isEmpty() -> stringResource(R.string.chrono_no_daylink)
         else -> parts.joinToString(" · ")
     }
     Box(
@@ -438,7 +442,7 @@ private fun LinkBackRow(state: ChronoViewState, onBackToSky: () -> Unit, modifie
                 ),
                 modifier = Modifier.weight(1f),
             )
-            InkTextLink("回星象", onBackToSky)
+            InkTextLink(stringResource(R.string.chrono_back_to_sky), onBackToSky)
         }
     }
 }

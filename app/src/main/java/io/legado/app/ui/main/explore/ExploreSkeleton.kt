@@ -37,10 +37,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.legado.app.R
 import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.motion.InkMotion
@@ -56,6 +58,8 @@ import io.legado.app.ui2.skin.compose.LocalSkin
 @Composable
 internal fun LoadingRoll(lowSpec: Boolean, reduceMotion: Boolean = false) {
     val palette = LocalSkin.current.palette
+    // 骨架整屏读屏文案先在组合层取好，再塞进语义节点（语义 lambda 非 @Composable，不能内联取资源）。
+    val loadingDesc = stringResource(R.string.explore_loading_desc)
     // J-6 reduce-motion：光带扫过停用，灰块定格，不建无限循环过渡。
     val band = rememberBandOffset(enabled = !lowSpec && !reduceMotion)
     // 骨架列宽跟着字号走，与真手卷同一套换算：否则 200% 字号下加载一结束，
@@ -66,7 +70,7 @@ internal fun LoadingRoll(lowSpec: Boolean, reduceMotion: Boolean = false) {
     Box(
         Modifier
             .fillMaxSize()
-            .semantics { contentDescription = "正在展开发现页" }
+            .semantics { contentDescription = loadingDesc }
     ) {
         Row(
             modifier = Modifier

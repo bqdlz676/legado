@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import splitties.init.appCtx
+import com.github.liuyueyi.quick.transfer.constants.TransType
 import io.legado.app.R
 import io.legado.app.constant.EventBus
 import io.legado.app.constant.PreferKey
@@ -24,6 +25,7 @@ import io.legado.app.model.ReadBook
 import io.legado.app.ui.book.read.ink.InkPageAnim
 import io.legado.app.ui.components.dialog.DialogRadioOption
 import io.legado.app.ui.components.dialog.DialogSectionLabel
+import io.legado.app.utils.ChineseUtils
 import io.legado.app.utils.FileUtils
 import io.legado.app.utils.getPrefString
 import io.legado.app.utils.postEvent
@@ -34,6 +36,12 @@ import kotlin.math.roundToInt
 
 /** 系统内置字体档位数：与 `R.array.system_typefaces` 同序，0 默认 / 1 衬线 / 2 等宽。 */
 private const val SYSTEM_TYPEFACE_COUNT = 3
+
+/** 正文字重档位数：与 `R.array.text_font_weight` 同序，0 正常 / 1 粗体 / 2 细体。 */
+private const val WEIGHT_TIER_COUNT = 3
+
+/** 繁简转换档位数：与 `R.array.chinese_mode` 同序，0 关闭 / 1 繁体转简体 / 2 简体转繁体。 */
+private const val CONVERTER_TIER_COUNT = 3
 
 /**
  * 阅读页内排版面板（六类主项：字号 / 行距 / 段距 / 边距 / 字体 / 翻页动画；附首行缩进 / 对齐）。
@@ -61,6 +69,11 @@ fun TypographyPanel(
         mutableIntStateOf((ReadBookConfig.letterSpacing * 100 + 50).roundToInt().coerceIn(0, 100))
     }
     var shareLayout by remember { mutableStateOf(ReadBookConfig.shareLayout) }
+    // F-1：正文字重档位（0 正常 / 1 粗体 / 2 细体），初值自 ReadBookConfig.textBold 回读；
+    // 标题字重走 TipConfigDialog 既有独立通道，本行只作用正文，不误伤封面 / 标题。
+    var textBold by remember { mutableIntStateOf(ReadBookConfig.textBold.coerceIn(0, 2)) }
+    // F-1：繁简转换档位（0 关闭 / 1 繁体转简体 / 2 简体转繁体），初值自 AppConfig.chineseConverterType 回读。
+    var converterType by remember { mutableIntStateOf(AppConfig.chineseConverterType.coerceIn(0, 2)) }
     var paddingTop by remember { mutableIntStateOf(ReadBookConfig.paddingTop) }
     var paddingBottom by remember { mutableIntStateOf(ReadBookConfig.paddingBottom) }
     var paddingLeft by remember { mutableIntStateOf(ReadBookConfig.paddingLeft) }
@@ -96,6 +109,8 @@ fun TypographyPanel(
         )
     }
     val indentLabels = remember { context.resources.getStringArray(R.array.indent).toList() }
+    val weightLabels = remember { context.resources.getStringArray(R.array.text_font_weight).toList() }
+    val converterLabels = remember { context.resources.getStringArray(R.array.chinese_mode).toList() }
 
     val onSelectFont: (Int) -> Unit = { index ->
         val entry = fontEntries[index]
@@ -113,6 +128,28 @@ fun TypographyPanel(
         ReadBook.book?.setPageAnim(code)
         pageAnimCode = code
         postEvent(EventBus.UP_CONFIG, arrayListOf(13))
+        onStyleChanged()
+    }
+
+    val onSelectConverter: (Int) -> Unit = { type ->
+        val next = type.coerceIn(0, 2)
+        if (AppConfig.chineseConverterType != next) {
+            // 引擎生命周期与 App 启动初始化同口径：先卸载旧类型，再按目标类型预载；
+            // 关闭档不预载，正文按原文展示。复用既有 ChineseUtils 通道，不另造转换引擎。
+            ChineseUtils.unLoad(*TransType.entries.toTypedArray())
+            when (next) {
+                1 -> {
+                    ChineseUtils.fixT2sDict()
+                    ChineseUtils.preLoad(true, TransType.TRADITIONAL_TO_SIMPLE)
+                }
+
+                2 -> ChineseUtils.preLoad(true, TransType.SIMPLE_TO_TRADITIONAL)
+            }
+            AppConfig.chineseConverterType = next
+        }
+        converterType = next
+        // 章节落盘缓存为原文（转换在渲染期施加）；重载在场章节以套用新转换口径。
+        postEvent(EventBus.UP_CONFIG, arrayListOf(5))
         onStyleChanged()
     }
 
@@ -195,6 +232,35 @@ fun TypographyPanel(
             valueText = fontEntries.getOrElse(fontIndex) { fontEntries.first() }.label,
             onPrev = { onSelectFont((fontIndex - 1 + fontEntries.size) % fontEntries.size) },
             onNext = { onSelectFont((fontIndex + 1) % fontEntries.size) },
+        )
+
+        // F-1：正文字重循环档（正常 / 粗体 / 细体），回写 ReadBookConfig.textBold；
+        // UP_CONFIG 8 重建正文画笔、9 失效文本页、6 刷新内容（旧字重切换事件口径）。
+        TypoCycleRow(
+            label = context.getString(R.string.text_font_weight_converter),
+            valueText = weightLabels.getOrElse(textBold) { weightLabels.first() },
+            onPrev = {
+                val next = (textBold - 1 + WEIGHT_TIER_COUNT) % WEIGHT_TIER_COUNT
+                textBold = next
+                ReadBookConfig.textBold = next
+                postEvent(EventBus.UP_CONFIG, arrayListOf(8, 9, 6))
+                onStyleChanged()
+            },
+            onNext = {
+                val next = (textBold + 1) % WEIGHT_TIER_COUNT
+                textBold = next
+                ReadBookConfig.textBold = next
+                postEvent(EventBus.UP_CONFIG, arrayListOf(8, 9, 6))
+                onStyleChanged()
+            },
+        )
+
+        // F-1：繁简转换循环档（关闭 / 繁体转简体 / 简体转繁体），回写 AppConfig.chineseConverterType。
+        TypoCycleRow(
+            label = context.getString(R.string.chinese_converter),
+            valueText = converterLabels.getOrElse(converterType) { converterLabels.first() },
+            onPrev = { onSelectConverter((converterType - 1 + CONVERTER_TIER_COUNT) % CONVERTER_TIER_COUNT) },
+            onNext = { onSelectConverter((converterType + 1) % CONVERTER_TIER_COUNT) },
         )
 
         DialogSectionLabel(context.getString(R.string.page_anim))

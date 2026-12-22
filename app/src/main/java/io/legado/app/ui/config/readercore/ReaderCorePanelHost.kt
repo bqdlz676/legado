@@ -113,9 +113,9 @@ private fun ProgressTimerPanel() {
             leaveBackground()
         }
     }
-    StatBlock(title = "在读进度", stage = progress.stage().name, stats = progress.stats().snapshot())
+    StatBlock(title = stringResource(R.string.core_stat_reading_progress), stage = progress.stage().name, stats = progress.stats().snapshot())
     Spacer(Modifier.height(12.dp))
-    StatBlock(title = "阅读计时", stage = timer.stage().name, stats = timer.stats().snapshot())
+    StatBlock(title = stringResource(R.string.core_stat_reading_timer), stage = timer.stage().name, stats = timer.stats().snapshot())
 }
 
 /**
@@ -132,9 +132,9 @@ private fun TimerWeekLedgerPanel() {
 
     val stage = bridge.stage()
     when {
-        !seeded -> InkEmptyState(message = "暂无阅读计时读数，载入演示后查看周账", compact = true)
+        !seeded -> InkEmptyState(message = stringResource(R.string.core_empty_timer_readings), compact = true)
         stage == TimerStage.Failed -> InkEmptyState(
-            message = "计时状态不可用，已保留上次结果",
+            message = stringResource(R.string.core_timer_unavailable),
             state = ComponentVisualState.OFFLINE,
             compact = true,
         )
@@ -143,21 +143,20 @@ private fun TimerWeekLedgerPanel() {
             bridge.weekly().toSortedMap().forEach { (key, ms) ->
                 LedgerRow(key, formatLedgerMs(ms))
             }
-            LedgerRow("丢弃命中（<30s）", (stats["droppedCount"] ?: 0).toString())
-            LedgerRow("封顶命中（>4h）", (stats["cappedCount"] ?: 0).toString())
-            LedgerRow("app 区间累加", formatLedgerMs(bridge.accumulatedMs()))
-            LedgerRow("core 账本累计", formatLedgerMs(bridge.hostAccumulatedMs()))
+            LedgerRow(stringResource(R.string.core_ledger_dropped_lt30s), (stats["droppedCount"] ?: 0).toString())
+            LedgerRow(stringResource(R.string.core_ledger_capped_gt4h), (stats["cappedCount"] ?: 0).toString())
+            LedgerRow(stringResource(R.string.core_ledger_accumulated_app), formatLedgerMs(bridge.accumulatedMs()))
+            LedgerRow(stringResource(R.string.core_ledger_accumulated_core), formatLedgerMs(bridge.hostAccumulatedMs()))
             Spacer(Modifier.height(8.dp))
             BasicText(
-                "口径对照：app 为非负区间全量累加，无 <30s 丢弃、无 4h 封顶；core 按自然周切片，" +
-                    "<30s 片段丢弃、单段 4h 封顶。两套账互不覆盖。",
+                stringResource(R.string.core_ledger_basis_note),
                 style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp),
             )
         }
     }
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
-        InkButton("载入演示", modifier = Modifier.weight(1f)) {
+        InkButton(stringResource(R.string.core_button_load_demo), modifier = Modifier.weight(1f)) {
             bridge = ReadingTimerBridge(clock)
             // 20s 短段：core 丢弃，app 账全量入账。
             clock.now = 1_000_000L
@@ -171,7 +170,7 @@ private fun TimerWeekLedgerPanel() {
             bridge.leaveBackground()
             seeded = true
         }
-        InkButton("复位", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
+        InkButton(stringResource(R.string.core_button_reset), variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
             bridge = ReadingTimerBridge(clock)
             seeded = false
         }
@@ -193,38 +192,37 @@ private fun ProgressLedgerPanel() {
 
     val stage = bridge.stage()
     when {
-        !seeded -> InkEmptyState(message = "暂无阅读进度台账，载入演示后查看换算对照", compact = true)
+        !seeded -> InkEmptyState(message = stringResource(R.string.core_empty_progress_ledger), compact = true)
         stage == ProgressStage.Failed -> InkEmptyState(
-            message = "进度台账不可用，已保留上次结果",
+            message = stringResource(R.string.core_progress_ledger_unavailable),
             state = ComponentVisualState.OFFLINE,
             compact = true,
         )
         else -> {
             val snapshot = bridge.snapshot()
-            LedgerRow("core 0 基章下标", chapter0.toString())
-            LedgerRow("core 0 基页下标", page0.toString())
-            LedgerRow("app 1 基章序", (chapter0 + 1).toString())
+            LedgerRow(stringResource(R.string.core_ledger_core_chapter_index), chapter0.toString())
+            LedgerRow(stringResource(R.string.core_ledger_core_page_index), page0.toString())
+            LedgerRow(stringResource(R.string.core_ledger_app_chapter_order), (chapter0 + 1).toString())
             val appChapter = bridge.appChapterProgress(chapter0, 4, page0)
-            LedgerRow("app 章进度", appChapter?.let { String.format("%.2f", it) + "f" } ?: "—")
+            LedgerRow(stringResource(R.string.core_ledger_app_chapter_progress), appChapter?.let { String.format("%.2f", it) + "f" } ?: "—")
             snapshot.perVolume.forEachIndexed { index, volume ->
                 val value = if (volume == ReadProgressHost.MISSING_SLOT) {
-                    "-1（缺卷占位）"
+                    stringResource(R.string.core_ledger_missing_volume)
                 } else {
                     String.format("%.2f", volume) + "f"
                 }
-                LedgerRow("卷 ${index + 1} core 进度", value)
+                LedgerRow(stringResource(R.string.core_ledger_volume_progress, index + 1), value)
             }
             Spacer(Modifier.height(8.dp))
             BasicText(
-                "换算对照：core 章 / 页为 0 基；app 1 基章序（第 1 章 = 1）。core 末章末页进度为 " +
-                    "(n-1)/n；app 展示口径末章读完记 1f。缺卷无页数以 -1 占位，卷不丢。",
+                stringResource(R.string.core_progress_basis_note),
                 style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp),
             )
         }
     }
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
-        InkButton("载入演示", modifier = Modifier.weight(1f)) {
+        InkButton(stringResource(R.string.core_button_load_demo), modifier = Modifier.weight(1f)) {
             bridge = ReadProgressBridge()
             // 卷二缺页数（pagesPerChapter=0）：进度以 -1f 占位，卷不丢。
             bridge.setPlan(listOf(VolumePlan(2, 10), VolumePlan(2, 0)))
@@ -234,7 +232,7 @@ private fun ProgressLedgerPanel() {
             page0 = 3
             seeded = true
         }
-        InkButton("复位", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
+        InkButton(stringResource(R.string.core_button_reset), variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
             bridge = ReadProgressBridge()
             seeded = false
             chapter0 = 0
@@ -255,19 +253,19 @@ private fun StatReportPanel() {
     var view by remember { mutableStateOf(bridge.snapshot()) }
 
     if (view.empty) {
-        InkEmptyState(message = view.reason ?: "暂无环比指标", compact = true)
+        InkEmptyState(message = view.reason ?: stringResource(R.string.core_empty_metrics), compact = true)
     } else {
         view.deltas.forEach { delta ->
             LedgerRow(
                 "${delta.metricId} · ${trendLabel(delta.trend)}",
-                "上期 ${delta.previous} / 本期 ${delta.current} / ${delta.percent}%",
+                stringResource(R.string.core_delta_period, delta.previous, delta.current, delta.percent),
             )
         }
-        view.reason?.let { LedgerRow("说明", it, accent = true) }
+        view.reason?.let { LedgerRow(stringResource(R.string.core_label_note), it, accent = true) }
     }
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
-        InkButton("载入示例指标", modifier = Modifier.weight(1f)) {
+        InkButton(stringResource(R.string.core_button_load_metrics), modifier = Modifier.weight(1f)) {
             bridge = StatreportBridge()
             view = bridge.load(
                 listOf(
@@ -278,7 +276,7 @@ private fun StatReportPanel() {
                 ),
             )
         }
-        InkButton("复位", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
+        InkButton(stringResource(R.string.core_button_reset), variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
             bridge = StatreportBridge()
             view = bridge.reset()
         }
@@ -300,9 +298,9 @@ private fun TemplatePanel() {
                 remainMinutes = 6, screenWidthPx = 120, fontSizePx = 10)
         }
     }
-    StatBlock(title = "页眉", stage = header.stage().name, stats = header.stats().snapshot())
+    StatBlock(title = stringResource(R.string.header), stage = header.stage().name, stats = header.stats().snapshot())
     Spacer(Modifier.height(12.dp))
-    StatBlock(title = "页脚", stage = footer.stage().name, stats = footer.stats().snapshot())
+    StatBlock(title = stringResource(R.string.footer), stage = footer.stage().name, stats = footer.stats().snapshot())
 }
 
 /** 翻页守卫面板：可行性拦截与进度换算。 */
@@ -313,7 +311,7 @@ private fun PageTurnPanel() {
             progress(current = 3, total = 10, chapterOffset = 2, chapterTotal = 5)
         }
     }
-    StatBlock(title = "翻页进度", stage = guard.stage().name, stats = guard.stats().snapshot())
+    StatBlock(title = stringResource(R.string.core_stat_turn_progress), stage = guard.stage().name, stats = guard.stats().snapshot())
 }
 
 /** 选词菜单面板：选中文段与动作可用集。 */
@@ -324,7 +322,7 @@ private fun SelectionPanel() {
             select(text = "读书", start = 1, end = 5, rectBottomPx = 20)
         }
     }
-    StatBlock(title = "选词菜单", stage = menu.stage().name, stats = menu.stats().snapshot())
+    StatBlock(title = stringResource(R.string.core_stat_selection_menu), stage = menu.stage().name, stats = menu.stats().snapshot())
 }
 
 /** 文本变换面板：繁简变换与未命中保留。 */
@@ -336,7 +334,7 @@ private fun TransformPanel() {
             applyConverterType(2)
         }
     }
-    StatBlock(title = "文本变换", stage = transform.stage().name, stats = transform.stats().snapshot())
+    StatBlock(title = stringResource(R.string.core_stat_text_transform), stage = transform.stage().name, stats = transform.stats().snapshot())
 }
 
 /** 字号分级 + 行距分行面板。 */
@@ -352,9 +350,9 @@ private fun TypographyPanel() {
     val scaleBridge = remember {
         TypeScaleBridge().apply { evaluate(baseSp = 16f, scale = 1.0f, density = 1f) }
     }
-    StatBlock(title = "行距分行", stage = lineBridge.hostState().name, stats = lineBridge.stats().snapshot())
+    StatBlock(title = stringResource(R.string.core_stat_line_wrap), stage = lineBridge.hostState().name, stats = lineBridge.stats().snapshot())
     Spacer(Modifier.height(12.dp))
-    StatBlock(title = "字号分级", stage = scaleBridge.hostState().name, stats = scaleBridge.stats().snapshot())
+    StatBlock(title = stringResource(R.string.core_stat_type_scale), stage = scaleBridge.hostState().name, stats = scaleBridge.stats().snapshot())
 }
 
 /** 单个统计块：状态枚举 + 累计计数键值表；空态 / 失败态落兜底文案。 */
@@ -364,9 +362,9 @@ private fun StatBlock(title: String, stage: String, stats: Map<String, Int>) {
         BasicText(text = title, style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 15.sp))
         Spacer(Modifier.height(6.dp))
         when (stage) {
-            "Empty" -> InkEmptyState(message = "暂无${title}记录", compact = true)
+            "Empty" -> InkEmptyState(message = stringResource(R.string.core_empty_records, title), compact = true)
             "Failed" -> InkEmptyState(
-                message = "${title}状态不可用，已保留上次结果",
+                message = stringResource(R.string.core_stat_unavailable, title),
                 state = ComponentVisualState.OFFLINE,
                 compact = true,
             )
@@ -403,24 +401,26 @@ private fun LedgerRow(label: String, value: String, accent: Boolean = false) {
 }
 
 /** 趋势枚举人读标签；封闭四态全覆盖，未知名回落原文。 */
+@Composable
 private fun trendLabel(trend: Trend): String = when (trend) {
-    Trend.Up -> "上升"
-    Trend.Down -> "下降"
-    Trend.Flat -> "持平"
-    Trend.None -> "不可比"
+    Trend.Up -> stringResource(R.string.core_trend_up)
+    Trend.Down -> stringResource(R.string.core_trend_down)
+    Trend.Flat -> stringResource(R.string.core_trend_flat)
+    Trend.None -> stringResource(R.string.core_trend_none)
 }
 
 /** 毫秒 → 人读时长（小时 / 分钟 / 秒）；0 落「0秒」。 */
+@Composable
 private fun formatLedgerMs(ms: Long): String {
-    if (ms <= 0L) return "0秒"
+    if (ms <= 0L) return stringResource(R.string.core_ms_zero)
     val totalSeconds = ms / 1000
     val hours = totalSeconds / 3600
     val minutes = (totalSeconds % 3600) / 60
     val seconds = totalSeconds % 60
     return buildString {
-        if (hours > 0) append("${hours}小时")
-        if (minutes > 0) append("${minutes}分钟")
-        if (seconds > 0 || isEmpty()) append("${seconds}秒")
+        if (hours > 0) append(stringResource(R.string.core_ms_hour, hours))
+        if (minutes > 0) append(stringResource(R.string.core_ms_minute, minutes))
+        if (seconds > 0 || isEmpty()) append(stringResource(R.string.core_ms_second, seconds))
     }
 }
 

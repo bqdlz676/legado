@@ -1,5 +1,6 @@
 package io.legado.app.ui.config.backuptool.bridge
 
+import io.legado.app.R
 import io.legado.app.core.backup.model.BackupCategory
 import io.legado.app.core.backup.restore.conflict.ConflictNote
 import io.legado.app.core.backup.restore.conflict.PickSource
@@ -37,6 +38,8 @@ interface BackupDataPort {
  *
  * 为什么临时目录用 cacheDir：预检只读取条目与计数，不留媒体 / 封面产物；用完即删，不污染
  * `Backup.backupPath` 暂存区（既有备份 / 恢复共用同一暂存目录，互不复用）。
+ *
+ * 文案口径：版本提示 / 字段人读名经 appCtx.getString 取资源（纯 JVM 端口不内联中文）。
  */
 class AppBackupDataPort : BackupDataPort {
 
@@ -59,7 +62,7 @@ class AppBackupDataPort : BackupDataPort {
                 conflicts = emptyList(),
                 missing = emptyList(),
                 corrupt = emptyList(),
-                versionNote = "备份包不存在或不可读",
+                versionNote = appCtx.getString(R.string.backup_port_missing),
             )
         }
         val entries = runCatching { ZipUtils.getFilesPath(backupFile).orEmpty() }
@@ -81,7 +84,7 @@ class AppBackupDataPort : BackupDataPort {
             conflicts = conflicts,
             missing = emptyList(),
             corrupt = emptyList(),
-            versionNote = "旧版备份包无清单头，版本字段缺失；预检按包内既有条目核对兼容性",
+            versionNote = appCtx.getString(R.string.backup_port_no_header),
         )
     }
 
@@ -105,7 +108,12 @@ class AppBackupDataPort : BackupDataPort {
                 PrecheckConflict(
                     entity = book.bookUrl.ifBlank { book.origin },
                     kind = kind,
-                    note = ConflictNote.forField(book.name, "记录", winner, kind),
+                    note = ConflictNote.forField(
+                        book.name,
+                        appCtx.getString(R.string.backup_port_record),
+                        winner,
+                        kind,
+                    ),
                 )
             }
         }.getOrDefault(emptyList()).also { staged.deleteRecursively() }

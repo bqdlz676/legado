@@ -5998,7 +5998,7 @@
       ]
     },
     {
-      "name": "manga_epaper_stting",
+      "name": "manga_epaper_setting",
       "reason": "ref ch1=0 ch2=2",
       "locs": [
         "app/src/main/res/layout/dialog_manga_epaper.xml:res-nonvalues:main(@)",

@@ -169,9 +169,12 @@ private fun DiagBlockRow(block: DiagBlock) {
         }
         Spacer(Modifier.height(6.dp))
         when (block.stage) {
-            "Empty" -> InkEmptyState(message = "暂无${block.title}记录", compact = true)
+            "Empty" -> InkEmptyState(
+                message = stringResource(R.string.diag_empty_records, block.title),
+                compact = true,
+            )
             "Failed" -> InkEmptyState(
-                message = "${block.title}不可用：${block.reason}",
+                message = stringResource(R.string.diag_unavailable, block.title, block.reason),
                 state = ComponentVisualState.OFFLINE,
                 compact = true,
             )

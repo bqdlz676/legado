@@ -1,6 +1,9 @@
 package io.legado.app.ui.config.backuptool.state
 
+import android.annotation.StringRes
+import io.legado.app.R
 import io.legado.app.core.backup.model.BackupCategory
+import splitties.init.appCtx
 
 /**
  * 备份范围五分组（X76 二期）：书籍 / 书源 / 阅读进度 / 分类 / 设置。
@@ -8,12 +11,15 @@ import io.legado.app.core.backup.model.BackupCategory
  * 为什么分组表收口在此：勾选态要同时对齐三件事——既有 BackupConfig 内容键、落包 JSON
  * 文件清单、DAO 只读描述；散落到面板会出现同一分组在按钮行与计划层各写一份别名。新增分组
  * 只改本表一处。口径回源：`help/storage/Backup.kt` 的 `selectedBackupFileNames` 与 `backup` 写侧清单。
+ *
+ * 人读标题走资源 id [labelRes]：枚举保持纯 JVM 不持 Context，组合层经 stringResource、
+ * 纯逻辑桥经 appCtx.getString 解析，避免在枚举构造期碰 Android 上下文。
  */
 enum class BackupScopeGroup(
     /** 稳定分组键：计划层与日志对账共用，禁止改名 / 复用。 */
     val key: String,
-    /** 面板人读标题。 */
-    val label: String,
+    /** 面板人读标题资源 id（组合层 / 桥解析，不在枚举内联中文）。 */
+    @StringRes val labelRes: Int,
     /** 对齐既有 BackupConfig 内容键（写侧打包分组依据，与 Backup.kt 写侧逐字对齐）。 */
     val contentKey: String,
     /** 该组落包 JSON / 配置文件名清单。 */
@@ -25,7 +31,7 @@ enum class BackupScopeGroup(
 ) {
     BOOKS(
         key = "books",
-        label = "书籍",
+        labelRes = R.string.backup_group_books,
         contentKey = "backupBookshelf",
         backupFiles = listOf("bookshelf.json", "bookMemo.json"),
         daoDescriptor = "bookDao.all",
@@ -33,7 +39,7 @@ enum class BackupScopeGroup(
     ),
     SOURCES(
         key = "sources",
-        label = "书源",
+        labelRes = R.string.backup_group_sources,
         contentKey = "backupSources",
         backupFiles = listOf("bookSource.json", "rssSources.json", "rssStar.json", "sourceSub.json"),
         daoDescriptor = "bookSourceDao.all",
@@ -41,7 +47,7 @@ enum class BackupScopeGroup(
     ),
     PROGRESS(
         key = "progress",
-        label = "阅读进度",
+        labelRes = R.string.backup_group_progress,
         contentKey = "backupHistory",
         backupFiles = listOf("readRecord.json", "searchHistory.json"),
         daoDescriptor = "readRecordDao.all",
@@ -49,7 +55,7 @@ enum class BackupScopeGroup(
     ),
     CATEGORIES(
         key = "categories",
-        label = "分类",
+        labelRes = R.string.backup_group_categories,
         contentKey = "backupBookshelf",
         backupFiles = listOf("bookGroup.json"),
         daoDescriptor = "bookGroupDao.all",
@@ -57,7 +63,7 @@ enum class BackupScopeGroup(
     ),
     SETTINGS(
         key = "settings",
-        label = "设置",
+        labelRes = R.string.backup_group_settings,
         contentKey = "backupSettings",
         backupFiles = listOf(
             "readConfig.json",
@@ -90,7 +96,8 @@ data class ScopeSelection(
     val canStart: Boolean get() = selectedCount > 0
 
     /** 不可开始原因；可开始时为空串。 */
-    val reason: String get() = if (canStart) "" else "未选择任何备份分组"
+    val reason: String
+        get() = if (canStart) "" else appCtx.getString(R.string.backup_selector_reason_empty)
 
     /** 对齐既有 BackupConfig 内容键去重集：写侧打包分组依据。 */
     fun selectedContentKeys(): Set<String> = selectedGroups.map { it.contentKey }.toSet()

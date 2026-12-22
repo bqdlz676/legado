@@ -201,6 +201,7 @@ private fun AtlasTopBar(
         animationSpec = InkMotion.pressSpring(),
         label = "atlas-back-press",
     )
+    val backDesc = stringResource(R.string.back)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -218,7 +219,7 @@ private fun AtlasTopBar(
                     indication = null,
                     onClick = onBack,
                 )
-                .semantics { contentDescription = "返回" },
+                .semantics { contentDescription = backDesc },
             contentAlignment = Alignment.Center,
         ) {
             BasicText(
@@ -374,6 +375,8 @@ private fun Chip(
     } else {
         ComponentTokens.colorDivider
     }
+    // 语义描述在组合层先取好 val：semantics{} 是 non-composable lambda，不能内联 stringResource。
+    val chipDesc = stringResource(R.string.shared_chip_semantics, title, count)
     Box(
         modifier = Modifier
             .graphicsLayer(scaleX = scale, scaleY = scale)
@@ -386,7 +389,7 @@ private fun Chip(
                 onClick = onClick,
             )
             .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm)
-            .semantics { contentDescription = "$title，$count 条" },
+            .semantics { contentDescription = chipDesc },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (iconRes != null) {
@@ -455,6 +458,7 @@ private fun EntryCard(
         label = "atlas-entry-press",
     )
     val category = ArtifactCatalog.categoryOf(item.registrationId)?.displayName.orEmpty()
+    val entryDesc = stringResource(R.string.atlas_entry_semantics, item.name, item.headline)
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -468,7 +472,7 @@ private fun EntryCard(
                 onClick = onClick,
             )
             .padding(ComponentTokens.spaceMd)
-            .semantics { contentDescription = "${item.name}，${item.headline}" },
+            .semantics { contentDescription = entryDesc },
     ) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -532,10 +536,11 @@ private fun DetailSheet(
         onDismiss = onDismiss,
         title = item.name,
         content = {
+            val detailDesc = stringResource(R.string.atlas_detail_semantics, item.name)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .semantics { contentDescription = "${item.name} 详情" },
+                    .semantics { contentDescription = detailDesc },
             ) {
                 item.reviewTag?.takeIf { it.isNotBlank() }?.let { tag ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -580,12 +585,12 @@ private fun DetailSheet(
 @Composable
 private fun DetailBody(item: ArtifactItemRef) {
     val category = ArtifactCatalog.categoryOf(item.registrationId)?.displayName.orEmpty()
-    if (category.isNotBlank()) FieldLine("类目", category)
-    FieldLine("类型", item.type)
-    if (item.aliases.isNotEmpty()) FieldLine("别称", item.aliases.joinToString("、"))
+    if (category.isNotBlank()) FieldLine(stringResource(R.string.atlas_label_category), category)
+    FieldLine(stringResource(R.string.atlas_label_type), item.type)
+    if (item.aliases.isNotEmpty()) FieldLine(stringResource(R.string.atlas_label_alias), item.aliases.joinToString("、"))
     if (item.body.isNotBlank()) {
         Spacer(Modifier.height(ComponentTokens.spaceSm))
-        SectionLabel("本事")
+        SectionLabel(stringResource(R.string.atlas_section_basis))
         BasicText(
             text = item.body,
             style = TextStyle(
@@ -598,7 +603,7 @@ private fun DetailBody(item: ArtifactItemRef) {
     }
     if (item.detail.isNotBlank()) {
         Spacer(Modifier.height(ComponentTokens.spaceSm))
-        SectionLabel("详述")
+        SectionLabel(stringResource(R.string.atlas_section_detail))
         BasicText(
             text = item.detail,
             style = TextStyle(
@@ -609,15 +614,15 @@ private fun DetailBody(item: ArtifactItemRef) {
             ),
         )
     }
-    item.system?.takeIf { it.isNotBlank() }?.let { FieldLine("神谱系统", it) }
-    item.duty.takeIf { it.isNotBlank() }?.let { FieldLine("职司", it) }
-    item.wuxing?.takeIf { it.isNotBlank() }?.let { FieldLine("五行", it) }
-    item.direction?.takeIf { it.isNotBlank() }?.let { FieldLine("方位", it) }
-    item.yueLingMonth?.takeIf { it.isNotBlank() }?.let { FieldLine("月令", it) }
-    if (item.originCitation.isNotBlank()) FieldLine("史源", item.originCitation)
-    item.disambiguation?.takeIf { it.isNotBlank() }?.let { FieldLine("同名消歧", it) }
-    item.variantNote?.takeIf { it.isNotBlank() }?.let { FieldLine("异文诸说", it) }
-    FieldLine("置信分层", item.tierLabel)
+    item.system?.takeIf { it.isNotBlank() }?.let { FieldLine(stringResource(R.string.atlas_label_system), it) }
+    item.duty.takeIf { it.isNotBlank() }?.let { FieldLine(stringResource(R.string.atlas_label_duty), it) }
+    item.wuxing?.takeIf { it.isNotBlank() }?.let { FieldLine(stringResource(R.string.atlas_label_wuxing), it) }
+    item.direction?.takeIf { it.isNotBlank() }?.let { FieldLine(stringResource(R.string.atlas_label_direction), it) }
+    item.yueLingMonth?.takeIf { it.isNotBlank() }?.let { FieldLine(stringResource(R.string.atlas_label_yueling), it) }
+    if (item.originCitation.isNotBlank()) FieldLine(stringResource(R.string.atlas_label_source), item.originCitation)
+    item.disambiguation?.takeIf { it.isNotBlank() }?.let { FieldLine(stringResource(R.string.atlas_label_disambiguation), it) }
+    item.variantNote?.takeIf { it.isNotBlank() }?.let { FieldLine(stringResource(R.string.atlas_label_variant), it) }
+    FieldLine(stringResource(R.string.atlas_label_tier), item.tierLabel)
 }
 
 @Composable
@@ -686,7 +691,7 @@ private fun NeighborRow(
     onJump: (ArtifactItemRef) -> Unit,
     reduced: Boolean,
 ) {
-    SectionLabel("相关名物")
+    SectionLabel(stringResource(R.string.atlas_section_neighbors))
     LazyRow(horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd)) {
         neighbors.forEach { bucket ->
             items(bucket.neighbors, key = { it.name }) { node ->
@@ -699,6 +704,7 @@ private fun NeighborRow(
                         animationSpec = InkMotion.pressSpring(reduced),
                         label = "atlas-neighbor-press",
                     )
+                    val neighborDesc = stringResource(R.string.atlas_neighbor_semantics, node.name, node.hops)
                     Box(
                         modifier = Modifier
                             .graphicsLayer(scaleX = scale, scaleY = scale)
@@ -711,7 +717,7 @@ private fun NeighborRow(
                                 onClick = { onJump(target) },
                             )
                             .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm)
-                            .semantics { contentDescription = "${node.name}，距 ${node.hops} 跳" },
+                            .semantics { contentDescription = neighborDesc },
                     ) {
                         BasicText(
                             text = node.name,
@@ -735,7 +741,7 @@ private fun PathRow(
     onJump: (ArtifactItemRef) -> Unit,
     reduced: Boolean,
 ) {
-    SectionLabel("关系脉络")
+    SectionLabel(stringResource(R.string.atlas_section_relations))
     Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd)) {
         paths.forEach { path ->
             val target = ArtifactCatalog.resolveName(path.target)
@@ -747,6 +753,7 @@ private fun PathRow(
                     animationSpec = InkMotion.pressSpring(reduced),
                     label = "atlas-path-press",
                 )
+                val hopsText = stringResource(R.string.atlas_path_hops, path.length)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -775,7 +782,7 @@ private fun PathRow(
                     )
                     Spacer(Modifier.width(ComponentTokens.spaceMd))
                     BasicText(
-                        text = "${path.length} 跳",
+                        text = hopsText,
                         style = TextStyle(
                             fontFamily = InkFonts.composeFamily,
                             fontSize = 11.sp,
@@ -795,7 +802,7 @@ private fun AllusionRow(
     onOpenAllusion: (LibraryEntryRef) -> Unit,
     reduced: Boolean,
 ) {
-    SectionLabel("相关典故")
+    SectionLabel(stringResource(R.string.atlas_section_allusions))
     LazyRow(horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd)) {
         items(allusions, key = { it.id }) { node ->
             val interaction = remember { MutableInteractionSource() }
@@ -870,9 +877,11 @@ private fun GraphButton(title: String, reduced: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun SourceLine(source: String, anchor: String?) {
-    val anchorText = anchor?.takeIf { it.isNotBlank() }?.let { " · 锚点 $it" }.orEmpty()
+    val unsourced = stringResource(R.string.library_unsourced)
+    val anchorText = anchor?.takeIf { it.isNotBlank() }
+        ?.let { stringResource(R.string.atlas_source_anchor, it) }.orEmpty()
     BasicText(
-        text = "出处：${source.ifBlank { "无载" }}$anchorText",
+        text = stringResource(R.string.library_source_line, source.ifBlank { unsourced }) + anchorText,
         style = TextStyle(
             fontFamily = InkFonts.composeFamily,
             fontSize = 11.sp,

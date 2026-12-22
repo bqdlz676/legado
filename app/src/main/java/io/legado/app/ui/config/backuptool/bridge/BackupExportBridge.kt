@@ -1,10 +1,12 @@
 package io.legado.app.ui.config.backuptool.bridge
 
+import io.legado.app.R
 import io.legado.app.ui.config.backuptool.state.BackupScopeGroup
 import io.legado.app.ui.config.backuptool.state.ExportGroupProgress
 import io.legado.app.ui.config.backuptool.state.ExportItemStage
 import io.legado.app.ui.config.backuptool.state.ExportResultRecord
 import io.legado.app.ui.config.backuptool.state.ExportStage
+import splitties.init.appCtx
 
 /**
  * 导出进度与结果桥（X76 二期）：逐组进度推进 + 完成回显 / 失败留痕。
@@ -13,6 +15,8 @@ import io.legado.app.ui.config.backuptool.state.ExportStage
  *  - 只记录进度态与结果计数，不直读 DAO、不写包体；真实条目计数由 [BackupDataPort] 只读端口回填；
  *  - 打包落盘仍调既有 `Backup` 公开入口，本桥不另写压缩 / 序列化分支；
  *  - 进度百分比按已收口组数 / 总组数推算，单组失败不阻断其余组收口。
+ *
+ * 文案口径：阶段人读串经 appCtx.getString 取资源（纯 JVM 桥不内联中文），分组标题取枚举 labelRes。
  */
 class BackupExportBridge {
 
@@ -25,25 +29,31 @@ class BackupExportBridge {
         groups.forEach { group ->
             progresses += ExportGroupProgress(group, ExportItemStage.PENDING, 0)
         }
-        stage = ExportStage.Running("准备导出", 0)
+        stage = ExportStage.Running(appCtx.getString(R.string.backup_export_preparing), 0)
     }
 
     /** 标记某组进入读取 / 序列化。 */
     fun markRunning(group: BackupScopeGroup) {
         replace(group, ExportItemStage.RUNNING, count = 0)
-        stage = ExportStage.Running("正在导出 ${group.label}", percent())
+        val label = appCtx.getString(group.labelRes)
+        stage = ExportStage.Running(appCtx.getString(R.string.backup_export_running, label), percent())
     }
 
     /** 标记某组完成并回填真实条目数。 */
     fun markDone(group: BackupScopeGroup, entryCount: Int) {
         replace(group, ExportItemStage.DONE, count = entryCount)
-        stage = ExportStage.Running("已完成 ${group.label}", percent())
+        val label = appCtx.getString(group.labelRes)
+        stage = ExportStage.Running(appCtx.getString(R.string.backup_export_done, label), percent())
     }
 
     /** 标记某组失败；原因汇总进失败留痕，不中断其余组。 */
     fun markFailed(group: BackupScopeGroup, reason: String) {
         replace(group, ExportItemStage.FAILED, count = 0)
-        stage = ExportStage.Running("${group.label} 失败：$reason", percent())
+        val label = appCtx.getString(group.labelRes)
+        stage = ExportStage.Running(
+            appCtx.getString(R.string.backup_export_group_failed, label, reason),
+            percent(),
+        )
     }
 
     /** 整轮完成：收口文件名 / 体积 / 条目数与分组明细。 */

@@ -1,11 +1,13 @@
 package io.legado.app.ui.config.backuptool.bridge
 
+import io.legado.app.R
 import io.legado.app.core.backup.restore.rollback.RollbackOutcome
 import io.legado.app.ui.config.backuptool.state.FallbackSnapshot
 import io.legado.app.ui.config.backuptool.state.FallbackStage
 import io.legado.app.ui.config.backuptool.state.ImportDecision
 import io.legado.app.ui.config.backuptool.state.PrecheckResult
 import io.legado.app.ui.config.backuptool.state.RestoreFailure
+import splitties.init.appCtx
 
 /**
  * 导入预检 / 决策 / 兜底桥（X76 二期）：预检结果留档、三选决策登记、失败回滚口径收口。
@@ -15,6 +17,8 @@ import io.legado.app.ui.config.backuptool.state.RestoreFailure
  *  - 实际恢复落地仍走既有 `Restore` 公开入口，本桥不另写恢复器；
  *  - 失败兜底不抛错：未落地条目保持原状，已落地条目按恢复前快照回滚，回滚中途再失败的部分
  *    标待人工；回滚收尾标记对齐 core `RollbackGuard` 结果。
+ *
+ * 文案口径：兜底说明串经 appCtx.getString 取资源（纯 JVM 桥不内联中文）。
  */
 class BackupImportBridge {
 
@@ -48,11 +52,11 @@ class BackupImportBridge {
      */
     fun fail(reason: String, outcome: RollbackOutcome? = null) {
         failure = RestoreFailure(
-            reason = reason.ifBlank { "导入中断，原因未明" },
+            reason = reason.ifBlank { appCtx.getString(R.string.backup_import_reason_unknown) },
             rollbackMark = outcome?.mark?.name ?: "NOT_EXECUTED",
             rolledBack = outcome?.rolledBack.orEmpty(),
             pendingManual = outcome?.pendingManual.orEmpty(),
-            preservedNote = "未落地条目保持原状；已落地条目按恢复前快照回滚，回滚失败部分待人工核对",
+            preservedNote = appCtx.getString(R.string.backup_import_preserved_note),
         )
         stage = FallbackStage.FAILED
     }

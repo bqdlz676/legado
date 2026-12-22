@@ -359,6 +359,8 @@ private fun Chip(
     val background = if (selected) ComponentTokens.colorGlow else ComponentTokens.bgSurface
     // 选中描边：旧 goldStroke 换皮肤描金 palette.gold1，线宽走 ComponentTokens.borderWidth。
     val stroke = if (selected) Color(palette.gold1) else ComponentTokens.colorDivider
+    // 语义描述在组合层先取好 val：semantics{} 是 non-composable lambda，不能内联 stringResource。
+    val chipDesc = stringResource(R.string.shared_chip_semantics, title, count)
     Box(
         modifier = Modifier
             .graphicsLayer(scaleX = scale, scaleY = scale)
@@ -367,7 +369,7 @@ private fun Chip(
             .border(ComponentTokens.borderWidth, stroke, RoundedCornerShape(ComponentTokens.buttonRadius))
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = ComponentTokens.spaceLg, vertical = ComponentTokens.spaceMd)
-            .semantics { contentDescription = "$title，$count 条" },
+            .semantics { contentDescription = chipDesc },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             BasicText(
@@ -423,6 +425,7 @@ private fun EntryCard(
         animationSpec = InkMotion.pressSpring(),
         label = "library-entry-press",
     )
+    val entryDesc = stringResource(R.string.library_entry_semantics, ref.title, ref.subtitle)
     Box(
         modifier = Modifier
             .graphicsLayer(scaleX = scale, scaleY = scale)
@@ -436,7 +439,7 @@ private fun EntryCard(
             )
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(ComponentTokens.spaceXl)
-            .semantics { contentDescription = "${ref.title}，${ref.subtitle}" },
+            .semantics { contentDescription = entryDesc },
     ) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -497,10 +500,11 @@ private fun DetailSheet(
         onDismiss = onDismiss,
         title = ref.title,
         content = {
+            val detailDesc = stringResource(R.string.library_entry_detail_semantics, ref.title)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .semantics { contentDescription = "${ref.title} 详情" },
+                    .semantics { contentDescription = detailDesc },
             ) {
                 DetailBody(ref = ref)
                 if (ref.kind == LibraryEntryKind.PLACE) {
@@ -524,38 +528,39 @@ private fun DetailSheet(
 
 @Composable
 private fun DetailBody(ref: LibraryEntryRef) {
+    val unsourced = stringResource(R.string.library_unsourced)
     when (ref.kind) {
         LibraryEntryKind.DICT_CHAR -> {
-            FieldLine("部首", ref.radical ?: "无载")
-            FieldLine("笔画", ref.strokes?.toString() ?: "无载")
+            FieldLine(stringResource(R.string.library_label_radical), ref.radical ?: unsourced)
+            FieldLine(stringResource(R.string.library_label_strokes), ref.strokes?.toString() ?: unsourced)
             ref.senses.forEachIndexed { index, sense ->
-                FieldLine("义项${index + 1}", sense)
+                FieldLine(stringResource(R.string.library_label_sense, index + 1), sense)
             }
-            if (!ref.shuowen.isNullOrBlank()) FieldLine("说文", ref.shuowen)
+            if (!ref.shuowen.isNullOrBlank()) FieldLine(stringResource(R.string.library_label_shuowen), ref.shuowen)
             if (ref.usage.isNotEmpty()) {
                 Spacer(Modifier.height(ComponentTokens.spaceMd))
-                SectionLabel("古籍用例")
-                ref.usage.forEach { FieldLine("用例", it) }
+                SectionLabel(stringResource(R.string.library_section_usage_title))
+                ref.usage.forEach { FieldLine(stringResource(R.string.library_label_usage), it) }
             }
         }
         LibraryEntryKind.DICT_WORD -> {
-            ref.senses.forEach { FieldLine("释义", it) }
+            ref.senses.forEach { FieldLine(stringResource(R.string.library_label_definition), it) }
         }
         LibraryEntryKind.PLACE -> {
-            ref.era?.let { FieldLine("朝代图层", it) }
-            FieldLine("年代区间", spanLabel(ref.fromYear, ref.toYear))
-            FieldLine("层级", ref.tierLabel ?: "无载")
-            FieldLine("几何", ref.kindLabel ?: "—")
-            FieldLine("置信度", ref.confidenceLabel ?: "—")
-            ref.superior?.let { FieldLine("上级政区", it) }
-            if (ref.aliases.isNotEmpty()) FieldLine("别称", ref.aliases.joinToString("、"))
-            if (ref.note.isNotBlank()) FieldLine("沿革", ref.note)
+            ref.era?.let { FieldLine(stringResource(R.string.library_label_era_layer), it) }
+            FieldLine(stringResource(R.string.library_label_span), spanLabel(ref.fromYear, ref.toYear))
+            FieldLine(stringResource(R.string.library_label_tier), ref.tierLabel ?: unsourced)
+            FieldLine(stringResource(R.string.library_label_geometry), ref.kindLabel ?: "—")
+            FieldLine(stringResource(R.string.library_label_confidence), ref.confidenceLabel ?: "—")
+            ref.superior?.let { FieldLine(stringResource(R.string.library_label_parent_region), it) }
+            if (ref.aliases.isNotEmpty()) FieldLine(stringResource(R.string.library_label_alias), ref.aliases.joinToString("、"))
+            if (ref.note.isNotBlank()) FieldLine(stringResource(R.string.library_label_history), ref.note)
         }
         LibraryEntryKind.ALLUSION -> {
-            ref.senses.forEach { FieldLine("释义", it) }
+            ref.senses.forEach { FieldLine(stringResource(R.string.library_label_definition), it) }
             if (ref.detail.isNotBlank()) {
                 Spacer(Modifier.height(ComponentTokens.spaceMd))
-                SectionLabel("本事与原文")
+                SectionLabel(stringResource(R.string.library_section_origin_text))
                 BasicText(
                     text = ref.detail,
                     style = TextStyle(
@@ -614,7 +619,7 @@ private fun RelatedRow(
     related: List<LibraryEntryRef>,
     onRelatedClick: (LibraryEntryRef) -> Unit,
 ) {
-    SectionLabel("相关典故")
+    SectionLabel(stringResource(R.string.library_section_allusions))
     LazyRow(horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd)) {
         items(related, key = { it.id }) { item ->
             RelatedChip(title = item.title, onClick = { onRelatedClick(item) })
@@ -628,7 +633,7 @@ private fun RelatedDictRow(
     words: List<LibraryEntryRef>,
     onOpenEntry: (LibraryEntryRef) -> Unit,
 ) {
-    SectionLabel("相关字词")
+    SectionLabel(stringResource(R.string.library_section_words))
     LazyRow(horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd)) {
         items(words, key = { it.id }) { item ->
             RelatedChip(title = item.title, onClick = { onOpenEntry(item) })
@@ -704,8 +709,9 @@ private fun JumpButton(title: String, onClick: () -> Unit) {
 
 @Composable
 private fun SourceLine(source: String) {
+    val unsourced = stringResource(R.string.library_unsourced)
     BasicText(
-        text = "出处：${source.ifBlank { "无载" }}",
+        text = stringResource(R.string.library_source_line, source.ifBlank { unsourced }),
         style = TextStyle(
             fontFamily = InkFonts.composeFamily,
             fontSize = 11.sp,

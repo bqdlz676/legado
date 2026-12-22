@@ -43,12 +43,14 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.audio.SfxMode
 import io.legado.app.audio.sfx.SfxPlaybackEntry
 import io.legado.app.audio.sfx.SfxRingerMode
@@ -332,7 +334,7 @@ fun CrossingCampaignShell(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 BasicText(
-                    text = "暂无可用推演军队",
+                    text = stringResource(R.string.crossing_empty_army),
                     style = TextStyle(
                         color = Color(CrossingTokens.textPrimary),
                         fontSize = 15.sp,
@@ -341,7 +343,7 @@ fun CrossingCampaignShell(
                 )
                 Spacer(Modifier.height(6.dp))
                 BasicText(
-                    text = host.warnings.firstOrNull() ?: "战役数据缺失，已按兜底战场渲染",
+                    text = host.warnings.firstOrNull() ?: stringResource(R.string.crossing_brief_missing),
                     style = TextStyle(
                         color = Color(CrossingTokens.textSecondary),
                         fontSize = 11.sp,
@@ -353,7 +355,7 @@ fun CrossingCampaignShell(
         // 全域盲区兜底：军队在册但全部未观测 → 画布不留白，给一条可读提示条。
         if (state.snapshot.corps.isNotEmpty() && state.snapshot.corps.all { !it.observed }) {
             BasicText(
-                text = "全域盲区：当面之敌均未侦察到，方位不明",
+                text = stringResource(R.string.crossing_all_blind),
                 style = TextStyle(
                     color = Color(CrossingTokens.textSecondary),
                     fontSize = 12.sp,
@@ -374,7 +376,7 @@ fun CrossingCampaignShell(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BasicText(
-                    text = briefView.title ?: "推演战场",
+                    text = briefView.title ?: stringResource(R.string.crossing_brief_default),
                     style = TextStyle(
                         color = Color(CrossingTokens.textPrimary),
                         fontSize = 20.sp,
@@ -393,7 +395,7 @@ fun CrossingCampaignShell(
                 if (host.degraded) {
                     Spacer(Modifier.width(10.dp))
                     BasicText(
-                        text = "演示降级",
+                        text = stringResource(R.string.crossing_demo_degraded),
                         style = TextStyle(
                             color = Color(CrossingTokens.textAccent),
                             fontSize = 11.sp,
@@ -403,7 +405,7 @@ fun CrossingCampaignShell(
             }
             Spacer(Modifier.height(4.dp))
             BasicText(
-                text = "回合 ${state.snapshot.turn} / ${host.definition.duration}",
+                text = stringResource(R.string.crossing_turn_progress, state.snapshot.turn, host.definition.duration),
                 style = TextStyle(
                     color = Color(CrossingTokens.brandGold),
                     fontSize = 12.sp,
@@ -1066,7 +1068,7 @@ private fun CorpsDetailCard(
             )
             Spacer(Modifier.weight(1f))
             BasicText(
-                text = "关闭",
+                text = stringResource(R.string.close),
                 style = TextStyle(
                     color = Color(CrossingTokens.textSecondary),
                     fontSize = 11.sp,
@@ -1166,10 +1168,10 @@ private fun GuidanceHud(
             ),
         )
         if (GuidanceWire.showConfirm(step)) {
-            ShellButton("已观察", enabled = true, onClick = onConfirm)
+            ShellButton(stringResource(R.string.crossing_observed), enabled = true, onClick = onConfirm)
         }
         if (GuidanceWire.showDismiss(step)) {
-            ShellButton("跳过引导", enabled = true, onClick = onDismiss)
+            ShellButton(stringResource(R.string.crossing_skip_guide), enabled = true, onClick = onDismiss)
         }
     }
 }
@@ -1194,20 +1196,28 @@ private fun ControlRow(
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         // 终局后「下一步」位改挂「战后结算」重开入口：复用同一槽位，不增按钮不挤窄屏。
         if (finished) {
-            ShellButton("战后结算", enabled = true, onClick = onOpenSettlement)
+            ShellButton(stringResource(R.string.crossing_settlement), enabled = true, onClick = onOpenSettlement)
         } else {
-            ShellButton("下一步", enabled = true, onClick = onNext)
+            ShellButton(stringResource(R.string.crossing_next), enabled = true, onClick = onNext)
         }
-        ShellButton(if (autoPlay) "暂停推演" else "自动推演", enabled = !finished, onClick = onToggleAuto)
-        ShellButton("选仗", enabled = true, onClick = onOpenPicker)
-        ShellButton("军令", enabled = !finished, onClick = onOpenCommands)
-        ShellButton("重置", enabled = true, onClick = onReset)
         ShellButton(
-            text = if (archivedCount > 0) "存档分支（$archivedCount）" else "存档分支",
+            if (autoPlay) stringResource(R.string.crossing_pause_replay) else stringResource(R.string.crossing_auto_replay),
+            enabled = !finished,
+            onClick = onToggleAuto,
+        )
+        ShellButton(stringResource(R.string.crossing_pick_campaign), enabled = true, onClick = onOpenPicker)
+        ShellButton(stringResource(R.string.crossing_orders), enabled = !finished, onClick = onOpenCommands)
+        ShellButton(stringResource(R.string.crossing_reset), enabled = true, onClick = onReset)
+        ShellButton(
+            text = if (archivedCount > 0) {
+                stringResource(R.string.crossing_save_branch_count, archivedCount)
+            } else {
+                stringResource(R.string.crossing_save_branch)
+            },
             enabled = canSave,
             onClick = onSaveBranch,
         )
-        ShellButton("分支对比", enabled = canCompare, onClick = onCompare)
+        ShellButton(stringResource(R.string.crossing_compare), enabled = canCompare, onClick = onCompare)
     }
 }
 
@@ -1246,7 +1256,7 @@ private fun CampaignPickerOverlay(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             BasicText(
-                text = "选择战役",
+                text = stringResource(R.string.crossing_pick_title),
                 style = TextStyle(
                     color = Color(CrossingTokens.textPrimary),
                     fontSize = 16.sp,
@@ -1254,11 +1264,11 @@ private fun CampaignPickerOverlay(
                 ),
             )
             Spacer(Modifier.weight(1f))
-            ShellButton("返回", enabled = true, onClick = onClose)
+            ShellButton(stringResource(R.string.back), enabled = true, onClick = onClose)
         }
         if (entries.isEmpty()) {
             BasicText(
-                text = "暂无可用战役，已按兜底战场渲染",
+                text = stringResource(R.string.crossing_empty_campaign),
                 style = TextStyle(
                     color = Color(CrossingTokens.textSecondary),
                     fontSize = 12.sp,
@@ -1381,7 +1391,7 @@ private fun BriefOverlay(
                         modifier = Modifier.width(96.dp),
                     )
                     BasicText(
-                        text = "兵力 ${side.strength.round1()}｜${side.armyCount} 支",
+                        text = stringResource(R.string.crossing_strength, side.strength.round1(), side.armyCount),
                         style = TextStyle(
                             color = Color(CrossingTokens.textSecondary),
                             fontSize = 12.sp,
@@ -1392,16 +1402,16 @@ private fun BriefOverlay(
                 }
             }
 
-            BriefRow(label = "胜利条件", value = view.victoryText)
+            BriefRow(label = stringResource(R.string.crossing_label_victory), value = view.victoryText)
             BriefRow(
-                label = "地形天候",
+                label = stringResource(R.string.crossing_label_weather),
                 value = listOfNotNull(view.focusLabel, view.weatherLabel)
-                    .ifEmpty { listOf("山脊 ${view.ridgeCount}｜河流 ${view.riverCount}") }
+                    .ifEmpty { listOf(stringResource(R.string.crossing_terrain_river, view.ridgeCount, view.riverCount)) }
                     .joinToString("；"),
             )
 
             Spacer(Modifier.height(2.dp))
-            ShellButton("开始推演", enabled = true, onClick = onClose)
+            ShellButton(stringResource(R.string.crossing_start_replay), enabled = true, onClick = onClose)
         }
     }
 }

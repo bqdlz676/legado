@@ -1024,7 +1024,7 @@ class ReadMangaActivity : VMBaseActivity<ViewBinding, ReadMangaViewModel>(),
             add(MangaOption(R.id.menu_hide_manga_title, R.string.hide_manga_title, AppConfig.hideMangaTitle))
             add(MangaOption(R.id.menu_epaper_manga, R.string.manga_epaper, AppConfig.enableMangaEInk))
             if (AppConfig.enableMangaEInk) {
-                add(MangaOption(R.id.menu_epaper_manga_setting, R.string.manga_epaper_stting))
+                add(MangaOption(R.id.menu_epaper_manga_setting, R.string.manga_epaper_setting))
             }
             add(MangaOption(R.id.menu_gray_manga, R.string.enable_manga_gray, AppConfig.enableMangaGray))
         }

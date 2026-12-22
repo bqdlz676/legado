@@ -349,12 +349,12 @@ fun RssErrorState(
         verticalArrangement = Arrangement.Center,
     ) {
         BasicText(
-            text = "未能载入",
+            text = stringResource(R.string.rss_error_load_failed),
             style = TextStyle(fontFamily = rssSerifFamily, fontSize = rssTitleSize, color = rssCinnabar),
         )
         Spacer(Modifier.height(8.dp))
         BasicText(
-            text = message.ifBlank { "未知错误" },
+            text = message.ifBlank { stringResource(R.string.rss_error_unknown) },
             style = TextStyle(
                 fontFamily = rssMonoFamily,
                 fontSize = rssMonoSize,
@@ -363,7 +363,7 @@ fun RssErrorState(
             ),
         )
         Spacer(Modifier.height(16.dp))
-        RssActionButton(label = "重试", onClick = onRetry)
+        RssActionButton(label = stringResource(R.string.rss_retry), onClick = onRetry)
     }
 }
 
@@ -377,9 +377,9 @@ fun RssOfflineState(
     modifier: Modifier = Modifier,
 ) {
     RssEmptyState(
-        title = "暂无网络",
-        subtitle = "本地暂无缓存内容；联网后点击重试即可刷新",
-        actionLabel = "重试",
+        title = stringResource(R.string.rss_offline_title),
+        subtitle = stringResource(R.string.rss_offline_subtitle),
+        actionLabel = stringResource(R.string.rss_retry),
         onAction = onRetry,
         modifier = modifier,
     )
@@ -393,7 +393,7 @@ fun RssOfflineState(
 fun RssOfflineBanner(onRetry: () -> Unit, modifier: Modifier = Modifier) {
     StatusBanner(
         tone = rssSecondary,
-        message = "当前离线，缓存内容可查看，联网后可刷新",
+        message = stringResource(R.string.rss_offline_banner),
         onRetry = onRetry,
         modifier = modifier,
     )
@@ -407,7 +407,7 @@ fun RssOfflineBanner(onRetry: () -> Unit, modifier: Modifier = Modifier) {
 fun RssErrorBanner(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     StatusBanner(
         tone = rssCinnabar,
-        message = message.ifBlank { "未能载入" },
+        message = message.ifBlank { stringResource(R.string.rss_error_load_failed) },
         onRetry = onRetry,
         modifier = modifier,
     )
@@ -438,7 +438,7 @@ private fun StatusBanner(
             modifier = Modifier.weight(1f),
         )
         BasicText(
-            text = "重试",
+            text = stringResource(R.string.rss_retry),
             style = TextStyle(fontFamily = rssBodyFamily, fontSize = rssCaptionSize, color = rssGold),
             modifier = Modifier
                 .clip(RoundedCornerShape(rssTagRadius))

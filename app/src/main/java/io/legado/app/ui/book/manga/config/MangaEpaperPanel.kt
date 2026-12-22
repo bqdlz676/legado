@@ -32,7 +32,7 @@ fun MangaEpaperPanel(
     onReset: (() -> Unit)? = null,
 ) {
     DialogPanel {
-        DialogSectionLabel(stringResource(R.string.manga_epaper_stting))
+        DialogSectionLabel(stringResource(R.string.manga_epaper_setting))
 
         Column(modifier = Modifier.fillMaxWidth()) {
             DialogSliderRow(

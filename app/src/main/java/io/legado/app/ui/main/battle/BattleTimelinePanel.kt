@@ -1,19 +1,27 @@
 package io.legado.app.ui.main.battle
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.legado.app.R
 import io.legado.app.ui.main.BattleGeoBridge
 import io.legado.app.ui.main.ReplayCard
 import io.legado.app.ui.main.ReplayDeck
@@ -38,19 +46,19 @@ fun BattleTimelinePanel(deck: ReplayDeck, modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        BattleSectionTitle("回合时间线")
+        BattleSectionTitle(stringResource(R.string.battle_timeline_title))
 
         // 关键帧带：开战 / 转折 / 失守 / 终局，逐帧一行。
         deck.keyframes.forEach { BattleNoteLine(it) }
 
         // 终局判定：命中终局口径才出，无终局不冒充「战果吻合」。
-        deck.outcomeLabel?.let { BattleBodyLine("终局判定：$it") }
+        deck.outcomeLabel?.let { BattleBodyLine(stringResource(R.string.battle_outcome, it)) }
 
         // 全局目标条件求值：根条件一行，子条件缩进；待定不补默认未达成。
         deck.objective?.let { ObjectiveLine(it, "") }
 
         if (deck.cards.isEmpty()) {
-            BattleNoteLine("名册无回合推演记录，回合时间线暂缺")
+            BattleNoteLine(stringResource(R.string.battle_timeline_empty))
         } else {
             deck.cards.forEach { card ->
                 TurnCard(
@@ -65,7 +73,7 @@ fun BattleTimelinePanel(deck: ReplayDeck, modifier: Modifier = Modifier) {
 
         // 全局城池易手全表：按回合顺序展开；无易手落兜底行。
         if (deck.cityChanges.isNotEmpty()) {
-            BattleSectionTitle("城池易手")
+            BattleSectionTitle(stringResource(R.string.battle_city_changes))
             deck.cityChanges.forEach { change ->
                 BattleBodyLine(
                     "城 ${change.cityName}　" +
@@ -76,7 +84,21 @@ fun BattleTimelinePanel(deck: ReplayDeck, modifier: Modifier = Modifier) {
         }
 
         // 兜底告警：缺回合 / 内核阻断 / 数据不足逐项明示，不跳过、不抹平。
-        deck.warnings.forEach { BattleNoteLine("⚠ $it") }
+        deck.warnings.forEach { WarnNoteRow(it) }
+    }
+}
+
+/** 告警备注行：线性告警矢量图标 + 备注文案；替代旧版前置告警字形。 */
+@Composable
+private fun WarnNoteRow(text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Image(
+            painter = painterResource(R.drawable.ic_ink_warn),
+            contentDescription = stringResource(R.string.shared_warn_desc),
+            modifier = Modifier.size(14.dp),
+        )
+        Spacer(Modifier.width(6.dp))
+        BattleNoteLine(text)
     }
 }
 
@@ -101,7 +123,7 @@ private fun TurnCard(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            BattleBodyLine("第 ${card.turn} 回合", color = Color(palette.gold2))
+            BattleBodyLine(stringResource(R.string.battle_turn_label, card.turn), color = Color(palette.gold2))
             card.stateLabel?.let { BattleNoteLine(it) }
         }
 
@@ -113,7 +135,7 @@ private fun TurnCard(
             )
         }
         card.geoLines.firstOrNull()?.route?.let { route ->
-            BattleNoteLine("推进：${routeSummary(route)}")
+            BattleNoteLine(stringResource(R.string.battle_route_prefix, routeSummary(route)))
         }
 
         if (expanded) {
@@ -135,7 +157,7 @@ private fun TurnCard(
 
             // 本回合四路地理裁决：路况 / 路线 / 补给 / 地形逐方成行。
             card.geoLines.forEach { geo ->
-                BattleNoteLine("—— ${geo.sideName} ——")
+                BattleNoteLine(stringResource(R.string.battle_geo_divider, geo.sideName))
                 BattleNoteLine(roadwayLine(geo.roadway))
                 BattleNoteLine(routeSummary(geo.route))
                 BattleNoteLine(supplyLine(geo.supply))
@@ -144,7 +166,7 @@ private fun TurnCard(
 
             // 本回合目标条件递归求值。
             card.objective?.let { obj ->
-                BattleNoteLine("本回合目标：${objectiveStatus(obj.held)}")
+                BattleNoteLine(stringResource(R.string.battle_objective, objectiveStatus(obj.held)))
                 ObjectiveLine(obj, "　")
             }
 

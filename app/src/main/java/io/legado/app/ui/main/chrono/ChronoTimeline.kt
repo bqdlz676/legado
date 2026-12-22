@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.ui.book.read.ink.InkFonts
 import kotlin.math.roundToInt
 
@@ -183,7 +185,7 @@ private fun ChronoRowItem(row: ChronoRow) {
             ),
         )
         BasicText(
-            text = "${row.nthText}年",
+            text = stringResource(R.string.chrono_nth_year, row.nthText),
             style = TextStyle(
                 color = ChronoTokens.brandGold,
                 fontSize = 14.sp,
@@ -204,7 +206,7 @@ private fun FallbackRow(dayGanzhi: String) {
         verticalArrangement = Arrangement.Center,
     ) {
         BasicText(
-            text = "此年诸侯世系未载",
+            text = stringResource(R.string.chrono_rows_missing),
             style = TextStyle(
                 color = ChronoTokens.textSecondary,
                 fontSize = 14.sp,
@@ -212,7 +214,7 @@ private fun FallbackRow(dayGanzhi: String) {
             ),
         )
         BasicText(
-            text = "仅存干支 · 当日 $dayGanzhi",
+            text = stringResource(R.string.chrono_ganzhi_only, dayGanzhi),
             style = TextStyle(color = ChronoTokens.textTertiary, fontSize = 12.sp),
             modifier = Modifier.padding(top = 6.dp),
         )

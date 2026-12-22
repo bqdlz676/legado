@@ -20,9 +20,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.storage.Backup
 import io.legado.app.help.storage.zipFileNameFor
@@ -106,18 +108,34 @@ private fun ScopeSelectPanel() {
     }
 
     Spacer(Modifier.height(12.dp))
-    LedgerRow("已选分组", "${selection.selectedCount} / ${BackupScopeGroup.entries.size}")
-    LedgerRow("映射内容键", selection.selectedContentKeys().joinToString(", ").ifBlank { "—" })
-    LedgerRow("落包文件", selection.selectedFiles().joinToString(", ").ifBlank { "—" })
-    LedgerRow("可否开始", if (selection.canStart) "可开始" else selection.reason)
+    LedgerRow(
+        stringResource(R.string.backup_selector_selected_group),
+        stringResource(
+            R.string.backup_selector_selected_count,
+            selection.selectedCount,
+            BackupScopeGroup.entries.size,
+        ),
+    )
+    LedgerRow(
+        stringResource(R.string.backup_selector_content_keys),
+        selection.selectedContentKeys().joinToString(", ").ifBlank { "—" },
+    )
+    LedgerRow(
+        stringResource(R.string.backup_selector_pack_files),
+        selection.selectedFiles().joinToString(", ").ifBlank { "—" },
+    )
+    LedgerRow(
+        stringResource(R.string.backup_selector_can_start),
+        if (selection.canStart) stringResource(R.string.backup_selector_ready) else selection.reason,
+    )
 
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        InkButton("全选", modifier = Modifier.weight(1f)) { bridge.selectAll(); refresh() }
-        InkButton("反选", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
+        InkButton(stringResource(R.string.backup_selector_select_all), modifier = Modifier.weight(1f)) { bridge.selectAll(); refresh() }
+        InkButton(stringResource(R.string.backup_selector_invert), variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
             bridge.invert(); refresh()
         }
-        InkButton("清空", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
+        InkButton(stringResource(R.string.backup_selector_clear), variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
             bridge.deselectAll(); refresh()
         }
     }
@@ -139,7 +157,7 @@ private fun ScopeRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            BasicText(group.label, style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 15.sp))
+            BasicText(stringResource(group.labelRes), style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 15.sp))
             BasicText(
                 group.backupFiles.joinToString(", "),
                 style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 12.sp),
@@ -147,7 +165,7 @@ private fun ScopeRow(
         }
         Column(horizontalAlignment = Alignment.End) {
             BasicText(
-                count?.let { "$it 条" } ?: "—",
+                count?.let { stringResource(R.string.backup_selector_entry_count, it) } ?: "—",
                 style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 13.sp),
             )
         }
@@ -214,32 +232,42 @@ private fun ExportProgressPanel() {
 
     exportBridge.progresses().forEach { progress ->
         LedgerRow(
-            progress.group.label,
-            "${progress.stage.name} · ${progress.entryCount} 条",
+            stringResource(progress.group.labelRes),
+            stringResource(
+                R.string.backup_export_progress_entry_count,
+                progress.stage.name,
+                progress.entryCount,
+            ),
         )
     }
 
     Spacer(Modifier.height(12.dp))
     when (val current = stage) {
-        is ExportStage.Idle -> InkEmptyState(message = "勾选范围后开始导出", compact = true)
-        is ExportStage.Running -> LedgerRow("进度", "${current.stageLabel} · ${current.percent}%")
+        is ExportStage.Idle -> InkEmptyState(message = stringResource(R.string.backup_export_hint), compact = true)
+        is ExportStage.Running -> LedgerRow(
+            stringResource(R.string.backup_export_progress),
+            stringResource(R.string.backup_export_progress_percent, current.stageLabel, current.percent),
+        )
         is ExportStage.Done -> {
             val record = current.record
-            LedgerRow("产物文件名", record.fileName)
-            LedgerRow("产物体积", formatBackupBytes(record.totalBytes))
-            LedgerRow("条目总数", record.entryCount.toString())
+            LedgerRow(stringResource(R.string.backup_export_file_name), record.fileName)
+            LedgerRow(stringResource(R.string.backup_export_file_size), formatBackupBytes(record.totalBytes))
+            LedgerRow(stringResource(R.string.backup_export_entry_total), record.entryCount.toString())
             record.perGroup.forEach { group ->
-                LedgerRow(group.group.label, "${group.entryCount} 条")
+                LedgerRow(
+                    stringResource(group.group.labelRes),
+                    stringResource(R.string.backup_export_group_entry_count, group.entryCount),
+                )
             }
         }
-        is ExportStage.Failed -> LedgerRow("导出失败", current.message, accent = true)
+        is ExportStage.Failed -> LedgerRow(stringResource(R.string.backup_export_failed), current.message, accent = true)
     }
 
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         // H-13：在途期间按钮置灰并挂加载态，结果回显前不可再次触发导出。
         InkButton(
-            "开始导出",
+            stringResource(R.string.backup_export_start),
             enabled = scopeBridge.canStart() && !exporting,
             loading = exporting,
             onClick = { runExport() },
@@ -292,35 +320,52 @@ private fun ImportPrecheckPanel() {
     if (result == null) {
         Spacer(Modifier.height(8.dp))
         InkEmptyState(
-            message = if (inspecting) "正在预检备份包…" else "未选择备份包；预检后列出条目数与冲突项",
+            message = if (inspecting) {
+                stringResource(R.string.backup_import_prechecking)
+            } else {
+                stringResource(R.string.backup_import_no_pack)
+            },
             compact = true,
         )
     } else {
         Spacer(Modifier.height(8.dp))
-        LedgerRow("备份包", result.header?.sourceName ?: "本地备份包")
         LedgerRow(
-            "版本信息",
-            result.header?.let { "v${it.version} · ${it.appVersion}" } ?: result.versionNote.orEmpty(),
+            stringResource(R.string.backup_import_backup_pack),
+            result.header?.sourceName ?: stringResource(R.string.backup_import_local_pack),
         )
-        LedgerRow("条目总数", result.totalEntries.toString())
         LedgerRow(
-            "分类计数",
+            stringResource(R.string.backup_import_version_info),
+            result.header?.let {
+                stringResource(R.string.backup_import_version, it.version, it.appVersion)
+            } ?: result.versionNote.orEmpty(),
+        )
+        LedgerRow(stringResource(R.string.backup_import_entry_total), result.totalEntries.toString())
+        LedgerRow(
+            stringResource(R.string.backup_import_category_count),
             result.byCategory.entries.joinToString { "${it.key.name}=${it.value}" }.ifBlank { "—" },
         )
         if (result.conflicts.isNotEmpty()) {
-            LedgerRow("冲突项", "${result.conflicts.size} 条", accent = true)
+            LedgerRow(
+                stringResource(R.string.backup_import_conflict_item),
+                stringResource(R.string.backup_import_conflict_count, result.conflicts.size),
+                accent = true,
+            )
             result.conflicts.take(8).forEach { conflict ->
-                LedgerRow("· ${conflict.entity}", conflict.note, accent = true)
+                LedgerRow(
+                    stringResource(R.string.backup_import_conflict_entity, conflict.entity),
+                    conflict.note,
+                    accent = true,
+                )
             }
         }
-        if (result.missing.isNotEmpty()) LedgerRow("缺失项", result.missing.joinToString(", "))
-        if (result.corrupt.isNotEmpty()) LedgerRow("损坏项", result.corrupt.joinToString(", "))
+        if (result.missing.isNotEmpty()) LedgerRow(stringResource(R.string.backup_import_missing), result.missing.joinToString(", "))
+        if (result.corrupt.isNotEmpty()) LedgerRow(stringResource(R.string.backup_import_corrupt), result.corrupt.joinToString(", "))
     }
 
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         InkButton(
-            "预检备份包",
+            stringResource(R.string.backup_import_precheck),
             variant = InkButtonVariant.SECONDARY,
             enabled = !inspecting,
             loading = inspecting,
@@ -329,24 +374,24 @@ private fun ImportPrecheckPanel() {
     }
     Spacer(Modifier.height(8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        InkButton("覆盖写入", enabled = result != null, onClick = { choose(ImportDecision.OVERWRITE) })
-        InkButton("跳过冲突", variant = InkButtonVariant.SECONDARY, enabled = result != null, onClick = { choose(ImportDecision.SKIP) })
-        InkButton("取消", variant = InkButtonVariant.GHOST, onClick = { choose(ImportDecision.CANCEL) })
+        InkButton(stringResource(R.string.backup_import_overwrite), enabled = result != null, onClick = { choose(ImportDecision.OVERWRITE) })
+        InkButton(stringResource(R.string.backup_import_skip), variant = InkButtonVariant.SECONDARY, enabled = result != null, onClick = { choose(ImportDecision.SKIP) })
+        InkButton(stringResource(R.string.backup_import_cancel), variant = InkButtonVariant.GHOST, onClick = { choose(ImportDecision.CANCEL) })
     }
 
-    decision?.let { LedgerRow("当前决策", it.name) }
+    decision?.let { LedgerRow(stringResource(R.string.backup_import_current_decision), it.name) }
 
     fallback.failure?.let { failure ->
         Spacer(Modifier.height(12.dp))
-        LedgerRow("导入失败", failure.reason, accent = true)
-        LedgerRow("回滚标记", failure.rollbackMark, accent = true)
+        LedgerRow(stringResource(R.string.backup_import_failed), failure.reason, accent = true)
+        LedgerRow(stringResource(R.string.backup_import_rollback_mark), failure.rollbackMark, accent = true)
         if (failure.rolledBack.isNotEmpty()) {
-            LedgerRow("已回滚", failure.rolledBack.joinToString(", "))
+            LedgerRow(stringResource(R.string.backup_import_rolled_back), failure.rolledBack.joinToString(", "))
         }
         if (failure.pendingManual.isNotEmpty()) {
-            LedgerRow("待人工核对", failure.pendingManual.joinToString(", "), accent = true)
+            LedgerRow(stringResource(R.string.backup_import_pending_manual), failure.pendingManual.joinToString(", "), accent = true)
         }
-        LedgerRow("原数据", failure.preservedNote)
+        LedgerRow(stringResource(R.string.backup_import_preserved), failure.preservedNote)
     }
 }
 

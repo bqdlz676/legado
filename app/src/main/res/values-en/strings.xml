@@ -1130,7 +1130,7 @@
     <string name="padding_display_cutouts">Padding display cutouts</string>
     <string name="read_aloud_pause_resume">Pause/Resume Speech</string>
     <string name="manga_epaper">E-ink screen</string>
-    <string name="manga_epaper_stting">E-ink settings</string>
+    <string name="manga_epaper_setting">E-ink settings</string>
     <string name="disable_horizontal_page_snap">Disable horizontal page snap</string>
     <string name="enable_manga_gray">Grayscale images</string>
     <string name="play_mode">Playback mode</string>

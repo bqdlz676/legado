@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 
@@ -199,7 +201,7 @@ private fun ChronoGlassBar(
         ) {
             DateIcon(Modifier.size(22.dp))
             BasicText(
-                text = "${state.ganzhi} · 日 ${state.dayGanzhi}",
+                text = stringResource(R.string.chrono_bar_ganzhi, state.ganzhi, state.dayGanzhi),
                 style = TextStyle(
                     color = ChronoTokens.textPrimary,
                     fontSize = 14.sp,
@@ -208,7 +210,7 @@ private fun ChronoGlassBar(
                 ),
             )
             BasicText(
-                text = state.yearLabel.ifEmpty { "年代未载" },
+                text = state.yearLabel.ifEmpty { stringResource(R.string.chrono_era_missing) },
                 style = TextStyle(color = ChronoTokens.textTertiary, fontSize = 11.sp),
             )
         }
@@ -231,7 +233,8 @@ private fun ChronoGlassBar(
 
 @Composable
 private fun DateIcon(modifier: Modifier) {
-    androidx.compose.foundation.Canvas(modifier.semantics { contentDescription = "日期图标" }) {
+    val dateIconDesc = stringResource(R.string.chrono_date_icon_desc)
+    androidx.compose.foundation.Canvas(modifier.semantics { contentDescription = dateIconDesc }) {
         val stroke = ChronoTokens.brandGold
         drawCircle(stroke, radius = size.minDimension * 0.36f, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2f))
         drawLine(
@@ -306,7 +309,7 @@ private fun ChronoGlassPanel(
         )
 
         BasicText(
-            text = "干支时辰对照 · ${state.dayGanzhi}日",
+            text = stringResource(R.string.chrono_panel_title, state.dayGanzhi),
             style = TextStyle(
                 color = ChronoTokens.textPrimary,
                 fontSize = 15.sp,
@@ -340,7 +343,7 @@ private fun ChronoGlassPanel(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     BasicText(
-                        "${row.hourGanzhi}${row.zhi}时",
+                        stringResource(R.string.chrono_hour_suffix, row.hourGanzhi, row.zhi),
                         style = TextStyle(color = ChronoTokens.textPrimary, fontSize = 14.sp, fontFamily = InkFonts.composeFamily),
                     )
                     BasicText(

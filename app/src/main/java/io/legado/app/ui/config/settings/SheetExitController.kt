@@ -6,6 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import io.legado.app.audio.SfxAssetKeys
+import io.legado.app.audio.sfx.SfxPlaybackEntry
 import io.legado.app.ui.book.read.NoteDialogExitGate
 import io.legado.app.ui.components.ComponentPalette
 import kotlinx.coroutines.delay
@@ -52,7 +54,11 @@ class SheetExitController internal constructor(
         get() = exitingState.value
 
     /** 新开会话：回到在场段。仅用于宿主已用 [canOpen] 预检过的点击路径；程序化打开点走 [openIfAllowed]。 */
-    fun open() = gate.open()
+    fun open() {
+        gate.open()
+        // 状态层唯一一次发：弹层开放音效收口在状态迁移方法，视图层不再直连音效池重复播。
+        SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_SHEET_OPEN)
+    }
 
     /**
      * 程序化打开唯一过闸入口：先问闸、再开。
@@ -71,12 +77,19 @@ class SheetExitController internal constructor(
      *
      * @return true = 放行并已回到在场段；false = 拒收，阶段与负载均未改动。
      */
-    fun openIfAllowed(): Boolean = gate.tryOpen()
+    fun openIfAllowed(): Boolean {
+        val allowed = gate.tryOpen()
+        // 仅放行时才发开放音效；拒收时阶段与负载未改动，不触发空响。
+        if (allowed) SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_SHEET_OPEN)
+        return allowed
+    }
 
     /** 第一段：进离场段；子树保留、visible=false 播组件内离场动画。 */
     fun beginExit() {
         gate.beginExit()
         exitingState.value = true
+        // 状态层唯一一次发：关闭音效收口在离场迁移方法，与 ReaderSheetState.dismiss 同口径。
+        SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_SHEET_CLOSE)
     }
 
     /** 第二段：收束回调，离开离场段；随后宿主清空槽位摘子树。 */

@@ -1,14 +1,23 @@
 package io.legado.app.ui.main.battle
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.legado.app.R
 import io.legado.app.ui.main.ReplayDeck
 import io.legado.app.ui2.skin.compose.LocalSkin
 
@@ -29,10 +38,10 @@ fun BattleGeoPanel(deck: ReplayDeck, modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        BattleSectionTitle("地理裁决（全程 ${summary.totalTurns} 回合）")
+        BattleSectionTitle(stringResource(R.string.battle_geo_title, summary.totalTurns))
 
         if (summary.sides.isEmpty()) {
-            BattleNoteLine("地理裁决数据不足，待名册地形 / 天候登记后补裁")
+            BattleNoteLine(stringResource(R.string.battle_geo_insufficient))
         }
 
         summary.sides.forEach { side ->
@@ -52,8 +61,22 @@ fun BattleGeoPanel(deck: ReplayDeck, modifier: Modifier = Modifier) {
             }
         }
 
-        summary.missing.forEach { BattleNoteLine("⚠ $it") }
+        summary.missing.forEach { WarnNoteRow(it) }
         BattleNoteLine(summary.basisNote)
+    }
+}
+
+/** 告警备注行：线性告警矢量图标 + 备注文案；替代旧版前置告警字形。 */
+@Composable
+private fun WarnNoteRow(text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Image(
+            painter = painterResource(R.drawable.ic_ink_warn),
+            contentDescription = stringResource(R.string.shared_warn_desc),
+            modifier = Modifier.size(14.dp),
+        )
+        Spacer(Modifier.width(6.dp))
+        BattleNoteLine(text)
     }
 }
 

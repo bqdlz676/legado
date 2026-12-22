@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -269,6 +270,7 @@ fun ReplayScreenHost(
     // 整屏按压反馈：点画面任意位置暂停 / 刷新空闲计时，泛色走金辉覆盖，不压尺寸、不挂 ripple。
     val hostInteraction = remember { MutableInteractionSource() }
     val hostPressed by hostInteraction.collectIsPressedAsState()
+    val backDesc = stringResource(R.string.back)
 
     Box(
         modifier = modifier
@@ -301,7 +303,7 @@ fun ReplayScreenHost(
         // 浮层文字走共用磨砂卡底，压在地形 / 棋子上时不与背景打架。
         if (activeDirector.terrainDegraded) {
             BasicText(
-                text = "平面地形",
+                text = stringResource(R.string.replay_flat_terrain),
                 style = TextStyle(
                     color = ComponentTokens.textTertiaryReadable,
                     fontSize = ComponentTokens.fontSize12,
@@ -332,10 +334,10 @@ fun ReplayScreenHost(
             ) {
                 Image(
                     painter = painterResource(R.drawable.ic_arrow_back),
-                    contentDescription = "返回",
+                    contentDescription = backDesc,
                     colorFilter = ColorFilter.tint(Color(palette.textPrimary).copy(alpha = 0.7f)),
                     modifier = Modifier
-                        .semantics { contentDescription = "返回" }
+                        .semantics { contentDescription = backDesc }
                         .padding(end = ComponentTokens.spaceLg)
                         .size(20.dp),
                 )
@@ -358,7 +360,7 @@ fun ReplayScreenHost(
                 Spacer(Modifier.width(ComponentTokens.spaceSm))
                 // F-73 冻结期：种子推演为演示占位，标题旁挂小签，不与正式战绩混淆。
                 BasicText(
-                    text = "演示占位",
+                    text = stringResource(R.string.replay_demo_placeholder),
                     style = TextStyle(
                         color = Color(palette.warn),
                         fontSize = ComponentTokens.fontSize11,
@@ -371,19 +373,29 @@ fun ReplayScreenHost(
         // 告警台账：取最新一条压在顶栏下方展示；台账由导演层截断保最新 N 条，壳层只读不写。
         // 每帧 tick 驱动重组，新告警出现即刷新；台账为空时本行不占布局。
         activeDirector.warnings.lastOrNull()?.let { latestWarning ->
-            BasicText(
-                text = "⚠ $latestWarning",
-                style = TextStyle(
-                    color = Color(palette.warn),
-                    fontSize = ComponentTokens.fontSize11,
-                    fontFamily = InkFonts.composeFamily,
-                ),
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(start = ComponentTokens.spaceXl,
                         top = ComponentTokens.space2Xl + ComponentTokens.spaceXl)
                     .sandboxOverlayCard(),
-            )
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.ic_ink_warn),
+                    contentDescription = stringResource(R.string.shared_warn_desc),
+                    modifier = Modifier.size(14.dp),
+                )
+                Spacer(Modifier.width(ComponentTokens.spaceSm))
+                BasicText(
+                    text = latestWarning,
+                    style = TextStyle(
+                        color = Color(palette.warn),
+                        fontSize = ComponentTokens.fontSize11,
+                        fontFamily = InkFonts.composeFamily,
+                    ),
+                )
+            }
         }
 
         // 底部战斗仪表盘：回合进度蚕丝金线 + 阶段铜点 + 播放控制。
@@ -406,7 +418,7 @@ fun ReplayScreenHost(
         // 首次进入手势说明：点按画面暂停 / 唤回控制条；数秒后自隐，不挂常驻遮挡。
         if (showGestureHint) {
             BasicText(
-                text = "点按画面暂停 · 唤回控制条",
+                text = stringResource(R.string.replay_gesture_hint),
                 style = TextStyle(
                     color = Color(palette.textSecondary),
                     fontSize = ComponentTokens.fontSize12,
