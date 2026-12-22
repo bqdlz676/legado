@@ -3,6 +3,7 @@ package io.legado.app.ui.map
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,11 +19,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.map.crossing.shell.CrossingCampaignShell
+import io.legado.app.ui.map.guide.MapGuideOverlay
 import io.legado.app.ui.map.guide.MapGuidePrefStore
+import io.legado.app.ui.map.guide.MapGuideStateMachine
+import io.legado.app.ui.map.guide.rememberMapGuideMachine
 import io.legado.app.ui.map.globe.astro.contract.SkyViewMode
 import io.legado.app.ui.map.globe.host.GlobeHostController
 import io.legado.app.ui.map.globe.host.GlobeScreenHost
@@ -43,6 +48,8 @@ internal fun MapPane(
     onSwitchSky: () -> Unit,
     onSwitchCrossing: () -> Unit,
 ) {
+    // 引导状态机：平面 / 穿越 / 沙盘三槽复用同一浮层与持久化口；完成 / 跳过标志落偏好，后续不再自动弹出。
+    val guideMachine = rememberMapGuideMachine()
     when (mode) {
         MapMode.GLOBE -> {
             // 球面入口：直接嵌入地球仪自绘壳；host 由壳内 remember 自建，姿态随槽位保留。
@@ -85,17 +92,50 @@ internal fun MapPane(
         MapMode.PLANAR -> {
             // 平面入口：既有平面地图是 WebView 宿主 Activity，Compose 树内不可嵌套 Activity，
             // 以启动卡进入；点击经 onLaunchPlanar 拉起 PlaceMapActivity。
-            PlanarLaunchCard(onEnter = onLaunchPlanar, onSwitchGlobe = onSwitchGlobe)
+            Box(Modifier.fillMaxSize()) {
+                PlanarLaunchCard(onEnter = onLaunchPlanar, onSwitchGlobe = onSwitchGlobe)
+                SlotGuideOverlay(
+                    guideKey = MapGuidePrefStore.KEY_PLANAR,
+                    machine = guideMachine,
+                    title = "平面导引",
+                    steps = listOf(
+                        "进入平面地图查看古今地名舆图。",
+                        "断网时可先切球面，程序化底图离线也能看。",
+                    ),
+                )
+            }
         }
 
         MapMode.CROSSING -> {
             // 穿越入口：直接嵌入推演自绘壳；回合 / 存档随槽位保留。
-            CrossingCampaignShell()
+            Box(Modifier.fillMaxSize()) {
+                CrossingCampaignShell()
+                SlotGuideOverlay(
+                    guideKey = MapGuidePrefStore.KEY_CROSSING,
+                    machine = guideMachine,
+                    title = "推演导引",
+                    steps = listOf(
+                        "进入推演战役，通过军令面板下达进攻、外交指令。",
+                        "回合推进查看势力消长与回执提示。",
+                    ),
+                )
+            }
         }
 
         MapMode.SANDBOX -> {
             // 沙盘入口：3D 地形沙盘自绘壳，相机 / 焦点随槽位 remember 保留，切回不重置姿态。
-            SandboxScreenHost(modifier = Modifier.fillMaxSize())
+            Box(Modifier.fillMaxSize()) {
+                SandboxScreenHost(modifier = Modifier.fillMaxSize())
+                SlotGuideOverlay(
+                    guideKey = MapGuidePrefStore.KEY_SANDBOX,
+                    machine = guideMachine,
+                    title = "沙盘导引",
+                    steps = listOf(
+                        "拖动平移、双指缩放地形沙盘，点选节点查看要点。",
+                        "双击复位视角；相机姿态随槽位保留，切回不重置。",
+                    ),
+                )
+            }
         }
 
         MapMode.SKY -> {
@@ -182,4 +222,26 @@ internal fun PaneFailureCard(reason: String) {
             )
         }
     }
+}
+
+/**
+ * 槽位引导浮层装配口：平面 / 穿越 / 沙盘三槽同口径挂载，底部让位与壳内球面 / 星空一致（176dp），
+ * 不压图层 chips 与控制台；浮层不读相机姿态、不碰图层开关与选中态。
+ */
+@Composable
+private fun BoxScope.SlotGuideOverlay(
+    guideKey: String,
+    machine: MapGuideStateMachine,
+    title: String,
+    steps: List<String>,
+) {
+    MapGuideOverlay(
+        guideKey = guideKey,
+        machine = machine,
+        title = title,
+        steps = steps,
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .padding(start = 16.dp, end = 16.dp, bottom = 176.dp),
+    )
 }

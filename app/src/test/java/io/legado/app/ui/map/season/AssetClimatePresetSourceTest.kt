@@ -1,5 +1,7 @@
 package io.legado.app.ui.map.season
 
+import io.legado.app.ui.map.fallback.MapProbeSnapshot
+import io.legado.app.ui.map.fallback.MapRenderProbe
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -119,5 +121,26 @@ class AssetClimatePresetSourceTest {
         service.selectSeason(WorldSeasons.SUMMER)
         // 来源无夏季成员：回落内置夏季，不沿用冬季预设。
         assertEquals(WorldSeasons.SUMMER, service.current.season)
+    }
+
+    @Test
+    fun `装配即取资产预设并标记配置就位，空来源回落内置且标记缺件`() {
+        val service = WorldSeasonService(source = source(sampleJson), initialMonth = 3)
+        assertTrue(service.sourcePresetAvailable)
+        assertEquals(WorldSeasons.SPRING, service.current.season)
+        val empty = WorldSeasonService(source = null, initialMonth = 3)
+        assertFalse(empty.sourcePresetAvailable)
+    }
+
+    @Test
+    fun `探针快照按预设与配置标志收口，缺件判配置不可用`() {
+        // 生产 GL 判定读系统 PackageManager（Android 侧）；这里只验探针口契约：配置可用位 = 预设非空且来源标志就位。
+        val probe = MapRenderProbe { preset, config ->
+            MapProbeSnapshot(glAvailable = true, configAvailable = preset != null && config)
+        }
+        val preset = requireNotNull(source(sampleJson).load(WorldSeasons.SPRING))
+        assertTrue(probe.probe(preset, true).configAvailable)
+        assertFalse(probe.probe(preset, false).configAvailable)
+        assertFalse(probe.probe(null, true).configAvailable)
     }
 }

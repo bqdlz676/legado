@@ -31,27 +31,35 @@ import kotlinx.coroutines.delay
  *  - [SceneMode.TEXT_ONLY]：收起地图视图，只留原文可读提示卡。
  *
  * 〔探针节拍〕宿主活动期按 [FALLBACK_TICK_MS] 推 [MapSceneFallbackBridge.advanceTick]；
- * 重试档内把当前 GL 可用性回告状态机，恢复即回 NORMAL_3D，不可用则留在兜底档。
+ * 重试档内把当前探针回告的 GL 可用性上报状态机，恢复即回 NORMAL_3D，不可用则留在兜底档。
+ * 〔可用性判定〕GL / 配置可用性由 [probe] 真实探针产出，不再由宿主恒传 true；
+ * 无 GL 上下文 / 信号缺失时探针保守收口，交状态机走水墨档。
  * 〔边界〕包 / 配置 / 原文 / 2D 资产任一缺件由状态机分流；本层不另造降级文案与空态。
  */
 @Composable
 fun MapFallbackGuard(
-    glAvailable: Boolean,
-    configAvailable: Boolean,
     textReadable: Boolean,
     ink2dAvailable: Boolean = true,
     active: Boolean = true,
     userInkChosen: Boolean = false,
     seasonPreset: ClimatePreset? = null,
+    /** 气候服务侧上报：当前预设是否来自资产解析；false 视同配置缺件，只置回落标志。 */
+    configAvailable: Boolean = false,
+    /** 可用性探针口；生产用 [AndroidMapRenderProbe]，测试可挂固定快照桩。 */
+    probe: MapRenderProbe = AndroidMapRenderProbe,
     content: @Composable () -> Unit,
 ) {
     val bridge = remember { MapSceneFallbackBridge() }
+    // 探针快照随预设 / 配置标志重算；组合期只读，不写状态。
+    val probeSnapshot = remember(probe, seasonPreset, configAvailable) {
+        probe.probe(seasonPreset, configAvailable)
+    }
     LaunchedEffect(active) {
         if (!active) return@LaunchedEffect
         while (true) {
             bridge.advanceTick()
             if (bridge.currentDecision?.shouldRetry3D == true) {
-                bridge.reportProbeResult(glAvailable)
+                bridge.reportProbeResult(probeSnapshot.glAvailable)
             }
             delay(FALLBACK_TICK_MS)
         }
@@ -59,8 +67,8 @@ fun MapFallbackGuard(
 
     val decision = bridge.evaluate(
         packAvailable = true,
-        glAvailable = glAvailable,
-        configAvailable = configAvailable,
+        glAvailable = probeSnapshot.glAvailable,
+        configAvailable = probeSnapshot.configAvailable,
         textReadable = textReadable,
         ink2dAvailable = ink2dAvailable,
         inkModeUserChosen = userInkChosen,

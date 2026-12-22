@@ -46,6 +46,7 @@ import io.legado.app.ui.map.fallback.MapFallbackGuard
 import io.legado.app.ui.map.guide.MapGuideOverlay
 import io.legado.app.ui.map.guide.MapGuidePrefStore
 import io.legado.app.ui.map.guide.rememberMapGuideMachine
+import io.legado.app.ui.map.season.ClimatePreset
 import io.legado.app.ui.map.season.MapSeasonServiceFactory
 import io.legado.app.ui.map.globe.GlobeTokens
 import io.legado.app.ui.map.globe.astro.cosmo.AstroSfxSoundPoolAdapter
@@ -302,13 +303,12 @@ fun GlobeScreenHost(
         // 兜底渲染档接线：GL 丢失 / 配置缺件时按状态机分流到 2D 水墨或原文可读卡；
         // NORMAL_3D 档原样出球面壳。探针节拍在 guard 内推进，不可用档不抢帧循环。
         MapFallbackGuard(
-            glAvailable = true,
-            configAvailable = true,
             textReadable = true,
             active = active,
             seasonPreset = seasonService.current,
+            configAvailable = seasonService.sourcePresetAvailable,
         ) {
-            GlobeCanvas(host, snapshot, viewport, labelPaint, starStore, density, threeDDisabled, noParticle)
+            GlobeCanvas(host, snapshot, viewport, labelPaint, starStore, density, threeDDisabled, noParticle, seasonService.current)
         }
 
         // 图层开关八项（契约 211 / F-12）：一行 chips，已接线层（含大气 / 云层）关掉下一帧即生效。
@@ -471,13 +471,14 @@ private fun GlobeCanvas(
     density: Float,
     threeDDisabled: Boolean,
     noParticle: Boolean,
+    seasonPreset: ClimatePreset?,
 ) {
     val (w, h) = viewport
     Canvas(Modifier.fillMaxSize()) {
         if (w <= 0f || h <= 0f) return@Canvas
         SkyCanvasRenderer.offline = !host.controller.scene.fallback.online
         SkyCanvasRenderer.draw(drawContext.canvas.nativeCanvas, snapshot, w, h, labelPaint, store = store, density = density)
-        EarthGlobePass(this, host, snapshot, viewport, labelPaint, density, threeDDisabled, noParticle)
+        EarthGlobePass(this, host, snapshot, viewport, labelPaint, density, threeDDisabled, noParticle, seasonPreset)
     }
 }
 

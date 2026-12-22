@@ -25,11 +25,22 @@ object MapGuidePrefStore : GuideStore {
     /** 星空引导键。 */
     const val KEY_SKY: String = "sky"
 
+    /** 平面墨卡托引导键。 */
+    const val KEY_PLANAR: String = "planar"
+
+    /** 穿越 / 推演引导键。 */
+    const val KEY_CROSSING: String = "crossing"
+
+    /** 地形沙盘引导键。 */
+    const val KEY_SANDBOX: String = "sandbox"
+
     /** 名著 / 大观园场景引导键。 */
     const val KEY_GARDEN: String = "garden"
 
     /** 全量复位可清的已知键表；未知键不扫全盘，避免与其它偏好互相牵连。 */
-    private val KNOWN_KEYS: List<String> = listOf(KEY_MAP, KEY_GLOBE, KEY_SKY, KEY_GARDEN)
+    private val KNOWN_KEYS: List<String> = listOf(
+        KEY_MAP, KEY_GLOBE, KEY_SKY, KEY_PLANAR, KEY_CROSSING, KEY_SANDBOX, KEY_GARDEN,
+    )
 
     private fun prefKey(key: String): String = "map_guide_$key"
 

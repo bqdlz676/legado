@@ -64,15 +64,30 @@ class WorldSeasonService(
     var current: ClimatePreset = defaultFor(WorldSeasons.seasonForMonth(initialMonth))
         private set
 
+    /**
+     * 当前预设是否来自资产解析（false = 回落内置四季）；供兜底探针判配置可用性。
+     * 口径：内置四季兜底视同配置缺件，只置回落标志，不改变出图模式（与 core 状态机一致）。
+     */
+    var sourcePresetAvailable: Boolean = false
+        private set
+
+    // 装配即按初始月份试取一次资产预设：缺件 / 坏 JSON 回落内置四季，不阻塞地图页打开；
+    // 否则首帧始终吃内置默认，气候资产接线等于要等一次手动切换才生效（二阶影响：水墨雾段与球面雾幕都落空）。
+    init { reload() }
+
     /** 从 climate.json 重载；缺件 / 失败保持上一态并回落内置默认，不清空。 */
     fun reload() {
-        current = source?.load(current.season) ?: defaultFor(current.season)
+        val loaded = source?.load(current.season)
+        current = loaded ?: defaultFor(current.season)
+        sourcePresetAvailable = loaded != null
     }
 
     /** 按月份切季节：全要素联动到对应内置 / 来源预设。 */
     fun selectMonth(month: Int) {
         val season = WorldSeasons.seasonForMonth(month)
-        current = source?.load(season)?.takeIf { it.season == season } ?: defaultFor(season)
+        val loaded = source?.load(season)?.takeIf { it.season == season }
+        current = loaded ?: defaultFor(season)
+        sourcePresetAvailable = loaded != null
     }
 
     /** 显式选季节键；非法键回落春。 */
@@ -82,7 +97,9 @@ class WorldSeasonService(
         } else {
             WorldSeasons.SPRING
         }
-        current = source?.load(key)?.takeIf { it.season == key } ?: defaultFor(key)
+        val loaded = source?.load(key)?.takeIf { it.season == key }
+        current = loaded ?: defaultFor(key)
+        sourcePresetAvailable = loaded != null
     }
 
     /**

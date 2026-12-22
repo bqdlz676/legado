@@ -24,6 +24,7 @@ import io.legado.app.ui.map.globe.render.FieldGlowOverlay
 import io.legado.app.ui.map.globe.render.FrameSnapshot
 import io.legado.app.ui.map.globe.terrain.GlobeContour
 import io.legado.app.ui.map.globe.terrain.TerrainSource
+import io.legado.app.ui.map.season.ClimatePreset
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.sqrt
@@ -46,6 +47,8 @@ internal fun EarthGlobePass(
     threeDDisabled: Boolean,
     /** R14 关粒子：为真时跳过路线流动金粒子；路线连线与箭头锋芒保留。 */
     noParticle: Boolean,
+    /** 季节气候预设：雾幕 / 平台特效绑定取本预设；null 时退回基线固定档位，行为与槽10一致。 */
+    seasonPreset: ClimatePreset? = null,
 ) = with(scope) {
     val (w, h) = viewport
     val radiusPx = min(w, h) * 0.32f
@@ -70,9 +73,13 @@ internal fun EarthGlobePass(
     // 位门读快照 layerMask 的 ATMOSPHERE 位（真源在图层开关，apply 投影进快照）；关时整层跳过、不画晕。
     // 边界：本块是大气层，与末尾分野脉冲 overlay（FieldGlowOverlay）互不相干，关大气不影响战役脉冲。
     // 关 3D 时一并跳过：外圈辉光是球面隆起光晕，静态降级面不再挂出。
+    // 季节平台绑定：preset.platform.bloom = false 时压掉辉光外圈（辉光即 Bloom 泛色），内圈轮廓边保留。
+    val bloomEnabled = seasonPreset?.platform?.bloom ?: true
     if (!threeDDisabled && snapshot.layerOn(MapLayer.ATMOSPHERE)) {
         drawCircle(color = Color(GlobeTokens.colorGlow), radius = radiusPx * 1.012f, center = center, alpha = GlobeConfig.ATMOS_GLOW_ALPHA * 1.6f)
-        drawCircle(color = Color(GlobeTokens.colorGlow), radius = radiusPx * 1.06f, center = center, alpha = GlobeConfig.ATMOS_GLOW_ALPHA)
+        if (bloomEnabled) {
+            drawCircle(color = Color(GlobeTokens.colorGlow), radius = radiusPx * 1.06f, center = center, alpha = GlobeConfig.ATMOS_GLOW_ALPHA)
+        }
     }
 
     // 昼夜球壳：逐格采样 Sun 内核（夜半球 0.15 亮度 + 偏蓝，晨昏 5° smoothstep 过渡，日出侧暖橙 / 日落侧蓝紫）。
@@ -80,6 +87,16 @@ internal fun EarthGlobePass(
     // 真实 Blue Marble / landcover / 高程 PNG 插口见 [FrameSnapshot] 字段注释。
     // 卫星底图门必须继续吃快照 layerMask：关卫星退回海面深蓝底，开卫星才叠程序化海陆覆盖。
     drawDayNightShell(proj, snapshot, center, radiusPx, snapshot.layerOn(MapLayer.SATELLITE))
+
+    // 季节雾幕：按预设 fog.start/end 落两圈贴壳柔晕；体积雾开关压晕透明度，色键映射到牌板色。
+    // 软渲染无逐像素深度雾，这里以同心柔圈近似远景雾带；preset 为 null 时不挂雾幕，退回基线观感。
+    seasonPreset?.let { preset ->
+        val haze = fogHazeColor(preset.fog.color)
+        val veilScale = if (preset.platform.volumetricFog) 1f else 0.5f
+        val band = (preset.fog.end - preset.fog.start).coerceIn(0f, 1f)
+        drawCircle(haze.copy(alpha = 0.10f * veilScale * band), radius = radiusPx * 1.02f, center = center)
+        drawCircle(haze.copy(alpha = 0.07f * veilScale * band), radius = radiusPx * 1.06f, center = center)
+    }
 
     // 势力色块（疆域层）：贴球壳半透明多边形（己方金 / 敌方石青 / 盟友铜 / 中立灰褐）。
     // 投影结果与 Path 按「势力数据 id + 姿态签名（画幅 / 半径 / 偏航 / 俯仰）」缓存；姿态不动则整份复用，
@@ -164,13 +181,17 @@ internal fun EarthGlobePass(
     if (snapshot.layerOn(MapLayer.CONTOUR)) { snapshot.contours.forEach { contour -> drawContour(proj, contour) } }
 
     // 城池光针层：沿法线穿出球面 + 顶部金点（切片 18）。关 3D 时跳过法线挤出针身，只留地名标签平面标注。
+    // 季节平台绑定：preset.platform.pointLights = false 时压掉针顶金点（点光源高光位），针身引线保留。
+    val pointLightsEnabled = seasonPreset?.platform?.pointLights ?: true
     if (!threeDDisabled && snapshot.layerOn(MapLayer.CITY)) {
         snapshot.markers.forEach { marker ->
             val base = proj.project(marker.needleBase(GlobeConfig.RADIUS.toDouble()))
             val tip = proj.project(marker.needleTip(GlobeConfig.RADIUS.toDouble()))
             if (base.visible && tip.visible) {
                 drawLine(Color(GlobeTokens.brandGold).copy(alpha = 0.9f), start = Offset(base.x, base.y), end = Offset(tip.x, tip.y), strokeWidth = 1.6f)
-                drawCircle(Color(GlobeTokens.brandGold), radius = GlobeConfig.NEEDLE_TOP_DOT_RADIUS, center = Offset(tip.x, tip.y))
+                if (pointLightsEnabled) {
+                    drawCircle(Color(GlobeTokens.brandGold), radius = GlobeConfig.NEEDLE_TOP_DOT_RADIUS, center = Offset(tip.x, tip.y))
+                }
             }
         }
     }
@@ -221,9 +242,11 @@ internal fun EarthGlobePass(
         drawCircle(Color(GlobeTokens.brandGold).copy(alpha = 0.55f), radius = GlobeConfig.SUN_DISC_DIAMETER, center = Offset(sunP.x, sunP.y))
         // 海洋镜面高光：昼侧缘内一团暖金柔辉（程序化兜底，真实法线 / 粗糙度插口就位后替换）；
         // 落点距球心超过半径九成时不画，避免辉光悬在球外。
+        // 季节平台绑定：preset.platform.reflections = false 时压掉镜面柔辉（反射高光位）。
+        val reflectionsEnabled = seasonPreset?.platform?.reflections ?: true
         val sunDx = sunP.x - center.x
         val sunDy = sunP.y - center.y
-        if (sqrt(sunDx * sunDx + sunDy * sunDy) <= radiusPx * 0.9f) {
+        if (reflectionsEnabled && sqrt(sunDx * sunDx + sunDy * sunDy) <= radiusPx * 0.9f) {
             drawCircle(
                 Color(GlobeTokens.brandGold).copy(alpha = OCEAN_GLINT_ALPHA),
                 radius = radiusPx * OCEAN_GLINT_RADIUS_RATIO,
@@ -247,6 +270,15 @@ internal fun EarthGlobePass(
 private fun projOf(host: GlobeHostController, w: Float, h: Float): GlobeProjection {
     val rotator = host.controller.scene.rotator
     return GlobeProjection(viewportWidth = w, viewportHeight = h, radiusPx = min(w, h) * 0.32f, yawDeg = rotator.yawDeg, pitchDeg = rotator.pitchDeg)
+}
+
+/** 雾色键 → 牌板色映射；未知名目落雾色浮起面（bgOverlay），不编裸 hex、不回退纸面白。 */
+private fun fogHazeColor(key: String): Color = when (key) {
+    "haze_warm" -> Color(GlobeTokens.brandGold)
+    "haze_cool" -> Color(GlobeTokens.stoneBlue)
+    "mist_pale" -> Color(GlobeTokens.bgPage)
+    "haze_mist" -> Color(GlobeTokens.bgOverlay)
+    else -> Color(GlobeTokens.bgOverlay)
 }
 
 /** 球面折线通用绘制：背面段断开不连线；点不足两段直接返回（零绘制）。 */
