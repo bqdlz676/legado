@@ -13,6 +13,8 @@ object PreferKey {
     const val themeMode = "themeMode"
     const val userAgent = "userAgent"
     const val customHosts = "customHosts"
+    // 手动检查更新的清单 URL 偏好键：默认留空即未配置更新源；旧链路无通用更新源键，此处新增不与既有键冲突。
+    const val updateCheckUrl = "updateCheckUrl"
     const val videoSetting = "videoSetting"
     const val editTheme = "editTheme"
     const val editThemeDark = "editThemeDark"
@@ -320,4 +322,16 @@ object PreferKey {
 
     /** 首启三步速览是否已看过；缺省 false（首启展示），读失败在 AppConfig 侧按已读兜底。 */
     const val onboardingSeen = "onboardingSeen"
+
+    /** 隐私同意落库的政策版本号；与 AppConfig.privacyPolicyVersion 比对，版本不一致重新征询同意。 */
+    const val privacyConsentVersion = "privacyConsentVersion"
+
+    /** 隐私同意落库的时间戳（epoch millis）；仅作留痕展示，不参与是否同意的判定。 */
+    const val privacyAgreedAt = "privacyAgreedAt"
+
+    /**
+     * 宽松证书校验开关：缺省 false（默认严格 TLS 校验）。
+     * true 时共享 OkHttp 客户端放行自签 / 旧证书，仅用于兼容存量旧书源；存在中间人风险。
+     */
+    const val trustAllCerts = "trustAllCerts"
 }

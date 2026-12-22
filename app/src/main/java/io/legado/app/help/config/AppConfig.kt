@@ -79,6 +79,12 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
         get() = _customHosts.get()
         set(value) = _customHosts.set(value)
 
+    // 手动检查更新的清单地址：留空表示未配置更新源，检查入口直接提示，不发网络请求。
+    // 直读直写 SP，不走 LazyPref 委托——AppConfigLazyDefaultsContractTest 钉死基线委托计数 26。
+    var updateCheckUrl: String
+        get() = appCtx.getPrefString(PreferKey.updateCheckUrl) ?: ""
+        set(value) = appCtx.putPrefString(PreferKey.updateCheckUrl, value)
+
     private val _editTheme = LazyPref(
         read = { appCtx.getPrefInt(PreferKey.editTheme, 0) },
         write = { appCtx.putPrefInt(PreferKey.editTheme, it) },
@@ -228,6 +234,9 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
     var recordHttpLog: Boolean
         get() = _recordHttpLog.get()
         set(value) = _recordHttpLog.set(value)
+
+    // 宽松证书校验：只读直读偏好，缺省 false；每次取客户端时现读，开关改变后无需重启即生效。
+    val trustAllCerts get() = appCtx.getPrefBoolean(PreferKey.trustAllCerts, false)
 
     private val _editFontScale = LazyPref(
         read = { appCtx.getPrefInt(PreferKey.editFontScale, 16) },
@@ -1389,6 +1398,48 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
             // 写失败静默吞掉：Result 不上抛 UI，与注释承诺的「写失败静默」一致；setter 必须返回 Unit。
             runCatching { appCtx.putPrefBoolean(PreferKey.onboardingSeen, value) }
         }
+
+    /**
+     * 当前隐私政策版本号。政策文案（assets/privacyPolicy.md）实质变更时 +1：已装旧版本用户
+     * 落库版本号低于此值，启动链重新征询同意。md 首行暂无可读版本号，版本以本常数为准。
+     */
+    const val privacyPolicyVersion = 1
+
+    /**
+     * 隐私同意落库版本号；读失败回落 0（未同意）。与 onboardingSeen 兜底方向相反——合规闸
+     * fail-closed：偏好损坏时不视为已同意，避免绕过同意页。
+     */
+    var privacyConsentVersion: Int
+        get() = runCatching { appCtx.getPrefInt(PreferKey.privacyConsentVersion, 0) }
+            .getOrElse { 0 }
+        set(value) {
+            runCatching { appCtx.putPrefInt(PreferKey.privacyConsentVersion, value) }
+        }
+
+    /** 同意时间戳（epoch millis），仅作留痕展示，不参与同意判定；读失败回落 0。 */
+    var privacyAgreedAt: Long
+        get() = runCatching { appCtx.getPrefLong(PreferKey.privacyAgreedAt, 0L) }
+            .getOrElse { 0L }
+        set(value) {
+            runCatching { appCtx.putPrefLong(PreferKey.privacyAgreedAt, value) }
+        }
+
+    /**
+     * 隐私同意闸：落库版本等于当前 [privacyPolicyVersion] 即视为已同意；版本升高或从未同意，
+     * 启动链拦截进同意页。读偏好异常按未同意处理，不抛、不造成死循环。
+     */
+    val privacyConsentAgreed: Boolean
+        get() = runCatching {
+            appCtx.getPrefInt(PreferKey.privacyConsentVersion, 0) == privacyPolicyVersion
+        }.getOrElse { false }
+
+    /** 落库同意版本与时间戳；写失败静默吞掉，UI 不抛异常。 */
+    fun recordPrivacyConsentAgreed() {
+        runCatching {
+            appCtx.putPrefInt(PreferKey.privacyConsentVersion, privacyPolicyVersion)
+            appCtx.putPrefLong(PreferKey.privacyAgreedAt, System.currentTimeMillis())
+        }
+    }
 
     val autoUpdateVariant get() = appCtx.getPrefBoolean("autoUpdateVariant", true)
 }

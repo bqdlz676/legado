@@ -72,6 +72,13 @@
             android:exported="false"
             android:label="引导"
             android:theme="@style/AppTheme.Light" />
+        <!-- 首次启动隐私同意页：MainActivity 首启闸拦截，仅内部显式 Intent 拉起 -->
+        <activity
+            android:name=".ui.onboarding.PrivacyConsentActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="隐私协议"
+            android:theme="@style/AppTheme.Light" />
         <!-- 人物详情：singleTop 栈顶复用，自指跳转不再逐层叠加回退栈（Q-795 N3） -->
         <activity
             android:name=".ui.main.PersonDetailActivity"

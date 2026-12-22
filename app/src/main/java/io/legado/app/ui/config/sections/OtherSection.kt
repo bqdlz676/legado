@@ -4,12 +4,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import io.legado.app.R
+import io.legado.app.constant.AppConst
+import io.legado.app.constant.AppLog
 import io.legado.app.constant.PreferKey
+import io.legado.app.help.UpdateChecker
+import io.legado.app.help.UpdateManifest
 import io.legado.app.help.config.AppConfig
 import io.legado.app.ui.about.CrashLogsDialog
+import io.legado.app.ui.about.FeedbackDialog
+import io.legado.app.ui.about.UpdateCheckDialog
 import io.legado.app.ui.config.checksource.CheckSourceSheet
 import io.legado.app.ui.config.directlink.DirectLinkUploadSheet
 import io.legado.app.ui.config.preview.A11yCheckPreviewSheet
@@ -38,6 +45,7 @@ import io.legado.app.ui.config.settings.rememberSheetExitController
 import io.legado.app.ui.config.settings.ValueRow
 import io.legado.app.utils.putPrefString
 import io.legado.app.utils.removePref
+import kotlinx.coroutines.launch
 
 /**
  * 其它设置分区（对应旧 pref_config_other.xml + OtherConfigFragment）。
@@ -73,6 +81,37 @@ fun OtherSection(actions: SectionActions) {
 
     // 文本编辑弹层目标（回调回写型；与 BackupSection 按偏好键回写的 PrefTextTarget 包内唯一名，避免同名 Redeclaration）
     var textTarget by remember { mutableStateOf<TextEditTarget?>(null) }
+
+    // 手动检查更新：检查中禁用重复点击；命中新版本时挂起清单结果，交给 Compose 弹窗展示。
+    val scope = rememberCoroutineScope()
+    var checkingUpdate by remember { mutableStateOf(false) }
+    var updateManifest by remember { mutableStateOf<UpdateManifest?>(null) }
+
+    val startUpdateCheck = {
+        val url = AppConfig.updateCheckUrl.trim()
+        when {
+            checkingUpdate -> Unit
+            url.isBlank() -> actions.toast(context.getString(R.string.update_source_not_configured))
+            else -> {
+                checkingUpdate = true
+                scope.launch {
+                    runCatching { UpdateChecker.fetch(url) }
+                        .onSuccess { manifest ->
+                            if (UpdateChecker.isNewer(manifest, AppConst.appInfo.versionCode)) {
+                                updateManifest = manifest
+                            } else {
+                                actions.toast(context.getString(R.string.update_already_latest))
+                            }
+                        }
+                        .onFailure { e ->
+                            AppLog.put("手动检查更新失败", e)
+                            actions.toast(context.getString(R.string.update_check_failed))
+                        }
+                    checkingUpdate = false
+                }
+            }
+        }
+    }
 
     val languageEntries = context.resources.getStringArray(R.array.language).toList()
     val languageValues = context.resources.getStringArray(R.array.language_value).toList()
@@ -166,6 +205,12 @@ fun OtherSection(actions: SectionActions) {
                     }
                 },
                 SwitchRow(PreferKey.cronet, "Cronet", stringRes(R.string.pref_cronet_summary), false),
+                SwitchRow(
+                    PreferKey.trustAllCerts,
+                    stringRes(R.string.trust_all_certs),
+                    stringRes(R.string.trust_all_certs_summary),
+                    false,
+                ),
                 SwitchRow(PreferKey.antiAlias, stringRes(R.string.anti_alias), stringRes(R.string.pref_anti_alias_summary), false),
                 ValueRow(stringRes(R.string.bitmap_cache_size), AppConfig.bitmapCacheSize.toString()) {
                     if (numberExit.canOpen) {
@@ -198,6 +243,22 @@ fun OtherSection(actions: SectionActions) {
                 SwitchRow(PreferKey.autoClearExpired, stringRes(R.string.auto_clear_expired), stringRes(R.string.auto_clear_expired_summary), true),
                 SwitchRow(PreferKey.showAddToShelfAlert, stringRes(R.string.show_add_to_shelf_alert_title), stringRes(R.string.show_add_to_shelf_alert_summary), true),
                 SwitchRow("autoUpdateVariant", stringRes(R.string.auto_update), stringRes(R.string.auto_update_summary), true),
+                // 手动检查更新：清单地址可配置（留空即未配置更新源）；检查中禁用重复点击并在右侧显示进行态。
+                ValueRow(
+                    stringRes(R.string.check_update),
+                    if (checkingUpdate) stringRes(R.string.update_checking) else stringRes(R.string.check_update_summary),
+                    enabled = !checkingUpdate,
+                ) {
+                    startUpdateCheck()
+                },
+                ValueRow(stringRes(R.string.update_check_url_title), stringRes(R.string.update_check_url_summary)) {
+                    if (textExit.canOpen) {
+                        textTarget = TextEditTarget(R.string.update_check_url_title, AppConfig.updateCheckUrl) { v ->
+                            AppConfig.updateCheckUrl = v.trim()
+                        }
+                        textExit.open()
+                    }
+                },
                 SwitchRow(PreferKey.liveUpdateNotifications, stringRes(R.string.live_update_notifications), stringRes(R.string.live_update_notifications_summary), false),
                 SwitchRow(PreferKey.showMangaUi, stringRes(R.string.show_manga_ui), def = true),
                 ValueRow(stringRes(R.string.video_setting), stringRes(R.string.video_setting_summary)) {
@@ -240,6 +301,10 @@ fun OtherSection(actions: SectionActions) {
                 // 迁移自旧关于页：崩溃日志查看（排障基础设施，Q-280）。
                 ValueRow(stringRes(R.string.crash_log)) {
                     actions.showDialog(CrashLogsDialog::class.java)
+                },
+                // 问题反馈：问题描述 + 诊断日志包分享 / 摘要拷贝（无后端，仅本地打包后走系统分享）。
+                ValueRow(stringRes(R.string.feedback_title)) {
+                    actions.showDialog(FeedbackDialog::class.java)
                 },
                 // core 词典辞书域：取词清洗预览（只读对照面板，不改既有查词链路）。
                 ValueRow(stringRes(R.string.dictpick_preview_title), stringRes(R.string.dictpick_preview_summary)) {
@@ -465,6 +530,13 @@ fun OtherSection(actions: SectionActions) {
                 onDismiss = { directLinkExit.beginExit() },
             )
         }
+    }
+
+    updateManifest?.let { manifest ->
+        UpdateCheckDialog(
+            manifest = manifest,
+            onDismiss = { updateManifest = null },
+        )
     }
 }
 

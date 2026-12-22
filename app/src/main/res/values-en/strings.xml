@@ -164,6 +164,16 @@
     <string name="check_update">Check for Updates</string>
     <string name="check_beta_update">Check for Beta Updates</string>
     <string name="check_beta_update_failed">Failed to check for beta updates</string>
+    <string name="check_update_summary">Check for app updates</string>
+    <string name="update_check_url_title">Update source URL</string>
+    <string name="update_check_url_summary">Update checklist JSON URL; leave empty to disable checking</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_already_latest">Already on the latest version</string>
+    <string name="update_check_failed">Failed to check for updates, please try again later</string>
+    <string name="update_source_not_configured">Update source not configured</string>
+    <string name="update_download_url_invalid">Invalid download link</string>
+    <string name="update_new_version">New version available</string>
+    <string name="update_download">Download</string>
     <string name="beta_update_unsupported">This installation cannot be updated to a beta build. Only beta-signed release or releaseA packages are supported.</string>
     <string name="beta_update_no_compatible_apk">A newer beta exists, but it has no APK compatible with this device</string>
     <string name="latest_beta_version">Already on the latest beta version</string>
@@ -1506,4 +1516,16 @@
     <string name="mouse_wheel_scroll_speed" formatted="false">Wheel / crown scroll speed (%)</string>
     <string name="mouse_wheel_scroll_speed_summary" formatted="false">100% is the default speed. Applies to scrolling mode; page mode still turns one page at a time.</string>
     <string name="select_local_image">Local image</string>
+
+    <!--Feedback-->
+    <string name="feedback_title">Feedback</string>
+    <string name="feedback_description_hint">Describe the issue, reproduction steps and expected result</string>
+    <string name="feedback_include_diag">Attach diagnostics</string>
+    <string name="feedback_include_diag_summary">Version, device info, recent logs and crash records; credentials are redacted</string>
+    <string name="feedback_share_package">Share diagnostic package</string>
+    <string name="feedback_copy_summary">Copy feedback summary</string>
+    <string name="feedback_no_description">Please describe the issue first</string>
+    <string name="feedback_package_failed">Failed to build diagnostic package</string>
+    <string name="feedback_share_failed">Share failed</string>
+    <string name="feedback_copy_failed">Failed to copy summary</string>
 </resources>

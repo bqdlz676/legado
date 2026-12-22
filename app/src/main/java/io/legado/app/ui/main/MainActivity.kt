@@ -40,6 +40,7 @@ import io.legado.app.ui.main.shell.ShellRestorePolicy
 import io.legado.app.ui.main.shell.ShellTab
 import io.legado.app.ui.main.shell.rememberMainShellState
 import io.legado.app.ui.onboarding.OnboardingActivity
+import io.legado.app.ui.onboarding.PrivacyConsentActivity
 import io.legado.app.ui2.skin.compose.SkinProvider
 import io.legado.app.ui2.skin.model.SkinId
 import io.legado.app.ui2.skin.spec.SkinRegistry
@@ -92,6 +93,13 @@ class MainActivity : AppCompatActivity(), MainViewModel.CallBack {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 隐私同意闸：未同意（或政策版本升高）先落同意页，不进主壳；同意完成由同意页回跳本页，
+        // 再走下方 onboardingSeen 引导判定。读偏好失败按未同意兜底，不崩、不死循环。
+        if (!AppConfig.privacyConsentAgreed) {
+            startActivity(Intent(this, PrivacyConsentActivity::class.java))
+            finish()
+            return
+        }
         // 首启三步速览：未看过先落引导页；引导完成回写偏好后再进主壳。启动动画收口链路不在此拦截。
         if (!AppConfig.onboardingSeen) {
             startActivity(Intent(this, OnboardingActivity::class.java))
