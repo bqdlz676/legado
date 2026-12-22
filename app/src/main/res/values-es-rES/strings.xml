@@ -60,7 +60,7 @@
     <string name="pt_auto_refresh">Actualización automática</string>
     <string name="ps_auto_refresh">Actualiza los libros automáticamente al abrir la App</string>
     <string name="backup_restore">Respaldo y restauración</string>
-    <string name="web_dav_set">Ajustes de WebDav</string>
+    <string name="web_dav_set">Ajustes de WebDAV</string>
     <string name="backup">Respaldar</string>
     <string name="restore">Restaurar</string>
     <string name="ok">Aceptar</string>
@@ -374,12 +374,12 @@
     <string name="export">Exportar</string>
     <string name="load_toc">Cargar capítulos</string>
     <string name="load_info">Cargar detalles del libro</string>
-    <string name="web_dav_pw">Contraseña de WebDav</string>
-    <string name="web_dav_pw_s">Ingrese su contraseña de WebDav</string>
+    <string name="web_dav_pw">Contraseña de WebDAV</string>
+    <string name="web_dav_pw_s">Ingrese su contraseña de WebDAV</string>
     <string name="web_dav_url_s">Ingrese la dirección de su servidor</string>
-    <string name="web_dav_url">Dirección del servidor WebDav</string>
-    <string name="web_dav_account">Cuenta WebDav</string>
-    <string name="web_dav_account_s">Ingrese su cuenta WebDav</string>
+    <string name="web_dav_url">Dirección del servidor WebDAV</string>
+    <string name="web_dav_account">Cuenta WebDAV</string>
+    <string name="web_dav_account_s">Ingrese su cuenta WebDAV</string>
     <string name="screen">Filtro</string>
     <string name="service_starting">Iniciando servicio</string>
     <string name="empty">Vacío</string>
@@ -541,7 +541,7 @@
     <string name="copy_toc_url">Copiar URL del capítulo</string>
     <string name="export_folder">Carpeta de exportación</string>
     <string name="export_charset">Codificación de texto exportado</string>
-    <string name="export_to_web_dav">Exportar a WebDav</string>
+    <string name="export_to_web_dav">Exportar a WebDAV</string>
     <string name="reverse_content">Contenido inverso</string>
     <string name="debug">Depurar</string>
     <string name="crash_log">Registro de fallos</string>
@@ -754,7 +754,7 @@
     <string name="set_local_password_summary">本地密码用来对备份的敏感信息加密和解密,如需在不同设备之间同步,本地密码需一致.</string>
     <string name="only_latest_backup_t">仅保留最新备份</string>
     <string name="only_latest_backup_s">本地备份仅保留最新备份文件</string>
-    <string name="webdav_application_authorization_error">Fail to authorize WebDav application</string>
+    <string name="webdav_application_authorization_error">Fail to authorize WebDAV application</string>
     <string name="load_word_count">Cargar palabras del libro</string>
     <string name="format_js_rule">格式化规则(formatJs)</string>
     <string name="adjust_pos">调整位置</string>

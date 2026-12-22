@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -278,6 +279,15 @@ fun SandboxScreenHost(
                 }
                 Spacer(Modifier.height(ComponentTokens.spaceMd))
                 TimelineLine(interaction.turn, campaignRounds = campaign?.durationRounds ?: 0)
+                Spacer(Modifier.height(ComponentTokens.spaceMd))
+                BasicText(
+                    text = stringResource(io.legado.app.R.string.sandbox_gesture_hint),
+                    style = TextStyle(
+                        color = Color(palette.textTertiary),
+                        fontSize = 11.sp,
+                        fontFamily = InkFonts.composeFamily,
+                    ),
+                )
             }
         } else {
             // 剧场模式唯一出口：左下角半透明「退出剧场」；按压微缩放 + 金辉泛色，不挂 Material ripple。
@@ -287,7 +297,7 @@ fun SandboxScreenHost(
             )
         }
 
-        // 悬浮信息卡：3 秒自动消失（超时回收由 interaction.update 驱动）。
+        // 悬浮信息卡：3 秒自动消失（超时回收由 interaction.update 驱动）；磨砂口径走共用 [sandboxOverlayCard]。
         interaction.update()?.let { card ->
             BasicText(
                 text = "${card.title}｜${card.body}",
@@ -298,7 +308,7 @@ fun SandboxScreenHost(
                 ),
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .padding(ComponentTokens.spaceXl),
+                    .sandboxOverlayCard(),
             )
         }
     }

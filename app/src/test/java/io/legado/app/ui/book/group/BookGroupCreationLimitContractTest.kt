@@ -28,11 +28,12 @@ class BookGroupCreationLimitContractTest {
                 "select count(*) < 63 from book_groups where groupId > 0"
             )
         )
-        assertTrue(manageSource.contains("分组已达上限(63个)"))
+        // 上限提示已资源化：两个对话框均引 R.string.group_limit_reached，文案在 strings.xml 收口
+        assertTrue(manageSource.contains("R.string.group_limit_reached"))
         assertTrue(
             editSource.contains("bookGroup == null && !appDb.bookGroupDao.canAddGroup")
         )
-        assertTrue(editSource.contains("分组已达上限(63个)"))
+        assertTrue(editSource.contains("R.string.group_limit_reached"))
     }
 
     private fun projectFile(pathInApp: String): File =

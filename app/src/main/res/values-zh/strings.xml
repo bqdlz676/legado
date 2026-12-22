@@ -66,7 +66,7 @@
     <string name="mcp_service">MCP 服务</string>
     <string name="mcp_service_token_required">请先配置 Web 与 MCP 访问令牌</string>
     <string name="mcp_service_token_invalid">MCP 访问令牌未配置或不正确</string>
-    <string name="mcp_service_start_failed">MCP 服务启动失败</string>
+    <string name="mcp_service_start_failed">本地辅助服务启动失败，请重启应用后重试</string>
     <string name="offline_cache">离线缓存</string>
     <string name="change_origin">换源</string>
     <string name="pt_auto_refresh">自动刷新</string>
@@ -76,7 +76,7 @@
     <string name="lan_backup_transfer_summary">两台设备都保持打开时发送或接收当前选中的备份内容</string>
     <string name="lan_backup_send">发送备份</string>
     <string name="lan_backup_receive">接收备份</string>
-    <string name="web_dav_set">WebDav 设置</string>
+    <string name="web_dav_set">WebDAV 设置</string>
     <string name="backup">备份</string>
     <string name="restore">恢复</string>
     <string name="ok">确认</string>
@@ -84,9 +84,9 @@
     <string name="restore_confirmation">确认恢复吗？</string>
     <string name="restore_message">恢复书架会覆盖现有书架。</string>
     <string name="backup_success">备份成功</string>
-    <string name="backup_fail">备份失败\n%s</string>
+    <string name="backup_fail">备份失败，请检查存储权限后重试</string>
     <string name="restore_success">恢复成功</string>
-    <string name="restore_fail">恢复失败</string>
+    <string name="restore_fail">恢复失败，请检查备份文件后重试</string>
     <string name="screen_direction">屏幕方向</string>
     <string name="screen_sensor">跟随传感器</string>
     <string name="screen_landscape">横向</string>
@@ -176,7 +176,7 @@
     <string name="update_already_latest">已是最新版本</string>
     <string name="update_check_failed">检查更新失败，请稍后重试</string>
     <string name="update_source_not_configured">未配置更新源</string>
-    <string name="update_download_url_invalid">下载链接无效</string>
+    <string name="update_download_url_invalid">下载链接无效，请检查链接或稍后重试</string>
     <string name="update_new_version">发现新版本</string>
     <string name="update_download">前往下载</string>
     <string name="beta_update_unsupported">当前安装包不能直接升级测试版，仅支持 beta 签名的 release 或 releaseA 安装包</string>
@@ -378,7 +378,7 @@
     <string name="import_directory_group_title">导入目录分组</string>
     <string name="import_directory_group">同时导入目录分组信息</string>
     <string name="book_group_limit">自定义分组已达到 63 个上限，请先删除分组后再按目录导入</string>
-    <string name="import_directory_group_failed">书籍已导入，但目录分组创建失败：%s</string>
+    <string name="import_directory_group_failed">书籍已导入，但目录分组创建失败，请稍后重试</string>
     <string name="add_loaded_books_to_bookshelf">将已加载结果加入书架</string>
     <string name="add_loaded_books_to_bookshelf_message">是否将当前已加载的 %1$d 项结果加入书架？已存在和重复的书籍会自动跳过。</string>
     <string name="add_loaded_books_to_bookshelf_result">已加入 %1$d 本，跳过 %2$d 本</string>
@@ -394,7 +394,7 @@
     <string name="login">登录</string>
     <string name="login_source">登录 %s</string>
     <string name="success">成功</string>
-    <string name="source_no_login">当前源没有配置登陆地址</string>
+    <string name="source_no_login">当前源没有配置登录地址</string>
     <string name="no_prev_page">没有上一页</string>
     <string name="no_next_page">没有下一页</string>
 
@@ -446,11 +446,11 @@
     <!-- source end-->
 
     <!--error string start-->
-    <string name="error_no_source">没有源</string>
+    <string name="error_no_source">未找到可用书源，请先添加书源</string>
     <string name="error_get_book_info">书籍信息获取失败</string>
-    <string name="error_get_chapter_list">目录获取失败</string>
+    <string name="error_get_chapter_list">目录获取失败，请检查网络后重试或换源</string>
     <string name="error_get_web_content">访问网站失败：%s</string>
-    <string name="error_read_file">文件读取失败</string>
+    <string name="error_read_file">文件读取失败，请检查文件后重试</string>
     <string name="error_load_toc">加载目录失败</string>
     <string name="error_load_msg">加载失败\n%s</string>
     <!--error string end-->
@@ -489,8 +489,8 @@
     <string name="reset_region_padding_confirm">确定恢复%s的默认边距吗？</string>
     <string name="lock_left_right_padding">左右边距联动</string>
     <string name="lock_top_bottom_padding">上下边距联动</string>
-    <string name="content_empty">文章内容为空</string>
-    <string name="chapter_list_empty">目录列表为空</string>
+    <string name="content_empty">内容暂为空，请返回后重试</string>
+    <string name="chapter_list_empty">暂未获取到目录，点击重试或换源</string>
     <string name="book_not_exist">书籍不存在</string>
     <string name="text_letter_spacing">字距</string>
 
@@ -547,12 +547,12 @@
     <string name="export">导出</string>
     <string name="load_toc">加载目录</string>
     <string name="load_info">加载详情页</string>
-    <string name="web_dav_pw">WebDav 密码</string>
-    <string name="web_dav_pw_s">输入你的 WebDav 授权密码</string>
+    <string name="web_dav_pw">WebDAV 密码</string>
+    <string name="web_dav_pw_s">输入你的 WebDAV 授权密码</string>
     <string name="web_dav_url_s">输入你的服务器地址</string>
-    <string name="web_dav_url">WebDav 服务器地址</string>
-    <string name="web_dav_account">WebDav 账号</string>
-    <string name="web_dav_account_s">输入你的 WebDav 账号</string>
+    <string name="web_dav_url">WebDAV 服务器地址</string>
+    <string name="web_dav_account">WebDAV 账号</string>
+    <string name="web_dav_account_s">输入你的 WebDAV 账号</string>
     <string name="screen">筛选</string>
     <string name="service_starting">正在启动服务</string>
     <string name="empty">空</string>
@@ -581,7 +581,7 @@
     <string name="record_http_log">记录 HTTP 请求</string>
     <string name="record_http_log_summary">在内存中保留最近 50 条已脱敏的请求与响应记录</string>
     <string name="log">日志</string>
-    <string name="no_log">暂无日志</string>
+    <string name="no_log">暂无日志，操作记录将留在此处</string>
     <string name="clear_log_confirm">确定清空全部日志？HTTP 请求记录将一并清除。</string>
     <string name="chinese_converter">中文简繁体转换</string>
     <string name="change_icon_error">图标为矢量图标，Android 8.0 以前不支持</string>
@@ -671,7 +671,7 @@
     <string name="punctuation_compress_all">全部半角</string>
     <string name="auto_page_speed">自动翻页速度</string>
     <string name="sort_by_url">地址排序</string>
-    <string name="restore_summary">优先从 WebDav 恢复，长按从本地恢复</string>
+    <string name="restore_summary">优先从 WebDAV 恢复，长按从本地恢复</string>
     <string name="enabled">已启用</string>
     <string name="disabled">已禁用</string>
     <string name="enabled_explore">已启用发现</string>
@@ -771,7 +771,7 @@
     <string name="export_folder">导出文件夹</string>
     <string name="export_charset">导出编码</string>
     <string name="export_no_chapter_name">TXT 不导出章节名</string>
-    <string name="export_to_web_dav">导出到 WebDav</string>
+    <string name="export_to_web_dav">导出到 WebDAV</string>
     <string name="reverse_content">反转内容</string>
     <string name="debug">调试</string>
     <string name="crash_log">崩溃日志</string>
@@ -805,7 +805,7 @@
     <string name="reset">重置</string>
     <string name="null_url">URL 为空</string>
     <string name="dict">字典</string>
-    <string name="unknown_error">未知错误</string>
+    <string name="unknown_error">操作失败，请稍后重试</string>
     <string name="content_edit_conflict">正文已被外部修改，请重新打开面板合并</string>
     <string name="end">结束</string>
     <string name="custom_group_summary">关闭替换分组/开启添加分组</string>
@@ -849,7 +849,7 @@
     <string name="read_aloud_next_paragraph">朗读下一段</string>
     <string name="wait_download">待下载</string>
     <string name="download_success">下载完成</string>
-    <string name="download_error">下载失败</string>
+    <string name="download_error">下载失败，请检查网络后重试</string>
     <string name="downloading">下载中</string>
     <string name="unknown_state">未知状态</string>
     <string name="disable_source">禁用源</string>
@@ -865,7 +865,7 @@
     <string name="open">打开</string>
     <string name="del_login_header">删除登录头</string>
     <string name="clear_login_info">清除登录信息</string>
-    <string name="login_ui_v2_render_error">登录界面加载失败，loginUi(state) 必须返回 {rows:[...]}，详情见日志</string>
+    <string name="login_ui_v2_render_error">登录界面加载失败，请稍后重试或更换书源</string>
     <string name="login_ui_v2_action_error">登录操作失败：%1$s</string>
     <string name="login_ui_v2_invalid_action">loginAction 返回了无效的命令对象</string>
     <string name="login_ui_v2_save_error">登录信息保存失败</string>
@@ -947,7 +947,7 @@
     <string name="webdav_book_exists_confirm">WebDAV 已存在同名书籍，是否覆盖？</string>
     <string name="webdav_not_configured">未配置 WebDAV</string>
     <string name="upload_book_success">上传成功</string>
-    <string name="upload_to_remote">上传 WebDav</string>
+    <string name="upload_to_remote">上传 WebDAV</string>
     <string name="bitmap_cache_size">图片绘制缓存</string>
     <string name="image_retain_number">漫画保留数量</string>
     <string name="export_pics_file">TXT 导出图片</string>
@@ -1036,7 +1036,7 @@
     <string name="keep_group">保留分组</string>
     <string name="server_config">服务器配置</string>
     <string name="unsupport_archivefile_entry">压缩文件内没有支持的文件</string>
-    <string name="no_books_dir">没有设置书籍保存位置!</string>
+    <string name="no_books_dir">尚未设置书籍保存位置，请先前往设置</string>
     <string name="delete_alert">删除提醒</string>
     <string name="no_book_found_bookshelf">未在书架上找到所选书籍, 是否重新导入？</string>
     <string name="archive_not_found">未能在书籍保存目录找到压缩文件，是否重新导入？</string>
@@ -1058,7 +1058,7 @@
     <string name="source_variables_backup_password_required">备份或恢复源变量前，请先设置非空的本地密码。</string>
     <string name="only_latest_backup_t">仅保留最新备份</string>
     <string name="only_latest_backup_s">本地备份仅保留最新备份文件</string>
-    <string name="webdav_application_authorization_error">webDav应用验证失败</string>
+    <string name="webdav_application_authorization_error">WebDAV 授权验证失败</string>
     <string name="load_word_count">加载字数</string>
     <string name="change_source_sort_respond_time">按响应时间排序</string>
     <string name="change_source_word_count_filter">字数过滤</string>
@@ -1177,7 +1177,7 @@
     <string name="review_more_replies">查看更多 %1$d 条回复</string>
     <string name="review_play_audio">播放语音</string>
     <string name="review_pause_audio">暂停语音</string>
-    <string name="review_empty">暂无段评</string>
+    <string name="review_empty">暂无段评，读完可留下一段想法</string>
     <string name="review_rule_missing">未配置段评规则</string>
     <string name="review_detail_url_missing">未配置段评详情 URL</string>
     <string name="review_detail_rule_missing">未配置段评详情规则</string>
@@ -1243,7 +1243,7 @@
     <string name="curl_converter_insert_failed">编辑器尚未就绪</string>
     <string name="replace_source_on_import">导入时自动替换书源</string>
     <string name="show_source_replacement">显示替换后的书源</string>
-    <string name="source_replacement_error">替换失败：%1$s</string>
+    <string name="source_replacement_error">替换失败，该规则未能应用到书源，请检查规则后重试</string>
     <string name="import_status_error">替换错误</string>
     <string name="live_update_notifications">实时更新通知</string>
     <string name="live_update_notifications_summary">在 Android 16 上将系统允许的进度通知提升为实时更新</string>
@@ -1266,7 +1266,7 @@
     <string name="book_memo_save">保存</string>
     <string name="book_memo_clear_confirm">清空这本书的备忘？</string>
     <string name="book_memo_discard">放弃未保存的修改并关闭？</string>
-    <string name="book_memo_save_failed">备忘保存失败：%1$s</string>
+    <string name="book_memo_save_failed">备忘保存失败，请稍后重试</string>
     <string name="view_in_code_editor">编辑器查看</string>
     <string name="code_editor_result_error">无法读取编辑器返回内容，已保留预览内容。</string>
     <string name="reimport_book_source">重新导入本书书源</string>
@@ -1397,10 +1397,99 @@
     <string name="feedback_share_package">分享诊断包</string>
     <string name="feedback_copy_summary">复制反馈摘要</string>
     <string name="feedback_no_description">请先填写问题描述</string>
-    <string name="feedback_package_failed">诊断包生成失败</string>
-    <string name="feedback_share_failed">分享失败</string>
-    <string name="feedback_copy_failed">摘要复制失败</string>
+    <string name="feedback_package_failed">诊断包生成失败，请检查存储权限后重试</string>
+    <string name="feedback_share_failed">分享失败，请稍后重试</string>
+    <string name="feedback_copy_failed">摘要复制失败，请稍后重试</string>
     <!-- 宽松证书校验开关：默认关闭，开启后仅为兼容自签证书旧书源；文案同步进设置页说明。 -->
     <string name="trust_all_certs">信任所有证书</string>
     <string name="trust_all_certs_summary">开启后放宽 TLS 证书与主机名校验，兼容使用自签证书的旧书源；存在中间人攻击风险，仅在确有需要时开启。</string>
+
+    <!-- W2 对标新增（槽 51-55 合并） -->
+    <string name="b3_group_about">关于与合规</string>
+    <string name="feedback_summary">描述问题并附诊断包分享，便于排查</string>
+    <string name="privacy_policy_summary">用户信息与权限使用约定</string>
+    <string name="license_summary">第三方开源协议与声明</string>
+    <string name="disclaimer_summary">应用使用风险与责任说明</string>
+    <string name="trust_all_certs_confirm">开启后将放宽 TLS 证书与主机名校验，存在中间人攻击风险，确认开启？</string>
+    <string name="about_back">返回</string>
+    <string name="about_version_code">构建号 %1$d</string>
+    <string name="onboarding_skip">跳过</string>
+    <string name="onboarding_back">上一步</string>
+    <string name="onboarding_next">下一步</string>
+    <string name="onboarding_finish">完成</string>
+    <string name="onboarding_skip_desc">跳过引导</string>
+    <string name="onboarding_back_desc">上一步</string>
+    <string name="onboarding_next_desc">下一步</string>
+    <string name="onboarding_finish_desc">完成引导</string>
+    <string name="my_group_record">记录与管理</string>
+    <string name="my_group_library">书库</string>
+    <string name="my_group_sky">星图天象</string>
+    <string name="my_group_dev">规则对照</string>
+    <string name="my_entry_record_summary">读过什么、读了多少</string>
+    <string name="my_entry_stats_title">阅读统计</string>
+    <string name="my_entry_stats_summary">时长 · 书目 · 留痕图表</string>
+    <string name="my_entry_annual_title">年度书单</string>
+    <string name="my_entry_annual_summary">这一年读过的书 · 查过的字</string>
+    <string name="my_entry_marks_title">书摘书签与划线</string>
+    <string name="my_entry_marks_summary">统一查看、跳回与导出</string>
+    <string name="my_entry_security_title">安全台</string>
+    <string name="my_entry_security_summary">闸门拦截 · 复核 · 源体检 · 隔离恢复</string>
+    <string name="my_entry_about_title">关于落文</string>
+    <string name="my_entry_about_summary">版本、开源许可</string>
+    <string name="my_entry_credits_title">数据来源</string>
+    <string name="my_entry_credits_summary">CBDB / CHGIS / SRTM / ctext / 康熙字典出处</string>
+    <string name="my_entry_spec_title">装帧规格</string>
+    <string name="my_entry_spec_summary">封面 / 字体 / 版式规格展览</string>
+    <string name="my_entry_data_manage_summary">本地书籍与缓存文件</string>
+    <string name="my_entry_import_title">导入本地书</string>
+    <string name="my_entry_import_summary">从手机里选 txt / epub 进来</string>
+    <string name="my_entry_source_title">书源管理</string>
+    <string name="my_entry_source_summary">检索 / 导入 / 校验书源</string>
+    <string name="my_entry_cache_title">缓存管理</string>
+    <string name="my_entry_cache_summary">离线章节 · 缓存任务 · 导出</string>
+    <string name="my_entry_globe_title">舆图地球仪</string>
+    <string name="my_entry_globe_summary">球面战役 · 势力舆图 · 离线兜底</string>
+    <string name="my_entry_exit_summary">结束本次阅读</string>
+    <string name="my_entry_sky_title">星象天象</string>
+    <string name="my_entry_sky_summary">天文投影 · 星表 · 节气 · 月建</string>
+    <string name="my_entry_inspect_mark_title">星等外观对照</string>
+    <string name="my_entry_inspect_mark_summary">AstromarkHost · 半径 / 透明度 / 可见性</string>
+    <string name="my_entry_inspect_loss_title">战损推演</string>
+    <string name="my_entry_inspect_loss_summary">BattlelossHost · 平方律余量对照</string>
+    <string name="my_entry_inspect_rank_title">战功榜</string>
+    <string name="my_entry_inspect_rank_summary">BattlerankHost · 加权排序对照</string>
+    <string name="my_entry_chronicle_event_title">编年事件查阅</string>
+    <string name="my_entry_chronicle_event_summary">ChronoscanHost · 按年排布时间轴</string>
+    <string name="my_entry_chronicle_omen_title">谶兆异象查阅</string>
+    <string name="my_entry_chronicle_omen_summary">OmenreadHost · 征兆词命中判定</string>
+    <string name="my_entry_proj_convert_title">投影换算</string>
+    <string name="my_entry_proj_convert_summary">MercprojHost · 经纬 ↔ 世界像素</string>
+    <string name="my_entry_proj_route_title">巡游路径</string>
+    <string name="my_entry_proj_route_summary">MapRouteHost · 航点成线与游标</string>
+    <string name="my_guest_avatar">客</string>
+    <string name="my_guest_name">访客</string>
+    <string name="my_guest_online">未登录 · 本地阅读</string>
+    <string name="my_guest_offline">离线模式 · 未登录</string>
+    <string name="my_stats_loading">读取中</string>
+    <string name="my_stats_failed">统计暂不可用</string>
+    <string name="my_stat_book_count">阅读本数</string>
+    <string name="my_stat_total_time">总时长</string>
+    <string name="my_stat_empty">尚无阅读记录</string>
+    <string name="my_exit_dialog_title">退出落文</string>
+    <string name="my_exit_dialog_message">确认退出应用？阅读进度已自动保留。</string>
+    <string name="my_entry_open_failed">这个入口暂时打不开，稍后再试</string>
+    <string name="shelf_badge_new">新</string>
+    <string name="shelf_badge_pending">待装</string>
+    <string name="globe_reset_pose">归位</string>
+    <string name="globe_gesture_hint">单指拖动 · 双指缩放 · 双击空白归位</string>
+    <string name="sandbox_gesture_hint">单指拖动旋转 · 双指缩放 · 长按棋子看地名</string>
+    <string name="map_layer_pending_suffix">·待数据</string>
+    <string name="empty_default">暂无内容</string>
+    <string name="empty_offline">当前离线，展示缓存内容</string>
+    <string name="empty_error">加载失败，请点击重试</string>
+    <string name="empty_action_go_discover">去发现页看看</string>
+    <string name="empty_action_go_search">去搜索换词</string>
+    <string name="empty_action_go_shelf">去书架翻翻</string>
+    <string name="empty_action_retry">重试</string>
+    <string name="state_loading">加载中</string>
 </resources>

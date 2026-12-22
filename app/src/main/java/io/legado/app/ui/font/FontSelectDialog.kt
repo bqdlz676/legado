@@ -259,7 +259,7 @@ class FontSelectDialog : BaseDialogFragment(R.layout.dialog_font_select),
             adapter.setItems(it)
         }.onError {
             AppLog.put("加载字体文件失败\n${it.localizedMessage}", it)
-            toastOnUi("getFontFiles:${it.localizedMessage}")
+            toastOnUi(R.string.font_load_failed)
             loadLocalFonts()
         }
     }

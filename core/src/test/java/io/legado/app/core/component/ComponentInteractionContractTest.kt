@@ -44,6 +44,12 @@ class ComponentInteractionContractTest {
             ),
         )
         assertEquals(
+            ComponentInteractionState.ERROR,
+            ComponentInteractionContract.resolve(
+                InteractionInput(error = true, empty = true, loading = true, selected = true, pressed = true),
+            ),
+        )
+        assertEquals(
             ComponentInteractionState.EMPTY,
             ComponentInteractionContract.resolve(
                 InteractionInput(empty = true, loading = true, selected = true, pressed = true),
@@ -145,6 +151,23 @@ class ComponentInteractionContractTest {
         assertFalse(ComponentInteractionContract.eventsAllowed(ComponentInteractionState.OFFLINE))
     }
 
+    @Test
+    fun `离线优先于错误 错误优先于空数据`() {
+        assertEquals(
+            ComponentInteractionState.OFFLINE,
+            ComponentInteractionContract.resolve(InteractionInput(offline = true, error = true)),
+        )
+        assertEquals(
+            ComponentInteractionState.ERROR,
+            ComponentInteractionContract.resolve(InteractionInput(error = true, empty = true)),
+        )
+    }
+
+    @Test
+    fun `错误态禁止事件`() {
+        assertFalse(ComponentInteractionContract.eventsAllowed(ComponentInteractionState.ERROR))
+    }
+
     // ── 三、预设快照：与 app 侧 companion 预设逐条对应 ──────────────────────
 
     @Test
@@ -163,5 +186,8 @@ class ComponentInteractionContractTest {
 
         assertEquals(ComponentInteractionState.OFFLINE, ComponentInteractionContract.resolve(InteractionInput.Offline))
         assertFalse(ComponentInteractionContract.eventsAllowed(ComponentInteractionContract.resolve(InteractionInput.Offline)))
+
+        assertEquals(ComponentInteractionState.ERROR, ComponentInteractionContract.resolve(InteractionInput.Error))
+        assertFalse(ComponentInteractionContract.eventsAllowed(ComponentInteractionContract.resolve(InteractionInput.Error)))
     }
 }

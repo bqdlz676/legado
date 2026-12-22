@@ -1,6 +1,7 @@
 package io.legado.app.ui.map.sandbox
 
 import android.graphics.Paint
+import android.graphics.RectF
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -22,6 +23,13 @@ import kotlin.math.sin
 private val powerPath = Path()
 private val pillarPath = Path()
 private val powerPts = ArrayList<Offset>()
+// 标签衬底 / 描边画笔与落框缓冲：帧内只改色值、回填矩形，不在每标签 new Paint / RectF。
+private val labelBoxPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+private val labelStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    style = Paint.Style.STROKE
+    strokeWidth = 1f
+}
+private val labelRects = ArrayList<RectF>()
 
 /** 城池高程采样异常计数：配合上限限流，避免日志被逐城逐帧刷爆。 */
 private var citySampleErrorCount = 0
@@ -57,6 +65,8 @@ fun DrawScope.drawSandboxCities(
     scene: SandboxScene, rig: CameraRig, nowMs: Long, textPaint: Paint,
 ) {
     val proj = SandboxRigProjection(size.width, size.height, rig)
+    labelRects.clear()
+    var labelShown = 0
     scene.cityRender().forEach { render ->
         val city = render.city
         val h = runCatching { scene.elevation.heightAt(city.lat, city.lng) }.getOrElse { ex ->
@@ -77,7 +87,7 @@ fun DrawScope.drawSandboxCities(
             city.tier == CityTier.COUNTY -> drawShortPillar(ground, color, city.pillarHeight())
             else -> drawCircle(color, radius = 3f, center = ground)
         }
-        drawCityLabel(city.name, ground, textPaint)
+        if (labelShown < LABEL_CITY_BUDGET && drawCityLabel(city.name, ground, textPaint)) labelShown++
     }
 }
 
@@ -122,14 +132,29 @@ private fun DrawScope.drawShortPillar(ground: Offset, color: Color, heightUnits:
     drawCircle(color, radius = 2f, center = top)
 }
 
-/** 标签：柱身中段偏右 8sp 墨色 serif，画笔宿主跨帧复用。 */
-private fun DrawScope.drawCityLabel(name: String, anchor: Offset, textPaint: Paint) {
-    if (name.isBlank()) return
+/**
+ * 标签：柱身中段偏右 8sp 墨色 serif，墨底衬 + 古铜描边；矩形避让，落框相交即跳过。
+ * @return  true = 标签已落框；false = 空白 / 被避让跳过。画笔宿主跨帧复用。
+ */
+private fun DrawScope.drawCityLabel(name: String, anchor: Offset, textPaint: Paint): Boolean {
+    if (name.isBlank()) return false
+    val textW = textPaint.measureText(name)
+    val box = RectF(
+        anchor.x + LABEL_GAP_PX, anchor.y - LABEL_TOP,
+        anchor.x + LABEL_GAP_PX + textW + LABEL_PAD_X, anchor.y + LABEL_BOTTOM,
+    )
+    if (labelRects.any { RectF.intersects(it, box) }) return false
+    labelRects.add(RectF(box))
     drawIntoCanvas { canvas ->
         textPaint.textSize = SandboxConfig.LABEL_TEXT_SP.sp.toPx()
         textPaint.color = Color(SandboxTokens.textPrimary).toArgb()
-        canvas.nativeCanvas.drawText(name, anchor.x + LABEL_GAP_PX, anchor.y - 4f, textPaint)
+        labelBoxPaint.color = Color(SandboxTokens.bgOverlay).copy(alpha = LABEL_BG_ALPHA).toArgb()
+        labelStrokePaint.color = Color(SandboxTokens.brandCopper).toArgb()
+        canvas.nativeCanvas.drawRect(box, labelBoxPaint)
+        canvas.nativeCanvas.drawRect(box, labelStrokePaint)
+        canvas.nativeCanvas.drawText(name, anchor.x + LABEL_GAP_PX, anchor.y - LABEL_TEXT_BASELINE, textPaint)
     }
+    return true
 }
 
 private const val BASE_R: Float = 4f
@@ -137,3 +162,10 @@ private const val TOP_R: Float = 2f
 private const val SHORT_PILLAR_PX_PER_UNIT: Float = 4.0f
 private const val PARTICLE_CYCLE_MS: Long = 1400L
 private const val LABEL_GAP_PX: Float = 6f
+/** 同屏城池标签上限（热路径预算：超标的城只画柱 / 点，不叠字）。 */
+private const val LABEL_CITY_BUDGET: Int = 24
+private const val LABEL_TOP: Float = 10f
+private const val LABEL_BOTTOM: Float = 4f
+private const val LABEL_PAD_X: Float = 6f
+private const val LABEL_TEXT_BASELINE: Float = -4f
+private const val LABEL_BG_ALPHA: Float = 0.78f

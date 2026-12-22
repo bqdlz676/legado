@@ -46,11 +46,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.components.ShelfParams
 import io.legado.app.ui.components.authorRowHidden
@@ -239,10 +245,19 @@ fun ShelfBookCard(
     }
     val cardShape = RoundedCornerShape(ShelfTokens.CARD_RADIUS_DP.dp)
 
+    // B-11：读屏名称合并书名 / 作者 / 章节进度，角色按钮；子项月相、角标不再单独念副本。
+    val cardDesc = listOf(book.title, book.author, book.chapterText)
+        .filter { it.isNotBlank() }
+        .joinToString(" · ")
+
     Box(
         modifier = modifier
             .aspectRatio(0.66f)
-            .padding(ShelfParams.SHADOW_BLUR_DP.toFloat().dp),
+            .padding(ShelfParams.SHADOW_BLUR_DP.toFloat().dp)
+            .semantics {
+                contentDescription = cardDesc
+                role = Role.Button
+            },
     ) {
         // 暖金 / 朱砂微光溢出：Canvas 自绘三层叠晕，不用 elevation 阴影
         Box(
@@ -336,6 +351,36 @@ fun ShelfBookCard(
                     modifier = Modifier.fillMaxSize(),
                     authorHidden = authorHidden,
                 )
+
+                // B-6：新书 / 待装小角标，挂右上角，窄字不压竖排书名主视觉；与月相徽记错位避让。
+                if (book.isNew || book.pending) {
+                    val badgeLabel = if (book.pending) {
+                        stringResource(R.string.shelf_badge_pending)
+                    } else {
+                        stringResource(R.string.shelf_badge_new)
+                    }
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(top = 4.dp, end = 6.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(
+                                if (book.pending) ShelfTokens.textTertiary
+                                else ShelfTokens.brandCopper,
+                            )
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BasicText(
+                            text = badgeLabel,
+                            style = TextStyle(
+                                color = if (book.pending) ShelfTokens.textPrimary else ShelfTokens.bgPage,
+                                fontSize = 10.sp,
+                                fontFamily = InkFonts.composeSansFamily,
+                            ),
+                        )
+                    }
+                }
 
                 // 书封月相徽记：挂右上角，圆盘 18dp 不带字，不压竖排书名主视觉；缺件由徽记内部自隐。
                 ShelfCoverMoonBadge(

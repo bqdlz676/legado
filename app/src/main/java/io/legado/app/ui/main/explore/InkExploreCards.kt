@@ -32,6 +32,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -86,7 +87,8 @@ private fun InkText(
     letterSpacing: TextUnit = TextUnit.Unspecified,
     textAlign: TextAlign? = null,
     lineHeight: TextUnit = TextUnit.Unspecified,
-    maxLines: Int = Int.MAX_VALUE
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Ellipsis,
 ) {
     BasicText(
         text = text,
@@ -98,7 +100,8 @@ private fun InkText(
             color = color,
             letterSpacing = letterSpacing,
             textAlign = textAlign ?: TextAlign.Start,
-            lineHeight = lineHeight
+            lineHeight = lineHeight,
+            overflow = overflow,
         ),
         maxLines = maxLines
     )
@@ -151,7 +154,8 @@ fun BattleFeaturedCard(
                 fontSize = 16.sp,
                 color = InkExploreTokens.TextPrimary,
                 fontFamily = TitleFont,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
             )
             Spacer(Modifier.height(7.dp))
             InkText(
@@ -167,7 +171,8 @@ fun BattleFeaturedCard(
                     .joinToString(" · ")
                     .ifBlank { "战场题注待补" },
                 fontSize = 11.sp,
-                color = InkExploreTokens.TextSecondary
+                color = InkExploreTokens.TextSecondary,
+                maxLines = 1,
             )
             Spacer(Modifier.height(10.dp))
             ProgressRow(progress = battle.progress, notStartedLabel = "未推演")
@@ -324,7 +329,8 @@ fun TopicBannerCard(
                     color = InkExploreTokens.TextPrimary,
                     fontFamily = TitleFont,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
                 )
                 CountChip(topic.allusionCount)
             }
@@ -333,7 +339,8 @@ fun TopicBannerCard(
                 text = topic.preview.take(4).joinToString(" / ").ifEmpty { "典故整理中" },
                 fontSize = 10.5.sp,
                 letterSpacing = 0.04.sp,
-                color = InkExploreTokens.TextTertiary
+                color = InkExploreTokens.TextTertiary,
+                maxLines = 1,
             )
         }
     }

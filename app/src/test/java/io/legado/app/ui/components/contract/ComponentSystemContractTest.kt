@@ -90,6 +90,14 @@ class ComponentSystemContractTest {
     // 且渲染零消费）；非法组合归并口径由 InkInteraction.resolve() 优先级承担，见 ComponentStateTest。
 
     @Test
+    fun `错误档独立透明度与事件许可`() {
+        // 错误档：不压淡透明度，禁止事件（重试通道恢复），不并入禁用 / 离线。
+        assertEquals(1f, ComponentVisualState.ERROR.contentAlpha, 1e-6f)
+        assertFalse(ComponentVisualState.ERROR.eventsAllowed)
+        assertFalse(ComponentVisualState.ERROR.contentAlpha == ComponentPalette.DISABLED_OPACITY)
+    }
+
+    @Test
     fun `disabled state forbids events`() {
         assertFalse(ComponentVisualState.DISABLED.eventsAllowed)
     }

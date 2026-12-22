@@ -27,7 +27,7 @@ package io.legado.app.core.component
 interface ComponentInteractionContract {
 
     /**
-     * 组件唯一交互 / 降级态（八档，封闭枚举；不含任何视觉档位数值）。
+     * 组件唯一交互 / 降级态（九档，封闭枚举；不含任何视觉档位数值）。
      *
      * @param eventsAllowed 是否允许响应点击 / 手势回调；取值与 app 侧
      *   `ComponentVisualState.eventsAllowed` 逐态一致，对照表见实现报告第三节。
@@ -58,6 +58,9 @@ interface ComponentInteractionContract {
 
         /** 离线：降级缓存 + 提示；阻止点击回调。 */
         OFFLINE(false),
+
+        /** 错误：请求异常 / 解析失败 / 源不可用；与离线并列的独立档，阻止点击回调，由重试通道恢复。 */
+        ERROR(false),
     }
 
     /**
@@ -73,6 +76,7 @@ interface ComponentInteractionContract {
      * @param loading 加载中（按钮三点 / 卡片骨架 / 气泡释义拉取中）
      * @param empty 空数据
      * @param offline 离线（降级缓存 + 提示）
+     * @param error 请求异常 / 解析失败 / 源不可用（可重试错误档）
      * @param selected 当前被选中（标签 / Tab / 条目高亮）
      */
     data class InteractionInput(
@@ -82,6 +86,7 @@ interface ComponentInteractionContract {
         val loading: Boolean = false,
         val empty: Boolean = false,
         val offline: Boolean = false,
+        val error: Boolean = false,
         val selected: Boolean = false,
     ) {
         companion object {
@@ -99,6 +104,9 @@ interface ComponentInteractionContract {
 
             /** 离线预设：归并到 [ComponentInteractionState.OFFLINE]。 */
             val Offline: InteractionInput = InteractionInput(offline = true)
+
+            /** 错误预设：归并到 [ComponentInteractionState.ERROR]。 */
+            val Error: InteractionInput = InteractionInput(error = true)
         }
     }
 
@@ -141,6 +149,7 @@ interface ComponentInteractionContract {
         override fun resolve(input: InteractionInput): ComponentInteractionState = when {
             input.disabled -> ComponentInteractionState.DISABLED
             input.offline -> ComponentInteractionState.OFFLINE
+            input.error -> ComponentInteractionState.ERROR
             input.empty -> ComponentInteractionState.EMPTY
             input.loading -> ComponentInteractionState.LOADING
             input.selected -> ComponentInteractionState.SELECTED // 已裁：维持此位，见 docs/裁决-U1-SELECTED优先级-2026-11-30.md

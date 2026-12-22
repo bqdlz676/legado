@@ -206,7 +206,7 @@ class GroupEditDialog() : BaseDialogFragment(R.layout.dialog_book_group_edit) {
         if (name.isEmpty()) {
             toastOnUi("分组名称不能为空")
         } else if (bookGroup == null && !appDb.bookGroupDao.canAddGroup) {
-            toastOnUi("分组已达上限(63个)")
+            toastOnUi(R.string.group_limit_reached)
         } else {
             val bookSort = sortIndex - 1
             val coverPath = coverView.bitmapPath

@@ -39,15 +39,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import io.legado.app.BuildConfig
 import io.legado.app.R
 import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
@@ -151,19 +155,45 @@ fun MyProfileScreen(
         statsLoading = false
     }
 
-    // 三组入口表为静态条目：标题 / 副文案只随语言走，先在组合层取出本地化串，
-    // 再按 configuration 与串值 remember 列表，避免每次重组重建 listOf 与 ProfileEntry 实例。
-    val configuration = LocalConfiguration.current
+    // 三组入口表为静态条目：标题 / 副文案只随语言走，组合层取出本地化串后就地组装。
     val recordTitle = stringResource(R.string.read_record)
     val settingTitle = stringResource(R.string.setting)
     val settingOther = stringResource(R.string.other_setting)
     val fileManage = stringResource(R.string.file_manage)
     val exitTitle = stringResource(R.string.exit)
-    val managedEntries = remember(configuration, recordTitle, settingTitle, settingOther, fileManage) {
-        profileManagedEntries(recordTitle, settingTitle, settingOther, fileManage)
-    }
-    val libraryEntries = remember(configuration, exitTitle) { profileLibraryEntries(exitTitle) }
-    val skyEntries = remember(configuration) { profileSkyEntries() }
+    // B-18：条目标题 / 副文案全部走 strings 资源，不再在组合层写字面量。
+    val managedEntries = listOf(
+        ProfileEntry(recordTitle, stringResource(R.string.my_entry_record_summary), ProfileTarget.READ_RECORD),
+        ProfileEntry(stringResource(R.string.my_entry_stats_title), stringResource(R.string.my_entry_stats_summary), ProfileTarget.READ_STATS),
+        ProfileEntry(stringResource(R.string.my_entry_annual_title), stringResource(R.string.my_entry_annual_summary), ProfileTarget.ANNUAL_REPORT),
+        ProfileEntry(stringResource(R.string.my_entry_marks_title), stringResource(R.string.my_entry_marks_summary), ProfileTarget.MARKS),
+        ProfileEntry(stringResource(R.string.my_entry_security_title), stringResource(R.string.my_entry_security_summary), ProfileTarget.SECURITY),
+        ProfileEntry(settingTitle, settingOther, ProfileTarget.SETTINGS),
+        ProfileEntry(stringResource(R.string.my_entry_about_title), stringResource(R.string.my_entry_about_summary), ProfileTarget.ABOUT),
+        ProfileEntry(stringResource(R.string.my_entry_credits_title), stringResource(R.string.my_entry_credits_summary), ProfileTarget.DATA_CREDITS),
+        ProfileEntry(fileManage, stringResource(R.string.my_entry_data_manage_summary), ProfileTarget.DATA_MANAGE),
+        ProfileEntry(stringResource(R.string.my_entry_spec_title), stringResource(R.string.my_entry_spec_summary), ProfileTarget.SPEC_BOOK),
+    )
+    val libraryEntries = listOf(
+        ProfileEntry(stringResource(R.string.my_entry_import_title), stringResource(R.string.my_entry_import_summary), ProfileTarget.IMPORT_BOOK),
+        ProfileEntry(stringResource(R.string.my_entry_source_title), stringResource(R.string.my_entry_source_summary), ProfileTarget.BOOK_SOURCE),
+        ProfileEntry(stringResource(R.string.my_entry_cache_title), stringResource(R.string.my_entry_cache_summary), ProfileTarget.CACHE_BOOK),
+        ProfileEntry(stringResource(R.string.my_entry_globe_title), stringResource(R.string.my_entry_globe_summary), ProfileTarget.GLOBE),
+        ProfileEntry(exitTitle, stringResource(R.string.my_entry_exit_summary), ProfileTarget.EXIT),
+    )
+    // B-10：星图天象用户条目与开发对照面板拆开；对照面板仅 DEBUG 包可见，正式包经军图聚合半屏可达。
+    val skyEntries = listOf(
+        ProfileEntry(stringResource(R.string.my_entry_sky_title), stringResource(R.string.my_entry_sky_summary), ProfileTarget.SKY),
+    )
+    val devEntries = if (BuildConfig.DEBUG) listOf(
+        ProfileEntry(stringResource(R.string.my_entry_inspect_mark_title), stringResource(R.string.my_entry_inspect_mark_summary), ProfileTarget.INSPECT_MARK),
+        ProfileEntry(stringResource(R.string.my_entry_inspect_loss_title), stringResource(R.string.my_entry_inspect_loss_summary), ProfileTarget.INSPECT_LOSS),
+        ProfileEntry(stringResource(R.string.my_entry_inspect_rank_title), stringResource(R.string.my_entry_inspect_rank_summary), ProfileTarget.INSPECT_RANK),
+        ProfileEntry(stringResource(R.string.my_entry_chronicle_event_title), stringResource(R.string.my_entry_chronicle_event_summary), ProfileTarget.CHRONICLE_EVENT),
+        ProfileEntry(stringResource(R.string.my_entry_chronicle_omen_title), stringResource(R.string.my_entry_chronicle_omen_summary), ProfileTarget.CHRONICLE_OMEN),
+        ProfileEntry(stringResource(R.string.my_entry_proj_convert_title), stringResource(R.string.my_entry_proj_convert_summary), ProfileTarget.PROJ_CONVERT),
+        ProfileEntry(stringResource(R.string.my_entry_proj_route_title), stringResource(R.string.my_entry_proj_route_summary), ProfileTarget.PROJ_ROUTE),
+    ) else emptyList()
 
     // 壳内态（设置覆盖层 / 退出确认）在组合层截获；Activity 跳转交分派收口。
     // 目标分派：壳内态（设置覆盖层 / 退出确认）就地截获，其余交 Activity 分派收口。
@@ -205,24 +235,33 @@ fun MyProfileScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd),
             ) {
-                item { ProfileGroupHeader("记录与管理") }
+                item { ProfileGroupHeader(stringResource(R.string.my_group_record)) }
                 itemsIndexed(managedEntries, key = { _, entry -> entry.target.name }) { index, entry ->
                     ProfileRowCard(entry, index == managedEntries.lastIndex) {
                         handleEntry(entry)
                     }
                 }
 
-                item { ProfileGroupHeader("书库") }
+                item { ProfileGroupHeader(stringResource(R.string.my_group_library)) }
                 itemsIndexed(libraryEntries, key = { _, entry -> entry.target.name }) { index, entry ->
                     ProfileRowCard(entry, index == libraryEntries.lastIndex) {
                         handleEntry(entry)
                     }
                 }
 
-                item { ProfileGroupHeader("星图天象") }
+                item { ProfileGroupHeader(stringResource(R.string.my_group_sky)) }
                 itemsIndexed(skyEntries, key = { _, entry -> entry.target.name }) { index, entry ->
                     ProfileRowCard(entry, index == skyEntries.lastIndex) {
                         handleEntry(entry)
+                    }
+                }
+
+                if (devEntries.isNotEmpty()) {
+                    item { ProfileGroupHeader(stringResource(R.string.my_group_dev)) }
+                    itemsIndexed(devEntries, key = { _, entry -> entry.target.name }) { index, entry ->
+                        ProfileRowCard(entry, index == devEntries.lastIndex) {
+                            handleEntry(entry)
+                        }
                     }
                 }
             }
@@ -282,139 +321,6 @@ private data class ProfileEntry(
     val target: ProfileTarget,
 )
 
-/** 记录与管理组：既有四行保持 X84 口径不动；本地化标题串由组合层解析后传入。 */
-private fun profileManagedEntries(
-    recordTitle: String,
-    settingTitle: String,
-    settingOther: String,
-    fileManage: String,
-): List<ProfileEntry> = listOf(
-    ProfileEntry(
-        title = recordTitle,
-        summary = "读过什么、读了多少",
-        target = ProfileTarget.READ_RECORD,
-    ),
-    ProfileEntry(
-        title = "阅读统计",
-        summary = "时长 · 书目 · 留痕图表",
-        target = ProfileTarget.READ_STATS,
-    ),
-    ProfileEntry(
-        title = "年度书单",
-        summary = "这一年读过的书 · 查过的字",
-        target = ProfileTarget.ANNUAL_REPORT,
-    ),
-    ProfileEntry(
-        title = "书摘书签与划线",
-        summary = "统一查看、跳回与导出",
-        target = ProfileTarget.MARKS,
-    ),
-    ProfileEntry(
-        title = "安全台",
-        summary = "闸门拦截 · 复核 · 源体检 · 隔离恢复",
-        target = ProfileTarget.SECURITY,
-    ),
-    ProfileEntry(
-        title = settingTitle,
-        summary = settingOther,
-        target = ProfileTarget.SETTINGS,
-    ),
-    ProfileEntry(
-        title = "关于落文",
-        summary = "版本、开源许可",
-        target = ProfileTarget.ABOUT,
-    ),
-    ProfileEntry(
-        title = "数据来源",
-        summary = "CBDB / CHGIS / SRTM / ctext / 康熙字典出处",
-        target = ProfileTarget.DATA_CREDITS,
-    ),
-    ProfileEntry(
-        title = fileManage,
-        summary = "本地书籍与缓存文件",
-        target = ProfileTarget.DATA_MANAGE,
-    ),
-    ProfileEntry(
-        title = "装帧规格",
-        summary = "封面 / 字体 / 版式规格展览",
-        target = ProfileTarget.SPEC_BOOK,
-    ),
-)
-
-/** 书库功能组：导入本地书走真实导入链；地球仪接 3D 球面宿主；退出带二次确认。 */
-private fun profileLibraryEntries(exitTitle: String): List<ProfileEntry> = listOf(
-    ProfileEntry(
-        title = "导入本地书",
-        summary = "从手机里选 txt / epub 进来",
-        target = ProfileTarget.IMPORT_BOOK,
-    ),
-    ProfileEntry(
-        title = "书源管理",
-        summary = "检索 / 导入 / 校验书源",
-        target = ProfileTarget.BOOK_SOURCE,
-    ),
-    ProfileEntry(
-        title = "缓存管理",
-        summary = "离线章节 · 缓存任务 · 导出",
-        target = ProfileTarget.CACHE_BOOK,
-    ),
-    ProfileEntry(
-        title = "舆图地球仪",
-        summary = "球面战役 · 势力舆图 · 离线兜底",
-        target = ProfileTarget.GLOBE,
-    ),
-    ProfileEntry(
-        title = exitTitle,
-        summary = "结束本次阅读",
-        target = ProfileTarget.EXIT,
-    ),
-)
-
-/** 星图天象组：八行全部落既有已注册宿主，不新造中转页。 */
-private fun profileSkyEntries(): List<ProfileEntry> = listOf(
-    ProfileEntry(
-        title = "星象天象",
-        summary = "天文投影 · 星表 · 节气 · 月建",
-        target = ProfileTarget.SKY,
-    ),
-    ProfileEntry(
-        title = "星等外观对照",
-        summary = "AstromarkHost · 半径 / 透明度 / 可见性",
-        target = ProfileTarget.INSPECT_MARK,
-    ),
-    ProfileEntry(
-        title = "战损推演",
-        summary = "BattlelossHost · 平方律余量对照",
-        target = ProfileTarget.INSPECT_LOSS,
-    ),
-    ProfileEntry(
-        title = "战功榜",
-        summary = "BattlerankHost · 加权排序对照",
-        target = ProfileTarget.INSPECT_RANK,
-    ),
-    ProfileEntry(
-        title = "编年事件查阅",
-        summary = "ChronoscanHost · 按年排布时间轴",
-        target = ProfileTarget.CHRONICLE_EVENT,
-    ),
-    ProfileEntry(
-        title = "谶兆异象查阅",
-        summary = "OmenreadHost · 征兆词命中判定",
-        target = ProfileTarget.CHRONICLE_OMEN,
-    ),
-    ProfileEntry(
-        title = "投影换算",
-        summary = "MercprojHost · 经纬 ↔ 世界像素",
-        target = ProfileTarget.PROJ_CONVERT,
-    ),
-    ProfileEntry(
-        title = "巡游路径",
-        summary = "MapRouteHost · 航点成线与游标",
-        target = ProfileTarget.PROJ_ROUTE,
-    ),
-)
-
-/** 分组头：云灰小字 Serif Medium，上方留白与组内条目拉开呼吸；底色随纸底保证吸顶不串色。 */
 @Composable
 private fun ProfileGroupHeader(title: String) {
     Box(
@@ -461,6 +367,11 @@ private fun ProfileRowCard(entry: ProfileEntry, showDivider: Boolean, onClick: (
                 indication = null,
                 onClick = onClick,
             )
+            // B-11：读屏名称合并标题 / 副文案，角色按钮；箭头不单独念副本。
+            .semantics {
+                contentDescription = if (entry.summary.isBlank()) entry.title else "${entry.title} · ${entry.summary}"
+                role = Role.Button
+            }
             .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm),
     ) {
         if (overlayAlpha > 0f) {
@@ -630,7 +541,7 @@ private fun MyAccountHeader(
                 contentAlignment = Alignment.Center,
             ) {
                 BasicText(
-                    text = "客",
+                    text = stringResource(R.string.my_guest_avatar),
                     style = TextStyle(
                         color = ComponentTokens.brandGoldDeep,
                         fontFamily = InkFonts.composeTitleFamily,
@@ -641,7 +552,7 @@ private fun MyAccountHeader(
             Spacer(Modifier.width(ComponentTokens.spaceSm))
             Column {
                 BasicText(
-                    text = "访客",
+                    text = stringResource(R.string.my_guest_name),
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontFamily = InkFonts.composeTitleFamily,
@@ -650,7 +561,11 @@ private fun MyAccountHeader(
                 )
                 Spacer(Modifier.height(ComponentTokens.spaceXs))
                 BasicText(
-                    text = if (online) "未登录 · 本地阅读" else "离线模式 · 未登录",
+                    text = if (online) {
+                        stringResource(R.string.my_guest_online)
+                    } else {
+                        stringResource(R.string.my_guest_offline)
+                    },
                     style = TextStyle(
                         color = ComponentTokens.textSecondary,
                         fontFamily = InkFonts.composeSansFamily,
@@ -667,7 +582,7 @@ private fun MyAccountHeader(
                 InkLoadingDots()
                 Spacer(Modifier.width(ComponentTokens.spaceSm))
                 BasicText(
-                    text = "读取中",
+                    text = stringResource(R.string.my_stats_loading),
                     style = TextStyle(
                         color = ComponentTokens.textTertiary,
                         fontFamily = InkFonts.composeSansFamily,
@@ -677,7 +592,7 @@ private fun MyAccountHeader(
             }
 
             failed -> InkEmptyState(
-                message = "统计暂不可用",
+                message = stringResource(R.string.my_stats_failed),
                 offline = true,
                 compact = true,
                 actionLabel = stringResource(R.string.retry),
@@ -687,19 +602,19 @@ private fun MyAccountHeader(
             else -> {
                 Row(horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd)) {
                     StatBlock(
-                        label = "阅读本数",
+                        label = stringResource(R.string.my_stat_book_count),
                         value = stats?.bookCount?.let { "$it 本" } ?: "—",
                     )
                     StatBlock(
-                        label = "总时长",
+                        label = stringResource(R.string.my_stat_total_time),
                         value = stats?.totalTimeMs?.let { formatProfileDuration(it) } ?: "—",
                     )
                 }
                 if (stats?.bookCount == 0) {
                     InkEmptyState(
-                        message = "尚无阅读记录",
+                        message = stringResource(R.string.my_stat_empty),
                         compact = true,
-                        actionLabel = "导入本地书",
+                        actionLabel = stringResource(R.string.my_entry_import_title),
                         onAction = onImportBook,
                     )
                 }
@@ -739,7 +654,7 @@ private fun Context.launchProfileIntent(intent: Intent, label: String) {
     runCatching { startActivity(intent) }
         .onFailure {
             AppLog.put("我的页打开 $label 失败", it)
-            toastOnUi("这个入口暂时打不开，稍后再试")
+            toastOnUi(getString(R.string.my_entry_open_failed))
         }
 }
 
@@ -756,7 +671,7 @@ private fun ExitConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
         ) {
             BasicText(
-                text = "退出落文",
+                text = stringResource(R.string.my_exit_dialog_title),
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontFamily = InkFonts.composeTitleFamily,
@@ -764,7 +679,7 @@ private fun ExitConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
                 ),
             )
             BasicText(
-                text = "确认退出应用？阅读进度已自动保留。",
+                text = stringResource(R.string.my_exit_dialog_message),
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontFamily = InkFonts.composeSansFamily,

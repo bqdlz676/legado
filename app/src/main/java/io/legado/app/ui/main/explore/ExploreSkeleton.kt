@@ -234,3 +234,23 @@ internal fun Modifier.staggerIn(index: Int, enabled: Boolean): Modifier {
 
 /** 日期戳：系统当天 `YYYY·MM·DD`；格式化失败不抛，落「日期待核」。 */
 
+
+/**
+ * 纵向列表骨架（B-14）：发现子页加载分支复用，与手卷骨架共用灰块令牌。
+ * 一行标题块 + 两行正文块，6 行滚动占位；不挂光带，省低端机每帧全屏渐变。
+ */
+@Composable
+internal fun ListSkeletonRoll(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxWidth().padding(ComponentTokens.spaceMd),
+        verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceLg),
+    ) {
+        repeat(6) {
+            Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm)) {
+                SectionHeaderSkeleton()
+                SkeletonBlock(width = 120.dp, height = 12.dp)
+                SkeletonBlock(width = 80.dp, height = 12.dp)
+            }
+        }
+    }
+}

@@ -1505,7 +1505,7 @@ class BookInfoActivity :
     ) {
         val webFiles = viewModel.webFiles
         if (webFiles.isEmpty()) {
-            toastOnUi("Unexpected webFileData")
+            toastOnUi(R.string.web_file_data_missing)
             return
         }
         val uploadCheckBox = CheckBox(this).apply {

@@ -17,6 +17,7 @@ import splitties.init.appCtx
 import io.legado.app.R
 import io.legado.app.constant.EventBus
 import io.legado.app.constant.PreferKey
+import io.legado.app.constant.PunctuationCompressMode
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.model.ReadBook
@@ -24,8 +25,10 @@ import io.legado.app.ui.book.read.ink.InkPageAnim
 import io.legado.app.ui.components.dialog.DialogRadioOption
 import io.legado.app.ui.components.dialog.DialogSectionLabel
 import io.legado.app.utils.FileUtils
+import io.legado.app.utils.getPrefString
 import io.legado.app.utils.postEvent
 import io.legado.app.utils.putPrefBoolean
+import io.legado.app.utils.putPrefString
 import java.io.File
 
 /** 系统内置字体档位数：与 `R.array.system_typefaces` 同序，0 默认 / 1 衬线 / 2 等宽。 */
@@ -60,6 +63,17 @@ fun TypographyPanel(
     }
     var justify by remember { mutableStateOf(ReadBookConfig.textFullJustify) }
     var pageAnimCode by remember { mutableIntStateOf(ReadBook.pageAnim()) }
+
+    // A-1：翻页时长档（ms），慢 / 中 / 快三档；初值自配置回读，回写交 ReadBookConfig 夹取。
+    var animSpeed by remember { mutableIntStateOf(ReadBookConfig.pageAnimSpeed) }
+    // A-6：避头尾（前置 / 后置标点禁首禁尾）与标点挤压档位；初值自既有偏好回读，面板补暴露。
+    var hanging by remember { mutableStateOf(ReadBookConfig.hangingPunctuation) }
+    val compressModes = PunctuationCompressMode.entries
+    var compressIndex by remember {
+        mutableIntStateOf(
+            compressModes.indexOf(ReadBookConfig.punctuationCompress).coerceAtLeast(0),
+        )
+    }
 
     val systemFontLabels = remember { context.resources.getStringArray(R.array.system_typefaces).toList() }
     val fontEntries = remember(systemFontLabels) { scanInstalledFonts(systemFontLabels) }
@@ -159,6 +173,55 @@ fun TypographyPanel(
             )
         }
 
+        // A-1：翻页速度档（慢 / 中 / 快 → 400 / 300 / 220ms）；循环切换回写配置，重组刷新正文。
+        val speedIndex = SPEED_TIERS.indexOf(animSpeed).let { if (it < 0) 1 else it }
+        TypoCycleRow(
+            label = context.getString(R.string.page_anim_speed),
+            valueText = speedTierLabel(speedIndex, context),
+            onPrev = {
+                val next = (speedIndex - 1 + SPEED_TIERS.size) % SPEED_TIERS.size
+                animSpeed = SPEED_TIERS[next]
+                ReadBookConfig.pageAnimSpeed = animSpeed
+                onStyleChanged()
+            },
+            onNext = {
+                val next = (speedIndex + 1) % SPEED_TIERS.size
+                animSpeed = SPEED_TIERS[next]
+                ReadBookConfig.pageAnimSpeed = animSpeed
+                onStyleChanged()
+            },
+        )
+
+        // A-6：避头尾开关（引擎既有前置 / 后置标点禁首禁尾规则，面板原先未暴露入口）。
+        TypoToggleRow(
+            label = context.getString(R.string.hanging_punctuation),
+            checked = hanging,
+            checkedLabel = context.getString(R.string.toggle_on),
+            uncheckedLabel = context.getString(R.string.toggle_off),
+            onToggle = {
+                val next = !hanging
+                context.putPrefBoolean(PreferKey.hangingPunctuation, next)
+                hanging = next
+                onStyleChanged()
+            },
+        )
+
+        // A-6：标点挤压档位循环（不挤压 / 行尾 / 相邻 / 相邻+行尾 / 全量）；档位键落既有偏好。
+        TypoCycleRow(
+            label = context.getString(R.string.punctuation_compress),
+            valueText = compressLabel(compressModes[compressIndex], context),
+            onPrev = {
+                compressIndex = (compressIndex - 1 + compressModes.size) % compressModes.size
+                context.putPrefString(PreferKey.punctuationCompress, compressModes[compressIndex].key)
+                onStyleChanged()
+            },
+            onNext = {
+                compressIndex = (compressIndex + 1) % compressModes.size
+                context.putPrefString(PreferKey.punctuationCompress, compressModes[compressIndex].key)
+                onStyleChanged()
+            },
+        )
+
         TypoCycleRow(
             label = context.getString(R.string.text_indent),
             valueText = indentLabels.getOrElse(indentLevel) { indentLevel.toString() },
@@ -197,6 +260,27 @@ private fun animLabel(code: Int, context: android.content.Context): String =
         InkPageAnim.Simulation -> context.getString(R.string.page_anim_simulation)
         InkPageAnim.Scroll -> context.getString(R.string.page_anim_scroll)
         InkPageAnim.None -> context.getString(R.string.page_anim_none)
+    }
+
+/** A-1：翻页速度三档时长（ms）；顺序 慢 / 中 / 快，默认档对齐旧基线 300ms。 */
+private val SPEED_TIERS: List<Int> = listOf(400, 300, 220)
+
+/** 速度档下标 → 文案；越界回落中档，不抛异常。 */
+private fun speedTierLabel(index: Int, context: android.content.Context): String =
+    when (index.coerceIn(0, SPEED_TIERS.lastIndex)) {
+        0 -> context.getString(R.string.anim_speed_slow)
+        1 -> context.getString(R.string.anim_speed_medium)
+        else -> context.getString(R.string.anim_speed_fast)
+    }
+
+/** A-6：标点挤压模式 → 中文档位文案；未收录模式回落「不挤压」。 */
+private fun compressLabel(mode: PunctuationCompressMode, context: android.content.Context): String =
+    when (mode) {
+        PunctuationCompressMode.None -> context.getString(R.string.punctuation_compress_none)
+        PunctuationCompressMode.LineEnd -> context.getString(R.string.punctuation_compress_line_end)
+        PunctuationCompressMode.Adjacent -> context.getString(R.string.punctuation_compress_adjacent)
+        PunctuationCompressMode.AdjacentLineEnd -> context.getString(R.string.punctuation_compress_adjacent_line_end)
+        PunctuationCompressMode.All -> context.getString(R.string.punctuation_compress_all)
     }
 
 /**

@@ -2,6 +2,8 @@ package io.legado.app.ui.book.read.ink
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -18,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -286,8 +289,18 @@ private fun CandlelightAxisRow(
                 .height(6.dp)
                 .clip(RoundedCornerShape(3.dp))
                 .background(ink.copy(alpha = if (enabled) 0.20f else 0.10f))
-                // 轨迹是纯指示器（不接指针、不参与调值）：读屏跳过，避免多出一个
-                // "无名字、无动作"的节点让焦点白停一次。数值由右侧读数节点播报。
+                // A-10：轨迹可拖拽连续调值（与亮度条同手感）；按下即抓轨、拖动实时回写轴值，
+                // ± 键保留作精调兜底。停用态不接指针；读屏跳过轨迹，数值仍由右侧读数节点播报。
+                .pointerInput(axis, enabled) {
+                    if (enabled) {
+                        fun applyAt(x: Float) {
+                            val fraction = if (size.width > 0f) (x / size.width).coerceIn(0f, 1f) else 0f
+                            state.setCandleAxis(axis, fraction)
+                        }
+                        awaitFirstDown().let { down -> applyAt(down.position.x) }
+                        detectDragGestures { change, _ -> applyAt(change.position.x) }
+                    }
+                }
                 .clearAndSetSemantics { },
         ) {
             Box(

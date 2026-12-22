@@ -18,9 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.ui.book.read.ink.InkFonts
@@ -70,6 +68,7 @@ fun InkButton(
     val effectiveLoading = loading || state == ComponentVisualState.LOADING
     val effectiveOffline = offline || state == ComponentVisualState.OFFLINE
     val effectiveEmpty = empty || state == ComponentVisualState.EMPTY
+    val hapticCue = rememberHapticCueDispatcher()
     val gesture = rememberInkGesture(
         enabled = !effectiveDisabled,
         loading = effectiveLoading,
@@ -79,6 +78,8 @@ fun InkButton(
         onClick = {
             // D27 点按钮：统一木鱼单敲；禁用 / 加载态被手势闸拦下，不会走到这里。
             InkSoundPool.play(SfxAssetKeys.SFX_TAP_BUTTON)
+            // D-8 通用触感：轻击档（组件库公共 HapticCue，不申请 VIBRATE 权限）。
+            hapticCue(HapticCue.TAP)
             onClick()
         },
     )
@@ -165,9 +166,9 @@ fun InkButton(
                     overflow = labelOverflow,
                     style = TextStyle(
                         color = labelColor,
-                        fontSize = 15.sp,
+                        fontSize = ComponentTokens.fontSize15,
                         fontFamily = InkFonts.composeTitleFamily,
-                        fontWeight = FontWeight.Medium,
+                        fontWeight = ComponentTokens.weightMedium,
                     ),
                 )
             }

@@ -82,7 +82,8 @@ fun InkMoreMenuSheet(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    MenuRow(label = "内容编辑", onClick = onOpenContentEdit)
+                    // A-11：条目按「外观样式 / 工具 / 书页」分节，层级替代平铺长串。
+                    D20SectionTitle("外观样式")
                     MenuRow(label = "正文样式", onClick = onOpenStyle)
                     MenuRow(label = "排版", onClick = onOpenTypography)
                     MenuRow(label = "页眉页脚", onClick = onOpenHeaderFooter)
@@ -90,6 +91,9 @@ fun InkMoreMenuSheet(
                     if (onOpenPageTurn != null) {
                         MenuRow(label = "翻页方式", onClick = onOpenPageTurn)
                     }
+
+                    D20SectionTitle("工具")
+                    MenuRow(label = "内容编辑", onClick = onOpenContentEdit)
                     // 画板总入口：可选条目；回调拉起既有墨板宿主，图标取 ReaderAction.PAINT 映射。
                     // 为什么挂这里：阅读壳顶/底栏本轮无画板槽位，更多菜单是壳内既有条目陈列层，不新造画板界面。
                     if (onOpenPaint != null) {
@@ -104,6 +108,8 @@ fun InkMoreMenuSheet(
                     if (onAddBookmark != null) {
                         MenuRow(label = "加书签", onClick = onAddBookmark)
                     }
+
+                    D20SectionTitle("书页")
                     // 朗读设置：可选条目；纯文字行，与加书签同口径；回调拉起宿主 service 链朗读半屏。
                     if (onOpenReadAloud != null) {
                         MenuRow(label = "朗读设置", onClick = onOpenReadAloud)

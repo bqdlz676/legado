@@ -145,10 +145,7 @@ class ImportBookViewModel(application: Application) : BaseViewModel(application)
             if (groupError != null) {
                 AppLog.put("创建本地书籍目录分组失败\n${groupError.localizedMessage}", groupError)
                 context.toastOnUi(
-                    context.getString(
-                        R.string.import_directory_group_failed,
-                        groupError.localizedMessage,
-                    )
+                    context.getString(R.string.import_directory_group_failed)
                 )
             } else if (importedUris.size == fileUris.size) {
                 context.toastOnUi("添加书架成功")

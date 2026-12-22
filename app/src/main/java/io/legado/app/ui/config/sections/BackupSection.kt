@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import io.legado.app.R
+import io.legado.app.constant.AppLog
 import io.legado.app.constant.PreferKey
 import io.legado.app.help.ExternalAssetsPack
 import io.legado.app.help.config.AppConfig
@@ -176,11 +177,9 @@ fun BackupSection(actions: SectionActions) {
                                 actions.toast(context.getString(R.string.asset_pack_import_ok))
                             }.onFailure {
                                 packBusy = false
+                                AppLog.put("资源包导入失败", it)
                                 actions.toast(
-                                    context.getString(
-                                        R.string.asset_pack_import_fail,
-                                        it.localizedMessage ?: "",
-                                    ),
+                                    context.getString(R.string.asset_pack_import_fail),
                                 )
                             }
                         }
@@ -291,14 +290,14 @@ fun BackupSection(actions: SectionActions) {
                         backupModeSheet = false
                         scope.launch {
                             val err = vm.backup(AppConfig.backupPath, false)
-                            actions.toast(if (err == null) context.getString(R.string.backup_success) else context.getString(R.string.backup_fail, err))
+                            actions.toast(if (err == null) context.getString(R.string.backup_success) else context.getString(R.string.backup_fail))
                         }
                     }
                     io.legado.app.ui.components.InkButton(stringRes(R.string.backup_local_webdav)) {
                         backupModeSheet = false
                         scope.launch {
                             val err = vm.backup(AppConfig.backupPath, true)
-                            actions.toast(if (err == null) context.getString(R.string.backup_success) else context.getString(R.string.backup_fail, err))
+                            actions.toast(if (err == null) context.getString(R.string.backup_success) else context.getString(R.string.backup_fail))
                         }
                     }
                 }

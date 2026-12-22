@@ -306,14 +306,23 @@ fun ReaderStateOverlay(
         contentAlignment = Alignment.Center,
     ) {
         when (state) {
-            ReaderChromeLoadState.LOADING -> BasicText(
-                text = LocalContext.current.getString(R.string.loading),
-                style = TextStyle(
-                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
-                    fontSize = ComponentTokens.fontSize14,
-                    color = ComponentTokens.textTertiary,
-                ),
-            )
+            // A-12：加载态给章节骨架灰条（占位行高，不猜内容、不出假文字）；灰条取组件库 skeletonShade 档。
+            ReaderChromeLoadState.LOADING -> Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                listOf(0.9f, 0.85f, 0.88f, 0.6f).forEach { fraction ->
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(fraction)
+                            .height(14.dp)
+                            .background(
+                                ComponentTokens.skeletonShade,
+                                RoundedCornerShape(ComponentTokens.buttonRadius),
+                            ),
+                    )
+                }
+            }
 
             ReaderChromeLoadState.FAILED -> InkEmptyState(
                 message = message?.takeIf { it.isNotBlank() } ?: "内容加载失败，请重试",

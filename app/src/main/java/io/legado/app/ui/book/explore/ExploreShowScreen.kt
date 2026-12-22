@@ -2,7 +2,6 @@ package io.legado.app.ui.book.explore
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,8 +17,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -50,6 +49,7 @@ import io.legado.app.ui.components.ToolRow
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
 import io.legado.app.ui.image.CoverImage
+import io.legado.app.ui.main.explore.ListSkeletonRoll
 import io.legado.app.ui.widget.LabelsFlowRow
 
 /**
@@ -162,15 +162,10 @@ fun ExploreShowScreen(
     }
 }
 
-/** 首屏在途占位：居中墨豆三点，与页脚加载同一 [InkLoadingDots] 口径。 */
+/** 首屏在途占位：复用发现页纵向列表骨架（B-14），不再用居中墨豆三点撑整屏。 */
 @Composable
 private fun LoadingBody(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-    ) {
-        InkLoadingDots()
-    }
+    ListSkeletonRoll(modifier = modifier.fillMaxWidth())
 }
 
 /**
@@ -190,13 +185,12 @@ private fun CategoryChips(
         verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs),
     ) {
         splitExploreCategoryRows(categories).forEach { row ->
-            Row(
+            LazyRow(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
+                    .fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs),
             ) {
-                row.forEach { category ->
+                items(row) { category ->
                     val selected = category == selectedCategory
                     Box(
                         modifier = Modifier

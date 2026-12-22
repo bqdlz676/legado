@@ -68,5 +68,6 @@ private fun InkHighlightAction.label(): String = when (this) {
     InkHighlightAction.NOTE -> "批注"
     InkHighlightAction.CREATE_RULE -> "生成规则"
     InkHighlightAction.COPY -> "复制"
+    InkHighlightAction.SHARE -> "分享"
     InkHighlightAction.DELETE -> "删除"
 }

@@ -54,6 +54,10 @@ class D20TocState(
     var scrollIndex: Int = 0
         private set
 
+    /** A-8：阅读进度当前章下标（由宿主 `ReadBook.durChapterIndex` 灌入）；越界 / 空目录回落 null。 */
+    var currentIndex: Int? = null
+        private set
+
     fun isEmpty(): Boolean = chapters.isEmpty()
 
     fun chapterAt(index: Int): TocChapter? =
@@ -73,6 +77,11 @@ class D20TocState(
     /** 选中章节；越界 / 空目录回落 `null`，不清空既有合法选择以外的状态。 */
     fun select(index: Int?) {
         selectedIndex = index?.takeIf { it in chapters.indices }
+    }
+
+    /** A-8：灌入当前阅读章下标；越界收敛，空目录置 null。 */
+    fun setCurrentIndex(index: Int?) {
+        currentIndex = index?.takeIf { it in chapters.indices }
     }
 
     /** 滚动锚定到章节；越界收敛到首章（空目录保持 0，不抛异常）。 */
@@ -104,6 +113,7 @@ class D20TocState(
     fun replaceChapters(next: List<TocChapter>) {
         chapters = next.toList()
         selectedIndex = selectedIndex?.takeIf { it in chapters.indices }
+        currentIndex = currentIndex?.takeIf { it in chapters.indices }
         anchorScroll(scrollIndex)
     }
 }

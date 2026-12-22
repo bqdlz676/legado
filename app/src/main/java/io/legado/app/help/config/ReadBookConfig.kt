@@ -49,6 +49,10 @@ internal const val UNDERLINE_MODE_DOUBLE_DASHED = 6
 internal const val DEFAULT_UNDERLINE_WIDTH = 1f
 internal const val MIN_UNDERLINE_WIDTH = 0f
 internal const val MAX_UNDERLINE_WIDTH = 10f
+
+/** A-1：翻页动画时长档夹取区间（ms）；下限防过快失帧，上限防拖沓。 */
+internal const val PAGE_ANIM_SPEED_MIN: Int = 150
+internal const val PAGE_ANIM_SPEED_MAX: Int = 600
 internal const val DEFAULT_UNDERLINE_DISTANCE = 4f
 internal const val MIN_UNDERLINE_DISTANCE = 0f
 internal const val MAX_UNDERLINE_DISTANCE = 30f
@@ -491,6 +495,13 @@ object ReadBookConfig {
         get() = config.curPageAnim()
         set(@PageAnim.Anim value) {
             config.setCurPageAnim(value)
+        }
+
+    /** A-1：翻页动画时长档（ms）；默认对齐旧基线 300，夹取 150..600 防拖沓 / 防过快。 */
+    var pageAnimSpeed: Int
+        get() = config.pageAnimSpeed
+        set(value) {
+            config.pageAnimSpeed = value.coerceIn(PAGE_ANIM_SPEED_MIN, PAGE_ANIM_SPEED_MAX)
         }
 
     var textFont: String
@@ -951,6 +962,8 @@ object ReadBookConfig {
         private var textAccentColorEInk: String = "#000000",
         private var pageAnim: Int = 0,//翻页动画
         private var pageAnimEInk: Int = 4,
+        // A-1：翻页动画时长档（ms）；新档缺省 300，旧配置反序列化回落默认值，不破坏既有备份。
+        var pageAnimSpeed: Int = 300,
         var textFont: String = "",//字体
         var titleFont: String = "",//标题字体, 空值跟随正文字体
         var titleBold: Int = -1,//标题字重 -1:保持原有随正文变化的效果, 0:正常, 1:粗体, 2:细体
@@ -1291,6 +1304,7 @@ object ReadBookConfig {
             "textAccentColorIntEInk" to textAccentColorIntEInk,
             "pageAnim" to pageAnim,
             "pageAnimEInk" to pageAnimEInk,
+            "pageAnimSpeed" to pageAnimSpeed,
             "textFont" to textFont,
             "titleFont" to titleFont,
             "titleBold" to titleBold,

@@ -308,7 +308,8 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
                 }
             }.onError {
                 chapterListData.postValue(chapterListData.value.orEmpty())
-                context.toastOnUi("LoadTocError:${it.localizedMessage}")
+                AppLog.put("加载目录失败", it)
+                context.toastOnUi(R.string.error_get_chapter_list)
             }
         } else {
             val bookSource = bookSource ?: let {
@@ -381,7 +382,8 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
             } ?: emptyList()
         }.onError {
             chapterListData.postValue(emptyList())
-            context.toastOnUi("LoadWebFileError\n${it.localizedMessage}")
+            AppLog.put("获取网页内容失败", it)
+            context.toastOnUi(R.string.error_load_web_file)
         }.onSuccess {
             webFiles.addAll(it)
             book.latestChapterTitle = "已下载"
@@ -423,7 +425,7 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
                 is NoBooksDirException -> actionLive.postValue("selectBooksDir")
                 else -> {
                     AppLog.put("ImportWebFileError\n${it.localizedMessage}", it)
-                    context.toastOnUi("ImportWebFileError\n${it.localizedMessage}")
+                    context.toastOnUi(R.string.error_import_web_file)
                     webFiles.remove(webFile)
                 }
             }
@@ -439,7 +441,7 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
             }
         }.onError {
             AppLog.put("getArchiveEntriesName Error:\n${it.localizedMessage}", it)
-            context.toastOnUi("getArchiveEntriesName Error:\n${it.localizedMessage}")
+            context.toastOnUi(R.string.error_archive_read)
         }.onSuccess {
             onSuccess.invoke(it)
         }
@@ -470,7 +472,7 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
             success?.invoke(book)
         }.onError {
             AppLog.put("importArchiveBook Error:\n${it.localizedMessage}", it)
-            context.toastOnUi("importArchiveBook Error:\n${it.localizedMessage}")
+            context.toastOnUi(R.string.error_archive_import)
         }
     }
 
@@ -585,7 +587,7 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
     fun getBook(toastNull: Boolean = true): Book? {
         val book = bookData.value
         if (toastNull && book == null) {
-            context.toastOnUi("book is null")
+            context.toastOnUi(R.string.book_info_missing)
         }
         return book
     }
@@ -616,7 +618,8 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
         }.onSuccess {
             context.toastOnUi(R.string.clear_cache_success)
         }.onError {
-            context.toastOnUi("清理缓存出错\n${it.localizedMessage}")
+            AppLog.put("清理缓存出错", it)
+            context.toastOnUi(R.string.cache_clean_error)
         }
     }
 
@@ -651,7 +654,7 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
             }
         }.onError {
             AppLog.put("${source.bookSourceName}: ${it.localizedMessage}", it)
-            context.toastOnUi("$name click error\n${it.localizedMessage}")
+            context.toastOnUi(R.string.error_source_action)
         }
     }
 

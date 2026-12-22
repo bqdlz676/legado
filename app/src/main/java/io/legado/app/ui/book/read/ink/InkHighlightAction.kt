@@ -20,6 +20,9 @@ enum class InkHighlightAction {
     /** 复制：摘录入剪贴板。 */
     COPY,
 
+    /** 分享：走既有 sharecard 分享卡链路生成 / 发送摘录卡片。 */
+    SHARE,
+
     /** 删除：`ReadBook.removeHighlight`。 */
     DELETE,
 }

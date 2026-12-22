@@ -5,6 +5,7 @@ import android.content.Intent
 import android.util.Base64
 import android.webkit.URLUtil
 import android.webkit.WebView
+import io.legado.app.R
 import io.legado.app.base.BaseViewModel
 import io.legado.app.constant.AppConst
 import io.legado.app.constant.AppConst.imagePathKey
@@ -80,7 +81,7 @@ class WebViewModel(application: Application) : BaseViewModel(application) {
         }.onSuccess {
             success.invoke()
         }.onError {
-            context.toastOnUi("error\n${it.localizedMessage}")
+            context.toastOnUi(R.string.operation_failed_retry)
             it.printOnDebug()
         }
     }

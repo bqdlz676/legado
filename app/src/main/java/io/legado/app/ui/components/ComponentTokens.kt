@@ -4,10 +4,12 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.components.contract.ComponentSystemParams
 
 /**
  * 落文组件库 · Compose 侧 token 收口。
@@ -33,6 +35,12 @@ object ComponentTokens {
     val colorDivider: Color = Color(ComponentPalette.COLOR_DIVIDER)
     val colorGlow: Color = Color(ComponentPalette.COLOR_GLOW)
     val stoneBlue: Color = Color(ComponentPalette.STONE_BLUE)
+
+    /** 夜读暗底页纸：转发 derive 夜纸档（与 [bgPage] 成对的暗色分支，供未接 LocalSkin 的组件兜底取色）。 */
+    val bgPageDark: Color = Color(ComponentPalette.BG_PAGE_DARK)
+
+    /** 夜读暗底正文浅墨：转发 derive 夜墨档（与 [textPrimary] 成对的暗色分支）。 */
+    val textPrimaryDark: Color = Color(ComponentPalette.TEXT_PRIMARY_DARK)
 
     /** 墨笔宽度预览条淡墨底（rgba(26,20,16,.20)，与旧壳同值）。 */
     val inkPreviewTrack: Color = Color(ComponentPalette.INK_PREVIEW_TRACK)
@@ -177,7 +185,47 @@ object ComponentTokens {
     val fontSize22: TextUnit = 22.sp
     val fontSize34: TextUnit = 34.sp
 
+    // ── 行高阶梯（sp；档位值与既有内联取值逐一对齐，替换内联字面量不改观感） ──
+    val lineHeight16: TextUnit = 16.sp
+    val lineHeight18: TextUnit = 18.sp
+    val lineHeight19: TextUnit = 19.sp
+    val lineHeight22: TextUnit = 22.sp
+    val lineHeight26: TextUnit = 26.sp
+
     /** 磨砂面板保底 tint 透明度：顶栏 / 底栏 / 铬条四处同值收口（0.72）。 */
     val surfaceTintAlpha: Float = 0.72f
+
+    // ── 字重档位（转发 [ComponentSystemParams]，组件内不再写 FontWeight.* 字面量） ──
+
+    /** 标题字重 SemiBold 600。 */
+    val weightTitle: FontWeight = FontWeight(ComponentSystemParams.WEIGHT_TITLE)
+
+    /** 正文字重 Regular 400。 */
+    val weightBody: FontWeight = FontWeight(ComponentSystemParams.WEIGHT_BODY)
+
+    /** 注音 / 辅助字重 Light 300。 */
+    val weightAnnotation: FontWeight = FontWeight(ComponentSystemParams.WEIGHT_ANNOTATION)
+
+    /** 中等字重 Medium 500（按钮标签 / 分区小标题）。 */
+    val weightMedium: FontWeight = FontWeight(ComponentSystemParams.WEIGHT_MEDIUM)
+
+    // ── 行高阶梯（sp；与既有内联行高逐值对齐，纯替换不改观感） ──
+
+    val lineHeight20: TextUnit = 20.sp
+    val lineHeight24: TextUnit = 24.sp
+
+    // ── 阴影 / 辉光层级（dp 与色档，转发 [ComponentPalette]；不强制挂 Material elevation） ──
+
+    val elevationLevel0: Dp = ComponentPalette.ELEVATION_LEVEL_0_DP.dp
+    val elevationLevel1: Dp = ComponentPalette.ELEVATION_LEVEL_1_DP.dp
+    val elevationLevel2: Dp = ComponentPalette.ELEVATION_LEVEL_2_DP.dp
+    val elevationLevel3: Dp = ComponentPalette.ELEVATION_LEVEL_3_DP.dp
+
+    val shadowRadiusCard: Dp = ComponentPalette.SHADOW_RADIUS_CARD_DP.dp
+    val shadowRadiusRaised: Dp = ComponentPalette.SHADOW_RADIUS_RAISED_DP.dp
+    val shadowRadiusOverlay: Dp = ComponentPalette.SHADOW_RADIUS_OVERLAY_DP.dp
+
+    /** 暗底辉光兜底：深色背景投影不可见时替代浮起感的暖金弱辉光。 */
+    val glowDarkFallback: Color = Color(ComponentPalette.GLOW_DARK_FALLBACK)
 
 }

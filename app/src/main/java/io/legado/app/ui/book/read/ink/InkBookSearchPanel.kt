@@ -78,7 +78,8 @@ fun InkBookSearchPanel(
             )
         } else {
             BasicText(
-                text = "命中 ${state.count} 处",
+                // A-9：命中计数并入跨章数（N 处 · M 章）；章节头吸顶需 LazyList sticky 结构改，另行接线。
+                text = "命中 ${state.count} 处 · ${groups.size} 章",
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = ComponentTokens.fontSize13,

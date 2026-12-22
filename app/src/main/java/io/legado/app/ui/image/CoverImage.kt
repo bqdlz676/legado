@@ -143,6 +143,8 @@ fun CoverImage(
                             return false
                         }
                     })
+                    // B-15：封面就绪 250ms 淡入交叉叠化，避免下载图硬切弹入；缺图 / 失败态由槽位自隐。
+                    .crossfade(250)
                     .centerCrop()
                     .into(view)
             },

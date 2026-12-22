@@ -50,7 +50,7 @@ internal class SourceCallbackController(private val activity: ReadBookActivity) 
         if (book.isLocal) return
         val chapter = appDb.bookChapterDao.getChapter(book.bookUrl, ReadBook.durChapterIndex)
         if (chapter == null) {
-            activity.toastOnUi("no chapter")
+            activity.toastOnUi(R.string.chapter_missing)
             return
         }
         activity.alert(R.string.chapter_pay) {

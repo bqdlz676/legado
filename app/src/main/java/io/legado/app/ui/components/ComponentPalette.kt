@@ -122,6 +122,34 @@ object ComponentPalette {
     /** 骨架灰 rgba(155,150,135,.15)：云灰 15% 透纸白，Loading 占位块底色，不铺实灰破坏纸感。 */
     const val SKELETON_SHADE: Long = 0x269B9687
 
+    // ─────────────────────────── 阴影 / 辉光层级（0 平面 / 1 卡片 / 2 浮起 / 3 弹窗） ───────────────────────────
+    // 口径：本项目东方纸感以描边 / 辉光为主，刻意不开 Material 默认 elevation；以下层级档只登记
+    // 投影 dp、模糊半径与暗底辉光兜底色，供磨砂 / 辉光材质件取档，不强制挂 Modifier.shadow。
+
+    /** 层级 0 平面：无投影（纸底直铺）。 */
+    const val ELEVATION_LEVEL_0_DP: Int = 0
+
+    /** 层级 1 卡片：常规绢帛卡投影 1dp。 */
+    const val ELEVATION_LEVEL_1_DP: Int = 1
+
+    /** 层级 2 浮起：长按抬起 / 悬浮浮层投影 3dp。 */
+    const val ELEVATION_LEVEL_2_DP: Int = 3
+
+    /** 层级 3 弹窗：半屏 / 对话框顶层投影 6dp。 */
+    const val ELEVATION_LEVEL_3_DP: Int = 6
+
+    /** 卡片级投影模糊半径（dp）：对齐层级 1。 */
+    const val SHADOW_RADIUS_CARD_DP: Int = 6
+
+    /** 浮起级投影模糊半径（dp）：对齐层级 2。 */
+    const val SHADOW_RADIUS_RAISED_DP: Int = 12
+
+    /** 弹窗级投影模糊半径（dp）：对齐层级 3。 */
+    const val SHADOW_RADIUS_OVERLAY_DP: Int = 20
+
+    /** 暗底辉光兜底：深色背景下投影不可见时，用暖金弱辉光替代层级 2/3 的浮起感。 */
+    const val GLOW_DARK_FALLBACK: Long = COLOR_GLOW
+
     /** 12 色主 token 清单（供自检遍历，顺序即规格顺序） */
     val mainTokens: List<Long> = listOf(
         BG_PAGE, BG_SURFACE, BG_OVERLAY,

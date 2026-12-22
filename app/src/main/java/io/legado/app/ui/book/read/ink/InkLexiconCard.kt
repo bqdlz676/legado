@@ -111,7 +111,7 @@ internal fun LexiconLookupPanel(
                         fontFamily = InkFonts.composeFamily,
                         fontSize = ComponentTokens.fontSize12,
                         color = palette.muted,
-                        lineHeight = 18.sp,
+                        lineHeight = ComponentTokens.lineHeight18,
                     ),
                     modifier = Modifier.padding(vertical = 8.dp),
                 )
@@ -231,7 +231,7 @@ private fun FoundBody(
                 fontFamily = InkFonts.composeFamily,
                 fontSize = ComponentTokens.fontSize13,
                 color = palette.muted,
-                lineHeight = 19.sp,
+                lineHeight = ComponentTokens.lineHeight19,
             ),
         )
     }
@@ -245,7 +245,7 @@ private fun FoundBody(
                     fontFamily = InkFonts.composeFamily,
                     fontSize = ComponentTokens.fontSize12,
                     color = palette.muted,
-                    lineHeight = 18.sp,
+                    lineHeight = ComponentTokens.lineHeight18,
                 ),
             )
         }
@@ -326,7 +326,7 @@ private fun NotFoundBody(
                 fontFamily = InkFonts.composeFamily,
                 fontSize = ComponentTokens.fontSize11,
                 color = palette.muted,
-                lineHeight = 16.sp,
+                lineHeight = ComponentTokens.lineHeight16,
             ),
         )
     }
@@ -453,7 +453,7 @@ private fun GuideText(text: String) {
             fontFamily = InkFonts.composeFamily,
             fontSize = ComponentTokens.fontSize12,
             color = LocalD20Palette.current.muted,
-            lineHeight = 18.sp,
+            lineHeight = ComponentTokens.lineHeight18,
         ),
         modifier = Modifier.padding(vertical = 4.dp),
     )

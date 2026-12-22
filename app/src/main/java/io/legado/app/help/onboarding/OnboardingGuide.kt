@@ -7,7 +7,8 @@ package io.legado.app.help.onboarding
  * 本件只持有纯数据与纯判定，不引 Android / Compose；宿主 Activity 在 `ui/onboarding` 包装配，
  * 读写偏好与失败兜底归 [io.legado.app.help.config.AppConfig]。
  *
- * 三步各对应一个主位：书架 / 阅读 / 地图，每步一屏，标题 + 竖排说明文案。
+ * 三步各对应一个主位：书架 / 阅读 / 地图；标题与说明文案由宿主按主位键从 strings 资源取，
+ * 本模型不持有可见字面量，以走多语言翻译与集中校稿。
  */
 
 /**
@@ -22,21 +23,17 @@ enum class OnboardingFocus {
     /** 阅读主位：逐页排版，墨香随指翻展。 */
     READER,
 
-    /** 地图主位：山川关隘，战场形势一览。 */
+    /** 地图主位：山川关隘，星图形势一览。 */
     MAP,
 }
 
 /**
  * 单步引导内容。
  *
- * @param focus 主位键
- * @param title 屏上标题
- * @param description 竖排说明文案；宿主逐字竖列渲染，空白仅作断句不参与竖排
+ * @param focus 主位键；标题 / 竖排说明文案由宿主按 [focus] 从资源取，模型层不存可见串
  */
 data class OnboardingStep(
     val focus: OnboardingFocus,
-    val title: String,
-    val description: String,
 )
 
 /**
@@ -45,21 +42,9 @@ data class OnboardingStep(
 object OnboardingGuide {
 
     val steps: List<OnboardingStep> = listOf(
-        OnboardingStep(
-            focus = OnboardingFocus.BOOKSHELF,
-            title = "书架",
-            description = "收卷成册 续读一键即达",
-        ),
-        OnboardingStep(
-            focus = OnboardingFocus.READER,
-            title = "阅读",
-            description = "逐页排版 墨香随指翻展",
-        ),
-        OnboardingStep(
-            focus = OnboardingFocus.MAP,
-            title = "地图",
-            description = "山川关隘 战场形势一览",
-        ),
+        OnboardingStep(OnboardingFocus.BOOKSHELF),
+        OnboardingStep(OnboardingFocus.READER),
+        OnboardingStep(OnboardingFocus.MAP),
     )
 
     /** 总步数；宿主翻页边界以此收口，不另写第二套步长。 */

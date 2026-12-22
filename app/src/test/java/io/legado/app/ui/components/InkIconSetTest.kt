@@ -49,9 +49,9 @@ class InkIconSetTest {
     private val WIRED: List<Int> = InkIconSet.ALL.filter { it !in NOT_WIRED.toSet() }
 
     @Test
-    fun all_covers_sixty_two_icons() {
-        // 62 = 名物17 + 画板11 + 地图3 + 地球仪2 + 音频3 + 弹窗4 + 推演5 + 字体3 + 色6 + 单件8
-        assertEquals(62, InkIconSet.ALL.size)
+    fun all_covers_sixty_three_icons() {
+        // 63 = 名物17 + 画板11 + 地图3 + 地球仪2 + 音频3 + 弹窗4 + 推演5 + 字体3 + 色6 + 单件9（含 STATE_OFFLINE）
+        assertEquals(63, InkIconSet.ALL.size)
     }
 
     @Test

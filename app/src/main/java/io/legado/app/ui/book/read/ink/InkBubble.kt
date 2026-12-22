@@ -311,7 +311,7 @@ private fun BubbleCard(
                         fontSize = ComponentTokens.fontSize13,
                         // 正文释义为次阶文字，取 textSecondary；lineHeight 保持原版 19sp 行高口径。
                         color = ComponentTokens.textSecondary,
-                        lineHeight = 19.sp,
+                        lineHeight = ComponentTokens.lineHeight19,
                     ),
                 )
 
@@ -476,7 +476,7 @@ private fun BubbleRawDetail(content: BubbleContent) {
                         fontSize = ComponentTokens.fontSize14,
                         // 半屏正文墨色取 textPrimary；lineHeight 保持原版 22sp 行高口径。
                         color = ComponentTokens.textPrimary,
-                        lineHeight = 22.sp,
+                        lineHeight = ComponentTokens.lineHeight22,
                     ),
                 )
             }

@@ -92,6 +92,12 @@ object ComponentSystemParams {
      */
     const val WEIGHT_ANNOTATION: Int = 300
 
+    /**
+     * 中等字重 500（Medium）：按钮标签 / 分区小标题既有取值。
+     * 【规格新给】三档字重之外补一档 Medium，供组件内 Medium 字面量收口，值不变观感不变。
+     */
+    const val WEIGHT_MEDIUM: Int = 500
+
     // ─────────────────────────── 动效时长三档（ms，复用 ComponentPalette 既有档位，不新造） ───────────────────────────
 
     /** 快档 120ms：点触反馈 / 墨触回落；复用 [ComponentPalette.DURATION_MICRO]；切片-04:6「120ms 后回落」、切片-15:7「点触反馈 120ms」。 */

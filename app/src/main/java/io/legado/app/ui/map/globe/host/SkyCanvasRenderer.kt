@@ -23,6 +23,8 @@ import io.legado.app.ui.map.globe.offline.AssetStatus
 import io.legado.app.ui.map.globe.offline.DegradationLevel
 import io.legado.app.ui.map.globe.offline.FallbackDomain
 import io.legado.app.ui.map.globe.render.FrameSnapshot
+import io.legado.app.ui.map.globe.astro.ui.SkyNameProvider
+import io.legado.app.ui.map.globe.GlobeController
 import kotlin.math.PI
 import kotlin.math.min
 import kotlin.math.sin
@@ -39,6 +41,8 @@ object SkyCanvasRenderer {
     @JvmField var contentMode: String = "mode-asterism" // 星官 / 星座内容层切换（§九.4），热区写回
     /** 异象五槽在播状态；优先取快照 sky.anomaly，无快照时回退本注入面。null / 空态各槽短路。 */
     @JvmField var anomalyStage: AnomalyStageState? = null
+    /** 星名查询入口（宿主注入 CSV / DAO 适配）；null 时亮星不画名，回落到 sprite 星点，不崩。 */
+    @JvmField var nameProvider: SkyNameProvider? = null
     /** 错误态一次性提示的重试动作；null = 无可重试（§七.7）。由宿主粘合层注入。 */
     @JvmField var retryAction: (() -> Unit)? = null
 
@@ -55,6 +59,11 @@ object SkyCanvasRenderer {
     private val fieldLayer = FieldAllocationLayer()
     private var layersLoaded = false // 分野 / 成员表只从内置 CSV 装一次，帧循环不重复解析
     private val projected = ProjectedStars()
+    // 异象高亮 / 脉冲：星主键 → 投影下标映射跨帧复用，帧内 clear 回填，不在帧内 new HashMap。
+    private val anomalyIdIndex = HashMap<Long, Int>()
+    private val anomalyRing = Path()
+    private val anomalyRingPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val anomalyPulsePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var picker: StarPicker? = null
     // 投影帧一致性缓存（Q-507 稳态帧优化）：投影坐标只随 视角/姿态/观测点/恒星时/画幅/星等上限/目录规模 变化；
     // 输入不变时复用上一帧投影缓冲与拾取分桶，跳过逐颗三角投影与分桶重建。缓存不存像素，只存命中判据。
@@ -180,8 +189,8 @@ object SkyCanvasRenderer {
         if (projCacheW != w || projCacheH != h || projCacheMagLimit != magLimit || projCacheDensity != density) return false
         val yaw = sky.cameraYawPitch?.yawDeg ?: 0.0
         val pitch = sky.cameraYawPitch?.pitchDeg ?: 0.0
-        val lat = sky.observerLatLon?.latDeg ?: 34.34
-        val lon = sky.observerLatLon?.lonDeg ?: 108.94
+        val lat = sky.observerLatLon?.latDeg ?: GlobeController.DEFAULT_OBSERVER_LAT_DEG
+        val lon = sky.observerLatLon?.lonDeg ?: GlobeController.DEFAULT_OBSERVER_LON_DEG
         if (projCacheYaw != yaw || projCachePitch != pitch || projCacheLat != lat || projCacheLon != lon) return false
         if (projCacheLst != sky.siderealTimeDeg) return false
         if (store != null && (projCacheCatalogSize != store.size || projCachePyramidSize != store.pyramidSize)) return false
@@ -198,8 +207,8 @@ object SkyCanvasRenderer {
         projCacheMode = sky.mode.ordinal
         projCacheYaw = sky.cameraYawPitch?.yawDeg ?: 0.0
         projCachePitch = sky.cameraYawPitch?.pitchDeg ?: 0.0
-        projCacheLat = sky.observerLatLon?.latDeg ?: 34.34
-        projCacheLon = sky.observerLatLon?.lonDeg ?: 108.94
+        projCacheLat = sky.observerLatLon?.latDeg ?: GlobeController.DEFAULT_OBSERVER_LAT_DEG
+        projCacheLon = sky.observerLatLon?.lonDeg ?: GlobeController.DEFAULT_OBSERVER_LON_DEG
         projCacheLst = sky.siderealTimeDeg
         projCacheW = w
         projCacheH = h
@@ -223,6 +232,7 @@ object SkyCanvasRenderer {
         }
         drawHotZones(canvas, sky, w, density, labelPaint)
         drawSelectedLabel(canvas, density, labelPaint)
+        drawBrightStarNames(canvas, projected, density, labelPaint)
         drawAnomalyLabel(canvas, sky, density, labelPaint)
         if (sky.mode == SkyViewMode.SKY_EARTH) drawObserverNeedle(canvas, w, h, density)
     }
@@ -275,9 +285,11 @@ object SkyCanvasRenderer {
      * 异象五槽挂载位（子层 0–2：高亮集 → 脉冲集 → 特效迹）；空态短路不画。
      *
      * 子层序对齐内核 `AnomalySubLayer`：高亮贴星点层之上，脉冲环在高亮之上，特效迹在
-     * 脉冲之上。body id → 星点投影映射走后续网关通道（`SkyNameIndex.membersOf` /
-     * `StarStore.byId`），本轮只在快照侧收集五槽状态并留绘制位，不造 id 映射、不补默认
-     * 星点、不改写既有选中光环与 sprite 本绘；呼吸相位取帧入口注入的 nowMs，不另取本机时钟。
+     * 脉冲之上。槽 1 / 槽 2 的 body id 先按星主键 Long 解析，命中本帧投影星才描边；
+     * 解析不出 Long 的条目（星官码 / 分野码）留给后续 `SkyNameIndex.membersOf` /
+     * `StarStore.byId` 网关通道，本轮不造 id 映射、不补默认星点。槽 3 银河 / 尘粒 / 流星
+     * 复用既有背景与 sprite 粒子通道（[SkyBackdropRenderer] / [SkyStarSpritePainter]），
+     * trimmedLayers 为降档留痕；呼吸相位取帧入口注入的 nowMs，不另取本机时钟。
      */
     private fun renderAnomalySlots(
         canvas: Canvas,
@@ -288,27 +300,90 @@ object SkyCanvasRenderer {
     ) {
         val anomaly = sky.anomaly ?: anomalyStage ?: return
         if (!anomaly.isActive) return
-        val hasSlots = anomaly.highlightIds.isNotEmpty() || anomaly.pulseIds.isNotEmpty() ||
-            anomaly.galaxyOn || anomaly.dustOn || anomaly.meteorOn
-        if (!hasSlots) return
-        // 子层 0 高亮集：主体天体填充 / 光环，复用选中光环 analogue（stars 投影坐标待映射通道）。
-        // 子层 1 脉冲集：呼吸环周期对齐内核 PULSE_PERIOD_MS，起算基准 pulseStartMs。
-        // 子层 2 特效迹：银河走背景暗带，尘粒 / 流星走既有粒子开关；trimmedLayers 为降档留痕。
-        // id → 投影坐标解析与实际描边归后续演出消费单；此处空态不产生顶点与残留。
+        if (anomaly.highlightIds.isEmpty() && anomaly.pulseIds.isEmpty()) return
+
+        anomalyIdIndex.clear()
+        for (i in 0 until stars.count) anomalyIdIndex[stars.id[i]] = i
+
+        // 槽 1 高亮集：主体天体暖金环，贴星点层之上。
+        anomalyRingPaint.style = Paint.Style.STROKE
+        anomalyRingPaint.strokeWidth = 1.5f
+        anomalyRingPaint.color = skyArgb(GlobeTokens.colorGlow)
+        anomaly.highlightIds.forEach { raw ->
+            val id = raw.toLongOrNull() ?: return@forEach
+            val pos = anomalyIdIndex[id] ?: return@forEach
+            anomalyRing.reset()
+            anomalyRing.addCircle(stars.x[pos], stars.y[pos], ANOMALY_HIGHLIGHT_RING_RADIUS * density, Path.Direction.CW)
+            canvas.drawPath(anomalyRing, anomalyRingPaint)
+        }
+
+        // 槽 2 脉冲集：呼吸环周期对齐 FIELD_PULSE_MS，起算基准 pulseStartMs；低 alpha 随呼吸起伏。
+        anomalyPulsePaint.style = Paint.Style.STROKE
+        anomalyPulsePaint.strokeWidth = 1.2f
+        val phase = (nowMs - anomaly.pulseStartMs) * 2.0 * PI / SkyParams.FIELD_PULSE_MS
+        val breath = (0.5f + 0.5f * sin(phase)).toFloat()
+        anomaly.pulseIds.forEach { raw ->
+            val id = raw.toLongOrNull() ?: return@forEach
+            val pos = anomalyIdIndex[id] ?: return@forEach
+            val radius = ANOMALY_PULSE_RING_BASE * density * (1f + ANOMALY_PULSE_BREATH_RATIO * breath)
+            anomalyPulsePaint.color = skyArgb(GlobeTokens.brandGold, breath * ANOMALY_PULSE_ALPHA_RATIO)
+            anomalyRing.reset()
+            anomalyRing.addCircle(stars.x[pos], stars.y[pos], radius, Path.Direction.CW)
+            canvas.drawPath(anomalyRing, anomalyPulsePaint)
+        }
+    }
+
+    /**
+     * 亮星名标：未选中的亮星按星名入口补小字标注；入口未注入 / 无名字段时只画 sprite 星点，不编名。
+     * 标名数量封顶，避免一屏星名叠成墨块；名字取今名 → 星官名 → 西名首个可读字段。
+     */
+    private fun drawBrightStarNames(canvas: Canvas, stars: ProjectedStars, density: Float, paint: Paint) {
+        val provider = nameProvider ?: return
+        if (!showNames) return
+        paint.textSize = SkyParams.STAR_LABEL_FONT_SP * density
+        paint.color = skyArgb(GlobeTokens.textTertiary)
+        var shown = 0
+        for (i in 0 until stars.count) {
+            if (shown >= BRIGHT_NAME_LIMIT) break
+            if (stars.mag[i] > BRIGHT_NAME_MAG_LIMIT) continue
+            val names = provider.nameOf(stars.id[i]) ?: continue
+            val label = names.zhModern ?: names.zhXingguan ?: names.enIau ?: continue
+            canvas.drawText(label, stars.x[i] + BRIGHT_NAME_DX * density, stars.y[i] - BRIGHT_NAME_DY * density, paint)
+            shown++
+        }
     }
 
     /**
      * 异象注记位（子层 3，恒在子层最顶）；空态 / 无文案键短路。
      *
-     * [AnomalyStageState.textKey] 只给文案键（`anomaly.<type>.<段>`），展示句解析归宿主
-     * i18n 层；史源回跳行（书名 / 篇卷 / 行号 / 原句）待 W254 索引链路接通后按 `BodyRow`
-     * 同形排版。本轮只持有键与有源锚点快照，不内置中文展示句、不补占位串。
+     * 史源锚点已解析时排「书名 · 篇卷 · 行号」一行 + 原句一行；未解析只回落文案键（键透传，
+     * 不内置中文展示句、不补占位串）。史源回跳跳转待 W254 索引链路接通后按 `BodyRow` 同形接线。
      */
     private fun drawAnomalyLabel(canvas: Canvas, sky: SkyFrame, density: Float, paint: Paint) {
         val anomaly = sky.anomaly ?: anomalyStage ?: return
         if (!anomaly.isActive) return
-        if (anomaly.textKey.isNullOrBlank()) return
-        // 文案键 → 展示句、史源回跳行排版归后续接线单；本方法当前只做空态短路与键持有。
+        val hasSource = anomaly.sourceResolved && !anomaly.sourceBook.isNullOrBlank()
+        if (!hasSource && anomaly.textKey.isNullOrBlank()) return
+        val anchor = 16f * density
+        var y = ANOMALY_LABEL_Y * density
+        paint.textSize = SkyParams.SHEET_BODY_FONT_SP * density
+        if (hasSource) {
+            val sourceLine = buildString {
+                append(anomaly.sourceBook)
+                if (!anomaly.sourceSection.isNullOrBlank()) { append(SOURCE_SEPARATOR); append(anomaly.sourceSection) }
+                anomaly.sourceLineNo?.let { append(SOURCE_SEPARATOR); append(LINE_PREFIX).append(it) }
+            }
+            paint.color = skyArgb(GlobeTokens.textSecondary)
+            canvas.drawText(sourceLine, anchor, y, paint)
+            if (!anomaly.sourceQuote.isNullOrBlank()) {
+                y += SkyParams.SHEET_BODY_FONT_SP * density
+                paint.color = skyArgb(GlobeTokens.textTertiary)
+                canvas.drawText(anomaly.sourceQuote, anchor, y, paint)
+            }
+        } else {
+            paint.color = skyArgb(GlobeTokens.textTertiary)
+            canvas.drawText(anomaly.textKey!!, anchor, y, paint)
+        }
     }
 
     /** 4 档 atlas 预烘焙（1/3/5/9px）；光晕三层 1.0/0.35/0.12 倍率（§八.8），首用一次烘焙。 */
@@ -469,6 +544,32 @@ internal fun skyArgb(token: Long, alphaRatio: Float? = null): Int {
 private const val NEEDLE_LEN_DP: Float = 12f
 /** 观测金针方点边长 px（§八.11）。 */
 private const val NEEDLE_DOT_PX: Float = 3f
+
+// ───────────────────── 异象高亮 / 脉冲环常量 ─────────────────────
+
+/** 高亮集光环半径（dp）。 */
+private const val ANOMALY_HIGHLIGHT_RING_RADIUS: Float = 10f
+/** 脉冲环基准半径（dp）。 */
+private const val ANOMALY_PULSE_RING_BASE: Float = 12f
+/** 脉冲呼吸半径起伏比率。 */
+private const val ANOMALY_PULSE_BREATH_RATIO: Float = 0.18f
+/** 脉冲环不透明度上限比率。 */
+private const val ANOMALY_PULSE_ALPHA_RATIO: Float = 0.8f
+/** 异象注记首行纵坐标（dp）。 */
+private const val ANOMALY_LABEL_Y: Float = 96f
+/** 史源字段分隔符。 */
+private const val SOURCE_SEPARATOR: String = " · "
+/** 行号前缀。 */
+private const val LINE_PREFIX: String = "行"
+
+// ───────────────────── 亮星名标常量 ─────────────────────
+
+/** 同屏亮星名标上限，避免一屏叠字。 */
+private const val BRIGHT_NAME_LIMIT: Int = 6
+/** 上榜星等上限（数值越小越亮）。 */
+private const val BRIGHT_NAME_MAG_LIMIT: Float = 2.5f
+private const val BRIGHT_NAME_DX: Float = 6f
+private const val BRIGHT_NAME_DY: Float = 4f
 /** 确定性哈希 → [0,1)；种子 9173 口径，单测可复现。 */
 internal fun skyHash(i: Int, salt: Int): Double {
     var h = i * 374761393 + salt * 668265263 + 9173 * 2246822519

@@ -43,11 +43,18 @@ internal fun DrawScope.drawSandboxRivers(scene: SandboxScene, rig: CameraRig) {
             .coerceIn(RIVER_STROKE_MIN_PX.toDouble(), RIVER_STROKE_MAX_PX.toDouble())
             .toFloat()
 
-        // 液态金线：贴地样条中心线，圆角连接；反光 / 流光动画归后续皮肤层。
+        // 水面填色：石青宽底托住金线，河道先成水面再走反光中心线；圆角连接，不画硬折角。
         riverPath.reset()
         riverPts.forEachIndexed { i, o ->
             if (i == 0) riverPath.moveTo(o.x, o.y) else riverPath.lineTo(o.x, o.y)
         }
+        drawPath(
+            riverPath,
+            Color(SandboxTokens.stoneBlue).copy(alpha = RIVER_WATER_ALPHA),
+            style = Stroke(width = strokeWidth * RIVER_WATER_WIDTH_RATIO, join = StrokeJoin.Round),
+        )
+
+        // 液态金线：贴地样条中心线，圆角连接；反光 / 流光动画归后续皮肤层。
         drawPath(
             riverPath,
             Color(SandboxTokens.brandGold).copy(alpha = RIVER_LINE_ALPHA),
@@ -91,6 +98,9 @@ private const val RIVER_STROKE_MAX_PX: Float = 4.0f
 
 /** 河道金线不透明度。 */
 private const val RIVER_LINE_ALPHA: Float = 0.75f
+/** 水面石青底：宽度为中心线倍率，不透明度压低，不压地形与岸线。 */
+private const val RIVER_WATER_ALPHA: Float = 0.30f
+private const val RIVER_WATER_WIDTH_RATIO: Float = 1.8f
 
 /** 箭头锋芒尺寸（dp，口径同回放兵锋箭头）。 */
 private const val ARROW_HEAD_SIZE_DP: Int = 7

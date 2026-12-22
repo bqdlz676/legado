@@ -154,7 +154,9 @@ class ReadView(context: Context, attrs: AttributeSet) :
     val prevPage by lazy { PageView(context) }
     val curPage by lazy { PageView(context) }
     val nextPage by lazy { PageView(context) }
-    val defaultAnimationSpeed = 300
+    // A-1：翻页时长档改读 [ReadBookConfig.pageAnimSpeed]（慢 / 中 / 快三档落库，默认对齐旧基线 300ms）；
+    // 不再在视图内写死常量，档位由排版面板回写。
+    val defaultAnimationSpeed: Int get() = ReadBookConfig.pageAnimSpeed
     private var pressDown = false
     internal val isTouching: Boolean get() = pressDown
     // 翻页动画正跟随手指拖动，抬起手指后才会完成或取消翻页

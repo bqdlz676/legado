@@ -162,7 +162,7 @@ fun OtherSection(actions: SectionActions) {
         SettingGroup(
             stringRes(R.string.other_setting),
             listOf(
-                ValueRow(stringRes(R.string.user_agent), summary = AppConfig.userAgent) {
+                ValueRow(stringRes(R.string.user_agent), value = AppConfig.userAgent) {
                     if (textExit.canOpen) {
                         textTarget = TextEditTarget(R.string.user_agent, AppConfig.userAgent) { v ->
                             if (v.isBlank()) context.removePref(PreferKey.userAgent) else context.putPrefString(PreferKey.userAgent, v)
@@ -182,7 +182,7 @@ fun OtherSection(actions: SectionActions) {
                 ValueRow(stringRes(R.string.book_tree_uri_t), stringRes(R.string.book_tree_uri_s)) {
                     actions.pickFolder { uri -> if (uri != null) AppConfig.defaultBookTreeUri = uri }
                 },
-                ValueRow(stringRes(R.string.source_edit_text_max_line), AppConfig.sourceEditMaxLine.toString()) {
+                ValueRow(stringRes(R.string.source_edit_text_max_line), value = AppConfig.sourceEditMaxLine.toString()) {
                     if (numberExit.canOpen) {
                         numberTarget = NumberTarget(R.string.source_edit_text_max_line, 10, Int.MAX_VALUE, AppConfig.sourceEditMaxLine) {
                             AppConfig.sourceEditMaxLine = it
@@ -190,7 +190,7 @@ fun OtherSection(actions: SectionActions) {
                         numberExit.open()
                     }
                 },
-                ValueRow(stringRes(R.string.check_source_config), io.legado.app.model.CheckSource.summary) {
+                ValueRow(stringRes(R.string.check_source_config), value = io.legado.app.model.CheckSource.summary) {
                     // 入口改落新设置面内页弹层；旧壳 CheckSourceConfig 类保留供书源域 showDialog 旧调用链，不在本分区再拉起。
                     if (checkSourceExit.canOpen) {
                         checkSourceOpen = true
@@ -212,7 +212,7 @@ fun OtherSection(actions: SectionActions) {
                     false,
                 ),
                 SwitchRow(PreferKey.antiAlias, stringRes(R.string.anti_alias), stringRes(R.string.pref_anti_alias_summary), false),
-                ValueRow(stringRes(R.string.bitmap_cache_size), AppConfig.bitmapCacheSize.toString()) {
+                ValueRow(stringRes(R.string.bitmap_cache_size), value = AppConfig.bitmapCacheSize.toString()) {
                     if (numberExit.canOpen) {
                         numberTarget = NumberTarget(R.string.bitmap_cache_size, 1, 1024, AppConfig.bitmapCacheSize) {
                             AppConfig.bitmapCacheSize = it
@@ -220,7 +220,7 @@ fun OtherSection(actions: SectionActions) {
                         numberExit.open()
                     }
                 },
-                ValueRow(stringRes(R.string.image_retain_number), AppConfig.imageRetainNum.toString()) {
+                ValueRow(stringRes(R.string.image_retain_number), value = AppConfig.imageRetainNum.toString()) {
                     if (numberExit.canOpen) {
                         numberTarget = NumberTarget(R.string.image_retain_number, 0, 999, AppConfig.imageRetainNum) {
                             AppConfig.imageRetainNum = it
@@ -228,7 +228,7 @@ fun OtherSection(actions: SectionActions) {
                         numberExit.open()
                     }
                 },
-                ValueRow(stringRes(R.string.pre_download), AppConfig.preDownloadNum.toString()) {
+                ValueRow(stringRes(R.string.pre_download), value = AppConfig.preDownloadNum.toString()) {
                     if (numberExit.canOpen) {
                         numberTarget = NumberTarget(R.string.pre_download, 0, 9999, AppConfig.preDownloadNum) {
                             AppConfig.preDownloadNum = it
@@ -264,13 +264,13 @@ fun OtherSection(actions: SectionActions) {
                 ValueRow(stringRes(R.string.video_setting), stringRes(R.string.video_setting_summary)) {
                     actions.showVideoSettings()
                 },
-                ValueRow(stringRes(R.string.web_port_title), AppConfig.webPort.toString()) {
+                ValueRow(stringRes(R.string.web_port_title), value = AppConfig.webPort.toString()) {
                     if (numberExit.canOpen) {
                         numberTarget = NumberTarget(R.string.web_port_title, 1024, 60000, AppConfig.webPort) { AppConfig.webPort = it }
                         numberExit.open()
                     }
                 },
-                ValueRow(stringRes(R.string.mcp_port_title), AppConfig.mcpPort.toString()) {
+                ValueRow(stringRes(R.string.mcp_port_title), value = AppConfig.mcpPort.toString()) {
                     if (numberExit.canOpen) {
                         numberTarget = NumberTarget(R.string.mcp_port_title, 1024, 65530, AppConfig.mcpPort) { AppConfig.mcpPort = it }
                         numberExit.open()
@@ -288,7 +288,7 @@ fun OtherSection(actions: SectionActions) {
                 ValueRow(stringRes(R.string.clear_cache), stringRes(R.string.clear_cache_summary), danger = true) { vm.clearCache() },
                 ValueRow(stringRes(R.string.clear_webview_data), stringRes(R.string.clear_webview_data_summary), danger = true) { vm.clearWebViewData() },
                 ValueRow(stringRes(R.string.shrink_database), stringRes(R.string.shrink_database_summary), danger = true) { vm.shrinkDatabase() },
-                ValueRow(stringRes(R.string.threads_num_title), AppConfig.threadCount.toString()) {
+                ValueRow(stringRes(R.string.threads_num_title), value = AppConfig.threadCount.toString()) {
                     if (numberExit.canOpen) {
                         numberTarget = NumberTarget(R.string.threads_num_title, 1, 999, AppConfig.threadCount) { AppConfig.threadCount = it }
                         numberExit.open()
@@ -303,7 +303,7 @@ fun OtherSection(actions: SectionActions) {
                     actions.showDialog(CrashLogsDialog::class.java)
                 },
                 // 问题反馈：问题描述 + 诊断日志包分享 / 摘要拷贝（无后端，仅本地打包后走系统分享）。
-                ValueRow(stringRes(R.string.feedback_title)) {
+                ValueRow(stringRes(R.string.feedback_title), summary = stringRes(R.string.feedback_summary)) {
                     actions.showDialog(FeedbackDialog::class.java)
                 },
                 // core 词典辞书域：取词清洗预览（只读对照面板，不改既有查词链路）。
@@ -398,13 +398,13 @@ fun OtherSection(actions: SectionActions) {
                     }
                 },
                 // 迁移自旧关于页：三份合规文档（隐私协议 / 开源许可 / 免责声明，Q-280）。
-                ValueRow(stringRes(R.string.privacy_policy)) {
+                ValueRow(stringRes(R.string.privacy_policy), summary = stringRes(R.string.privacy_policy_summary)) {
                     actions.showMdAsset(R.string.privacy_policy, "privacyPolicy.md")
                 },
-                ValueRow(stringRes(R.string.license)) {
+                ValueRow(stringRes(R.string.license), summary = stringRes(R.string.license_summary)) {
                     actions.showMdAsset(R.string.license, "LICENSE.md")
                 },
-                ValueRow(stringRes(R.string.disclaimer)) {
+                ValueRow(stringRes(R.string.disclaimer), summary = stringRes(R.string.disclaimer_summary)) {
                     actions.showMdAsset(R.string.disclaimer, "disclaimer.md")
                 },
             ),

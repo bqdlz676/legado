@@ -17,12 +17,14 @@ private var toast: Toast? = null
 
 private var toastLegacy: Toast? = null
 
+@Deprecated("D-7 过渡保留：新代码请改用 InkToast 组件；旧调用待分批迁移", level = DeprecationLevel.WARNING)
 fun Context.toastOnUi(message: Int, duration: Int = Toast.LENGTH_SHORT) {
     toastOnUi(getString(message), duration)
 }
 
 @SuppressLint("InflateParams")
 @Suppress("DEPRECATION")
+@Deprecated("D-7 过渡保留：新代码请改用 InkToast 组件；旧调用待分批迁移", level = DeprecationLevel.WARNING)
 fun Context.toastOnUi(message: CharSequence?, duration: Int = Toast.LENGTH_SHORT) {
     runOnUI {
         kotlin.runCatching {
@@ -41,14 +43,17 @@ fun Context.toastOnUi(message: CharSequence?, duration: Int = Toast.LENGTH_SHORT
     }
 }
 
+@Deprecated("D-7 过渡保留：新代码请改用 InkToast 组件；旧调用待分批迁移", level = DeprecationLevel.WARNING)
 fun Context.longToastOnUi(message: Int) {
     toastOnUi(message, Toast.LENGTH_LONG)
 }
 
+@Deprecated("D-7 过渡保留：新代码请改用 InkToast 组件；旧调用待分批迁移", level = DeprecationLevel.WARNING)
 fun Context.longToastOnUi(message: CharSequence?) {
     toastOnUi(message, Toast.LENGTH_LONG)
 }
 
+@Deprecated("D-7 过渡保留：新代码请改用 InkToast 组件；旧调用待分批迁移", level = DeprecationLevel.WARNING)
 fun Context.longToastOnUiLegacy(message: CharSequence) {
     runOnUI {
         kotlin.runCatching {
@@ -63,10 +68,14 @@ fun Context.longToastOnUiLegacy(message: CharSequence) {
     }
 }
 
+@Deprecated("D-7 过渡保留：新代码请改用 InkToast 组件；旧调用待分批迁移", level = DeprecationLevel.WARNING)
 fun Fragment.toastOnUi(message: Int) = requireActivity().toastOnUi(message)
 
+@Deprecated("D-7 过渡保留：新代码请改用 InkToast 组件；旧调用待分批迁移", level = DeprecationLevel.WARNING)
 fun Fragment.toastOnUi(message: CharSequence) = requireActivity().toastOnUi(message)
 
+@Deprecated("D-7 过渡保留：新代码请改用 InkToast 组件；旧调用待分批迁移", level = DeprecationLevel.WARNING)
 fun Fragment.longToast(message: Int) = requireContext().longToastOnUi(message)
 
+@Deprecated("D-7 过渡保留：新代码请改用 InkToast 组件；旧调用待分批迁移", level = DeprecationLevel.WARNING)
 fun Fragment.longToast(message: CharSequence) = requireContext().longToastOnUi(message)

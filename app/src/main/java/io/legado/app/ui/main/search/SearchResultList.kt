@@ -5,6 +5,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,6 +29,10 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
@@ -141,6 +146,13 @@ private fun SearchResultRow(
                 },
             )
             .searchInkClickable(enabled = !blocking, onClick = onClick)
+            // B-11：读屏名称合并书名 / 作者 / 回源书源，角色按钮；不单独念徽记副本。
+            .semantics {
+                contentDescription = listOf(item.title, item.author, item.originName)
+                    .filter { it.isNotBlank() }
+                    .joinToString(" · ")
+                role = Role.Button
+            }
             // 长按打开换源半屏；阻塞态（加载 / 离线 / 失败）不响应，与点按同一禁用口径。
             .pointerInput(item.id, blocking) {
                 detectTapGestures(onLongPress = { if (!blocking) onOpenCompare() })
@@ -189,6 +201,7 @@ private fun SearchResultRow(
 
         val author = item.author.trim()
         val snippet = item.snippet.trim()
+        val origin = item.originName.trim()
         if (author.isNotEmpty() || snippet.isNotEmpty()) {
             Spacer(Modifier.height(4.dp))
             androidx.compose.foundation.text.BasicText(
@@ -200,6 +213,21 @@ private fun SearchResultRow(
                 ),
                 maxLines = 2,
             )
+        }
+        // B-7：回源书源徽记，副行下方窄字；多源结果可直接辨认出处，留空自隐。
+        if (origin.isNotEmpty()) {
+            Spacer(Modifier.height(4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.foundation.text.BasicText(
+                    text = origin,
+                    style = androidx.compose.ui.text.TextStyle(
+                        color = SearchTokens.TEXT_TERTIARY,
+                        fontFamily = InkFonts.composeFamily,
+                        fontSize = 10.sp,
+                    ),
+                    maxLines = 1,
+                )
+            }
         }
 
         Spacer(Modifier.height(10.dp))

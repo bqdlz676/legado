@@ -94,4 +94,19 @@ sealed interface B3SettingAction {
 
     /** 打开皮肤选择屏；选屏槽位由纯屏幕本地持有，宿主不渲染选屏本体。 */
     object OpenSkinPicker : B3SettingAction
+
+    /** 打开问题反馈弹窗（本地打包诊断包分享；无后端、不联网上传）。 */
+    object OpenFeedback : B3SettingAction
+
+    /** 手动检查更新：拉取更新清单，命中新版本挂起既有更新弹窗，否则 toast 提示已是最新。 */
+    object CheckUpdate : B3SettingAction
+
+    /** 展示 assets 内 Markdown 合规文档（隐私协议 / 开源许可 / 免责声明）；[asset] 文件名，[titleRes] 标题串。 */
+    data class OpenMdAsset(val asset: String, val titleRes: Int) : B3SettingAction
+
+    /**
+     * 高风险开关二次确认：[next] 为开启时先弹确认层，确认后才落盘 [key]；
+     * 关闭不拦截。屏幕层拦截本动作并挂确认弹层，确认回调内再发 [SwitchToggle]。
+     */
+    data class RequestSwitchConfirm(val key: String, val next: Boolean) : B3SettingAction
 }

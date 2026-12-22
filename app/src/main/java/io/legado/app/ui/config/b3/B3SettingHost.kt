@@ -6,10 +6,13 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.fragment.app.FragmentActivity
+import io.legado.app.R
 import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.audio.SfxMode
 import io.legado.app.audio.SfxModePrefStore
@@ -17,20 +20,29 @@ import io.legado.app.audio.SfxPlaybackWiring
 import io.legado.app.audio.VolumeTriStateBridge
 import io.legado.app.audio.sfx.SfxPlaybackEntry
 import io.legado.app.audio.sfx.SfxPlaybackHint
+import io.legado.app.constant.AppConst
+import io.legado.app.constant.AppLog
 import io.legado.app.constant.PreferKey
+import io.legado.app.help.UpdateChecker
+import io.legado.app.help.UpdateManifest
 import io.legado.app.help.SystemClockPort
 import io.legado.app.help.cloudread.CloudReadSync
 import io.legado.app.help.cloudread.CloudReadSyncStatus
+import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.No3DRuntimeState
 import io.legado.app.help.config.NoParticleRuntimeState
+import io.legado.app.ui.about.FeedbackDialog
+import io.legado.app.ui.about.UpdateCheckDialog
 import io.legado.app.ui.book.read.sharecard.ShareCardSettings
 import io.legado.app.ui.config.sound.rememberSfxRingerMode
 import io.legado.app.ui.main.search.SettingHintBridge
 import io.legado.app.ui.map.astro.SkyActivity
 import io.legado.app.ui.map.replay.ReplayActivity
+import io.legado.app.ui.widget.dialog.TextDialog
 import io.legado.app.utils.putPrefBoolean
 import io.legado.app.utils.putPrefInt
 import io.legado.app.utils.putPrefString
+import kotlinx.coroutines.launch
 
 /**
  * B3 设置页宿主桥接层：读 SharedPreferences / 系统服务 / 静态状态组装 [B3SettingUiState]，
@@ -49,6 +61,11 @@ fun B3SettingHost(
 ) {
     val context = LocalContext.current
     val actions = rememberB3SettingActions()
+    val scope = rememberCoroutineScope()
+
+    // B-2 / B-16：检查更新在途态与新版本清单；命中新版本挂既有 UpdateCheckDialog，否则 toast 已是最新。
+    var checkingUpdate by remember { mutableStateOf(false) }
+    var updateManifest by remember { mutableStateOf<UpdateManifest?>(null) }
 
     // ── 偏好读取（桥监听重组：键位变更后本层重读并刷新下发 state）──
     val themeMode = rememberB3String(PreferKey.themeMode, "0") ?: "0"
@@ -214,6 +231,56 @@ fun B3SettingHost(
                 context.startActivity(Intent(context, ReplayActivity::class.java))
             }
 
+            is B3SettingAction.OpenFeedback -> {
+                // 反馈弹窗为既有 DialogFragment；宿主 Activity 须为 FragmentActivity，否则收口 toast 不崩。
+                runCatching {
+                    (context as? FragmentActivity)?.supportFragmentManager
+                        ?.let { fm -> FeedbackDialog().show(fm, FeedbackDialog::class.java.simpleName) }
+                }.onFailure { e ->
+                    AppLog.put("问题反馈弹窗拉起失败", e)
+                    actions.toast(context.getString(R.string.tip_cannot_jump_setting_page))
+                }
+            }
+
+            is B3SettingAction.CheckUpdate -> {
+                val url = AppConfig.updateCheckUrl.trim()
+                when {
+                    checkingUpdate -> Unit
+                    url.isBlank() -> actions.toast(context.getString(R.string.update_source_not_configured))
+                    else -> {
+                        checkingUpdate = true
+                        scope.launch {
+                            runCatching { UpdateChecker.fetch(url) }
+                                .onSuccess { manifest ->
+                                    if (UpdateChecker.isNewer(manifest, AppConst.appInfo.versionCode)) {
+                                        updateManifest = manifest
+                                    } else {
+                                        actions.toast(context.getString(R.string.update_already_latest))
+                                    }
+                                }
+                                .onFailure { e ->
+                                    AppLog.put("手动检查更新失败", e)
+                                    actions.toast(context.getString(R.string.update_check_failed))
+                                }
+                            checkingUpdate = false
+                        }
+                    }
+                }
+            }
+
+            is B3SettingAction.OpenMdAsset -> {
+                // 合规文档：读取 assets 内 MD 后走既有 TextDialog（MD 模式），与旧关于页同一渲染通道。
+                runCatching {
+                    val md = String(context.assets.open(action.asset).readBytes())
+                    val dialog = TextDialog(context.getString(action.titleRes), md, TextDialog.Mode.MD)
+                    (context as? FragmentActivity)?.supportFragmentManager
+                        ?.let { fm -> dialog.show(fm, action.asset) }
+                }.onFailure { e ->
+                    AppLog.put("合规文档打开失败: ${action.asset}", e)
+                    actions.toast(context.getString(R.string.tip_cannot_jump_setting_page))
+                }
+            }
+
             // 三族面板与皮肤选屏槽位由纯屏幕本地拦截；宿主无需侧效，分支留空以保持 when 穷尽。
             is B3SettingAction.OpenReaderCorePanel,
             is B3SettingAction.OpenBackupToolPanel,
@@ -228,6 +295,13 @@ fun B3SettingHost(
         modifier = modifier,
         reduceMotion = reduceMotion,
     )
+
+    updateManifest?.let { manifest ->
+        UpdateCheckDialog(
+            manifest = manifest,
+            onDismiss = { updateManifest = null },
+        )
+    }
 }
 
 /** 主题模式值 → 外观变体：0 跟随 / 1 亮色落 DEFAULT；2 暗色落 DARK；3 墨水屏落 EINK。 */

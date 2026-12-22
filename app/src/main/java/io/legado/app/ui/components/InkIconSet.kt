@@ -108,6 +108,7 @@ object InkIconSet {
     @DrawableRes val TOPIC_MARX = R.drawable.ic_topic_marx
     @DrawableRes val STATE_EMPTY = R.drawable.ic_state_empty
     @DrawableRes val STATE_NOTFOUND = R.drawable.ic_state_notfound
+    @DrawableRes val STATE_OFFLINE = R.drawable.ic_state_offline
 
     /**
      * 组装：界面按域取一组图标。
@@ -141,7 +142,7 @@ object InkIconSet {
     val ALL: List<Int> = NAME_CATEGORIES + PAINT_TOOLS + MAP_MODES + GLOBE_LAYERS +
         AUDIO_STATES + POPUP_ACTIONS + SIM_CONTROLS + FILE_TYPES + SYSTEM_COLORS +
         listOf(ANNOTATE, SYNC, THEME_SWATCH, TOGGLE_LAYOUT, TOPIC_BATTLE, TOPIC_MARX,
-            STATE_EMPTY, STATE_NOTFOUND)
+            STATE_EMPTY, STATE_NOTFOUND, STATE_OFFLINE)
 
     /** 别名锚点：不计入 [ALL]（图形与既有文件重复，去重断言不纳入），仅保证别名 R 条目有代码引用。 */
     val ALIAS_REFS: List<Int> = listOf(SIM_LAYERS, SIM_BGM)

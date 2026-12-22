@@ -12,8 +12,10 @@ import java.io.File
 /**
  * 首启三步速览 · 守卫测试（纯 JVM，不引 Android / Compose 运行时）。
  *
- * 钉住四类事实：三步模型条目与主位齐备、首启判定纯函数双向、偏好键常量落盘、宿主文案与动作
+ * 钉住四类事实：三步模型条目与主位齐备、首启判定纯函数双向、偏好键常量落盘、宿主动作与资源引用
  * 静态存在；模型层源码不得反向依赖 Android / Compose。
+ *
+ * 文案口径：标题 / 说明 / 按钮词全部在 strings 资源收口，模型层只存主位键，宿主按键取串。
  */
 class OnboardingGuardTest {
 
@@ -42,10 +44,9 @@ class OnboardingGuardTest {
             listOf(OnboardingFocus.BOOKSHELF, OnboardingFocus.READER, OnboardingFocus.MAP),
             focuses,
         )
-        OnboardingGuide.steps.forEach { step ->
-            assertTrue("标题不得为空：$step", step.title.isNotBlank())
-            assertTrue("说明文案不得为空：$step", step.description.isNotBlank())
-        }
+        // 模型层只存主位键；标题 / 说明文案由宿主按资源取，模型内不得持有可见字段或字面量
+        assertFalse("模型层不得声明 title 字段", modelSource.contains("val title"))
+        assertFalse("模型层不得声明 description 字段", modelSource.contains("val description"))
     }
 
     @Test
@@ -65,14 +66,12 @@ class OnboardingGuardTest {
     @Test
     fun hostDeclaresCopySkipAndFinishActions() {
         assertTrue("宿主必须装配 OnboardingGuideScreen", hostSource.contains("OnboardingGuideScreen("))
-        assertTrue("宿主必须有跳过动作", hostSource.contains("跳过"))
-        assertTrue("宿主必须有上一步动作", hostSource.contains("上一步"))
-        assertTrue("宿主必须有下一步动作", hostSource.contains("下一步"))
-        assertTrue("宿主必须有完成动作", hostSource.contains("完成"))
+        // B-17：按钮文案已外置 strings 资源；断言改为钉住动作槽位绑定的资源键，不再断言中文字面量。
+        assertTrue("宿主必须有跳过动作", hostSource.contains("R.string.onboarding_skip"))
+        assertTrue("宿主必须有上一步动作", hostSource.contains("R.string.onboarding_back"))
+        assertTrue("宿主必须有下一步动作", hostSource.contains("R.string.onboarding_next"))
+        assertTrue("宿主必须有完成动作", hostSource.contains("R.string.onboarding_finish"))
         assertTrue("宿主必须挂收口回调 onComplete", hostSource.contains("onComplete"))
-        OnboardingGuide.steps.forEach { step ->
-            assertTrue("宿主必须带出标题：${step.title}", hostSource.contains(step.title))
-        }
     }
 
     @Test

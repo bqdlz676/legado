@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -123,12 +124,14 @@ private fun PrivacyConsentScreen(
     onShowPolicy: () -> Unit,
 ) {
     var checked by remember { mutableStateOf(false) }
+    val context = LocalContext.current
     val palette = LocalSkin.current.palette
     val title = stringResource(R.string.privacy_consent_title)
     val viewFullLabel = stringResource(R.string.privacy_consent_view_full)
     val checkboxLabel = stringResource(R.string.privacy_consent_checkbox)
     val agreeLabel = stringResource(R.string.privacy_consent_agree)
     val declineLabel = stringResource(R.string.privacy_consent_decline)
+    val declineHint = stringResource(R.string.privacy_consent_decline_hint)
 
     Box(
         modifier = Modifier
@@ -198,8 +201,22 @@ private fun PrivacyConsentScreen(
                     contentDescription = agreeLabel,
                     enabled = checked,
                     onClick = onAgree,
+                    onDisabled = { context.toastOnUi(R.string.privacy_consent_check_required) },
                 )
             }
+
+            Spacer(Modifier.height(ComponentTokens.spaceSm))
+
+            BasicText(
+                text = declineHint,
+                style = TypographyTokens.toTextStyle(
+                    TypographyTokens.BODY,
+                    Color(palette.textTertiary),
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { this.contentDescription = declineHint },
+            )
         }
     }
 }
@@ -335,13 +352,14 @@ private fun GhostConsentButton(
     }
 }
 
-/** 主要动作：暖金底墨字；未勾选时置灰且不响应点击。 */
+/** 主要动作：暖金底墨字；未勾选时置灰，点按提示先勾选。 */
 @Composable
 private fun PrimaryConsentButton(
     label: String,
     contentDescription: String,
     enabled: Boolean,
     onClick: () -> Unit,
+    onDisabled: () -> Unit = {},
 ) {
     val palette = LocalSkin.current.palette
     Box(
@@ -352,7 +370,7 @@ private fun PrimaryConsentButton(
                 if (enabled) Color(palette.gold1) else Color(palette.paperRaised),
             )
             .semantics { this.contentDescription = contentDescription }
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable { if (enabled) onClick() else onDisabled() }
             .padding(
                 horizontal = ComponentTokens.spaceLg,
                 vertical = ComponentTokens.spaceSm,

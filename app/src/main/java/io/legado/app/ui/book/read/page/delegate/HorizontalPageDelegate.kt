@@ -1,10 +1,15 @@
 package io.legado.app.ui.book.read.page.delegate
 
 import android.view.MotionEvent
+import android.view.VelocityTracker
+import io.legado.app.ui.book.read.ink.ReaderLayoutPolicy
 import io.legado.app.ui.book.read.page.ReadView
 import io.legado.app.ui.book.read.page.entities.PageDirection
 import io.legado.app.utils.canvasrecorder.CanvasRecorderFactory
 import io.legado.app.utils.screenshot
+
+/** A-2：速度追踪器计算单位（px/s），与阈值 [ReaderLayoutPolicy.FLING_VELOCITY_PX_S] 同口径。 */
+private const val VELOCITY_UNIT_PX_S: Int = 1000
 
 abstract class HorizontalPageDelegate(readView: ReadView) : PageDelegate(readView) {
 
@@ -12,6 +17,10 @@ abstract class HorizontalPageDelegate(readView: ReadView) : PageDelegate(readVie
     protected var prevRecorder = CanvasRecorderFactory.create()
     protected var nextRecorder = CanvasRecorderFactory.create()
     private val slopSquare get() = readView.pageSlopSquare2
+
+    // A-2：松手速度追踪器；DOWN 重置、移动累计、抬起算速度，供子类按「位移或速度」双口径判定翻页。
+    private val velocityTracker: VelocityTracker = VelocityTracker.obtain()
+    private var lastFlingVelocityX: Float = 0f
 
     override fun setDirection(direction: PageDirection) {
         super.setDirection(direction)
@@ -47,15 +56,35 @@ abstract class HorizontalPageDelegate(readView: ReadView) : PageDelegate(readVie
         when (event.action) {
             MotionEvent.ACTION_DOWN -> {
                 abortAnim()
+                velocityTracker.clear()
+                velocityTracker.addMovement(event)
             }
 
             MotionEvent.ACTION_MOVE -> {
+                velocityTracker.addMovement(event)
                 onScroll(event)
             }
 
             MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_UP -> {
+                velocityTracker.addMovement(event)
+                velocityTracker.computeCurrentVelocity(VELOCITY_UNIT_PX_S)
+                lastFlingVelocityX = velocityTracker.xVelocity
                 onAnimStart(readView.defaultAnimationSpeed)
             }
+        }
+    }
+
+    /** A-2：最近一次抬起的水平速度（px/s）；子类松手判定据此补速度维度。 */
+    protected fun flingVelocityX(): Float = lastFlingVelocityX
+
+    /** A-2：速度是否过甩动阈值（方向与当前翻页方向一致才计为有效翻页甩动）。 */
+    protected fun isFlingTurn(): Boolean {
+        val vx = lastFlingVelocityX
+        if (kotlin.math.abs(vx) < ReaderLayoutPolicy.FLING_VELOCITY_PX_S) return false
+        return when (mDirection) {
+            PageDirection.NEXT -> vx < 0f
+            PageDirection.PREV -> vx > 0f
+            else -> false
         }
     }
 
@@ -169,6 +198,7 @@ abstract class HorizontalPageDelegate(readView: ReadView) : PageDelegate(readVie
         prevRecorder.recycle()
         curRecorder.recycle()
         nextRecorder.recycle()
+        velocityTracker.recycle()
     }
 
 }

@@ -21,6 +21,7 @@ import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import io.legado.app.R
 import io.legado.app.base.BaseDialogFragment
+import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.BookMemo
 import io.legado.app.databinding.DialogBookMemoBinding
@@ -228,7 +229,8 @@ class BookMemoDialog : BaseDialogFragment(R.layout.dialog_book_memo) {
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                toastOnUi(getString(R.string.book_memo_save_failed, error.localizedMessage.orEmpty()))
+                AppLog.put("备忘保存失败", error)
+                toastOnUi(getString(R.string.book_memo_save_failed))
             } finally {
                 saving = false
                 if (view != null) updateControls()

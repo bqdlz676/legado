@@ -30,7 +30,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.legado.app.help.annot.ANNOTATION_BAR_FADE_MS
 import io.legado.app.ui.book.read.ink.InkIconButton
 import io.legado.app.ui.components.ComponentTokens
@@ -52,19 +51,19 @@ import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 // ── 度量常量（既有 token 无对应档位，集中在此具名并注释，不在调用处写裸 dp / sp） ──
 
-/** 注释条高度 40dp：规格 §8「毛玻璃底 40dp 高」；组件库高度阶梯无此窄条档。 */
+/** 注释条高度 40dp：规格 §8「毛玻璃底 40dp 高」；组件库高度阶梯无此窄条档，保留具名私有。 */
 private val AnnotationBarHeight: Dp = 40.dp
 
-/** 条体注文字号 12sp：规格 §8「12sp 墨色」；正文字号走 BODY 族，只覆盖字号。 */
-private val AnnotationBarTextSize: TextUnit = 12.sp
+/** 条体注文字号：转发组件库 fontSize12 档，不在本件另写 sp 字面量。 */
+private val AnnotationBarTextSize: TextUnit = ComponentTokens.fontSize12
 
-/** 图标单字标签字号：对齐顶栏既有 13sp 标签档（见 InkReaderChrome.BarLabel）。 */
-private val AnnotationIconTextSize: TextUnit = 13.sp
+/** 图标单字标签字号：转发组件库 fontSize13 档（对齐顶栏既有 13sp 标签档）。 */
+private val AnnotationIconTextSize: TextUnit = ComponentTokens.fontSize13
 
-/** 面板条目勾选圆点直径。 */
-private val AnnotationDotSize: Dp = 8.dp
+/** 面板条目勾选圆点直径：转发组件库 spaceMd（8dp）间距档。 */
+private val AnnotationDotSize: Dp = ComponentTokens.spaceMd
 
-/** 面板最大宽度：长注本名不顶破屏心。 */
+/** 面板最大宽度：长注本名不顶破屏心；组件库宽度阶梯无此窄面板档，保留具名私有。 */
 private val AnnotationPanelMaxWidth: Dp = 168.dp
 
 /**

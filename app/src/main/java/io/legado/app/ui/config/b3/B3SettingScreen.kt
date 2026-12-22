@@ -28,14 +28,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.legado.app.R
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
+import io.legado.app.constant.PreferKey
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.card.CardTextFit
 import io.legado.app.ui.card.CardTokens
@@ -105,6 +108,11 @@ fun B3SettingScreen(
     // 器谱二级页覆盖层：行点击置 true，返回回调置 false；不新增底部标签、不新增路由。
     var showCodex by remember { mutableStateOf(false) }
 
+    // B-9：高风险开关确认层文案（组合层取值后交普通闭包，不在非组合 lambda 内调 stringResource）。
+    val certConfirmTitle = stringResource(R.string.trust_all_certs)
+    val certConfirmMessage = stringResource(R.string.trust_all_certs_confirm)
+    val confirmOkLabel = stringResource(R.string.ok)
+
     // B29 收口（Q466 / F-1）：文本 / 数字 / 单选 / 确认四类弹层各持独立槽位与一份两段式离场控制器。
     // 阶段机链路委托 config 域 SheetExitController → NoteDialogExitGate → B30 SheetExitPhaseGate，
     // b3 包内不造第二份枚举 / 守卫 / 派生表达式；四槽位互不串阶段（与 OtherSection 同口径）。
@@ -122,17 +130,6 @@ fun B3SettingScreen(
     var backupToolRoute by remember { mutableStateOf<BackupToolRoute?>(null) }
     var diagRoute by remember { mutableStateOf<DiagnosticPanelRoute?>(null) }
     var skinPickerOpen by remember { mutableStateOf(false) }
-
-    // 面板导航与器谱覆盖层属屏幕本地 UI 态；其余动作原样下发宿主桥。
-    val screenDispatch: (B3SettingAction) -> Unit = { action ->
-        when (action) {
-            is B3SettingAction.OpenReaderCorePanel -> readerCoreRoute = action.route
-            is B3SettingAction.OpenBackupToolPanel -> backupToolRoute = action.route
-            is B3SettingAction.OpenDiagPanel -> diagRoute = action.route
-            is B3SettingAction.OpenSkinPicker -> skinPickerOpen = true
-            else -> onAction(action)
-        }
-    }
 
     val openTarget: (B3SheetTarget) -> Unit = { target ->
         // 先过 canOpen 闸：离场动画播放中不叠同类新弹层；放行后再登记槽位、open() 回在场段。
@@ -174,6 +171,26 @@ fun B3SettingScreen(
             is B3SheetTarget.FontsizeLadder -> Unit
         }
     }
+
+    // 面板导航与器谱覆盖层属屏幕本地 UI 态；其余动作原样下发宿主桥。
+    val screenDispatch: (B3SettingAction) -> Unit = { action ->
+        when (action) {
+            is B3SettingAction.OpenReaderCorePanel -> readerCoreRoute = action.route
+            is B3SettingAction.OpenBackupToolPanel -> backupToolRoute = action.route
+            is B3SettingAction.OpenDiagPanel -> diagRoute = action.route
+            is B3SettingAction.OpenSkinPicker -> skinPickerOpen = true
+            is B3SettingAction.RequestSwitchConfirm -> openTarget(
+                B3SheetTarget.Confirm(
+                    title = if (action.key == PreferKey.trustAllCerts) certConfirmTitle else "确认开启",
+                    message = if (action.key == PreferKey.trustAllCerts) certConfirmMessage else "开启后可能影响安全与兼容性，确认开启？",
+                    confirmLabel = confirmOkLabel,
+                    onConfirm = { onAction(B3SettingAction.SwitchToggle(action.key, action.next)) },
+                ),
+            )
+            else -> onAction(action)
+        }
+    }
+
 
     val openPanel: (ReaderCorePanelRoute) -> Unit = { readerCoreRoute = it }
     val openBackupTool: (BackupToolRoute) -> Unit = { backupToolRoute = it }
@@ -395,7 +412,13 @@ private fun B3RowCard(
                 value = row.summary,
                 checked = checked,
                 onCheckedChange = { next ->
-                    onAction(B3SettingAction.SwitchToggle(row.key, next))
+                    // B-9：高风险开关翻到开启先交确认层；关闭与普通开关直接落盘。
+                    val action = if (row.confirmEnable && next) {
+                        B3SettingAction.RequestSwitchConfirm(row.key, next)
+                    } else {
+                        B3SettingAction.SwitchToggle(row.key, next)
+                    }
+                    onAction(action)
                     row.onChange?.invoke(next)
                 },
                 showDivider = showDivider,

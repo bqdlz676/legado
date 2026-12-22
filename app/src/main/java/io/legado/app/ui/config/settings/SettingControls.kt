@@ -39,6 +39,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -285,6 +289,8 @@ fun SettingRowShell(
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .then(gesture.modifier)
+            // B-11：可点行补按钮角色；读屏名称由标题 / 副标题文字承担，不在此重复念副本。
+            .semantics { if (onClick != null) role = Role.Button }
             .padding(horizontal = 20.dp, vertical = ComponentTokens.spaceLg)
             .alpha(if (enabled) 1f else ComponentTokens.disabledAlpha),
         verticalAlignment = Alignment.CenterVertically,
@@ -386,6 +392,7 @@ fun InkSwitch(
     enabled: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    label: String? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val palette = LocalSkin.current.palette
@@ -409,6 +416,10 @@ fun InkSwitch(
             .size(46.dp, 28.dp)
             .clip(RoundedCornerShape(ComponentTokens.pillRadius))
             .background(trackColor)
+            .semantics {
+                role = Role.Switch
+                label?.let { contentDescription = it }
+            }
             .pointerInput(enabled) {
                 detectTapGestures { if (enabled) onCheckedChange(!checked) }
             },

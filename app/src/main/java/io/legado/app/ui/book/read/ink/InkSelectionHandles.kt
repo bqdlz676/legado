@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -153,11 +154,23 @@ private fun SelectionHandle(
             },
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
+            // A-4：水滴形手柄——圆头 + 指向被选字位的短茎；起点茎偏左下、终点茎偏右下，
+            // 方向随 isStart 派生。热区仍为外层 48dp 命中圆，视觉半径沿用既有下限 / 上限夹取口径。
+            val headR = visualRadiusPx
+            val headCenter = Offset(hitRadiusPx, hitRadiusPx - headR * 0.2f)
             drawCircle(
                 color = InkTokens.TEXT_ACCENT,
-                radius = visualRadiusPx,
-                center = Offset(hitRadiusPx, hitRadiusPx),
+                radius = headR,
+                center = headCenter,
             )
+            val stemTipX = hitRadiusPx + (if (isStart) -headR * 0.35f else headR * 0.35f)
+            val stem = Path().apply {
+                moveTo(hitRadiusPx - headR * 0.55f, headCenter.y + headR * 0.55f)
+                lineTo(hitRadiusPx + headR * 0.55f, headCenter.y + headR * 0.55f)
+                lineTo(stemTipX, hitRadiusPx + headR * 1.15f)
+                close()
+            }
+            drawPath(stem, color = InkTokens.TEXT_ACCENT)
         }
     }
 }

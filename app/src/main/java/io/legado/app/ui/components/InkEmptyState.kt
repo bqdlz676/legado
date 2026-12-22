@@ -17,9 +17,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.contract.ComponentVisualState
 
@@ -41,7 +42,14 @@ fun InkEmptyState(
     onAction: () -> Unit = {},
 ) {
     val effectiveOffline = offline || state == ComponentVisualState.OFFLINE
-    val guide = message.ifBlank { if (effectiveOffline) "当前离线，展示缓存内容" else "暂无内容" }
+    val effectiveError = state == ComponentVisualState.ERROR
+    val guide = message.ifBlank {
+        when {
+            effectiveError -> stringResource(R.string.empty_error)
+            effectiveOffline -> stringResource(R.string.empty_offline)
+            else -> stringResource(R.string.empty_default)
+        }
+    }
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -49,17 +57,21 @@ fun InkEmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        EmptyIcon(offline = effectiveOffline, compact = compact)
+        EmptyIcon(offline = effectiveOffline, error = effectiveError, compact = compact)
         Spacer(Modifier.height(if (compact) 10.dp else 16.dp))
         androidx.compose.foundation.text.BasicText(
             text = guide,
             style = TextStyle(
                 color = ComponentTokens.textTertiary,
-                fontSize = if (compact) 13.sp else 14.sp,
+                fontSize = if (compact) ComponentTokens.fontSize13 else ComponentTokens.fontSize14,
                 fontFamily = InkFonts.composeFamily,
             ),
         )
-        val label = actionLabel ?: if (effectiveOffline) "重试" else null
+        val label = actionLabel ?: when {
+            effectiveError -> stringResource(R.string.empty_error)
+            effectiveOffline -> stringResource(R.string.empty_action_retry)
+            else -> null
+        }
         if (!label.isNullOrBlank()) {
             Spacer(Modifier.height(14.dp))
             InkButton(
@@ -70,14 +82,14 @@ fun InkEmptyState(
                 state = state,
                 // B17 分闸：重试是离线恢复入口，独立于容器 OFFLINE 禁点闸放行自身点击；
                 // 契约 OFFLINE 本体 eventsAllowed=false 的全局语义不动，EMPTY 态本就放行。
-                standaloneInteractive = effectiveOffline,
+                standaloneInteractive = effectiveOffline || effectiveError,
             )
         }
     }
 }
 
 @Composable
-private fun EmptyIcon(offline: Boolean, compact: Boolean) {
+private fun EmptyIcon(offline: Boolean, error: Boolean, compact: Boolean) {
     val iconSize = if (compact) 44.dp else 64.dp
     Box(
         Modifier
@@ -105,6 +117,14 @@ private fun EmptyIcon(offline: Boolean, compact: Boolean) {
                 // 离线：古铜小环
                 drawCircle(
                     color = ComponentTokens.brandCopper,
+                    radius = if (compact) 12f else 16f,
+                    center = Offset(cx, cy),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5f),
+                )
+            } else if (error) {
+                // 错误：朱砂小环（失败 / 不可用专用档）
+                drawCircle(
+                    color = ComponentTokens.textAccent,
                     radius = if (compact) 12f else 16f,
                     center = Offset(cx, cy),
                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5f),

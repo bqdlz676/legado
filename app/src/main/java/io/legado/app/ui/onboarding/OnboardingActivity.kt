@@ -30,10 +30,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.legado.app.R
 import io.legado.app.help.config.AppConfig
+import io.legado.app.help.onboarding.OnboardingFocus
 import io.legado.app.help.onboarding.OnboardingGuide
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.contract.ComponentSystemParams
@@ -98,6 +101,22 @@ fun OnboardingGuideScreen(
     val safeIndex = currentIndex.coerceIn(0, steps.lastIndex)
     val step = OnboardingGuide.stepAt(safeIndex)
     val palette = LocalSkin.current.palette
+    val titleRes = when (step.focus) {
+        OnboardingFocus.BOOKSHELF -> R.string.onboarding_step_bookshelf_title
+        OnboardingFocus.READER -> R.string.onboarding_step_reader_title
+        OnboardingFocus.MAP -> R.string.onboarding_step_map_title
+    }
+    val descRes = when (step.focus) {
+        OnboardingFocus.BOOKSHELF -> R.string.onboarding_step_bookshelf_desc
+        OnboardingFocus.READER -> R.string.onboarding_step_reader_desc
+        OnboardingFocus.MAP -> R.string.onboarding_step_map_desc
+    }
+    val title = stringResource(titleRes)
+    val description = stringResource(descRes)
+    val skipLabel = stringResource(R.string.onboarding_skip)
+    val backLabel = stringResource(R.string.onboarding_back)
+    val nextLabel = stringResource(R.string.onboarding_next)
+    val finishLabel = stringResource(R.string.onboarding_finish)
 
     Box(
         modifier = modifier
@@ -122,8 +141,8 @@ fun OnboardingGuideScreen(
                 horizontalArrangement = Arrangement.End,
             ) {
                 GhostActionButton(
-                    label = SKIP_LABEL,
-                    contentDescription = "跳过引导",
+                    label = stringResource(R.string.onboarding_skip),
+                    contentDescription = stringResource(R.string.onboarding_skip_desc),
                     onClick = onComplete,
                 )
             }
@@ -131,12 +150,12 @@ fun OnboardingGuideScreen(
             Spacer(Modifier.weight(1f))
 
             BasicText(
-                text = step.title,
+                text = title,
                 style = TypographyTokens.toTextStyle(
                     TypographyTokens.TITLE,
                     Color(palette.textPrimary),
                 ),
-                modifier = Modifier.semantics { contentDescription = step.title },
+                modifier = Modifier.semantics { contentDescription = title },
             )
 
             Spacer(Modifier.height(ComponentTokens.spaceLg))
@@ -145,9 +164,9 @@ fun OnboardingGuideScreen(
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs),
-                modifier = Modifier.semantics { contentDescription = step.description },
+                modifier = Modifier.semantics { contentDescription = description },
             ) {
-                step.description.filter { !it.isWhitespace() }.forEach { char ->
+                description.filter { !it.isWhitespace() }.forEach { char ->
                     BasicText(
                         text = char.toString(),
                         style = TypographyTokens.toTextStyle(
@@ -175,8 +194,8 @@ fun OnboardingGuideScreen(
             ) {
                 if (safeIndex > 0) {
                     GhostActionButton(
-                        label = BACK_LABEL,
-                        contentDescription = "上一步",
+                        label = stringResource(R.string.onboarding_back),
+                        contentDescription = stringResource(R.string.onboarding_back_desc),
                         onClick = { currentIndex = safeIndex - 1 },
                     )
                 } else {
@@ -184,14 +203,14 @@ fun OnboardingGuideScreen(
                 }
                 if (safeIndex < steps.lastIndex) {
                     PrimaryActionButton(
-                        label = NEXT_LABEL,
-                        contentDescription = "下一步",
+                        label = stringResource(R.string.onboarding_next),
+                        contentDescription = stringResource(R.string.onboarding_next_desc),
                         onClick = { currentIndex = safeIndex + 1 },
                     )
                 } else {
                     PrimaryActionButton(
-                        label = FINISH_LABEL,
-                        contentDescription = "完成引导",
+                        label = stringResource(R.string.onboarding_finish),
+                        contentDescription = stringResource(R.string.onboarding_finish_desc),
                         onClick = onComplete,
                     )
                 }
@@ -311,8 +330,3 @@ private fun Modifier.detectSwipe(
 }
 
 private const val SWIPE_THRESHOLD_PX = 48
-
-private const val SKIP_LABEL = "跳过"
-private const val BACK_LABEL = "上一步"
-private const val NEXT_LABEL = "下一步"
-private const val FINISH_LABEL = "完成"

@@ -1,5 +1,6 @@
 package io.legado.app.ui.config.b3
 
+import io.legado.app.R
 import io.legado.app.audio.SfxMode
 import io.legado.app.constant.PreferKey
 import io.legado.app.ui2.skin.model.SkinId
@@ -474,6 +475,51 @@ internal fun b3SettingGroups(
                     },
                 ),
             ) + b3DiagPanelRows(openDiagPanel),
+        ),
+        // ── 关于与合规：反馈 / 检查更新 / 证书校验 / 三份合规文档；旧 OtherSection 链路上的同一批入口在现役壳可达（B-1 / B-2 / B-16）。
+        B3SettingGroup(
+            title = "关于与合规",
+            rows = listOf(
+                B3ValueRow(
+                    title = "问题反馈",
+                    summary = "描述问题并附诊断包分享，便于排查",
+                    keywords = listOf("feedback", "反馈", "问题"),
+                    onClick = { dispatch(B3SettingAction.OpenFeedback) },
+                ),
+                B3ValueRow(
+                    title = "检查更新",
+                    summary = "检查应用是否有新版本",
+                    keywords = listOf("update", "更新", "版本"),
+                    onClick = { dispatch(B3SettingAction.CheckUpdate) },
+                ),
+                B3SwitchRow(
+                    key = PreferKey.trustAllCerts,
+                    title = "信任所有证书",
+                    summary = "开启后放宽 TLS 证书与主机名校验，兼容使用自签证书的旧书源；存在中间人攻击风险，仅在确有需要时开启。",
+                    def = false,
+                    keywords = listOf("tls", "证书", "https", "trust"),
+                    // B-9：高风险开关，翻到开启先经确认层二次拦截。
+                    confirmEnable = true,
+                ),
+                B3ValueRow(
+                    title = "用户隐私与协议",
+                    summary = "用户信息与权限使用约定",
+                    keywords = listOf("privacy", "隐私", "协议"),
+                    onClick = { dispatch(B3SettingAction.OpenMdAsset("privacyPolicy.md", R.string.privacy_policy)) },
+                ),
+                B3ValueRow(
+                    title = "开源许可",
+                    summary = "第三方开源协议与声明",
+                    keywords = listOf("license", "开源", "许可"),
+                    onClick = { dispatch(B3SettingAction.OpenMdAsset("LICENSE.md", R.string.license)) },
+                ),
+                B3ValueRow(
+                    title = "免责声明",
+                    summary = "应用使用风险与责任说明",
+                    keywords = listOf("disclaimer", "免责", "声明"),
+                    onClick = { dispatch(B3SettingAction.OpenMdAsset("disclaimer.md", R.string.disclaimer)) },
+                ),
+            ),
         ),
     )
 }

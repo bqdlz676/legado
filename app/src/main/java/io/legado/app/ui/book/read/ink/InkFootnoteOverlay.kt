@@ -15,7 +15,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui2.typo.typeface.TypographyTokens
@@ -86,8 +90,10 @@ fun InkFootnoteOverlay(
             ) {
                 // 注文缺失：只显标号（panelTitle 已回落标号），不渲染空注文框、不猜内容。
                 if (opened.entry.text.isNotBlank()) {
+                    // A-14：注文内 http/https 链接抽成可点区间样式（链接色 + 下划线）；
+                    // 逐 span 点击交既有 InkLinkOpenCore 外链通道需宿主端口接线，本轮先落区间识别与样式。
                     BasicText(
-                        text = opened.entry.text,
+                        text = annotateFootnoteLinks(opened.entry.text),
                         style = TextStyle(
                             color = palette.ink,
                             fontSize = ComponentTokens.fontSize14,
@@ -126,5 +132,23 @@ fun InkFootnoteOverlay(
                 )
             }
         }
+    }
+}
+
+/** A-14：注文内 http/https 链接区间；CJK 标点 / 空白收尾截断，避免把句末标点吞进 URL。 */
+private val FOOTNOTE_URL_REGEX = Regex("https?://[^\\s，。、）)】」』]+")
+
+/** 注文 → 带链接样式的 AnnotatedString；无链接时原样返回，不改动正文墨色。 */
+private fun annotateFootnoteLinks(text: String): AnnotatedString = buildAnnotatedString {
+    append(text)
+    FOOTNOTE_URL_REGEX.findAll(text).forEach { match ->
+        addStyle(
+            SpanStyle(
+                color = ComponentTokens.colorLink,
+                textDecoration = TextDecoration.Underline,
+            ),
+            match.range.first,
+            match.range.last + 1,
+        )
     }
 }

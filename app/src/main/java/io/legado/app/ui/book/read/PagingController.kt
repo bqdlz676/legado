@@ -13,6 +13,11 @@ import io.legado.app.utils.Debounce
  */
 internal class PagingController(private val activity: ReadBookActivity) {
 
+    /** A-17：滚轮 / 按键翻页防抖统一节奏（ms）；原先滚轮 200ms、按键 600ms 口径不一，现收口同一窗。 */
+    private companion object {
+        const val PAGE_TURN_THROTTLE_MS: Long = 250L
+    }
+
     private val nextPageDebounce by lazy { Debounce { keyPage(PageDirection.NEXT) } }
     private val prevPageDebounce by lazy { Debounce { keyPage(PageDirection.PREV) } }
 
@@ -67,12 +72,12 @@ internal class PagingController(private val activity: ReadBookActivity) {
             return
         }
         nextPageDebounce.apply {
-            wait = if (mouseWheel) 200L else 600L
+            wait = PAGE_TURN_THROTTLE_MS
             leading = !mouseWheel
             trailing = mouseWheel
         }
         prevPageDebounce.apply {
-            wait = if (mouseWheel) 200L else 600L
+            wait = PAGE_TURN_THROTTLE_MS
             leading = !mouseWheel
             trailing = mouseWheel
         }

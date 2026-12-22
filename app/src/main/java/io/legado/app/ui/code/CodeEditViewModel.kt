@@ -101,7 +101,8 @@ class CodeEditViewModel(application: Application, private val savedState: SavedS
         }.onSuccess {
             success.invoke()
         }.onError {
-            context.toastOnUi("error\n${it.localizedMessage}")
+            AppLog.put("编辑器加载失败", it)
+            context.toastOnUi(R.string.operation_failed_retry)
             it.printOnDebug()
         }
     }

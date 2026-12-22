@@ -127,7 +127,7 @@ private fun FeedbackContent(
             )
             Spacer(Modifier.weight(1f))
             InkButton(
-                text = context.getString(R.string.clear),
+                text = context.getString(R.string.dialog_close),
                 variant = InkButtonVariant.GHOST,
                 onClick = onDismiss,
             )
@@ -156,7 +156,12 @@ private fun FeedbackContent(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
         ) {
-            InkSwitch(checked = includeDiag, enabled = true, onCheckedChange = onIncludeDiagChange)
+            InkSwitch(
+                checked = includeDiag,
+                enabled = true,
+                onCheckedChange = onIncludeDiagChange,
+                label = context.getString(R.string.feedback_include_diag),
+            )
             Spacer(Modifier.width(12.dp))
             Column {
                 BasicText(

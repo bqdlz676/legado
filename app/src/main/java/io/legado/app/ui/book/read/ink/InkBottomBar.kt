@@ -4,7 +4,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -237,6 +238,10 @@ private fun ProgressTrack(
     val dotRadius = 5.dp
     val palette = LocalSkin.current.palette
 
+    // A-3：按下即抓轨、拖动连续回传 fraction、松手落页；点按落点与拖拽同口径换算。
+    fun fractionAt(x: Float): Float =
+        if (trackWidth > 0f) (x / trackWidth).coerceIn(0f, 1f) else 0f
+
     Box(
         modifier = modifier
             .height(24.dp)
@@ -246,12 +251,8 @@ private fun ProgressTrack(
                 contentDescription = InkA11y.progressDescription(progress)
             }
             .pointerInput(Unit) {
-                detectTapGestures { offset ->
-                    val fraction = if (trackWidth > 0f) {
-                        (offset.x / trackWidth).coerceIn(0f, 1f)
-                    } else 0f
-                    onSeek(fraction)
-                }
+                awaitFirstDown().let { down -> onSeek(fractionAt(down.position.x)) }
+                detectDragGestures { change, _ -> onSeek(fractionAt(change.position.x)) }
             },
         contentAlignment = Alignment.CenterStart,
     ) {

@@ -48,14 +48,16 @@ fun D20TocPanel(
         Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.bubbleGap)) {
             state.chapters.forEach { chapter ->
                 val selected = state.selectedIndex == chapter.index
+                // A-8：当前阅读章与点中选中态同套 PRIMARY 高亮；当前章由宿主灌 currentIndex。
+                val current = state.currentIndex == chapter.index
                 InkButton(
-                    text = chapter.title,
+                    text = "${chapter.index + 1}. ${chapter.title}",
                     onClick = {
                         state.select(chapter.index)
                         onPick(chapter.index)
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    variant = if (selected) InkButtonVariant.PRIMARY else InkButtonVariant.SECONDARY,
+                    variant = if (selected || current) InkButtonVariant.PRIMARY else InkButtonVariant.SECONDARY,
                     leading = {
                         // 已读朱砂点：对齐既有目录已读标记口径，颜色取 token。
                         BasicText(

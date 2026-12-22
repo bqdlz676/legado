@@ -357,8 +357,8 @@ class MainViewModel(application: Application) : BaseViewModel(application) {
         }.onSuccess {
             LocalConfig.lastBackup = maxOf(LocalConfig.lastBackup, restoredLastBackup)
         }.onError {
-            AppLog.put("WebDav恢复出错\n${it.localizedMessage}", it)
-            context.toastOnUi("${context.getString(R.string.restore_fail)}\n${it.localizedMessage}")
+            AppLog.put("WebDAV 恢复出错\n${it.localizedMessage}", it)
+            context.toastOnUi(R.string.restore_fail)
         }.start()
     }
 

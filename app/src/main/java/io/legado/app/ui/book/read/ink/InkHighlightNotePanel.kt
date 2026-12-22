@@ -34,6 +34,10 @@ fun InkHighlightNotePanel(
     modifier: Modifier = Modifier,
     // 横排（现代文学）口径：书摘空态走 N-003 契约；竖排沿用既有 size 判定与旧空态文案。
     horizontal: Boolean = false,
+    // A-5：单条复制 / 分享与批量导出入口；不传回调时对应按钮不进组合树，既有行为不变。
+    onCopy: ((HighlightNoteEntry) -> Unit)? = null,
+    onShare: ((HighlightNoteEntry) -> Unit)? = null,
+    onExport: (() -> Unit)? = null,
 ) {
     Column(
         modifier = modifier
@@ -47,6 +51,16 @@ fun InkHighlightNotePanel(
             modifier = Modifier.fillMaxWidth(),
             variant = InkButtonVariant.SECONDARY,
         )
+
+        // A-5：批量导出笔记（文本 / 分享卡）；宿主接 ShareCardExporter 链路后传入回调。
+        if (onExport != null) {
+            InkButton(
+                text = "导出笔记",
+                onClick = onExport,
+                modifier = Modifier.fillMaxWidth(),
+                variant = InkButtonVariant.GHOST,
+            )
+        }
 
         // 横排书摘空判定按摘录正文可用性计数（空壳条目不算有书摘）；竖排沿用条数判定。
         val digestEmpty = if (horizontal) {
@@ -78,6 +92,8 @@ fun InkHighlightNotePanel(
                     onSave = { onSaveNote(entry.time, state.draftNote) },
                     onEndEdit = { state.endEdit() },
                     onDelete = { onDelete(entry) },
+                    onCopy = onCopy?.let { cb -> { cb(entry) } },
+                    onShare = onShare?.let { cb -> { cb(entry) } },
                 )
             }
         }
@@ -94,6 +110,8 @@ private fun HighlightRow(
     onSave: () -> Unit,
     onEndEdit: () -> Unit,
     onDelete: () -> Unit,
+    onCopy: (() -> Unit)? = null,
+    onShare: (() -> Unit)? = null,
 ) {
     Column(
         modifier = Modifier
@@ -162,6 +180,21 @@ private fun HighlightRow(
                     onClick = onStartEdit,
                     variant = InkButtonVariant.GHOST,
                 )
+                // A-5：单条复制 / 分享；宿主传回调才入组合树，不传则沿用原两行口径。
+                if (onCopy != null) {
+                    InkButton(
+                        text = "复制",
+                        onClick = onCopy,
+                        variant = InkButtonVariant.GHOST,
+                    )
+                }
+                if (onShare != null) {
+                    InkButton(
+                        text = "分享",
+                        onClick = onShare,
+                        variant = InkButtonVariant.GHOST,
+                    )
+                }
                 InkButton(
                     text = "删除",
                     onClick = onDelete,

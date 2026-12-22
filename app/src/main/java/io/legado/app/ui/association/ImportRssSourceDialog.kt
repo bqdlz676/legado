@@ -474,7 +474,7 @@ class ImportRssSourceDialog() : BaseDialogFragment(R.layout.dialog_recycler_view
                 cbSourceName.isEnabled = canImport && interactionEnabled
                 cbSourceName.text = source.sourceName
                 val comment = replacementError?.let {
-                    getString(R.string.source_replacement_error, it)
+                    getString(R.string.source_replacement_error)
                 } ?: source.sourceComment?.takeIf {
                     AppConfig.importShowComment && it.isNotBlank()
                 }

@@ -25,6 +25,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.checkedState
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
@@ -183,6 +187,10 @@ fun InkSwitch(
             .size(width = 48.dp, height = 30.dp)
             .clip(RoundedCornerShape(15.dp))
             .background(trackColor)
+            .semantics {
+                role = Role.Switch
+                checkedState(checked)
+            }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -312,6 +320,7 @@ fun ToolRow(
             .background(
                 if (selected) ComponentTokens.colorGlow else ComponentTokens.bgSurface,
             )
+            .semantics(mergeDescendants = true) {}
             .then(clickModifier)
             .padding(horizontal = 14.dp, vertical = 10.dp),
     ) {

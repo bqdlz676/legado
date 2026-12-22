@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -61,6 +62,10 @@ internal fun GlobeLayerChipRow(
     ) {
         MapLayer.entries.forEach { layer ->
             val on = toggles.isOn(layer)
+            // 河流 / 等高线 / 卫星底图三层兜底矢量 / 纹理数据尚未落地：开关位已接 layerMask，
+            // chip 仍可翻（数据就位后图元自动上屏），视觉上置灰并标「待数据」，避免被当成坏层。
+            val pending = layer in PENDING_DATA_LAYERS
+            val pendingSuffix = stringResource(io.legado.app.R.string.map_layer_pending_suffix)
             // 八层可见性门均已接 layerMask；河流 / 等高线 / 卫星底图待兜底数据就位后图元才上屏。
             val iconRes = GlobeLayerIcons.iconFor(layer)
             Box(
@@ -69,7 +74,8 @@ internal fun GlobeLayerChipRow(
                     .heightIn(min = 48.dp)
                     .pointerInput(layer, on) { detectTapGestures { toggles.toggle(layer) } }
                     .semantics {
-                        contentDescription = "图层${layer.label}·${if (on) "开" else "关"}"
+                        contentDescription = "图层${layer.label}·${if (on) "开" else "关"}" +
+                            if (pending) "·$pendingSuffix" else ""
                     },
                 contentAlignment = Alignment.Center,
             ) {
@@ -80,19 +86,20 @@ internal fun GlobeLayerChipRow(
                         Image(
                             painter = painterResource(iconRes),
                             colorFilter = ColorFilter.tint(
-                                Color(if (on) GlobeTokens.brandGold else GlobeTokens.textTertiary)
+                                Color(if (pending) GlobeTokens.textTertiary else
+                                    if (on) GlobeTokens.brandGold else GlobeTokens.textTertiary)
                             ),
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
                     }
                     BasicText(
-                        text = layer.label,
+                        text = layer.label + if (pending) pendingSuffix else "",
                         style = TextStyle(
-                            color = if (on) {
-                                Color(GlobeTokens.brandGold)
-                            } else {
-                                Color(GlobeTokens.textTertiary).copy(alpha = DISABLED_CHIP_ALPHA)
+                            color = when {
+                                pending -> Color(GlobeTokens.textTertiary)
+                                on -> Color(GlobeTokens.brandGold)
+                                else -> Color(GlobeTokens.textTertiary).copy(alpha = DISABLED_CHIP_ALPHA)
                             },
                             fontSize = 14.sp,
                             fontFamily = InkFonts.composeFamily,
@@ -112,3 +119,10 @@ internal fun GlobeLayerChipRow(
 
 /** 关态 chip 的 alpha：与挂件禁用态同一档（0.38），二十处开关看起来才是一套东西。 */
 private const val DISABLED_CHIP_ALPHA: Float = 0.38f
+
+/**
+ * 兜底数据尚未落地的层：河流矢量 / 等高线高程 / 卫星纹理插口就位前，chip 置灰标「待数据」；
+ * 位开关仍接 layerMask，数据落地后图元自动出现，不在此造假图元。
+ */
+private val PENDING_DATA_LAYERS: Set<MapLayer> =
+    setOf(MapLayer.RIVER, MapLayer.CONTOUR, MapLayer.SATELLITE)

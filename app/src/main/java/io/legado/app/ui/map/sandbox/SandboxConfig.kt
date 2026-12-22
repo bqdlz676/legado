@@ -170,7 +170,11 @@ object SandboxConfig {
     /** 斜射光高度角（度，自地平线仰角）：35° 低侧光。 */
     const val TERRAIN_SUN_ALTITUDE_DEG: Double = 35.0
 
-    /** 隆起垂直夸张：世界单位高度在屏幕上的抬升倍率；仅展示层拉伸，水平位置与高程取数不变。 */
+    /**
+     * 地形网格垂直夸张：世界单位高度 → 屏幕抬升倍率（展示层拉伸，水平位置与高程取数不变）。
+     * 与战役栅格系数 [CAMPAIGN_CELL_LIFT_RATIO] 是两个维度：前者管「抬到屏幕上多高」，
+     * 后者管「战役 JSON 单格本身隆起多高」；不互相派生，避免两套夸张系数口径漂移。
+     */
     const val TERRAIN_LIFT_EXAGGERATION: Double = 1.0
 
     // ─────────────────────────── 战役 JSON 栅格高程（3D 沙盘接引擎数据）───────────────────────────
@@ -178,10 +182,13 @@ object SandboxConfig {
     /** 战役资产路径单源（垓下 SRTM 概略栅格，96×96）。 */
     const val CAMPAIGN_ASSET_PATH: String = "map/campaigns/gaixia.json"
 
-    /** 单格水平宽度系数：满幅隆起高度 = 0.34 × 单格世界宽度（约 6× 垂直夸张）。 */
+    /** 单格隆起高度系数：满幅隆起高度 = 0.34 × 单格世界宽度（战役栅格自身的高程缩放，非屏幕抬升倍率）。 */
     const val CAMPAIGN_CELL_LIFT_RATIO: Double = 0.34
 
-    /** 顶栏标注的垂直夸张倍数（展示口径，与上式同源；不写死实测高程，高程取 JSON minEl/maxEl）。 */
+    /**
+     * 顶栏展示用夸张倍数标签：概数口径（随战役资产规格标注），不参与几何计算；
+     * 实时抬升只认 [TERRAIN_LIFT_EXAGGERATION] 与 [CAMPAIGN_CELL_LIFT_RATIO]，高程取 JSON minEl/maxEl。
+     */
     const val CAMPAIGN_EXAGGERATION_TAG: Int = 6
 
     /** 单帧绘制预算（毫秒）：连续超预算时网格档位向下降采样，不削减粒子 / 效果。 */

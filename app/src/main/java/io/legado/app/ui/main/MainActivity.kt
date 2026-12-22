@@ -8,8 +8,10 @@ import android.provider.Settings
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +43,8 @@ import io.legado.app.ui.main.shell.ShellTab
 import io.legado.app.ui.main.shell.rememberMainShellState
 import io.legado.app.ui.onboarding.OnboardingActivity
 import io.legado.app.ui.onboarding.PrivacyConsentActivity
+import io.legado.app.ui.components.motion.LocalReduceMotion
+import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.ui2.skin.compose.SkinProvider
 import io.legado.app.ui2.skin.model.SkinId
 import io.legado.app.ui2.skin.spec.SkinRegistry
@@ -111,11 +115,15 @@ class MainActivity : AppCompatActivity(), MainViewModel.CallBack {
             ShellTab.initialTab(AppConfig.defaultHomePage),
             visibleTabs(),
         )
+        // D-10 全局边到边：壳根统一开 edge-to-edge，内容区安全区由 MainShell / 底栏分层补 padding。
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {
             shellRevision // 事件到达后驱动重组，重算可见槽位 / 角标
             // 皮肤宿主：全 App 只在壳根注入一次 LocalSkin；未选过皮肤时为空串，由注册表回落绢帛墨金。
             val skin = SkinRegistry.byId(SkinId(AppConfig.uiSkinId))
             SkinProvider(skin = skin) {
+            // D-4 减少动效单点注入：系统档 OR 皮肤 reduced 档，组件经 LocalReduceMotion 读取。
+            CompositionLocalProvider(LocalReduceMotion provides reduceMotion() || LocalSkin.current.motion.reduced) {
             val state = rememberMainShellState(initialTab = requestedTab, visibleTabs = visibleTabs())
             // O1 恢复顺序：首 composition（代次 0）不覆盖 rememberSaveable 恢复态；
             // 无保存态时默认槽已由 initialTab 兜底。仅活进程显式请求代次自增后才同步进壳态。
@@ -131,6 +139,7 @@ class MainActivity : AppCompatActivity(), MainViewModel.CallBack {
                 reduceMotion = reduceMotion(),
                 onExit = ::onShellExit,
             )
+            }
             }
         }
         observeLiveBus()

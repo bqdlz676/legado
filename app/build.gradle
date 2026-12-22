@@ -248,8 +248,8 @@ android {
     lint {
         checkDependencies = true
     }
-    lint { //忽略string翻译缺失，后面需要翻译时去掉，todo
-        disable 'MissingTranslation'
+    lint { // D-13 翻译缺失先升 warning 不阻断；小语种缺口分批补齐后再升 error。
+        warning 'MissingTranslation'
     }
     // Q-246/Q-250：Rhino 阻塞求值类测试隔离。
     // 根因：AGP 的 AndroidUnitTest 任务上没有 Gradle Test 的 includeCategories/excludeCategories 方法，

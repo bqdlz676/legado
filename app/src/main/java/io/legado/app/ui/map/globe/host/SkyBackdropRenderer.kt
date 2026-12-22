@@ -2,7 +2,10 @@ package io.legado.app.ui.map.globe.host
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Shader
+import io.legado.app.ui.map.globe.GlobeController
 import io.legado.app.ui.map.globe.GlobeTokens
 import io.legado.app.ui.map.globe.astro.contract.SkyFrame
 import io.legado.app.ui.map.globe.astro.contract.SkyParams
@@ -74,14 +77,36 @@ internal class SkyBackdropRenderer {
         val dark = Paint(Paint.ANTI_ALIAS_FLAG); dark.color = skyArgb(GlobeTokens.skyNightBase, GROUND_DARKEN_RATIO)
         c.drawRect(0f, hy, w, h, dark)
     }
-    /** 银河：暗带掩膜 + 三层 fbm，opacity 0.25，核心暖白外围暖灰（§八.7）。 */
+    /**
+     * 银河：三道柔边星幕（中带宽、上下薄，径向渐变向两侧淡出）+ 带内稀疏 fbm 星尘；
+     * 不拼实心矩形块，核心暖白外围暖灰，整体 opacity 压在低幅（§八.7）。
+     */
     private fun drawGalaxy(c: Canvas, w: Float, h: Float) {
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val centerY = h * 0.5f
+        val bandPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val bandAlphas = floatArrayOf(GALAXY_BAND_ALPHA_MID, GALAXY_BAND_ALPHA_SIDE, GALAXY_BAND_ALPHA_SIDE)
+        val bandOffsets = floatArrayOf(0f, -0.10f, 0.10f)
+        val bandHeights = floatArrayOf(0.16f, 0.12f, 0.12f)
+        bandAlphas.forEachIndexed { i, alpha ->
+            val y = centerY + bandOffsets[i] * h
+            val bandH = h * bandHeights[i]
+            val core = skyArgb(SkySpecColor.STAR_ANCHOR_MID_RGB.toLong(), alpha)
+            val shader = LinearGradient(
+                0f, y - bandH / 2f, 0f, y + bandH / 2f,
+                intArrayOf(0, core, 0),
+                floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP,
+            )
+            bandPaint.shader = shader
+            c.drawRect(0f, y - bandH / 2f, w, y + bandH / 2f, bandPaint)
+        }
+        bandPaint.shader = null
+        // 带内星尘：fbm 落在带内的低 alpha 小点，半径固定不随格块放大。
+        val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG)
         for (gx in 0..24) for (gy in 0..12) {
-            val n = fbm.fbm(gx / 8.0, gy / 8.0, 3); if (n < 0.42) continue
-            val px = gx / 24f * w; val py = h * 0.5f + (gy / 12f - 0.5f) * h * 0.35f
-            paint.color = ((0.25f * n * 255f).toInt().coerceIn(0, 255) shl 24) or (SkySpecColor.STAR_ANCHOR_MID_RGB and 0xFFFFFF)
-            c.drawRect(px - 2f, py - 2f, px + 2f, py + 2f, paint)
+            val n = fbm.fbm(gx / 8.0, gy / 8.0, 3); if (n < GALAXY_DOT_THRESHOLD) continue
+            val px = gx / 24f * w; val py = centerY + (gy / 12f - 0.5f) * h * 0.35f
+            dotPaint.color = skyArgb(GlobeTokens.textTertiary, (GALAXY_DOT_ALPHA * n).toFloat())
+            c.drawCircle(px, py, GALAXY_DOT_RADIUS, dotPaint)
         }
     }
     /** 密度底图：当前层与相邻层 alpha 连续混合；离线 / 低配走低层（§八.1、§七.8）。 */
@@ -104,34 +129,48 @@ internal class SkyBackdropRenderer {
         val ec = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = skyArgb(GlobeTokens.brandGold, SkyParams.ECLIPTIC_LINE_ALPHA_RATIO); strokeWidth = SkyParams.ECLIPTIC_LINE_WIDTH_PX } // 黄道 1.0px brandGold 0.30（§六.9 基准线专用）
         traceEcliptic(c, sky, focal, w, h, tmp, ec)
     }
-    /** 黄道：黄经 λ 按黄赤交角 23.44° 换算 RA/Dec 后采样投影。 */
+    /** 黄道：黄经 λ 按黄赤交角 23.44° 换算 RA/Dec 后采样投影；观测点取快照注入，缺省回落长安示意。 */
     private fun traceEcliptic(c: Canvas, sky: SkyFrame, focal: Double, w: Float, h: Float, tmp: FloatArray, paint: Paint) {
         val eps = 23.44 * PI / 180.0
+        val obsLat = sky.observerLatLon?.latDeg ?: GlobeController.DEFAULT_OBSERVER_LAT_DEG
+        val obsLon = sky.observerLatLon?.lonDeg ?: GlobeController.DEFAULT_OBSERVER_LON_DEG
         var px = 0f; var py = 0f; var prev = false
         for (lam in 0 until 360 step 5) {
             val l = lam * PI / 180.0; val cl = cos(l); val sl = sin(l)
             val dec = asin(sl * sin(eps)) * 180.0 / PI; val ra = (atan2(sl * cos(eps), cl) * 180.0 / PI + 360.0) % 360.0
             val ok = StarProjector.project(sky.mode, ra, dec, 0.0, 0.0, focal,
-                w / 2.0, h / 2.0, 34.34, 108.94, sky.siderealTimeDeg, tmp)
+                w / 2.0, h / 2.0, obsLat, obsLon, sky.siderealTimeDeg, tmp)
             if (!ok) { prev = false; continue }
             if (prev) c.drawLine(px, py, tmp[0], tmp[1], paint)
             px = tmp[0]; py = tmp[1]; prev = true
         }
     }
-    /** 通用网格采样；fixedDec 非空 = 天赤道纬线（遍历 RA），否则遍历 12 条经线。 */
+    /** 通用网格采样；fixedDec 非空 = 天赤道纬线（遍历 RA），否则遍历 12 条经线。观测点取快照注入，缺省回落长安示意。 */
     private fun trace(c: Canvas, sky: SkyFrame, focal: Double, w: Float, h: Float, tmp: FloatArray, paint: Paint, fixedDec: Double?) {
         val raStep = if (fixedDec == null) 30 else 5
         val decStart = if (fixedDec == null) -80 else 0; val decEnd = if (fixedDec == null) 80 else 0
         val decStep = if (fixedDec == null) 10 else 1
+        val obsLat = sky.observerLatLon?.latDeg ?: GlobeController.DEFAULT_OBSERVER_LAT_DEG
+        val obsLon = sky.observerLatLon?.lonDeg ?: GlobeController.DEFAULT_OBSERVER_LON_DEG
         for (ra in 0 until 360 step raStep) {
             var px = 0f; var py = 0f; var prev = false
             for (dec in decStart..decEnd step decStep) {
                 val ok = StarProjector.project(sky.mode, ra.toDouble(), fixedDec ?: dec.toDouble(),
-                    0.0, 0.0, focal, w / 2.0, h / 2.0, 34.34, 108.94, sky.siderealTimeDeg, tmp)
+                    0.0, 0.0, focal, w / 2.0, h / 2.0, obsLat, obsLon, sky.siderealTimeDeg, tmp)
                 if (!ok) { prev = false; continue }
                 if (prev) c.drawLine(px, py, tmp[0], tmp[1], paint)
                 px = tmp[0]; py = tmp[1]; prev = true
             }
         }
     }
+
+    // ───────────────────── 银河星幕 / 星尘常量 ─────────────────────
+
+    /** 中带 / 侧带柔边幕不透明度比率。 */
+    private const val GALAXY_BAND_ALPHA_MID: Float = 0.22f
+    private const val GALAXY_BAND_ALPHA_SIDE: Float = 0.12f
+    /** 星尘 fbm 落阈值 / 不透明度比率 / 半径（px）。 */
+    private const val GALAXY_DOT_THRESHOLD: Double = 0.5
+    private const val GALAXY_DOT_ALPHA: Float = 0.18f
+    private const val GALAXY_DOT_RADIUS: Float = 1.2f
 }

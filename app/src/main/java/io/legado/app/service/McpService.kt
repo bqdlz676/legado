@@ -195,7 +195,7 @@ class McpService : BaseService() {
             updateAddresses(addresses, port)
         } catch (error: Exception) {
             error.printOnDebug()
-            stopWithError(error.localizedMessage ?: getString(R.string.mcp_service_start_failed))
+            stopWithError(getString(R.string.mcp_service_start_failed))
         }
     }
 

@@ -135,7 +135,7 @@ fun InkToast(
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 14.sp,
-                lineHeight = 20.sp,
+                lineHeight = ComponentTokens.lineHeight20,
                 fontFamily = InkFonts.composeFamily,
             ),
             modifier = Modifier.weight(1f),

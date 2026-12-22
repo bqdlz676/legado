@@ -59,7 +59,7 @@
     <string name="pt_auto_refresh">自動重新整理</string>
     <string name="ps_auto_refresh">打開軟體時自動更新書籍</string>
     <string name="backup_restore">備份與復原</string>
-    <string name="web_dav_set">WebDav設定</string>
+    <string name="web_dav_set">WebDAV設定</string>
     <string name="backup">備份</string>
     <string name="restore">復原</string>
     <string name="ok">確認</string>
@@ -396,12 +396,12 @@
     <string name="export">匯出</string>
     <string name="load_toc">載入目錄</string>
     <string name="load_info">載入詳情頁</string>
-    <string name="web_dav_pw">WebDav 密碼</string>
-    <string name="web_dav_pw_s">輸入你的WebDav授權密碼</string>
+    <string name="web_dav_pw">WebDAV 密碼</string>
+    <string name="web_dav_pw_s">輸入你的WebDAV授權密碼</string>
     <string name="web_dav_url_s">輸入你的伺服器地址</string>
-    <string name="web_dav_url">WebDav 伺服器地址</string>
-    <string name="web_dav_account">WebDav 帳號</string>
-    <string name="web_dav_account_s">輸入你的WebDav帳號</string>
+    <string name="web_dav_url">WebDAV 伺服器地址</string>
+    <string name="web_dav_account">WebDAV 帳號</string>
+    <string name="web_dav_account_s">輸入你的WebDAV帳號</string>
     <string name="screen">篩選</string>
     <string name="service_starting">正在啟動服務</string>
     <string name="empty">空</string>
@@ -508,7 +508,7 @@
     <string name="punctuation_compress_all">全部半形</string>
     <string name="auto_page_speed">自動翻頁速度</string>
     <string name="sort_by_url">地址排序</string>
-    <string name="restore_summary">優先從 WebDav 復原，長按從本機復原</string>
+    <string name="restore_summary">優先從 WebDAV 復原，長按從本機復原</string>
     <string name="enabled">已啟用</string>
     <string name="disabled">已禁用</string>
     <string name="enabled_explore">已啟用發現</string>
@@ -598,7 +598,7 @@
     <string name="export_folder">匯出資料夾</string>
     <string name="export_charset">匯出編碼</string>
     <string name="export_no_chapter_name">TXT不匯出章節名</string>
-    <string name="export_to_web_dav">匯出到WebDav</string>
+    <string name="export_to_web_dav">匯出到WebDAV</string>
     <string name="reverse_content">反轉內容</string>
     <string name="debug">除錯</string>
     <string name="crash_log">當機日誌</string>
@@ -821,7 +821,7 @@
     <string name="source_variables_backup_password_required">備份或復原來源變數前，請先設定非空的本機密碼。</string>
     <string name="only_latest_backup_t">仅保留最新备份</string>
     <string name="only_latest_backup_s">本地备份仅保留最新备份文件</string>
-    <string name="webdav_application_authorization_error">webDav应用验证失败</string>
+    <string name="webdav_application_authorization_error">WebDAV应用验证失败</string>
     <string name="load_word_count">加載字數</string>
     <string name="format_js_rule">格式化规则(formatJs)</string>
     <string name="adjust_pos">调整位置</string>

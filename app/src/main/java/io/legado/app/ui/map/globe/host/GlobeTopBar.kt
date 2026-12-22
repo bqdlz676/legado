@@ -172,6 +172,22 @@ internal fun GlobeTopBar(
                     }
                 },
         )
+        // 归位签：姿态 / 俯仰 / 相机距离回初始档；与其余签同 48dp 热区 + 读屏语义。
+        BasicText(
+            text = context.getString(io.legado.app.R.string.globe_reset_pose),
+            style = TextStyle(
+                color = Color(GlobeTokens.brandGold),
+                fontSize = 14.sp,
+                fontFamily = InkFonts.composeFamily,
+            ),
+            modifier = Modifier
+                .padding(start = 16.dp)
+                .heightIn(min = 48.dp)
+                .semantics { contentDescription = context.getString(io.legado.app.R.string.globe_reset_pose) }
+                .pointerInput(Unit) {
+                    detectTapGestures { host.resetPose() }
+                },
+        )
         // W938 闭环入口：顶栏「地图」跳转五槽舆图壳（球面 / 平面 / 沙盘 / 星空 / 穿越）。
         // 壳内隐藏：已经在壳里再开一个壳，会把返回栈堆成 壳→地球→壳，返回要点三次。
         if (!hostedInShell) BasicText(

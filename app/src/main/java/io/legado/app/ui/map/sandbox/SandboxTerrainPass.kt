@@ -74,6 +74,10 @@ fun DrawScope.drawSandboxTerrain(mesh: SandboxTerrainMesh, rig: CameraRig) {
     if (triOrder.size < tCount) {
         triOrder = IntArray(tCount); triDepth = DoubleArray(tCount)
     }
+    // 高程归一基准：扫一遍顶点取最高 up，三角按平均 up 落低 / 中 / 高带；网格平平时基准取 1 防除零。
+    var maxUp = 0.0
+    mesh.vertices.forEach { v -> if (v.up > maxUp) maxUp = v.up }
+    if (maxUp <= 0.0) maxUp = 1.0
     for (k in 0 until tCount) {
         val i = k * 3
         val a = mesh.indices[i]
@@ -90,12 +94,14 @@ fun DrawScope.drawSandboxTerrain(mesh: SandboxTerrainMesh, rig: CameraRig) {
         val b = mesh.indices[i + 1]
         val c = mesh.indices[i + 2]
         val lit = faceLighting(mesh, a, b, c)
+        val avgUp = (mesh.vertices[a].up + mesh.vertices[b].up + mesh.vertices[c].up) / 3.0
+        val upNorm = (avgUp / maxUp).coerceIn(0.0, 1.0)
         terrainPath.reset()
         terrainPath.moveTo(projX[a], projY[a])
         terrainPath.lineTo(projX[b], projY[b])
         terrainPath.lineTo(projX[c], projY[c])
         terrainPath.close()
-        drawPath(terrainPath, reliefColor(lit))
+        drawPath(terrainPath, reliefColor(lit, upNorm))
     }
 }
 
@@ -144,9 +150,19 @@ private fun faceLighting(mesh: SandboxTerrainMesh, a: Int, b: Int, c: Int): Doub
 }
 
 /** 受光系数 → 绢帛面到暖金的地貌色：0 暗部绢帛，1 受光暖金，中段过渡不跳色。 */
-private fun reliefColor(coeff: Double): Color {
+/**
+ * 晕渲 + 高程分带：coeff 为斜射光照度（低 → 高），upNorm 为归一化高程（0 谷底 → 1 峰脊）。
+ * 低带取石青（谷底 / 水面口径），中带取绢面，高带取暖金；照度再向暖金做小幅混入，
+ * 不叠硬等高线（等高线提取留待高程栅格插口）。
+ */
+private fun reliefColor(coeff: Double, upNorm: Double): Color {
     val t = coeff.coerceIn(0.0, 1.0).toFloat()
-    return lerp(Color(SandboxTokens.bgSurface), Color(SandboxTokens.brandGold), t)
+    val base = when {
+        upNorm <= TERRAIN_LOW_UP_NORM -> Color(SandboxTokens.stoneBlue).copy(alpha = TERRAIN_LOW_ALPHA)
+        upNorm >= TERRAIN_HIGH_UP_NORM -> Color(SandboxTokens.brandGold)
+        else -> Color(SandboxTokens.bgSurface)
+    }
+    return lerp(base, Color(SandboxTokens.brandGold), t * TERRAIN_LIGHT_GOLD_MIX)
 }
 
 /**
@@ -191,6 +207,13 @@ fun DrawScope.drawSandboxTrails(scene: SandboxScene, rig: CameraRig) {
 }
 
 /** 行军路线线宽（dp）。 */
+/** 高程分带阈值（归一化 up）：≤低带进石青，≥高带进暖金，中间绢面。 */
+private const val TERRAIN_LOW_UP_NORM: Double = 0.22
+private const val TERRAIN_HIGH_UP_NORM: Double = 0.72
+/** 低带石青不透明度比率；照度向暖金混入上限。 */
+private const val TERRAIN_LOW_ALPHA: Float = 0.35f
+private const val TERRAIN_LIGHT_GOLD_MIX: Float = 0.28f
+
 private const val ROUTE_STROKE_DP: Int = 2
 
 /** 路线可见段透明度。 */

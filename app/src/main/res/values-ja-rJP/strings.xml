@@ -60,7 +60,7 @@
     <string name="pt_auto_refresh">Auto-refresh</string>
     <string name="ps_auto_refresh">Update books automatically when opening the software</string>
     <string name="backup_restore">Backup and restore</string>
-    <string name="web_dav_set">WebDav settings</string>
+    <string name="web_dav_set">WebDAV settings</string>
     <string name="backup">Backup</string>
     <string name="restore">Restore</string>
     <string name="ok">OK</string>
@@ -374,12 +374,12 @@
     <string name="export">Export</string>
     <string name="load_toc">Load chapters</string>
     <string name="load_info">Load book detail</string>
-    <string name="web_dav_pw">WebDav password</string>
-    <string name="web_dav_pw_s">Input you WebDav authorized password</string>
+    <string name="web_dav_pw">WebDAV password</string>
+    <string name="web_dav_pw_s">Input you WebDAV authorized password</string>
     <string name="web_dav_url_s">Input you server address</string>
-    <string name="web_dav_url">WebDav server address</string>
-    <string name="web_dav_account">WebDav account</string>
-    <string name="web_dav_account_s">Input your WebDav account</string>
+    <string name="web_dav_url">WebDAV server address</string>
+    <string name="web_dav_account">WebDAV account</string>
+    <string name="web_dav_account_s">Input your WebDAV account</string>
     <string name="screen">Filter</string>
     <string name="service_starting">Starting service</string>
     <string name="empty">Empty</string>
@@ -540,7 +540,7 @@
     <string name="copy_toc_url">Copy chapters URL</string>
     <string name="export_folder">Export to a folder</string>
     <string name="export_charset">Exported text coding</string>
-    <string name="export_to_web_dav">Export to WebDav</string>
+    <string name="export_to_web_dav">Export to WebDAV</string>
     <string name="reverse_content">Reverse content</string>
     <string name="debug">Debug</string>
     <string name="crash_log">Crash log</string>
@@ -753,7 +753,7 @@
     <string name="set_local_password_summary">本地密码用来对备份的敏感信息加密和解密,如需在不同设备之间同步,本地密码需一致.</string>
     <string name="only_latest_backup_t">仅保留最新备份</string>
     <string name="only_latest_backup_s">本地备份仅保留最新备份文件</string>
-    <string name="webdav_application_authorization_error">Fail to authorize WebDav application</string>
+    <string name="webdav_application_authorization_error">Fail to authorize WebDAV application</string>
     <string name="load_word_count">Load word count</string>
     <string name="format_js_rule">格式化规则(formatJs)</string>
     <string name="adjust_pos">调整位置</string>

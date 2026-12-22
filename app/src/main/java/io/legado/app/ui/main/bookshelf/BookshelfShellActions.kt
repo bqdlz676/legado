@@ -108,8 +108,11 @@ internal fun ShelfHeader(
             GroupManageGlyphButton(onOpenGroups)
             // 藏书印：页眉「印」印拉起藏书印半屏；印面 / 泥色 / 落印状态由 Sheet 内桥自持。
             SealGlyphButton(onOpenSeal)
-            // 同步入口：同步环矢量图标；云端同步链路未落地前点击只弹未开启提示（ShelfSyncGate），不做假按钮。
-            SyncGlyphButton(onSync)
+            // B-13：同步链路未就绪（ShelfSyncGate.enabled=false）时不渲染同步环，避免常驻假按钮；
+            // 就绪后挂回。点击未开启提示由 ShelfSyncGate 内部收口。
+            if (ShelfSyncGate.enabled) {
+                SyncGlyphButton(onSync)
+            }
             // Y-04 复习微标：开关关闭时组件自隐；无记录显示待复习 0，不崩。
             ReviewBadge()
             BasicText(

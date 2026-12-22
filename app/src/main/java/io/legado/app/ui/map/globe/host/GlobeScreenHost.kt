@@ -30,8 +30,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.PaddingValues
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -114,6 +116,9 @@ fun GlobeScreenHost(
     // 未授权 / 无定位提供者 / 无缓存定位时回落控制器默认长安示意，observerIsDefault 置 true，
     // 顶栏明示「示意」，不静默不注入、不弹权限墙。选点反向链另由 SkyInputHandler.setObserver 覆盖。
     var observerIsDefault by remember { mutableStateOf(true) }
+    // 首启手势提示：挂出数秒后自动隐去，不长期占画面；非教学常驻层。
+    var showGestureHint by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) { delay(GLOBE_HINT_MS); showGestureHint = false }
     LaunchedEffect(Unit) {
         val lm = runCatching {
             context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
@@ -298,6 +303,21 @@ fun GlobeScreenHost(
                 ),
         )
 
+        // 首启手势提示：单指拖动 / 双指缩放 / 双击归位；数秒后自动隐去，不压可点签排。
+        if (showGestureHint) {
+            BasicText(
+                text = stringResource(io.legado.app.R.string.globe_gesture_hint),
+                style = TextStyle(
+                    color = Color(GlobeTokens.textTertiary),
+                    fontSize = 12.sp,
+                    fontFamily = InkFonts.composeFamily,
+                ),
+                modifier = Modifier
+                    .align(if (hostedInShell) Alignment.BottomStart else Alignment.TopStart)
+                    .padding(if (hostedInShell) PaddingValues(bottom = 140.dp, start = 16.dp) else PaddingValues(top = 140.dp, start = 16.dp)),
+            )
+        }
+
         // 顶栏签排与状态读数：返回 / 标题 / 星图 / 回放 / 地图 / 国学签 + 降档徽记 / 观测点 / 底图档位。
         GlobeTopBar(
             host = host,
@@ -364,6 +384,8 @@ fun GlobeScreenHost(
                 DataAssets.readText("astro/star_names.csv")?.lines()?.let { CsvSkyNameProvider(it) }
             }.getOrNull()
         }
+        // 同一名字入口喂给星空渲染层：亮星名标与星卡共用 CSV / 回落口径，缺件返 null 时渲染层不编名。
+        SkyCanvasRenderer.nameProvider = skyNames
         val sheetSelectedId = snapshot.sky?.selectedId
         // 卡片可见性本地态：选中 id 切换时重新出卡；关闭回传门面清选中，相机姿态不动。
         var sheetHidden by remember { mutableStateOf(false) }
@@ -419,6 +441,9 @@ private fun Modifier.onSizeChangedCompat(onSize: (Float, Float) -> Unit): Modifi
 
 /** 隐藏槽位的空转周期：250ms 足够快地在切回瞬间接上，又不会让隐藏槽参与每帧竞争。 */
 private const val HIDDEN_SLOT_IDLE_MS: Long = 250L
+
+/** 首启手势提示挂出时长（毫秒）：到时自动隐去，不长期占画面。 */
+private const val GLOBE_HINT_MS: Long = 3500L
 
 /** 后台星表解析轮询间隔（毫秒）：与 SkyActivity 同口径，未就绪期间占位散点兜底。 */
 private const val STAR_STORE_POLL_MS: Long = 120L

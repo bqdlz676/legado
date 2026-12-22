@@ -8,10 +8,12 @@ import io.legado.app.ui.book.read.page.entities.PageDirection
 class SlidePageDelegate(readView: ReadView) : HorizontalPageDelegate(readView) {
 
     override fun onAnimStart(animationSpeed: Int) {
+        // A-2：快甩（水平速度过阈值且方向一致）即便位移未过线也翻页；慢拖小位移维持回弹。
+        val cancel = isCancel && !isFlingTurn()
         val distanceX: Float
         when (mDirection) {
             PageDirection.NEXT -> distanceX =
-                if (isCancel) {
+                if (cancel) {
                     var dis = viewWidth - startX + touchX
                     if (dis > viewWidth) {
                         dis = viewWidth.toFloat()
@@ -22,7 +24,7 @@ class SlidePageDelegate(readView: ReadView) : HorizontalPageDelegate(readView) {
                 }
 
             else -> distanceX =
-                if (isCancel) {
+                if (cancel) {
                     -(touchX - startX)
                 } else {
                     viewWidth - (touchX - startX)

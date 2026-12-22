@@ -266,7 +266,7 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
                         postEvent(EventBus.UP_CONFIG, arrayListOf(1, 2, 5))
                         dismissAllowingStateLoss()
                     } else {
-                        toastOnUi("数量已是最少,不能删除.")
+                        toastOnUi(R.string.bg_text_min_count)
                     }
                 },
                 onBgAlpha = { progress ->
@@ -603,11 +603,11 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
                 }
             }
         }.onSuccess {
-            toastOnUi("导出成功, 文件名为 $exportFileName")
+            toastOnUi(requireContext().getString(R.string.bg_text_export_success, exportFileName))
         }.onError {
             it.printOnDebug()
             AppLog.put("导出失败:${it.localizedMessage}", it)
-            longToast("导出失败:${it.localizedMessage}")
+            longToast(R.string.operation_failed_retry)
         }
     }
 

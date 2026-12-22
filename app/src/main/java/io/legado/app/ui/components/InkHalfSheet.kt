@@ -462,7 +462,7 @@ fun HalfSheetSectionList(
                             fontSize = 16.sp,
                             fontFamily = InkFonts.composeFamily,
                             fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal,
-                            lineHeight = 26.sp,
+                            lineHeight = ComponentTokens.lineHeight26,
                         ),
                         modifier = rowModifier.padding(vertical = 2.dp),
                     )

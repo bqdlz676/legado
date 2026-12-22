@@ -62,6 +62,9 @@ class GlobeHostController(
     /** 右下角按钮：自动旋转开关。 */
     fun toggleAutoRotate() = controller.toggleAutoRotate()
 
+    /** 归位：姿态 / 俯仰 / 相机距离回初始档（转发门面，不改回放与观测点）。 */
+    fun resetPose() = controller.resetPose()
+
     // ───────────────────── 战役回放 ─────────────────────
 
     val campaigns: List<Campaign> get() = controller.scene.replay.campaigns

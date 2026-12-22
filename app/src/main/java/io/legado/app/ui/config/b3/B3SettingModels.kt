@@ -34,6 +34,11 @@ data class B3SwitchRow(
     val def: Boolean = false,
     val keywords: List<String> = emptyList(),
     val onChange: ((Boolean) -> Unit)? = null,
+    /**
+     * 开启前是否需要二次确认（B-9 高风险开关）：true 时翻到开启先弹确认层，
+     * 确认后才落盘；关闭不拦截。仅安全敏感开关（如信任所有证书）置 true。
+     */
+    val confirmEnable: Boolean = false,
 ) : B3Row
 
 /**

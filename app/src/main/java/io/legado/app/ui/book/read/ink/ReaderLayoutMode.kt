@@ -56,4 +56,7 @@ object ReaderLayoutPolicy {
 
     /** 横排模式下滑动翻页的判定阈值（px：拖拽位移超过该值，松手才翻一页）。 */
     const val SLIDE_THRESHOLD_PX: Float = 60f
+
+    /** A-2：松手甩动速度阈值（px/s）；水平速度超阈值时即使位移未过阈值也翻一页（快甩翻页 / 慢拖回弹）。 */
+    const val FLING_VELOCITY_PX_S: Float = 800f
 }

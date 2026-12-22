@@ -75,7 +75,7 @@ class ThemeListDialog : DialogFragment() {
                         if (ThemeConfig.addConfig(json)) {
                             items = ThemeConfig.configList.toList()
                         } else {
-                            context.toastOnUi("格式不对,添加失败")
+                            context.toastOnUi(R.string.theme_import_format_invalid)
                         }
                     }
                 }

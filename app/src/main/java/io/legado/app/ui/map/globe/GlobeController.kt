@@ -111,6 +111,16 @@ class GlobeController(
     /** 双击飞到点击经纬度。 */
     fun onFlyTo(lat: Double, lng: Double) = scene.flyTo(lat, lng)
 
+    /**
+     * 归位：偏航 / 俯仰 / 相机距离回到初始档；回放战役、观测点与星空帧不被反写。
+     * 供顶栏归位签与双击球外空白调用；姿态走 [InertiaRotator.setPose] 清惯性，距离走场景钳制。
+     */
+    fun resetPose() {
+        scene.rotator.setPose(0.0, 0.0)
+        scene.setCameraDistance(GlobeConfig.RADIUS * DEFAULT_DISTANCE_RATIO)
+        skyZoom = scene.distanceRatio
+    }
+
     /** 右下角按钮：自动旋转开关（0.2°/s）。 */
     fun toggleAutoRotate() {
         scene.rotator.autoRotate = !scene.rotator.autoRotate
@@ -383,6 +393,9 @@ class GlobeController(
         /** 无定位时默认观测点：长安（34.34°N / 108.94°E），标「示意」（§十三.5）。 */
         const val DEFAULT_OBSERVER_LAT_DEG: Double = 34.34
         const val DEFAULT_OBSERVER_LON_DEG: Double = 108.94
+
+        /** 归位初始相机距离比（球半径倍数）；与 [GlobeScene] 初始距离同档。 */
+        const val DEFAULT_DISTANCE_RATIO: Float = 3.2f
 
         /**
          * 无定位兜底观测点（长安示意）；天象页 extras 缺失 / 非法时回这份同口径默认，

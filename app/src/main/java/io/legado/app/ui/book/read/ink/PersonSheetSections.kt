@@ -481,7 +481,7 @@ internal fun PersonSheetSectionList(
                                 fontSize = ComponentTokens.fontSize16,
                                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                                 fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal,
-                                lineHeight = 26.sp,
+                                lineHeight = ComponentTokens.lineHeight26,
                             ),
                             modifier = rowModifier.padding(vertical = 2.dp),
                         )
@@ -506,7 +506,7 @@ private fun ArchiveRow(
                 color = ComponentTokens.textSecondary,
                 fontSize = ComponentTokens.fontSize14,
                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
-                lineHeight = 26.sp,
+                lineHeight = ComponentTokens.lineHeight26,
             ),
             modifier = Modifier.width(56.dp).padding(end = 12.dp),
         )
@@ -516,7 +516,7 @@ private fun ArchiveRow(
                 color = ComponentTokens.textPrimary,
                 fontSize = ComponentTokens.fontSize16,
                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
-                lineHeight = 26.sp,
+                lineHeight = ComponentTokens.lineHeight26,
             ),
             modifier = Modifier.weight(1f),
         )

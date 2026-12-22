@@ -23,9 +23,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.compat.toVisualState
 
@@ -115,9 +113,9 @@ fun InkCard(
                         text = title,
                         style = TextStyle(
                             color = ComponentTokens.textPrimary,
-                            fontSize = 17.sp,
+                            fontSize = ComponentTokens.fontSize17,
                             fontFamily = InkFonts.composeTitleFamily,
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = ComponentTokens.weightTitle,
                         ),
                     )
                 }
@@ -126,7 +124,7 @@ fun InkCard(
                         text = subtitle,
                         style = TextStyle(
                             color = ComponentTokens.textSecondary,
-                            fontSize = 13.sp,
+                            fontSize = ComponentTokens.fontSize13,
                             fontFamily = InkFonts.composeFamily,
                         ),
                     )
@@ -145,7 +143,7 @@ fun InkCard(
                             text = "离线缓存 · 联网后更新",
                             style = TextStyle(
                                 color = ComponentTokens.textTertiary,
-                                fontSize = 12.sp,
+                                fontSize = ComponentTokens.fontSize12,
                                 fontFamily = InkFonts.composeFamily,
                             ),
                         )
@@ -156,34 +154,6 @@ fun InkCard(
     }
 }
 
+/** 卡片加载骨架：委托公共 [CardSkeleton]（D-3 骨架件通用化，几何与原私有骨架一致）。 */
 @Composable
-private fun CardLoadingSkeleton() {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Box(
-            Modifier
-                .fillMaxWidth(0.6f)
-                .height(16.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(ComponentTokens.colorDivider),
-        )
-        Box(
-            Modifier
-                .fillMaxWidth(0.85f)
-                .height(12.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(ComponentTokens.colorDivider),
-        )
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            InkLoadingDots()
-            Spacer(Modifier.width(8.dp))
-            androidx.compose.foundation.text.BasicText(
-                text = "加载中",
-                style = TextStyle(
-                    color = ComponentTokens.textTertiary,
-                    fontSize = 12.sp,
-                    fontFamily = InkFonts.composeFamily,
-                ),
-            )
-        }
-    }
-}
+private fun CardLoadingSkeleton() = CardSkeleton()

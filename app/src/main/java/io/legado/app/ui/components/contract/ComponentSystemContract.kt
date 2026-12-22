@@ -45,7 +45,10 @@ enum class ComponentVisualState(
     EMPTY(1f),
 
     /** 离线：降级缓存 + 提示；不压淡透明度，但阻止点击回调（旧模型 offline 禁点）。 */
-    OFFLINE(1f);
+    OFFLINE(1f),
+
+    /** 错误：请求异常 / 解析失败 / 源不可用；不压淡透明度，阻止点击回调，重试通道恢复。 */
+    ERROR(1f);
 
     /**
      * 是否允许事件（点击 / 手势回调）：口径委托 core
@@ -66,6 +69,7 @@ enum class ComponentVisualState(
             LOADING -> ComponentInteractionContract.ComponentInteractionState.LOADING
             EMPTY -> ComponentInteractionContract.ComponentInteractionState.EMPTY
             OFFLINE -> ComponentInteractionContract.ComponentInteractionState.OFFLINE
+            ERROR -> ComponentInteractionContract.ComponentInteractionState.ERROR
         }
 }
 
