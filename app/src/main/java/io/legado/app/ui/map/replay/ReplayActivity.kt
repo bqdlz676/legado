@@ -6,7 +6,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,8 +32,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.InkActionButton
 
 /**
  * 战役回放独立页（W912 闭环入口）。
@@ -103,12 +104,11 @@ private fun ReplayReplayScreen(onBack: () -> Unit) {
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BasicText(
-                text = "←",
-                style = TextStyle(color = Color(ReplayTokens.textSecondary), fontSize = 18.sp),
-                modifier = Modifier
-                    .padding(end = 12.dp)
-                    .pointerInput(Unit) { detectTapGestures { onBack() } },
+            InkActionButton(
+                label = "返回",
+                iconRes = R.drawable.ic_arrow_back,
+                onClick = onBack,
+                modifier = Modifier.padding(end = 12.dp),
             )
             BasicText(
                 text = director.campaign.title,
@@ -122,7 +122,8 @@ private fun ReplayReplayScreen(onBack: () -> Unit) {
             BasicText(
                 text = director.campaign.era,
                 style = TextStyle(
-                    color = Color(ReplayTokens.textTertiary),
+                    // 12sp 年代副标走可读档，口径同纪年副行。
+                    color = ComponentTokens.textTertiaryReadable,
                     fontSize = ReplayConfig.ERA_SP.sp,
                 ),
             )
@@ -130,7 +131,8 @@ private fun ReplayReplayScreen(onBack: () -> Unit) {
             BasicText(
                 text = "回合 ${turn.toInt()}/${director.campaign.rounds} · ${(progress * 100).toInt()}%",
                 style = TextStyle(
-                    color = Color(ReplayTokens.brandGold),
+                    // 浅底金色前景走加深金变体，主品牌金只留作图形 / 填充。
+                    color = ComponentTokens.brandGoldDeep,
                     fontSize = 12.sp,
                     fontFamily = InkFonts.composeFamily,
                 ),
@@ -165,18 +167,13 @@ private fun ReplayReplayScreen(onBack: () -> Unit) {
     }
 }
 
-/** 播放 / 暂停文字按钮：自绘 ▶ / ⏸，不用 Material 图标与 ripple；点击切 director 时钟态。 */
+/** 播放 / 暂停按钮：矢量图标 + 读屏动作名；点击切 director 时钟态，不挂 ripple。 */
 @Composable
 private fun PlayPauseButton(director: ReplayDirector, playing: Boolean) {
-    val label = if (playing) "⏸" else "▶"
-    BasicText(
-        text = label,
-        style = TextStyle(color = Color(ReplayTokens.brandGold), fontSize = 16.sp),
-        modifier = Modifier.pointerInput(director) {
-            detectTapGestures {
-                if (playing) director.pause() else director.play()
-            }
-        },
+    InkActionButton(
+        label = if (playing) "暂停" else "播放",
+        iconRes = if (playing) R.drawable.ic_sim_pause else R.drawable.ic_sim_play,
+        onClick = { if (playing) director.pause() else director.play() },
     )
 }
 
@@ -227,15 +224,12 @@ private fun seekAt(x: Float, width: Float, director: ReplayDirector) {
     director.seek((fraction * director.campaign.rounds).toDouble())
 }
 
-/** 重置按钮：换新导演实例回到初始态；文字 ↺ 走 tertiary 墨色，不抢播放主钮视觉。 */
+/** 重置按钮：换新导演实例回到初始态；矢量刷新图标走次级墨色，不抢播放主钮视觉。 */
 @Composable
 private fun ResetButton(onReset: () -> Unit) {
-    BasicText(
-        text = "↺",
-        style = TextStyle(
-            color = Color(ReplayTokens.textTertiary),
-            fontSize = 16.sp,
-        ),
-        modifier = Modifier.pointerInput(Unit) { detectTapGestures { onReset() } },
+    InkActionButton(
+        label = "重置",
+        iconRes = R.drawable.ic_refresh_black_24dp,
+        onClick = onReset,
     )
 }

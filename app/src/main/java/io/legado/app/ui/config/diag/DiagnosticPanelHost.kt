@@ -7,13 +7,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.BuildConfig
+import io.legado.app.R
 import io.legado.app.core.host.prefetchcalc.EstimateRule
 import io.legado.app.core.host.prefetchblank.PfbKind
 import io.legado.app.core.host.prefetchwin.WinDirection
@@ -31,6 +36,7 @@ import io.legado.app.ui.config.diag.bridge.PrefetchcalcBridge
 import io.legado.app.ui.config.diag.bridge.PrefetchwinBridge
 import io.legado.app.ui.config.diag.bridge.ReviewthreadBridge
 import io.legado.app.ui.config.diag.bridge.VolumeTriStateBridge
+import io.legado.app.ui.config.settings.SettingPanelTopBar
 
 /**
  * 诊断面板宿主：把设置页注册行（[DiagnosticPanelRoute]）分发到对应 core Host 面板。
@@ -41,23 +47,33 @@ import io.legado.app.ui.config.diag.bridge.VolumeTriStateBridge
  *    不重复实现 core 判定规则；
  *  - 空态（core 尚未收到有效记录）落 [InkEmptyState] 兜底文案；失败态保留上次结果并显式提示
  *    core Failed reason，不留白页。本面板为只读诊断，不改任何既有业务流程。
+ *
+ * H-2 门控：本面板展示的是 core 规则 / 算法对照的合成 fixture 快照，与本机真实运行态无关；
+ * 正式包（非 [BuildConfig.DEBUG]）不外露，仅调试包内可达，Release 落点占位空态不留白页。
  */
 @Composable
 fun DiagnosticPanelHost(route: DiagnosticPanelRoute, onBack: () -> Unit) {
+    // H-2：Release 包不装配诊断对照面板；占位空态给出不可达原因，不崩、不留半屏。
+    if (!BuildConfig.DEBUG) {
+        Column(Modifier.fillMaxSize().padding(16.dp)) {
+            SettingPanelTopBar(title = route.title, onBack = onBack, subtitle = route.summary)
+            Spacer(Modifier.height(12.dp))
+            InkEmptyState(
+                message = stringResource(R.string.debug_panel_only_debug),
+                compact = true,
+            )
+        }
+        return
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
+            .padding(16.dp)
+            // H-4：面板内容包纵向滚动容器，短屏 / 大字档下底部诊断块不被裁切。
+            .verticalScroll(rememberScrollState()),
     ) {
-        BasicText(
-            text = route.title,
-            style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 18.sp),
-        )
-        Spacer(Modifier.height(4.dp))
-        BasicText(
-            text = route.summary,
-            style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 13.sp),
-        )
+        // H-1 / H-16：顶栏返回锚点 + 标题 / 副标题走组件 token 槽，不写裸字号。
+        SettingPanelTopBar(title = route.title, onBack = onBack, subtitle = route.summary)
         Spacer(Modifier.height(12.dp))
         when (route) {
             DiagnosticPanelRoute.NETWORK_FETCH_DIAG -> NetworkFetchPanel()

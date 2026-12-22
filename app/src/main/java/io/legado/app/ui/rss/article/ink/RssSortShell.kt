@@ -20,10 +20,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.BasicText
@@ -33,11 +33,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.data.entities.RssArticle
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkDivider
@@ -133,9 +139,13 @@ fun RssSortShell(
             )
 
             articles.isEmpty() -> InkEmptyState(
-                message = if (loading) "正在拉取订阅…" else "本地暂无缓存内容，联网后重试即可",
+                message = if (loading) {
+                    stringResource(R.string.rss_article_loading)
+                } else {
+                    stringResource(R.string.rss_article_offline_empty)
+                },
                 offline = !loading,
-                actionLabel = "重试",
+                actionLabel = stringResource(R.string.retry),
                 onAction = onRefresh,
                 modifier = Modifier.fillMaxSize(),
             )
@@ -165,6 +175,8 @@ private fun SearchRow(
             .padding(horizontal = rssGap, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // 语义 lambda 非 @Composable，搜索动作读屏名先在组合层求值。
+        val searchActionDesc = stringResource(R.string.rss_article_search_action)
         BasicTextField(
             value = query,
             onValueChange = onQueryChange,
@@ -177,7 +189,7 @@ private fun SearchRow(
             decorationBox = { inner ->
                 if (query.isEmpty()) {
                     BasicText(
-                        text = "搜索订阅",
+                        text = stringResource(R.string.rss_article_search),
                         style = TextStyle(color = rssSecondary, fontSize = rssCaptionSize),
                     )
                 }
@@ -192,10 +204,14 @@ private fun SearchRow(
                     interactionSource = remember { MutableInteractionSource() },
                     onClick = onSubmit,
                 )
+                .semantics {
+                    role = Role.Button
+                    contentDescription = searchActionDesc
+                }
                 .padding(horizontal = 12.dp, vertical = 8.dp),
         ) {
             BasicText(
-                text = "搜索",
+                text = stringResource(R.string.rss_article_search_action),
                 style = TextStyle(color = rssGold, fontFamily = rssBodyFamily),
             )
         }
@@ -208,15 +224,17 @@ private fun TabChips(
     selectedIndex: Int,
     onSelectTab: (Int) -> Unit,
 ) {
-    Row(
+    // 类目横滑走 LazyRow：带惯性甩动与子项预取，替代旧 Row + horizontalScroll 自管滚动。
+    LazyRow(
         modifier = Modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
             .padding(horizontal = rssGap, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        tabs.forEachIndexed { index, tab ->
+        itemsIndexed(tabs) { index, tab ->
             val selected = index == selectedIndex
+            // 语义 lambda 非 @Composable，兜底页签文案先在组合层求值。
+            val tabLabel = tab.first.ifBlank { stringResource(R.string.rss_article_fallback_tab) }
             Box(
                 modifier = Modifier
                     .background(
@@ -228,10 +246,14 @@ private fun TabChips(
                         interactionSource = remember { MutableInteractionSource() },
                         onClick = { onSelectTab(index) },
                     )
+                    .semantics {
+                        role = Role.Tab
+                        contentDescription = tabLabel
+                    }
                     .padding(horizontal = 12.dp, vertical = 6.dp),
             ) {
                 BasicText(
-                    text = tab.first.ifBlank { "订阅" },
+                    text = tabLabel,
                     style = TextStyle(
                         color = if (selected) rssGold else rssSecondary,
                         fontFamily = rssBodyFamily,
@@ -374,6 +396,10 @@ private fun ArticleCard(
                 indication = null,
                 onClick = onClick,
             )
+            .semantics {
+                role = Role.Button
+                contentDescription = article.title
+            }
             .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
         if (overlayAlpha > 0f) {

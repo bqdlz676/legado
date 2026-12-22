@@ -3,9 +3,13 @@ package io.legado.app.ui.book.manga.config
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.legado.app.R
+import io.legado.app.ui.components.dialog.DialogGhostButton
 import io.legado.app.ui.components.dialog.DialogPanel
 import io.legado.app.ui.components.dialog.DialogSectionLabel
 import io.legado.app.ui.components.dialog.DialogSliderRow
@@ -20,48 +24,65 @@ import io.legado.app.ui.components.dialog.DialogSliderRow
  *
  * @param config 滤镜快照（r/g/b/a/l，0..255）。
  * @param onChange 任一滑杆取值变化时回传新配置。
+ * @param onReset 「恢复默认」回调；null 时不渲染重置键。
  */
 @Composable
 fun MangaColorFilterPanel(
     config: MangaColorFilterConfig,
     onChange: (MangaColorFilterConfig) -> Unit,
+    onReset: (() -> Unit)? = null,
 ) {
     DialogPanel {
-        DialogSectionLabel("Color filter")
+        DialogSectionLabel(stringResource(R.string.manga_filter_title))
 
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             DialogSliderRow(
-                title = "Brightness",
+                title = stringResource(R.string.manga_filter_brightness),
                 value = config.l,
                 max = 255,
+                valueLabel = "${config.l} / 255",
                 onValueChange = { onChange(config.copy(l = it)) },
             )
             DialogSliderRow(
-                title = "R",
+                title = stringResource(R.string.manga_filter_red),
                 value = config.r,
                 max = 255,
+                valueLabel = "${config.r} / 255",
                 onValueChange = { onChange(config.copy(r = it)) },
             )
             DialogSliderRow(
-                title = "G",
+                title = stringResource(R.string.manga_filter_green),
                 value = config.g,
                 max = 255,
+                valueLabel = "${config.g} / 255",
                 onValueChange = { onChange(config.copy(g = it)) },
             )
             DialogSliderRow(
-                title = "B",
+                title = stringResource(R.string.manga_filter_blue),
                 value = config.b,
                 max = 255,
+                valueLabel = "${config.b} / 255",
                 onValueChange = { onChange(config.copy(b = it)) },
             )
             DialogSliderRow(
-                title = "A",
+                title = stringResource(R.string.manga_filter_alpha),
                 value = config.a,
                 max = 255,
+                valueLabel = "${config.a} / 255",
                 onValueChange = { onChange(config.copy(a = it)) },
+            )
+        }
+
+        if (onReset != null) {
+            DialogGhostButton(
+                text = stringResource(R.string.manga_reset_default),
+                onClick = onReset,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp),
             )
         }
     }

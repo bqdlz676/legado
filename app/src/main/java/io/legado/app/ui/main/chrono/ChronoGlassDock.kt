@@ -30,6 +30,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawBehind
@@ -229,7 +231,7 @@ private fun ChronoGlassBar(
 
 @Composable
 private fun DateIcon(modifier: Modifier) {
-    androidx.compose.foundation.Canvas(modifier) {
+    androidx.compose.foundation.Canvas(modifier.semantics { contentDescription = "日期图标" }) {
         val stroke = ChronoTokens.brandGold
         drawCircle(stroke, radius = size.minDimension * 0.36f, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2f))
         drawLine(

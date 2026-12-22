@@ -106,6 +106,8 @@ fun B3SettingHost(
     var webDavTestSummary by rememberSaveable { mutableStateOf<String?>(null) }
     // 测试连接成功态：仅回调 ok=true 置真，失败 / 未测试保持 false，成功态圆点不亮。
     var webDavTestSuccess by rememberSaveable { mutableStateOf(false) }
+    // H-13：测试连接在途闸；协程未回结果前拒收重复触发，避免连点并发探测。
+    var webDavTesting by remember { mutableStateOf(false) }
 
     // 云同步状态流：只订阅编排层公开快照，成功才把状态点透到「立即同步」行；在途 / 跳过 / 失败不亮点。
     val cloudSyncStatus by CloudReadSync.status.collectAsState()
@@ -141,7 +143,9 @@ fun B3SettingHost(
         sfxHint = sfxHint,
     )
 
-    val dispatch: (B3SettingAction) -> Unit = { action ->
+    // 显式标签 dispatch@：赋值给局部 val 的 lambda 不会自动获得与 val 同名的隐式标签，
+    // return@dispatch 需要 lambda 前缀显式标签才能在流式早退时解析（验收 B1）。
+    val dispatch: (B3SettingAction) -> Unit = dispatch@{ action ->
         when (action) {
             is B3SettingAction.QueryChange -> Unit
 
@@ -152,11 +156,9 @@ fun B3SettingHost(
                 if (action.key == PreferKey.noParticle) NoParticleRuntimeState.setNoParticle(action.next)
             }
 
-            is B3SettingAction.RequestSwitchConfirm -> {
-                context.putPrefBoolean(action.key, action.next)
-                if (action.key == PreferKey.no3D) No3DRuntimeState.setNo3D(action.next)
-                if (action.key == PreferKey.noParticle) NoParticleRuntimeState.setNoParticle(action.next)
-            }
+            // H-6：确认请求不在此落盘——屏幕层先挂确认弹层，用户确认后才回发 SwitchToggle；
+            // 取消即不落盘。本分支只占穷尽分支，不写偏好、不刷实时态。
+            is B3SettingAction.RequestSwitchConfirm -> Unit
 
             is B3SettingAction.PickThemeMode -> context.putPrefString(PreferKey.themeMode, action.value)
 
@@ -191,9 +193,14 @@ fun B3SettingHost(
                 actions.saveWebDavConfig()
             }
 
-            B3SettingAction.TestWebDav -> actions.testWebDav { ok ->
-                webDavTestSummary = b3WebDavTestSummary(ok)
-                webDavTestSuccess = ok
+            B3SettingAction.TestWebDav -> {
+                if (webDavTesting) return@dispatch
+                webDavTesting = true
+                actions.testWebDav { ok ->
+                    webDavTestSummary = b3WebDavTestSummary(ok)
+                    webDavTestSuccess = ok
+                    webDavTesting = false
+                }
             }
 
             is B3SettingAction.OpenUrl -> actions.openUrl(action.url)

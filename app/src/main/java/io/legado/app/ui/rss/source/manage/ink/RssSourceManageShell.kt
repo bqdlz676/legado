@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -47,7 +48,13 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -69,6 +76,7 @@ import io.legado.app.ui.rss.ink.rssGap
 import io.legado.app.ui.rss.ink.rssGold
 import io.legado.app.ui.rss.ink.rssInk
 import io.legado.app.ui.rss.ink.rssPaper
+import io.legado.app.ui.rss.ink.rssSecondary
 import io.legado.app.ui.rss.ink.rssSerifFamily
 import io.legado.app.ui.rss.ink.rssSurface
 import io.legado.app.ui.rss.ink.rssTertiary
@@ -211,9 +219,9 @@ fun RssSourceManageShell(
                     modifier = Modifier.fillMaxSize(),
                 )
                 !loading -> RssEmptyState(
-                    title = "暂无订阅源",
-                    subtitle = "新增订阅源，或从规则 / 默认源导入",
-                    actionLabel = "新增",
+                    title = stringResource(R.string.rss_source_empty_title),
+                    subtitle = stringResource(R.string.rss_source_empty_subtitle),
+                    actionLabel = stringResource(R.string.rss_source_add),
                     onAction = onAdd,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -330,7 +338,7 @@ private fun ManageTopBar(
             decorationBox = { inner ->
                 if (query.isEmpty()) {
                     BasicText(
-                        text = "搜索订阅源",
+                        text = stringResource(R.string.rss_source_search),
                         style = TextStyle(fontFamily = rssSerifFamily, fontSize = 14.sp, color = rssTertiary),
                     )
                 }
@@ -338,17 +346,23 @@ private fun ManageTopBar(
             },
         )
         Spacer(Modifier.height(10.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        // 横滑动作行走 LazyRow：带惯性甩动与子项预取，与馆藏 / 图鉴类目行同一口径。
+        LazyRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            ManageAction("新增", onAdd)
-            ManageAction("本地导入", onImportLocal)
-            ManageAction("在线导入", onImportOnline)
-            ManageAction("扫码", onImportQr)
-            ManageAction("分组", onGroupManage)
-            ManageAction("默认源", onImportDefault)
-            ManageAction("刷新", onReload)
+            items(
+                listOf(
+                    stringResource(R.string.rss_source_add) to onAdd,
+                    stringResource(R.string.rss_source_import_local) to onImportLocal,
+                    stringResource(R.string.rss_source_import_online) to onImportOnline,
+                    stringResource(R.string.rss_source_import_qr) to onImportQr,
+                    stringResource(R.string.rss_source_group) to onGroupManage,
+                    stringResource(R.string.rss_source_default) to onImportDefault,
+                    stringResource(R.string.rss_source_reload) to onReload,
+                ),
+            ) { (label, action) ->
+                ManageAction(label, action)
+            }
         }
     }
 }
@@ -375,7 +389,11 @@ private fun ManageAction(
                 interactionSource = remember { MutableInteractionSource() },
                 enabled = enabled,
             ) { onClick() }
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .semantics {
+                contentDescription = label
+                role = Role.Button
+            },
     ) {
         BasicText(
             text = label,
@@ -473,7 +491,18 @@ private fun ManageRow(
                 BasicText(
                     text = source.sourceName.ifBlank { source.sourceUrl },
                     style = TextStyle(fontFamily = rssSerifFamily, fontSize = 16.sp, color = rssInk),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
+                if (!source.sourceGroup.isNullOrBlank()) {
+                    Spacer(Modifier.height(2.dp))
+                    BasicText(
+                        text = source.sourceGroup,
+                        style = TextStyle(fontFamily = rssSerifFamily, fontSize = 12.sp, color = rssSecondary),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Spacer(Modifier.height(4.dp))
                 BasicText(
                     text = formatUpdateTime(source.lastUpdateTime),
@@ -482,18 +511,22 @@ private fun ManageRow(
             }
             if (source.enabled) RssGoldDotCompat()
             Spacer(Modifier.width(8.dp))
-            ManageAction("编辑", onEdit)
-            ManageAction(if (source.enabled) "停用" else "启用", onToggleEnable)
-            ManageAction("删除", onDelete)
+            ManageAction(stringResource(R.string.rss_source_edit), onEdit)
+            ManageAction(
+                if (source.enabled) stringResource(R.string.rss_source_disable)
+                else stringResource(R.string.rss_source_enable),
+                onToggleEnable,
+            )
+            ManageAction(stringResource(R.string.rss_source_delete), onDelete)
         }
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             horizontalArrangement = Arrangement.End,
         ) {
-            ManageAction("置顶", onTop)
-            ManageAction("置底", onBottom)
-            ManageAction("上移", { onMove(true) })
-            ManageAction("下移", { onMove(false) })
+            ManageAction(stringResource(R.string.rss_source_top), onTop)
+            ManageAction(stringResource(R.string.rss_source_bottom), onBottom)
+            ManageAction(stringResource(R.string.rss_source_move_up), { onMove(true) })
+            ManageAction(stringResource(R.string.rss_source_move_down), { onMove(false) })
         }
     }
 }
@@ -508,6 +541,10 @@ private fun SelectBox(selected: Boolean, onToggle: () -> Unit) {
             .clip(RoundedCornerShape(4.dp))
             .background(if (selected) rssGold else rssPaper)
             .border(1.dp, if (selected) rssGold else rssDivider, RoundedCornerShape(4.dp))
+            .semantics {
+                role = Role.Checkbox
+                this.selected = selected
+            }
             .clickable(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() },

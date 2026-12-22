@@ -133,11 +133,15 @@ fun RssSourceEditShell(
         modifier = Modifier.fillMaxSize().background(rssPaper),
     ) {
         RssTopBar(
-            title = if (source == null) "新增订阅源" else "编辑订阅源",
+            title = if (source == null) {
+                stringResource(R.string.rss_edit_title_add)
+            } else {
+                stringResource(R.string.rss_edit_title_edit)
+            },
             onBack = onBack,
             actions = buildList {
-                add(RssTopAction(label = "粘贴", onClick = onPaste))
-                add(RssTopAction(label = "导入", onClick = onImport))
+                add(RssTopAction(label = stringResource(R.string.rss_edit_paste), onClick = onPaste))
+                add(RssTopAction(label = stringResource(R.string.rss_edit_import), onClick = onImport))
                 // 调试入口承接旧编辑器菜单「调试源」项：仅在已落库源（source 非空且地址非空）时出现；
                 // 新建草稿无源可调试，不渲染该项，避免空键拉起调试页空崩。
                 if (source != null && url.isNotBlank()) {
@@ -146,7 +150,7 @@ fun RssSourceEditShell(
                         onClick = { onDebug(assembleEdited()) },
                     ))
                 }
-                add(RssTopAction(label = "保存", onClick = { onSave(assembleEdited()) }))
+                add(RssTopAction(label = stringResource(R.string.rss_edit_save), onClick = { onSave(assembleEdited()) }))
             },
         )
         Column(
@@ -156,11 +160,11 @@ fun RssSourceEditShell(
                 .padding(rssGap),
             verticalArrangement = Arrangement.spacedBy(rssGap),
         ) {
-            FormSection("基本信息") {
-                FormField("源名", name, { name = it }, placeholder = "订阅源名称")
-                FormField("地址", url, { url = it }, placeholder = "https://… 或规则地址")
-                FormField("分组", group, { group = it }, placeholder = "可选分组")
-                FormField("备注", comment, { comment = it }, placeholder = "可选备注", mono = false)
+            FormSection(stringResource(R.string.rss_edit_basic)) {
+                FormField(stringResource(R.string.rss_edit_name), name, { name = it }, placeholder = stringResource(R.string.rss_edit_name_hint))
+                FormField(stringResource(R.string.rss_edit_url), url, { url = it }, placeholder = stringResource(R.string.rss_edit_url_hint))
+                FormField(stringResource(R.string.rss_edit_group), group, { group = it }, placeholder = stringResource(R.string.rss_edit_group_hint))
+                FormField(stringResource(R.string.rss_edit_remark), comment, { comment = it }, placeholder = stringResource(R.string.rss_edit_remark_hint), mono = false)
                 EnabledToggle(enabled = enabled, onToggle = { enabled = it })
             }
             OptionsCard(
@@ -180,18 +184,18 @@ fun RssSourceEditShell(
                 articleStyle = articleStyle,
                 onStyleChange = { articleStyle = it },
             )
-            FormSection("文章列表规则") {
-                FormField("列表规则", ruleArticles, { ruleArticles = it }, mono = true)
-                FormField("翻页规则", ruleNextPage, { ruleNextPage = it }, mono = true)
-                FormField("排序地址", sortUrl, { sortUrl = it }, mono = true)
-                FormField("请求头", header, { header = it }, mono = true)
+            FormSection(stringResource(R.string.rss_edit_article_rules)) {
+                FormField(stringResource(R.string.rss_edit_rule_list), ruleArticles, { ruleArticles = it }, mono = true)
+                FormField(stringResource(R.string.rss_edit_rule_next), ruleNextPage, { ruleNextPage = it }, mono = true)
+                FormField(stringResource(R.string.rss_edit_rule_sort), sortUrl, { sortUrl = it }, mono = true)
+                FormField(stringResource(R.string.rss_edit_rule_header), header, { header = it }, mono = true)
             }
-            FormSection("正文规则") {
-                FormField("标题规则", ruleTitle, { ruleTitle = it }, mono = true)
-                FormField("描述规则", ruleDescription, { ruleDescription = it }, mono = true)
-                FormField("图片规则", ruleImage, { ruleImage = it }, mono = true)
-                FormField("链接规则", ruleLink, { ruleLink = it }, mono = true)
-                FormField("正文规则", ruleContent, { ruleContent = it }, mono = true, multiline = true)
+            FormSection(stringResource(R.string.rss_edit_content_rules)) {
+                FormField(stringResource(R.string.rss_edit_rule_title), ruleTitle, { ruleTitle = it }, mono = true)
+                FormField(stringResource(R.string.rss_edit_rule_desc), ruleDescription, { ruleDescription = it }, mono = true)
+                FormField(stringResource(R.string.rss_edit_rule_image), ruleImage, { ruleImage = it }, mono = true)
+                FormField(stringResource(R.string.rss_edit_rule_link), ruleLink, { ruleLink = it }, mono = true)
+                FormField(stringResource(R.string.rss_edit_rule_content), ruleContent, { ruleContent = it }, mono = true, multiline = true)
             }
         }
     }
@@ -350,7 +354,11 @@ private fun EnabledToggle(enabled: Boolean, onToggle: (Boolean) -> Unit) {
         )
         Spacer(Modifier.width(8.dp))
         BasicText(
-            text = if (enabled) "已启用" else "已停用",
+            text = if (enabled) {
+                stringResource(R.string.rss_source_enable)
+            } else {
+                stringResource(R.string.rss_source_disable)
+            },
             style = TextStyle(fontFamily = rssSerifFamily, fontSize = 13.sp, color = rssSecondary),
         )
     }

@@ -4,6 +4,13 @@
 package io.legado.app.ui.book.import.local
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,7 +22,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,12 +42,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import io.legado.app.R
 import io.legado.app.constant.AppConst
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
@@ -130,7 +143,11 @@ fun ImportBookInkScreen(
                 onBack = onBack,
                 actions = listOf(
                     ToolAction(labels.selectFolder, onClick = onPickFolder),
-                    ToolAction("⋮", onClick = { menuOpen = true }),
+                    ToolAction(
+                        label = stringResource(R.string.menu),
+                        description = stringResource(R.string.menu),
+                        onClick = { menuOpen = true },
+                    ),
                 ),
             )
 
@@ -312,9 +329,20 @@ private fun SearchBox(
     }
 }
 
-/** 递归扫描进度行：云灰轨道 + 暖金细进度线 + 文案。 */
+/** 递归扫描进度行：云灰轨道 + 暖金细进度线 + 文案。F-11：扫描时长未知，进度线走不定态漂移，不写死 35% 实程。 */
 @Composable
 private fun ScanningRow(text: String) {
+    // F-11：不定态进度——暖金块沿轨道无限往复漂移，不表达确定百分比。
+    val scanTransition = rememberInfiniteTransition(label = "scanProgress")
+    val scanDrift by scanTransition.animateFloat(
+        initialValue = -0.45f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "scanDrift",
+    )
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -339,6 +367,7 @@ private fun ScanningRow(text: String) {
             Box(
                 Modifier
                     .fillMaxWidth(0.35f)
+                    .offset(x = (scanDrift * 120).dp)
                     .heightIn(min = 2.dp)
                     .background(ComponentTokens.brandGold),
             )
@@ -392,22 +421,25 @@ private fun ImportRow(
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BasicText(
-            text = when {
-                item.isDir -> "▸"
-                item.isOnBookShelf -> "▤"
-                else -> "□"
-            },
-            style = TextStyle(
-                color = when {
-                    item.isDir -> ComponentTokens.brandGold
-                    item.isOnBookShelf -> ComponentTokens.stoneBlue
-                    else -> ComponentTokens.textTertiary
-                },
-                fontSize = 15.sp,
-                fontFamily = InkFonts.composeFamily,
-            ),
-            modifier = Modifier.width(26.dp),
+        // F-13：三态字形（目录 / 已在书架 / 未入架文件）改走本地线框图标，不再用 ▸/▤/□ 字符拼形；
+        // 色档随三态保留：目录暖金、已在书架石青、未入架文件三级弱化灰。
+        val rowIconRes = when {
+            item.isDir -> R.drawable.ic_folder
+            item.isOnBookShelf -> R.drawable.ic_check
+            else -> R.drawable.ic_description
+        }
+        val rowIconTint = when {
+            item.isDir -> ComponentTokens.brandGold
+            item.isOnBookShelf -> ComponentTokens.stoneBlue
+            else -> ComponentTokens.textTertiary
+        }
+        Image(
+            painter = painterResource(rowIconRes),
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(rowIconTint),
+            modifier = Modifier
+                .width(26.dp)
+                .height(22.dp),
         )
         Column(Modifier.weight(1f)) {
             BasicText(
@@ -470,7 +502,7 @@ private fun SelectionBar(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             BasicText(
-                text = "已选 $selectedCount",
+                text = stringResource(R.string.import_selected_count, selectedCount),
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = 13.sp,

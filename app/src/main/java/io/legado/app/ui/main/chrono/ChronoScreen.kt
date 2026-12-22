@@ -2,12 +2,14 @@ package io.legado.app.ui.main.chrono
 
 import android.content.Intent
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +42,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -53,10 +57,12 @@ import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.NoParticleRuntimeState
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.InkActionButton
 import io.legado.app.ui.components.InkDivider
 import io.legado.app.ui.components.InkDividerVariant
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.InkLoadingDots
+import io.legado.app.ui.components.InkTextLink
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
@@ -235,8 +241,7 @@ fun ChronoScreen(
                     )
 
                     YearSwitcher(
-                        onPrev = { onShiftYear(-1) },
-                        onNext = { onShiftYear(1) },
+                        onShift = onShiftYear,
                         modifier = Modifier.padding(top = ComponentTokens.spaceLg),
                     )
 
@@ -316,15 +321,33 @@ private fun HeaderBlock(
 ) {
     // 皮肤色板：描金细线取 strokeHairline，环心微光取 glowWarm；槽位随皮肤切换，不写裸色。
     val palette = LocalSkin.current.palette
+    // 环心微光极缓呼吸：低幅度透明度 + 半径起伏，周期走辉光呼吸档；低配不另加粒子。
+    val breathTransition = rememberInfiniteTransition(label = "chrono-ring-breath")
+    val breath by breathTransition.animateFloat(
+        initialValue = 0.72f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(InkMotion.GLOW_BREATH_MS, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "chrono-ring-alpha",
+    )
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        // 头环：1dp 细线 + 环心微光，整屏唯一一处暖金高光。
-        Canvas(Modifier.size(120.dp)) {
+        // 头环：1dp 细线 + 环心微光，整屏唯一一处暖金高光；读屏补动作名之外的图形描述。
+        Canvas(
+            Modifier
+                .size(120.dp)
+                .semantics { contentDescription = "纪年头环" },
+        ) {
             drawCircle(
                 Color(palette.strokeHairline),
                 radius = size.minDimension * 0.46f,
                 style = Stroke(width = 1f),
             )
-            drawCircle(Color(palette.glowWarm), radius = size.minDimension * 0.30f)
+            drawCircle(
+                Color(palette.glowWarm).copy(alpha = breath),
+                radius = size.minDimension * 0.30f * breath,
+            )
         }
         BasicText(
             text = state.ganzhi,
@@ -343,25 +366,33 @@ private fun HeaderBlock(
         )
         BasicText(
             text = state.agoText,
-            style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 12.sp),
+            // 12sp 三级辅助字走可读档：主三级灰褐在纸底对比不达 3.0，浅底小字不沿用。
+            style = TextStyle(color = ComponentTokens.textTertiaryReadable, fontSize = 12.sp),
             modifier = Modifier.padding(top = ComponentTokens.spaceXs),
         )
     }
 }
 
 @Composable
-private fun YearSwitcher(onPrev: () -> Unit, onNext: () -> Unit, modifier: Modifier) {
+private fun YearSwitcher(onShift: (Int) -> Unit, modifier: Modifier) {
     Row(
         modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ArrowButton("前一年", onPrev)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            InkActionButton(label = "前十年", onClick = { onShift(-10) })
+            InkActionButton(label = "前一年", onClick = { onShift(-1) })
+        }
         BasicText(
             text = "同年诸侯对照",
-            style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 12.sp),
+            // 12sp 三级辅助字走可读档，口径同头环副行。
+            style = TextStyle(color = ComponentTokens.textTertiaryReadable, fontSize = 12.sp),
         )
-        ArrowButton("后一年", onNext)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            InkActionButton(label = "后一年", onClick = { onShift(1) })
+            InkActionButton(label = "后十年", onClick = { onShift(10) })
+        }
     }
 }
 
@@ -381,7 +412,7 @@ private fun LinkBackRow(state: ChronoViewState, onBackToSky: () -> Unit, modifie
         link?.hourGanzhi?.let { "时干支 $it" },
     )
     val leftText = when {
-        link == null -> null
+        link == null -> "星象日候由星图页带入"
         parts.isEmpty() -> "日候未载"
         else -> parts.joinToString(" · ")
     }
@@ -397,95 +428,18 @@ private fun LinkBackRow(state: ChronoViewState, onBackToSky: () -> Unit, modifie
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (leftText != null) {
-                BasicText(
-                    text = leftText,
-                    style = TextStyle(
-                        color = ComponentTokens.textTertiary,
-                        fontSize = 12.sp,
-                        fontFamily = InkFonts.composeFamily,
-                    ),
-                    modifier = Modifier.weight(1f),
-                )
-            } else {
-                Spacer(Modifier.weight(1f))
-            }
-            LinkAction("回星象", onBackToSky)
+            BasicText(
+                text = leftText,
+                style = TextStyle(
+                    // 12sp 三级辅助字走可读档；无快照态也留中性说明，不留无解释空槽。
+                    color = ComponentTokens.textTertiaryReadable,
+                    fontSize = 12.sp,
+                    fontFamily = InkFonts.composeFamily,
+                ),
+                modifier = Modifier.weight(1f),
+            )
+            InkTextLink("回星象", onBackToSky)
         }
-    }
-}
-
-/** 回星象文字入口：按压微缩放走 pressSpring，不挂 ripple。 */
-@Composable
-private fun LinkAction(label: String, onClick: () -> Unit) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.96f else 1f,
-        animationSpec = InkMotion.pressSpring(),
-        label = "chrono-link-press",
-    )
-    BasicText(
-        text = label,
-        style = TextStyle(
-            color = ComponentTokens.brandGold,
-            fontSize = 13.sp,
-            fontFamily = InkFonts.composeFamily,
-        ),
-        modifier = Modifier
-            .clip(RoundedCornerShape(ComponentTokens.chipRadius))
-            .graphicsLayer(scaleX = scale, scaleY = scale)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick,
-            )
-            .padding(
-                start = ComponentTokens.spaceMd,
-                top = ComponentTokens.spaceXs,
-                bottom = ComponentTokens.spaceXs,
-            ),
-    )
-}
-
-/** 年份前后切换钮：绢帛面 + 朱砂按下泛色，按压微缩放走 pressSpring，不挂 ripple。 */
-@Composable
-private fun ArrowButton(label: String, onClick: () -> Unit) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.96f else 1f,
-        animationSpec = InkMotion.pressSpring(),
-        label = "chrono-arrow-press",
-    )
-    Box(
-        Modifier
-            .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
-            .background(
-                if (pressed) {
-                    ComponentTokens.textAccent.copy(
-                        alpha = ComponentTokens.accentOverlay(pressed = true, hovered = false),
-                    )
-                } else {
-                    ComponentTokens.bgSurface
-                },
-            )
-            .graphicsLayer(scaleX = scale, scaleY = scale)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick,
-            )
-            .padding(horizontal = ComponentTokens.spaceLg, vertical = ComponentTokens.spaceMd),
-    ) {
-        BasicText(
-            text = label,
-            style = TextStyle(
-                color = ComponentTokens.textSecondary,
-                fontSize = 13.sp,
-                fontFamily = InkFonts.composeFamily,
-            ),
-        )
     }
 }
 
@@ -597,7 +551,8 @@ private fun MoonPhaseCard(slot: MoonPhaseSlot?, modifier: Modifier = Modifier) {
                 )
                 BasicText(
                     text = phaseSubline(safe),
-                    style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 12.sp),
+                    // 12sp 三级辅助字走可读档，口径同头环副行。
+                    style = TextStyle(color = ComponentTokens.textTertiaryReadable, fontSize = 12.sp),
                     modifier = Modifier.padding(top = ComponentTokens.spaceXs),
                 )
             }

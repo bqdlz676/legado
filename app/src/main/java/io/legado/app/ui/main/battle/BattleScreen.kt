@@ -9,9 +9,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.InkActionButton
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
 import io.legado.app.ui.main.ReplayDeck
@@ -47,6 +52,8 @@ fun BattleScreen(
 ) {
     // 页面进场 spring：面板自下方落定，透明度 / 微缩放 / 上浮位移由弹簧进度派生。
     val enter = rememberSpringEnter(visible = true)
+    // 面板默认收为概览头一条摘要；点按展开各块（时间线 / 相位 / 对照 / 地理裁决），再点收起。
+    var panelsExpanded by remember { mutableStateOf(false) }
 
     Box(
         modifier = modifier
@@ -71,10 +78,16 @@ fun BattleScreen(
             verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceLg),
         ) {
             BattleHeaderBlock(headerText = headerText)
-            BattleTimelinePanel(deck = deck)
-            BattlePhasePanel(phases = deck.phases)
-            BattleOutlookPanel(deck = deck)
-            BattleGeoPanel(deck = deck)
+            if (panelsExpanded) {
+                BattleTimelinePanel(deck = deck)
+                BattlePhasePanel(phases = deck.phases)
+                BattleOutlookPanel(deck = deck)
+                BattleGeoPanel(deck = deck)
+            }
+            InkActionButton(
+                label = if (panelsExpanded) "收起战况" else "展开战况",
+                onClick = { panelsExpanded = !panelsExpanded },
+            )
         }
     }
 }

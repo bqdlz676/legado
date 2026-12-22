@@ -3,8 +3,11 @@ package io.legado.app.ui.components.dialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
@@ -60,7 +63,13 @@ fun SelectSectionExportDialog(
     DialogPanel {
         DialogHeader(title = "导出章节", onClose = onDismiss)
 
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(
+            modifier = Modifier
+                // H-14：表单较长时纵向滚动并设高度上限，短屏 / 大字档下字段与底部按钮不被裁切挤出屏。
+                .heightIn(max = 360.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             DialogRadioOption(
                 label = "导出全部",
                 selected = !custom,

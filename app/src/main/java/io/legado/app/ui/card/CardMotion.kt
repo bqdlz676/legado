@@ -2,7 +2,6 @@ package io.legado.app.ui.card
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -10,13 +9,14 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import io.legado.app.ui.components.motion.InkMotion
 
 /**
  * 卡片按压 / 入场动效集中件（W-364）。
  *
- * 节奏参数不另立第二套：弹簧阻尼 / 刚度直接复用基座 [CardTokens.cardSpringDamping] /
- * [CardTokens.cardSpringStiffness]（0.80 / 360），与 CardBase 阴影抬升、BookCard /
- * ClassicCard 前倾同一条曲线；本件只收口按压缩放 / 压淡与入场浮入的数值和修饰符装配。
+ * 节奏参数收口到全站具名档（J-5）：按压缩放 / 压淡走近临界阻尼按压档 [InkMotion.pressSpring]
+ * （400 / 0.85），入场浮入走错峰 reveal 档 [InkMotion.revealSpring]（360 / 0.80）；
+ * 按压不再复用浮入曲线，全站「按下」手感统一。
  *
  * 性能口径：数值量一律走 [animateFloatAsState]，变换只落在 [graphicsLayer]（本件经组合方层装配）；
  * 入场 [Animatable] 经 [remember] 单例化（每槽位一次，非每帧 new），[LaunchedEffect] 仅一次性
@@ -50,10 +50,7 @@ object CardMotion {
 @Composable
 fun cardPressScale(pressed: Boolean): Float = animateFloatAsState(
     targetValue = if (pressed) CardMotion.PressedScale else CardMotion.RestScale,
-    animationSpec = spring(
-        dampingRatio = CardTokens.cardSpringDamping,
-        stiffness = CardTokens.cardSpringStiffness,
-    ),
+    animationSpec = InkMotion.pressSpring<Float>(),
     label = "cardPressScale",
 ).value
 
@@ -64,10 +61,7 @@ fun cardPressScale(pressed: Boolean): Float = animateFloatAsState(
 @Composable
 fun cardPressAlpha(pressed: Boolean): Float = animateFloatAsState(
     targetValue = if (pressed) CardMotion.PressedAlpha else CardMotion.RestAlpha,
-    animationSpec = spring(
-        dampingRatio = CardTokens.cardSpringDamping,
-        stiffness = CardTokens.cardSpringStiffness,
-    ),
+    animationSpec = InkMotion.pressSpring<Float>(),
     label = "cardPressAlpha",
 ).value
 
@@ -87,10 +81,7 @@ fun rememberCardEntrance(): CardEntrance {
     LaunchedEffect(Unit) {
         progress.animateTo(
             targetValue = 1f,
-            animationSpec = spring(
-                dampingRatio = CardTokens.cardSpringDamping,
-                stiffness = CardTokens.cardSpringStiffness,
-            ),
+            animationSpec = InkMotion.revealSpring<Float>(),
         )
     }
     val p = progress.value.coerceIn(0f, 1f)

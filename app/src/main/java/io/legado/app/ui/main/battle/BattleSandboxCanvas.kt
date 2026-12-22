@@ -1,7 +1,6 @@
 package io.legado.app.ui.main.battle
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,6 +43,8 @@ import io.legado.app.core.globe.TerrainMeshResult
 import io.legado.app.core.globe.TerrainMeshTiling
 import io.legado.app.core.globe.TerrainSample
 import io.legado.app.core.inkburst.field.RectBounds
+import io.legado.app.R
+import io.legado.app.ui.components.InkActionButton
 import io.legado.app.ui.main.CampaignMarkerKind
 import io.legado.app.ui.main.CampaignOverlayOutcome
 import io.legado.app.ui.main.GroundAnchor
@@ -111,6 +112,8 @@ fun BattleSandboxCanvas(
     var terrain by remember(def?.id) { mutableStateOf<SandboxTerrain?>(null) }
     var terrainNotice by remember(def?.id) { mutableStateOf<String?>(null) }
     var currentTurn by remember { mutableStateOf(deck.cards.lastOrNull()?.turn ?: 0) }
+    // 命中选中标记：点在部队 / 目标 / 聚焦中心上只置选中环，不在标记上压墨爆；点空地才爆墨。
+    var selectedLabel by remember { mutableStateOf<String?>(null) }
     val burst = remember(def?.id) {
         InkBurstController(bounds = RectBounds(0.0, 0.0, 1.0, 1.0), budget = budget)
     }
@@ -171,18 +174,26 @@ fun BattleSandboxCanvas(
         Canvas(
             Modifier
                 .fillMaxSize()
-                .pointerInput(def?.id) {
+                .pointerInput(def?.id, currentTurn) {
                     detectTapGestures { offset ->
                         burst.setBounds(size.width.toDouble(), size.height.toDouble())
-                        val anchor = model?.let { projAnchor(it, size.width.toFloat(), size.height.toFloat(), offset) }
-                        burst.spawn(offset.x.toDouble(), offset.y.toDouble(), budget.perBurst, anchor)
+                        // 先做命中判定：点在部队 / 目标 / 聚焦中心上只置选中环；空地才爆墨。
+                        val hit = findHitPlacement(
+                            model, snapshot, terrain,
+                            size.width.toFloat(), size.height.toFloat(), offset,
+                        )
+                        selectedLabel = hit
+                        if (hit == null) {
+                            val anchor = model?.let { projAnchor(it, size.width.toFloat(), size.height.toFloat(), offset) }
+                            burst.spawn(offset.x.toDouble(), offset.y.toDouble(), budget.perBurst, anchor)
+                        }
                     }
                 },
         ) {
-            drawSandbox(model, snapshot, terrain, terrainNotice, burst, skinColors)
+            drawSandbox(model, snapshot, terrain, terrainNotice, burst, skinColors, selectedLabel)
         }
 
-        // 回合切换条：顶置磨砂小条，◀ ▶ 切换当前回合态势；无回合记录时收口为占位文案。
+        // 回合切换条：顶置磨砂小条，上一 / 下一回合矢量钮切换当前回合态势；无回合记录时收口为占位文案。
         Row(
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -192,16 +203,22 @@ fun BattleSandboxCanvas(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(Modifier.clickable(enabled = currentTurn > 0) { currentTurn-- }) {
-                BattleBodyLine("◀", color = Color(palette.gold2))
-            }
+            InkActionButton(
+                label = "上一回合",
+                iconRes = R.drawable.ic_skip_previous,
+                enabled = currentTurn > 0,
+                onClick = { currentTurn-- },
+            )
             BattleBodyLine(
                 "第 ${(currentTurn + 1).coerceAtMost(turns.size)} / ${turns.size} 回合",
                 color = Color(palette.textPrimary),
             )
-            Row(Modifier.clickable(enabled = currentTurn < turns.size - 1) { currentTurn++ }) {
-                BattleBodyLine("▶", color = Color(palette.gold2))
-            }
+            InkActionButton(
+                label = "下一回合",
+                iconRes = R.drawable.ic_skip_next,
+                enabled = currentTurn < turns.size - 1,
+                onClick = { currentTurn++ },
+            )
         }
     }
 }
@@ -384,6 +401,50 @@ private fun projAnchor(
     return SandboxProjection(width, height, model.focusLat, model.focusLng, half).unproject(offset)
 }
 
+/**
+ * 点击命中判定：把部队落点 / 胜负目标 / 聚焦中心按同一投影折算到屏幕，
+ * 落点距标记半径 + 命中余量内记为命中，返回标记名；空地返 null，交墨爆分支。
+ */
+private fun findHitPlacement(
+    model: BattleSandboxModel.SandboxModel?,
+    snapshot: BattleSandboxModel.SandboxTurn?,
+    terrain: SandboxTerrain?,
+    width: Float,
+    height: Float,
+    offset: Offset,
+): String? {
+    val half = ((model?.focusRadiusKm ?: DEFAULT_FOCUS_RADIUS_KM) * 1000.0 / METERS_PER_DEG)
+        .coerceIn(HALF_DEG_MIN, HALF_DEG_MAX)
+    val proj = SandboxProjection(
+        width, height,
+        model?.focusLat ?: 0.0,
+        model?.focusLng ?: 0.0,
+        half,
+    )
+    val slack = HIT_SLACK_DP.dp.toPx()
+    snapshot?.placements?.forEach { placement ->
+        if (!placement.hasCoordinate) return@forEach
+        val lat = placement.lat ?: return@forEach
+        val lng = placement.lng ?: return@forEach
+        val lift = groundLift(terrain?.field, lat, lng)
+        val pos = proj.project(lat, lng, lift)
+        val radius = ARMY_DOT_RADIUS_DP.dp.toPx() +
+            (placement.strengthAfter.coerceAtLeast(0.0).toFloat() / 100f) * 3.dp.toPx()
+        if ((pos - offset).getDistance() <= radius + slack) return placement.label
+    }
+    model?.let {
+        val center = proj.project(it.focusLat, it.focusLng, 0.0)
+        if ((center - offset).getDistance() <= CENTER_RADIUS_DP.dp.toPx() + slack) return it.title
+        val oLat = it.objectiveLat
+        val oLng = it.objectiveLng
+        if (oLat != null && oLng != null) {
+            val objective = proj.project(oLat, oLng, 0.0)
+            if ((objective - offset).getDistance() <= OBJECTIVE_RING_DP.dp.toPx() + slack) return "胜负目标"
+        }
+    }
+    return null
+}
+
 /** 沙盘一帧总绘：底衬 → 隆起地形 → 路线 → 落点 → 标签 → 墨爆 → 降级提示。 */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSandbox(
     model: BattleSandboxModel.SandboxModel?,
@@ -392,6 +453,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSandbox(
     terrainNotice: String?,
     burst: InkBurstController,
     colors: SandboxSkinColors,
+    selectedLabel: String? = null,
 ) {
     drawRect(colors.paperBase)
     val half = ((model?.focusRadiusKm ?: DEFAULT_FOCUS_RADIUS_KM) * 1000.0 / METERS_PER_DEG)
@@ -453,6 +515,18 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSandbox(
             drawCircle(color, center = pos, radius = radius, alpha = 0.35f, style = Stroke(width = 1.dp.toPx()))
         } else {
             drawCircle(color, center = pos, radius = radius, alpha = 0.92f)
+        }
+        // 命中选中：金虚环包一圈，不改变部队本色，只标出当前点中的标记。
+        if (placement.label == selectedLabel) {
+            drawCircle(
+                colors.gold2,
+                center = pos,
+                radius = radius + 6.dp.toPx(),
+                style = Stroke(
+                    width = 1.2.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f)),
+                ),
+            )
         }
         labels += TerrainLabelInput(
             id = "army:${placement.sideId}:${placement.label}",
@@ -735,6 +809,9 @@ private const val LIFT_PX: Float = 56f
 private const val CENTER_RADIUS_DP: Int = 7
 private const val OBJECTIVE_RING_DP: Int = 10
 private const val ARMY_DOT_RADIUS_DP: Int = 4
+
+/** 标记命中余量（dp）：手指落点与标记圆心的容差，大于标记半径，避免要点正中才选中。 */
+private const val HIT_SLACK_DP: Int = 12
 
 /** 标注标签字号（sp）、单字估算宽（dp）、底衬圆角（dp）与描边宽（dp）。 */
 private const val LABEL_TEXT_SP: Int = 11

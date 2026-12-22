@@ -1,6 +1,7 @@
 package io.legado.app.ui.components.list
 
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -71,6 +72,8 @@ fun PlainTextRow(
                 } else {
                     Modifier
                         .clickable(onClick = onClick)
+                        // J-11 合并后代：整行由标题文本统一朗读。
+                        .semantics(mergeDescendants = true)
                         .padding(horizontal = 16.dp, vertical = 10.dp)
                 }
             ),

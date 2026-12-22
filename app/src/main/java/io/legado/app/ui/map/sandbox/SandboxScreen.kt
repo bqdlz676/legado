@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -37,7 +38,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.map.MapSilkWeave
@@ -328,6 +333,11 @@ private fun TheaterExitButton(interaction: SandboxInteraction, modifier: Modifie
     Box(
         modifier = modifier
             .padding(ComponentTokens.spaceXl)
+            .heightIn(min = 48.dp)
+            .semantics {
+                role = Role.Button
+                contentDescription = "退出剧场"
+            }
             .clickable(
                 interactionSource = exitSource,
                 indication = null,

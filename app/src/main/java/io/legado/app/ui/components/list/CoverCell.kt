@@ -2,6 +2,7 @@ package io.legado.app.ui.components.list
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,6 +59,8 @@ fun CoverCell(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onRow)
+            // J-11 合并后代：封面图不单独播报，整行由标题文本统一朗读。
+            .semantics(mergeDescendants = true)
             .padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),

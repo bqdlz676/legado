@@ -56,6 +56,7 @@ import kotlinx.coroutines.withContext
 fun ExploreScreenHost(
     modifier: Modifier = Modifier,
     lowSpec: Boolean = InkSpec.isLowSpec(),
+    reduceMotion: Boolean = false,
     onOpenBook: (String) -> Unit = {},
     onOpenGroup: () -> Unit = {},
     onSearch: () -> Unit = {},
@@ -120,6 +121,7 @@ fun ExploreScreenHost(
         InkExploreScreen(
             state = state,
             lowSpec = lowSpec,
+            reduceMotion = reduceMotion,
             onRetry = ::reload,
             onOpenBook = onOpenBook,
             onOpenGroup = onOpenGroup,

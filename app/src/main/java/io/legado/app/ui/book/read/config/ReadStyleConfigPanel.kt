@@ -101,8 +101,10 @@ fun ReadStyleConfigPanel(
             },
         )
 
+        // F-2：本滑杆回写 ReadTipConfig.tipTextSize（页眉 / 页脚 / 页码等提示文字字号），
+        // 标签必须与被控项一致；不沿用正文「字号」串，避免用户误以为在调正文字号。
         InkStyleSlider(
-            label = context.getString(R.string.text_size),
+            label = context.getString(R.string.tip_text_size),
             value = tipTextSizeProgress.toFloat(),
             min = 0f,
             max = 45f,

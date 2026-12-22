@@ -38,6 +38,7 @@ fun InkExploreScreen(
     state: ExploreLoadState,
     modifier: Modifier = Modifier,
     lowSpec: Boolean = false,
+    reduceMotion: Boolean = false,
     onBattleClick: (BattleFeatured) -> Unit = {},
     onClassicClick: (ClassicBook) -> Unit = {},
     onTopicClick: (AllusionTopic) -> Unit = {},
@@ -78,11 +79,11 @@ fun InkExploreScreen(
         Crossfade(
             targetState = state.phase(),
             // 相位切换走 spring 物理：面板/进出档收口到 InkMotion.sheetSpring（0.72 阻尼 / 320 刚度，与原 panelSpring 同值），不用固定时长补间。
-            animationSpec = InkMotion.sheetSpring(),
+            animationSpec = InkMotion.sheetSpring(reduceMotion),
             label = "exploreStateCrossfade"
         ) { phase ->
             when (phase) {
-                ExplorePhase.Loading -> LoadingRoll(lowSpec)
+                ExplorePhase.Loading -> LoadingRoll(lowSpec, reduceMotion)
 
                 ExplorePhase.Content -> {
                     // 过渡尾巴上旧相位已经过期：给一帧纸面，不给崩溃。

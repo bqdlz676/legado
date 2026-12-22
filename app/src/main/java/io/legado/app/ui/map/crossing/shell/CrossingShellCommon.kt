@@ -21,6 +21,14 @@ internal fun pieceColor(role: FactionRole): Color = when (role) {
     FactionRole.NEUTRAL -> Color(CrossingTokens.textTertiary)
 }
 
+/** 势力图例中文短标：与棋子底色 [pieceColor] 一一对应，图例与散点共用同一套命名。 */
+internal fun FactionRole.label(): String = when (this) {
+    FactionRole.OWN -> "己方"
+    FactionRole.ENEMY -> "敌方"
+    FactionRole.ALLY -> "盟友"
+    FactionRole.NEUTRAL -> "中立"
+}
+
 /** 行军路线色：己方朱砂主线 / 敌方灰青 / 盟友古铜 / 中立灰褐。 */
 internal fun routeColor(role: FactionRole): Color = when (role) {
     // 己方行军主线走朱砂（军图「朱砂标注路径」口径；绢帛纸白底对比达标）；

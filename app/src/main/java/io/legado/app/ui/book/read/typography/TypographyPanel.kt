@@ -30,6 +30,7 @@ import io.legado.app.utils.postEvent
 import io.legado.app.utils.putPrefBoolean
 import io.legado.app.utils.putPrefString
 import java.io.File
+import kotlin.math.roundToInt
 
 /** 系统内置字体档位数：与 `R.array.system_typefaces` 同序，0 默认 / 1 衬线 / 2 等宽。 */
 private const val SYSTEM_TYPEFACE_COUNT = 3
@@ -54,6 +55,12 @@ fun TypographyPanel(
     var textSize by remember { mutableIntStateOf(ReadBookConfig.textSize) }
     var lineSpacing by remember { mutableIntStateOf(ReadBookConfig.lineSpacingExtra) }
     var paragraphSpacing by remember { mutableIntStateOf(ReadBookConfig.paragraphSpacing) }
+    // F-1：字距滑杆进度 0..100，落值口径 (progress - 50) / 100f，与旧样式对话框字距条一致；
+    // 共用布局开关初值自 ReadBookConfig.shareLayout 既有偏好回读。
+    var letterSpacingProgress by remember {
+        mutableIntStateOf((ReadBookConfig.letterSpacing * 100 + 50).roundToInt().coerceIn(0, 100))
+    }
+    var shareLayout by remember { mutableStateOf(ReadBookConfig.shareLayout) }
     var paddingTop by remember { mutableIntStateOf(ReadBookConfig.paddingTop) }
     var paddingBottom by remember { mutableIntStateOf(ReadBookConfig.paddingBottom) }
     var paddingLeft by remember { mutableIntStateOf(ReadBookConfig.paddingLeft) }
@@ -132,6 +139,32 @@ fun TypographyPanel(
             label = context.getString(R.string.paragraph_size), valueText = paragraphSpacing.toString(),
             min = TypographyRange.PARAGRAPH_SPACING_MIN, max = TypographyRange.PARAGRAPH_SPACING_MAX, value = paragraphSpacing,
             onValueChange = { paragraphSpacing = TypographyRange.clamp(it, TypographyRange.PARAGRAPH_SPACING_MIN, TypographyRange.PARAGRAPH_SPACING_MAX); ReadBookConfig.paragraphSpacing = paragraphSpacing; onStyleChanged() },
+        )
+        // F-1：字距滑杆（旧链 dsb_text_letter_spacing 进度 0..100 → 落值 (p - 50) / 100f），
+        // 回写既有 ReadBookConfig.letterSpacing 通道，不新造存储键。
+        TypoSliderRow(
+            label = context.getString(R.string.text_letter_spacing),
+            valueText = ((letterSpacingProgress - 50) / 100f).toString(),
+            min = 0,
+            max = 100,
+            value = letterSpacingProgress,
+            onValueChange = {
+                letterSpacingProgress = it.coerceIn(0, 100)
+                ReadBookConfig.letterSpacing = (letterSpacingProgress - 50) / 100f
+                onStyleChanged()
+            },
+        )
+        // F-1：共用布局开关（旧 cb_share_layout），回写 ReadBookConfig.shareLayout 既有偏好。
+        TypoToggleRow(
+            label = context.getString(R.string.share_layout),
+            checked = shareLayout,
+            checkedLabel = context.getString(R.string.toggle_on),
+            uncheckedLabel = context.getString(R.string.toggle_off),
+            onToggle = {
+                shareLayout = !shareLayout
+                ReadBookConfig.shareLayout = shareLayout
+                onStyleChanged()
+            },
         )
 
         DialogSectionLabel(context.getString(R.string.padding))

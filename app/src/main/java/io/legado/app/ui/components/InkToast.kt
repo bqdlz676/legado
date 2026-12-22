@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.contract.ComponentVisualState
+import io.legado.app.ui.components.motion.rememberReduceMotion
 import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
@@ -104,9 +105,14 @@ fun InkToast(
         ToastKind.FAILURE -> Color(palette.accent)
         ToastKind.INFO -> Color(palette.info)
     }
+    // J-6 reduce-motion：入场时长归零，Toast 直接落定，不淡入上移。
+    val reduceMotion = rememberReduceMotion()
     val enter = animateFloatAsState(
         targetValue = 1f,
-        animationSpec = tween(ComponentPalette.DURATION_CARD, easing = ComponentTokens.cardEnterEasing),
+        animationSpec = tween(
+            durationMillis = ComponentPalette.DURATION_CARD.takeUnless { reduceMotion } ?: 0,
+            easing = ComponentTokens.cardEnterEasing,
+        ),
         label = "toastEnter",
     ).value
 

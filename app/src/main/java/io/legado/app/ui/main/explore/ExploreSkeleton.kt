@@ -54,9 +54,10 @@ import io.legado.app.ui2.skin.compose.LocalSkin
  * 低端机不挂光带，只留灰块，避免每帧一次全屏渐变。
  */
 @Composable
-internal fun LoadingRoll(lowSpec: Boolean) {
+internal fun LoadingRoll(lowSpec: Boolean, reduceMotion: Boolean = false) {
     val palette = LocalSkin.current.palette
-    val band = rememberBandOffset(enabled = !lowSpec)
+    // J-6 reduce-motion：光带扫过停用，灰块定格，不建无限循环过渡。
+    val band = rememberBandOffset(enabled = !lowSpec && !reduceMotion)
     // 骨架列宽跟着字号走，与真手卷同一套换算：否则 200% 字号下加载一结束，
     // 列会突然变宽，用户看到的是「刚才是压缩版」。
     val typeScale = LocalDensity.current.fontScale.coerceIn(1f, 1.5f)

@@ -124,7 +124,8 @@ open class MangaVH<VB : ViewBinding>(val binding: VB, private val context: Conte
                             }
                             itemView.minimumHeight = 0
                         }
-                        mImage.scaleType = ImageView.ScaleType.FIT_XY
+                        // 竖排按宽自适应、顶部对齐，不做双向拉伸；非等比横图 / 长图不被压扁拉长。
+                        mImage.scaleType = ImageView.ScaleType.FIT_START
                     } else {
                         itemView.updateLayoutParams<ViewGroup.LayoutParams> {
                             height = ViewGroup.LayoutParams.MATCH_PARENT

@@ -41,7 +41,6 @@ import io.legado.app.help.book.BookHelp
 import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.theme.elevation
-import io.legado.app.lib.theme.primaryColor
 import io.legado.app.ui.book.source.edit.BookSourceEditActivity
 import io.legado.app.ui.book.source.manage.BookSourceActivity
 import io.legado.app.ui.components.InkBottomSheet
@@ -142,7 +141,9 @@ class ChangeChapterSourceDialog() : BaseDialogFragment(R.layout.dialog_chapter_c
     }
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
-        binding.toolBar.setBackgroundColor(primaryColor)
+        // F-8：旧壳工具栏不刷 primaryColor 实底，透明底 + 零投影，交外层新皮半屏承接底色与圆角。
+        binding.toolBar.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+        binding.toolBar.elevation = 0f
         viewModel.initData(
             arguments,
             callBack?.oldBook,

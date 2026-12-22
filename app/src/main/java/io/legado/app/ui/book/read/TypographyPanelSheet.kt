@@ -2,6 +2,8 @@ package io.legado.app.ui.book.read
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import io.legado.app.R
 import io.legado.app.ui.book.read.typography.TypographyPanel
 import io.legado.app.ui.components.InkHalfSheet
 
@@ -33,7 +35,7 @@ fun TypographyPanelSheet(
     InkHalfSheet(
         visible = visible,
         onDismiss = onDismiss,
-        title = "排版",
+        title = stringResource(R.string.typography_panel),
         dialog = true,
         content = {
             TypographyPanel(onStyleChanged = onStyleChanged)

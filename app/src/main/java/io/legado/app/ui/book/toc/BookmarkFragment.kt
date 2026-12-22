@@ -69,6 +69,8 @@ class BookmarkFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_bookmark
         binding.recyclerView.addItemDecoration(VerticalDivider(requireContext()))
         binding.recyclerView.adapter = adapter
         binding.recyclerView.applyNavigationBarPadding()
+        // F-4：书签空态说明文案；可见性随条目集合空否在回调分支切换。
+        binding.tvEmptyBookmark.text = getString(R.string.bookmark_empty)
     }
 
     override fun upBookmark(searchKey: String?) {
@@ -82,6 +84,10 @@ class BookmarkFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_bookmark
                 AppLog.put("目录界面获取书签数据失败\n${it.localizedMessage}", it)
             }.flowOn(IO).collect { bookmarks ->
                 adapter?.setItems(bookmarks)
+                // F-4：空集合切空态说明、隐藏列表；有记录则反向，两态可区分。
+                val empty = bookmarks.isEmpty()
+                binding.tvEmptyBookmark.visibility = if (empty) View.VISIBLE else View.GONE
+                binding.recyclerView.visibility = if (empty) View.GONE else View.VISIBLE
                 val scrollPosition = bookmarks
                     .indexOfLast { it.chapterIndex < durChapterIndex }
                     .coerceAtLeast(0)

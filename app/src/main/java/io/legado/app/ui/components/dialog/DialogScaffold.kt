@@ -34,6 +34,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -241,7 +242,11 @@ fun DialogIconButton(
             .size(48.dp)
             .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
             .clickable(enabled = enabled, onClick = onClick)
-            .semantics { role = Role.Button },
+            // H-10：图标按钮挂按钮角色 + 读屏名称，避免只念「按钮」而不知动作。
+            .semantics {
+                role = Role.Button
+                contentDescription = label
+            },
         contentAlignment = Alignment.Center,
     ) {
         BasicDialogText(
@@ -274,6 +279,7 @@ fun DialogRadioOption(
             .semantics {
                 role = Role.RadioButton
                 this.selected = selected
+                contentDescription = label
             }
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -326,6 +332,7 @@ fun DialogCheckRow(
             .semantics {
                 role = Role.Checkbox
                 this.selected = checked
+                contentDescription = label
             }
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

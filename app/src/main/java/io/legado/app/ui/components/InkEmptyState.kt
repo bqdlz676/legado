@@ -62,7 +62,8 @@ fun InkEmptyState(
         androidx.compose.foundation.text.BasicText(
             text = guide,
             style = TextStyle(
-                color = ComponentTokens.textTertiary,
+                // J-2 三级辅助正文取可读变体：浅底 / 绢帛面对比达 AA；主三级色只留给禁用 / 遮罩豁免档。
+                color = ComponentTokens.textTertiaryReadable,
                 fontSize = if (compact) ComponentTokens.fontSize13 else ComponentTokens.fontSize14,
                 fontFamily = InkFonts.composeFamily,
             ),

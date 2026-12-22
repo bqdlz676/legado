@@ -1,6 +1,8 @@
 package io.legado.app.ui.map.inspect
 
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
@@ -20,14 +23,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.core.host.battleloss.Verdict
 import io.legado.app.help.SystemClockPort
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.InkActionButton
 import io.legado.app.ui.components.InkEmptyState
 
 /**
@@ -35,7 +42,8 @@ import io.legado.app.ui.components.InkEmptyState
  *
  * 职责很薄：按 [AstroInspectTarget] 挂对应面板，或在目标缺失时上屏异常兜底空态；
  * 不重写任何壳层渲染 / 结算逻辑。三个面板各自持有纯 JVM 模型，规则单一源留在 core Host。
- * 颜色 / 字号取既有 token，不在此另造色值。
+ * 颜色 / 字号取既有 token，不在此另造色值。表单件与动作钮复用组件库共享 [InkActionButton]，
+ * 48dp 热区 + 读屏角色 / 动作名，不挂裸 pointerInput 当按钮。
  */
 @Composable
 internal fun AstroInspectScreen(
@@ -53,19 +61,13 @@ internal fun AstroInspectScreen(
             )
         }
 
-        BasicText(
-            text = "←",
-            style = TextStyle(
-                color = ComponentTokens.textSecondary,
-                fontSize = 18.sp,
-                fontFamily = InkFonts.composeTitleFamily,
-            ),
+        InkActionButton(
+            label = "返回",
+            iconRes = R.drawable.ic_arrow_back,
+            onClick = onBack,
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(12.dp)
-                .pointerInput(Unit) {
-                    detectTapGestures { onBack() }
-                },
+                .padding(12.dp),
         )
     }
 }
@@ -85,11 +87,11 @@ private fun MarkInspectPanel() {
             .verticalScroll(rememberScrollState())
             .padding(28.dp),
     ) {
-        PanelTitle("星等外观对照")
+        PanelTitle("星等外观对照（对照工具）")
         PanelHint("core AstromarkHost：星等 → 半径档 / 透明度档 / 可见性；暗于 6.5 等不可见。与地球仪壳层直径 px 插值口径不同，仅作对照。")
 
         FieldRow(label = "星标", value = idText, placeholder = "标识", onChange = { idText = it })
-        FieldRow(label = "星等", value = magText, placeholder = "如 3.5", onChange = { magText = it })
+        FieldRow(label = "星等", value = magText, placeholder = "如 3.5", onChange = { magText = it }, numeric = true)
         ActionRow(label = "加入对照") {
             if (idText.isNotBlank() || magText.isNotBlank()) {
                 stars = stars + StarInput(idText, magText)
@@ -107,11 +109,11 @@ private fun MarkInspectPanel() {
         Spacer(Modifier.height(12.dp))
         view.reason?.let { ReasonLine(it) }
         view.rows.forEach { row ->
-            BasicText(
-                text = "${row.id}  ${row.magTenths / 10.0}等  半径 ${row.radius}  透明度 ${row.opacity}  ${if (row.visible) "可见" else "不可见"}",
-                style = PanelText,
-                modifier = Modifier.padding(vertical = 2.dp),
-            )
+            LabeledRow("星标", row.id)
+            LabeledRow("星等", "${row.magTenths / 10.0} 等")
+            LabeledRow("半径", row.radius.toString())
+            LabeledRow("透明度", row.opacity.toString())
+            LabeledRow("可见性", if (row.visible) "可见" else "不可见")
         }
         if (view.rows.isEmpty() && view.reason == null) {
             InkEmptyState(message = "暂无对照条目", modifier = Modifier.padding(vertical = 16.dp))
@@ -135,13 +137,13 @@ private fun LossInspectPanel() {
             .verticalScroll(rememberScrollState())
             .padding(28.dp),
     ) {
-        PanelTitle("战损推演")
+        PanelTitle("战损推演（对照工具）")
         PanelHint("core BattlelossHost：兰彻斯特平方律，胜方开方余量、败方归零。与既有 CombatResolver 损耗池分摊口径不同，互不替换。")
 
-        FieldRow(label = "甲方兵力", value = aForce, placeholder = "整数", onChange = { aForce = it })
-        FieldRow(label = "乙方兵力", value = bForce, placeholder = "整数", onChange = { bForce = it })
-        FieldRow(label = "甲方战力", value = aPower, placeholder = "正数", onChange = { aPower = it })
-        FieldRow(label = "乙方战力", value = bPower, placeholder = "正数", onChange = { bPower = it })
+        FieldRow(label = "甲方兵力", value = aForce, placeholder = "整数", onChange = { aForce = it }, numeric = true)
+        FieldRow(label = "乙方兵力", value = bForce, placeholder = "整数", onChange = { bForce = it }, numeric = true)
+        FieldRow(label = "甲方战力", value = aPower, placeholder = "正数", onChange = { aPower = it }, numeric = true)
+        FieldRow(label = "乙方战力", value = bPower, placeholder = "正数", onChange = { bPower = it }, numeric = true)
         ActionRow(label = "推演") {
             view = model.estimate(LossInput(aForce, bForce, aPower, bPower))
         }
@@ -152,11 +154,9 @@ private fun LossInspectPanel() {
         Spacer(Modifier.height(12.dp))
         view.reason?.let { ReasonLine(it) }
         view.verdict?.let { verdict ->
-            BasicText(
-                text = "判定：${verdictLabel(verdict)}；甲余 ${fmt(view.aRemaining)}，乙余 ${fmt(view.bRemaining)}",
-                style = PanelText,
-                modifier = Modifier.padding(vertical = 2.dp),
-            )
+            LabeledRow("判定", verdictLabel(verdict))
+            LabeledRow("甲余", fmt(view.aRemaining))
+            LabeledRow("乙余", fmt(view.bRemaining))
         }
     }
 }
@@ -178,13 +178,13 @@ private fun RankInspectPanel() {
             .verticalScroll(rememberScrollState())
             .padding(28.dp),
     ) {
-        PanelTitle("战功榜")
+        PanelTitle("战功榜（对照工具）")
         PanelHint("core BattlerankHost：斩获 ×3.0 + 支援 ×1.0 + 存活 ×2.0；同分先比存活、再比斩获、最后标识升序；上限 32 行。")
 
         FieldRow(label = "单位", value = idText, placeholder = "标识", onChange = { idText = it })
-        FieldRow(label = "斩获", value = killsText, placeholder = "整数", onChange = { killsText = it })
-        FieldRow(label = "支援", value = assistsText, placeholder = "整数", onChange = { assistsText = it })
-        FieldRow(label = "存活", value = survivedText, placeholder = "整数", onChange = { survivedText = it })
+        FieldRow(label = "斩获", value = killsText, placeholder = "整数", onChange = { killsText = it }, numeric = true)
+        FieldRow(label = "支援", value = assistsText, placeholder = "整数", onChange = { assistsText = it }, numeric = true)
+        FieldRow(label = "存活", value = survivedText, placeholder = "整数", onChange = { survivedText = it }, numeric = true)
         ActionRow(label = "加入记录") {
             if (idText.isNotBlank()) {
                 entries = entries + RankEntryInput(idText, killsText, assistsText, survivedText)
@@ -201,11 +201,12 @@ private fun RankInspectPanel() {
         Spacer(Modifier.height(12.dp))
         view.reason?.let { ReasonLine(it) }
         view.rows.forEach { row ->
-            BasicText(
-                text = "#${row.rank}  ${row.id}  分 ${fmt(row.score)}（斩获 ${row.kills} / 支援 ${row.assists} / 存活 ${row.survived}）",
-                style = PanelText,
-                modifier = Modifier.padding(vertical = 2.dp),
-            )
+            LabeledRow("名次", "#${row.rank}")
+            LabeledRow("单位", row.id)
+            LabeledRow("总分", fmt(row.score))
+            LabeledRow("斩获", row.kills.toString())
+            LabeledRow("支援", row.assists.toString())
+            LabeledRow("存活", row.survived.toString())
         }
         if (view.clipped > 0) {
             BasicText(
@@ -255,17 +256,41 @@ private fun ReasonLine(text: String) {
     )
 }
 
+/** 结构化结果行：左字段名 / 右值分栏，不再用双空格拼串，长标识与大字号下不串列。 */
+@Composable
+private fun LabeledRow(label: String, value: String) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BasicText(label, style = PanelHintStyle)
+        BasicText(value, style = PanelText)
+    }
+}
+
 @Composable
 private fun FieldRow(
     label: String,
     value: String,
     placeholder: String,
     onChange: (String) -> Unit,
+    numeric: Boolean = false,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = 4.dp)
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(ComponentTokens.bgSurface)
+            .border(
+                ComponentTokens.borderWidth,
+                ComponentTokens.colorDivider,
+                RoundedCornerShape(ComponentTokens.cardRadius),
+            )
+            .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BasicText(text = "$label：", style = PanelHintStyle)
@@ -274,6 +299,10 @@ private fun FieldRow(
             onValueChange = onChange,
             singleLine = true,
             textStyle = PanelText,
+            // 数值字段配数字键盘；标识字段走默认文本键盘。
+            keyboardOptions = KeyboardOptions(
+                keyboardType = if (numeric) KeyboardType.Number else KeyboardType.Text,
+            ),
             decorationBox = { inner ->
                 if (value.isEmpty()) {
                     BasicText(placeholder, style = PanelHintStyle)
@@ -286,19 +315,7 @@ private fun FieldRow(
 
 @Composable
 private fun ActionRow(label: String, onAction: () -> Unit) {
-    BasicText(
-        text = label,
-        style = TextStyle(
-            color = ComponentTokens.colorLink,
-            fontSize = 14.sp,
-            fontFamily = InkFonts.composeFamily,
-        ),
-        modifier = Modifier
-            .padding(vertical = 6.dp)
-            .pointerInput(Unit) {
-                detectTapGestures { onAction() }
-            },
-    )
+    InkActionButton(label = label, onClick = onAction)
 }
 
 private val PanelText: TextStyle
@@ -310,7 +327,7 @@ private val PanelText: TextStyle
 
 private val PanelHintStyle: TextStyle
     @Composable get() = TextStyle(
-        color = ComponentTokens.textTertiary,
+        color = ComponentTokens.textTertiaryReadable,
         fontSize = 13.sp,
         fontFamily = InkFonts.composeFamily,
     )

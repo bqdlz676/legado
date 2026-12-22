@@ -43,21 +43,23 @@ import io.legado.app.ui.main.my.MyProfileScreen
  * 本槽不构造 Intent、不拉起 Activity、不向返回栈压入页面（D25 返回栈一致口径）。
  *
  * @param reduceMotion 系统减少动画档，透传给已接线页面；占位槽不消费。
+ * @param shelfTopSignal 书架回顶信号（J-3）；自增时书架宿主调 [InkShelfFragment.gotoTop]。
  */
 @Composable
 fun ShellPageSlot(
     tab: ShellTab,
     modifier: Modifier = Modifier,
     reduceMotion: Boolean = false,
+    shelfTopSignal: Int = 0,
 ) {
     when (tab) {
         // 我的：账户区 + 四类入口；设置面板走壳内二级覆盖层，壳状态 / 底栏 / 导航不动。
         ShellTab.SETTINGS -> MyProfileScreen(modifier = modifier, reduceMotion = reduceMotion)
 
-        ShellTab.BOOKSHELF -> ShelfFragmentHost(modifier = modifier)
+        ShellTab.BOOKSHELF -> ShelfFragmentHost(modifier = modifier, shelfTopSignal = shelfTopSignal)
 
         // 发现页：真实书架 / 分组 / 书源流装配；点击链路由 ExploreNavigation 解析到既有页面。
-        ShellTab.EXPLORE -> ExploreSlot(modifier = modifier)
+        ShellTab.EXPLORE -> ExploreSlot(modifier = modifier, reduceMotion = reduceMotion)
     }
 }
 
@@ -71,10 +73,14 @@ fun ShellPageSlot(
  * - 内容库 → [ExploreNavigation.open] 解析目标 Activity；置灰条目不拉起。
  */
 @Composable
-private fun ExploreSlot(modifier: Modifier) {
+private fun ExploreSlot(
+    modifier: Modifier,
+    reduceMotion: Boolean,
+) {
     val context = LocalContext.current
     ExploreScreenHost(
         modifier = modifier,
+        reduceMotion = reduceMotion,
         onOpenBook = { bookUrl -> ExploreNavigation.openBook(context, bookUrl) },
         onOpenGroup = { ExploreNavigation.openGroup(context) },
         onSearch = { ShelfSearchRouter.openShelfSearch(context) },
@@ -88,9 +94,17 @@ private fun ExploreSlot(modifier: Modifier) {
  * 书籍流订阅 / 检索 ViewModel / 陀螺仪视差桥 / 跨页检索投递口全部在 Fragment 侧接线，
  * 壳层只负责把 Fragment 挂进槽位容器、离槽时摘牌，不在壳层另下沉第二份状态。
  * 宿主非 [FragmentActivity]（极端测试 / 预览环境）回落空态兜底，不留白屏。
+ *
+ * J-3 回顶：[shelfTopSignal] 自增时按持牌标签找回 Fragment，调 [InkShelfFragment.gotoTop]；
+ * Fragment 尚未挂载（冷启动首帧）时信号静默丢弃，不抛异常。
+ *
+ * J-8 保活：当前离槽仍摘牌重建，滚动位置 / 分组状态保留属导航层改造项，见审计报告 J-8 跟踪。
  */
 @Composable
-private fun ShelfFragmentHost(modifier: Modifier) {
+private fun ShelfFragmentHost(
+    modifier: Modifier,
+    shelfTopSignal: Int,
+) {
     val context = LocalContext.current
     val activity = context as? FragmentActivity
     if (activity == null) {
@@ -117,6 +131,13 @@ private fun ShelfFragmentHost(modifier: Modifier) {
             fragmentManager.beginTransaction()
                 .add(containerId, InkShelfFragment(), SHELF_FRAGMENT_TAG)
                 .commitAllowingStateLoss()
+        }
+    }
+
+    // J-3 双击回顶信号：信号自增时找回持牌 Fragment 滚回首项；首帧信号 0 不触发。
+    LaunchedEffect(shelfTopSignal) {
+        if (shelfTopSignal > 0) {
+            (fragmentManager.findFragmentByTag(SHELF_FRAGMENT_TAG) as? InkShelfFragment)?.gotoTop()
         }
     }
 

@@ -13,7 +13,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.legado.app.R
 
 /**
  * 通用骨架屏占位件（长列表 / 卡片首屏加载复用）。
@@ -45,8 +49,9 @@ fun CardSkeleton(
     modifier: Modifier = Modifier,
     withDotsRow: Boolean = true,
 ) {
+    val loadingDesc = stringResource(R.string.loading)
     Column(
-        modifier = modifier,
+        modifier = modifier.semantics { stateDescription = loadingDesc },
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         SkeletonBar(fraction = 0.6f, barHeight = 16.dp)
@@ -68,8 +73,11 @@ fun ListSkeletonRow(
     coverWidth: androidx.compose.ui.unit.Dp = 60.dp,
     coverHeight: androidx.compose.ui.unit.Dp = 84.dp,
 ) {
+    val loadingDesc = stringResource(R.string.loading)
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics { stateDescription = loadingDesc },
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
     ) {

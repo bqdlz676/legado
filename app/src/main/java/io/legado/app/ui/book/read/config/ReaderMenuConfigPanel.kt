@@ -22,7 +22,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.legado.app.R
 import io.legado.app.ui.components.dialog.DialogCheckRow
 import io.legado.app.ui.components.dialog.DialogGhostButton
 import io.legado.app.ui.components.dialog.DialogHeader
@@ -85,9 +87,9 @@ fun ReaderMenuConfigPanel(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            DialogGhostButton(text = "全选", onClick = onSelectAll)
-            DialogGhostButton(text = "清空", onClick = onClearAll)
-            DialogGhostButton(text = "重置", onClick = onReset)
+            DialogGhostButton(text = stringResource(R.string.select_all), onClick = onSelectAll)
+            DialogGhostButton(text = stringResource(R.string.menu_clear), onClick = onClearAll)
+            DialogGhostButton(text = stringResource(R.string.reset), onClick = onReset)
         }
 
         Column(
@@ -97,7 +99,7 @@ fun ReaderMenuConfigPanel(
                 .padding(vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            DialogSectionLabel("一级菜单")
+            DialogSectionLabel(stringResource(R.string.menu_first_group))
             primary.forEach { entry ->
                 MenuConfigRow(
                     entry = entry,
@@ -114,7 +116,7 @@ fun ReaderMenuConfigPanel(
                     onSlideEnd = onSlideEnd,
                 )
             }
-            DialogSectionLabel("更多菜单")
+            DialogSectionLabel(stringResource(R.string.more_menu))
             more.forEach { entry ->
                 MenuConfigRow(
                     entry = entry,
@@ -137,7 +139,7 @@ fun ReaderMenuConfigPanel(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End,
         ) {
-            DialogPrimaryButton(text = "关闭", onClick = onDismiss)
+            DialogPrimaryButton(text = stringResource(R.string.close), onClick = onDismiss)
         }
     }
 }

@@ -1,7 +1,9 @@
 package io.legado.app.ui.book.changesource
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.inputmethod.InputMethodManager
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -138,7 +140,10 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
         autoScrollCurrentSource = true
-        binding.toolBar.setBackgroundColor(primaryColor)
+        // F-8：旧壳工具栏不再刷 primaryColor 实底，交由外层新皮半屏承接圆角 / 描边与底色；
+        // 透明底 + 零投影，避免与 Compose 半屏的磨砂绢帛底叠出双层实底。
+        binding.toolBar.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+        binding.toolBar.elevation = 0f
         viewModel.initData(
             arguments,
             callBack?.oldBook,
@@ -169,9 +174,10 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
     private fun showTitle() {
         binding.toolBar.title = viewModel.name
         binding.toolBar.subtitle = viewModel.author
+        // F-8：返回图标用本地线框件，不挂 appcompat 回退素材。
         binding.toolBar.navigationIcon =
-            getCompatDrawable(androidx.appcompat.R.drawable.abc_ic_ab_back_material)
-        binding.toolBar.elevation = requireContext().elevation
+            getCompatDrawable(R.drawable.ic_arrow_back)
+        binding.toolBar.elevation = 0f
     }
 
     private fun initMenu() {
@@ -218,7 +224,14 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
         }
         searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean {
-                return false
+                // F-17：键盘提交收口到筛选链（与输入变化同一 screen 口径），并收起软键盘、回收焦点，
+                // 避免提交后焦点留在搜索框、键盘不回落。
+                viewModel.screen(query)
+                searchView.clearFocus()
+                val imm = requireContext()
+                    .getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+                imm?.hideSoftInputFromWindow(searchView.windowToken, 0)
+                return true
             }
 
             override fun onQueryTextChange(newText: String?): Boolean {
@@ -231,7 +244,7 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
 
     private fun initNavigationView() {
         binding.toolBar.navigationIcon =
-            getCompatDrawable(androidx.appcompat.R.drawable.abc_ic_ab_back_material)
+            getCompatDrawable(R.drawable.ic_arrow_back)
         binding.toolBar.setNavigationContentDescription(
             R.string.back
         )
@@ -384,8 +397,8 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
             return
         }
         if (searchFinishDialog != null) return
-        searchFinishDialog = context?.alert("搜索结果为空") {
-            setMessage("${searchGroup}分组搜索结果为空,是否切换到全部分组")
+        searchFinishDialog = context?.alert(getString(R.string.search_result_empty)) {
+            setMessage(getString(R.string.search_group_empty_confirm, searchGroup))
             cancelButton { event.take() }
             okButton {
                 event.take()

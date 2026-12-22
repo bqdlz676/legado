@@ -80,6 +80,8 @@ fun SettingRowCard(
     // 行整体压淡（CardTokens.disabledAlpha 同源）、轨道压淡、吞掉点击，读屏播「不可用」。
     enabled: Boolean = true,
     statusDot: Boolean = false,
+    // H-12：危险动作标识；true 时标题走朱砂色（cinnabar），与普通墨色标题拉开风险层级。
+    danger: Boolean = false,
 ) {
     Column(
         modifier = Modifier
@@ -115,8 +117,8 @@ fun SettingRowCard(
                 text = title,
                 // 14sp：规格标题字号；取 CardTokens.text14 唯一来源。
                 fontSize = CardTokens.text14,
-                // 墨色：规格标题色；适用：主文字最高对比层级。
-                color = CardTokens.ink,
+                // 墨色：规格标题色；危险行走朱砂 cinnabar（H-12），普通行保持墨色。
+                color = if (danger) CardTokens.cinnabar else CardTokens.ink,
                 fontWeight = null,
             )
 

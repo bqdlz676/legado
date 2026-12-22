@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,6 +30,8 @@ import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.InkEmptyState
+import io.legado.app.ui.components.dialog.DialogCheckRow
+import io.legado.app.ui.config.settings.SettingPanelTopBar
 import io.legado.app.ui.config.backuptool.bridge.AppBackupDataPort
 import io.legado.app.ui.config.backuptool.bridge.BackupExportBridge
 import io.legado.app.ui.config.backuptool.bridge.BackupImportBridge
@@ -59,17 +63,12 @@ fun BackupToolPanelHost(route: BackupToolRoute, onBack: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
+            .padding(16.dp)
+            // H-4：面板内容包纵向滚动容器，分组勾选 / 预检清单在短屏、大字档下不被裁切。
+            .verticalScroll(rememberScrollState()),
     ) {
-        BasicText(
-            text = route.title,
-            style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 18.sp),
-        )
-        Spacer(Modifier.height(4.dp))
-        BasicText(
-            text = route.summary,
-            style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 13.sp),
-        )
+        // H-1 / H-16：顶栏返回锚点 + 标题 / 副标题走组件 token 槽，不写裸字号。
+        SettingPanelTopBar(title = route.title, onBack = onBack, subtitle = route.summary)
         Spacer(Modifier.height(12.dp))
         when (route) {
             BackupToolRoute.SELECTOR -> ScopeSelectPanel()
@@ -152,10 +151,11 @@ private fun ScopeRow(
                 style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 13.sp),
             )
         }
-        InkButton(
-            if (checked) "☑ 已选" else "☐ 未选",
-            variant = InkButtonVariant.SECONDARY,
-            onClick = onToggle,
+        // H-17：勾选态用自绘方框 + 对勾控件表达，不再依赖 ☑/☐ 字符字形（跨字体渲染不稳）。
+        DialogCheckRow(
+            label = "",
+            checked = checked,
+            onCheckedChange = { onToggle() },
         )
     }
 }
@@ -172,13 +172,16 @@ private fun ExportProgressPanel() {
 
     var counts by remember { mutableStateOf<Map<BackupScopeGroup, Int>>(emptyMap()) }
     var stage by remember { mutableStateOf<ExportStage>(ExportStage.Idle) }
+    // H-13：导出在途闸；协程未结束前拒收重复触发，避免连点并发打包 / 重复导出。
+    var exporting by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         counts = withContext(Dispatchers.IO) { port.scopeCounts() }
     }
 
     fun runExport() {
-        if (!scopeBridge.canStart()) return
+        if (!scopeBridge.canStart() || exporting) return
+        exporting = true
         exportBridge.begin(scopeBridge.snapshot().selectedGroups)
         scope.launch {
             val outcome = runCatching {
@@ -205,6 +208,7 @@ private fun ExportProgressPanel() {
                 exportBridge.fail(error.localizedMessage ?: error.javaClass.simpleName)
             }
             stage = exportBridge.snapshot()
+            exporting = false
         }
     }
 
@@ -233,7 +237,13 @@ private fun ExportProgressPanel() {
 
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        InkButton("开始导出", enabled = scopeBridge.canStart(), onClick = { runExport() })
+        // H-13：在途期间按钮置灰并挂加载态，结果回显前不可再次触发导出。
+        InkButton(
+            "开始导出",
+            enabled = scopeBridge.canStart() && !exporting,
+            loading = exporting,
+            onClick = { runExport() },
+        )
     }
 }
 
@@ -260,6 +270,7 @@ private fun ImportPrecheckPanel() {
     var inspecting by remember { mutableStateOf(false) }
 
     fun runPrecheck() {
+        if (inspecting) return
         inspecting = true
         scope.launch {
             val result = withContext(Dispatchers.IO) {
@@ -308,7 +319,13 @@ private fun ImportPrecheckPanel() {
 
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        InkButton("预检备份包", variant = InkButtonVariant.SECONDARY, onClick = { runPrecheck() })
+        InkButton(
+            "预检备份包",
+            variant = InkButtonVariant.SECONDARY,
+            enabled = !inspecting,
+            loading = inspecting,
+            onClick = { runPrecheck() },
+        )
     }
     Spacer(Modifier.height(8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

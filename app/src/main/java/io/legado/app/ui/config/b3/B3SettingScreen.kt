@@ -112,6 +112,12 @@ fun B3SettingScreen(
     val certConfirmTitle = stringResource(R.string.trust_all_certs)
     val certConfirmMessage = stringResource(R.string.trust_all_certs_confirm)
     val confirmOkLabel = stringResource(R.string.ok)
+    val confirmEnableTitle = stringResource(R.string.confirm_enable_title)
+    val confirmEnableMessage = stringResource(R.string.confirm_enable_message)
+    val settingEmpty = stringResource(R.string.setting_empty)
+    val settingSearchNoMatch = stringResource(R.string.setting_search_no_match)
+    val settingLoadFailed = stringResource(R.string.setting_load_failed)
+    val retryLabel = stringResource(R.string.empty_action_retry)
 
     // B29 收口（Q466 / F-1）：文本 / 数字 / 单选 / 确认四类弹层各持独立槽位与一份两段式离场控制器。
     // 阶段机链路委托 config 域 SheetExitController → NoteDialogExitGate → B30 SheetExitPhaseGate，
@@ -181,8 +187,8 @@ fun B3SettingScreen(
             is B3SettingAction.OpenSkinPicker -> skinPickerOpen = true
             is B3SettingAction.RequestSwitchConfirm -> openTarget(
                 B3SheetTarget.Confirm(
-                    title = if (action.key == PreferKey.trustAllCerts) certConfirmTitle else "确认开启",
-                    message = if (action.key == PreferKey.trustAllCerts) certConfirmMessage else "开启后可能影响安全与兼容性，确认开启？",
+                    title = if (action.key == PreferKey.trustAllCerts) certConfirmTitle else confirmEnableTitle,
+                    message = if (action.key == PreferKey.trustAllCerts) certConfirmMessage else confirmEnableMessage,
                     confirmLabel = confirmOkLabel,
                     onConfirm = { onAction(B3SettingAction.SwitchToggle(action.key, action.next)) },
                 ),
@@ -227,21 +233,24 @@ fun B3SettingScreen(
             when (state.visualState) {
                 // 载入中：落共享空态组件的 Loading 档占位，不另造骨架屏 / 灰块体系（四档齐备，不留白页）。
                 B3VisualState.LOADING -> InkEmptyState(
-                    message = "设置项载入中…",
+                    message = stringResource(R.string.loading),
                     state = ComponentVisualState.LOADING,
                     compact = true,
                 )
 
                 // 读取失败：兜底文案优先取宿主回填的 errorMessage；无文案回落固定提示，不崩、不半屏。
+                // H-5：错误档走 ERROR 视觉并挂重试出口；重读动作待宿主补 reload 契约前，重试回发一次查询刷新。
                 B3VisualState.ERROR -> InkEmptyState(
-                    message = state.errorMessage ?: "设置项读取失败，请稍后重试",
-                    state = ComponentVisualState.EMPTY,
+                    message = state.errorMessage ?: settingLoadFailed,
+                    state = ComponentVisualState.ERROR,
                     compact = true,
+                    actionLabel = retryLabel,
+                    onAction = { onAction(B3SettingAction.QueryChange(state.query)) },
                 )
 
                 // 空档：宿主显式置空（无设置项）；搜索无命中的回落分支收口在 READY 档内。
                 B3VisualState.EMPTY -> InkEmptyState(
-                    message = if (searching) "未找到匹配的设置项" else "暂无设置项",
+                    message = if (searching) settingSearchNoMatch else settingEmpty,
                     state = ComponentVisualState.EMPTY,
                     compact = true,
                 )
@@ -257,7 +266,7 @@ fun B3SettingScreen(
 
                     if (visibleGroups.isEmpty()) {
                         InkEmptyState(
-                            message = if (searching) "未找到匹配的设置项" else "暂无设置项",
+                            message = if (searching) settingSearchNoMatch else settingEmpty,
                             state = ComponentVisualState.EMPTY,
                             compact = true,
                         )
@@ -430,6 +439,8 @@ private fun B3RowCard(
                 title = row.title,
                 value = row.summary,
                 statusDot = row.statusDot,
+                // H-12：危险动作行标题走朱砂层级，与普通取值行拉开风险区分。
+                danger = row.danger,
                 showArrow = true,
                 showDivider = showDivider,
             )

@@ -2,6 +2,7 @@ package io.legado.app.ui.components.list
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -98,6 +99,8 @@ private fun SideImageArticle(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onRow)
+            // J-11 合并后代：缩略图不单独播报，整行由标题 / 摘要统一朗读。
+            .semantics(mergeDescendants = true)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

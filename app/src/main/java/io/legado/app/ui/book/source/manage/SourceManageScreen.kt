@@ -315,7 +315,12 @@ private fun HeaderBar(
 ) {
     Column(Modifier.fillMaxWidth().padding(horizontal = ComponentTokens.spaceSm, vertical = ComponentTokens.spaceXs)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            ToolGlyphButton(label = "←", contentDescription = "back", onClick = onBack)
+            ToolGlyphButton(
+                label = "",
+                icon = R.drawable.ic_arrow_back,
+                contentDescription = stringResource(R.string.back),
+                onClick = onBack,
+            )
             Spacer(Modifier.width(ComponentTokens.spaceXs))
             androidx.compose.foundation.text.BasicText(
                 text = stringResource(R.string.book_source_manage_title),
@@ -327,9 +332,24 @@ private fun HeaderBar(
                 ),
                 modifier = Modifier.weight(1f),
             )
-            ToolGlyphButton(label = "⌕", contentDescription = "search", onClick = onSearchToggle)
-            ToolGlyphButton(label = "+", contentDescription = "add", onClick = onAdd)
-            ToolGlyphButton(label = "⋯", contentDescription = "more", onClick = onOverflow)
+            ToolGlyphButton(
+                label = "",
+                icon = R.drawable.ic_search,
+                contentDescription = stringResource(R.string.search),
+                onClick = onSearchToggle,
+            )
+            ToolGlyphButton(
+                label = "",
+                icon = R.drawable.ic_add,
+                contentDescription = stringResource(R.string.add),
+                onClick = onAdd,
+            )
+            ToolGlyphButton(
+                label = "",
+                icon = R.drawable.ic_more,
+                contentDescription = stringResource(R.string.menu),
+                onClick = onOverflow,
+            )
         }
         if (searchActive) {
             Spacer(Modifier.height(ComponentTokens.spaceSm))
@@ -493,11 +513,9 @@ private fun CheckBanner(message: String?, onCancel: () -> Unit) {
 
 /**
  * 离线轻提示条：本地已有缓存条目时叠在列表顶部，只提示不遮挡、不拦截条目手势。
- * 文案与 [InkEmptyState] offline 档回落字面量同源（「当前离线，展示缓存内容」），
- * 不新造 string key；条身不挂 clickable / combinedClickable，行点击与长按入口照常可用。
+ * 文案复用既有 R.string.empty_offline，与 [InkEmptyState] offline 档回落串同源；
+ * 条身不挂 clickable / combinedClickable，行点击与长按入口照常可用。
  */
-private const val OfflineCacheGuide: String = "当前离线，展示缓存内容"
-
 @Composable
 private fun OfflineCacheBanner() {
     Row(
@@ -517,7 +535,7 @@ private fun OfflineCacheBanner() {
                 .background(ComponentTokens.brandCopper),
         )
         androidx.compose.foundation.text.BasicText(
-            text = OfflineCacheGuide,
+            text = stringResource(R.string.empty_offline),
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontFamily = InkFonts.composeFamily,

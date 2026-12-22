@@ -35,15 +35,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardActions
+import androidx.compose.ui.text.input.KeyboardOptions
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
+import io.legado.app.ui.components.InkHalfSheet
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
@@ -117,7 +124,7 @@ fun LibraryBrowseScreen(
             Spacer(Modifier.height(ComponentTokens.spaceLg))
             if (landingMissing) {
                 BasicText(
-                    text = "未找到条目「${initialEntryId.trim()}」，已退回目录",
+                    text = stringResource(R.string.library_not_found_entry, initialEntryId.trim()),
                     style = TextStyle(
                         fontFamily = InkFonts.composeFamily,
                         fontSize = 12.sp,
@@ -139,11 +146,11 @@ fun LibraryBrowseScreen(
                     onEntryClick = { selected = it },
                 )
                 categories.all { it.count == 0 } -> InkEmptyState(
-                    message = "本类馆藏暂无条目",
+                    message = stringResource(R.string.library_empty_category),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 else -> InkEmptyState(
-                    message = "未检索到「${query.trim()}」，换个关键字试试",
+                    message = stringResource(R.string.library_empty_search, query.trim()),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -177,6 +184,8 @@ private fun LibraryTopBar(
             .padding(horizontal = ComponentTokens.spaceXl, vertical = ComponentTokens.spaceLg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // 语义 lambda 非 @Composable，返回钮读屏名先在组合层求值。
+        val backDesc = stringResource(R.string.back)
         val backInteraction = remember { MutableInteractionSource() }
         val backPressed by backInteraction.collectIsPressedAsState()
         val backScale by animateFloatAsState(
@@ -199,7 +208,7 @@ private fun LibraryTopBar(
                     indication = null,
                     onClick = onBack,
                 )
-                .semantics { contentDescription = "返回" },
+                .semantics { contentDescription = backDesc },
             contentAlignment = Alignment.Center,
         ) {
             BasicText(
@@ -247,30 +256,53 @@ private fun SearchField(
             )
             .padding(horizontal = ComponentTokens.spaceLg, vertical = ComponentTokens.spaceMd),
     ) {
-        BasicTextField(
-            value = query,
-            onValueChange = onQueryChange,
-            singleLine = true,
-            textStyle = TextStyle(
-                fontFamily = InkFonts.composeFamily,
-                fontSize = 13.sp,
-                color = ComponentTokens.textPrimary,
-            ),
-            decorationBox = { inner ->
-                if (query.isEmpty()) {
-                    BasicText(
-                        text = "检索字头 / 词形 / 地名 / 典故",
-                        style = TextStyle(
-                            fontFamily = InkFonts.composeFamily,
-                            fontSize = 13.sp,
-                            color = ComponentTokens.textTertiary,
-                        ),
-                    )
-                }
-                inner()
-            },
-            modifier = Modifier.fillMaxWidth(),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                singleLine = true,
+                textStyle = TextStyle(
+                    fontFamily = InkFonts.composeFamily,
+                    fontSize = 13.sp,
+                    color = ComponentTokens.textPrimary,
+                ),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { }),
+                decorationBox = { inner ->
+                    if (query.isEmpty()) {
+                        BasicText(
+                            text = stringResource(R.string.library_search_placeholder),
+                            style = TextStyle(
+                                fontFamily = InkFonts.composeFamily,
+                                fontSize = 13.sp,
+                                color = ComponentTokens.textTertiary,
+                            ),
+                        )
+                    }
+                    inner()
+                },
+                modifier = Modifier.weight(1f),
+            )
+            if (query.isNotEmpty()) {
+                // 语义 lambda 非 @Composable，清空按钮读屏名先在组合层求值。
+                val clearDesc = stringResource(R.string.library_search_clear)
+                Spacer(Modifier.width(ComponentTokens.spaceSm))
+                BasicText(
+                    text = "×",
+                    style = TextStyle(
+                        fontFamily = InkFonts.composeFamily,
+                        fontSize = 15.sp,
+                        color = ComponentTokens.textTertiary,
+                    ),
+                    modifier = Modifier
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ) { onQueryChange("") }
+                        .semantics { contentDescription = clearDesc },
+                )
+            }
+        }
     }
 }
 
@@ -290,7 +322,7 @@ private fun CategoryChips(
     ) {
         item {
             Chip(
-                title = "全部",
+                title = stringResource(R.string.library_all),
                 count = categories.sumOf { it.count },
                 selected = selectedKey.isEmpty(),
                 onClick = { onSelect("") },
@@ -416,6 +448,9 @@ private fun EntryCard(
                         fontWeight = FontWeight.SemiBold,
                         color = ComponentTokens.textPrimary,
                     ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
                 if (!ref.pinyin.isNullOrBlank()) {
                     Spacer(Modifier.width(ComponentTokens.spaceMd))
@@ -437,6 +472,8 @@ private fun EntryCard(
                     fontSize = 12.sp,
                     color = ComponentTokens.textSecondary,
                 ),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -453,65 +490,36 @@ private fun DetailSheet(
     onOpenPlace: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    // 半屏进场弹簧：面板档；遮罩点按即收，不挂按压反馈。
-    // 旧 EasternTokens.panelSpring() 收口为 InkMotion.sheetSpring（阻尼 / 刚度与面板档原值一致）。
-    val sheetEnter = rememberSpringEnter(visible = true, spec = InkMotion.sheetSpring())
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(ComponentTokens.bgOverlay)
-            .clickable(onClick = onDismiss),
-    ) {
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .springEnter(sheetEnter)
-                .clip(RoundedCornerShape(topStart = ComponentTokens.sheetRadius, topEnd = ComponentTokens.sheetRadius))
-                .background(ComponentTokens.bgPage)
-                .padding(horizontal = ComponentTokens.spaceXl, vertical = ComponentTokens.spaceXl)
-                .semantics { contentDescription = "${ref.title} 详情" },
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                BasicText(
-                    text = ref.title,
-                    style = TextStyle(
-                        fontFamily = InkFonts.composeTitleFamily,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = ComponentTokens.textPrimary,
-                    ),
-                )
-                if (!ref.pinyin.isNullOrBlank()) {
-                    Spacer(Modifier.width(ComponentTokens.spaceMd))
-                    BasicText(
-                        text = ref.pinyin,
-                        style = TextStyle(
-                            fontFamily = InkFonts.composeFamily,
-                            fontSize = 13.sp,
-                            color = ComponentTokens.textSecondary,
-                        ),
-                    )
+    // 详情半屏收口统一组件库 [InkHalfSheet]：遮罩 / 金杠 / 60% 限高 / 内部竖滑 / 弹簧关闭
+    // 由组件单源承担，本屏不再自造 scrim + 面板壳；长本事 / 沿革 / 义项随正文滚动不被裁切。
+    InkHalfSheet(
+        visible = true,
+        onDismiss = onDismiss,
+        title = ref.title,
+        content = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { contentDescription = "${ref.title} 详情" },
+            ) {
+                DetailBody(ref = ref)
+                if (ref.kind == LibraryEntryKind.PLACE) {
+                    Spacer(Modifier.height(ComponentTokens.spaceLg))
+                    JumpButton(title = stringResource(R.string.library_open_in_map)) { onOpenPlace(ref.title) }
                 }
+                if (related.isNotEmpty()) {
+                    Spacer(Modifier.height(ComponentTokens.spaceLg))
+                    RelatedRow(related = related, onRelatedClick = onOpenEntry)
+                }
+                if (relatedDict.isNotEmpty()) {
+                    Spacer(Modifier.height(ComponentTokens.spaceLg))
+                    RelatedDictRow(words = relatedDict, onOpenEntry = onOpenEntry)
+                }
+                Spacer(Modifier.height(ComponentTokens.spaceMd))
+                SourceLine(source = ref.sourceLabel)
             }
-            Spacer(Modifier.height(ComponentTokens.spaceLg))
-            DetailBody(ref = ref)
-            if (ref.kind == LibraryEntryKind.PLACE) {
-                Spacer(Modifier.height(ComponentTokens.spaceLg))
-                JumpButton(title = "在地图中查看") { onOpenPlace(ref.title) }
-            }
-            if (related.isNotEmpty()) {
-                Spacer(Modifier.height(ComponentTokens.spaceLg))
-                RelatedRow(related = related, onRelatedClick = onOpenEntry)
-            }
-            if (relatedDict.isNotEmpty()) {
-                Spacer(Modifier.height(ComponentTokens.spaceLg))
-                RelatedDictRow(words = relatedDict, onOpenEntry = onOpenEntry)
-            }
-            Spacer(Modifier.height(ComponentTokens.spaceMd))
-            SourceLine(source = ref.sourceLabel)
-        }
-    }
+        },
+    )
 }
 
 @Composable
@@ -647,7 +655,8 @@ private fun RelatedChip(title: String, onClick: () -> Unit) {
             .background(ComponentTokens.colorGlow)
             .border(ComponentTokens.borderWidth, Color(palette.gold1), RoundedCornerShape(ComponentTokens.cardRadius))
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .padding(horizontal = ComponentTokens.spaceLg, vertical = ComponentTokens.spaceMd),
+            .padding(horizontal = ComponentTokens.spaceLg, vertical = ComponentTokens.spaceMd)
+            .semantics { contentDescription = title },
     ) {
         BasicText(
             text = title,
@@ -678,7 +687,8 @@ private fun JumpButton(title: String, onClick: () -> Unit) {
             .background(ComponentTokens.colorGlow)
             .border(ComponentTokens.borderWidth, Color(palette.gold1), RoundedCornerShape(ComponentTokens.toastRadius))
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .padding(horizontal = ComponentTokens.spaceLg, vertical = ComponentTokens.spaceMd),
+            .padding(horizontal = ComponentTokens.spaceLg, vertical = ComponentTokens.spaceMd)
+            .semantics { contentDescription = title },
     ) {
         BasicText(
             text = title,

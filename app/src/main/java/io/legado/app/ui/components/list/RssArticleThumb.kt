@@ -23,8 +23,8 @@ import io.legado.app.utils.isAbsUrl
  *
  * 尺寸与降采样：槽位固定 [width]×[height]dp（默认对齐旧列表 `item_rss_article` 的
  * 110×68），请求经 [RequestOptions.override] 按槽位像素降采样解码，禁止整图进内存。
- * 加载中 / 失败 / 离线均落既有占位图 [R.drawable.image_rss_article]，槽位尺寸不变，
- * 列表不跳动、不出黑块；空地址直接短路，不发请求。
+ * 加载中落列表占位图 [R.drawable.image_rss_article]，失败落内嵌破图占位
+ * [R.drawable.image_loading_error]；槽位尺寸不变，列表不跳动、不出黑块；空地址直接短路，不发请求。
  *
  * 内存口径：位图只在绑定本 View 时由 Glide 解码到 override 尺寸；列表滚出时
  * `onRelease` 清 Glide 请求，桥件不持有任何 Bitmap 列表。
@@ -82,7 +82,8 @@ private fun bindRssThumb(
         .override(pxW, pxH)
         .centerCrop()
         .placeholder(R.drawable.image_rss_article)
-        .error(R.drawable.image_rss_article)
+        // 失败态与加载中分图：失败走内嵌破图占位，槽位底衬保留不塌陷、列表不跳行。
+        .error(R.drawable.image_loading_error)
 
     // 回源旧 RssArticlesAdapter L67-72：网络图挂 sourceOrigin，供 OkHttp 取图解析相对地址 / 头。
     if (origin.isNotBlank() && url.isAbsUrl()) {

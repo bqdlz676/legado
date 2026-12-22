@@ -2,6 +2,8 @@ package io.legado.app.ui.book.read.ink
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import io.legado.app.R
 import io.legado.app.ui.book.read.config.ReadStyleConfigPanel
 import io.legado.app.ui.components.InkHalfSheet
 
@@ -32,7 +34,7 @@ fun InkStylePanelSheet(
     InkHalfSheet(
         visible = visible,
         onDismiss = onDismiss,
-        title = "正文样式",
+        title = stringResource(R.string.reader_body_style),
         dialog = true,
         content = {
             ReadStyleConfigPanel(onStyleChanged = onStyleChanged)

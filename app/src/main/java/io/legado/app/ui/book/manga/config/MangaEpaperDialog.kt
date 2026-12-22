@@ -47,6 +47,11 @@ class MangaEpaperDialog : DialogFragment() {
                         threshold = it
                         (activity as? Callback)?.updateEepaper(it)
                     },
+                    onReset = {
+                        // 出厂阈值与 AppConfig.mangaEInkThreshold 缺省值一致（150）。
+                        threshold = 150
+                        (activity as? Callback)?.updateEepaper(150)
+                    },
                 )
             }
         }

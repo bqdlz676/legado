@@ -38,12 +38,18 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardActions
+import androidx.compose.ui.text.input.KeyboardOptions
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.help.artifact.ArtifactTaxonomy
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
@@ -118,7 +124,7 @@ fun ArtifactAtlasScreen(
     ) {
         Column(Modifier.fillMaxSize()) {
             AtlasTopBar(
-                title = "名物图录",
+                title = stringResource(R.string.atlas_title),
                 query = query,
                 onQueryChange = { query = it },
                 onBack = onBack,
@@ -136,11 +142,11 @@ fun ArtifactAtlasScreen(
                     onEntryClick = { selected = it },
                 )
                 categories.all { it.count == 0 } -> InkEmptyState(
-                    message = "名物种子表暂未收录条目",
+                    message = stringResource(R.string.atlas_empty_seed),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 else -> InkEmptyState(
-                    message = "未检索到「${query.trim()}」，换个关键字试试",
+                    message = stringResource(R.string.library_empty_search, query.trim()),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -256,30 +262,53 @@ private fun SearchField(
             .border(ComponentTokens.borderWidth, ComponentTokens.colorDivider, RoundedCornerShape(ComponentTokens.bubbleRadius))
             .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceMd),
     ) {
-        BasicTextField(
-            value = query,
-            onValueChange = onQueryChange,
-            singleLine = true,
-            textStyle = TextStyle(
-                fontFamily = InkFonts.composeFamily,
-                fontSize = 13.sp,
-                color = ComponentTokens.textPrimary,
-            ),
-            decorationBox = { inner ->
-                if (query.isEmpty()) {
-                    BasicText(
-                        text = "检索名物 / 别称 / 本事",
-                        style = TextStyle(
-                            fontFamily = InkFonts.composeFamily,
-                            fontSize = 13.sp,
-                            color = ComponentTokens.textSecondary.copy(alpha = 0.82f),
-                        ),
-                    )
-                }
-                inner()
-            },
-            modifier = Modifier.fillMaxWidth(),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                singleLine = true,
+                textStyle = TextStyle(
+                    fontFamily = InkFonts.composeFamily,
+                    fontSize = 13.sp,
+                    color = ComponentTokens.textPrimary,
+                ),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { }),
+                decorationBox = { inner ->
+                    if (query.isEmpty()) {
+                        BasicText(
+                            text = stringResource(R.string.atlas_search_placeholder),
+                            style = TextStyle(
+                                fontFamily = InkFonts.composeFamily,
+                                fontSize = 13.sp,
+                                color = ComponentTokens.textSecondary.copy(alpha = 0.82f),
+                            ),
+                        )
+                    }
+                    inner()
+                },
+                modifier = Modifier.weight(1f),
+            )
+            if (query.isNotEmpty()) {
+                // 语义 lambda 非 @Composable，清空按钮读屏名先在组合层求值。
+                val clearDesc = stringResource(R.string.library_search_clear)
+                Spacer(Modifier.width(ComponentTokens.spaceSm))
+                BasicText(
+                    text = "×",
+                    style = TextStyle(
+                        fontFamily = InkFonts.composeFamily,
+                        fontSize = 15.sp,
+                        color = ComponentTokens.textTertiary,
+                    ),
+                    modifier = Modifier
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ) { onQueryChange("") }
+                        .semantics { contentDescription = clearDesc },
+                )
+            }
+        }
     }
 }
 
@@ -299,7 +328,7 @@ private fun CategoryChips(
     ) {
         item {
             Chip(
-                title = "全部",
+                title = stringResource(R.string.library_all),
                 count = categories.sumOf { it.count },
                 selected = selectedKey.isEmpty(),
                 onClick = { onSelect("") },
@@ -451,6 +480,9 @@ private fun EntryCard(
                         fontWeight = FontWeight.SemiBold,
                         color = ComponentTokens.textPrimary,
                     ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
                 if (category.isNotBlank()) {
                     Spacer(Modifier.width(ComponentTokens.spaceMd))
@@ -472,6 +504,8 @@ private fun EntryCard(
                     fontSize = 12.sp,
                     color = ComponentTokens.textSecondary,
                 ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -526,7 +560,7 @@ private fun DetailSheet(
                 Spacer(Modifier.height(ComponentTokens.spaceLg))
                 if (item.name.isBlank()) {
                     BasicText(
-                        text = "名物名缺载，关系图无法定位",
+                        text = stringResource(R.string.atlas_name_missing),
                         style = TextStyle(
                             fontFamily = InkFonts.composeFamily,
                             fontSize = 12.sp,
@@ -534,7 +568,7 @@ private fun DetailSheet(
                         ),
                     )
                 } else {
-                    GraphButton(title = "在关系图中查看", reduced = reduced) { onOpenGraph(item) }
+                    GraphButton(title = stringResource(R.string.atlas_open_graph), reduced = reduced) { onOpenGraph(item) }
                 }
                 Spacer(Modifier.height(ComponentTokens.spaceMd))
                 SourceLine(source = item.source, anchor = item.sourceAnchor)
@@ -725,7 +759,8 @@ private fun PathRow(
                             indication = null,
                             onClick = { onJump(target) },
                         )
-                        .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm),
+                        .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm)
+                        .semantics { contentDescription = path.sentence.ifBlank { path.target } },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     BasicText(
@@ -781,7 +816,8 @@ private fun AllusionRow(
                         indication = null,
                         onClick = { onOpenAllusion(node) },
                     )
-                    .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm),
+                    .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm)
+                    .semantics { contentDescription = node.title },
             ) {
                 BasicText(
                     text = node.title,
@@ -817,7 +853,8 @@ private fun GraphButton(title: String, reduced: Boolean, onClick: () -> Unit) {
                 indication = null,
                 onClick = onClick,
             )
-            .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm),
+            .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm)
+            .semantics { contentDescription = title },
     ) {
         BasicText(
             text = title,

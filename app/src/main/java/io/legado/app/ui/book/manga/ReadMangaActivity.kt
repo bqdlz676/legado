@@ -38,6 +38,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -1328,9 +1332,8 @@ private fun MangaReaderShell(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    if (progressVisible) {
-                        InkLoadingDots(modifier = Modifier.height(20.dp))
-                    }
+                    // 金点指示件在加载期常驻：progressVisible 只控百分比数字，不把指示件整组隐去。
+                    InkLoadingDots(modifier = Modifier.height(20.dp))
                     Spacer(Modifier.height(ComponentTokens.spaceBlock24))
                     androidx.compose.foundation.text.BasicText(
                         text = context.getString(R.string.loading),
@@ -1352,6 +1355,10 @@ private fun MangaReaderShell(
                 Modifier
                     .matchParentSize()
                     .background(ComponentTokens.bgPage)
+                    .semantics {
+                        role = Role.Button
+                        contentDescription = retryMessage.ifBlank { context.getString(R.string.retry) }
+                    }
                     .clickable(onClick = onRetry),
             ) {
                 InkEmptyState(

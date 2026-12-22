@@ -52,6 +52,11 @@ class MangaColorFilterDialog : DialogFragment() {
                         config = newConfig
                         (activity as? Callback)?.updateColorFilter(newConfig)
                     },
+                    onReset = {
+                        val resetConfig = MangaColorFilterConfig()
+                        config = resetConfig
+                        (activity as? Callback)?.updateColorFilter(resetConfig)
+                    },
                 )
             }
         }

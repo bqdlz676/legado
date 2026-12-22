@@ -48,6 +48,11 @@ class MangaFooterSettingDialog : DialogFragment() {
                         config = newConfig
                         postEvent(EventBus.UP_MANGA_CONFIG, newConfig)
                     },
+                    onReset = {
+                        val resetConfig = MangaFooterConfig()
+                        config = resetConfig
+                        postEvent(EventBus.UP_MANGA_CONFIG, resetConfig)
+                    },
                 )
             }
         }

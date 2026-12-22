@@ -2,8 +2,13 @@ package io.legado.app.ui.book.manga.config
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import io.legado.app.R
+import io.legado.app.ui.components.dialog.DialogGhostButton
 import io.legado.app.ui.components.dialog.DialogPanel
 import io.legado.app.ui.components.dialog.DialogSectionLabel
 import io.legado.app.ui.components.dialog.DialogSliderRow
@@ -18,21 +23,34 @@ import io.legado.app.ui.components.dialog.DialogSliderRow
  *
  * @param threshold 当前阈值（0..255）。
  * @param onChange 阈值变化时回传新值。
+ * @param onReset 「恢复默认」回调；null 时不渲染重置键。
  */
 @Composable
 fun MangaEpaperPanel(
     threshold: Int,
     onChange: (Int) -> Unit,
+    onReset: (() -> Unit)? = null,
 ) {
     DialogPanel {
-        DialogSectionLabel("E-ink settings")
+        DialogSectionLabel(stringResource(R.string.manga_epaper_stting))
 
         Column(modifier = Modifier.fillMaxWidth()) {
             DialogSliderRow(
-                title = "Threshold",
+                title = stringResource(R.string.manga_epaper_threshold),
                 value = threshold,
                 max = 255,
+                valueLabel = "$threshold / 255",
                 onValueChange = onChange,
+            )
+        }
+
+        if (onReset != null) {
+            DialogGhostButton(
+                text = stringResource(R.string.manga_reset_default),
+                onClick = onReset,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp),
             )
         }
     }

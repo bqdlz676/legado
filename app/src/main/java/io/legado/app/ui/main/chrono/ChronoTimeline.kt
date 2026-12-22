@@ -41,7 +41,8 @@ import kotlin.math.roundToInt
  * 纪年页与历史人物 Sheet 共用同一个组件，只换数据（[ChronoNode]）。
  *
  * 交互口径（轨迹原文）：左右滑动是「一整根轴向左 / 向右移动」，滑动本身不切朝代；
- * 切年只走左右箭头 / 吸附切换。拖拽偏移只作用于轴体平移，松手不弹回原位。
+ * 切年只走左右箭头 / 吸附切换。拖拽偏移只作用于轴体平移；单节点态不挂横滑手势，
+ * 避免竖滚列表上叠加无意义的轴体位移；多节点态平移量按轴宽余量钳制，不拖出屏幕。
  */
 @Composable
 fun ChronoTimeline(
@@ -52,15 +53,22 @@ fun ChronoTimeline(
     val density = LocalDensity.current
     // 轴体横向平移量（px）；左右滑动整根轴移动，不触发年份切换
     var axisPanPx by remember { mutableFloatStateOf(0f) }
+    // 单节点态没有相邻节点可参照，横滑不产生对照语义：直接不挂手势，避免与竖滚竞争。
+    val panEnabled = nodes.size > 1
+    // 平移余量上限：约一个卡片宽度，超出钳制，节点与卡片不被拖出屏幕。
+    val panLimitPx = with(density) { 120.dp.toPx() }
 
     LazyColumn(
-        modifier = modifier
-            .pointerInput(nodes.size) {
+        modifier = if (panEnabled) {
+            modifier.pointerInput(nodes.size) {
                 detectHorizontalDragGestures { change, dragAmount ->
                     change.consume()
-                    axisPanPx += dragAmount
+                    axisPanPx = (axisPanPx + dragAmount).coerceIn(-panLimitPx, panLimitPx)
                 }
-            },
+            }
+        } else {
+            modifier
+        },
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         // 稳定 key 取年 / 干支 / 年标组合：时间轴刷新重排时行按压态不串位；节点无显式 id，

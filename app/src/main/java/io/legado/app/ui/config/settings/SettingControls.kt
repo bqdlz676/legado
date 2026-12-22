@@ -39,6 +39,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -47,6 +48,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui.components.ComponentTokens
@@ -222,10 +224,17 @@ fun InkSearchField(
 private fun BackButton(onBack: () -> Unit) {
     val gesture = rememberInkPress(onClick = onBack)
     val palette = LocalSkin.current.palette
+    // 读屏文案先在组合层求值，语义 lambda 非 @Composable 不能内联 stringResource。
+    val backDesc = stringResource(R.string.back)
     Box(
         modifier = Modifier
             .size(48.dp)
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
+            // H-10：返回钮挂按钮角色与读屏名称，避免读屏只念「按钮」而不知动作是返回。
+            .semantics {
+                role = Role.Button
+                contentDescription = backDesc
+            }
             .then(gesture.modifier),
         contentAlignment = Alignment.Center,
     ) {
@@ -250,6 +259,55 @@ private fun BackButton(onBack: () -> Unit) {
                     .matchParentSize()
                     .background(Color(palette.accent).copy(alpha = gesture.overlayAlpha)),
             )
+        }
+    }
+}
+
+/**
+ * 公开返回钮：供三族子面板（诊断 / 备份工具 / 阅读核心）顶栏复用，与主壳返回箭头同一形 / 同一读屏名。
+ * H-1：子面板不再只靠系统返回键，左上角有可见可点回退锚点。
+ */
+@Composable
+fun SettingBackButton(onBack: () -> Unit) = BackButton(onBack = onBack)
+
+/**
+ * 子面板顶栏：返回钮 + 宋体标题 + 可选副标题；字号 / 间距走组件 token，不写裸 sp/dp。
+ * H-1 / H-16：三族面板标题层级与主壳同一组件槽，标题 18sp、副标题 13sp 取 token 档。
+ */
+@Composable
+fun SettingPanelTopBar(
+    title: String,
+    onBack: () -> Unit,
+    subtitle: String? = null,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalSkin.current.palette
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SettingBackButton(onBack = onBack)
+        Spacer(Modifier.width(4.dp))
+        Column {
+            BasicText(
+                text = title,
+                style = TextStyle(
+                    color = Color(palette.textPrimary),
+                    fontSize = ComponentTokens.fontSize18,
+                    fontFamily = InkFonts.composeTitleFamily,
+                    fontWeight = FontWeight.SemiBold,
+                ),
+            )
+            if (!subtitle.isNullOrBlank()) {
+                BasicText(
+                    text = subtitle,
+                    style = TextStyle(
+                        color = Color(palette.textSecondary),
+                        fontSize = ComponentTokens.fontSize13,
+                        fontFamily = InkFonts.composeSansFamily,
+                    ),
+                )
+            }
         }
     }
 }

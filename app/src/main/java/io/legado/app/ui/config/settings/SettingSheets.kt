@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -20,10 +21,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.ui.book.read.ink.InkFonts
+import io.legado.app.ui.components.dialog.DialogRadioOption
 import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -84,7 +90,7 @@ fun NumberPickerSheet(
                         onDismiss()
                     }
                 }
-                InkButton("确定", modifier = Modifier.weight(1f)) {
+                InkButton(stringResource(R.string.ok), modifier = Modifier.weight(1f)) {
                     onConfirm(value)
                     onDismiss()
                 }
@@ -119,6 +125,8 @@ fun TextEditSheet(
                 value = text,
                 onValueChange = { text = it },
                 singleLine = true,
+                // H-8：密码项套用口令掩码，输入内容不回显明文；非密码项保持原样不转译。
+                visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
                 textStyle = TextStyle(
                     // 旧 EasternTokens.ink 正文墨 → 当前皮肤 textPrimary。
                     color = Color(spec.palette.textPrimary),
@@ -138,8 +146,8 @@ fun TextEditSheet(
             )
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                InkButton("取消", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f), onClick = onDismiss)
-                InkButton("确定", modifier = Modifier.weight(1f)) {
+                InkButton(stringResource(R.string.cancel), variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f), onClick = onDismiss)
+                InkButton(stringResource(R.string.ok), modifier = Modifier.weight(1f)) {
                     onConfirm(text.trim())
                     onDismiss()
                 }
@@ -160,33 +168,23 @@ fun ListPickSheet(
     onDismiss: () -> Unit,
 ) {
     // B29：离场段不早退，子树保留播离场动画（口径见 NumberPickerSheet 注释）。
-    // 皮肤色槽组合期读一次：选中强调与未选正文均取当前皮肤色板槽位。
-    val spec = LocalSkin.current
     InkBottomSheet(visible = visible, onDismiss = onDismiss, title = title) {
         Column(
             Modifier
                 .padding(horizontal = 8.dp, vertical = 8.dp)
+                // H-9：单选列同样纵向滚动，条目多于屏高时底部项不被裁切。
                 .verticalScroll(rememberScrollState()),
         ) {
             entries.forEachIndexed { index, label ->
                 val value = values.getOrElse(index) { label }
                 val selected = value == current
-                SettingRowShell(onClick = { onPick(value); onDismiss() }, enabled = true) {
-                    BasicText(
-                        text = label,
-                        style = TextStyle(
-                            // 旧 EasternTokens.accent 选中强调 → palette.accent；未选 ink → textPrimary。
-                            color = if (selected) Color(spec.palette.accent) else Color(spec.palette.textPrimary),
-                            fontSize = 16.sp,
-                            fontFamily = InkFonts.composeFamily,
-                        ),
-                    )
-                    Spacer(Modifier.weight(1f))
-                    if (selected) {
-                        // 旧 EasternTokens.gold 选中金点 → 当前皮肤描金 gold1。
-                        BasicText("·", TextStyle(color = Color(spec.palette.gold1), fontSize = 18.sp))
-                    }
-                }
+                // H-9：单选控件复用既有自绘圆点行，形态与弹窗单选一致，不再用裸「·」字符当选中标记。
+                DialogRadioOption(
+                    label = label,
+                    selected = selected,
+                    onClick = { onPick(value); onDismiss() },
+                    enabled = true,
+                )
             }
         }
     }
@@ -207,7 +205,13 @@ fun MultiChoiceSheet(
     // 皮肤色槽组合期读一次：多选条目正文取当前皮肤 textPrimary。
     val spec = LocalSkin.current
     InkBottomSheet(visible = visible, onDismiss = onDismiss, title = title) {
-        Column(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+        Column(
+            Modifier
+                .padding(horizontal = 8.dp, vertical = 8.dp)
+                // H-9：多选列纵向滚动并设高度上限，条目多时不撑破弹层、底部按钮不被挤出屏。
+                .heightIn(max = 320.dp)
+                .verticalScroll(rememberScrollState()),
+        ) {
             items.forEachIndexed { index, label ->
                 Row(
                     Modifier
@@ -226,8 +230,8 @@ fun MultiChoiceSheet(
             }
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                InkButton("取消", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f), onClick = onDismiss)
-                InkButton("确定", modifier = Modifier.weight(1f)) {
+                InkButton(stringResource(R.string.cancel), variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f), onClick = onDismiss)
+                InkButton(stringResource(R.string.ok), modifier = Modifier.weight(1f)) {
                     onConfirm(state.copyOf())
                     onDismiss()
                 }
@@ -263,7 +267,7 @@ fun ConfirmSheet(
             )
             Spacer(Modifier.height(20.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                InkButton("取消", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f), onClick = onDismiss)
+                InkButton(stringResource(R.string.cancel), variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f), onClick = onDismiss)
                 InkButton(
                     confirmLabel,
                     variant = if (danger) InkButtonVariant.GHOST else InkButtonVariant.PRIMARY,

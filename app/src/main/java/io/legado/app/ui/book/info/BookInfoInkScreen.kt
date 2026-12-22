@@ -37,6 +37,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import io.legado.app.R
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,6 +59,7 @@ import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.ToolAction
 import io.legado.app.ui.components.ToolTopBar
 import io.legado.app.ui.components.contract.ComponentSystemParams
+import io.legado.app.ui.components.dialog.DialogSectionLabel
 import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
@@ -93,6 +96,10 @@ data class BookInfoInkUi(
     val coverBook: Book?,
     /** 本地书文件类型后缀（epub/pdf/txt），用于详情页类型徽章；联网书为空。带默认值不破坏既有构造。 */
     val fileType: String? = null,
+    /** F-5：章节总数行文案（共 N 章）；字段不可用时为空串，整行不占位。带默认值不破坏既有构造。 */
+    val chapterCountText: String = "",
+    /** F-5：字数行文案（源给字数原文，可能含「万字」后缀）；缺失为空串。带默认值不破坏既有构造。 */
+    val wordCountText: String = "",
 )
 
 /** 页面文案收口：Activity 用 getString 取既有资源串后传入，Screen 不直接引用 R.string。 */
@@ -132,6 +139,14 @@ data class BookInfoInkLabels(
     val clearCache: String,
     val log: String,
     val retry: String,
+    /** F-5：章节 / 字数元信息行标签。 */
+    val meta: String,
+    /** F-6：溢出菜单分组标题——书籍操作。 */
+    val groupAction: String,
+    /** F-6：溢出菜单分组标题——变量与链接。 */
+    val groupVariable: String,
+    /** F-6：溢出菜单分组标题——维护。 */
+    val groupMaintain: String,
 )
 
 /**
@@ -198,7 +213,11 @@ fun BookInfoInkScreen(
                 title = labels.title,
                 onBack = onBack,
                 actions = listOf(
-                    ToolAction("⋮", onClick = { menuOpen = true }),
+                    ToolAction(
+                        label = stringResource(R.string.menu),
+                        description = stringResource(R.string.menu),
+                        onClick = { menuOpen = true },
+                    ),
                 ),
             )
             // 顶栏下发丝线：云灰细线静态承载，与分区分隔同一语法。
@@ -475,6 +494,14 @@ private fun MetaBlock(
             }
         }
         InfoRow(label = labels.latest, value = ui.lasted)
+        // F-5：章节总数 / 字数行；两字段均空时整行不占位，不画空骨架。
+        val metaValue = listOfNotNull(
+            ui.chapterCountText.ifBlank { null },
+            ui.wordCountText.ifBlank { null },
+        ).joinToString("  ·  ")
+        if (metaValue.isNotBlank()) {
+            InfoRow(label = labels.meta, value = metaValue)
+        }
         InfoRow(
             label = labels.group,
             value = ui.groupText,
@@ -650,6 +677,9 @@ private fun OverflowDialog(
         Column(
             modifier = Modifier.padding(vertical = 8.dp),
         ) {
+            // F-6：溢出菜单按「书籍操作 / 变量与链接 / 维护」三段分组，段间用节标题分隔，
+            // 长菜单不再是无层级裸列表。
+            DialogSectionLabel(labels.groupAction)
             if (ui.hasCustomBtn) OverflowRow(labels.customBtn, onClick = onMenuCustomBtn)
             if (ui.inShelf) OverflowRow(labels.edit, onClick = onMenuEdit)
             OverflowRow(labels.share, onClick = onMenuShare)
@@ -658,10 +688,12 @@ private fun OverflowDialog(
             if (ui.canUpdateTask) OverflowRow(labels.updateTask, onClick = onMenuUpdateTask)
             if (ui.hasLogin) OverflowRow(labels.login, onClick = onMenuLogin)
             OverflowRow(labels.toTop, onClick = onMenuTop)
+            DialogSectionLabel(labels.groupVariable)
             if (ui.sourceExists) OverflowRow(labels.sourceVariable, onClick = onMenuSourceVariable)
             if (ui.sourceExists) OverflowRow(labels.bookVariable, onClick = onMenuBookVariable)
             OverflowRow(labels.copyBookUrl, onClick = onMenuCopyBookUrl)
             OverflowRow(labels.copyTocUrl, onClick = onMenuCopyTocUrl)
+            DialogSectionLabel(labels.groupMaintain)
             if (ui.sourceExists) {
                 OverflowRow(labels.allowUpdate, checked = ui.canUpdateChecked, onClick = onMenuCanUpdate)
             }

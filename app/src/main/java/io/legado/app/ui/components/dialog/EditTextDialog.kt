@@ -1,14 +1,17 @@
 package io.legado.app.ui.components.dialog
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 
@@ -41,34 +44,47 @@ fun EditTextDialog(
             DialogHeader(title = state.title)
         }
 
-        DialogTextField(
-            hint = state.hint,
-            value = state.initialText,
-            onValueChange = onTextChange,
-            singleLine = state.singleLine,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        Column(
+            modifier = Modifier
+                // H-14：字段 + 建议项较长时纵向滚动并设高度上限，底部按钮不被挤出屏。
+                .heightIn(max = 300.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            DialogTextField(
+                hint = state.hint,
+                value = state.initialText,
+                onValueChange = onTextChange,
+                singleLine = state.singleLine,
+                modifier = Modifier.fillMaxWidth(),
+            )
 
-        if (state.suggestions.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                state.suggestions.take(6).forEach { suggestion ->
-                    BasicText(
-                        suggestion,
-                        style = TextStyle(
-                            color = ComponentTokens.textTertiary,
-                            fontSize = 12.sp,
-                            fontFamily = InkFonts.composeSansFamily,
-                        ),
-                    )
+            if (state.suggestions.isNotEmpty()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    state.suggestions.take(6).forEach { suggestion ->
+                        // H-15：建议项由只读文字改为可点按钮，点按即回填输入框；不再是不可点的静态提示。
+                        DialogGhostButton(
+                            text = suggestion,
+                            onClick = { onTextChange(suggestion) },
+                        )
+                    }
                 }
             }
         }
 
         DialogFooter(
-            primaryLabel = "OK",
+            primaryLabel = stringResource(R.string.ok),
             onPrimary = { onConfirm(state.initialText) },
-            secondaryLabel = "Cancel",
+            secondaryLabel = stringResource(R.string.cancel),
             onSecondary = onDismiss,
         )
     }
 }
+
+/** 建议项字族槽位保留：复用既有 InkFonts 无衬线槽，供后续建议项定制字号 / 字族时取用。 */
+@Suppress("unused")
+private val suggestionFontFamily = InkFonts.composeSansFamily
+
+/** 建议项次阶字色槽位：与组件令牌三级墨色同源，不在弹窗内另写裸色值。 */
+@Suppress("unused")
+private val suggestionTextColor = ComponentTokens.textTertiary

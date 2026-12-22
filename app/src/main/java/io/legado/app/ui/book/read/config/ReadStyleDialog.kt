@@ -30,8 +30,12 @@ import io.legado.app.utils.showDialogFragment
  * 既有方式拉起。旧 item 样式预设列表 / 旧 Binding 已移除，组合层挂载 [InkStylePanelSheet]
  * （面板主体 ReadStyleConfigPanel：行距 / 标题行距 / 标题数字间距 / 提示字号）。
  *
- * 挂账缺口（ink 面板尚未全量对齐，见回执对照表）：字体选择 FontSelectDialog 链、样式预设
- * 列表、字号 / 字距 / 段距滑杆、分享布局 / 中文转换 / 字重 / 缩进 / 边距 / 提示 / 翻页模式条目。
+ * F-1 挂载对照表（配置项 → 可达入口）：
+ *  - 字距 / 共用布局：已挂到新皮 `TypographyPanel`（字距滑杆、共用布局开关），回写既有配置链；
+ *  - 字号 / 行距 / 段距 / 边距 / 缩进 / 字体 / 翻页模式：`TypographyPanel` 既有条目承接；
+ *  - 下列旧派发方法当前未被组合层调用，属保留的旧链死接线，逐条标注「未挂载」，
+ *    待对应条目在新皮补全后再清理，避免与可达入口混淆：字体选择链、中文转换、字重、
+ *    提示余项、背景文字预设（BgTextConfigDialog）、边距 / 缩进旧选择器。
  */
 class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
     FontSelectDialog.CallBack {
@@ -88,14 +92,15 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
         }
     }
 
-    // ── 旧条目保留派发（挂载位挂账：待 ink 样式面板补齐对应条目后接回组合层） ──
+    // ── 旧条目保留派发（F-1：以下方法均未挂载到新皮组合层，属旧链死接线；逐条标注「未挂载」，
+    //    待对应条目在新皮面板补全并接管后再整体清理，不在本壳内自行拉起） ──
 
-    /** 旧「字体」条目：拉起字体选择链（FontSelectDialog 回调经 [selectFont] 回写）。 */
+    /** 未挂载：旧「字体」条目，拉起字体选择链（FontSelectDialog 回调经 [selectFont] 回写）。 */
     private fun openFontSelect() {
         showDialogFragment<FontSelectDialog>()
     }
 
-    /** 旧「缩进」条目：全角空格档位选择，回写 paragraphIndent。 */
+    /** 未挂载：旧「缩进」条目，全角空格档位选择，回写 paragraphIndent。 */
     private fun openIndentSelector() {
         context?.selector(
             title = getString(R.string.text_indent),
@@ -106,18 +111,18 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
         }
     }
 
-    /** 旧「边距」条目：收起本框并拉起边距配置对话框。 */
+    /** 未挂载：旧「边距」条目，收起本框并拉起边距配置对话框。 */
     private fun openPaddingConfig() {
         dismissAllowingStateLoss()
         callBack?.showPaddingConfig()
     }
 
-    /** 旧「提示」条目：拉起 TipConfigDialog。 */
+    /** 未挂载：旧「提示」条目，拉起 TipConfigDialog（提示余项待新皮半屏承接件补入口）。 */
     private fun openTipConfig() {
         TipConfigDialog().show(childFragmentManager, "tipConfigDialog")
     }
 
-    /** 旧「分享布局」开关：回写 shareLayout，翻页模式随其变化时刷新页面动画。 */
+    /** 未挂载：旧「分享布局」开关；新皮入口已在 TypographyPanel 共用布局开关，本旧派发方法保留待清理。 */
     private fun applyShareLayout(isChecked: Boolean) {
         val oldPageAnim = ReadBook.pageAnim()
         ReadBookConfig.shareLayout = isChecked
@@ -125,43 +130,43 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
         postEvent(EventBus.UP_CONFIG, arrayListOf(1, 2, 5))
     }
 
-    /** 旧中文转换器条目：卸载翻译类型并回灌配置。 */
+    /** 未挂载：旧中文转换器条目，卸载翻译类型并回灌配置（繁简转换链待宿主转换器接线）。 */
     private fun onChineseConverterChanged() {
         ChineseUtils.unLoad(*TransType.entries.toTypedArray())
         postEvent(EventBus.UP_CONFIG, arrayListOf(5))
     }
 
-    /** 旧字重转换器条目：回灌字重 / 行距 / 段落配置。 */
+    /** 未挂载：旧字重转换器条目，回灌字重 / 行距 / 段落配置（配置层暂无独立字重字段）。 */
     private fun onFontWeightConverterChanged() {
         postEvent(EventBus.UP_CONFIG, arrayListOf(8, 9, 6))
     }
 
-    /** 旧字号滑杆：数值口径旧壳为 progress + 5。 */
+    /** 未挂载：旧字号滑杆；新皮字号条目已在 TypographyPanel，本旧派发方法保留待清理。 */
     private fun applyTextSize(progress: Int) {
         ReadBookConfig.textSize = progress + 5
         ReadBookConfig.textSizeExplicitlySet = true
         postEvent(EventBus.UP_CONFIG, arrayListOf(8, 5))
     }
 
-    /** 旧字距滑杆：数值口径旧壳为 (progress - 50) / 100f。 */
+    /** 未挂载：旧字距滑杆；新皮字距条目已在 TypographyPanel，本旧派发方法保留待清理。 */
     private fun applyLetterSpacing(progress: Int) {
         ReadBookConfig.letterSpacing = (progress - 50) / 100f
         postEvent(EventBus.UP_CONFIG, arrayListOf(8, 5))
     }
 
-    /** 旧行距滑杆：进度换算走文件底部 lineSpacing 纯函数层。 */
+    /** 未挂载：旧行距滑杆；新皮行距条目已在 TypographyPanel，本旧派发方法保留待清理。 */
     private fun applyLineSpacing(progress: Int) {
         ReadBookConfig.lineSpacingExtra = lineSpacingFromProgress(progress)
         postEvent(EventBus.UP_CONFIG, arrayListOf(8, 5))
     }
 
-    /** 旧段距滑杆：progress 直接回写 paragraphSpacing。 */
+    /** 未挂载：旧段距滑杆；新皮段距条目已在 TypographyPanel，本旧派发方法保留待清理。 */
     private fun applyParagraphSpacing(progress: Int) {
         ReadBookConfig.paragraphSpacing = progress
         postEvent(EventBus.UP_CONFIG, arrayListOf(8, 5))
     }
 
-    /** 旧预设点选：切换样式预设，翻页模式变化时刷新页面动画并回灌配置。 */
+    /** 未挂载：旧预设点选，切换样式预设并回灌配置；背景 / 文字预设列表待新皮半屏承接件挂回入口。 */
     private fun changeBgTextConfig(index: Int) {
         val oldIndex = ReadBookConfig.styleSelect
         if (index != oldIndex) {
@@ -175,7 +180,7 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
         }
     }
 
-    /** 旧预设长按：收起本框、切换预设并拉起背景文字配置。 */
+    /** 未挂载：旧预设长按，收起本框、切换预设并拉起背景文字配置（BgTextConfigDialog 旧链唯一旧路径）。 */
     private fun showBgTextConfig(index: Int): Boolean {
         dismissAllowingStateLoss()
         changeBgTextConfig(index)

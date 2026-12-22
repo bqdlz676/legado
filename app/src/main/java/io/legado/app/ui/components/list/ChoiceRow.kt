@@ -32,6 +32,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.HapticCue
+import io.legado.app.ui.components.rememberHapticCueDispatcher
 import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
@@ -98,12 +100,15 @@ fun ChoiceRow(
     onAction: (() -> Unit)? = null,
     onSelect: ((Int) -> Unit)? = null,
 ) {
+    // J-7 勾选 / 单选 / 开关切换触感：CHECK 档；尾部动作槽不触发本行触感。
+    val hapticCue = rememberHapticCueDispatcher()
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clip(if (fillet) RoundedCornerShape(ComponentTokens.bubbleRadius) else RoundedCornerShape(0.dp))
             .background(if (fillet) ComponentTokens.bgSurface else Color.Transparent)
-            .semantics {
+            // J-11 合并后代节点：标签 + 取值 + 状态播报为单个焦点节点。
+            .semantics(mergeDescendants = true) {
                 val resolvedRole = when (kind) {
                     ChoiceKind.CHECKBOX -> Role.Checkbox
                     ChoiceKind.RADIO -> Role.RadioButton
@@ -115,7 +120,10 @@ fun ChoiceRow(
                     toggleableState = if (checked) ToggleableState.On else ToggleableState.Off
                 }
             }
-            .clickable(onClick = { if (kind == ChoiceKind.SPINNER) onSelect?.invoke(selectedIndex) else onToggle() })
+            .clickable(onClick = {
+                hapticCue(HapticCue.CHECK)
+                if (kind == ChoiceKind.SPINNER) onSelect?.invoke(selectedIndex) else onToggle()
+            })
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start,

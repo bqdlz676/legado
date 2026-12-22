@@ -16,18 +16,28 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.read.ink.InkTokens
+import io.legado.app.ui.components.InkHalfSheet
 import org.jsoup.Jsoup
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -131,13 +141,17 @@ fun RssGoldDot(modifier: Modifier = Modifier) {
     )
 }
 
-/** RSS 域顶栏：左侧返回、中间宋体标题、右侧动作槽；磨砂绢帛面，无 Material 水波纹。 */
+/** RSS 域顶栏：左侧返回、中间宋体标题、右侧动作槽；磨砂绢帛面，无 Material 水波纹。
+ *  外露动作最多取前 3 个（刷新 / 收藏 / 分享等主动作），其余收进「更多」半屏，避免窄屏动作拥挤。 */
 @Composable
 fun RssTopBar(
     title: String,
     onBack: (() -> Unit)? = null,
     actions: List<RssTopAction> = emptyList(),
 ) {
+    var moreOpen by remember { mutableStateOf(false) }
+    val primary = actions.take(3)
+    val overflow = actions.drop(3)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -146,7 +160,7 @@ fun RssTopBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
-            RssTopIconButton(label = "返回", onClick = onBack)
+            RssTopIconButton(label = stringResource(R.string.back), onClick = onBack)
             Spacer(Modifier.width(8.dp))
         }
         BasicText(
@@ -158,10 +172,56 @@ fun RssTopBar(
             ),
             modifier = Modifier.weight(1f),
         )
-        actions.forEach { action ->
+        primary.forEach { action ->
             RssTopIconButton(label = action.label, onClick = action.onClick, danger = action.danger)
             Spacer(Modifier.width(4.dp))
         }
+        if (overflow.isNotEmpty()) {
+            RssTopIconButton(
+                label = stringResource(R.string.rss_read_more),
+                onClick = { moreOpen = true },
+            )
+        }
+    }
+    if (moreOpen) {
+        InkHalfSheet(
+            visible = true,
+            onDismiss = { moreOpen = false },
+            title = stringResource(R.string.rss_read_more),
+            content = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    overflow.forEach { action ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(rssCardRadius))
+                                .background(rssPaper)
+                                .clickable(
+                                    indication = null,
+                                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                                ) {
+                                    action.onClick()
+                                    moreOpen = false
+                                }
+                                .semantics {
+                                    role = Role.Button
+                                    contentDescription = action.label
+                                }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                        ) {
+                            BasicText(
+                                text = action.label,
+                                style = TextStyle(
+                                    fontFamily = rssBodyFamily,
+                                    fontSize = rssBodySize,
+                                    color = if (action.danger) rssCinnabar else rssInk,
+                                ),
+                            )
+                        }
+                    }
+                }
+            },
+        )
     }
 }
 
@@ -184,6 +244,10 @@ private fun RssTopIconButton(
         modifier = Modifier
             .clip(RoundedCornerShape(rssButtonRadius))
             .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { onClick() }
+            .semantics {
+                role = Role.Button
+                contentDescription = label
+            }
             .padding(horizontal = 12.dp, vertical = 6.dp),
     ) {
         BasicText(

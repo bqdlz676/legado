@@ -19,10 +19,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
@@ -61,8 +63,8 @@ fun RssSourceDebugScreen(
         title = title,
         onBack = onBack,
         actions = listOf(
-            ToolAction(label = "List source", onClick = onShowListSrc),
-            ToolAction(label = "Content source", onClick = onShowContentSrc),
+            ToolAction(label = stringResource(R.string.rss_debug_list_source), onClick = onShowListSrc),
+            ToolAction(label = stringResource(R.string.rss_debug_content_source), onClick = onShowContentSrc),
         ),
     ) {
         Column(Modifier.fillMaxSize().padding(12.dp)) {
@@ -83,7 +85,7 @@ fun RssSourceDebugScreen(
                 )
             } else {
                 if (logs.isEmpty() && !loading) {
-                    InkEmptyState(message = "暂无调试日志", modifier = Modifier.fillMaxWidth())
+                    InkEmptyState(message = stringResource(R.string.rss_debug_empty_logs), modifier = Modifier.fillMaxWidth())
                 } else {
                     LazyColumn(Modifier.fillMaxWidth()) {
                         items(logs) { line ->

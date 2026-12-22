@@ -259,10 +259,15 @@ class ChapterListAdapter(context: Context, val callback: Callback) :
                 tvChapterItem.updatePaddingRelative(
                     start = baseStartPadding + item.depth * depthIndent
                 )
-                if (isCurrentGroup) {
-                    tvChapterName.setTextColor(context.accentColor)
-                } else {
-                    tvChapterName.setTextColor(context.getCompatColor(R.color.primaryText))
+                when {
+                    // 当前章（含含当前章的卷组）：品牌强调色。
+                    isCurrentGroup -> tvChapterName.setTextColor(context.accentColor)
+                    // F-3：已读章（index < 已读章序，非卷组）：三级弱化灰，与未读主墨色分层；
+                    // 卷组行不按已读态灰化，避免整组弱化丢失层级锚点。
+                    !isVolume && chapter.index < callback.durChapterIndex() ->
+                        tvChapterName.setTextColor(context.getCompatColor(R.color.secondaryText))
+                    // 未读章：主墨色。
+                    else -> tvChapterName.setTextColor(context.getCompatColor(R.color.primaryText))
                 }
                 if (isVolume) {
                     tvChapterItem.setBackgroundColor(context.getCompatColor(R.color.btn_bg_press))

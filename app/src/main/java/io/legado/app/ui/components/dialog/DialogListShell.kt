@@ -11,9 +11,11 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.contract.ComponentVisualState
@@ -63,7 +65,7 @@ fun DialogListShell(
         DialogHeader(title = title, onClose = onDismiss)
 
         DialogTextField(
-            hint = "搜索",
+            hint = stringResource(R.string.search),
             value = searchQuery,
             onValueChange = onSearchQueryChange,
             singleLine = true,
@@ -73,12 +75,13 @@ fun DialogListShell(
         Box(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = 140.dp),
+                // H-14：列表区设最小 + 最大高度，条目多时 LazyColumn 内部滚动，弹窗不被撑破。
+                .heightIn(min = 140.dp, max = 320.dp),
             contentAlignment = Alignment.Center,
         ) {
             when {
                 loading -> BasicText(
-                    "加载中…",
+                    stringResource(R.string.loading),
                     style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp),
                 )
 
@@ -86,7 +89,7 @@ fun DialogListShell(
                     message = error,
                     offline = true,
                     state = ComponentVisualState.OFFLINE,
-                    actionLabel = if (onRetry != null) "重试" else null,
+                    actionLabel = if (onRetry != null) stringResource(R.string.retry) else null,
                     onAction = onRetry ?: {},
                     modifier = Modifier.fillMaxWidth(),
                 )

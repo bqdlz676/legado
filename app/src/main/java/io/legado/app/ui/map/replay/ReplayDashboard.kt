@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -110,12 +111,15 @@ internal fun CollapsedBar(onTap: () -> Unit) {
     Box(
         Modifier
             .fillMaxWidth()
-            .height(ReplayConfig.COLLAPSED_BAR_DP.dp)
+            // 收起态命中区抬到 20dp：视觉仍是 4dp 金线，粗手指 / 大字号下点得中。
+            .heightIn(min = 20.dp)
+            .semantics { contentDescription = "展开控制条" }
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onTap,
             ),
+        contentAlignment = Alignment.Center,
     ) {
         if (pressed) {
             Box(
@@ -131,6 +135,14 @@ internal fun CollapsedBar(onTap: () -> Unit) {
                 strokeWidth = 1f,
             )
         }
+        // 可见握把：居中圆角小条，收起态不止一条无意义细线，用户知道点这里展开。
+        Box(
+            Modifier
+                .width(40.dp)
+                .height(ReplayConfig.COLLAPSED_BAR_DP.dp)
+                .clip(RoundedCornerShape(ComponentTokens.pillRadius))
+                .background(Color(palette.gold1)),
+        )
     }
 }
 

@@ -7,8 +7,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.legado.app.R
 import io.legado.app.ui.components.dialog.DialogCheckRow
+import io.legado.app.ui.components.dialog.DialogGhostButton
 import io.legado.app.ui.components.dialog.DialogPanel
 import io.legado.app.ui.components.dialog.DialogRadioOption
 import io.legado.app.ui.components.dialog.DialogSectionLabel
@@ -26,82 +29,84 @@ import io.legado.app.ui.widget.ReaderInfoBarView
  *
  * @param config 页脚配置快照。
  * @param onChange 任一勾选 / 单选变化时回传新配置。
+ * @param onReset 「恢复默认」回调；null 时不渲染重置键。
  */
 @Composable
 fun MangaFooterSettingPanel(
     config: MangaFooterConfig,
     onChange: (MangaFooterConfig) -> Unit,
+    onReset: (() -> Unit)? = null,
 ) {
     DialogPanel {
-        DialogSectionLabel("Footer settings")
+        DialogSectionLabel(stringResource(R.string.manga_footer_title))
 
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // 章节和文案隐藏
-            DialogSectionLabel("Chapter & caption")
+            DialogSectionLabel(stringResource(R.string.manga_footer_chapter_group))
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 DialogCheckRow(
-                    label = "Chapter caption",
+                    label = stringResource(R.string.manga_footer_chapter_label),
                     checked = config.hideChapterLabel,
                     onCheckedChange = { onChange(config.copy(hideChapterLabel = it)) },
                 )
                 DialogCheckRow(
-                    label = "Chapter",
+                    label = stringResource(R.string.manga_footer_chapter),
                     checked = config.hideChapter,
                     onCheckedChange = { onChange(config.copy(hideChapter = it)) },
                 )
                 DialogCheckRow(
-                    label = "Chapter name",
+                    label = stringResource(R.string.manga_footer_chapter_name),
                     checked = config.hideChapterName,
                     onCheckedChange = { onChange(config.copy(hideChapterName = it)) },
                 )
             }
 
             // 页数和文案隐藏
-            DialogSectionLabel("Page & caption")
+            DialogSectionLabel(stringResource(R.string.manga_footer_page_group))
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 DialogCheckRow(
-                    label = "Page caption",
+                    label = stringResource(R.string.manga_footer_page_label),
                     checked = config.hidePageNumberLabel,
                     onCheckedChange = { onChange(config.copy(hidePageNumberLabel = it)) },
                 )
                 DialogCheckRow(
-                    label = "Page number",
+                    label = stringResource(R.string.manga_footer_page),
                     checked = config.hidePageNumber,
                     onCheckedChange = { onChange(config.copy(hidePageNumber = it)) },
                 )
             }
 
             // 总进度和文案隐藏
-            DialogSectionLabel("Progress & caption")
+            DialogSectionLabel(stringResource(R.string.manga_footer_progress_group))
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 DialogCheckRow(
-                    label = "Progress caption",
+                    label = stringResource(R.string.manga_footer_progress_label),
                     checked = config.hideProgressRatioLabel,
                     onCheckedChange = { onChange(config.copy(hideProgressRatioLabel = it)) },
                 )
                 DialogCheckRow(
-                    label = "Progress",
+                    label = stringResource(R.string.manga_footer_progress),
                     checked = config.hideProgressRatio,
                     onCheckedChange = { onChange(config.copy(hideProgressRatio = it)) },
                 )
             }
 
             // 页脚显隐
-            DialogSectionLabel("Footer")
+            DialogSectionLabel(stringResource(R.string.manga_footer_config))
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 DialogRadioOption(
-                    label = "Show",
+                    label = stringResource(R.string.manga_footer_show),
                     selected = !config.hideFooter,
                     onClick = { onChange(config.copy(hideFooter = false)) },
                 )
                 DialogRadioOption(
-                    label = "Hide",
+                    label = stringResource(R.string.manga_footer_hide),
                     selected = config.hideFooter,
                     onClick = { onChange(config.copy(hideFooter = true)) },
                 )
@@ -113,14 +118,24 @@ fun MangaFooterSettingPanel(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 DialogRadioOption(
-                    label = "Align left",
+                    label = stringResource(R.string.manga_footer_align_left),
                     selected = config.footerOrientation == ReaderInfoBarView.ALIGN_LEFT,
                     onClick = { onChange(config.copy(footerOrientation = ReaderInfoBarView.ALIGN_LEFT)) },
                 )
                 DialogRadioOption(
-                    label = "Align center",
+                    label = stringResource(R.string.manga_footer_align_center),
                     selected = config.footerOrientation == ReaderInfoBarView.ALIGN_CENTER,
                     onClick = { onChange(config.copy(footerOrientation = ReaderInfoBarView.ALIGN_CENTER)) },
+                )
+            }
+
+            if (onReset != null) {
+                DialogGhostButton(
+                    text = stringResource(R.string.manga_reset_default),
+                    onClick = onReset,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp),
                 )
             }
         }

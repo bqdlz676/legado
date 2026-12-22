@@ -382,6 +382,10 @@ class BookInfoActivity :
         clearCache = getString(R.string.clear_cache),
         log = getString(R.string.log),
         retry = getString(R.string.retry),
+        meta = getString(R.string.book_meta_label),
+        groupAction = getString(R.string.info_group_action),
+        groupVariable = getString(R.string.info_group_variable),
+        groupMaintain = getString(R.string.info_group_maintain),
     )
 
     /** 动作收口：与渲染层回调一一对应；业务实现全部下沉本类既有私有方法。 */
@@ -867,6 +871,11 @@ class BookInfoActivity :
             // 本地书按 originName 后缀折算类型徽章（epub/pdf/txt）；联网书后缀为空，徽章不出现。
             fileType = book.originName.substringAfterLast('.', missingDelimiterValue = "")
                 .takeIf { it.isNotBlank() },
+            // F-5：章节总数 / 字数元信息；总数为 0 或字数缺失时空串，渲染层整行隐藏。
+            chapterCountText = if (book.totalChapterNum > 0) {
+                getString(R.string.all_chapter_num, book.totalChapterNum)
+            } else "",
+            wordCountText = book.wordCount?.trim().orEmpty(),
         )
         showBookIntro(book)
         upTvBookshelf()

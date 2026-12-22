@@ -9,7 +9,9 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -31,11 +33,15 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import io.legado.app.R
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.audio.SfxMode
@@ -134,10 +140,11 @@ fun InkBottomBar(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             BarAction(
-                "目录",
+                label = stringResource(R.string.chapter_list),
+                icon = R.drawable.ic_toc,
+                description = A11yPreferenceBridge.labelFor("reader.toc", stringResource(R.string.chapter_list)),
                 onClick = onCatalog,
                 testTag = "ll_catalog",
-                description = A11yPreferenceBridge.labelFor("reader.toc", "目录"),
             )
 
             ProgressTrack(
@@ -150,13 +157,19 @@ fun InkBottomBar(
 
             // 朗读三态文案（D1）：Idle「朗读」/ Reading「暂停」/ Paused「续播」，由壳按状态位传。
             BarAction(
-                ttsLabel,
+                label = ttsLabel,
+                icon = R.drawable.ic_volume_up,
+                description = ttsLabel,
                 onClick = onTts,
                 onLongClick = onTtsLongClick,
                 testTag = "ll_read_aloud",
-                description = ttsLabel,
             )
-            BarAction("更多", onClick = onMenu, description = A11yPreferenceBridge.labelFor("reader.menu", "更多"))
+            BarAction(
+                label = "更多",
+                icon = R.drawable.ic_menu,
+                description = A11yPreferenceBridge.labelFor("reader.menu", "更多"),
+                onClick = onMenu,
+            )
 
             // D27 阅读底栏最右端三态扬声器：点一下循环切 🔊/🔈/🔇，toast 浮出当前态文案。
             SfxToggleButton(
@@ -186,6 +199,9 @@ private fun BarAction(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
     testTag: String? = null,
+    // F-12：线框图标槽位（目录 / 更多 / 朗读）；为空时回落文字标签。
+    icon: Int? = null,
+    // F-12：读屏播报文案；缺省回落标签文字。
     description: String? = null,
 ) {
     val palette = LocalSkin.current.palette
@@ -199,18 +215,46 @@ private fun BarAction(
         modifier = Modifier
             // 测试定位物：由调用方传入旧菜单条目 id，仅承载测试匹配，不改视觉/行为。
             .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
+            .semantics {
+                role = Role.Button
+                contentDescription = description ?: label
+            }
             .padding(horizontal = 10.dp),
     ) {
-        Box(modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)) {
-            BasicText(
-                text = label,
-                style = TextStyle(
-                    fontFamily = InkFonts.composeFamily,
-                    fontSize = ComponentTokens.fontSize13,
-                    // 工具按钮文案属次级文字，取 textSecondary 档；不压到三级弱化档。
-                    color = ComponentTokens.textSecondary,
-                ),
-            )
+        Box(modifier = Modifier.padding(vertical = 4.dp, horizontal = 4.dp)) {
+            if (icon != null) {
+                // F-12：线框图标 + 小标签（朗读三态文案仍可见；图标装饰语义置空，读屏走 BarAction 描述）。
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Image(
+                        painter = painterResource(icon),
+                        contentDescription = null,
+                        colorFilter = ColorFilter.tint(ComponentTokens.textSecondary),
+                        modifier = Modifier.size(20.dp),
+                    )
+                    if (label.isNotBlank()) {
+                        Spacer(Modifier.height(1.dp))
+                        BasicText(
+                            text = label,
+                            style = TextStyle(
+                                fontFamily = InkFonts.composeFamily,
+                                fontSize = ComponentTokens.fontSize10,
+                                color = ComponentTokens.textSecondary,
+                            ),
+                            maxLines = 1,
+                        )
+                    }
+                }
+            } else {
+                BasicText(
+                    text = label,
+                    style = TextStyle(
+                        fontFamily = InkFonts.composeFamily,
+                        fontSize = ComponentTokens.fontSize13,
+                        // 工具按钮文案属次级文字，取 textSecondary 档；不压到三级弱化档。
+                        color = ComponentTokens.textSecondary,
+                    ),
+                )
+            }
         }
     }
 }

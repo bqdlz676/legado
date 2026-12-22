@@ -1,5 +1,6 @@
 package io.legado.app.ui.book.source.manage
 
+import android.net.Uri
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -147,15 +148,17 @@ fun SourceManageRow(
 
                 TagRow(source, showCheckStatus, showBookshelfCount, bookshelfCount, palette)
 
+                // F-16：副行只展示站点域名；完整 URL 收进长按 / 更多菜单，单行省略不折两行。
+                val sourceHost = Uri.parse(source.bookSourceUrl).host ?: source.bookSourceUrl
                 BasicTextLine(
-                    text = source.bookSourceUrl,
+                    text = sourceHost,
                     style = TextStyle(
                         // 域名 / URL 取三级灰褐 textTertiary，层级低于标题与角标。
                         color = Color(palette.textTertiary),
                         fontSize = 11.sp,
                         fontFamily = InkFonts.composeSansFamily,
                     ),
-                    maxLines = 2,
+                    maxLines = 1,
                 )
             }
 

@@ -5,6 +5,7 @@ package io.legado.app.ui.map.replay
 import android.content.ComponentCallbacks2
 import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -31,11 +33,17 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import io.legado.app.R
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.help.audio.bgm.BgmController
@@ -50,6 +58,7 @@ import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
 import io.legado.app.ui.map.sandbox.DemTerrainCache
 import io.legado.app.ui.map.sandbox.DemTerrainLoader
+import io.legado.app.ui.map.sandbox.sandboxOverlayCard
 import io.legado.app.ui.map.sandbox.TerrainElevation
 import io.legado.app.ui2.skin.compose.LocalSkin
 
@@ -125,6 +134,12 @@ fun ReplayScreenHost(
     // 切后台信号：TRIM_MEMORY_UI_HIDDEN 是官方「UI 已不可见」时机，此刻停 BGM；
     // 回前台在首帧按控制器阶段记忆补一次，不叠播（D26 判据 6 的回前台半边）。
     var bgStopped by remember { mutableStateOf(false) }
+    // 首次进入手势说明：停留一个信息卡周期后自隐；只提示一次，不常驻挡画面。
+    var showGestureHint by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        delay(ReplayConfig.INFO_CARD_TTL_MS)
+        showGestureHint = false
+    }
     // 用户音乐上下沿：起播即让位（停轨），停播即原位接管；只记布尔沿，不另存播放状态。
     var wasUserMusic by remember { mutableStateOf(false) }
     DisposableEffect(context) {
@@ -283,17 +298,19 @@ fun ReplayScreenHost(
         }
 
         // 地形降级标志：DEM 缺失 / 解码失败回落平面时右上角一行小字提示；不阻断推演。
+        // 浮层文字走共用磨砂卡底，压在地形 / 棋子上时不与背景打架。
         if (activeDirector.terrainDegraded) {
             BasicText(
                 text = "平面地形",
                 style = TextStyle(
-                    color = Color(palette.textTertiary),
+                    color = ComponentTokens.textTertiaryReadable,
                     fontSize = ComponentTokens.fontSize12,
                     fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(ComponentTokens.spaceXl),
+                    .padding(ComponentTokens.spaceXl)
+                    .sandboxOverlayCard(),
             )
         }
 
@@ -313,13 +330,14 @@ fun ReplayScreenHost(
                     .padding(ComponentTokens.spaceXl),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                BasicText(
-                    text = "←",
-                    style = TextStyle(
-                        color = Color(palette.textPrimary).copy(alpha = 0.7f),
-                        fontSize = 16.sp,
-                    ),
-                    modifier = Modifier.padding(end = ComponentTokens.spaceLg),
+                Image(
+                    painter = painterResource(R.drawable.ic_arrow_back),
+                    contentDescription = "返回",
+                    colorFilter = ColorFilter.tint(Color(palette.textPrimary).copy(alpha = 0.7f)),
+                    modifier = Modifier
+                        .semantics { contentDescription = "返回" }
+                        .padding(end = ComponentTokens.spaceLg)
+                        .size(20.dp),
                 )
                 BasicText(
                     text = campaign.title,
@@ -335,6 +353,16 @@ fun ReplayScreenHost(
                     style = TextStyle(
                         color = Color(palette.textSecondary),
                         fontSize = ReplayConfig.ERA_SP.sp,
+                    ),
+                )
+                Spacer(Modifier.width(ComponentTokens.spaceSm))
+                // F-73 冻结期：种子推演为演示占位，标题旁挂小签，不与正式战绩混淆。
+                BasicText(
+                    text = "演示占位",
+                    style = TextStyle(
+                        color = Color(palette.warn),
+                        fontSize = ComponentTokens.fontSize11,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
             }
@@ -353,7 +381,8 @@ fun ReplayScreenHost(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(start = ComponentTokens.spaceXl,
-                        top = ComponentTokens.space2Xl + ComponentTokens.spaceXl),
+                        top = ComponentTokens.space2Xl + ComponentTokens.spaceXl)
+                    .sandboxOverlayCard(),
             )
         }
 
@@ -374,18 +403,35 @@ fun ReplayScreenHost(
             }
         }
 
-        // 悬浮信息卡：3 秒自动消失。
+        // 首次进入手势说明：点按画面暂停 / 唤回控制条；数秒后自隐，不挂常驻遮挡。
+        if (showGestureHint) {
+            BasicText(
+                text = "点按画面暂停 · 唤回控制条",
+                style = TextStyle(
+                    color = Color(palette.textSecondary),
+                    fontSize = ComponentTokens.fontSize12,
+                    fontFamily = InkFonts.composeFamily,
+                ),
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = ComponentTokens.space2Xl)
+                    .sandboxOverlayCard(),
+            )
+        }
+
+        // 悬浮信息卡：3 秒自动消失；磨砂口径与沙盘信息卡共用 [sandboxOverlayCard]。
         activeDirector.infoCard?.let { card ->
             BasicText(
                 text = "${card.title}｜${card.body}",
                 style = TextStyle(
-                    color = Color(palette.textPrimary),
+                    color = Color(palette.paperRaised),
                     fontSize = ComponentTokens.fontSize12,
                     fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .padding(ComponentTokens.spaceXl),
+                    .padding(ComponentTokens.spaceXl)
+                    .sandboxOverlayCard(),
             )
         }
     }

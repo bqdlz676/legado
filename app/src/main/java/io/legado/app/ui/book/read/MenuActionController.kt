@@ -155,7 +155,7 @@ internal class MenuActionController(private val activity: ReadBookActivity) {
                             textChapter.chapter.getFileName("nr")
                         )
                     ) {
-                        activity.toastOnUi("未找到可移除的重复标题")
+                        activity.toastOnUi(activity.getString(R.string.repeat_title_not_found))
                     }
                 }
                 activity.readViewModel.reverseRemoveSameTitle()

@@ -8,16 +8,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.BuildConfig
+import io.legado.app.R
 import io.legado.app.core.host.readprogress.ProgressStage
 import io.legado.app.core.host.readprogress.ReadProgressHost
 import io.legado.app.core.host.readprogress.VolumePlan
@@ -31,6 +36,7 @@ import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.contract.ComponentVisualState
+import io.legado.app.ui.config.settings.SettingPanelTopBar
 import io.legado.app.ui.config.readercore.bridge.PageFooterBridge
 import io.legado.app.ui.config.readercore.bridge.PageHeaderBridge
 import io.legado.app.ui.config.readercore.bridge.ReadProgressBridge
@@ -55,20 +61,28 @@ import io.legado.app.ui.config.readercore.bridge.TypeScaleBridge
  */
 @Composable
 fun ReaderCorePanelHost(route: ReaderCorePanelRoute, onBack: () -> Unit) {
+    // H-2：阅读核心对照面板展示合成 fixture（进度 / 计时 / 页眉页脚 / 翻页等），与本机真实运行态
+    // 无关；正式包不外露，仅调试包内可达，Release 落点占位空态不留白页。
+    if (!BuildConfig.DEBUG) {
+        Column(Modifier.fillMaxSize().padding(16.dp)) {
+            SettingPanelTopBar(title = route.title, onBack = onBack, subtitle = route.summary)
+            Spacer(Modifier.height(12.dp))
+            InkEmptyState(
+                message = stringResource(R.string.debug_panel_only_debug),
+                compact = true,
+            )
+        }
+        return
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
+            .padding(16.dp)
+            // H-4：面板内容包纵向滚动容器，周账 / 台账 / 环比清单逐条堆叠时短屏不被裁切。
+            .verticalScroll(rememberScrollState()),
     ) {
-        BasicText(
-            text = route.title,
-            style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 18.sp),
-        )
-        Spacer(Modifier.height(4.dp))
-        BasicText(
-            text = route.summary,
-            style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 13.sp),
-        )
+        // H-1 / H-16：顶栏返回锚点 + 标题 / 副标题走组件 token 槽，不写裸字号。
+        SettingPanelTopBar(title = route.title, onBack = onBack, subtitle = route.summary)
         Spacer(Modifier.height(12.dp))
         when (route) {
             ReaderCorePanelRoute.PROGRESS_AND_TIMER -> ProgressTimerPanel()

@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -32,6 +34,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -421,6 +424,13 @@ fun CrossingCampaignShell(
                 )
             }
         }
+
+        // 势力图例：右上角小列，色点与散点 [pieceColor] 同源；不叠磨砂底，避免压住军图线条。
+        FactionLegend(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = 16.dp, end = 16.dp),
+        )
 
         // P3-16 引导浮层：HUD 只读层，仅在状态机 showPrompt 时挂；不阻塞主操作，与 FeedbackCueStrip
         // 并列不互遮。简报 / 选仗目录 / 详情卡 / 结算弹层在本层之后声明，自动盖在浮层之上。
@@ -1418,6 +1428,35 @@ private fun BriefRow(label: String, value: String?) {
             ),
             modifier = Modifier.weight(1f),
         )
+    }
+}
+
+/** 势力图例：色点 + 中文短标，色值与散点 [pieceColor] 同源，避免看图需猜颜色归属。 */
+@Composable
+private fun FactionLegend(modifier: Modifier = Modifier) {
+    val legendRoles = listOf(FactionRole.OWN, FactionRole.ENEMY, FactionRole.ALLY, FactionRole.NEUTRAL)
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        legendRoles.forEach { role ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Box(
+                    Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(pieceColor(role)),
+                )
+                BasicText(
+                    text = role.label(),
+                    style = TextStyle(
+                        color = Color(CrossingTokens.textSecondary),
+                        fontSize = 11.sp,
+                        fontFamily = InkFonts.composeFamily,
+                    ),
+                )
+            }
+        }
     }
 }
 
