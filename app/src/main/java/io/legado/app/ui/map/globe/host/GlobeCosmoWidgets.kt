@@ -17,6 +17,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui.map.globe.astro.cosmo.CosmoState
+import io.legado.app.ui.map.globe.astro.cosmo.AstroSfxSoundPoolAdapter
+import io.legado.app.ui.map.globe.astro.cosmo.AstroSfxWire
 import io.legado.app.ui.map.globe.astro.ui.YuelingSheet
 import io.legado.app.ui.map.globe.astro.ui.cosmo.CalendarPlate
 import io.legado.app.ui.map.globe.astro.ui.cosmo.GuaStrip
@@ -69,7 +71,11 @@ internal fun GlobeCosmoWidgets(
             JieqiDial(
                 state = cosmo,
                 enabled = true,
-                onSnapToJieqi = { jieqi -> host.snapCosmoToJieqi(jieqi) },
+                onSnapToJieqi = { jieqi ->
+                    // 律徽点节气：挂节气音效生产适配器；槽位未登记 / 池未就绪由 InkSoundPool 静默 no-op。
+                    AstroSfxWire.playJieqi(AstroSfxSoundPoolAdapter)
+                    host.snapCosmoToJieqi(jieqi)
+                },
                 onResetToLive = { host.resetCosmoClock() },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)

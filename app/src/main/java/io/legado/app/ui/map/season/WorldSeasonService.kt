@@ -42,6 +42,12 @@ object WorldSeasons {
  */
 fun interface ClimatePresetSource {
     fun load(): ClimatePreset?
+
+    /**
+     * 按季节键取预设：climate.json 的 `seasons[]` 是四季成员数组，装配侧按当前季节键挑成员；
+     * 默认回落单条 [load]（旧桩 / 内置来源不受影响）。缺键 / 解析失败返 null，服务回落内置默认。
+     */
+    fun load(season: String): ClimatePreset? = load()
 }
 
 /**
@@ -60,13 +66,13 @@ class WorldSeasonService(
 
     /** 从 climate.json 重载；缺件 / 失败保持上一态并回落内置默认，不清空。 */
     fun reload() {
-        current = source?.load() ?: defaultFor(current.season)
+        current = source?.load(current.season) ?: defaultFor(current.season)
     }
 
     /** 按月份切季节：全要素联动到对应内置 / 来源预设。 */
     fun selectMonth(month: Int) {
         val season = WorldSeasons.seasonForMonth(month)
-        current = source?.load()?.takeIf { it.season == season } ?: defaultFor(season)
+        current = source?.load(season)?.takeIf { it.season == season } ?: defaultFor(season)
     }
 
     /** 显式选季节键；非法键回落春。 */
@@ -76,7 +82,7 @@ class WorldSeasonService(
         } else {
             WorldSeasons.SPRING
         }
-        current = source?.load()?.takeIf { it.season == key } ?: defaultFor(key)
+        current = source?.load(key)?.takeIf { it.season == key } ?: defaultFor(key)
     }
 
     /**

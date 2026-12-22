@@ -36,6 +36,11 @@ class SkyInputHandler(
      */
     private val onLocalChartUnavailable: () -> Unit = {},
     /**
+     * 选中星官（星宿）回告：命中星反查到所属宿并选中后，携宿 code 回调宿主挂音效 / 高亮联动；
+     * 未反查到宿不回调。默认空实现 = 纯 JVM 测试口径，宿主不绑也不影响选中态。
+     */
+    private val onMansionSelected: (String) -> Unit = {},
+    /**
      * 后台执行器：跑 [pyramidLoader] 块（内含远程下载 / 落盘 / 解析，禁占主线程）。
      * 默认直跑 = 纯 JVM 测试口径；生产由宿主绑 `Dispatchers.IO` 协程。
      */
@@ -212,7 +217,10 @@ class SkyInputHandler(
         val id = renderer.pickStar(x, y)
         controller.selectStar(if (id >= 0L) id else null)
         // §十四.3 正向链：选中星 → 反查所属星官并 select；线框层据此高亮该宿，再由线框 pass 反查分野起脉冲。
-        if (id >= 0L) renderer.selectAsterismForStar(id)
+        if (id >= 0L) {
+            val mansionCode = renderer.selectAsterismForStar(id)
+            if (mansionCode != null) onMansionSelected(mansionCode)
+        }
     }
 
     /**

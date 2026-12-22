@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.map.crossing.shell.CrossingCampaignShell
+import io.legado.app.ui.map.guide.MapGuidePrefStore
 import io.legado.app.ui.map.globe.astro.contract.SkyViewMode
 import io.legado.app.ui.map.globe.host.GlobeHostController
 import io.legado.app.ui.map.globe.host.GlobeScreenHost
@@ -77,6 +78,7 @@ internal fun MapPane(
                 onOpenReplay = { onSwitchCrossing() },
                 hostedInShell = true,
                 active = active,
+                guideKey = MapGuidePrefStore.KEY_GLOBE,
             )
         }
 
@@ -123,6 +125,7 @@ internal fun MapPane(
                 onOpenReplay = { onSwitchCrossing() },
                 hostedInShell = true,
                 active = active,
+                guideKey = MapGuidePrefStore.KEY_SKY,
             )
         }
     }

@@ -180,6 +180,13 @@
             android:exported="false"
             android:label="舆图地球仪"
             android:theme="@style/AppTheme.Light" />
+        <!-- 舆图单壳五槽宿主（球面 / 平面 / 沙盘 / 星空 / 穿越 同壳切换；契约 211 D17；extra 见 MapShellActivity 伴生键） -->
+        <activity
+            android:name="io.legado.app.ui.map.MapShellActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="舆图"
+            android:theme="@style/AppTheme.Light" />
         <!-- 星图天象与战役对照面板共享宿主（星等外观 / 战损推演 / 战功榜；按 inspect_target extra 选面板） -->
         <activity
             android:name="io.legado.app.ui.map.inspect.AstroInspectHostActivity"

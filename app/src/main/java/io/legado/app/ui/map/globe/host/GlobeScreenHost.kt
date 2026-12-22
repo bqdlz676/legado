@@ -42,7 +42,14 @@ import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.No3DRuntimeState
 import io.legado.app.help.config.NoParticleRuntimeState
 import io.legado.app.help.data.DataAssets
+import io.legado.app.ui.map.fallback.MapFallbackGuard
+import io.legado.app.ui.map.guide.MapGuideOverlay
+import io.legado.app.ui.map.guide.MapGuidePrefStore
+import io.legado.app.ui.map.guide.rememberMapGuideMachine
+import io.legado.app.ui.map.season.MapSeasonServiceFactory
 import io.legado.app.ui.map.globe.GlobeTokens
+import io.legado.app.ui.map.globe.astro.cosmo.AstroSfxSoundPoolAdapter
+import io.legado.app.ui.map.globe.astro.cosmo.AstroSfxWire
 import io.legado.app.ui.map.globe.astro.data.StarStore
 import io.legado.app.ui.map.globe.astro.data.StarStoreProvider
 import io.legado.app.ui.map.globe.astro.ui.CsvSkyNameProvider
@@ -50,6 +57,7 @@ import io.legado.app.ui.map.globe.astro.ui.SkyAttribution
 import io.legado.app.ui.map.globe.astro.ui.SkySheet
 import io.legado.app.ui.map.globe.offline.DegradationLevel
 import io.legado.app.ui.map.globe.render.FrameSnapshot
+import java.util.Calendar
 import io.legado.app.ui.map.replay.ReplayActivity
 import io.legado.app.utils.toastOnUi
 import java.io.File
@@ -93,6 +101,8 @@ fun GlobeScreenHost(
      * 帧循环抢同一帧回调，掉帧与发热都是这么来的。
      */
     active: Boolean = true,
+    /** 引导浮层场景键（[MapGuidePrefStore] 已知键）；球面槽「globe」，星空槽「sky」。 */
+    guideKey: String = MapGuidePrefStore.KEY_GLOBE,
 ) {
     var snapshot by remember {
         mutableStateOf(host.frame(0.016, System.currentTimeMillis()))
@@ -136,6 +146,14 @@ fun GlobeScreenHost(
         }
     }
     var starStore by remember { mutableStateOf(StarStoreProvider.get(context.assets)) }
+    // 世界季节服务：经 DataAssets 读 climate.json 注入；缺件回落内置四季（MAP-SEASON-01 主路径）。
+    val seasonService = remember {
+        MapSeasonServiceFactory.fromAssets(Calendar.getInstance().get(Calendar.MONTH) + 1)
+    }
+    // 引导状态机：生产持久化走偏好；浮层挂载在底部，不占主渲染帧节拍。
+    val guideMachine = rememberMapGuideMachine()
+    // 星宿 / 星官 / 节气点击音效生产适配器；槽位未登记 / 池未就绪由 InkSoundPool 静默 no-op。
+    val astroPlayer = remember { AstroSfxSoundPoolAdapter }
     // 相对论专题演示（R2）：状态 / 控制器 / 覆盖层下沉 RelativityStageMount，宿主只持一个舞台句柄。
     val relativityStage = rememberRelativityStage()
     val scope = rememberCoroutineScope()
@@ -150,6 +168,8 @@ fun GlobeScreenHost(
                 else starStore.ensurePyramid(level, StarStoreProvider.pyramidCacheDir)
             },
             onPyramidError = { msg -> SkyCanvasRenderer.externalPyramidError = msg },
+            // 选中星官（星宿）回告宿主：挂星宿点击音效生产适配器，槽位未登记时静默 no-op。
+            onMansionSelected = { AstroSfxWire.playMansionClick(astroPlayer) },
             // 局部天区按需下载链路尚未装配：手势触发后回一次性提示，不挂伪进度条。
             onLocalChartUnavailable = {
                 scope.launch(Dispatchers.Main) {
@@ -279,7 +299,17 @@ fun GlobeScreenHost(
                 )
             },
     ) {
-        GlobeCanvas(host, snapshot, viewport, labelPaint, starStore, density, threeDDisabled, noParticle)
+        // 兜底渲染档接线：GL 丢失 / 配置缺件时按状态机分流到 2D 水墨或原文可读卡；
+        // NORMAL_3D 档原样出球面壳。探针节拍在 guard 内推进，不可用档不抢帧循环。
+        MapFallbackGuard(
+            glAvailable = true,
+            configAvailable = true,
+            textReadable = true,
+            active = active,
+            seasonPreset = seasonService.current,
+        ) {
+            GlobeCanvas(host, snapshot, viewport, labelPaint, starStore, density, threeDDisabled, noParticle)
+        }
 
         // 图层开关八项（契约 211 / F-12）：一行 chips，已接线层（含大气 / 云层）关掉下一帧即生效。
         // 壳内改挂底部，非壳仍挂顶部，但两处的让位量都按「签那一排的真实高度」算：
@@ -368,6 +398,22 @@ fun GlobeScreenHost(
         // 卦条左缘、历法牌底部、节气盘右下拇指区、月令卡由历法牌轻点弹出。
         GlobeCosmoWidgets(host = host, cosmo = snapshot.cosmo)
 
+        // 场景引导浮层：首展由状态机判定；完成 / 跳过落偏好，后续不再自动弹出。
+        // 文案随场景键分球面 / 星空两套；浮层不读相机姿态，不与图层开关互相牵连。
+        MapGuideOverlay(
+            guideKey = guideKey,
+            machine = guideMachine,
+            title = if (guideKey == MapGuidePrefStore.KEY_SKY) "星空导引" else "舆图导引",
+            steps = if (guideKey == MapGuidePrefStore.KEY_SKY) {
+                listOf("点按星名查看星卡与所属星官。", "双指缩放浏览天区，双击切换视角落点。")
+            } else {
+                listOf("拖动旋转球面，双指缩放远近。", "点按城池查看地名标签与分野州域。")
+            },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(start = 16.dp, end = 16.dp, bottom = if (hostedInShell) 176.dp else 16.dp),
+        )
+
         // 数据署名（C 件）：右上角可见处展示 HYG v41 · CC BY-SA 4.0 四要素，既有锚色弱化。
         SkyAttribution(
             Modifier
@@ -390,6 +436,10 @@ fun GlobeScreenHost(
         // 卡片可见性本地态：选中 id 切换时重新出卡；关闭回传门面清选中，相机姿态不动。
         var sheetHidden by remember { mutableStateOf(false) }
         LaunchedEffect(sheetSelectedId) { sheetHidden = false }
+        // 星宿选中音效：选中星落地即放星点音；清选中（id 回 null）不补发。
+        LaunchedEffect(sheetSelectedId) {
+            if (sheetSelectedId != null) AstroSfxWire.playStarClick(astroPlayer)
+        }
         // 星卡开着时返回键先收卡：与月令卡同一分层口径，不让「返回」直接把整页退掉。
         BackHandler(enabled = sheetSelectedId != null && !sheetHidden) { sheetHidden = true }
         if (sheetSelectedId != null && !sheetHidden) {
