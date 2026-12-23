@@ -76,7 +76,8 @@ fun TocRulePickerDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    DialogPanel {
+    // 目录规则列表自带 LazyColumn 滚动：关闭面板外壳滚动，避免同轴嵌套滚动在测量期抛无限高约束异常。
+    DialogPanel(scrollable = false) {
         DialogHeader(title = "目录规则", onClose = onDismiss)
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

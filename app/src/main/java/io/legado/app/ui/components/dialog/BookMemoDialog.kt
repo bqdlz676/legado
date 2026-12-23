@@ -53,7 +53,8 @@ fun BookMemoDialog(
     onDraftChange: (String) -> Unit,
 ) {
     val emptyText = state.emptyMessage.ifBlank { stringResource(R.string.book_memo_empty) }
-    DialogPanel {
+    // 备忘正文自带纵向滚动：关闭面板外壳滚动，避免同轴嵌套滚动在测量期抛无限高约束异常。
+    DialogPanel(scrollable = false) {
         DialogHeader(title = state.title, onClose = onClose)
 
         if (state.updatedLabel.isNotBlank()) {

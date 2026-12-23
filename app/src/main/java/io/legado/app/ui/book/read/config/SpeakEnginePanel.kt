@@ -55,7 +55,8 @@ fun SpeakEnginePanel(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    DialogPanel(modifier = modifier) {
+    // 发音人列表自带纵向滚动：关闭面板外壳滚动，避免同轴嵌套滚动在测量期抛无限高约束异常。
+    DialogPanel(modifier = modifier, scrollable = false) {
         DialogHeader(title = title, onClose = onDismiss)
 
         Row(

@@ -51,7 +51,8 @@ fun TocRuleEditDialog(
     onPaste: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    DialogPanel {
+    // 规则表单自带纵向滚动：关闭面板外壳滚动，避免同轴嵌套滚动在测量期抛无限高约束异常。
+    DialogPanel(scrollable = false) {
         DialogHeader(title = "编辑目录规则", onClose = onDismiss)
 
         Column(

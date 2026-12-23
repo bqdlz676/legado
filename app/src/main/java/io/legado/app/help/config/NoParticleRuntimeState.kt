@@ -38,8 +38,13 @@ object NoParticleRuntimeState {
     @Volatile
     private var stateFlow: StateFlow<Boolean>? = null
 
-    /** 首触才解析落盘值：object 构造期不碰 [AppConfig]，避免两 object 初始化顺序互锁。 */
-    private fun resolveSeed(): Boolean = persistedReader?.invoke() ?: AppConfig.noParticle
+    /**
+     * 首触才解析落盘值：object 构造期不碰 [AppConfig]，避免两 object 初始化顺序互锁。
+     * AppCtx 尚未初始化（Paparazzi 纯 JVM 截图 / 进程早期）时按偏好缺省 false 兜底，
+     * 不让截图或组合期因 getProcessName 为空崩溃；生产就绪后仍以落盘值为准。
+     */
+    private fun resolveSeed(): Boolean =
+        persistedReader?.invoke() ?: runCatching { AppConfig.noParticle }.getOrDefault(false)
 
     private val _particleDisabled: MutableStateFlow<Boolean>
         get() = flow ?: synchronized(this) {

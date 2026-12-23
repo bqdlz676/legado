@@ -46,7 +46,8 @@ fun CodeViewDialog(
     onAction: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    DialogPanel {
+    // 代码正文自带纵向滚动：关闭面板外壳滚动，避免同轴嵌套滚动在测量期抛无限高约束异常。
+    DialogPanel(scrollable = false) {
         DialogHeader(
             title = state.title,
             onClose = onDismiss,

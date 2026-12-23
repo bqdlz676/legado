@@ -70,7 +70,8 @@ fun TextContainerDialog(
     onEditFull: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    DialogPanel {
+    // 正文容器自带纵向滚动：关闭面板外壳滚动，避免同轴嵌套滚动在测量期抛无限高约束异常。
+    DialogPanel(scrollable = false) {
         DialogHeader(title = state.title, onClose = onDismiss)
 
         if (state.searchVisible) {

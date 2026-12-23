@@ -91,7 +91,8 @@ fun SourcePickerDialog(
     onOpenDelayPicker: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    DialogPanel {
+    // 书源列表自带 LazyColumn 滚动：关闭面板外壳滚动，避免同轴嵌套滚动在测量期抛无限高约束异常。
+    DialogPanel(scrollable = false) {
         DialogHeader(title = "选择书源", onClose = onDismiss)
 
         DialogTextField(
