@@ -31,7 +31,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.legado.app.help.config.AppConfig
+
 import io.legado.app.help.config.No3DRuntimeState
 import io.legado.app.help.config.NoParticleRuntimeState
 import io.legado.app.core.globe.DisplacementResult
@@ -96,9 +96,9 @@ fun BattleSandboxCanvas(
     val tier = TerrainDemSource.deviceTier(shortSideDp)
     val budget = ParticleBudget.forTier(tier)
     // R14 关 3D：订阅实时态，设置页切换后已打开的沙盘当场跟随；初值取持久化偏好。
-    val threeDDisabled by No3DRuntimeState.no3DState.collectAsState(initial = AppConfig.no3D)
+    val threeDDisabled by No3DRuntimeState.no3DState.collectAsState(initial = No3DRuntimeState.current)
     // 关粒子实时订阅：偏好落盘后已组合的墨爆层当场跳过，不待重组合；档位预算口径见 [ParticleBudget]。
-    val noParticle by NoParticleRuntimeState.particleDisabledState.collectAsState(initial = AppConfig.noParticle)
+    val noParticle by NoParticleRuntimeState.particleDisabledState.collectAsState(initial = NoParticleRuntimeState.current)
 
     // 皮肤色板组合期读一次：取色束不可变下沉给 DrawScope 私有助手；助手非组合期不能直读 CompositionLocal。
     val palette = LocalSkin.current.palette

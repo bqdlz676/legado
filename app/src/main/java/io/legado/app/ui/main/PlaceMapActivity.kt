@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import io.legado.app.help.book.MapTrioPanelAssembler
 import io.legado.app.help.book.TrioPanel
-import io.legado.app.help.config.AppConfig
+
 import io.legado.app.help.config.No3DRuntimeState
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.chrono.EraAnchorResult
@@ -392,7 +392,7 @@ private fun PlaceMapScreen(
     onTerrainUnavailable: (String) -> Unit,
 ) {
     // R14 关 3D：订阅实时态；为真时不挂载 3D 地形层，回落既有沙盘 WebView 档。
-    val threeDDisabled by No3DRuntimeState.no3DState.collectAsState(initial = AppConfig.no3D)
+    val threeDDisabled by No3DRuntimeState.no3DState.collectAsState(initial = No3DRuntimeState.current)
     Box(Modifier.fillMaxSize().background(ComponentTokens.bgPage)) {
         when {
             emptyMessage != null -> BasicText(

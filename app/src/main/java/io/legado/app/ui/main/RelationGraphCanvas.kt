@@ -33,7 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.legado.app.help.config.AppConfig
+
 import io.legado.app.help.config.NoParticleRuntimeState
 import io.legado.app.help.person.graph.EnmityStyle
 import io.legado.app.ui.book.read.ink.InkTokens
@@ -73,7 +73,7 @@ fun RelationGraphCanvas(
     // 非 DrawScope 的命中检测辅助函数没有 Density 接收者，由 Composable 作用域取当前密度传入。
     val density = LocalDensity.current
     // 关粒子实时订阅：偏好落盘后已组合的尘粒层当场跳过，不待重组合（同 ChronoScreen 口径）。
-    val noParticle by NoParticleRuntimeState.particleDisabledState.collectAsState(initial = AppConfig.noParticle)
+    val noParticle by NoParticleRuntimeState.particleDisabledState.collectAsState(initial = NoParticleRuntimeState.current)
 
     // 布局计算：协程内做初始落环 + 力导向收敛，结果回主线程驱动绘制（路线 §三.5）。
     LaunchedEffect(view.centerId, view.nodes.size) {

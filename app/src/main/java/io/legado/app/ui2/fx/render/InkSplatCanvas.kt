@@ -42,7 +42,7 @@ fun InkSplatCanvas(
     val spec: SkinSpec = LocalSkin.current
     val ink = Color(spec.palette.particleInk)
     val gold = Color(spec.palette.particleGold)
-    val particlesDisabled by NoParticleRuntimeState.particleDisabledState.collectAsState(initial = AppConfig.noParticle)
+    val particlesDisabled by NoParticleRuntimeState.particleDisabledState.collectAsState(initial = NoParticleRuntimeState.current)
     var lastNanos by remember { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(particlesDisabled) {

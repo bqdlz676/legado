@@ -57,7 +57,7 @@ import io.legado.app.core.host.moonphase.MoonphaseEvent
 import io.legado.app.core.host.moonphase.MoonphaseHost
 import io.legado.app.core.host.moonphase.MoonphaseStage
 import io.legado.app.help.chrono.Chronology
-import io.legado.app.help.config.AppConfig
+
 import io.legado.app.help.config.NoParticleRuntimeState
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
@@ -201,7 +201,7 @@ fun ChronoScreen(
     val density = LocalDensity.current.density
     val field = remember { ChronoParticleField() }
     // 关粒子实时订阅：偏好落盘后已组合的金粒层当场跳过，不待重组合。
-    val noParticle by NoParticleRuntimeState.particleDisabledState.collectAsState(initial = AppConfig.noParticle)
+    val noParticle by NoParticleRuntimeState.particleDisabledState.collectAsState(initial = NoParticleRuntimeState.current)
     val enter = rememberSpringEnter(visible = true)
 
     // 年份数字回弹：切年时弹簧回位一次，规格取既有 reveal 档，不手填阻尼刚度。

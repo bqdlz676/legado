@@ -69,12 +69,12 @@
       "method": "readerCatalog",
       "frameName": "io.legado.app.ci.screenshot_ReaderSnapshotPartA_readerCatalog.png",
       "goldenPath": "screenshot/src/test/snapshots/images/io.legado.app.ci.screenshot_ReaderSnapshotPartA_readerCatalog.png",
-      "status": "bootstrapped-2026-12-14",
+      "status": "rerecorded-2026-12-24",
       "width": 562,
       "height": 1000,
-      "sha256": "c4468fa12fc9c32909ecb8d060b8c96f1bdc9678a251de77436e994fd88cac14",
-      "bytes": 32868,
-      "bootstrappedFrom": "workflow_dispatch run 49303058736 (pixel-current artifact)"
+      "sha256": "e0b7d9cd0b6fab5464321f3875ba496bd24844b18360c67288a9ed35d0f1cfd4",
+      "bytes": 25576,
+      "bootstrappedFrom": "PixelVerify run 51458436487 (pixel-current artifact)；W5 A-8 目录序号/锚定改版后刷新"
     }
   ]
 }

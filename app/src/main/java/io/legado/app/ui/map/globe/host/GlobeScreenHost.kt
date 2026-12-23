@@ -38,7 +38,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
-import io.legado.app.help.config.AppConfig
+
 import io.legado.app.help.config.No3DRuntimeState
 import io.legado.app.help.config.NoParticleRuntimeState
 import io.legado.app.help.data.DataAssets
@@ -120,9 +120,9 @@ fun GlobeScreenHost(
     val density = context.resources.displayMetrics.density
     // R14 关 3D：订阅实时态而不是组合期单次读偏好；设置页切换后已打开的地球仪当场跟随。
     // 初值取持久化偏好，冷启动首帧不依赖流回填。
-    val threeDDisabled by No3DRuntimeState.no3DState.collectAsState(initial = AppConfig.no3D)
+    val threeDDisabled by No3DRuntimeState.no3DState.collectAsState(initial = No3DRuntimeState.current)
     // R14 关粒子：订阅实时态；偏好落盘后已打开的地球仪航线流动粒子当场跟随跳过（同关 3D 口径）。
-    val noParticle by NoParticleRuntimeState.particleDisabledState.collectAsState(initial = AppConfig.noParticle)
+    val noParticle by NoParticleRuntimeState.particleDisabledState.collectAsState(initial = NoParticleRuntimeState.current)
     // 观测点注入（§十三.5 / §十四.2，N3）：装配期取系统最后一次已知定位写入门面；
     // 未授权 / 无定位提供者 / 无缓存定位时回落控制器默认长安示意，observerIsDefault 置 true，
     // 顶栏明示「示意」，不静默不注入、不弹权限墙。选点反向链另由 SkyInputHandler.setObserver 覆盖。
