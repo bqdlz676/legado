@@ -1,12 +1,12 @@
 package io.legado.app.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import io.legado.app.ui.components.motion.rememberReduceMotion
@@ -25,18 +25,20 @@ import io.legado.app.ui.components.motion.rememberReduceMotion
  *
  * @param visible 内容是否可见
  * @param modifier 作用于内容容器的修饰符
- * @param content 可见内容；作用域为 [AnimatedVisibilityScope]，后续需要分享进场 / 退场参数时可取用。
+ * @param content 可见内容。
  */
 @Composable
 fun InkAnimatedVisibility(
     visible: Boolean,
     modifier: Modifier = Modifier,
-    content: @Composable AnimatedVisibilityScope.() -> Unit,
+    content: @Composable () -> Unit,
 ) {
     val reduceMotion = rememberReduceMotion()
     if (reduceMotion) {
-        // 减少动效档：瞬时显隐，不留动画帧。
-        if (visible) content()
+        // 减少动效档：瞬时显隐，不留动画帧；modifier 仍须挂到容器上，保持与动画路径同布局。
+        if (visible) {
+            Box(modifier = modifier) { content() }
+        }
         return
     }
     AnimatedVisibility(
@@ -53,6 +55,7 @@ fun InkAnimatedVisibility(
             tween(ComponentPalette.DURATION_MASK, easing = ComponentTokens.cardEnterEasing),
         ),
         label = "inkAnimatedVisibility",
-        content = content,
-    )
+    ) {
+        content()
+    }
 }
