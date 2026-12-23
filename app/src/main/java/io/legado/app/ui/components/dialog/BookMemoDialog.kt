@@ -1,5 +1,9 @@
 package io.legado.app.ui.components.dialog
 
+import io.legado.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -35,7 +39,7 @@ data class BookMemoState(
     val loaded: Boolean,
     val saving: Boolean,
     val hasContent: Boolean,
-    val emptyMessage: String = "No memo yet. Tap Edit to add one.",
+    val emptyMessage: String = "",
 )
 
 @Composable
@@ -48,6 +52,7 @@ fun BookMemoDialog(
     onClear: () -> Unit,
     onDraftChange: (String) -> Unit,
 ) {
+    val emptyText = state.emptyMessage.ifBlank { stringResource(R.string.book_memo_empty) }
     DialogPanel {
         DialogHeader(title = state.title, onClose = onClose)
 
@@ -64,7 +69,7 @@ fun BookMemoDialog(
 
         if (state.editing) {
             DialogTextField(
-                hint = "Write a memo in Markdown",
+                hint = stringResource(R.string.book_memo_hint),
                 value = state.draft,
                 onValueChange = onDraftChange,
                 singleLine = false,
@@ -81,7 +86,7 @@ fun BookMemoDialog(
                     .verticalScroll(rememberScrollState()),
             ) {
                 BasicText(
-                    if (state.hasContent) state.content else state.emptyMessage,
+                    if (state.hasContent) state.content else emptyText,
                     style = TextStyle(
                         color = if (state.hasContent) ComponentTokens.textPrimary else ComponentTokens.textTertiary,
                         fontSize = 16.sp,
@@ -92,9 +97,9 @@ fun BookMemoDialog(
         }
 
         DialogFooter(
-            primaryLabel = if (state.editing) "Save" else "Edit",
+            primaryLabel = if (state.editing) stringResource(R.string.book_memo_save) else stringResource(R.string.edit),
             onPrimary = { if (state.editing) onSave(state.draft) else onEdit() },
-            secondaryLabel = if (state.editing) "Cancel" else "Clear",
+            secondaryLabel = if (state.editing) stringResource(R.string.cancel) else stringResource(R.string.clear),
             onSecondary = { if (state.editing) onCancelEdit() else onClear() },
             enabled = state.loaded && !state.saving,
         )

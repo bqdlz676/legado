@@ -1,5 +1,9 @@
 package io.legado.app.ui.components.dialog
 
+import io.legado.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -65,9 +69,9 @@ fun MultipleEditTextPanel(
         }
 
         DialogFooter(
-            primaryLabel = "OK",
+            primaryLabel = stringResource(R.string.ok),
             onPrimary = onOk,
-            secondaryLabel = "Cancel",
+            secondaryLabel = stringResource(R.string.cancel),
             onSecondary = onCancel,
         )
     }

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -34,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import io.legado.app.R
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.onboarding.OnboardingFocus
@@ -65,6 +67,8 @@ class OnboardingActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // W8：首启页与主壳同口径铺满屏幕，内容边缘由 Compose 的 systemBarsPadding 避让。
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {
             val skin = SkinRegistry.byId(SkinId(AppConfig.uiSkinId))
             SkinProvider(skin = skin) {
@@ -130,6 +134,7 @@ fun OnboardingGuideScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .systemBarsPadding()
                 .padding(
                     horizontal = ComponentTokens.spaceXl,
                     vertical = ComponentTokens.spaceXl,
@@ -148,6 +153,13 @@ fun OnboardingGuideScreen(
             }
 
             Spacer(Modifier.weight(1f))
+
+            OnboardingIllustration(
+                focus = step.focus,
+                palette = palette,
+            )
+
+            Spacer(Modifier.height(ComponentTokens.spaceLg))
 
             BasicText(
                 text = title,

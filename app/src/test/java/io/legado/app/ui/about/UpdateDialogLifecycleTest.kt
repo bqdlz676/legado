@@ -114,7 +114,7 @@ class UpdateDialogLifecycleTest {
             .joinToString("\n")
         assertTrue(shared.contains("AppUpdate.checkBeta(lifecycleScope)"))
         assertTrue(shared.contains("AppUpdate.gitHubUpdate.check(lifecycleScope)"))
-        assertTrue(shared.contains("appCtx.toastOnUi(it.localizedMessage)"))
+        assertTrue(shared.contains("UserErrorFormatter.message(appCtx, it)"))
         assertFalse(shared.contains("getString(R.string.check_update)"))
         assertFalse(shared.contains("getString(R.string.check_beta_update)"))
     }

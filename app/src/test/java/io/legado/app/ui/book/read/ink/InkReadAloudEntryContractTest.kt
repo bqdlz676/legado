@@ -29,7 +29,9 @@ class InkReadAloudEntryContractTest {
     fun `menu sheet declares optional read aloud row callback`() {
         // 可选回调签名与「加书签」行同构：不传回调时该行不进入组合树。
         assertTrue(menuSource.contains("onOpenReadAloud: (() -> Unit)? = null"))
-        assertTrue(menuSource.contains("MenuRow(label = \"朗读设置\", onClick = onOpenReadAloud)"))
+        // W8：文案收口到 strings，静态锚点改钉「行使用 aloud_config 资源 + 回调接线」。
+        assertTrue(menuSource.contains("R.string.aloud_config"))
+        assertTrue(menuSource.contains("MenuRow(label = readAloudLabel, onClick = onOpenReadAloud)"))
     }
 
     @Test

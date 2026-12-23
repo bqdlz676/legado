@@ -14,8 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import io.legado.app.R
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.FrostPanel
 import io.legado.app.ui.components.InkHalfSheet
@@ -65,6 +67,19 @@ fun InkMoreMenuSheet(
 ) {
     if (!visible) return
 
+    // W8：菜单分组与条目文案全部收口 strings，随系统语言切换；不在组合树里写死中文。
+    val appearanceTitle = stringResource(R.string.more_menu_section_appearance)
+    val bodyStyleLabel = stringResource(R.string.reader_body_style)
+    val typographyLabel = stringResource(R.string.more_menu_typography)
+    val headerFooterLabel = stringResource(R.string.more_menu_header_footer)
+    val pageTurnLabel = stringResource(R.string.more_menu_page_turn)
+    val toolsTitle = stringResource(R.string.more_menu_section_tools)
+    val contentEditLabel = stringResource(R.string.more_menu_content_edit)
+    val paintLabel = stringResource(R.string.more_menu_paint)
+    val addBookmarkLabel = stringResource(R.string.more_menu_add_bookmark)
+    val pageTitle = stringResource(R.string.more_menu_section_page)
+    val readAloudLabel = stringResource(R.string.aloud_config)
+
     // 返回键层级裁决：菜单在场先关菜单，不落到 Activity 退出阅读（与 InkContentEditSheet 同口径）。
     BackHandler(enabled = visible) { onDismiss() }
 
@@ -83,22 +98,22 @@ fun InkMoreMenuSheet(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     // A-11：条目按「外观样式 / 工具 / 书页」分节，层级替代平铺长串。
-                    D20SectionTitle("外观样式")
-                    MenuRow(label = "正文样式", onClick = onOpenStyle)
-                    MenuRow(label = "排版", onClick = onOpenTypography)
-                    MenuRow(label = "页眉页脚", onClick = onOpenHeaderFooter)
+                    D20SectionTitle(appearanceTitle)
+                    MenuRow(label = bodyStyleLabel, onClick = onOpenStyle)
+                    MenuRow(label = typographyLabel, onClick = onOpenTypography)
+                    MenuRow(label = headerFooterLabel, onClick = onOpenHeaderFooter)
                     // 翻页方式条目：可选入口；宿主不传回调时该行不进入组合树，既有四行行为不变。
                     if (onOpenPageTurn != null) {
-                        MenuRow(label = "翻页方式", onClick = onOpenPageTurn)
+                        MenuRow(label = pageTurnLabel, onClick = onOpenPageTurn)
                     }
 
-                    D20SectionTitle("工具")
-                    MenuRow(label = "内容编辑", onClick = onOpenContentEdit)
+                    D20SectionTitle(toolsTitle)
+                    MenuRow(label = contentEditLabel, onClick = onOpenContentEdit)
                     // 画板总入口：可选条目；回调拉起既有墨板宿主，图标取 ReaderAction.PAINT 映射。
                     // 为什么挂这里：阅读壳顶/底栏本轮无画板槽位，更多菜单是壳内既有条目陈列层，不新造画板界面。
                     if (onOpenPaint != null) {
                         MenuRow(
-                            label = "画板",
+                            label = paintLabel,
                             iconRes = ReaderActionIcons.iconFor(ReaderAction.PAINT),
                             iconDescription = ReaderActionLabels.labelFor(ReaderAction.PAINT),
                             onClick = onOpenPaint,
@@ -107,13 +122,13 @@ fun InkMoreMenuSheet(
                     // 加书签：可选条目；纯文字行，与内容编辑 / 正文样式同口径
                     // （本轮不扩 ReaderAction 枚举与图标槽，图标口径见决议表「单 1」1.3 节）。
                     if (onAddBookmark != null) {
-                        MenuRow(label = "加书签", onClick = onAddBookmark)
+                        MenuRow(label = addBookmarkLabel, onClick = onAddBookmark)
                     }
 
-                    D20SectionTitle("书页")
+                    D20SectionTitle(pageTitle)
                     // 朗读设置：可选条目；纯文字行，与加书签同口径；回调拉起宿主 service 链朗读半屏。
                     if (onOpenReadAloud != null) {
-                        MenuRow(label = "朗读设置", onClick = onOpenReadAloud)
+                        MenuRow(label = readAloudLabel, onClick = onOpenReadAloud)
                     }
                 }
             }

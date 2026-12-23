@@ -181,7 +181,7 @@ private fun bindMangaImage(
 
 /**
  * 缩放 / 布局规则对齐旧 `MangaVH.onResourceReady`（L109-138）：
- *  - 纵向：末张图高度 WRAP_CONTENT 且最小高度 2/3 屏高；其余 MATCH_PARENT；scaleType FIT_XY；
+ *  - 纵向：末张图高度 WRAP_CONTENT 且最小高度 2/3 屏高；其余 MATCH_PARENT；scaleType FIT_CENTER（W8：禁止 FIT_XY 拉伸变形）；
  *  - 横向：整页 MATCH_PARENT、居中；scaleType FIT_CENTER。
  * Compose 行件根容器承担旧链 itemView 的角色，这里只在图片 View 上落 scaleType / 最小高度 / 重力。
  */
@@ -196,7 +196,7 @@ private fun applyViewRules(iv: AppCompatImageView, isHorizontal: Boolean, isLast
             it.gravity = Gravity.CENTER
         }
     } else {
-        iv.scaleType = ImageView.ScaleType.FIT_XY
+        iv.scaleType = ImageView.ScaleType.FIT_CENTER
         params?.let {
             it.gravity = Gravity.NO_GRAVITY
             if (isLastImage) {

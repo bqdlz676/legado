@@ -1,5 +1,9 @@
 package io.legado.app.ui.components.dialog
 
+import io.legado.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,10 +29,10 @@ import io.legado.app.ui.components.ComponentTokens
 data class DownloadChoiceState(
     val startText: String,
     val endText: String,
-    val chapterLabel: String = "Chapter",
-    val startLabel: String = "Start",
-    val endLabel: String = "End",
-    val toLabel: String = "To",
+    val chapterLabel: String = "",
+    val startLabel: String = "",
+    val endLabel: String = "",
+    val toLabel: String = "",
 )
 
 @Composable
@@ -39,6 +43,10 @@ fun DownloadChoiceDialog(
     onConfirm: (start: String, end: String) -> Unit,
     onCancel: () -> Unit,
 ) {
+    val chapterText = state.chapterLabel.ifBlank { stringResource(R.string.download_choice_chapter) }
+    val startHint = state.startLabel.ifBlank { stringResource(R.string.download_choice_start) }
+    val endHint = state.endLabel.ifBlank { stringResource(R.string.download_choice_end) }
+    val toText = state.toLabel.ifBlank { stringResource(R.string.download_choice_to) }
     DialogPanel {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -46,7 +54,7 @@ fun DownloadChoiceDialog(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             BasicText(
-                state.chapterLabel,
+                chapterText,
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 16.sp,
@@ -54,14 +62,14 @@ fun DownloadChoiceDialog(
                 ),
             )
             DialogTextField(
-                hint = state.startLabel,
+                hint = startHint,
                 value = state.startText,
                 onValueChange = onStartChange,
                 singleLine = true,
                 modifier = Modifier.weight(1f),
             )
             BasicText(
-                state.toLabel,
+                toText,
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 16.sp,
@@ -69,7 +77,7 @@ fun DownloadChoiceDialog(
                 ),
             )
             DialogTextField(
-                hint = state.endLabel,
+                hint = endHint,
                 value = state.endText,
                 onValueChange = onEndChange,
                 singleLine = true,
@@ -78,9 +86,9 @@ fun DownloadChoiceDialog(
         }
 
         DialogFooter(
-            primaryLabel = "OK",
+            primaryLabel = stringResource(R.string.ok),
             onPrimary = { onConfirm(state.startText, state.endText) },
-            secondaryLabel = "Cancel",
+            secondaryLabel = stringResource(R.string.cancel),
             onSecondary = onCancel,
         )
     }

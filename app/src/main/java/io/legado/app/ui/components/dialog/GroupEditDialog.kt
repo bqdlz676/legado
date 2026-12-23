@@ -1,5 +1,9 @@
 package io.legado.app.ui.components.dialog
 
+import io.legado.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -89,12 +93,12 @@ fun GroupEditDialog(
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 DialogTextField(
-                    hint = "Group name",
+                    hint = stringResource(R.string.group_name),
                     value = state.name,
                     onValueChange = onNameChange,
                     singleLine = true,
                 )
-                DialogSectionLabel("Sort")
+                DialogSectionLabel(stringResource(R.string.sort))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     state.sortOptions.forEachIndexed { index, label ->
                         SortChip(
@@ -108,22 +112,22 @@ fun GroupEditDialog(
         }
 
         DialogCheckRow(
-            label = "Allow drop-down refresh",
+            label = stringResource(R.string.allow_drop_down_refresh),
             checked = state.enableRefresh,
             onCheckedChange = onRefreshChange,
         )
         DialogCheckRow(
-            label = "仅更新已读完",
+            label = stringResource(R.string.only_update_read),
             checked = state.onlyUpdateRead,
             onCheckedChange = onOnlyReadChange,
         )
 
         DialogFooter(
-            primaryLabel = "OK",
+            primaryLabel = stringResource(R.string.ok),
             onPrimary = onOk,
-            secondaryLabel = "Cancel",
+            secondaryLabel = stringResource(R.string.cancel),
             onSecondary = onCancel,
-            dangerLabel = if (state.canDelete) "Delete" else null,
+            dangerLabel = if (state.canDelete) stringResource(R.string.delete) else null,
             onDanger = if (state.canDelete) onDelete else null,
         )
     }

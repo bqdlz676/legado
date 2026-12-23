@@ -40,6 +40,7 @@ import io.legado.app.utils.find
 import io.legado.app.utils.getFile
 import io.legado.app.utils.list
 import io.legado.app.utils.showDialogFragment
+import io.legado.app.utils.UserErrorFormatter
 import io.legado.app.utils.toastOnUi
 import java.io.FileFilter
 
@@ -95,7 +96,7 @@ class CrashLogsDialog : DialogFragment() {
 
         fun readFile(fileDoc: FileDoc, success: (String) -> Unit) {
             execute { String(fileDoc.readBytes()) }.onSuccess { success(it) }
-                .onError { context.toastOnUi(it.localizedMessage) }
+                .onError { context.toastOnUi(UserErrorFormatter.message(context, it)) }
         }
 
         fun clearCrashLog() {
@@ -105,7 +106,7 @@ class CrashLogsDialog : DialogFragment() {
                 if (!backupPath.isNullOrEmpty()) {
                     FileDoc.fromUri(Uri.parse(backupPath), true).find("crash")?.delete()
                 }
-            }.onError { context.toastOnUi(it.localizedMessage) }.onFinally { initData() }
+            }.onError { context.toastOnUi(UserErrorFormatter.message(context, it)) }.onFinally { initData() }
         }
     }
 }

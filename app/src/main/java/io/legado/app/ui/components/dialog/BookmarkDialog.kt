@@ -1,5 +1,9 @@
 package io.legado.app.ui.components.dialog
 
+import io.legado.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.BasicText
@@ -37,7 +41,7 @@ fun BookmarkDialog(
     onSave: () -> Unit,
 ) {
     DialogPanel {
-        DialogHeader(title = "Bookmarks")
+        DialogHeader(title = stringResource(R.string.bookmark))
 
         if (state.chapterName.isNotBlank()) {
             BasicText(
@@ -52,13 +56,13 @@ fun BookmarkDialog(
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             DialogTextField(
-                hint = "Content",
+                hint = stringResource(R.string.content),
                 value = state.bookText,
                 onValueChange = onBookTextChange,
                 singleLine = false,
             )
             DialogTextField(
-                hint = "Remarks section",
+                hint = stringResource(R.string.highlight_note),
                 value = state.noteContent,
                 onValueChange = onContentChange,
                 singleLine = false,
@@ -66,11 +70,11 @@ fun BookmarkDialog(
         }
 
         DialogFooter(
-            primaryLabel = "OK",
+            primaryLabel = stringResource(R.string.ok),
             onPrimary = onSave,
-            secondaryLabel = "Cancel",
+            secondaryLabel = stringResource(R.string.cancel),
             onSecondary = onCancel,
-            dangerLabel = if (state.isEditing) "Delete" else null,
+            dangerLabel = if (state.isEditing) stringResource(R.string.delete) else null,
             onDanger = if (state.isEditing) onDelete else null,
         )
     }

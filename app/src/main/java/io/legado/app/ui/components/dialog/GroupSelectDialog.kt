@@ -1,5 +1,9 @@
 package io.legado.app.ui.components.dialog
 
+import io.legado.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -96,9 +100,9 @@ fun GroupSelectDialog(
         }
 
         DialogFooter(
-            primaryLabel = "OK",
+            primaryLabel = stringResource(R.string.ok),
             onPrimary = onConfirm,
-            secondaryLabel = "Cancel",
+            secondaryLabel = stringResource(R.string.cancel),
             onSecondary = onCancel,
         )
     }

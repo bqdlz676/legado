@@ -1,5 +1,9 @@
 package io.legado.app.ui.book.read.config
 
+import io.legado.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,21 +48,21 @@ fun PageKeyPanel(
     onOk: () -> Unit,
 ) {
     DialogPanel {
-        DialogHeader(title = "Custom page key")
+        DialogHeader(title = stringResource(R.string.page_key_custom))
 
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             DialogTextField(
-                hint = "Previous page key",
+                hint = stringResource(R.string.page_key_prev_hint),
                 value = state.prev,
                 onValueChange = onPrevChange,
                 singleLine = true,
                 monospace = true,
             )
             DialogTextField(
-                hint = "Next page key",
+                hint = stringResource(R.string.page_key_next_hint),
                 value = state.next,
                 onValueChange = onNextChange,
                 singleLine = true,
@@ -67,11 +71,11 @@ fun PageKeyPanel(
         }
 
         DialogFooter(
-            primaryLabel = "OK",
+            primaryLabel = stringResource(R.string.ok),
             onPrimary = onOk,
-            secondaryLabel = "Cancel",
+            secondaryLabel = stringResource(R.string.cancel),
             onSecondary = onCancel,
-            dangerLabel = "Reset",
+            dangerLabel = stringResource(R.string.reset),
             onDanger = onReset,
         )
     }

@@ -15,10 +15,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,12 +41,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.ui2.typo.typeface.TypographyTokens
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.FrostPanel
@@ -74,15 +80,21 @@ fun DialogPanel(
     val palette = LocalSkin.current.palette
     // 进场 spring：浮层档位走统一 [InkMotion.sheetSpring]，透明度 / 微缩放 / 上浮位移由 rememberSpringEnter 派生。
     val enter = rememberSpringEnter(visible = true, spec = InkMotion.sheetSpring())
+    // W8：长表单 / 键盘顶起兜底——面板限高并整体可滚，避开导航栏与输入法区域；
+    // 调用方仍可各自套局部滚动，嵌套滚动由 Compose 处理，不裁剪内容。
     FrostPanel(
         modifier = modifier
             .fillMaxWidth()
+            .heightIn(max = 560.dp)
+            .navigationBarsPadding()
+            .imePadding()
             .springEnter(enter),
         shape = shape,
     ) {
         Column(
             Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -129,7 +141,7 @@ fun DialogHeader(
         }
         actionSlot?.invoke()
         if (onClose != null) {
-            DialogIconButton(glyph = "✕", label = "close", onClick = onClose)
+            DialogIconButton(glyph = "✕", label = stringResource(R.string.close), onClick = onClose)
         }
     }
 }

@@ -1,5 +1,9 @@
 package io.legado.app.ui.book.read.config
 
+import io.legado.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -53,17 +57,17 @@ fun ReaderInfoTemplatePanel(
     onOk: () -> Unit,
 ) {
     DialogPanel {
-        DialogHeader(title = "Reader info template")
+        DialogHeader(title = stringResource(R.string.reader_info_template_title))
 
         DialogTextField(
-            hint = "Template",
+            hint = stringResource(R.string.reader_info_template_hint),
             value = state.template,
             onValueChange = onTemplateChange,
             singleLine = true,
             monospace = true,
         )
 
-        DialogSectionLabel("Placeholders")
+        DialogSectionLabel(stringResource(R.string.reader_info_placeholders))
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -88,9 +92,9 @@ fun ReaderInfoTemplatePanel(
         }
 
         DialogFooter(
-            primaryLabel = "OK",
+            primaryLabel = stringResource(R.string.ok),
             onPrimary = onOk,
-            secondaryLabel = "Cancel",
+            secondaryLabel = stringResource(R.string.cancel),
             onSecondary = onCancel,
         )
     }

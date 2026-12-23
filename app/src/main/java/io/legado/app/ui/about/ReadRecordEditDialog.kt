@@ -168,7 +168,7 @@ class ReadRecordEditModel : ViewModel() {
                 withContext(Dispatchers.IO) { appDb.readRecordDao.renameBook(oldName, oldAuthor, name, author) }
                 saved.value = true
             } catch (e: Exception) {
-                error.value = e.localizedMessage ?: e.toString()
+                error.value = UserErrorFormatter.message(appCtx, e)
                 saving.value = false
             }
         }

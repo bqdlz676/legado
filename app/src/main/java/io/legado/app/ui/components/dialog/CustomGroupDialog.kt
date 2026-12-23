@@ -1,5 +1,9 @@
 package io.legado.app.ui.components.dialog
 
+import io.legado.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -80,7 +84,7 @@ fun CustomGroupDialog(
         }
 
         DialogTextField(
-            hint = "Group name",
+            hint = stringResource(R.string.group_name),
             value = state.name,
             onValueChange = onNameChange,
             singleLine = true,
@@ -102,9 +106,9 @@ fun CustomGroupDialog(
         }
 
         DialogFooter(
-            primaryLabel = "OK",
+            primaryLabel = stringResource(R.string.ok),
             onPrimary = onConfirm,
-            secondaryLabel = "Cancel",
+            secondaryLabel = stringResource(R.string.cancel),
             onSecondary = onDismiss,
         )
     }

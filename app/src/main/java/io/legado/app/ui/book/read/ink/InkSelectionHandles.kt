@@ -12,6 +12,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.contentDescription
@@ -19,6 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import io.legado.app.R
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -63,6 +65,9 @@ fun InkSelectionDragHandles(
     val startRect = host.boxFor(draft.start.offset)
     val endRect = host.boxFor(endSeed) ?: host.boxFor(draft.end.offset)
 
+    // W8：读屏名称与自定义动作收口 strings，随系统语言切换。
+    val startDescription = stringResource(R.string.selection_handle_start)
+    val endDescription = stringResource(R.string.selection_handle_end)
     Box(modifier = modifier.fillMaxSize()) {
         startRect?.let { rect ->
             SelectionHandle(
@@ -71,7 +76,7 @@ fun InkSelectionDragHandles(
                 isStart = true,
                 hitRadiusPx = hitRadiusPx,
                 visualRadiusPx = visualRadiusPx,
-                description = "调选区起点",
+                description = startDescription,
             )
         }
         endRect?.let { rect ->
@@ -81,7 +86,7 @@ fun InkSelectionDragHandles(
                 isStart = false,
                 hitRadiusPx = hitRadiusPx,
                 visualRadiusPx = visualRadiusPx,
-                description = "调选区终点",
+                description = endDescription,
             )
         }
     }
@@ -103,6 +108,12 @@ private fun SelectionHandle(
     description: String,
 ) {
     // 读屏自定义动作按字移动端点；越界或取不到槽就返回 false（读屏会播报「不可用」）。
+    val prevActionLabel = stringResource(
+        if (isStart) R.string.selection_handle_start_prev else R.string.selection_handle_end_prev,
+    )
+    val nextActionLabel = stringResource(
+        if (isStart) R.string.selection_handle_start_next else R.string.selection_handle_end_next,
+    )
     fun nudge(delta: Int): Boolean {
         val seed = currentSeed(host, isStart) ?: return false
         val target = (seed + delta).coerceAtLeast(0)
@@ -124,10 +135,10 @@ private fun SelectionHandle(
                 contentDescription = description
                 // 读屏拖不动：给两个自定义动作，让 TalkBack 也能按字微调选区端点（W15-A A1-13/14）。
                 customActions = listOf(
-                    CustomAccessibilityAction(if (isStart) "起点前移一个字" else "终点前移一个字") {
+                    CustomAccessibilityAction(prevActionLabel) {
                         nudge(-1)
                     },
-                    CustomAccessibilityAction(if (isStart) "起点后移一个字" else "终点后移一个字") {
+                    CustomAccessibilityAction(nextActionLabel) {
                         nudge(1)
                     },
                 )

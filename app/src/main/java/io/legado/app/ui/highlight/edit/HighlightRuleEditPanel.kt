@@ -1,5 +1,9 @@
 package io.legado.app.ui.highlight.edit
 
+import io.legado.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -79,26 +83,26 @@ fun HighlightRuleEditPanel(
     onOk: () -> Unit,
 ) {
     DialogPanel {
-        DialogHeader(title = "Edit highlight rule")
+        DialogHeader(title = stringResource(R.string.highlight_rule_edit_title))
 
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             DialogTextField(
-                hint = "Name",
+                hint = stringResource(R.string.name),
                 value = state.name,
                 onValueChange = onName,
                 singleLine = true,
             )
             DialogTextField(
-                hint = "Group (optional)",
+                hint = stringResource(R.string.highlight_rule_group_optional),
                 value = state.group,
                 onValueChange = onGroup,
                 singleLine = true,
             )
             DialogTextField(
-                hint = "Keyword / regular expression",
+                hint = stringResource(R.string.highlight_rule_pattern_hint),
                 value = state.pattern,
                 onValueChange = onPattern,
                 singleLine = false,
@@ -106,23 +110,23 @@ fun HighlightRuleEditPanel(
             )
 
             DialogCheckRow(
-                label = "Using Regex",
+                label = stringResource(R.string.use_regex),
                 checked = state.isRegex,
                 onCheckedChange = onRegex,
             )
             DialogCheckRow(
-                label = "Act on the content",
+                label = stringResource(R.string.highlight_rule_apply_body),
                 checked = state.applyToBody,
                 onCheckedChange = onBody,
             )
             DialogCheckRow(
-                label = "Apply to chapter titles",
+                label = stringResource(R.string.highlight_rule_apply_title),
                 checked = state.applyToTitle,
                 onCheckedChange = onTitle,
             )
 
             DialogTextField(
-                hint = "Scope (book title/source; blank for all)",
+                hint = stringResource(R.string.highlight_rule_scope_hint),
                 value = state.scope,
                 onValueChange = onScope,
                 singleLine = true,
@@ -171,9 +175,9 @@ fun HighlightRuleEditPanel(
         }
 
         DialogFooter(
-            primaryLabel = "OK",
+            primaryLabel = stringResource(R.string.ok),
             onPrimary = onOk,
-            secondaryLabel = "Cancel",
+            secondaryLabel = stringResource(R.string.cancel),
             onSecondary = onCancel,
             enabled = state.okEnabled,
         )
