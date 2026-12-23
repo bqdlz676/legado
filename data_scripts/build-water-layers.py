@@ -70,6 +70,29 @@ MIN_ZOOM_HIGH = 7
 
 ALLOWED_GEOM = {"LineString", "MultiLineString"}
 
+# ── 字段归属契约（P1 解耦）─────────────────────────────────────────────────
+# 基础记录字段（id/name/nameEn/featureClass/geometry/scalerank/minZoom/source/
+# license）归本脚本拥有；``strahler`` / ``strahlerSource`` 是下游富集保留列，
+# 由 build-water-polygon 在河网拓扑阶段回写同一对河表 JSON。本脚本闸只校验
+# 基础字段归属，对账时剥离这两列；这两件文件的字节/gzip/sha 元数据归属下游，
+# 不在本脚本闸内断言（由写入方 polygon 回写刷新）。
+DOWNSTREAM_RESERVED_KEYS = ("strahler", "strahlerSource")
+STRACHLER_FILES = ("rivers_z3-6.json", "rivers_z7+.json")
+# 下游拥有、本脚本闸不参与断言的索引元数据键。
+DOWNSTREAM_META_KEYS = ("bytes", "gzipBytes", "sha256")
+
+
+def _strip_reserved(doc: dict) -> dict:
+    """深拷贝并剥离下游富集保留列，返回仅含本脚本基础字段的记录视图。"""
+    view = json.loads(json.dumps(doc))
+    for rec in view.get("features", []):
+        for k in DOWNSTREAM_RESERVED_KEYS:
+            rec.pop(k, None)
+    return view
+
+
+
+
 
 # ── 快照读取（只读；缺失记缺口继续，不崩） ──────────────────────────────────────
 
@@ -462,9 +485,16 @@ def cmd_check() -> int:
         if not path.exists():
             problems.append("%s：缺文件" % fn)
             continue
-        actual = path.read_text(encoding="utf-8")
-        if actual != text:
-            problems.append("%s：内容漂移（行数/字节不一致）" % fn)
+        if fn in STRACHLER_FILES:
+            # 下游富集列已剥离：按基础记录解析后对账，不做整文相等比对。
+            actual_doc = json.loads(path.read_text(encoding="utf-8"))
+            expected_doc = json.loads(text)
+            if _strip_reserved(actual_doc) != _strip_reserved(expected_doc):
+                problems.append("%s：基础记录漂移（剥离 strahler 保留列后不一致）" % fn)
+        else:
+            actual = path.read_text(encoding="utf-8")
+            if actual != text:
+                problems.append("%s：内容漂移（行数/字节不一致）" % fn)
 
     # 几何 / 字段 / 坐标 / 主键校验（重算记录）。
     problems += validate_records(rivers_low, "z3-6")
@@ -481,13 +511,21 @@ def cmd_check() -> int:
     expected_index = build_index(artifacts, rivers_low + rivers_high, lakes,
                                  MAJOR_RIVERS, skipped)
 
+    # 共享 _index.json 归 build-water-derivatives.py 装配（schema v3）；本脚本不拥有其
+    # 顶层 schema/totals，只核对本脚本自产四件已在共享索引登记（files ∪ inheritedFiles）。
+    OWN_INDEX_FILES = ["rivers_z3-6.json", "rivers_z7+.json", "lakes.json",
+                       "major_rivers.tsv"]
     index_path = WATER_DIR / "_index.json"
     if not index_path.exists():
         problems.append("_index.json：缺失")
     else:
         actual_index = json.loads(index_path.read_text(encoding="utf-8"))
-        if actual_index != expected_index:
-            problems.append("_index.json：与重算结果不一致（条数/字节/字段说明漂移）")
+        registered = (set(actual_index.get("files", {}))
+                       | set(actual_index.get("inheritedFiles", {})))
+        missing_reg = [f for f in OWN_INDEX_FILES if f not in registered]
+        if missing_reg:
+            problems.append("_index.json：本脚本产物未登记 %s（共享索引归 derivatives 拥有）"
+                            % missing_reg)
 
     t = expected_index["totals"]
     if problems:

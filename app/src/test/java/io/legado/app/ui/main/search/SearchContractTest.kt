@@ -34,6 +34,7 @@ class SearchContractTest {
         "SearchResultList.kt",
         "SearchHistoryPanel.kt",
         "SearchFallback.kt",
+        "SearchPageScreen.kt",
         "InkSearchViewModel.kt",
         "SearchMappers.kt",
     )
@@ -45,6 +46,15 @@ class SearchContractTest {
 
     private fun read(file: String): String =
         projectFile("$sourceDir/$file").readText()
+
+    // 现役可见搜索浮层落在书架构件内（跨目录）；书架页已拆为同包多文件，按整包源文本回证。
+    private fun readBookshelf(): String =
+        projectFile("src/main/java/io/legado/app/ui/main/bookshelf/BookshelfScreen.kt").parentFile
+            .listFiles()
+            .orEmpty()
+            .filter { it.isFile && it.name.startsWith("Bookshelf") && it.name.endsWith(".kt") }
+            .sortedBy { it.name }
+            .joinToString("\n") { it.readText() }
 
     @Test
     fun `all source files exist`() {
@@ -116,6 +126,36 @@ class SearchContractTest {
     fun `guide line renders at 12sp in input bar`() {
         val bar = read("SearchInputBar.kt")
         assertTrue(bar.contains("12.sp"))
+    }
+
+    @Test
+    fun `input bar centered narrowed width token stays in sane range and is consumed`() {
+        // 切片-13 只写「居中一个输入框」无数值；比例 token 必须落在 (0,1]，
+        // 360dp 典型屏宽下有效框宽 ≥ 280dp，保住一行输入与触控余量。
+        assertTrue(SearchTokens.INPUT_MAX_WIDTH_RATIO > 0f)
+        assertTrue(SearchTokens.INPUT_MAX_WIDTH_RATIO <= 1f)
+        val typicalPhoneWidthDp = 360f
+        assertTrue(typicalPhoneWidthDp * SearchTokens.INPUT_MAX_WIDTH_RATIO >= 280f)
+
+        val tokens = read("SearchTokens.kt")
+        assertTrue(tokens.contains("const val INPUT_MAX_WIDTH_RATIO: Float = 0.9f"))
+
+        val bar = read("SearchInputBar.kt")
+        assertTrue("输入框必须引用宽度上限 token", bar.contains("INPUT_MAX_WIDTH_RATIO"))
+        assertTrue("输入框必须水平居中", bar.contains("CenterHorizontally"))
+        // 注：Modifier 链的实际收窄 / 居中效果属 Compose 布局语义，纯 JVM 测不到，
+        // 需仪器化（instrumented）测试在真机核对；本断言只钉源码引用与 token 数值区间。
+    }
+
+    @Test
+    fun `visible bookshelf overlay narrows its inline field with shared width token`() {
+        // 上一提交只收口快照壳 SearchInputBar；现役可见浮层是 BookshelfScreen 内联 BasicTextField，
+        // 必须复用同一 [SearchTokens.INPUT_MAX_WIDTH_RATIO] 收窄并水平居中。
+        // 回退为 fillMaxWidth 满宽时，文件内不再出现该 token 引用，本断言转红。
+        val screen = readBookshelf()
+        assertTrue("浮层输入行必须引用宽度上限 token", screen.contains("INPUT_MAX_WIDTH_RATIO"))
+        assertTrue("浮层输入行必须按 token 比例收窄", screen.contains("fillMaxWidth(SearchTokens.INPUT_MAX_WIDTH_RATIO)"))
+        assertTrue("浮层输入行必须水平居中", screen.contains("CenterHorizontally"))
     }
 
     @Test
@@ -196,9 +236,9 @@ class SearchContractTest {
     @Test
     fun `reveal easing duration and overlay token match motion contract`() {
         val tokens = read("SearchTokens.kt")
-        // 卡片浮入 cubic-bezier(.22,.61,.36,1)，页面转场 350ms，遮罩 bg-overlay 收口。
-        assertTrue(tokens.contains("0.22f, 0.61f, 0.36f, 1f"))
-        assertTrue(tokens.contains("DURATION_PAGE: Long = 350L"))
+        // 曲线 / 时长回指 palette 单源：源码引用存在性守卫；遮罩 bg-overlay 收口。
+        assertTrue(tokens.contains("ComponentPalette.CARD_ENTER_EASING"))
+        assertTrue(tokens.contains("ComponentPalette.DURATION_PAGE"))
         assertTrue(tokens.contains("BG_OVERLAY"))
     }
 

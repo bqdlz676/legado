@@ -153,7 +153,17 @@ def cjk_options():
     opts.glyph_names = False
     opts.name_IDs = [1, 2, 4, 6]
     opts.layout_features = []
-    opts.drop_tables += ["DSIG", "BASE", "JSTF", "vmtx", "vhea"]
+    # 体积预算（2026-12-10 实测补）：1009 字全量字表下 BODY 曾做到 277204B，超 200KB 红线 72KB。
+    # 逐项砍掉对中文排版无用的表：GDEF/post/meta/VORG/FFTM/PCLT 都不影响字形与字距；
+    # **保留 GSUB/GPOS**——Noto CJK 的标点挤压（palt）走 GPOS，砍了标点会变宽，得不偿失。
+    opts.drop_tables += ["DSIG", "BASE", "JSTF", "vmtx", "vhea",
+                         "GDEF", "post", "meta", "VORG", "FFTM", "PCLT"]
+    # CFF 子程序压缩：默认已开，这里显式写出来，防止将来有人把 desubroutinize 打开
+    # （展开子程序会让每个字都带完整笔画，体积反而涨）。
+    opts.subroutinize = True
+    opts.desubroutinize = False
+    # recalc_bounds 对 CFF 子集影响可忽略，关掉省几 KB
+    opts.recalc_bounds = False
     return opts
 
 
@@ -245,10 +255,35 @@ def subset_job(job: SubsetJob, noto_dir: str, inter_src: str | None,
         "license": job.license,
         "coveredChars": len(covered),
         "missingChars": "".join(missing),
+        "glyphUnmapped": glyph_unmapped_report(font),
     }
     print(f"[U9] {job.role} -> {job.output} {size}B ({size / 1024:.1f}KB) "
           f"glyphs={glyph_count} missing={''.join(missing) or 'none'}")
     return report
+
+
+def glyph_unmapped_report(font) -> dict:
+    """字形表里有、cmap 里没有的字形，逐类归因。
+
+    为什么需要这个口径：coverage.json 记 glyphs=654 / coveredChars=653，差 1，
+    后来人第一反应是「丢了 1 个字」。实测那 1 个是 `.notdef`（notdef_outline=True
+    强制保留），不是缺字。另两类会额外造出差额，必须分开记，否则每次重建都要重推：
+      - notdef：轮廓占位字形，永远无 cmap，恒为 1（除非关掉 notdef_outline）；
+      - featureAlternates：GSUB/GPOS 特性替换用的副本（Inter 的 tnum 把数字换成等宽
+        替代形、JetBrains Mono 的 kern/连字），只能经特性触达、没有独立字符，属正常。
+    返回 {notdef, featureAlternates, unmappedGlyphs[]}，写进 coverage.json 的
+    `glyphUnmapped` 字段，让「654 vs 653」有账可查。
+    """
+    cmap = font.getBestCmap() or {}
+    mapped = set(cmap.values())
+    order = font.getGlyphOrder()
+    unmapped = [g for g in order if g not in mapped]
+    notdef = [g for g in unmapped if g == ".notdef"]
+    return {
+        "notdef": len(notdef),
+        "featureAlternates": len(unmapped) - len(notdef),
+        "unmappedGlyphs": unmapped,
+    }
 
 
 def refresh_chars(books_dir: str, out_chars: str, top_n: int) -> None:
@@ -278,6 +313,53 @@ def refresh_chars(books_dir: str, out_chars: str, top_n: int) -> None:
           f"必覆盖缺字：{''.join(missing) or 'none'}")
 
 
+def verify_packaged(out_dir: str, coverage_path: str) -> int:
+    """只校验不写盘：把盘上资产与 coverage.json 逐项比对，任何不符返 1。
+
+    为什么单独一条链：重建需要 Noto TTC 源字体，CI 与接手机器上通常没有；
+    但「现在这份资产是不是当初那份」必须能便宜地证。于是校验只读盘上资产：
+    字节数、字形数、预算、必覆盖字。三项全等 → 资产未被篡改也未被裁歪。
+    """
+    from fontTools.ttLib import TTFont
+
+    if not os.path.exists(coverage_path):
+        print("[U9] 缺 coverage.json：" + coverage_path)
+        return 1
+    cov = json.load(open(coverage_path, encoding="utf-8"))
+    bad = 0
+    for job in cov["jobs"]:
+        path = os.path.join(out_dir, job["file"])
+        if not os.path.exists(path):
+            print("[U9] 缺资产 %s" % job["file"])
+            bad += 1
+            continue
+        size = os.path.getsize(path)
+        font = TTFont(path, fontNumber=0, lazy=True)
+        glyphs = len(font.getGlyphOrder())
+        cmap = font.getBestCmap() or {}
+        wanted = cov.get("mandatoryText", "") if job["role"] in (
+            "BODY_SERIF", "TITLE_SERIF", "LABEL_SANS") else ""
+        missing = [c for c in wanted if ord(c) not in cmap]
+        font.close()
+        budget = job.get("budgetBytes")
+        problems = []
+        if size != job["bytes"]:
+            problems.append("字节 %dB≠账 %dB" % (size, job["bytes"]))
+        if glyphs != job["glyphs"]:
+            problems.append("字形 %d≠账 %d" % (glyphs, job["glyphs"]))
+        if budget is not None and size > budget:
+            problems.append("超体积红线 %dB>%dB" % (size, budget))
+        if missing:
+            problems.append("必覆盖缺字 " + "".join(missing))
+        if problems:
+            bad += 1
+            print("[U9] %s %s：%s" % (job["role"], job["file"], "；".join(problems)))
+        else:
+            print("[U9] %s %s OK %dB / %d 字形" % (job["role"], job["file"], size, glyphs))
+    print("[U9] verify-only 结论：%s" % ("全绿" if bad == 0 else "%d 项不符" % bad))
+    return 0 if bad == 0 else 1
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="落文 U9 字体子集生成器")
     parser.add_argument("--noto-dir", default="/usr/share/fonts/opentype/noto",
@@ -289,7 +371,13 @@ def main() -> None:
     parser.add_argument("--refresh-chars", action="store_true", help="先按读物词频重写字表")
     parser.add_argument("--books-dir", default=None, help="读物目录（--refresh-chars 用）")
     parser.add_argument("--top-n", type=int, default=550, help="词频取前 N 字")
+    parser.add_argument("--verify-only", action="store_true",
+                        help="只校验盘上资产与 coverage.json 是否一致，不写盘、不需要源字体")
     args = parser.parse_args()
+
+    if args.verify_only:
+        raise SystemExit(verify_packaged(args.out_dir,
+                                        os.path.join(args.out_dir, "coverage.json")))
 
     if args.refresh_chars:
         books_dir = args.books_dir or os.path.join(HERE, "..", "..", "books")

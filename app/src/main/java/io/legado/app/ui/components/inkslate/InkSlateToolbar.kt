@@ -1,28 +1,27 @@
 package io.legado.app.ui.components.inkslate
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.rememberInkGesture
 import io.legado.app.ui.components.inkslate.contract.InkDerivedColors
 import io.legado.app.ui.components.inkslate.contract.InkPalette
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
  * U7 画板工具栏（切片-12 §8.2）。
@@ -58,26 +57,40 @@ fun InkSlateTopBar(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // 顶栏七件画笔/图形/文字/橡皮（切片-12 §8.2 顶行口径）；图标取 PaintToolIcons 逐枚映射。
         InkTool.entries.forEach { tool ->
             val selected = state.tool == tool
             val gesture = rememberInkGesture(enabled = true) {
                 onState(state.selectTool(tool))
             }
+            val iconRes = PaintToolIcons.iconFor(tool)
             Box(
                 modifier = Modifier
                     .size(44.dp)
                     .then(gesture.gestureModifier),
                 contentAlignment = Alignment.Center,
             ) {
-                androidx.compose.foundation.text.BasicText(
-                    text = ToolLabel[tool] ?: "",
-                    style = TextStyle(
-                        color = if (selected) ComponentTokens.brandGold
-                        else ComponentTokens.textSecondary,
-                        fontSize = 12.sp,
-                        fontFamily = FontFamily.Serif,
-                    ),
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Image(
+                        painter = painterResource(iconRes),
+                        // 图标随选中态取金饰 / 次级墨色，与文字同一档位，不另立色值。
+                        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(
+                            if (selected) ComponentTokens.brandGold
+                            else ComponentTokens.textSecondary
+                        ),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    androidx.compose.foundation.text.BasicText(
+                        text = ToolLabel[tool] ?: "",
+                        style = TextStyle(
+                            color = if (selected) ComponentTokens.brandGold
+                            else ComponentTokens.textSecondary,
+                            fontSize = 12.sp,
+                            fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
+                        ),
+                    )
+                }
                 if (selected) {
                     Canvas(
                         Modifier
@@ -111,7 +124,8 @@ fun InkSlateBottomBar(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // 六色圆点
+        // 六色圆点：体系色六枚（切片-24 SYSTEM_COLORS）接在预设色选择处——色条即选色槽，
+        // 图标内嵌规格原色，preset ↔ 图标的对应由 SystemColorIcons 单测逐项钉死，不许错配。
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             InkPalette.bar.forEach { preset ->
                 val presetColor = InkDerivedColors.resolvedColor(preset)
@@ -122,10 +136,16 @@ fun InkSlateBottomBar(
                 Box(
                     Modifier
                         .size(if (selected) 22.dp else 18.dp)
-                        .clip(CircleShape)
-                        .background(Color(presetColor))
                         .then(gesture.gestureModifier),
-                )
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Image(
+                        painter = painterResource(SystemColorIcons.iconFor(preset)),
+                        // 体系色图标自带规格原色与外圈环，不 tint，避免覆盖图标色值。
+                        contentDescription = null,
+                        modifier = Modifier.size(if (selected) 22.dp else 18.dp),
+                    )
+                }
             }
         }
 
@@ -156,30 +176,38 @@ fun InkSlateBottomBar(
             }
         }
 
-        // 撤销 / 重做（不可用时压透明度兜底，不隐藏入口）
+        // 撤销 / 重做（不可用时压透明度兜底，不隐藏入口）；图标取画板工具映射的 undo/redo。
         BarAction(
             label = "撤销",
             enabled = state.canUndo,
+            iconRes = PaintToolIcons.undo,
             onClick = { onState(state.undo()) },
         )
         BarAction(
             label = "重做",
             enabled = state.canRedo,
+            iconRes = PaintToolIcons.redo,
             onClick = { onState(state.redo()) },
         )
 
-        // 图层切换
+        // 图层切换：62 枚登记表内无图层图标（ic_paint_layers 未纳入本轮登记），回落纯文字。
         BarAction(
             label = if (state.layer == InkLayer.INK) "墨迹层" else "底图层",
             enabled = true,
+            iconRes = null,
             onClick = {
                 val next = if (state.layer == InkLayer.INK) InkLayer.BASE else InkLayer.INK
                 onState(state.setLayer(next))
             },
         )
 
-        // 导出（PNG/SVG 由宿主层落盘，这里只发回调）
-        BarAction(label = "导出", enabled = true, onClick = onExport)
+        // 导出（PNG/SVG 由宿主层落盘，这里只发回调）；图标取画板导出件。
+        BarAction(
+            label = "导出",
+            enabled = true,
+            iconRes = PaintToolIcons.export,
+            onClick = onExport,
+        )
     }
 }
 
@@ -187,6 +215,7 @@ fun InkSlateBottomBar(
 private fun BarAction(
     label: String,
     enabled: Boolean,
+    iconRes: Int?,
     onClick: () -> Unit,
 ) {
     val gesture = rememberInkGesture(enabled = enabled, onClick = onClick)
@@ -196,14 +225,27 @@ private fun BarAction(
             .then(gesture.gestureModifier),
         contentAlignment = Alignment.Center,
     ) {
-        androidx.compose.foundation.text.BasicText(
-            text = label,
-            style = TextStyle(
-                color = if (enabled) ComponentTokens.textPrimary
-                else ComponentTokens.textTertiary,
-                fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
-            ),
-        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            if (iconRes != null) {
+                Image(
+                    painter = painterResource(iconRes),
+                    colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(
+                        if (enabled) ComponentTokens.textPrimary
+                        else ComponentTokens.textTertiary
+                    ),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            androidx.compose.foundation.text.BasicText(
+                text = label,
+                style = TextStyle(
+                    color = if (enabled) ComponentTokens.textPrimary
+                    else ComponentTokens.textTertiary,
+                    fontSize = 12.sp,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
+                ),
+            )
+        }
     }
 }

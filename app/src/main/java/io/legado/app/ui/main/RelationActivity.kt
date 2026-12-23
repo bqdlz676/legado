@@ -5,13 +5,28 @@ import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.legado.app.data.appDb
+import io.legado.app.data.entities.Book
 import io.legado.app.help.ChineseDict
+import io.legado.app.help.artifact.entry.ArtifactEntry
+import io.legado.app.help.artifact.seed.ArtifactSeedTable
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.help.person.AppearanceRecord
@@ -22,8 +37,11 @@ import io.legado.app.help.person.graph.Edge
 import io.legado.app.help.person.graph.Graph
 import io.legado.app.help.person.graph.Node
 import io.legado.app.help.person.graph.PersonGraphExtractor
+import io.legado.app.help.person.ner.NerEntryRoute
 import io.legado.app.model.ReadBook
 import io.legado.app.ui.components.InkEmptyState
+// 取色收口到组件 token：本页所有颜色只从 ComponentTokens 槽位取，禁止再内联 0x 裸色；与人物详情页同套口径。
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.utils.printOnDebug
 import org.json.JSONArray
@@ -36,9 +54,7 @@ import java.io.File
  * 路线：`docs/路线-D14-力导向Compose.md`——自研 Canvas、不引图库；力模型纯 Kotlin 可测，
  * 布局在协程算、绘制在主线程；一期只做一层展开，不动人物数据层。
  *
- * TODO(D14 收口 · 先接好再删旧，路线 §四)：旧 WebView 资产目录 `app/src/main/assets/relation/`
- * （cytoscape.min.js / index.html）与 WebView 壳代码，待本 Compose 链路验收通过后，
- * 在单独提交里物理删除；本单只切入口，不删资产、不留 JS 桥兼容层。
+ * 旧 WebView 壳与第三方图库 JS 已随本 Compose 链路收口物理删除，本类不保留旧壳兼容层。
  */
 class RelationActivity : AppCompatActivity() {
 
@@ -55,6 +71,9 @@ class RelationActivity : AppCompatActivity() {
     /** 路由透传的当前人物名（人名气泡进关系图时带）；未带时一层切片回退提及次数最高者。 */
     private var centerName: String? = null
 
+    /** 详情页「人物」入口透传的书卷主键（[NerEntryRoute.EXTRA_BOOK_URL]）；空 = 走阅读菜单 / 气泡链路的当前书。 */
+    private var bookUrlExtra: String? = null
+
     /** Compose 展示态：抽取 / 缓存回填后驱动画布；空 = 骨架等待。 */
     private var viewState by mutableStateOf<RelationView?>(null)
 
@@ -64,6 +83,24 @@ class RelationActivity : AppCompatActivity() {
     /** 整本 / 本章范围：沿用现役口径，默认整本；范围切换控件待 Compose 链路后续单补。 */
     private var scopeAll = true
 
+    /** 中心人物关联名物（X5 接线）：内置种子表检索结果；空表交底部兜底条，不空白。 */
+    private var artifactLinks by mutableStateOf<List<ArtifactEntry>>(emptyList())
+
+    /** 名物关系折形（X8 接线）：类目 / 出处 / 名物-名物推断边；空视图交底部兜底条，不外抛。 */
+    private var artifactView by mutableStateOf<ArtifactRelationView?>(null)
+
+    /** X11：名物图谱快照（节点正名 + 推断边）；空快照交兜底条，不外抛炸关系图。 */
+    private var graphSnapshot by mutableStateOf<ArtifactGraphSnapshot?>(null)
+
+    /** X11：图谱当前锚点名物；默认首条在册名物，点邻居换锚后重算邻居 / 路径。 */
+    private var graphAnchor by mutableStateOf<String?>(null)
+
+    /** X11：锚点两跳邻居视图（按首跳关系分桶）；随锚点重算；null = 无在册名物。 */
+    private var neighborView by mutableStateOf<ArtifactNeighborView?>(null)
+
+    /** X11：锚点可达逐级路径清单；随锚点重算；空清单落兜底句，不空白。 */
+    private var pathViews by mutableStateOf<List<ArtifactPathView>>(emptyList())
+
     /** 共现兜底图（Q-796）节点上限：有出场记录人物按出场条数降序截断，超量不收进画布。 */
     // 类体内不允许 const val（编译错），改用只读属性：本值仅运行期读取，无编译期常量折叠需求。
     private val FALLBACK_MAX_NODES = 40
@@ -72,10 +109,15 @@ class RelationActivity : AppCompatActivity() {
     // 同上：类体内只读属性，避免 Const 'val' is only allowed on top level 编译错。
     private val FALLBACK_MAX_EDGES = 120
 
+    /** 关系图底部关联名物条最多列 3 条：节点图上不堆长名物清单。 */
+    private val RELATION_ARTIFACT_LIMIT = 3
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         centerName = intent.getStringExtra("name")?.takeIf { it.isNotBlank() }
+        // 详情页人物入口按书卷主键透传；键与 [NerEntryRoute.EXTRA_BOOK_URL] 对齐，未带时回退当前阅读书。
+        bookUrlExtra = intent.getStringExtra(NerEntryRoute.EXTRA_BOOK_URL)?.takeIf { it.isNotBlank() }
         // 锚点年代：气泡路由透传优先；未带时回退共享锚点总线，供图页标注与下传人物详情。
         anchorYear = intent.getIntExtra("anchorYear", Int.MIN_VALUE)
             .takeIf { it != Int.MIN_VALUE } ?: ContextAnchor.getYear()
@@ -87,11 +129,33 @@ class RelationActivity : AppCompatActivity() {
                 val view = viewState
                 val empty = emptyMessage
                 when {
-                    view != null -> RelationGraphCanvas(
-                        view = view,
-                        onSwitchCenter = ::switchCenter,
-                        onOpenPerson = ::openPerson,
-                    )
+                    view != null -> Box(Modifier.fillMaxSize()) {
+                        RelationGraphCanvas(
+                            view = view,
+                            onSwitchCenter = ::switchCenter,
+                            onOpenPerson = ::openPerson,
+                        )
+                        Column(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                // 底部条背板取绢帛面 token：旧深黑半透明条是旧深色壳遗留，纸底主题下与人物详情卡面统一为 bgSurface；适用条件：仅作面板底色，不用于画布绘制层。
+                                .background(ComponentTokens.bgSurface)
+                                .padding(12.dp),
+                        ) {
+                            // X11：名物脉络面板（锚点 / 两跳邻居分桶 / 逐级路径）；无在册名物时面板不占行。
+                            ArtifactGraphPanel(
+                                neighborView = neighborView,
+                                paths = pathViews,
+                                anchorLabel = anchorLabel,
+                                onNeighborClick = ::switchArtifactAnchor,
+                            )
+                            BasicText(
+                                text = artifactStripText(),
+                                // 底部名物条正文：二级墨色 token，纸底上可读；适用条件：条内概述文案，主名级内容才用 textPrimary。
+                                style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 12.sp),
+                            )
+                        }
+                    }
                     // 抽取失败 / 空图 / 无正文：既有空态组件占位，带重试入口；骨架只在加载期出现，不长驻。
                     empty != null -> InkEmptyState(
                         message = empty,
@@ -108,8 +172,20 @@ class RelationActivity : AppCompatActivity() {
         buildGraph()
     }
 
+    /**
+     * 书卷解析：详情页人物入口按 [NerEntryRoute.EXTRA_BOOK_URL] 透传的书卷主键查本地库；
+     * 查无 / 未透传时回退 [ReadBook.book] 当前阅读书。两类来源都为空时返回 null，由 [buildGraph] 收束页面。
+     */
+    private fun resolveBook(): Book? {
+        val url = bookUrlExtra
+        if (!url.isNullOrBlank()) {
+            runCatching { appDb.bookDao.getBook(url) }.getOrNull()?.let { return it }
+        }
+        return ReadBook.book
+    }
+
     private fun buildGraph() {
-        val book = ReadBook.book
+        val book = resolveBook()
         if (book == null) {
             Toast.makeText(this, "先打开一本书", Toast.LENGTH_SHORT).show()
             finish()
@@ -167,6 +243,15 @@ class RelationActivity : AppCompatActivity() {
             onUi {
                 // 一层切片：当前人 + 直连一层；超 60 人按共现权重截断（规则见 RelationLayerSelect）。
                 viewState = RelationLayerSelect.select(assembled, centerName)
+                // 中心人物（路由透传名缺省时取一层首节点）关联名物检索；空表由底部条兜底。
+                val center = centerName ?: assembled.nodes.firstOrNull()?.name
+                artifactLinks = artifactLinksFor(center)
+                // X8：在名单之上折出名物类目 / 出处 / 推断关系边；桥内异常退兜底视图。
+                val builtView = ArtifactRelationBridge.build(artifactLinks)
+                artifactView = builtView
+                // X11：推断边折成图谱快照；锚点默认首条在册名物，邻居分桶 / 逐级路径随锚点重算。
+                graphSnapshot = ArtifactGraphProjection.buildSnapshot(artifactLinks, builtView.links)
+                reloadArtifactGraph()
             }
         }.onError {
             it.printOnDebug()
@@ -178,6 +263,11 @@ class RelationActivity : AppCompatActivity() {
     private fun reloadGraph() {
         emptyMessage = null
         viewState = null
+        // X11：重抽前清旧名物脉络，防上一本书的快照 / 锚点残留进新图。
+        graphSnapshot = null
+        graphAnchor = null
+        neighborView = null
+        pathViews = emptyList()
         buildGraph()
     }
 
@@ -291,6 +381,141 @@ class RelationActivity : AppCompatActivity() {
             )
             .take(FALLBACK_MAX_EDGES)
         return Graph(nodeById.values.toList(), sortedEdges, bookName)
+    }
+
+    /**
+     * X11：按当前锚点重算两跳邻居分桶与逐级路径；快照为空 / 锚点缺失时清空视图并落兜底条。
+     * 锚点不在节点表内（换书 / 快照刷新）回退首条在册名物，不保留悬空锚点。
+     */
+    private fun reloadArtifactGraph() {
+        val snapshot = graphSnapshot
+        if (snapshot == null || snapshot.nodes.isEmpty()) {
+            neighborView = null
+            pathViews = emptyList()
+            graphAnchor = null
+            return
+        }
+        val anchor = graphAnchor?.takeIf { it in snapshot.nodes } ?: snapshot.nodes.first()
+        graphAnchor = anchor
+        neighborView = ArtifactGraphProjection.neighborsOf(snapshot, anchor)
+        pathViews = ArtifactGraphProjection.pathsFrom(snapshot, anchor)
+    }
+
+    /** X11：点邻居名物换锚点：旧脉络收回，以被点节点为新锚点重算邻居 / 路径（可连续走链）。 */
+    private fun switchArtifactAnchor(name: String) {
+        graphAnchor = name
+        reloadArtifactGraph()
+    }
+
+    /**
+     * 中心人物关联名物检索（X5 接线）：内置种子名物表按本名逐字 / 别名 / 摘要 / 释义 / 出处
+     * 句中含称谓命中；异常退空表，交底部兜底条，不外抛炸关系图。
+     */
+    private fun artifactLinksFor(name: String?): List<ArtifactEntry> = runCatching {
+        val term = name?.trim()?.takeIf { it.length >= 2 } ?: return@runCatching emptyList()
+        ArtifactSeedTable.entries.flatMap { it.value }.filter { entry ->
+            entry.name == term || entry.aliases.contains(term) ||
+                entry.headline.contains(term) || entry.body.contains(term) || entry.source.contains(term)
+        }
+    }.getOrElse { emptyList() }
+
+    /**
+     * 底部名物条文案（X8）：在册名物名单一行 + 推断关系牵连一行；
+     * 无在册名物 / 桥接异常落既有兜底文案，不空白、不崩。关系标签取内核四类中文 wire（同指 / 上下位 / 共现 / 引证）。
+     */
+    private fun artifactStripText(): String {
+        val view = artifactView ?: return "暂无在册名物关联"
+        if (view.items.isEmpty()) return view.emptyReason ?: "暂无在册名物关联"
+        val names = view.items.take(RELATION_ARTIFACT_LIMIT).joinToString(" · ") { it.entry.name }
+        val relations = view.links.take(RELATION_ARTIFACT_LIMIT)
+            .joinToString("；") { "${it.leftName}⇄${it.rightName}·${it.kind.wire}" }
+        return buildString {
+            append("关联名物　").append(names)
+            if (relations.isNotEmpty()) append("\n牵连　").append(relations)
+        }
+    }
+
+    /**
+     * X11：名物脉络面板（底部条之上）。展示锚点名物、两跳邻居分桶（关系 wire + 跳数）、
+     * 逐级路径（链长 + 成句）；邻居名可点换锚点，链路可连续走。锚点年代取共享锚点总线透传标签，
+     * 无锚点落「年代未载」，不猜年份。邻居 / 路径查询异常由投影件收口为兜底理由行，不外抛。
+     */
+    @Composable
+    private fun ArtifactGraphPanel(
+        neighborView: ArtifactNeighborView?,
+        paths: List<ArtifactPathView>,
+        anchorLabel: String?,
+        onNeighborClick: (String) -> Unit,
+    ) {
+        val view = neighborView ?: return
+        val era = anchorLabel?.takeIf { it.isNotBlank() } ?: "年代未载"
+        BasicText(
+            text = "所处年代　$era",
+            // 年代标签：二级墨色，标签层级低于锚点主名；适用条件：面板内说明性前缀，不承担主信息可读级。
+            style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 11.sp),
+            modifier = Modifier.padding(bottom = 4.dp),
+        )
+        BasicText(
+            text = "锚点　${view.anchor}",
+            // 锚点主名：主字墨色 token，节点主名级别；适用条件：面板内首行主信息，点击换锚能力原样保留。
+            style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 12.sp),
+            modifier = Modifier.padding(bottom = 4.dp),
+        )
+
+        val reason = view.fallbackReason
+        if (reason != null) {
+            BasicText(
+                text = "脉络　$reason",
+                // 兜底理由行：三级辅助墨色，弱化不抢主信息；适用条件：投影件收口的异常 / 缺数据理由文案。
+                style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 11.sp),
+            )
+            return
+        }
+
+        view.buckets.forEach { bucket ->
+            BasicText(
+                text = "${bucket.relationWire}（${bucket.neighbors.size}）",
+                // 关系分桶小标题：二级墨色，标签层级低于锚点主名；适用条件：分桶分组前缀，不含可点节点名。
+                style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 11.sp),
+                modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
+            )
+            bucket.neighbors.forEach { neighbor ->
+                BasicText(
+                    text = "· ${neighbor.name}（${neighbor.hops}跳）",
+                    // 可点邻居名：主字墨色，与详情页邻居行同层级；适用条件：可连续走链的节点名，点击回调不改。
+                    style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 11.sp),
+                    modifier = Modifier
+                        .padding(bottom = 2.dp)
+                        .clickable { onNeighborClick(neighbor.name) },
+                )
+            }
+        }
+
+        if (paths.isEmpty()) {
+            BasicText(
+                text = "暂无可达牵连路径",
+                // 空路径兜底句：三级辅助墨色；适用条件：邻居 / 路径为空时的占位文案，原文案照旧、不留白屏。
+                style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 11.sp),
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            return
+        }
+        paths.forEach { path ->
+            BasicText(
+                text = "链 ${path.length} 跳　${path.sentence}",
+                // 逐级路径成句：主字墨色；适用条件：可达路径主句，链长与成句原样透传不缩写。
+                style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 11.sp),
+                modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
+            )
+            path.candidates.forEach { candidate ->
+                BasicText(
+                    text = "另途　${candidate.sentence}（${candidate.length}跳）",
+                    // 另途候选句：三级辅助墨色、字号最小一档；适用条件：主句之外的备选路径，层级低于主句。
+                    style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 10.sp),
+                    modifier = Modifier.padding(bottom = 2.dp),
+                )
+            }
+        }
     }
 
     /** 生卒年格式化：公元前用「前 N」，生卒双全都算岁数；无载标「?」。 */

@@ -17,7 +17,7 @@ import os
 import shutil
 from collections import Counter
 
-from entity_kind_rules import DOMAIN, classify, is_interlinear
+from entity_kind_rules import classify, is_interlinear
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENTITY_DIR = os.path.join(REPO, "app/src/main/assets/entity")

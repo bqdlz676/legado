@@ -32,6 +32,7 @@ import io.legado.app.ui.book.read.page.entities.TextLine
 import io.legado.app.ui.book.read.page.entities.TextPage
 import io.legado.app.ui.book.read.page.entities.TextPos
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
+import io.legado.app.ui.components.ReaderColorPresetState
 import io.legado.app.ui.widget.BatteryView
 import io.legado.app.ui.widget.InkPaperDrawable
 import io.legado.app.utils.activity
@@ -164,7 +165,7 @@ class PageView(context: Context) : FrameLayout(context) {
      * 显示状态栏时隐藏header
      */
     fun upStatusBar() = with(binding.vwStatusBar) {
-//        setPadding(paddingLeft, context.statusBarHeight, paddingRight, paddingBottom)
+    // 旧注释已清：状态栏旧 padding 直填口径弃用；本方法只做显隐切换，边距走 insets 监听。
         isGone = ReadBookConfig.hideStatusBar || readBookActivity?.isInMultiWindow == true
     }
 
@@ -335,10 +336,12 @@ class PageView(context: Context) : FrameLayout(context) {
      */
     fun upBg() {
         val bg = ReadBookConfig.bg
+        // X81：纯色 / 缺省底随当前预设纸色；自定义背景图原样保留；字段缺省回落既有配置色。
+        val presetPaper = ReaderColorPresetState.paperColor()
         binding.vwRoot.background = when {
             // 纯色底（含默认纸白 / 夜间色）→ 换成带纸浆颗粒与烛光的纸面
-            bg is ColorDrawable -> InkPaperDrawable(bg.color)
-            bg == null -> InkPaperDrawable(ReadBookConfig.bgMeanColor)
+            bg is ColorDrawable -> InkPaperDrawable(presetPaper ?: bg.color)
+            bg == null -> InkPaperDrawable(presetPaper ?: ReadBookConfig.bgMeanColor)
             // 自定义背景图 / 九宫格图：原样保留，不再压噪点，避免把图弄脏
             else -> LayerDrawable(
                 arrayOf(ReadBookConfig.bgMeanColor.toDrawable(), bg)
@@ -404,9 +407,13 @@ class PageView(context: Context) : FrameLayout(context) {
 
     /**
      * 设置无障碍文本
+     *
+     * A-16：整页全文不再灌到宿主 contentDescription，逐行语义由 ContentTextView 的读屏
+     * 虚拟节点暴露；入参保留以兼容 ReadView 既有调用链，当前不再向宿主挂整页文本，避免与
+     * 子节点重复播报。章节 / 页码上下文由页眉页脚既有描述节点承担。
      */
     fun setContentDescription(content: String) {
-        binding.contentTextView.contentDescription = content
+        binding.contentTextView.contentDescription = null
     }
 
     /**

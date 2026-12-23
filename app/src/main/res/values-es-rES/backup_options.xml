@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_interval_days">Intervalo de copia de seguridad (días)</string>
+    <string name="backup_destination_summary">Elegir solo local o local y copia de WebDAV</string>
+    <string name="backup_local_only">Copia local únicamente</string>
+    <string name="backup_local_webdav">Copia local y de WebDAV</string>
+</resources>

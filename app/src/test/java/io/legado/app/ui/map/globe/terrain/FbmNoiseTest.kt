@@ -46,4 +46,22 @@ class FbmNoiseTest {
         val b = FbmNoise(seed = 2)
         assertTrue(Math.abs(a.fbm(2.0, 2.0) - b.fbm(2.0, 2.0)) > 1e-6)
     }
+
+    @Test
+    fun `同种子跨实例森林凸起与噪声值均可复现`() {
+        val a = FbmNoise(seed = 42)
+        val b = FbmNoise(seed = 42)
+        assertEquals(a.fbm(3.7, 9.2), b.fbm(3.7, 9.2), 1e-12)
+        assertEquals(a.forestBump(1.1, 2.2), b.forestBump(1.1, 2.2), 1e-12)
+    }
+
+    @Test
+    fun `负坐标与整数格点噪声有限且落在区间`() {
+        val n = FbmNoise()
+        listOf(-3.7 to -9.2, 0.0 to 0.0, 2.0 to -5.0).forEach { (x, z) ->
+            val v = n.fbm(x, z)
+            assertTrue("噪声非有限: $v", v.isFinite())
+            assertTrue("噪声越界: $v", v in 0.0..1.0)
+        }
+    }
 }

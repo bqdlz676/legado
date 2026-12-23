@@ -3,6 +3,7 @@ package io.legado.app.ui.file
 // F-73 冻结：本模块无具体规格，暂停扩写与新派单；须先出 ≥2 份候选规格→独立选型→再重做（审计 表四#10，C2 工具页·file 域）
 
 import android.os.Bundle
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
@@ -26,12 +27,23 @@ class FileManageActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         viewModel.init()
+        // 返回键走 OnBackPressedDispatcher：优先回退上一级目录，再退才结束页面；替代已废弃的 onBackPressed。
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (viewModel.uiState.value.subDocs.isNotEmpty()) {
+                    viewModel.pop()
+                } else {
+                    remove()
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
         setContent {
             val state = viewModel.uiState.collectAsState().value
             FileManageScreen(
                 state = state,
                 visibleFiles = viewModel.visibleFiles(),
-                onBack = ::onBackPressed,
+                onBack = { onBackPressedDispatcher.onBackPressed() },
                 onQueryChange = viewModel::setQuery,
                 onOpenDir = viewModel::navigate,
                 onOpenFile = ::openFile,
@@ -50,14 +62,5 @@ class FileManageActivity : FragmentActivity() {
             val uri = FileProvider.getUriForFile(this, AppConst.authority, file)
             openFileUri(uri)
         }.onFailure { toastOnUi(it.localizedMessage) }
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        if (viewModel.uiState.value.subDocs.isNotEmpty()) {
-            viewModel.pop()
-        } else {
-            super.onBackPressed()
-        }
     }
 }

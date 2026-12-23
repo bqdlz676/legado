@@ -118,7 +118,8 @@ class TableGridLayoutTest {
         assertEquals(2, grid.rows[1].cells.size)
         val blank = grid.rows[1].cells[1]
         assertEquals("", blank.text)
-        assertEquals(1, blank.lineCount)
+        assertTrue(blank.mergedUp)
+        assertEquals(0, blank.lineCount)
         assertTrue(grid.rows[1].lineCount >= 1)
     }
 

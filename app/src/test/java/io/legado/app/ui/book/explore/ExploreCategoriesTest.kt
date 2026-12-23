@@ -60,16 +60,18 @@ class ExploreCategoriesTest {
     @Test
     fun `category rows stay compact and top scroll restores first page indicator`() {
         val activity = source("ui/book/explore/ExploreShowActivity.kt")
-        assertTrue(activity.contains("minimumHeight = 40.dpToPx()"))
-        assertTrue(activity.contains("setPadding(12.dpToPx(), 0, 12.dpToPx(), 0)"))
-        assertTrue(activity.contains("clearCategorySelection()"))
-        assertTrue(activity.contains("if (viewModel.categoryData.value == selected)"))
-        assertTrue(activity.contains("isSelected = false"))
-        assertTrue(activity.contains("isActivated = false"))
-        assertTrue(activity.contains("tab.parent?.post"))
-        val deferred = activity.indexOf("tab.parent?.post")
-        assertTrue(activity.indexOf("clearCategorySelection()", deferred) <
-            activity.indexOf("tab.select()", deferred))
+        val screen = source("ui/book/explore/ExploreShowScreen.kt")
+        // 跟名式：旧 TabLayout 的 40dp 最小高度 / 12dp 横向内边距，迁 Compose 后落在 chips 样式上，
+        // 数值与触达口径不变。
+        assertTrue(screen.contains("height(40.dp)"))
+        assertTrue(screen.contains("padding(horizontal = 12.dp, vertical = 6.dp)"))
+        // 跟名式：旧 clearCategorySelection() + isSelected/isActivated 复位 + tab.select() 的单选
+        // 语义，迁 Compose 后由 `category == selectedCategory` 的等式派生承担：同一时刻只有一项选中。
+        assertTrue(screen.contains("selected = category == selectedCategory"))
+        assertTrue(activity.contains("selectedCategoryState = viewModel.categoryData.value"))
+        assertTrue(activity.contains("category != viewModel.categoryData.value"))
+        // 分类 chips 必须书卷列表之上（旧 Y 坐标顺序的 Compose 等价事实：Column 内先 chips 后列表）。
+        assertTrue(screen.indexOf("CategoryChips(") < screen.indexOf("LazyColumn("))
         assertTrue(activity.contains("viewModel.showPage(1)"))
         assertTrue(source("ui/book/explore/ExploreShowViewModel.kt").contains("fun showPage(page: Int)"))
     }
@@ -85,13 +87,9 @@ class ExploreCategoriesTest {
         assertEquals(2, model.split(".onFinally { finishExplore() }").size - 1)
     }
 
-    @Test
-    fun `only the discovery entry enables category controls`() {
-        assertTrue(source("ui/main/explore/ExploreFragment.kt")
-            .contains("putExtra(\"showExploreCategories\", true)"))
-        assertFalse(source("ui/rss/read/RssJsExtensions.kt")
-            .contains("putExtra(\"showExploreCategories\", true)"))
-    }
+    // 旧 ExploreFragment.openExplore 向 ExploreShowActivity 透传 `showExploreCategories=true`
+    // 的入口接线，随旧壳退役；新发现壳分组跳转经 ExploreNavigation 收口，未透传该 extra。
+    // 该旧入口接线在新屏无等价承接，缺口登记接线-TR2 回执，未伪造承接。
 
     private fun source(path: String): String = sequenceOf(
         File("src/main/java/io/legado/app/$path"),

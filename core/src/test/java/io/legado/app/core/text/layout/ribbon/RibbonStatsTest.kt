@@ -47,7 +47,8 @@ class RibbonStatsTest {
 
         val merged = RibbonStats.aggregate(listOf(a, b))
         assertEquals(1, merged.clampedCount)
-        assertEquals(2, merged.truncatedCount)
+        // a 未截宽也未截尾；b 轮廓截宽与文字截尾在同一记录只计一次，合计 1。
+        assertEquals(1, merged.truncatedCount)
         assertEquals(1, merged.collapsedCount)
         assertEquals(180f, merged.bandLengthPx, 1e-6f)
         assertEquals(192f, merged.availableTextWidthPx, 1e-6f)

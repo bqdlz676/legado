@@ -347,7 +347,7 @@ object BackupSegmenter {
                     current += entry
                     currentBytes = entry.byteSize
                 }
-                currentBytes + entry.byteSize <= segmentBytesLimit -> {
+                currentBytes + entry.byteSize < segmentBytesLimit -> {
                     current += entry
                     currentBytes += entry.byteSize
                 }

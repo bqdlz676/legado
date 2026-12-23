@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="show_source_check_status">検証状態を表示</string>
+    <string name="source_check_failed">検証失敗</string>
+    <string name="source_check_needed">検証が必要</string>
+    <string name="source_check_passed">検証成功</string>
+    <string name="source_check_uncheckable">検証できません</string>
+</resources>

@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.DialogFragment
@@ -40,6 +39,7 @@ import io.legado.app.R
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.BookSource
 import io.legado.app.help.config.LocalConfig
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.source.debug.BookSourceDebugActivity
 import io.legado.app.ui.code.CodeEditActivity
 import io.legado.app.ui.code.CodeTextTransfer
@@ -77,7 +77,7 @@ class BookSourceEditActivity : FragmentActivity(), SourceEditActions, VariableDi
     private var pendingEditTab: EditTab? = null
     private var pendingEditKey: String? = null
     private var pendingResultText: String? = null
-    private var pendingResultCursor: Int = -1
+    // 已删死字段 pendingResultCursor：回传游标位置只写入不读取，落盘只取 pendingResultText，无残留引用。
     private var pendingEditTextPath: String? = null
 
     private var showExitConfirm by mutableStateOf(false)
@@ -99,7 +99,7 @@ class BookSourceEditActivity : FragmentActivity(), SourceEditActions, VariableDi
         lifecycleScope.launch {
             val text = withContext(Dispatchers.IO) {
                 runCatching {
-                    contentResolver.openInputStream(uri)?.bufferedReader()?.readText()
+                    contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
                 }.getOrNull()
             }
             if (text.isNullOrBlank()) {
@@ -118,7 +118,6 @@ class BookSourceEditActivity : FragmentActivity(), SourceEditActions, VariableDi
                 ?: result.data?.getStringExtra("textFile")?.let { path ->
                     CodeTextTransfer.read(this, path).also { CodeTextTransfer.delete(this, path) }
                 }
-            pendingResultCursor = result.data?.getIntExtra("cursorPosition", -1) ?: -1
             applyPendingEditResult()
         } else {
             clearPendingEditResult()
@@ -314,7 +313,6 @@ class BookSourceEditActivity : FragmentActivity(), SourceEditActions, VariableDi
         pendingEditTab = null
         pendingEditKey = null
         pendingResultText = null
-        pendingResultCursor = -1
     }
 
     // ───────────────────────────── 对话框 / 帮助 ─────────────────────────────
@@ -331,13 +329,14 @@ class BookSourceEditActivity : FragmentActivity(), SourceEditActions, VariableDi
     }
 }
 
-/** 未保存退出确认（Compose 自绘；不引 Material AlertDialog）。 */
+/** 未保存退出确认（Compose 自绘；不引 Material AlertDialog；颜色取皮肤色板）。 */
 @Composable
 private fun ExitConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    val palette = io.legado.app.ui2.skin.compose.LocalSkin.current.palette
     Box(
         Modifier
             .fillMaxSize()
-            .background(io.legado.app.ui.components.ComponentTokens.bgOverlay)
+            .background(androidx.compose.ui.graphics.Color(palette.surfaceOverlay))
             .clickable(onClick = onDismiss),
         contentAlignment = Alignment.Center,
     ) {
@@ -346,14 +345,14 @@ private fun ExitConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
                 .fillMaxWidth()
                 .padding(32.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(io.legado.app.ui.components.ComponentTokens.bgPage)
+                .background(androidx.compose.ui.graphics.Color(palette.paperBase))
                 .padding(20.dp),
         ) {
             androidx.compose.foundation.text.BasicText(
                 text = stringResource(R.string.source_exit_confirm),
                 style = TextStyle(
-                    color = io.legado.app.ui.components.ComponentTokens.textPrimary,
-                    fontFamily = FontFamily.Serif,
+                    color = androidx.compose.ui.graphics.Color(palette.textPrimary),
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 16.sp,
                 ),
             )

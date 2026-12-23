@@ -1,0 +1,96 @@
+{
+ "id": "crusade_jerusalem",
+ "title": "十字军东征",
+ "era": "1096—1099",
+ "context": "第一次十字军自君士坦丁堡出发，围尼西亚、克安条克，南下攻占耶路撒冷，在地中海东岸建立诸十字军据点。",
+ "rounds": 20,
+ "dailyLi": 50,
+ "sides": [
+  { "id": "crusade", "name": "十字军", "role": "OWN" },
+  { "id": "saracen", "name": "穆斯林守军", "role": "ENEMY" }
+ ],
+ "route": [
+  {
+   "name": "君士坦丁堡",
+   "lat": 41.0082,
+   "lng": 28.9784,
+   "confidence": "high",
+   "basis": "伊斯坦布尔；东征集合起点"
+  },
+  {
+   "name": "尼西亚（伊兹尼克）",
+   "lat": 40.1903,
+   "lng": 29.0578,
+   "confidence": "high",
+   "basis": "土耳其古城；首战围攻节点"
+  },
+  {
+   "name": "安条克（安塔基亚）",
+   "lat": 36.2021,
+   "lng": 36.1602,
+   "confidence": "high",
+   "basis": "土耳其南部古城；走廊节点"
+  },
+  {
+   "name": "耶路撒冷",
+   "lat": 31.7780,
+   "lng": 35.2353,
+   "confidence": "high",
+   "basis": "圣地终点"
+  }
+ ],
+ "armies": [
+  {
+   "id": "norman_knights",
+   "name": "诺曼骑士",
+   "side": "crusade",
+   "strength": 4,
+   "type": "elite",
+   "lat": 41.0082,
+   "lng": 28.9784
+  },
+  {
+   "id": "frank_infantry",
+   "name": "法兰克步兵",
+   "side": "crusade",
+   "strength": 3,
+   "type": "regular",
+   "lat": 40.1903,
+   "lng": 29.0578
+  },
+  {
+   "id": "italian_fleet",
+   "name": "意大利城邦补给舰队",
+   "side": "crusade",
+   "strength": 2,
+   "type": "auxiliary",
+   "lat": 36.2021,
+   "lng": 36.1602
+  },
+  {
+   "id": "antioch_garrison",
+   "name": "安条克守军",
+   "side": "saracen",
+   "strength": 2,
+   "type": "regular",
+   "lat": 36.2021,
+   "lng": 36.1602
+  },
+  {
+   "id": "jerusalem_garrison",
+   "name": "耶路撒冷守军",
+   "side": "saracen",
+   "strength": 3,
+   "type": "regular",
+   "lat": 31.7780,
+   "lng": 35.2353
+  }
+ ],
+ "victory": { "side": "crusade" },
+ "disclaimer": null,
+ "counterfactual": false,
+ "_notes": [
+  "坐标来自公开地理事实，概位非测绘；本批路线点均为现代城市 / 古城稳定坐标。",
+  "兵力为推演相对值，非史实兵力记录。"
+ ]
+}

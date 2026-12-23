@@ -81,6 +81,10 @@ class SatelliteSkyView(
         val safeObserver = ObserverFallback.noSensorFallback(observer).observer
         val records = entries.map { entry ->
             val azAlt = entry.orbit.altAz(safeObserver, atUtcMillis)
+            // 通道闸（回源 ground_track.json visibilityCriterion）：观测者纬度绝对值大于轨道
+            // 倾角时，星下点纬度到不了观测者纬度，全天无过顶通道，该星对本观测者不可见。
+            val channelOpen = Math.abs(safeObserver.lat) <= Math.abs(entry.orbit.elements.iDeg)
+            val visible = channelOpen && azAlt.elDeg >= minElevationDeg
             val deviceAz = wrap360(azAlt.azDeg - safeObserver.headingDeg)
             val deviceEl = (azAlt.elDeg - safeObserver.pitchDeg).coerceIn(-90.0, 90.0)
             SkySatellite(
@@ -89,7 +93,7 @@ class SatelliteSkyView(
                 azimuthDeg = azAlt.azDeg,
                 elevationDeg = azAlt.elDeg,
                 rangeKm = azAlt.rangeKm,
-                visible = azAlt.elDeg >= minElevationDeg,
+                visible = visible,
                 aboveHorizon = azAlt.aboveHorizon,
                 deviceAzDeg = deviceAz,
                 deviceElDeg = deviceEl,

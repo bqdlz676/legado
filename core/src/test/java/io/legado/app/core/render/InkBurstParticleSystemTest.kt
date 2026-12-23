@@ -170,7 +170,7 @@ class InkBurstParticleSystemTest {
 
         assertFalse(snapA == snapB)
         val someParticleDiffers = snapA.particles.zip(snapB.particles).any { (a, b) ->
-            a.x != b.x || a.y != b.y
+            a.vx != b.vx || a.vy != b.vy
         }
         assertTrue(someParticleDiffers)
     }

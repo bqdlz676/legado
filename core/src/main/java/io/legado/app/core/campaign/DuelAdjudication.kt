@@ -378,7 +378,7 @@ interface DuelAdjudicationContract {
                 modifier.defenderFactor
             }
             val advTerrain = clamp(aTerrain - bTerrain)
-            val advMorale = clamp((a.morale.ordinal - b.morale.ordinal) / MORALE_DENOMINATOR)
+            val advMorale = clamp((b.morale.ordinal - a.morale.ordinal) / MORALE_DENOMINATOR)
             return AdvantageBundle(advValor, advWeapon, advVitality, advTerrain, advMorale)
         }
         /** 区间夹取：归一化分量越界夹回 [-1, 1]，避免单项撑破加权口径。 */

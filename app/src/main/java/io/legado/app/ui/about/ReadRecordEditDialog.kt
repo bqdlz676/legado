@@ -31,9 +31,11 @@ import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
+import io.legado.app.utils.UserErrorFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import splitties.init.appCtx
 
 /**
  * 阅读记录元信息编辑弹窗（新写 Compose 宿主，类名保留供长按行调用）。
@@ -168,7 +170,7 @@ class ReadRecordEditModel : ViewModel() {
                 withContext(Dispatchers.IO) { appDb.readRecordDao.renameBook(oldName, oldAuthor, name, author) }
                 saved.value = true
             } catch (e: Exception) {
-                error.value = e.localizedMessage ?: e.toString()
+                error.value = UserErrorFormatter.message(appCtx, e)
                 saving.value = false
             }
         }

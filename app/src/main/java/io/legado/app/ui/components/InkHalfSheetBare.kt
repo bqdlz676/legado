@@ -202,7 +202,7 @@ private fun BareSectionList(model: HalfSheetContent) {
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 16.sp,
-                        lineHeight = 24.sp,
+                        lineHeight = ComponentTokens.lineHeight24,
                     ),
                     modifier = Modifier.padding(vertical = 2.dp),
                 )

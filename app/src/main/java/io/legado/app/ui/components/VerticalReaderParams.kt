@@ -1,7 +1,5 @@
 package io.legado.app.ui.components
 
-import kotlin.math.floor
-
 /**
  * S-09 阅读页竖排 · 排版参数单源（平台无关层，纯数值）
  *
@@ -95,11 +93,8 @@ fun computeVerticalColumnMetrics(
     val lineHeightSp = safeFontSize * VerticalReaderParams.LINE_HEIGHT_RATIO
     val columnGapSp = safeFontSize * VerticalReaderParams.COLUMN_GAP_RATIO
 
-    val charsPerColumn = if (columnWidthDp > 0.0 && safeFontSize > 0.0) {
-        floor(columnWidthDp / safeFontSize).toInt()
-    } else {
-        0
-    }
+    // 每列可容字数经 [VerticalColumnBridge] 走 core FontsizeHost 折算，不再本地写 floor 规则。
+    val charsPerColumn = VerticalColumnBridge().charsPerColumn(columnWidthDp, safeFontSize)
 
     return VerticalColumnMetrics(
         columnWidthDp = columnWidthDp,

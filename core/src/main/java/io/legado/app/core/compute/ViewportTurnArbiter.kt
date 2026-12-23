@@ -578,7 +578,6 @@ object ViewportTurnArbiter {
                         is Neighbor.Pending -> return AnchorOutcome.HeldOut(holdPending(chapters, position, mode, readiness, chapters[next.index].chapterId))
                         Neighbor.Boundary ->
                             return AnchorOutcome.EmptyOut("当前章「${chapter.chapterId}」为空章，前后均无可用非空章。")
-                        null -> return AnchorOutcome.EmptyOut("当前章「${chapter.chapterId}」为空章，前后均无可用非空章。")
                     }
                 }
                 ChapterReadiness.PENDING -> {
@@ -590,7 +589,7 @@ object ViewportTurnArbiter {
                             crossed += chapter.chapterId
                             cursor = neighbor.index
                         }
-                        is Neighbor.Pending, Neighbor.Boundary, null ->
+                        is Neighbor.Pending, Neighbor.Boundary ->
                             return AnchorOutcome.HeldOut(holdPending(chapters, position, mode, readiness, chapter.chapterId))
                     }
                 }

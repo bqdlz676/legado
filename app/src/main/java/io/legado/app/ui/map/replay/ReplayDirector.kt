@@ -67,6 +67,12 @@ class ReplayDirector(
     private val appliedEvents = mutableSetOf<String>()
     private val routStartMs = mutableMapOf<String, Long>()
 
+    /**
+     * 阈值条件被兜底拒绝（阈值缺失 / 非法）的事件去重键：条件事件每帧重判，
+     * 告警只登记一次，避免不满足条件的事件每刷一帧就往台账里灌一条。
+     */
+    private val conditionRejectedKeys = mutableSetOf<String>()
+
     // ── 推演时钟 ──
 
     var playing: Boolean = false
@@ -105,8 +111,11 @@ class ReplayDirector(
     val encounters: MutableList<EncounterRing> = mutableListOf()
 
     /**
-     * 派发 / 边界告警台账：未知动作、目标棋子缺失、缺字段被拒绝等不生效项逐条登记，
+     * 派发 / 边界告警台账：未知动作、目标棋子缺失、条件字段非法等不生效项逐条登记，
      * 供壳层观测；与活栈 warnings 口径一致——不生效必须可观测，不许静默空转。
+     * 口径更新（GOTY 单 15）：失守 / 被俘 / 全歼 / 暴露四动作已在派发层落地到
+     * [ArmyPiece] 状态位，不再走旧 KDoc 所说的「缺字段被拒绝」分支；本台账只登记
+     * 真正未生效项（未知动作、目标缺失、阈值 / 坐标 / 意图标签非法等）。
      * 上限 [MAX_WARNINGS]：超出截断最旧条目、保最新 N 条；复位时机为导演实例新建
      * （一场战役一个导演）或壳层重开回放时调用 [clearWarnings]。
      */
@@ -251,7 +260,7 @@ class ReplayDirector(
         campaign.events.forEachIndexed { index, event ->
             val key = "${event.targetId}#$index"
             if (appliedEvents.contains(key)) return@forEachIndexed
-            val triggered = event.turn?.let { current >= it } ?: conditionTriggered(event)
+            val triggered = event.turn?.let { current >= it } ?: conditionTriggered(key, event)
             if (!triggered) return@forEachIndexed
 
             // 边界：目标棋子 id 在战役中不存在；记告警不抛异常，事件仍登记为已点燃，不重复结算。
@@ -264,6 +273,7 @@ class ReplayDirector(
 
             armies = armies.map { piece ->
                 if (piece.id != event.targetId) return@map piece
+                @Suppress("REDUNDANT_ELSE_IN_WHEN")
                 when (event.action) {
                     EventAction.MORALE_CHANGE ->
                         piece.withMorale(Morale.fromLabel(event.value))
@@ -316,19 +326,22 @@ class ReplayDirector(
                     EventAction.FLANK -> piece.withIntent(Intent.FLANK)
                     EventAction.RETREAT -> piece.withIntent(Intent.RETREAT)
 
-                    // ── 显式拒绝：回放模型缺 alive / surrendered / exposed 位，写明理由不静默 ──
-                    EventAction.DEFEND_FALL -> rejectMissingField(
-                        piece, event, "模型缺 alive 出局位：城破殉国的阵亡 / 出局态在回放棋子上无法落地",
-                    )
-                    EventAction.CAPTURE -> rejectMissingField(
-                        piece, event, "模型缺 surrendered 被俘位：被俘收编态在回放棋子上无法落地",
-                    )
-                    EventAction.ANNIHILATE -> rejectMissingField(
-                        piece, event, "模型缺 alive 出局位：全军覆没的阵亡态在回放棋子上无法落地",
-                    )
-                    EventAction.FEIGNED_RETREAT -> rejectMissingField(
-                        piece, event, "模型缺 exposed 暴露位：佯退诱敌的位置暴露态在回放棋子上无法落地",
-                    )
+                    // ── 本批补接：失守 / 被俘 / 全歼 / 暴露，状态位在 ArmyPiece 上落地 ──
+                    // 口径来源：审计第五节「单 3：回放模型补位，接通被拒 4 动作」；
+                    // 不引新枚举，复用既有 Morale / Intent 与本批补入的状态位。
+                    EventAction.DEFEND_FALL ->
+                        // 守方城破失守：出局位落 false；已出局不重复结算。失守≠当场覆没，
+                        // 残余兵力 / 士气保留，与全歼（兵力清零）区分。
+                        if (piece.alive) piece.withAlive(false) else piece
+                    EventAction.CAPTURE ->
+                        // 被俘收编：标记被俘；被俘未死，alive 仍为 true；已被俘不二次标记。
+                        if (piece.surrendered) piece else piece.withSurrendered(true)
+                    EventAction.ANNIHILATE ->
+                        // 全军覆没：出局 + 兵力清零；已出局或已无兵不重复结算。
+                        if (piece.alive || piece.strength > 0) piece.withAnnihilated() else piece
+                    EventAction.FEIGNED_RETREAT ->
+                        // 佯退诱敌：位置暴露；已暴露不重复标记。
+                        if (piece.exposed) piece else piece.withExposed(true)
 
                     else -> {
                         // 兜底：部分缺失动作（ROUT / FIRE_ATTACK / SIEGE_ENGINE / BREAKTHROUGH /
@@ -345,8 +358,33 @@ class ReplayDirector(
         }
     }
 
-    /** 条件触发事件（如兵力低于阈值）：本版本种子无兵力衰减，兜底为不触发。 */
-    private fun conditionTriggered(event: BattleEvent): Boolean = false
+    /**
+     * 条件触发事件（`turn = null`，按兵力阈值判定；口径对齐活栈 TriggerEngine.matches）。
+     *
+     * 条件字段真实 schema：回放事件模型无独立 trigger 子对象，阈值走事件 [BattleEvent.value]
+     * 整数字串承载（与 STRENGTH_CHANGE 的数值 value 同口径）；`turn` 为 null 即表示
+     * 「按兵力条件触发」（见 BattleModels.BattleEvent 的 turn 注释）。
+     *
+     * 判定语义：目标兵力 **严格低于** 阈值（`strength < threshold`）才点燃，等于 / 高于
+     * 均不触发——对齐活栈 `subject.strength >= strengthBelow` 即不命中的既有口径，不另造数值。
+     * 兜底：阈值缺失 / 非整数、目标棋子查不到时回落不触发（不误点燃）；非法阈值告警只记一次
+     * （[conditionRejectedKeys] 去重），条件事件每帧重判不会刷屏。一次性语义由派发层
+     * [appliedEvents] 去重键兜底，点燃后不重复结算。
+     */
+    private fun conditionTriggered(key: String, event: BattleEvent): Boolean {
+        val threshold = event.value?.trim()?.toIntOrNull()
+        if (threshold == null) {
+            if (conditionRejectedKeys.add(key)) {
+                recordWarning(
+                    "事件「${event.reason}」：兵力阈值条件缺失或非法" +
+                        "（value=${event.value}），目标 ${event.targetId} 未生效",
+                )
+            }
+            return false
+        }
+        val target = armies.firstOrNull { it.id == event.targetId } ?: return false
+        return target.strength < threshold
+    }
 
     /**
      * 解析 SET_TARGET 的 value 坐标串，格式 "lat,lng"；非法 / 缺项返回 null，由调用方记告警。
@@ -360,19 +398,23 @@ class ReplayDirector(
         return lat to lng
     }
 
-    /** 缺字段动作的显式拒绝：登记告警写明缺哪个状态位，棋子原样返回、状态不变。 */
-    private fun rejectMissingField(piece: ArmyPiece, event: BattleEvent, missing: String): ArmyPiece {
-        recordWarning(
-            "事件「${event.reason}」：动作 ${event.action} 回放栈显式拒绝——$missing（目标 ${piece.id}），未生效",
-        )
-        return piece
-    }
-
     // ══════════════════════════ 交战 / 遭遇检测 ══════════════════════════
 
+    /**
+     * 交战配对池过滤：只有仍在阵、未被俘的棋子才进入敌我两两配对。
+     *
+     * 出局（[ArmyPiece.alive] = false，阵亡 / 失守 / 全歼）已脱离战斗序列，不构成交战对象；
+     * 被俘（[ArmyPiece.surrendered]，被敌方收编控制）丧失交战意愿与自主权，基线语义上
+     * 同属「不在阵」口径，故一并移出配对池——理由：被俘单位不会再向原阵营的敌人出击，
+     * 拿它配对会把交战特效挂在已丧失战斗力的棋子上。
+     * 边界：视觉 / 箭头派生仍展示棋子本体，渲染层是否隐去由后续 GOTY 单收口，本过滤
+     * 只作用于交战配对，不改 [armies] / [visuals] / [arrows] 的既有输出。
+     */
+    private fun fieldFighting(piece: ArmyPiece): Boolean = piece.alive && !piece.surrendered
+
     private fun detectClashes(now: Long) {
-        val own = armiesByRole(SideRole.OWN)
-        val enemy = armiesByRole(SideRole.ENEMY)
+        val own = armiesByRole(SideRole.OWN).filter(::fieldFighting)
+        val enemy = armiesByRole(SideRole.ENEMY).filter(::fieldFighting)
         val currentAdjacent = mutableSetOf<String>()
         own.forEach { a ->
             enemy.forEach { b ->
@@ -458,6 +500,49 @@ class ReplayDirector(
     /** 多边形逐顶点贴地采样结果（多边形 → 地表点序列），供渲染 pass 拼贴起伏色块。 */
     fun sectorSurface(): List<Pair<ReplayFrontSector, List<GroundPoint>>> =
         campaign.sectors.map { it to it.sampleSurface(elevation) }
+
+    /**
+     * 战役结束胜方解析（BGM 战后胜 / 败分流来源，POST_WIN / POST_LOSE 可达性收口）。
+     *
+     * 判定优先级：① 剧本预设 [Campaign.presetVictorSideId]；② 运行态反推：仅剩一方尚有未溃散、
+     * 有兵、未出局、未被俘的军队；③ 事件反推：被投降事件点名的阵营为败方，候选胜方须仍握有存活
+     * 战力（与②同一口径谓词），否则事件反推不予采信；④ 确定性兜底 [Campaign.fallbackVictorSideId]
+     * （OWN 视角阵营）。
+     * 空战役无阵营返回 null，宿主不喂 victory，走控制器既有未绑阵营降级告警，不静默 no-op。
+     */
+    fun resolveVictorSideId(): String? {
+        campaign.presetVictorSideId()?.let { return it }
+
+        // 存活战力口径（GOTY 单 15）：未溃散、有兵，且未出局、未被俘。
+        // 出局（alive=false，阵亡 / 失守 / 全歼）与被俘（surrendered，被敌方收编）已脱离本方
+        // 战斗序列，不能作为本方仍在坚守的证据，故不计入存活战力；与 detectClashes 配对池
+        // 过滤同口径。注：全歼已把兵力清零，既有 strength > 0 条件已排除；失守保留残兵，
+        // 必须靠 alive 位排除，这是 GOTY-04 验收观察到的旧偏差点。
+        val aliveSideIds = armies
+            .filter { it.alive && !it.surrendered && it.morale != Morale.ROUT && it.strength > 0 }
+            .mapNotNull { campaign.sideOf(it)?.id }
+            .distinct()
+        if (aliveSideIds.size == 1) return aliveSideIds.first()
+
+        // 事件反推（GOTY-20 收口验收观察项 O1）：投降事件点名的阵营为败方；候选胜方必须仍握有
+        // 存活战力（与上方 aliveSideIds 同一谓词）。理由：投降事件只证明败方认输，并不自动等于
+        // 另一方仍在坚守——若候选胜方已全灭（无存活 / 未被俘 / 未溃散 / 有兵的战力），事件反推
+        // 不予采信，回落④确定性兜底，避免把已全灭一侧反推为胜方。双方均无存活战力时兜底按既有
+        // 口径确定性返回 OWN 视角阵营，不崩、不臆造胜方；本分支不修改 armies 状态位。
+        val routedSideIds = campaign.events.mapNotNull { event ->
+            if (event.action == EventAction.SURRENDER) {
+                armies.firstOrNull { it.id == event.targetId }?.sideId
+            } else {
+                null
+            }
+        }.toSet()
+        if (routedSideIds.isNotEmpty()) {
+            campaign.sides.firstOrNull { it.id !in routedSideIds && it.id in aliveSideIds }
+                ?.let { return it.id }
+        }
+
+        return campaign.fallbackVictorSideId()
+    }
 
     companion object {
         /** 交战相邻阈值：敌我棋子相距 10 公里内判定相邻（地形视野内的近身距离）。 */

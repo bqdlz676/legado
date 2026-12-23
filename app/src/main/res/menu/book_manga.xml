@@ -131,7 +131,7 @@
 
     <item
         android:id="@+id/menu_epaper_manga_setting"
-        android:title="@string/manga_epaper_stting"
+        android:title="@string/manga_epaper_setting"
         android:visible="false"
         app:showAsAction="never" />
 

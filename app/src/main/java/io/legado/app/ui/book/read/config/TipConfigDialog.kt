@@ -407,50 +407,11 @@ class TipConfigDialog : BaseDialogFragment(R.layout.dialog_tip_config),
             okButton {
                 save(dialogBinding.editTemplate.editableText.toString())
                 initTipValues()
+                // 模板改的是页眉 / 页脚渲染内容：2 刷样式行，6 刷正文渲染（upContent），漏 6 则旧模板文案不回显。
                 postEvent(EventBus.UP_CONFIG, arrayListOf(2, 6))
             }
             cancelButton()
         }
     }
 
-}
-
-private const val TITLE_LINE_SPACING_MIN = -20
-private const val TITLE_LINE_SPACING_MAX = 30
-
-internal fun titleLineSpacingToProgress(spacing: Int): Int {
-    return (spacing.coerceIn(TITLE_LINE_SPACING_MIN, TITLE_LINE_SPACING_MAX) -
-        TITLE_LINE_SPACING_MIN)
-}
-
-internal fun titleLineSpacingFromProgress(progress: Int): Int {
-    return (progress + TITLE_LINE_SPACING_MIN)
-        .coerceIn(TITLE_LINE_SPACING_MIN, TITLE_LINE_SPACING_MAX)
-}
-
-internal fun titleLineSpacingDisplayValue(progress: Int): String {
-    return (titleLineSpacingFromProgress(progress) / 10f).toString()
-}
-
-private const val TITLE_NUMBER_SPACING_MIN = -50
-private const val TITLE_NUMBER_SPACING_MAX = 100
-
-internal fun titleNumberSpacingToProgress(spacing: Int): Int {
-    return spacing.coerceIn(TITLE_NUMBER_SPACING_MIN, TITLE_NUMBER_SPACING_MAX) -
-        TITLE_NUMBER_SPACING_MIN
-}
-
-internal fun titleNumberSpacingFromProgress(progress: Int): Int {
-    return (progress + TITLE_NUMBER_SPACING_MIN)
-        .coerceIn(TITLE_NUMBER_SPACING_MIN, TITLE_NUMBER_SPACING_MAX)
-}
-
-internal fun tipTextSizeToProgress(textSize: Int): Int {
-    return textSize.coerceIn(ReadTipConfig.minTextSize, ReadTipConfig.maxTextSize) -
-        ReadTipConfig.minTextSize
-}
-
-internal fun tipTextSizeFromProgress(progress: Int): Int {
-    return (progress + ReadTipConfig.minTextSize)
-        .coerceIn(ReadTipConfig.minTextSize, ReadTipConfig.maxTextSize)
 }

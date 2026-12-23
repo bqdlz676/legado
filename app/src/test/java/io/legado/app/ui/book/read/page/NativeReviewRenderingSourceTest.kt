@@ -30,12 +30,7 @@ class NativeReviewRenderingSourceTest {
 
     @Test
     fun `image review has a baseline and bounded hit target`() {
-        val layout = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayout.kt"
-        ).readText().lines()
-            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
-            .normalizeLines()
+        val layout = layoutSource()
         val reviewColumn = projectFile(
             "src/main/java/io/legado/app/ui/book/read/page/entities/column/ReviewColumn.kt"
         ).readText().lines()
@@ -55,6 +50,17 @@ class NativeReviewRenderingSourceTest {
         assertTrue(contentView.contains("it.isTouch(x, y, relativeOffset)"))
         assertTrue(contentView.contains("textColumn !is ReviewColumn"))
     }
+
+    private fun layoutSource(): String = listOf(
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayout.kt",
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutCommon.kt",
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutHtmlStrategy.kt",
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutTextStrategy.kt",
+    ).joinToString("\n") { path ->
+        projectFile(path).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+    }.normalizeLines()
 
     private fun String.normalizeLines(): String = replace("\r\n", "\n")
 

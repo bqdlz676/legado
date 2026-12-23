@@ -84,8 +84,9 @@ class CalendarTables(
     /** 年份 → 年柱索引；公元前年份按负整数键存。 */
     private val yearsByYear: Map<Int, GanzhiYear> = years.associateBy { it.year }
 
-    /** 干支 → 术数条目索引；同键首条命中。 */
-    private val shushuByKey: Map<String, ShushuEntry> = shushu.associateBy { it.key }
+    /** 干支 → 术数条目索引；同键首条命中（重复键保留先出现者）。 */
+    private val shushuByKey: Map<String, ShushuEntry> =
+        shushu.groupingBy { it.key }.reduce { _, acc, _ -> acc }
 
     /** 年份 → 节气分组；查询时按交节时刻排序输出。 */
     private val termsByYear: Map<Int, List<SolarTerm>> = terms.groupBy { it.year }
@@ -217,8 +218,8 @@ class CalendarTables(
             if (days.handle == null || years.handle == null || terms.handle == null ||
                 moons.handle == null || shushu.handle == null
             ) return null
-            return fromText(days.handle?.text, years.handle?.text, terms.handle?.text,
-                moons.handle?.text, shushu.handle?.text)
+            return fromText(days.handle.text, years.handle.text, terms.handle.text,
+                moons.handle.text, shushu.handle.text)
         }
 
         /** 句柄装配口径：文本由供给方注入；测试 / 生产互换实现不改解析件。 */
@@ -267,7 +268,7 @@ class CalendarTables(
             return out
         }
 
-        /** 年柱表：year / ganzhi_year / zodiac 必填；era_ref 可空。 */
+        /** 年柱表：year / ganzhi_year / zodiac 必填；era_ref 可空。负号显式剥离后再转数字，避免负年行被标准库解析边界丢弃。 */
         private fun parseYears(text: String?): List<GanzhiYear> {
             if (text == null) return emptyList()
             val table = TsvTableParser.parse(text)

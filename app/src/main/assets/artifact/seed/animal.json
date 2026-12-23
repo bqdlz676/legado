@@ -1,7 +1,7 @@
 {
   "schema": "artifact-seed/v1",
   "category": "animal",
-  "count": 4,
+  "count": 18,
   "entries": [
     {
       "id": "animal-peng",
@@ -15,7 +15,9 @@
       ],
       "source": "《庄子·逍遥游》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "animal-honghu"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -31,7 +33,9 @@
       ],
       "source": "《史记·陈涉世家》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "animal-peng"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -47,7 +51,9 @@
       ],
       "source": "《诗经·周南·麟之趾》；《毛诗草木鸟兽虫鱼疏》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "animal-fenghuang"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -64,7 +70,261 @@
       ],
       "source": "《诗经·大雅·卷阿》；《山海经》",
       "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "animal-qilin"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "animal-he",
+      "name": "鹤",
+      "type": "animal",
+      "headline": "鹤 · 仙禽之属",
+      "body": "《诗经·小雅·鹤鸣》：「鹤鸣于九皋，声闻于天。」",
+      "detail": "鹤为涉禽，颈足修长、鸣声清越；《诗经》以鹤鸣九皋喻贤者隐而名闻，后世以鹤为仙禽、长寿之象。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "仙鹤",
+        "白鹤"
+      ],
+      "source": "《诗经·小雅·鹤鸣》；《毛诗草木鸟兽虫鱼疏》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "animal-li"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "animal-long",
+      "name": "龙",
+      "type": "animal",
+      "headline": "龙 · 鳞虫之长",
+      "body": "《周易·乾》：「云从龙，风从虎。」",
+      "detail": "龙为古传说中的鳞虫之长，能幽能明、能细能巨；《易》以龙德喻君子进退，后世为帝王、云雨之象。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "神龙"
+      ],
+      "source": "《周易·乾》；《说文解字》",
+      "relatedPlaceId": null,
       "relatedArtifactIds": [],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "animal-qingniao",
+      "name": "青鸟",
+      "type": "animal",
+      "headline": "青鸟 · 信使之禽",
+      "body": "《山海经·大荒西经》载三青鸟为西王母取食、传信。",
+      "detail": "青鸟为神话中西王母的使鸟，后世以「青鸟」代指传书送信之人；李商隐「青鸟殷勤为探看」承其意。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "三青鸟"
+      ],
+      "source": "《山海经·大荒西经》；《汉武故事》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "animal-jingwei",
+      "name": "精卫",
+      "type": "animal",
+      "headline": "精卫 · 填海之鸟",
+      "body": "《山海经·北山经》载炎帝少女溺于东海，化为精卫，衔木石以填海。",
+      "detail": "精卫为神话鸟名，状如乌鸦、文首白喙赤足；衔西山木石填东海，喻志坚不返。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "精卫鸟",
+        "誓鸟"
+      ],
+      "source": "《山海经·北山经》；《述异记》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "animal-hu",
+      "name": "虎",
+      "type": "animal",
+      "headline": "虎 · 山兽之君",
+      "body": "《说文解字》：「虎，山兽之君。」《易·乾》：「风从虎。」",
+      "detail": "虎为猫科猛兽，古称山兽之君；《易》以风从虎言同类相感，汉制调兵用虎符取其威重。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "大虫",
+        "山君"
+      ],
+      "source": "《说文解字》；《周易·乾》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "animal-long"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "animal-lu",
+      "name": "鹿",
+      "type": "animal",
+      "headline": "鹿 · 鹿鸣之兽",
+      "body": "《诗经·小雅·鹿鸣》：「呦呦鹿鸣，食野之苹。」",
+      "detail": "鹿为鹿科反刍兽，群居善走；《诗经》以鹿鸣起兴宴嘉宾，后世以鹿喻禄位（鹿禄谐音）。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "麋鹿",
+        "梅花鹿"
+      ],
+      "source": "《诗经·小雅·鹿鸣》；《尔雅》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "animal-li",
+      "name": "鲤",
+      "type": "animal",
+      "headline": "鲤 · 河鱼之美",
+      "body": "《诗经·陈风·衡门》：「岂其食鱼，必河之鲤。」",
+      "detail": "鲤为鲤科淡水鱼，古为佳味；《诗经》已以河鲤为美，唐避讳「鲤」曾禁捕，后世以鲤跃龙门喻登第。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "鲤鱼",
+        "河鲤"
+      ],
+      "source": "《诗经·陈风·衡门》；《尔雅》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "dish-yukuai"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "animal-gui",
+      "name": "龟",
+      "type": "animal",
+      "headline": "龟 · 四灵之一",
+      "body": "《礼记·礼运》：「麟、凤、龟、龙，谓之四灵。」",
+      "detail": "龟为龟鳖目爬行动物，甲可占卜、可刻辞；商周卜甲即其用，与麟凤龙并称四灵，主寿考之象。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "神龟",
+        "灵龟"
+      ],
+      "source": "《礼记·礼运》；《说文解字》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "animal-qilin"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "animal-yan",
+      "name": "燕",
+      "type": "animal",
+      "headline": "燕 · 候鸟之属",
+      "body": "《诗经·邶风·燕燕》：「燕燕于飞，差池其羽。」",
+      "detail": "燕为燕科候鸟，初春北归、秋末南徙，尾羽分叉如剪；《燕燕》以燕燕于飞起兴写送别，古又称玄鸟，为春社、婚嫁之象。《毛诗草木鸟兽虫鱼疏》均有著录。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "玄鸟"
+      ],
+      "source": "《诗经·邶风·燕燕》；《毛诗草木鸟兽虫鱼疏》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "animal-he"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "animal-jujiu",
+      "name": "雎鸠",
+      "type": "animal",
+      "headline": "雎鸠 · 水禽之属",
+      "body": "《诗经·周南·关雎》：「关关雎鸠，在河之洲。」",
+      "detail": "雎鸠为水栖鸣禽，一说即鹗类鱼鹰，雌雄相得、鸣声相应；《关雎》以洲上雎鸠和鸣起兴，咏君子好逑。《毛诗草木鸟兽虫鱼疏》《尔雅》均有著录。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "王雎"
+      ],
+      "source": "《诗经·周南·关雎》；《尔雅》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "animal-he"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "animal-yanhong",
+      "name": "雁",
+      "type": "animal",
+      "headline": "雁 · 候雁之属",
+      "body": "《诗经·小雅·鸿雁》：「鸿雁于飞，肃肃其羽。」",
+      "detail": "雁为鸭科雁属候鸟，群飞有序、春北秋南，鸣声相接；《鸿雁》以鸿雁于飞喻流民劳役，后世以雁行喻兄弟、雁足传书。《毛诗草木鸟兽虫鱼疏》《尔雅》均有著录。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "鸿雁"
+      ],
+      "source": "《诗经·小雅·鸿雁》；《尔雅》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "animal-honghu"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "animal-yuan",
+      "name": "猿",
+      "type": "animal",
+      "headline": "猿 · 山兽之属",
+      "body": "《楚辞·九歌·山鬼》：「猿啾啾兮狖夜鸣。」",
+      "detail": "猿为灵长目猿类，攀援山林、啼声清哀；《山鬼》以猿狖夜鸣烘托山鬼幽独凄清，后世诗文多以猿声写峡江旅愁。《说文解字》《尔雅》均有著录。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "猿猴"
+      ],
+      "source": "《楚辞·九歌·山鬼》；《尔雅》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "animal-hu"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "animal-she",
+      "name": "蛇",
+      "type": "animal",
+      "headline": "蛇 · 鳞虫之属",
+      "body": "《楚辞·招魂》：「蝮蛇蓁蓁，封狐千里。」",
+      "detail": "蛇为爬行纲蛇目动物，无足蜿蜒，古所记蝮蛇为剧毒之属；《招魂》以蝮蛇蓁聚、封狐横行写四方险恶，警示魂魄勿往。《说文解字》《山海经》均有著录。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "蝮蛇",
+        "长虫"
+      ],
+      "source": "《楚辞·招魂》；《说文解字》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "animal-long"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "animal-chan",
+      "name": "蝉",
+      "type": "animal",
+      "headline": "蝉 · 鸣虫之属",
+      "body": "《荀子·大略》：「饮而不食者，蝉也。」",
+      "detail": "蝉为同翅目蝉科昆虫，幼虫栖土多年、蜕壳上树，成虫吸树汁、振翼而鸣；《大略》记蝉饮露不食，古人以蝉蜕喻高洁、以蝉鸣写夏景。《尔雅》《说文解字》均有著录。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "知了",
+        "蜩"
+      ],
+      "source": "《荀子·大略》；《尔雅》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "animal-li"
+      ],
       "longitude": null,
       "latitude": null
     }

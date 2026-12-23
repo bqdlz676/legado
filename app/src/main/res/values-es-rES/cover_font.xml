@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cover_author_large_size">Autor, fuente grande</string>
+    <string name="cover_author_small_size">Autor, fuente pequeña</string>
+    <string name="cover_custom_font_size">Tamaño de fuente personalizado</string>
+    <string name="cover_custom_font_size_summary">El tamaño grande y el pequeño comparten el mismo estándar; valores iguales muestran el mismo tamaño, y 100 % es el tamaño grande estándar. El tamaño pequeño se usa para textos más largos o filas posteriores; al desactivarlo se restaura el estilo de portada original.</string>
+    <string name="cover_font_config">Configuración predeterminada del estilo del título</string>
+    <string name="cover_font_select">Configuración de la fuente del título</string>
+    <string name="cover_title_large_size">Título, fuente grande</string>
+    <string name="cover_title_small_size">Título, fuente pequeña</string>
+</resources>

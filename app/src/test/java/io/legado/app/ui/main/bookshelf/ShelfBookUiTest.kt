@@ -89,10 +89,10 @@ class ShelfBookUiTest {
     }
 
     @Test
-    fun `状态机七态齐备，不允许空白态`() {
+    fun `状态机六态齐备，不允许空白态`() {
         val states = ShelfState.entries.map { it.name }.toSet()
         assertTrue(states.containsAll(listOf(
-            "CONTENT", "INIT_LOADING", "REFRESHING", "EMPTY",
+            "CONTENT", "INIT_LOADING", "EMPTY",
             "ERROR", "DISABLED", "OFFLINE",
         )))
     }

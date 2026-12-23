@@ -7,10 +7,9 @@
     <color name="ink_text_tertiary">#9B9687</color>
     <color name="ink_text_accent">#C23B2E</color>
     <color name="ink_brand_gold">#D4A54A</color>
+    <!-- 暖金基色派生半透明：#D4A54A + 0.55 alpha（前导 0x8C ≈ 140/255 = 0.549），无结果空态金点专用。区别于 ink_color_glow（0x4D/0.30 辉光）：同为暖金派生，但 alpha 口径与用途不同。 -->
+    <color name="ink_brand_gold_dim">#8CD4A54A</color>
     <color name="ink_brand_copper">#8B6914</color>
     <color name="ink_divider">#141A1410</color>
     <color name="ink_bg_overlay">#731A1410</color>
-    <color name="ink_color_link">#C23B2E</color>
-    <color name="ink_color_glow">#4DD4A54A</color>
-    <color name="ink_shelf_surface">#F4EDE0</color>
 </resources>

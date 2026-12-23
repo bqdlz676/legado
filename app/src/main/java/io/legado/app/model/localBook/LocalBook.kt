@@ -54,6 +54,7 @@ import io.legado.app.utils.isAbsUrl
 import io.legado.app.utils.isContentScheme
 import io.legado.app.utils.isDataUrl
 import io.legado.app.utils.printOnDebug
+import io.legado.app.utils.sanitizeBookFileName
 import kotlinx.coroutines.runBlocking
 import org.apache.commons.text.StringEscapeUtils
 import splitties.init.appCtx
@@ -163,24 +164,29 @@ object LocalBook {
     @Throws(TocEmptyException::class)
     fun getChapterList(book: Book): ArrayList<BookChapter> {
         val chapters = when {
+            // EPUB / UMD / PDF / Mobi：结构化目录走 `FormatTocBridge` 接线——原生 nav/toc、
+            // 书签大纲、TOC 子项优先；结构缺失回落各格式既有兜底路径，路线与原因记
+            // `FormatTocBridge.FormatTocReport`（trace 落 AppLog）。
             book.isEpub -> {
-                EpubFile.getChapterList(book)
+                FormatTocBridge.epub(book).first
             }
 
             book.isUmd -> {
-                UmdFile.getChapterList(book)
+                FormatTocBridge.umd(book).first
             }
 
             book.isPdf -> {
-                PdfFile.getChapterList(book)
+                FormatTocBridge.pdf(book).first
             }
 
             book.isMobi -> {
-                MobiFile.getChapterList(book)
+                FormatTocBridge.mobi(book).first
             }
 
+            // 本地 TXT：引擎分章为主路径，引擎不可用由桥接件回落老正则 `TextFile` 分章；
+            // 路线与差异归因见 `EngineChapterBridge.ChapterSplitReport`（trace 落 AppLog）。
             else -> {
-                TextFile.getChapterList(book)
+                EngineChapterBridge.split(book) { TextFile.getChapterList(book) }.first
             }
         }
         if (chapters.isEmpty()) {
@@ -536,6 +542,10 @@ object LocalBook {
             if (deleteOriginal) {
                 FileDoc.fromUri(book.getLocalUri(), false).delete()
             }
+            // 为何留痕：缓存/封面/原书清理失败原本不外抛，调用方感知不到残留；
+            // 按原口径不回滚、不改返回值，仅补 AppLog 记录，便于排查陈旧缓存与封面残留。
+        }.onFailure {
+            AppLog.put("清理本地书籍缓存/封面失败\n${book.name}\n${it.localizedMessage}", it)
         }
     }
 
@@ -578,23 +588,29 @@ object LocalBook {
             val treeUri = defaultBookTreeUri.toUri()
             return if (treeUri.isContentScheme()) {
                 val treeDoc = DocumentFile.fromTreeUri(appCtx, treeUri)
-                var doc = treeDoc!!.findFile(fileName)
+                    ?: throw SecurityException("请重新设置书籍保存位置\nPermission Denial")
+                // 归档条目名/在线文件名不可信：先净化（去路径分隔符、..、控制字符，保留扩展名）再落盘，
+                // 与本地 File 分支的 canonical 前缀守卫对齐，避免夹带路径段落到书目录之外。
+                val safeFileName = fileName.sanitizeBookFileName("book")
+                var doc = treeDoc.findFile(safeFileName)
                 if (doc == null) {
                     doc = treeDoc.createFile(
-                        FileUtils.getMimeType(fileName),
-                        fileName
+                        FileUtils.getMimeType(safeFileName),
+                        safeFileName
                     )
                         ?: throw SecurityException("请重新设置书籍保存位置\nPermission Denial")
                 }
-                withParserCacheInvalidated(doc.uri, fileName) {
-                    appCtx.contentResolver.openOutputStream(doc.uri)!!.use { oStream ->
+                withParserCacheInvalidated(doc.uri, safeFileName) {
+                    (appCtx.contentResolver.openOutputStream(doc.uri)
+                        ?: throw SecurityException("打开OutputStream失败")).use { oStream ->
                         it.copyTo(oStream)
                     }
                 }
                 doc.uri
             } else {
                 try {
-                    val treeFile = File(treeUri.path!!)
+                    val treePath = treeUri.path ?: throw NoBooksDirException()
+                    val treeFile = File(treePath)
                     val file = prepareLocalBookOutputFile(treeFile, fileName)
                     withParserCacheInvalidated(Uri.fromFile(file), fileName) {
                         FileOutputStream(file).use { oStream ->

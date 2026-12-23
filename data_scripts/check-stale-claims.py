@@ -161,7 +161,7 @@ def run(registry_path, root, out):
 
     if not symbols:
         out.append("REGISTRY-EMPTY 登记表为空：未登记任何已删除符号，本次不扫描（不报 PASS，防静默失效）。")
-        return 0, 0, 0
+        return 1, 0, 0, 0  # 第 1 元素 1 = 登记表空（判不了，主流程 rc=2 UNKNOWN）
 
     stale_registry = 0
     stale_claims = 0
@@ -203,7 +203,7 @@ def run(registry_path, root, out):
 
     out.append(f"SUMMARY registry-stale={stale_registry} stale-claim={stale_claims} history-marked-files={history_files} "
                f"registry-size={len(symbols)}（audit 级，退出码恒 0）")
-    return stale_registry, stale_claims, history_files
+    return 0, stale_registry, stale_claims, history_files
 
 
 # ---------- selftest ----------
@@ -299,13 +299,16 @@ def main():
         return selftest()
 
     out = []
-    stale_registry, stale_claims, _ = run(args.registry, args.root, out)
+    registry_empty, stale_registry, stale_claims, _ = run(args.registry, args.root, out)
     for line in out:
         print(line)
     # 检出登记表过期 / 陈旧口径即判红（rc=1）；只打印不进退出码等于把问题吞成 PASS。
     if stale_registry or stale_claims:
         print("STALE-CLAIMS: FAIL（登记表过期 %d 处 / 陈旧口径 %d 处）" % (stale_registry, stale_claims))
         return 1
+    if registry_empty:
+        print("STALE-CLAIMS: UNKNOWN（登记表为空，无已删除符号可核，证据面建不起来，不冒充 PASS）")
+        return 2
     return 0
 
 

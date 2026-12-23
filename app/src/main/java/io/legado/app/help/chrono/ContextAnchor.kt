@@ -109,6 +109,25 @@ object ContextAnchor {
     var state: String? = null
         private set
 
+    /**
+     * 气泡动作里用户主动选中的实体类型：person / place / relation；未选中为空串。
+     * 为什么挂在共享总线：地图选层、关系图立心、同名消歧都要读「当前选中的是谁」；
+     * 只把实体透传到目标页，回到阅读页后总线就丢失选中态，下游无法续接。
+     */
+    @Volatile
+    var selectedEntityKind: String = ""
+        private set
+
+    /** 选中实体主键（人物 CBDB / 人物库 id、地名主键；关系中心无主键为空串）；未选中为空串。 */
+    @Volatile
+    var selectedEntityId: String = ""
+        private set
+
+    /** 选中实体展示名；未选中为空串。 */
+    @Volatile
+    var selectedEntityName: String = ""
+        private set
+
     @Volatile
     private var listener: (() -> Unit)? = null
 
@@ -145,6 +164,30 @@ object ContextAnchor {
         this.range = range
         this.state = st
         candidateYears = listOf(range)
+        notifyChanged()
+    }
+
+    /**
+     * 气泡动作选中实体后写回共享总线（人物 / 地名 / 关系中心）。
+     * 入参先 trim 去空白；展示名为空不写入，按未选中清场，不冒充实体。主键可空（关系中心无主键）。
+     */
+    fun selectEntity(kind: String, id: String, name: String) {
+        val trimmedName = name.trim()
+        if (trimmedName.isEmpty()) {
+            clearSelection()
+            return
+        }
+        selectedEntityKind = kind.trim()
+        selectedEntityId = id.trim()
+        selectedEntityName = trimmedName
+        notifyChanged()
+    }
+
+    /** 清掉选中实体（换书 / 翻章 / 复位时调用）；年代锚点由 [reset] 另行清空。 */
+    fun clearSelection() {
+        selectedEntityKind = ""
+        selectedEntityId = ""
+        selectedEntityName = ""
         notifyChanged()
     }
 
@@ -190,6 +233,10 @@ object ContextAnchor {
         year = null
         range = null
         state = null
+        // 复位一并清掉选中实体，避免上一本书 / 上一章的人物或地名残留在总线上。
+        selectedEntityKind = ""
+        selectedEntityId = ""
+        selectedEntityName = ""
         notifyChanged()
     }
 
@@ -224,6 +271,10 @@ object ContextAnchor {
     fun setChapter(bookName: String?, chapterTitle: String?) {
         bookId = bookName.orEmpty()
         title = chapterTitle.orEmpty()
+        // 换章 / 换书后，上一章选中的人物 / 地名不再属于当前上下文，一并清掉。
+        selectedEntityKind = ""
+        selectedEntityId = ""
+        selectedEntityName = ""
         notifyChanged()
     }
 
@@ -249,14 +300,24 @@ object ContextAnchor {
         return Chronology.dynastyOf(v)
     }
 
+    /**
+     * 章节级锚定入口（流水线第一段）：正文 + 书名 → 年代锚点，写回共享总线并返回结果。
+     * 锚不到年代时返回 [EraAnchorResult.UNKNOWN]，不清空既有锚点、不猜年份；
+     * 「年代未定」文案由结果的 [EraAnchorResult.displayLabel] 出口给气泡 / 地图。
+     */
+    fun anchorChapter(text: String, bookTitle: String? = null, knownState: String? = null): EraAnchorResult {
+        val r = EraAnchor.anchor(text, bookTitle, knownState)
+        when {
+            r.year != null -> setYear(r.year, r.state ?: knownState)
+            r.range != null -> setYearRange(r.range, r.state ?: knownState)
+            // 年代未定：保留总线现状，不强写空区间，避免上一章锚点被误清
+        }
+        return r
+    }
+
     /** 从一段正文猜年代：先王公/年号，再人物/地名旁证，再干支；都没把握就留空。 */
     fun guessFromText(text: String, knownState: String? = null) {
-        if (text.isBlank()) return
-        val hit = Chronology.anchorFromText(text, knownState) ?: return
-        when {
-            hit.year != null -> setYear(hit.year, hit.state ?: knownState)
-            hit.from != null && hit.to != null -> setYearRange(hit.from..hit.to, hit.state ?: knownState)
-        }
+        anchorChapter(text, null, knownState)
     }
 
     // ---------- §一 全 app 唯一消歧入口 ----------

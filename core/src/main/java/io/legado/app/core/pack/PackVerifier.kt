@@ -69,6 +69,11 @@ class PackVerifier(
                 disk.delete(partPath)
                 return VerifyResult.Failure("成员路径非法：$member")
             }
+            // 成员类型拦截：脚本 / 可执行 / 归档类型不允许进数据包（两侧拦截，安装器解包时再兜一层）。
+            PackMemberPolicy.rejectReason(safe)?.let { reason ->
+                disk.delete(partPath)
+                return VerifyResult.Failure(reason)
+            }
             if (!disk.exists("$stagingDir/$safe")) {
                 disk.delete(partPath)
                 return VerifyResult.Failure("成员缺失：$member")

@@ -369,11 +369,15 @@
  "sources": [
   {
    "book": "史记",
-   "chapter": "晋世家"
+   "chapter": "晋世家",
+   "line": 1950,
+   "quote": "灭知伯"
   },
   {
    "book": "战国策",
-   "chapter": "赵策一"
+   "chapter": "赵策一",
+   "line": 106,
+   "quote": "攻赵襄主于晋阳"
   }
  ],
  "confidence": "high",

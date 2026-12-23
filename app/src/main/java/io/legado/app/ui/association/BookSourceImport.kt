@@ -4,6 +4,7 @@ import com.google.gson.JsonObject
 import io.legado.app.data.entities.BookSource
 import io.legado.app.data.entities.ReplaceRule
 import io.legado.app.exception.NoStackTraceException
+import io.legado.app.help.security.SourceImportGuard
 import io.legado.app.utils.GSON
 import io.legado.app.utils.fromJsonArray
 import io.legado.app.utils.fromJsonObject
@@ -90,10 +91,13 @@ internal fun parseBookSourceJson(
     allowSourceUrls: Boolean = true,
 ): BookSourceImportJson {
     val json = text.trim()
+    // R15 导入防线：体积上限硬拦；本地/内网/混淆脚本/危险 API/超长正则逐条告警留痕。
+    SourceImportGuard.auditText(json, "bookSource")
     return when {
         json.isJsonArray() -> {
             val sources = GSON.fromJsonArray<BookSource>(json).getOrThrow()
             sources.forEach { it.requireBookSourceUrl() }
+            SourceImportGuard.auditDuplicates(sources, "bookSource") { it.bookSourceUrl.orEmpty() }
             BookSourceImportJson.Sources(sources)
         }
 

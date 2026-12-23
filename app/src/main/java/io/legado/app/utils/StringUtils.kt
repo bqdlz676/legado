@@ -118,8 +118,7 @@ object StringUtils {
                 continue
             }
             //根据实际情况，过滤不需要转换的符号
-            //if (c[i] == 46) //半角点号，不转换
-            // continue;
+            // 半角点号不转换
 
             if (c[i].code in 33..126)
             //其他符号都转换为全角

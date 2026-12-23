@@ -132,7 +132,7 @@ class SourceImportFilterUiTest {
                     host.selection(true, false)
                     val preview = host.open(0, 1)
                     val edited = GSON.toJson(source(rss, url("auto-$rss/edited"), "Kept edit", "Wanted", ""))
-                    main { preview.binding.codeView.setText(edited) }
+                    main { preview.setCodeText(edited) }
                     onView(withId(R.id.menu_save)).inRoot(isDialog()).perform(click())
                     host.awaitReady()
                     host.query("Kept edit", 1)
@@ -218,7 +218,7 @@ class SourceImportFilterUiTest {
             main {
                 assertTrue(preview.currentOriginalCode().contains(candidateUrls[1]))
                 assertFalse(preview.currentOriginalCode().contains(candidateUrls[0]))
-                preview.binding.codeView.setText(edited)
+                preview.setCodeText(edited)
             }
             onView(withId(R.id.menu_save)).inRoot(isDialog()).perform(click())
             host.awaitReady()
@@ -232,7 +232,7 @@ class SourceImportFilterUiTest {
             val derivedPreview = host.open(0, 1)
             main {
                 assertTrue(derivedPreview.currentOriginalCode().contains("Edited-$id"))
-                assertTrue(derivedPreview.binding.codeView.text.toString().contains("Derived-$id"))
+                assertTrue(derivedPreview.currentDisplayedCode().contains("Derived-$id"))
                 derivedPreview.dismiss()
             }
             host.awaitReady()

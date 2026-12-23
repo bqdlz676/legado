@@ -13,7 +13,7 @@ import io.legado.app.ui.map.crossing.model.FactionRole
 import io.legado.app.ui.map.crossing.model.Geo
 import io.legado.app.ui.map.crossing.model.Intent
 import io.legado.app.ui.map.crossing.model.Morale
-import io.legado.app.ui.map.crossing.model.Relation
+import io.legado.app.ui.map.crossing.model.PivotEntry
 import io.legado.app.ui.map.crossing.model.TerrainDef
 import io.legado.app.ui.map.crossing.model.TerrainFocus
 import io.legado.app.ui.map.crossing.model.TurnSnapshot
@@ -53,7 +53,7 @@ enum class FireAttackRule(val label: String) {
  * @param moraleDrops 目标是否降一级士气；BACKFIRE 为 false
  * @param note 可读说明（风 / 温取值与裁决理由，进事件日志）
  */
-internal data class FireAttackOutcome(
+data class FireAttackOutcome(
     val rule: FireAttackRule,
     val damageFrac: Double,
     val moraleDrops: Boolean,
@@ -81,7 +81,10 @@ class CampaignController private constructor(
     val ownSideId: String,
 ) {
 
-    val corps: MutableList<Corps> = mutableListOf()
+    // 内部军册用可变表；对外只暴露只读 List，外部不能绕开控制器增删改 Corps，
+    // 快照 / 情报表 / 归属表的不变量不被旁路破坏。
+    private val _corps: MutableList<Corps> = mutableListOf()
+    val corps: List<Corps> get() = _corps
 
     var turn: Int = 0
         private set
@@ -90,8 +93,6 @@ class CampaignController private constructor(
     var status: BattleStatus = BattleStatus.ONGOING
         private set
     var winnerSide: String? = null
-        private set
-    var finishReason: String = ""
         private set
 
     private val firedEvents: MutableSet<Int> = mutableSetOf()
@@ -112,9 +113,26 @@ class CampaignController private constructor(
      * 使回滚后的归属与存档时刻一致，不被旧时间线的活军位置污染。
      */
     private val pointHolders: MutableMap<String, String> = mutableMapOf()
+
+    /**
+     * M9/GOTY-22：本回合各据守方裁决出的据点增益缓存（阵营 id → [StrongholdBonus.Bonus]）。
+     * 每回合由 [updateCaptureTracker] 与分支恢复路径刷新；只存纯防御系数与疲劳缓解量，
+     * 不改兵力、不回写 [pointHolders] / [captureHold] 两张表。
+     * 消费口（P3-17 已接通）：交战损耗经 [CombatResolver] 守方效率链叠乘防御系数；
+     * 疲劳缓解经 [MoraleSystem.advance] 疲劳通道合并。无据守 / 未达阈值时 helper 回落
+     * 1.0 / 0.0，控制器侧不另判。
+     */
+    internal val strongholdBonusBySide: MutableMap<String, StrongholdBonus.Bonus> = mutableMapOf()
     // B8R6：条目为结构化 EventEntry（阵营归属 + 文案）；脚本 / 结算类系统条目归属 NEUTRAL，
     // 军队自主行动条目经 logFor 按相对玩家阵营标注 FRIENDLY / ENEMY。
     private val _eventLog: MutableList<EventEntry> = mutableListOf()
+
+    /**
+     * 决策转折点台账（M4）：玩家手动覆盖意图逐条入账；规则裁决不入账。
+     * 同回合同 corps 重复覆盖只保留最终项（去重口径见 [recordPivot]）；随 [saveBranch] 快照、
+     * [restoreBranch] 归位。条目为不可变 [PivotEntry]，入账即拷贝，不持有可变引用。
+     */
+    private val pivots: MutableList<PivotEntry> = mutableListOf()
 
     /** 本回合每支军队的行军格数（士气推进消费）。 */
     private val marchCells: MutableMap<String, Int> = mutableMapOf()
@@ -175,6 +193,21 @@ class CampaignController private constructor(
     /** 风温归一告警：载入时一次性记录，供单测与壳层排查异常天气数据。 */
     private val weatherNotes: MutableList<String> = mutableListOf()
 
+    /**
+     * 外交关系状态（P2-11 子单 B）：构造期按既有静态 `definition.diplomacy` 经
+     * [DiplomacySystem.fromDefs] 播种；外交定义为空时回落 [DiplomacySystem.empty]，
+     * 与改前静态空盟友表逐字节等价（回归红线：既有战役 / 战力口径不得漂）。
+     *
+     * 卡 11 边界：不入快照、不进分支存档（存档格式变更另立单）；不新增构造函数参、不改既有
+     * 构造签名。状态为不可变对称关系表，命令转移时整体替换本成员，不回写旧实例。
+     * 为什么声明在 init 之前：Kotlin 按声明顺序初始化属性并穿插 init 块，构造期
+     * instantiateCorps → alliesOf/enemiesOf 会查这张表；只有先赋值才不是未初始化值（by lazy
+     * 的委托字段同样晚于 init，故不用 lazily）。
+     */
+    private var diplomacyState: DiplomacySystem.DiplomacyState =
+        if (definition.diplomacy.isEmpty()) DiplomacySystem.empty()
+        else DiplomacySystem.fromDefs(definition.diplomacy)
+
     init {
         val rawWind = definition.weather?.windMps
         val rawTemp = definition.weather?.temperatureC
@@ -196,6 +229,13 @@ class CampaignController private constructor(
     /** 测试 / 壳层口径出口：风温归一告警列表（只读）。 */
     internal fun weatherDiagnostics(): List<String> = weatherNotes.toList()
 
+    /**
+     * 最近一次火攻裁决结论（脚本事件 FIRE_ATTACK 与玩家命令共用写入）。
+     * 仅作诊断 / 单测逐字段核对用；不进分支存档、不上快照，null = 本战役尚未发生过火攻。
+     */
+    internal var lastFireAttackOutcome: FireAttackOutcome? = null
+        private set
+
     // ── 载入 ──────────────────────────────────────────────────
 
     private fun instantiateCorps() {
@@ -205,7 +245,7 @@ class CampaignController private constructor(
             val rawCell = projection.toCell(def.pos)
             // 防御兜底：初始坐标压到非渡口水面 / 超坡度格时，钳制到最近可通行邻格，避免开局即堵死。
             val cell = if (map.passable(rawCell, def.type)) rawCell else nearestPassable(rawCell, def.type)
-            corps += Corps(
+            _corps += Corps(
                 id = def.id,
                 name = def.name,
                 sideId = def.sideId,
@@ -280,7 +320,10 @@ class CampaignController private constructor(
 
         for (corps in ordered) {
             updateIntelligence(corps)
+            val override = overrides?.get(corps.id)
             val decision = resolveIntent(corps, overrides)
+            // M4：仅玩家手动覆盖入账；规则裁决路径 override 为 null，台账无新增。
+            if (override != null) recordPivot(corps, override)
             corps.intent = decision.intent
             val targetCell = decision.target ?: corps.target?.let { projection.toCell(it) }
             corps.route = planRoute(corps, decision.intent, targetCell)
@@ -289,7 +332,10 @@ class CampaignController private constructor(
         }
 
         for (corps in corps) {
-            val effect = MoraleSystem.advance(corps, marchCells[corps.id] ?: 0, dailyMaxCells(corps))
+            // P3-17：据点疲劳缓解量取本回合增益缓存；无据守 / 未达阈值回落 0.0，控制器不另判；
+            // 缓解在 MoraleSystem 内与行军 / 断粮疲劳合并并钳位，不出负疲劳、不动兵力。
+            val relief = strongholdBonusFor(corps.sideId)?.fatigueRelief ?: 0.0
+            val effect = MoraleSystem.advance(corps, marchCells[corps.id] ?: 0, dailyMaxCells(corps), relief)
             if (effect.disbanded) logFor(corps, "${corps.name} 士气溃散，解散退出战场")
             else if (effect.moraleDropped) logFor(corps, "${corps.name} 疲劳过重，士气下降一级")
         }
@@ -308,7 +354,8 @@ class CampaignController private constructor(
         if (outcome.finished) {
             status = outcome.status
             winnerSide = outcome.winnerSide
-            finishReason = outcome.reason
+            // 终局理由走事件日志通道（outcome.reason 入账后投影进快照 events），结算面板与
+            // 桥接层一律从该通道读取；控制器不另存一份只写不读的理由副本。
             log(outcome.reason)
         }
 
@@ -324,6 +371,96 @@ class CampaignController private constructor(
             guard++
         }
         return snapshots
+    }
+
+    /**
+     * 玩家主动下令火攻（GOTY-08-FIRE-COMMAND；玩法深度缺口：火攻原先只由脚本事件 FIRE_ATTACK 触发）。
+     *
+     * 裁决复用脚本事件同一套 [evaluateFireAttack]：按当前战役归一风速 / 气温出反噬 / 压制 / 蔓延
+     * 三态，折损与士气降级口径与 FIRE_ATTACK 事件完全一致；命令侧不另造天气倍率表。
+     *
+     * 与回合主循环解耦：本入口不推进回合、不改意图，只对目标军落一次火攻后果；按钮 / 手势等
+     * UI 接线另立单，本方法只做纯 JVM 裁决。基线模型无攻方 corps 字段，反噬是否伤及攻方
+     * 待攻方字段建模（见 [FireAttackRule.BACKFIRE] 注释），本入口不臆造攻方损失。
+     *
+     * @param targetId 被攻击 corps 的 id；null / 棋盘上不存在 / 已出局 → 记告警日志返回 null，不抛异常。
+     * @param eventFrac 命令体折损比例原始串（沿用脚本事件 value 口径：空白 / 非法 / 越界回落默认折损）；
+     *        null 走基础折损 [LOSS_FIRE_ATTACK]。
+     * @return 裁决结论；目标缺失或已失去作战能力时为 null。
+     */
+    fun issueFireAttack(targetId: String?, eventFrac: String? = null): FireAttackOutcome? {
+        val target = corps.firstOrNull { it.id == targetId }
+        if (target == null) {
+            // 边界：目标军 id 在棋盘上不存在；记告警不崩，口径与事件目标缺失守卫一致（applyEvent）。
+            log("命令「玩家火攻命令」：目标 ${targetId ?: "全局"} 缺失，火攻未生效")
+            return null
+        }
+        if (!target.alive) {
+            // 边界：目标已阵亡 / 出局，不再重复结算，口径与事件出局守卫一致。
+            log("命令「玩家火攻命令」：${target.name} 已失去作战能力，火攻未生效")
+            return null
+        }
+        return applyFireAttack(target, eventFrac, "命令", "玩家火攻命令")
+    }
+
+    /**
+     * 玩家主动下令外交（P2-11 子单 B；玩法深度缺口：盟友关系原先只由静态 JSON 声明，玩家无法缔盟 / 背盟）。
+     *
+     * 裁决复用纯函数层 [DiplomacySystem.applyCommand]：缔盟 / 背盟转移、重复结盟与非盟约背盟
+     * 拒绝、空侧 / 同方 / 未知阵营回落全部收口在该纯函数，控制器不另造关系表与拒绝规则。
+     *
+     * 与回合主循环解耦：本入口不推进回合、不改意图、不回写兵力 / 疲劳；仅当 `outcome.changed`
+     * 为 true 时把内部 [diplomacyState] 整体换成 `outcome.state`，拒绝 / 空操作路径状态不变。
+     * 可读条目记入既有事件日志通道（与 [issueFireAttack] 同记法）；结构化事件随返回结论上送，
+     * 供壳层 / 回放逐条对账。命令体只取 [DiplomacySystem.DiplomacyCommand.FormAlliance] /
+     * [DiplomacySystem.DiplomacyCommand.BreakAlliance]，不造新枚举档。
+     */
+    fun issueDiplomacyCommand(command: DiplomacySystem.DiplomacyCommand): DiplomacySystem.DiplomacyOutcome {
+        val outcome = DiplomacySystem.applyCommand(diplomacyState, command)
+        if (outcome.changed) {
+            diplomacyState = outcome.state
+        }
+        outcome.entries.forEach(::appendEntry)
+        return outcome
+    }
+
+    /**
+     * 侦察命令入口（P2-11 子单 C；只读裁决，不推进回合、不改意图、不回写疲劳 / 暴露、不落情报表）。
+     *
+     * 意图映射复用既有封闭枚举槽位 RAPID / FLANK（见 [ScoutIntel] 侦察槽位集合），不新增 SCOUT
+     * 档；视野半径、强度钳制、疲劳封顶、探测闸门全部收口在 [ScoutIntel]，控制器不另造半径表 /
+     * 强度表。疲劳与暴露姿态回写、情报表条目落地属后续接线单（与 ScoutIntel 层"状态回写属接线层"
+     * 注释口径一致；二阶影响：若在本入口直接回写疲劳，会绕过 MoraleSystem.advance 的行军 / 断粮
+     * 合并通道与回合级暴露复位，故先只出裁决结论）。
+     */
+
+    /**
+     * 某军当前回合有效侦察视野半径（格）；军册上不存在返回 null。
+     * 非侦察意图回落兵种基础视野，侦察意图按 ScoutIntel 系数外扩。
+     */
+    fun scoutVisionRadiusCellsFor(corpsId: String?): Int? {
+        val scout = corps.firstOrNull { it.id == corpsId } ?: return null
+        return ScoutIntel.scoutVisionRadiusCells(scout.type, scout.intent)
+    }
+
+    /**
+     * 敌情探测：以侦察军当前有效视野半径探测敌军；军册上缺侦察军 / 敌军返回 null。
+     * 超半径落 [ScoutIntel.ScoutContact.NotDetected]，不下发上次已知位置或推测方位。
+     */
+    fun probeEnemy(scoutId: String?, enemyId: String?): ScoutIntel.ScoutContact? {
+        val scout = corps.firstOrNull { it.id == scoutId } ?: return null
+        val enemy = corps.firstOrNull { it.id == enemyId } ?: return null
+        val radius = ScoutIntel.scoutVisionRadiusCells(scout.type, scout.intent)
+        return ScoutIntel.probeEnemy(scout.position, enemy.position, radius)
+    }
+
+    /**
+     * 侦察代价裁决（只读）：按侦察军当前疲劳与强度档出 [ScoutIntel.ScoutCost]；不回写疲劳 / 暴露。
+     * 强度钳 1..[ScoutIntel.MAX_SCOUT_INTENSITY]，结果疲劳钳到 [MoraleSystem.FATIGUE_MAX]。
+     */
+    fun scoutCostFor(corpsId: String?, intensity: Int): ScoutIntel.ScoutCost? {
+        val scout = corps.firstOrNull { it.id == corpsId } ?: return null
+        return ScoutIntel.scoutCost(scout.fatigue, intensity)
     }
 
     // ── 触发器 ────────────────────────────────────────────────
@@ -391,14 +528,9 @@ class CampaignController private constructor(
             // ── 事件型：火攻 / 攻城器械 / 中央突破 ────────────────────
             EventAction.FIRE_ATTACK -> {
                 // B12：火攻不再是固定三成五；按归一后的风速 / 气温裁决三态（蔓延 / 受控 / 反噬），
-                // 折损倍率与士气是否降级都由 [FireAttackOutcome] 收口。
-                val outcome = evaluateFireAttack(windMps, temperatureC, event.value)
-                val loss = target.strength * outcome.damageFrac
-                target.applyLoss(loss)
-                if (outcome.moraleDrops) target.morale = target.morale.downgrade()
-                val moralePart = if (outcome.moraleDrops) "士气下降" else "阵脚未乱"
-                log("事件「${event.reason}」：${label} 遭火攻（${outcome.rule.label}），" +
-                    "折损 ${loss.round1()}，$moralePart；${outcome.note}")
+                // 折损倍率与士气是否降级都由 [FireAttackOutcome] 收口。落地收口抽进 [applyFireAttack]，
+                // 供玩家主动下令走同一裁决，避免规则双份。
+                applyFireAttack(target, event.value, "事件", event.reason)
             }
             EventAction.SIEGE_ENGINE -> {
                 val frac = fracOf(event.value, LOSS_SIEGE_ENGINE)
@@ -467,9 +599,27 @@ class CampaignController private constructor(
         }
     }
 
+    /**
+     * 火攻裁决落地收口：脚本事件 FIRE_ATTACK 与玩家主动下令共用同一套裁决，
+     * 规则 / 折损 / 士气降级 / 日志口径不留双份；命令侧不新造天气倍率表。
+     *
+     * @param source 日志条目来源标注（"事件" / "命令"）；传 "事件" 时文案口径与原脚本分支逐字一致
+     * @param reason 事件 reason 或命令来源说明，进日志「」标注
+     */
+    private fun applyFireAttack(target: Corps, eventFrac: String?, source: String, reason: String): FireAttackOutcome {
+        val outcome = evaluateFireAttack(windMps, temperatureC, eventFrac)
+        val loss = target.strength * outcome.damageFrac
+        target.applyLoss(loss)
+        if (outcome.moraleDrops) target.morale = target.morale.downgrade()
+        val moralePart = if (outcome.moraleDrops) "士气下降" else "阵脚未乱"
+        log("$source「$reason」：${target.name} 遭火攻（${outcome.rule.label}），" +
+            "折损 ${loss.round1()}，$moralePart；${outcome.note}")
+        lastFireAttackOutcome = outcome
+        return outcome
+    }
+
     /** value 折损比例：空白 / 非法数字 / 越界回落到默认比例，不抛异常。 */
-    private fun fracOf(raw: String?, default: Double): Double =
-        raw?.toDoubleOrNull()?.coerceIn(0.0, 1.0) ?: default
+    private fun fracOf(raw: String?, default: Double): Double = parseFraction(raw, default)
 
     // ── 情报 / 意图 / 移动 / 遭遇 ─────────────────────────────
 
@@ -540,6 +690,29 @@ class CampaignController private constructor(
             supplyCells = allies.map { it.position },
         )
     }
+
+    /**
+     * 入账一条玩家手动覆盖（M4；internal 供同包单测直调去重口径）。规则裁决路径不调本方法，
+     * 故规则回合台账无新增。
+     *
+     * 去重口径：同回合同 corpsId 只留最终项——壳层可能在相邻两次下令间累积多次覆盖，
+     * 时间轴对同军同回合重复打点会让复盘误读为多个分叉；先移除旧条目再追加，保留最新 from/to 与目标。
+     */
+    internal fun recordPivot(corps: Corps, override: Intent) {
+        pivots.removeAll { it.turn == turn && it.corpsId == corps.id }
+        pivots += PivotEntry(
+            turn = turn,
+            corpsId = corps.id,
+            corpsName = corps.name,
+            fromIntent = corps.intent,
+            toIntent = override,
+            targetLat = corps.target?.lat,
+            targetLng = corps.target?.lng,
+        )
+    }
+
+    /** 测试口径出口：当前决策转折点台账（M4，只读拷贝）；生产代码不直接读本成员。 */
+    internal fun pivotLedger(): List<PivotEntry> = pivots.toList()
 
     private fun planRoute(corps: Corps, intent: Intent, target: io.legado.app.ui.map.crossing.model.Cell?): List<io.legado.app.ui.map.crossing.model.Cell> {
         // 每回合先清零降级标志：上一回合的侧翼降级不得串到本回合的其它意图（HOLD / ADVANCE 等）；
@@ -614,7 +787,16 @@ class CampaignController private constructor(
 
         val ambushed = corps.intent == Intent.AMBUSH && !corps.exposed
         val highGroundDef = target.highGround
-        val outcome = CombatResolver.resolve(corps, target, ambushed, highGroundDef)
+        // 五参重载：守方据守地形取其当前格面类别（山地/丘陵抬高守方效率）；兵种相克、临战士气、
+        // 断粮惩罚三类系数由 resolver 从双方 Corps 自身读数叠乘，控制器不另传。伏击 ×2.0、高地 ×1.5
+        // 既有倍率不变。适用条件：仅遭遇战结算；守方已站定的格面即其据守地形，退却落点另行移动。
+        // P3-17：守方据点防御系数取本回合增益缓存（上一回合末投影）；无据守 / 未达阈值时 helper 已
+        // 回落 1.0，控制器不另判；系数只叠入守方效率链，不改兵力。
+        val defenderBonus = strongholdBonusFor(target.sideId)
+        val outcome = CombatResolver.resolve(
+            corps, target, ambushed, highGroundDef, map.kindAt(target.position),
+            defenderBonus?.defenseCoefficient ?: 1.0,
+        )
 
         corps.applyLoss(outcome.attackerLoss)
         target.applyLoss(outcome.defenderLoss)
@@ -677,11 +859,14 @@ class CampaignController private constructor(
     private fun updateCaptureTracker() {
         // 归属表先清空再按本回合活军位置重算：据点易主后旧持有者不得在表中残留为死条目。
         pointHolders.clear()
+        // 增益缓存随归属表一并清空：无胜利点 / 无人占据时不得残留上一回合的据点裁决。
+        strongholdBonusBySide.clear()
         val point = definition.victory.point ?: return
         val key = pointKey(point)
         val holder = corps.any { it.sideId == definition.victory.side && it.combatReady() && nearPoint(it.latLng, point) }
         captureHold[key] = if (holder) (captureHold[key] ?: 0) + 1 else 0
         pointHolders.putAll(buildPointHolders())
+        refreshStrongholdBonuses()
     }
 
     /**
@@ -697,17 +882,50 @@ class CampaignController private constructor(
         return holder?.let { mapOf(pointKey(point) to it.sideId) } ?: emptyMap()
     }
 
-    /** 与 [sideId] 结盟的阵营 id 集合（diplomacy ALLIED 对的另一方）；sideId 为 null 时返回空集。 */
+    /** 与 [sideId] 结盟的阵营 id 集合（当前外交状态 ALLIED 对的另一方；含命令动态转移后的盟约）；sideId 为 null 时返回空集。 */
     private fun alliedSidesWith(sideId: String?): Set<String> {
-        val target = sideId ?: return emptySet()
-        return definition.diplomacy
-            .filter { it.relation == Relation.ALLIED && (it.a == target || it.b == target) }
-            .map { if (it.a == target) it.b else it.a }
-            .toSet()
+        if (sideId == null) return emptySet()
+        return diplomacyState.alliesOf(sideId)
     }
 
     private fun pointKey(point: Geo): String =
         "${"%.4f".format(point.lng)},${"%.4f".format(point.lat)}"
+
+    /**
+     * 把「据点归属 × 连续据守计数」投影成 [StrongholdBonus.StrongholdFact] 并逐方裁决入缓存。
+     *
+     * 口径：
+     * - 据守回合数读 [captureHold]（缺条 0）；归属读 [pointHolders]；与 VictoryChecker 取参同源，
+     *   不从军位临时现算，保证回档后裁决与存档时刻一致。
+     * - [StrongholdBonus.StrongholdFact.isStronghold]：基线 crossing 胜利点无关隘 / 要塞类型字段，
+     *   当前按地形关隘格 [TerrainMap.chokeCells] 置位；野地传 false。点位类型源（胜利点配置 /
+     *   FieldMarks 对账）落地后只替换 [pointIsStronghold] 判定，本投影与裁决链路不动。
+     * - 纯投影：本函数不改两张据点表；事实表为只读快照；回落无增益由 helper 收口（1.0 / 0.0）。
+     */
+    private fun refreshStrongholdBonuses() {
+        val point = definition.victory.point ?: return
+        val facts = pointHolders.map { (key, holder) ->
+            StrongholdBonus.StrongholdFact(
+                pointKey = key,
+                holderSideId = holder,
+                holdRounds = captureHold[key] ?: 0,
+                isStronghold = pointIsStronghold(point),
+            )
+        }
+        pointHolders.values.toSet().forEach { holder ->
+            strongholdBonusBySide[holder] = StrongholdBonus.evaluate(facts, holder)
+        }
+    }
+
+    /** 胜利点落点是否落在地形关隘格上（M9 据点分类闸门；口径见 [refreshStrongholdBonuses]）。 */
+    private fun pointIsStronghold(point: Geo): Boolean {
+        val cell = projection.toCell(point)
+        return map.chokeCells.contains(cell)
+    }
+
+    /** 读取某阵营本回合据点增益；无据守 / 未达阈值时 helper 回落无增益（系数 1.0、缓解 0.0）。 */
+    internal fun strongholdBonusFor(sideId: String?): StrongholdBonus.Bonus? =
+        sideId?.let { strongholdBonusBySide[it] }
 
     fun snapshot(): TurnSnapshot {
         // 情报雾（F8）：只有"本方军 / 盟友"或"被任一可见本方军看到"的敌方军才算 observed；
@@ -735,6 +953,13 @@ class CampaignController private constructor(
             }
             c.toView(observed = seen, report = report, emitGeo = emitGeo, blurRoute = !seen)
         }
+        // M4：台账条目按既有情报掩码闸门投影——未观测敌军的意图 / 目标点随 CorpsView 一并置 null，
+        // 名称 / id 作为存在性线索保留；可见性判定与本方法 corps 视图同源，不另建视野判断。
+        val pivotViews = pivots.map { p ->
+            val c = corps.firstOrNull { it.id == p.corpsId }
+            val seen = c != null && (isFriendlySide(playerSide, c.sideId) || c.id in observedIds)
+            if (seen) p else p.copy(fromIntent = null, toIntent = null, targetLat = null, targetLng = null)
+        }
         return TurnSnapshot(
             turn = turn,
             elapsedDays = elapsedDays,
@@ -742,8 +967,59 @@ class CampaignController private constructor(
             winnerSide = winnerSide,
             corps = views,
             events = _eventLog.takeLast(LOG_TAIL),
+            pivots = pivotViews,
         )
     }
+
+    // ── 23 胜利进度只读投影（P1-7 战后结算取参）────────────────────────
+
+    /**
+     * 把控制器内部 [VictoryProgress.project] 的八项入参池按当前事实组装成一份只读进度投影，
+     * 供壳层战后结算弹层读取；本方法不做终局裁决，胜负档位 / 胜者只透传末份快照。
+     *
+     * 只读约定：据点表经 [toMap] 拷贝后入投影，投影层仅持只读引用；不回写 [captureHold] /
+     * [pointHolders]，不改 [status] / [winnerSide]，快照结构与既有判定口径一律不动。
+     */
+    fun victoryProgressNow(): VictoryProgress.ProgressProjection = VictoryProgress.project(
+        def = definition.victory,
+        corps = corps,
+        turn = turn,
+        duration = definition.duration,
+        captureHoldTurns = captureHold.toMap(),
+        pointHolders = pointHolders.toMap(),
+        alliedSideIds = alliedSidesWith(definition.victory.side),
+        snapshot = snapshot(),
+    )
+
+    // ── P3-19 回合预算报告只读上报（CrossingBudget 派生读数）─────────────────
+
+    /**
+     * 按本回合快照派生一份活栈对象 / 条目预算报告，供壳层对照 MAP-EXIST-01 口径出预算标记。
+     *
+     * 只读约定：报告由 [CrossingBudget.analyze] 对当前 [snapshot] 纯计数得出，本方法不写任何内部状态、
+     * 不改 [TurnSnapshot] 结构；预算报告是派生读数，不进存档 / 分支对比链。阈值 12/12/96 沿用核算器
+     * CrossingBudget 口径，超限只出标记 / 标签，核算器不替渲染层做取舍。
+     */
+    fun budgetReportNow(): CrossingBudget.CrossingBudgetReport = CrossingBudget.analyze(snapshot())
+
+    /**
+     * 据点据守回合表只读拷贝（key = 据点标识）；壳层取参旁路，回写只走控制器内部链路。
+     * 用 toMutableMap 而非 toMap：空表 / 单条时 toMap 返回不可变单例，外部按「独立拷贝」口径
+     * 强转 MutableMap 写回会抛 ClassCastException 或 UnsupportedOperationException；可变副本按表长同口径。
+     */
+    val captureHoldView: Map<String, Int> get() = captureHold.toMutableMap()
+
+    /** 据点当前占据方表只读拷贝（key = 据点标识，value = 占据方 sideId）；拷贝隔离口径同 [captureHoldView]。 */
+    val pointHoldersView: Map<String, String> get() = pointHolders.toMutableMap()
+
+    /**
+     * 与胜利方结盟的阵营 id 只读拷贝（独立集合，外部强转 MutableSet 改写不污染内部盟友表）；胜利方缺失回落空集。
+     * 用 toMutableSet 而非 toSet：零 / 单元素时 toSet 返回不可变单例，外部强转写回会抛 UnsupportedOperationException。
+     */
+    val alliedSideIdsView: Set<String> get() = alliedSidesWith(definition.victory.side).toMutableSet()
+
+    /** 当前外交状态下与胜利方结盟的阵营 id 只读拷贝（含命令动态转移后的盟约；独立集合，外部改写不污染内部状态）；胜利方缺失回落空集。 */
+    val diplomacyAlliesView: Set<String> get() = diplomacyState.alliesOf(definition.victory.side).toMutableSet()
 
     /**
      * 汇总本方 / 盟友观察者对目标军的最新目睹 / 接触报告（B9）；从未目睹返回 null。
@@ -771,12 +1047,13 @@ class CampaignController private constructor(
         captureHold = captureHold.toMap(),
         pointHolders = pointHolders.toMap(),
         eventLog = _eventLog.toList(),
+        pivots = pivots.toList(),
     )
 
     /** 恢复分支：时间 / 兵力 / 已触发事件一并回滚；状态重置为进行中。 */
     fun restoreBranch(branch: BranchSnapshot) {
-        corps.clear()
-        corps += branch.corps.map { it.copy() }
+        _corps.clear()
+        _corps += branch.corps.map { it.copy() }
         turn = branch.turn
         elapsedDays = branch.elapsedDays
         firedEvents.clear()
@@ -789,6 +1066,9 @@ class CampaignController private constructor(
         // 兵力 / 归属 / 回合对不上）。恢复路径末尾另补一条「已恢复分支存档」系统行，不在本表内。
         _eventLog.clear()
         _eventLog += branch.eventLog
+        // M4：决策转折点台账随存档整表回滚；先清空运行态台账再回写快照，被丢弃时间线的转折不残留。
+        pivots.clear()
+        pivots += branch.pivots
         // B9：情报随存档回滚——按恢复后的军位重新播种决策层情报；视图目睹记录清空，需重新侦察。
         // 存档兼容（DoD-4）：旧版 BranchSnapshot 不含任何情报表字段（情报是可由军位重建的派生状态），
         // 此处一律重建而非读取存档；空军队 / 缺字段旧档循环自然空转，降级为"位置未知"，不抛异常。
@@ -809,7 +1089,6 @@ class CampaignController private constructor(
         }
         status = BattleStatus.ONGOING
         winnerSide = null
-        finishReason = ""
         log("已恢复分支存档（第 $turn 回合）")
     }
 
@@ -843,15 +1122,14 @@ class CampaignController private constructor(
     // 适用条件：入参是被审视的那支部队自身，全集一律取成员 corps。
     private fun enemiesOf(self: Corps): List<Corps> =
         corps.filter {
-            it.id != self.id && it.sideId != self.sideId &&
-                it.sideId !in alliedSidesWith(self.sideId) && it.combatReady()
+            it.id != self.id &&
+                diplomacyState.shouldSettleDamage(self.sideId, it.sideId) && it.combatReady()
         }
 
     private fun alliesOf(self: Corps): List<Corps> =
         corps.filter {
             it.id != self.id &&
-                (it.sideId == self.sideId || it.sideId in alliedSidesWith(self.sideId)) &&
-                it.combatReady()
+                !diplomacyState.shouldSettleDamage(self.sideId, it.sideId) && it.combatReady()
         }
 
     /** 测试口径出口：同包单测直接断言敌 / 友集合划分；生产代码一律走私有 [enemiesOf] / [alliesOf]。 */
@@ -920,7 +1198,7 @@ class CampaignController private constructor(
      */
     private fun isFriendlySide(side: String?, otherSide: String?): Boolean =
         side != null && otherSide != null &&
-            (side == otherSide || otherSide in alliedSidesWith(side))
+            (side == otherSide || diplomacyState.isAllied(side, otherSide))
 
     private fun dailyMaxCells(corps: Corps): Int {
         val kind = map.kindAt(corps.position)
@@ -973,7 +1251,8 @@ class CampaignController private constructor(
      *        且 report 为空跳过绘子（壳层门控属交接项）；禁止此处回填 [latLng] 真实坐标。
      * @param blurRoute 为 true 时清空规划路线 / 降级标识，并掩码敌方意图与目标点：未观测敌军的
      *        行军计划、决策意图、objective 方位都属机密，不随位置一起下发；意图置 null（未知态）、
-     *        目标点置 null，不以缺省意图或假坐标冒充情报。判定「未观测」沿用 [snapshot] 单一闸门
+     *        目标点置 null，不以缺省意图或假坐标冒充情报。补给等级 / 断粮回合数同属后勤机密，
+     *        高地为位置派生姿态，一并掩码（见下文字段）。判定「未观测」沿用 [snapshot] 单一闸门
      *        （`observed` / `blurRoute` 同源），本方法不另建视野判断。
      */
     private fun Corps.toView(
@@ -1005,6 +1284,14 @@ class CampaignController private constructor(
         routeDegraded = if (blurRoute) false else routeDegraded,
         // B10：暴露姿态同属回合级决策信息，未观测敌军掩码为 false，不下发真实暴露状态。
         exposed = if (blurRoute) false else exposed,
+        // 补给等级 0..5（解析层 SUPPLY_FULL=5 钳制，运行态只递减）；投影再兜底钳一次，
+        // 防止内部态越界把壳层详情卡带出等级表外。未观测敌军后勤机密随意图一并掩码为 null，
+        // 不以 0 冒充断粮，避免从缺省值反推敌方补给。
+        supply = if (blurRoute) null else supply.coerceIn(0, 5),
+        // 断粮连续回合数：未观测与 [supply] 同源掩码为 null；可观测方如实透出运行态计数。
+        supplyCutTurns = if (blurRoute) null else supplyCutTurns,
+        // 高地是位置派生地形姿态：未观测敌军位置已掩码，标志随位置一并掩码为 false。
+        highGround = if (blurRoute) false else highGround,
     )
 
     /**
@@ -1021,8 +1308,11 @@ class CampaignController private constructor(
      */
     private fun restorePointHolders(holders: Map<String, String>, holdCounts: Map<String, Int>) {
         pointHolders.clear()
+        // 增益缓存随归属表回档一并清空：恢复后按存档时刻的归属 / 计数重裁，不带旧时间线残留。
+        strongholdBonusBySide.clear()
         if (holders.isNotEmpty()) {
             pointHolders.putAll(holders)
+            refreshStrongholdBonuses()
             return
         }
         val rebuilt = buildPointHolders()
@@ -1031,6 +1321,7 @@ class CampaignController private constructor(
         if (holdCounts.isEmpty()) {
             rebuilt.forEach { (key, _) -> captureHold[key] = 1 }
         }
+        refreshStrongholdBonuses()
     }
 
     companion object {
@@ -1112,8 +1403,8 @@ class CampaignController private constructor(
             return raw.coerceIn(TEMP_MIN_C, TEMP_MAX_C)
         }
 
-        /** 事件 value 折损比例：空白 / 非法数字 / 越界回落到默认比例，不抛异常。 */
-        private fun fireFrac(raw: String?, default: Double): Double =
+        /** 事件 value 折损比例：空白 / 非法数字 / 越界回落到默认比例，不抛异常；实例 fracOf 与火攻裁决共用本口径。 */
+        internal fun parseFraction(raw: String?, default: Double): Double =
             raw?.toDoubleOrNull()?.coerceIn(0.0, 1.0) ?: default
 
         /**
@@ -1149,7 +1440,7 @@ class CampaignController private constructor(
                 FireAttackRule.CONTAINED -> 1.0
                 FireAttackRule.BACKFIRE -> FIRE_BACKFIRE_MULT
             }
-            val frac = fireFrac(eventFrac, baseFrac)
+            val frac = parseFraction(eventFrac, baseFrac)
             val damageFrac = (frac * ruleMult * tempMult).coerceIn(0.0, 1.0)
             val moraleDrops = rule != FireAttackRule.BACKFIRE
             val note = "风速 ${windMps} m/s，气温 ${temperatureC}℃"
@@ -1335,8 +1626,88 @@ class CampaignController private constructor(
             return CampaignController(emptyDef, raster, projection, map, pathfinder, ownSideId ?: "own")
         }
 
-        /** 内置演示：四渡赤水。 */
-        fun demo(): CampaignController = load(DemoCampaigns.CHISHUI_JSON)
+        /**
+         * 内置演示战役的静态装配快照：定义 / 栅格 / 投影 / 地形 / 寻路都是战役常量，构造后永不改写。
+         * 懒加载一次后跨控制器共享。为什么共享：bench 主循环每个计时步都会 `demo()` 一支新控制器，
+         * 原链路每次重跑 Gson 解析 + 32×32 全格渡口 / 关隘扫描；这些只读静态量重复分配是纯浪费。
+         * 共享边界：下列对象全部不可变只读；军队 / 情报 / 日志 / 归属表等运行态仍由每个控制器自建，
+         * 多控制器之间互不污染，step 语义与逐支新建完全一致。
+         */
+        private class DemoStatic(
+            val definition: CampaignDefinition,
+            val raster: HeightRaster,
+            val projection: GeoProjection,
+            val map: TerrainMap,
+            val pathfinder: Pathfinder,
+            val ownSideId: String,
+        )
+
+        @Volatile
+        private var demoStaticCache: DemoStatic? = null
+
+        private fun demoStatic(): DemoStatic {
+            demoStaticCache?.let { return it }
+            synchronized(this) {
+                demoStaticCache?.let { return it }
+                val built = buildDemoStatic()
+                demoStaticCache = built
+                return built
+            }
+        }
+
+        /** 演示静态装配：链路与 [assemble] / [resolveHeightMap] 一一对应；异常回落降级空战场（同 [load] 兜底）。 */
+        private fun buildDemoStatic(): DemoStatic {
+            assemblyFault?.let { throw it }
+            return try {
+                val parsed = CampaignJsonParser.parse(DemoCampaigns.CHISHUI_JSON)
+                val (resolvedDef, effectiveRaster) = resolveHeightMap(parsed)
+                val projection = GeoProjection(resolvedDef.focus, GRID_N)
+                val map = TerrainMap(
+                    raster = effectiveRaster,
+                    projection = projection,
+                    rivers = resolvedDef.terrain.rivers,
+                    ridges = resolvedDef.terrain.ridges,
+                )
+                val pathfinder = Pathfinder(map, resolvedDef.weather?.condition)
+                val fallbackSide = resolvedDef.armies.firstOrNull()?.sideId
+                    ?: resolvedDef.sides.firstOrNull()?.id ?: "own"
+                DemoStatic(resolvedDef, effectiveRaster, projection, map, pathfinder, fallbackSide)
+            } catch (t: Throwable) {
+                // 与 [load] 顶层兜底同一口径：装配异常回落降级空战场，不穿透到壳层；静态缓存内只挂不可变降级件。
+                val baseDefinition = CampaignJsonParser.degradedFallback()
+                val degradedDef = baseDefinition.copy(
+                    degraded = true,
+                    warnings = baseDefinition.warnings +
+                        "演示战役装配失败：${t.javaClass.simpleName}，已进入空战场降级态",
+                )
+                val emptyDef = degradedDef.copy(
+                    focus = TerrainFocus(Geo(0.0, 0.0), 50.0),
+                    sides = emptyList(),
+                    diplomacy = emptyList(),
+                    armies = emptyList(),
+                    events = emptyList(),
+                    terrain = TerrainDef(procedural = true, ridges = emptyList(), rivers = emptyList()),
+                    weather = null,
+                )
+                val raster = HeightRaster.synthetic(seed = SEED_FALLBACK, gridN = GRID_N, degraded = true)
+                val projection = GeoProjection(emptyDef.focus, GRID_N)
+                val map = TerrainMap(
+                    raster = raster,
+                    projection = projection,
+                    rivers = emptyList(),
+                    ridges = emptyList(),
+                )
+                val pathfinder = Pathfinder(map, null)
+                DemoStatic(emptyDef, raster, projection, map, pathfinder, "own")
+            }
+        }
+
+        /** 内置演示：四渡赤水。静态只读装配跨调用复用，运行态每支控制器独立。 */
+        fun demo(): CampaignController {
+            val s = demoStatic()
+            return CampaignController(s.definition, s.raster, s.projection, s.map, s.pathfinder, s.ownSideId)
+                .also { it.heightMapRaster = null }
+        }
 
         private const val SEED_FALLBACK: Long = 42L
     }

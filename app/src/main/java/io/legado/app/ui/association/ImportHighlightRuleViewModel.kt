@@ -1,5 +1,7 @@
 package io.legado.app.ui.association
 
+import io.legado.app.utils.UserErrorFormatter
+
 import android.app.Application
 import androidx.core.net.toUri
 import androidx.lifecycle.MutableLiveData
@@ -11,6 +13,7 @@ import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.HighlightRule
 import io.legado.app.data.entities.HighlightRuleFile
+import io.legado.app.help.security.SourceImportGuard
 import io.legado.app.model.ReadBook
 import io.legado.app.utils.GSON
 import io.legado.app.utils.GSONStrict
@@ -31,6 +34,7 @@ internal data class HighlightRuleImportItem(
 )
 
 internal fun parseHighlightRuleFile(text: String): List<HighlightRule> {
+    SourceImportGuard.auditText(text, "highlightRule")
     val parsed = GSONStrict.fromJsonObject<JsonElement>(text).getOrThrow()
     val root = if (parsed.isJsonArray) {
         parsed.asJsonArray.forEach { element ->
@@ -178,9 +182,7 @@ class ImportHighlightRuleViewModel(app: Application) : BaseViewModel(app) {
         execute {
             appDb.highlightRuleDao.importRules(selected)
         }.onError {
-            errorLiveData.postValue(
-                it.localizedMessage ?: context.getString(R.string.unknown_error)
-            )
+            errorLiveData.postValue(UserErrorFormatter.message(context, it))
             importingLiveData.postValue(false)
         }.onSuccess {
             ReadBook.upHighlightRules()

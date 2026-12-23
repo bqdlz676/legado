@@ -1,33 +1,26 @@
 package io.legado.app.ui.book.read.config
 
-import android.content.Context
 import android.os.Bundle
-import android.view.MenuItem
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.RadioButton
-import androidx.appcompat.widget.Toolbar
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
 import io.legado.app.R
 import io.legado.app.base.BaseDialogFragment
-import io.legado.app.base.adapter.ItemViewHolder
-import io.legado.app.base.adapter.RecyclerAdapter
 import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.HttpTTS
-import io.legado.app.databinding.DialogEditTextBinding
-import io.legado.app.databinding.DialogRecyclerViewBinding
-import io.legado.app.databinding.ItemHttpTtsBinding
-import io.legado.app.help.DirectLinkUpload
 import io.legado.app.help.SourceSharePassphrase
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.source.clearSharedGlobalState
 import io.legado.app.lib.dialogs.SelectItem
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.dialogs.sourceSharePassphraseButton
-import io.legado.app.lib.theme.primaryColor
 import io.legado.app.model.ReadAloud
 import io.legado.app.model.ReadBook
 import io.legado.app.ui.association.ImportHttpTtsDialog
@@ -36,20 +29,15 @@ import io.legado.app.ui.login.SourceLoginActivity
 import io.legado.app.utils.ACache
 import io.legado.app.utils.FileUtils
 import io.legado.app.utils.GSON
-import io.legado.app.utils.applyTint
 import io.legado.app.utils.fromJsonObject
-import io.legado.app.utils.gone
 import io.legado.app.utils.isAbsUrl
 import io.legado.app.utils.isJsonObject
 import io.legado.app.utils.sendToClip
-import io.legado.app.utils.setEdgeEffectColor
-import io.legado.app.utils.setLayout
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.splitNotBlank
 import io.legado.app.utils.startActivity
 import io.legado.app.utils.toastOnUi
-import io.legado.app.utils.viewbindingdelegate.viewBinding
-import io.legado.app.utils.visible
+import io.legado.app.utils.setLayout
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.conflate
@@ -66,19 +54,20 @@ internal fun HttpTTS.shouldOpenLoginOnSelection(): Boolean {
 }
 
 /**
- * tts引擎管理
+ * tts 引擎管理（旧 `dialog_recycler_view.xml` / `ItemHttpTtsBinding` 链已替换为
+ * Compose [SpeakEnginePanel]）。
+ *
+ * 对外口径保留：系统默认 + 系统引擎 + HttpTTS 条目单选；本书落 `ReadBook.book.ttsEngine`、
+ * 通用落 `AppConfig.ttsEngine`；新增 / 编辑 / 删除 / 本地导入 / 网络导入 / 导出单条 /
+ * 导出全部 / 清缓存 / 登录跳转动作链不变；[CallBack.upSpeakEngineSummary] 回调时机不变。
  */
-class SpeakEngineDialog() : BaseDialogFragment(R.layout.dialog_recycler_view),
-    Toolbar.OnMenuItemClickListener {
+class SpeakEngineDialog() : BaseDialogFragment(R.layout.dialog_recycler_view) {
 
-    private val binding by viewBinding(DialogRecyclerViewBinding::bind)
     private val viewModel: SpeakEngineViewModel by viewModels()
-    private val ttsUrlKey = "ttsUrlKey"
-    private val adapter by lazy { Adapter(requireContext()) }
     private var ttsEngine: String? = ReadAloud.ttsEngine
-    private val sysTtsViews = arrayListOf<RadioButton>()
+    private val ttsUrlKey = "ttsUrlKey"
     private val callBack: CallBack? get() = parentFragment as? CallBack
-    private var currentSelect = -1
+
     private val importDocResult = registerForActivityResult(HandleFileContract()) {
         it.uri?.let { uri ->
             showDialogFragment(ImportHttpTtsDialog(uri.toString()))
@@ -89,14 +78,14 @@ class SpeakEngineDialog() : BaseDialogFragment(R.layout.dialog_recycler_view),
             val url = uri.toString()
             alert(R.string.export_success) {
                 if (url.isAbsUrl()) {
-                    setMessage(DirectLinkUpload.getSummary())
+                    setMessage(io.legado.app.help.DirectLinkUpload.getSummary())
                     sourceSharePassphraseButton(
                         layoutInflater,
                         url,
                         SourceSharePassphrase.Type.TTS_RULE,
                     )
                 }
-                val alertBinding = DialogEditTextBinding.inflate(layoutInflater).apply {
+                val alertBinding = io.legado.app.databinding.DialogEditTextBinding.inflate(layoutInflater).apply {
                     editView.hint = getString(R.string.path)
                     editView.setText(url)
                 }
@@ -113,129 +102,146 @@ class SpeakEngineDialog() : BaseDialogFragment(R.layout.dialog_recycler_view),
         setLayout(ViewGroup.LayoutParams.MATCH_PARENT, 0.9f)
     }
 
+    // 旧 ToolBar + RecyclerView + 适配器 View 树已由 ComposeView 替换，无遗留初始化；
+    // 抽象成员仍需实现以闭合 BaseDialogFragment 契约。
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
-        initView()
-        initMenu()
-        initData()
     }
 
-    private fun initView() = binding.run {
-        toolBar.setBackgroundColor(primaryColor)
-        toolBar.setTitle(R.string.speak_engine)
-        recyclerView.setEdgeEffectColor(primaryColor)
-        recyclerView.layoutManager = LinearLayoutManager(requireContext())
-        recyclerView.adapter = adapter
-        adapter.addHeaderView {
-            ItemHttpTtsBinding.inflate(layoutInflater, recyclerView, false).apply {
-                sysTtsViews.add(cbName)
-                ivEdit.gone()
-                ivMenuDelete.gone()
-                labelSys.visible()
-                cbName.text = "系统默认"
-                cbName.tag = ""
-                cbName.isChecked = ttsEngine == null || ttsEngine!!.isJsonObject()
-                        && GSON.fromJsonObject<SelectItem<String>>(ttsEngine)
-                    .getOrNull()?.value.isNullOrEmpty()
-                cbName.setOnClickListener {
-                    upTts(GSON.toJson(SelectItem("系统默认", "")))
-                }
-            }
-        }
-        viewModel.sysEngines.forEach { engine ->
-            adapter.addHeaderView {
-                ItemHttpTtsBinding.inflate(layoutInflater, recyclerView, false).apply {
-                    sysTtsViews.add(cbName)
-                    ivEdit.gone()
-                    ivMenuDelete.gone()
-                    labelSys.visible()
-                    cbName.text = engine.label
-                    cbName.tag = engine.name
-                    cbName.isChecked = GSON.fromJsonObject<SelectItem<String>>(ttsEngine)
-                        .getOrNull()?.value == cbName.tag
-                    cbName.setOnClickListener {
-                        upTts(GSON.toJson(SelectItem(engine.label, engine.name)))
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        val view = ComposeView(requireContext())
+        view.setContent {
+            var httpTtsList by remember { mutableStateOf<List<HttpTTS>>(emptyList()) }
+            var selectedTts by remember { mutableStateOf(ttsEngine) }
+
+            androidx.compose.runtime.LaunchedEffect(Unit) {
+                appDb.httpTTSDao.flowAll()
+                    .catch {
+                        AppLog.put("朗读引擎界面获取数据失败\n${it.localizedMessage}", it)
                     }
-                }
+                    .flowOn(IO)
+                    .conflate()
+                    .collect { httpTtsList = it }
             }
+
+            // 条目映射只随 HTTP 引擎表 / 系统引擎清单变化；按键 remember，避免每次重组都重建 buildList。
+            val entries = remember(httpTtsList, viewModel.sysEngines) { buildEntries(httpTtsList) }
+            SpeakEnginePanel(
+                title = getString(R.string.speak_engine),
+                entries = entries,
+                selectedKey = resolveKey(selectedTts),
+                onSelect = { entry ->
+                    when {
+                        entry.httpTts != null -> {
+                            upTts(entry.httpTts.id.toString())
+                            selectedTts = ttsEngine
+                            if (entry.httpTts.shouldOpenLoginOnSelection()) {
+                                startActivity<SourceLoginActivity> {
+                                    putExtra("type", "httpTts")
+                                    putExtra("key", entry.httpTts.id.toString())
+                                }
+                            }
+                        }
+
+                        entry.key.isEmpty() -> {
+                            upTts(GSON.toJson(SelectItem("系统默认", "")))
+                            selectedTts = ttsEngine
+                        }
+
+                        else -> {
+                            upTts(GSON.toJson(SelectItem(entry.label, entry.key)))
+                            selectedTts = ttsEngine
+                        }
+                    }
+                },
+                onAdd = { showDialogFragment<HttpTtsEditDialog>() },
+                onEdit = { httpTts -> showDialogFragment(HttpTtsEditDialog(httpTts.id)) },
+                onDelete = { httpTts ->
+                    alert(R.string.draw) {
+                        setMessage(getString(R.string.sure_del) + "\n" + httpTts.name)
+                        noButton()
+                        yesButton {
+                            httpTts.clearSharedGlobalState()
+                            appDb.httpTTSDao.delete(httpTts)
+                        }
+                    }
+                },
+                onImportLocal = {
+                    importDocResult.launch {
+                        mode = HandleFileContract.FILE
+                        allowExtensions = arrayOf("txt", "json")
+                    }
+                },
+                onImportOnline = { importAlert() },
+                onExportAll = {
+                    exportDirResult.launch {
+                        mode = HandleFileContract.EXPORT
+                        fileData = HandleFileContract.FileData(
+                            "httpTts.json",
+                            GSON.toJson(httpTtsList).toByteArray(),
+                            "application/json"
+                        )
+                    }
+                },
+                onExportOne = { httpTts ->
+                    exportDirResult.launch {
+                        mode = HandleFileContract.EXPORT
+                        fileData = HandleFileContract.FileData(
+                            "httpTts_${httpTts.name}.json",
+                            GSON.toJson(httpTts).toByteArray(),
+                            "application/json"
+                        )
+                    }
+                },
+                onClearCache = { clearCache() },
+                onPickBook = {
+                    ReadBook.book?.setTtsEngine(ttsEngine)
+                    callBack?.upSpeakEngineSummary()
+                    ReadAloud.upReadAloudClass()
+                    dismissAllowingStateLoss()
+                },
+                onPickGeneral = {
+                    ReadBook.book?.setTtsEngine(null)
+                    AppConfig.ttsEngine = ttsEngine
+                    callBack?.upSpeakEngineSummary()
+                    ReadAloud.upReadAloudClass()
+                    dismissAllowingStateLoss()
+                },
+                onDismiss = { dismissAllowingStateLoss() },
+            )
         }
-        tvFooterLeft.setText(R.string.book)
-        tvFooterLeft.visible()
-        tvFooterLeft.setOnClickListener {
-            ReadBook.book?.setTtsEngine(ttsEngine)
-            callBack?.upSpeakEngineSummary()
-            ReadAloud.upReadAloudClass()
-            dismissAllowingStateLoss()
-        }
-        tvOk.setText(R.string.general)
-        tvOk.visible()
-        tvOk.setOnClickListener {
-            ReadBook.book?.setTtsEngine(null)
-            AppConfig.ttsEngine = ttsEngine
-            callBack?.upSpeakEngineSummary()
-            ReadAloud.upReadAloudClass()
-            dismissAllowingStateLoss()
-        }
-        tvCancel.visible()
-        tvCancel.setOnClickListener {
-            dismissAllowingStateLoss()
+        return view
+    }
+
+    private fun buildEntries(httpTtsList: List<HttpTTS>): List<SpeakEngineEntry> {
+        val sysEngines = viewModel.sysEngines
+        return buildList {
+            add(SpeakEngineEntry(key = "", label = "系统默认"))
+            sysEngines.forEach { engine ->
+                add(SpeakEngineEntry(key = engine.name, label = engine.label))
+            }
+            httpTtsList.forEach { httpTts ->
+                add(SpeakEngineEntry(key = httpTts.id.toString(), label = httpTts.name, httpTts = httpTts))
+            }
         }
     }
 
-    private fun initMenu() = binding.run {
-        toolBar.inflateMenu(R.menu.speak_engine)
-        toolBar.menu.applyTint(requireContext())
-        toolBar.setOnMenuItemClickListener(this@SpeakEngineDialog)
-    }
-
-    private fun initData() {
-        lifecycleScope.launch {
-            appDb.httpTTSDao.flowAll().catch {
-                AppLog.put("朗读引擎界面获取数据失败\n${it.localizedMessage}", it)
-            }.flowOn(IO).conflate().collect {
-                adapter.setItems(it)
-            }
+    private fun resolveKey(tts: String?): String {
+        if (tts.isNullOrBlank()) return ""
+        if (tts.isJsonObject()) {
+            return GSON.fromJsonObject<SelectItem<String>>(tts).getOrNull()?.value ?: ""
         }
+        return tts
     }
 
-    override fun onMenuItemClick(item: MenuItem?): Boolean {
-        when (item?.itemId) {
-            R.id.menu_clear -> clearCache()
-            R.id.menu_add -> showDialogFragment<HttpTtsEditDialog>()
-            R.id.menu_default -> viewModel.importDefault()
-            R.id.menu_import_local -> importDocResult.launch {
-                mode = HandleFileContract.FILE
-                allowExtensions = arrayOf("txt", "json")
-            }
-
-            R.id.menu_import_onLine -> importAlert()
-            R.id.menu_export_all -> exportDirResult.launch {
-                mode = HandleFileContract.EXPORT
-                fileData = HandleFileContract.FileData(
-                    "httpTts.json",
-                    GSON.toJson(adapter.getItems()).toByteArray(),
-                    "application/json"
-                )
-            }
-            R.id.menu_export -> {
-                if (currentSelect == -1) {
-                    toastOnUi(R.string.is_system_tts_no_export)
-                    return true
-                }
-                val tts = adapter.getItem(currentSelect) ?: return true
-                exportDirResult.launch {
-                    mode = HandleFileContract.EXPORT
-                    fileData = HandleFileContract.FileData(
-                        "httpTts_${tts.name}.json",
-                        GSON.toJson(tts).toByteArray(),
-                        "application/json"
-                    )
-                }
-            }
-        }
-        return true
+    private fun upTts(tts: String) {
+        ttsEngine = tts
     }
 
-    fun clearCache() {
+    private fun clearCache() {
         execute {
             ReadAloud.upReadAloudClass()
             val ttsFolderPath = "${requireContext().cacheDir.absolutePath}${File.separator}httpTTS${File.separator}"
@@ -253,7 +259,7 @@ class SpeakEngineDialog() : BaseDialogFragment(R.layout.dialog_recycler_view),
             ?.splitNotBlank(",")
             ?.toMutableList() ?: mutableListOf()
         alert(R.string.import_on_line) {
-            val alertBinding = DialogEditTextBinding.inflate(layoutInflater).apply {
+            val alertBinding = io.legado.app.databinding.DialogEditTextBinding.inflate(layoutInflater).apply {
                 editView.hint = "url"
                 editView.setFilterValues(cacheUrls)
                 editView.delCallBack = {
@@ -272,90 +278,6 @@ class SpeakEngineDialog() : BaseDialogFragment(R.layout.dialog_recycler_view),
                 }
             }
         }
-    }
-
-    private fun upTts(tts: String) {
-        ttsEngine = tts
-        sysTtsViews.forEach {
-            val isChecked = GSON.fromJsonObject<SelectItem<String>>(ttsEngine)
-                .getOrNull()?.value == it.tag
-            if (isChecked) {
-                currentSelect = -1
-            }
-            it.isChecked = isChecked
-        }
-        adapter.notifyItemRangeChanged(adapter.getHeaderCount(), adapter.itemCount)
-    }
-
-    inner class Adapter(context: Context) :
-        RecyclerAdapter<HttpTTS, ItemHttpTtsBinding>(context) {
-
-        override fun getViewBinding(parent: ViewGroup): ItemHttpTtsBinding {
-            return ItemHttpTtsBinding.inflate(inflater, parent, false)
-        }
-
-        override fun convert(
-            holder: ItemViewHolder,
-            binding: ItemHttpTtsBinding,
-            item: HttpTTS,
-            payloads: MutableList<Any>
-        ) {
-            binding.apply {
-                cbName.text = item.name
-                val isChecked = item.id.toString() == ttsEngine
-                if (isChecked) {
-                    currentSelect = holder.layoutPosition - getHeaderCount()
-                }
-                cbName.isChecked = isChecked
-            }
-        }
-
-        override fun registerListener(holder: ItemViewHolder, binding: ItemHttpTtsBinding) {
-            binding.run {
-                cbName.setOnClickListener {
-                    getItemByLayoutPosition(holder.layoutPosition)?.let { httpTTS ->
-                        val id = httpTTS.id.toString()
-                        upTts(id)
-                        if (httpTTS.shouldOpenLoginOnSelection()) {
-                            startActivity<SourceLoginActivity> {
-                                putExtra("type", "httpTts")
-                                putExtra("key", id)
-                            }
-                        }
-                    }
-                }
-                cbName.setOnLongClickListener {
-                    getItemByLayoutPosition(holder.layoutPosition)?.let { httpTTS ->
-                        if (httpTTS.hasLoginCapability()) {
-                            val id = httpTTS.id.toString()
-                            startActivity<SourceLoginActivity> {
-                                putExtra("type", "httpTts")
-                                putExtra("key", id)
-                            }
-                            return@setOnLongClickListener true
-                        }
-                    }
-                    false
-                }
-                ivEdit.setOnClickListener {
-                    val id = getItemByLayoutPosition(holder.layoutPosition)!!.id
-                    showDialogFragment(HttpTtsEditDialog(id))
-                }
-                ivMenuDelete.setOnClickListener {
-                    getItemByLayoutPosition(holder.layoutPosition)?.let { httpTTS ->
-                        alert(R.string.draw) {
-                            setMessage(getString(R.string.sure_del) + "\n" + httpTTS.name)
-                            noButton()
-                            yesButton {
-                                httpTTS.clearSharedGlobalState()
-                                appDb.httpTTSDao.delete(httpTTS)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
     }
 
     interface CallBack {

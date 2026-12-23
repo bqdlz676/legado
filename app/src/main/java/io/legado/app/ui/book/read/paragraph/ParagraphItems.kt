@@ -69,14 +69,19 @@ class ParagraphItems {
     }
 
     fun mapSourceLine(sourceStart: Int, sourceEnd: Int, chapterStart: Int) {
-        while (sourceDraftCursor < blockDrafts.size
-            && blockDrafts[sourceDraftCursor].sourceEnd!! <= sourceStart
-        ) sourceDraftCursor++
+        // 无坐标草稿（如纯 appendImage 进来的图片）不参与源区间归并，比较前先取空值守卫，避免 !! 越界。
+        while (sourceDraftCursor < blockDrafts.size) {
+            val ds = blockDrafts[sourceDraftCursor].sourceStart ?: break
+            val de = blockDrafts[sourceDraftCursor].sourceEnd ?: break
+            if (de <= sourceStart) sourceDraftCursor++ else break
+        }
         for (index in sourceDraftCursor until blockDrafts.size) {
             val draft = blockDrafts[index]
-            if (draft.sourceStart!! >= sourceEnd) break
-            val start = maxOf(sourceStart, draft.sourceStart)
-            val end = minOf(sourceEnd, draft.sourceEnd!!)
+            val ds = draft.sourceStart ?: continue
+            val de = draft.sourceEnd ?: continue
+            if (ds >= sourceEnd) break
+            val start = maxOf(sourceStart, ds)
+            val end = minOf(sourceEnd, de)
             if (start >= end) continue
             val canonicalStart = chapterStart + start - sourceStart
             if (draft.imageSrc != null) {
@@ -86,15 +91,17 @@ class ParagraphItems {
                 if (draft.chapterPosition == null) draft.chapterPosition = canonicalStart
                 addRange(
                     draft.ranges,
-                    ParagraphPositionRange(start - draft.sourceStart, end - draft.sourceStart, canonicalStart),
+                    ParagraphPositionRange(start - ds, end - ds, canonicalStart),
                 )
             }
         }
     }
 
     fun mapSourceImage(sourcePosition: Int, chapterPosition: Int, click: String?) {
-        blockDrafts.firstOrNull {
-            it.imageSrc != null && sourcePosition >= it.sourceStart!! && sourcePosition < it.sourceEnd!!
+        blockDrafts.firstOrNull { draft ->
+            val ds = draft.sourceStart ?: return@firstOrNull false
+            val de = draft.sourceEnd ?: return@firstOrNull false
+            draft.imageSrc != null && sourcePosition >= ds && sourcePosition < de
         }?.let {
             it.chapterPosition = chapterPosition
             it.imageClick = click

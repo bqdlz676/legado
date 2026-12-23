@@ -53,6 +53,19 @@ class B18EmptyCardStateTest {
     }
 
     @Test
+    fun `行动按钮经分闸函数裁决 离线独立入口不被硬闸短路`() {
+        // B17 分闸：硬闸（禁用 / 加载）与契约 OFFLINE 禁点分开；行动按钮许可必须经 resolveEventsAllowed
+        // 裁决，standaloneInteractive 离线重试入口在未禁用、未加载时放行自身点击。
+        assertTrue("行动按钮必须经 resolveEventsAllowed 裁决分闸",
+            emptyCardSource.contains("resolveEventsAllowed("))
+        val codeLines = emptyCardSource.lines()
+            .filter { !isCommentLine(it) }
+            .map { it.substringBefore("//") }
+        assertFalse("行动按钮不得把契约离线闸喂成硬闸 enabled=visual.eventsAllowed",
+            codeLines.any { it.contains("enabled = visual.eventsAllowed") })
+    }
+
+    @Test
     fun `卡片内不存在第二套独立可点布尔`() {
         // 除契约映射产出的 visual.eventsAllowed 外，不允许再出现 enabled/isClickable 之类自持开关
         val codeLines = emptyCardSource.lines()
@@ -116,6 +129,40 @@ class B18EmptyCardStateTest {
         assertFalse(ComponentVisualState.OFFLINE.eventsAllowed)
         assertEquals(1f, ComponentVisualState.EMPTY.contentAlpha, 1e-6f)
         assertTrue(ComponentVisualState.EMPTY.eventsAllowed)
+    }
+
+    // ─────────────────────────── 推荐词点选槽（SEARCH-HOT-PICK） ───────────────────────────
+
+    @Test
+    fun `空态卡签名含推荐词点选回调槽`() {
+        assertTrue(
+            "签名必须声明末位可空 onPickRecommendation",
+            emptyCardSource.contains("onPickRecommendation: ((String) -> Unit)? = null"),
+        )
+    }
+
+    @Test
+    fun `推荐词渲染处接线点选回调并回传词名`() {
+        assertTrue(
+            "推荐词行必须经既有墨触闸 rememberInkGesture 绑手势",
+            emptyCardSource.contains("rememberInkGesture("),
+        )
+        assertTrue(
+            "推荐词点击必须回传对应词名 title",
+            emptyCardSource.contains("pickRecommendation?.invoke(title)"),
+        )
+    }
+
+    @Test
+    fun `搜索空态档把推荐词回调接到既有历史点选`() {
+        val hostSource = File(
+            sourceRoot,
+            "io/legado/app/ui/main/search/SearchPageScreen.kt",
+        ).readText()
+        assertTrue(
+            "Empty 档 EmptyStateCard 必须传 onPickRecommendation = onPickHistory",
+            hostSource.contains("onPickRecommendation = onPickHistory"),
+        )
     }
 
     private fun isCommentLine(line: String): Boolean {

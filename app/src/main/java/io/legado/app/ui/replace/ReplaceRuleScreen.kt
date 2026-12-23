@@ -1,9 +1,12 @@
 package io.legado.app.ui.replace
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,14 +31,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
+import io.legado.app.ui.components.InkDivider
+import io.legado.app.ui.components.InkDividerVariant
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.InkHalfSheet
 import io.legado.app.ui.components.InkSwitch
@@ -44,20 +52,23 @@ import io.legado.app.ui.components.ToolPageScaffold
 import io.legado.app.ui.components.ToolRow
 import io.legado.app.ui.components.ToolSectionLabel
 import io.legado.app.ui.components.ToolTextField
-import io.legado.app.ui.components.toolListArrangement
 import io.legado.app.ui.components.contract.ComponentVisualState
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.toolListArrangement
 import io.legado.app.ui.config.settings.rememberSheetExitController
 import io.legado.app.ui.sheet.HalfSheetExitHost
 
 /**
- * 落文 · 替换规则管理页（Compose 自绘）。
+ * 落文 · 替换规则管理页（Compose 自绘；ink 皮肤体系）。
  *
  * 功能对照旧 `ReplaceRuleActivity` + `ReplaceRuleAdapter` + `GroupManageDialog`：
  * 搜索 / 启用·停用·未分组·分组筛选 / 分组管理（新建·重命名·删除）/ 多选批量
  * 启用·停用·加入分组·移出分组·置顶·置底·分享·导出·删除 / 单条启停·编辑·置顶·置底·上下移 /
  * 本地·在线·二维码导入 / 默认手动替换开关 / 帮助。
  *
- * 兜底：空规则集 → 空态 + 新建；读取失败 → 错误文案 + 重试；非法分组名 → 输入校验文案。
+ * 兜底：空规则集 → 空态 + 新建；读取失败 → 不可用态 + 重试；非法分组名 → 输入校验文案。
+ * 颜色一律取 [ComponentTokens] 冻结 token；空 / 无果 / 不可用三档走 [InkEmptyState]。
+ * 查找串 / 替换串只读展示，单行省略，不改写真值，不做任何输入美化。
  */
 @Composable
 fun ReplaceRuleScreen(
@@ -134,7 +145,7 @@ fun ReplaceRuleScreen(
         )
         when {
             state.loading -> LoadingBody()
-            state.error != null -> ErrorBody(state.error ?: "", onRetry)
+            state.error != null -> ErrorBody(state.error, onRetry)
             state.rules.isEmpty() -> EmptyBody(onAdd)
             else -> RuleList(
                 state = state,
@@ -217,13 +228,13 @@ fun ReplaceRuleScreen(
                 onDismiss = { helpExit.beginExit() },
                 title = "帮助",
                 content = {
-                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(ComponentTokens.spaceXl)) {
                         androidx.compose.foundation.text.BasicText(
                             md,
                             style = TextStyle(
                                 color = ComponentTokens.textSecondary,
                                 fontSize = 13.sp,
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = InkFonts.composeFamily,
                                 lineHeight = 20.sp,
                             ),
                         )
@@ -236,12 +247,31 @@ fun ReplaceRuleScreen(
 
 private enum class BatchGroup { ADD, REMOVE }
 
+/**
+ * 按压微缩修饰：近临界阻尼 [InkMotion.pressSpring]，松手即回正；不挂 Material ripple，
+ * indication 恒为 null。返回的交互源需同时绑到 clickable 上。
+ */
+@Composable
+private fun rememberPressScale(
+    label: String,
+    pressedScale: Float = 0.97f,
+): Pair<MutableInteractionSource, Modifier> {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) pressedScale else 1f,
+        animationSpec = InkMotion.pressSpring(),
+        label = label,
+    )
+    return interaction to Modifier.graphicsLayer(scaleX = scale, scaleY = scale)
+}
+
 @Composable
 private fun SearchBox(query: String, onQueryChange: (String) -> Unit) {
     Box(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 8.dp)
+            .padding(horizontal = 14.dp, vertical = ComponentTokens.spaceSm)
             .height(48.dp)
             .clip(RoundedCornerShape(ComponentTokens.cardRadius))
             .background(ComponentTokens.bgSurface)
@@ -255,9 +285,9 @@ private fun SearchBox(query: String, onQueryChange: (String) -> Unit) {
             textStyle = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
-            cursorBrush = androidx.compose.ui.graphics.SolidColor(ComponentTokens.textAccent),
+            cursorBrush = SolidColor(ComponentTokens.textAccent),
             decorationBox = { inner ->
                 if (query.isEmpty()) {
                     androidx.compose.foundation.text.BasicText(
@@ -284,8 +314,8 @@ private fun FilterChips(
         Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 14.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = 14.dp, vertical = ComponentTokens.spaceXs),
+        horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
     ) {
         Chip("全部", active == ReplaceFilter.All) { onFilter(ReplaceFilter.All) }
         Chip("启用", active == ReplaceFilter.Enabled) { onFilter(ReplaceFilter.Enabled) }
@@ -299,23 +329,29 @@ private fun FilterChips(
 
 @Composable
 private fun Chip(label: String, active: Boolean, onClick: () -> Unit) {
+    val (interaction, scaleModifier) = rememberPressScale(label = "replaceFilterChip")
     Box(
-        Modifier
-            .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
-            .background(if (active) ComponentTokens.brandGold else ComponentTokens.bgSurface)
+        scaleModifier
+            .clip(RoundedCornerShape(ComponentTokens.chipRadius))
+            .background(if (active) ComponentTokens.colorGlow else ComponentTokens.bgSurface)
+            .border(
+                width = ComponentTokens.borderWidth,
+                color = if (active) ComponentTokens.brandGold else ComponentTokens.colorDivider,
+                shape = RoundedCornerShape(ComponentTokens.chipRadius),
+            )
             .clickable(
-                interactionSource = remember { MutableInteractionSource() },
+                interactionSource = interaction,
                 indication = null,
                 onClick = onClick,
             )
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm),
     ) {
         androidx.compose.foundation.text.BasicText(
             label,
             style = TextStyle(
-                color = if (active) ComponentTokens.bgPage else ComponentTokens.textSecondary,
+                color = if (active) ComponentTokens.textPrimary else ComponentTokens.textSecondary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -378,29 +414,49 @@ private fun RuleList(
             ) {
                 Column(Modifier.fillMaxWidth()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs)) {
                             androidx.compose.foundation.text.BasicText(
                                 rule.name.ifBlank { rule.pattern },
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                                 style = TextStyle(
                                     color = ComponentTokens.textPrimary,
                                     fontSize = 15.sp,
-                                    fontFamily = FontFamily.Serif,
+                                    fontFamily = InkFonts.composeTitleFamily,
                                 ),
                             )
                             androidx.compose.foundation.text.BasicText(
                                 listOfNotNull(rule.group, if (rule.isRegex) "正则" else "字面")
                                     .joinToString(" · "),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                                 style = TextStyle(
                                     color = ComponentTokens.textTertiary,
                                     fontSize = 12.sp,
-                                    fontFamily = FontFamily.SansSerif,
+                                    fontFamily = InkFonts.composeSansFamily,
                                 ),
                             )
                         }
                         InkSwitch(checked = rule.isEnabled, onToggle = { onToggleEnabled(rule, it) })
                     }
+                    // 查找串 → 替换串：只读真值往返，单行省略，不折行撑高卡片；不做任何输入美化。
+                    androidx.compose.foundation.text.BasicText(
+                        "${rule.pattern} → ${rule.replacement}",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = TextStyle(
+                            color = ComponentTokens.textTertiary,
+                            fontSize = 12.sp,
+                            fontFamily = InkFonts.composeSansFamily,
+                        ),
+                        modifier = Modifier.padding(top = ComponentTokens.spaceXs),
+                    )
+                    InkDivider(
+                        variant = InkDividerVariant.CLOUD_LINE,
+                        modifier = Modifier.padding(vertical = ComponentTokens.spaceXs),
+                    )
                     Row(
-                        Modifier.fillMaxWidth().padding(top = 6.dp),
+                        Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End,
                     ) {
                         MiniAction("置顶", { onTop(rule) })
@@ -418,17 +474,18 @@ private fun RuleList(
 
 @Composable
 private fun MiniAction(label: String, onClick: () -> Unit, danger: Boolean = false) {
+    val (interaction, scaleModifier) = rememberPressScale(label = "replaceMiniAction")
     Box(
-        Modifier
-            .padding(horizontal = 4.dp)
+        scaleModifier
+            .padding(horizontal = ComponentTokens.spaceXs)
             .height(32.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
             .clickable(
-                interactionSource = remember { MutableInteractionSource() },
+                interactionSource = interaction,
                 indication = null,
                 onClick = onClick,
             )
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = ComponentTokens.spaceSm),
         contentAlignment = Alignment.Center,
     ) {
         androidx.compose.foundation.text.BasicText(
@@ -436,7 +493,7 @@ private fun MiniAction(label: String, onClick: () -> Unit, danger: Boolean = fal
             style = TextStyle(
                 color = if (danger) ComponentTokens.textAccent else ComponentTokens.textSecondary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -460,22 +517,34 @@ private fun SelectionBar(
     onDismiss: () -> Unit = {},
 ) {
     Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+                .background(ComponentTokens.bgSurface)
+                .border(
+                    width = ComponentTokens.borderWidth,
+                    color = ComponentTokens.colorDivider,
+                    shape = RoundedCornerShape(ComponentTokens.cardRadius),
+                )
+                .padding(ComponentTokens.spaceLg),
+            verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
+        ) {
             androidx.compose.foundation.text.BasicText(
                 "已选 $count / $total",
                 style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 14.sp),
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm)) {
                 InkButton("全选", onSelectAll, variant = InkButtonVariant.GHOST)
                 InkButton("反选", onRevert, variant = InkButtonVariant.GHOST)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm)) {
                 InkButton("启用", onEnable, variant = InkButtonVariant.SECONDARY)
                 InkButton("停用", onDisable, variant = InkButtonVariant.SECONDARY)
                 InkButton("入组", onAddGroup, variant = InkButtonVariant.SECONDARY)
                 InkButton("移组", onRemoveGroup, variant = InkButtonVariant.SECONDARY)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm)) {
                 InkButton("置顶", onTop, variant = InkButtonVariant.SECONDARY)
                 InkButton("置底", onBottom, variant = InkButtonVariant.SECONDARY)
                 InkButton("分享", onShare, variant = InkButtonVariant.SECONDARY)
@@ -494,10 +563,22 @@ private fun ConfirmDialog(
     onDismiss: () -> Unit,
 ) {
     Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+                .background(ComponentTokens.bgSurface)
+                .border(
+                    width = ComponentTokens.borderWidth,
+                    color = ComponentTokens.colorDivider,
+                    shape = RoundedCornerShape(ComponentTokens.cardRadius),
+                )
+                .padding(ComponentTokens.spaceXl),
+            verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd),
+        ) {
             androidx.compose.foundation.text.BasicText(
                 title,
-                style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = InkFonts.composeTitleFamily),
             )
             androidx.compose.foundation.text.BasicText(
                 message,
@@ -505,7 +586,7 @@ private fun ConfirmDialog(
             )
             Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                 InkButton("取消", onDismiss, variant = InkButtonVariant.GHOST)
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(ComponentTokens.spaceSm))
                 InkButton("确认", onConfirm, variant = InkButtonVariant.PRIMARY)
             }
         }
@@ -524,7 +605,10 @@ private fun GroupManageSheet(
 ) {
     var newName by remember { mutableStateOf("") }
     InkHalfSheet(visible = visible, onDismiss = onDismiss, title = "分组管理", content = {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(
+            Modifier.fillMaxWidth().padding(ComponentTokens.spaceLg),
+            verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
+        ) {
             ToolTextField("新分组名", newName, { newName = it }, placeholder = "分组名称")
             Row(horizontalArrangement = Arrangement.End) {
                 InkButton("新建分组", {
@@ -538,7 +622,11 @@ private fun GroupManageSheet(
                 GroupRow(group, onRename = { onRename(group, it) }, onDelete = { onDelete(group) })
             }
             if (groups.isEmpty()) {
-                InkEmptyState("暂无分组", compact = true)
+                InkEmptyState(
+                    message = "暂无分组",
+                    compact = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     })
@@ -561,13 +649,15 @@ private fun GroupRow(
                         onRename(draft.trim())
                         editing = false
                     }, variant = InkButtonVariant.SECONDARY)
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(ComponentTokens.spaceSm))
                     InkButton("取消", { editing = false }, variant = InkButtonVariant.GHOST)
                 }
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     androidx.compose.foundation.text.BasicText(
                         group,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 15.sp),
                         modifier = Modifier.weight(1f),
                     )
@@ -588,12 +678,24 @@ private fun GroupNameDialog(
 ) {
     var name by remember { mutableStateOf("") }
     Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+                .background(ComponentTokens.bgSurface)
+                .border(
+                    width = ComponentTokens.borderWidth,
+                    color = ComponentTokens.colorDivider,
+                    shape = RoundedCornerShape(ComponentTokens.cardRadius),
+                )
+                .padding(ComponentTokens.spaceXl),
+            verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd),
+        ) {
             ToolSectionLabel(title)
             ToolTextField("分组名", name, { name = it }, placeholder = existing.joinToString(" / "))
             Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                 InkButton("取消", onDismiss, variant = InkButtonVariant.GHOST)
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(ComponentTokens.spaceSm))
                 InkButton(
                     "确定",
                     { if (name.isNotBlank()) onConfirm(name.trim()) },
@@ -611,12 +713,24 @@ private fun ImportUrlDialog(
 ) {
     var url by remember { mutableStateOf("") }
     Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+                .background(ComponentTokens.bgSurface)
+                .border(
+                    width = ComponentTokens.borderWidth,
+                    color = ComponentTokens.colorDivider,
+                    shape = RoundedCornerShape(ComponentTokens.cardRadius),
+                )
+                .padding(ComponentTokens.spaceXl),
+            verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd),
+        ) {
             ToolSectionLabel("在线导入")
             ToolTextField("规则 URL", url, { url = it }, placeholder = "https://")
             Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                 InkButton("取消", onDismiss, variant = InkButtonVariant.GHOST)
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(ComponentTokens.spaceSm))
                 InkButton("导入", { onConfirm(url.trim()) }, variant = InkButtonVariant.PRIMARY)
             }
         }

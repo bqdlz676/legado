@@ -1,7 +1,6 @@
 package io.legado.app.ui.card
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +32,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.motion.rememberReduceMotion
 
 /**
  * 典籍竖卡数据模型。
@@ -69,16 +71,19 @@ fun ClassicCard(
     // 屏幕宽度取当前配置；适用：卡宽 = 屏宽 × 0.28 的分母来源，旋转 / 分屏后随配置重组。
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     val density = LocalDensity.current
+    val reduceMotion = rememberReduceMotion()
 
-    // 悬浮前倾 3°：仅 Hover 态起倾角，其余四态回正；弹簧阻尼 / 刚度沿用基座 token，与阴影抬升同曲线。
+    // 悬浮前倾 3°：仅 Hover 态起倾角，其余四态回正；离纸浮起走浮起档，带回一丝上浮惯性。
     val tilt by animateFloatAsState(
         targetValue = if (state == CardState.Hover) 3f else 0f,
-        animationSpec = spring(
-            dampingRatio = CardTokens.cardSpringDamping,
-            stiffness = CardTokens.cardSpringStiffness,
-        ),
+        animationSpec = InkMotion.liftSpring<Float>(reduceMotion),
         label = "classic-card-tilt",
     )
+
+    // 按压 / 入场 spring：按压态由宿主五态透传（Pressed），不另挂手势；节奏收口全站具名档（按压 pressSpring / 浮入 revealSpring）。
+    val pressScale = cardPressScale(state == CardState.Pressed)
+    val pressAlpha = cardPressAlpha(state == CardState.Pressed)
+    val entrance = rememberCardEntrance()
 
     Box(
         modifier = modifier
@@ -91,6 +96,10 @@ fun ClassicCard(
                 rotationX = tilt
                 // 相机距离按密度放大，避免小角度 3D 变换出现近大远小畸变；适用：rotationX 透视校正。
                 cameraDistance = density.density * 12f
+                // 按压缩放 / 压淡 × 入场浮入；变换只落图层，不重组卡面内容。
+                scaleX = entrance.scale * pressScale
+                scaleY = entrance.scale * pressScale
+                alpha = entrance.alpha * pressAlpha
             },
     ) {
         CardBase(state = state, modifier = Modifier.fillMaxSize()) {
@@ -110,6 +119,7 @@ fun ClassicCard(
                             fontSize = 10.sp,
                             color = CardTokens.stoneBlue,
                             fontWeight = null,
+                            family = InkFonts.composeFamily,
                         )
                     }
                     if (book.wordCount.isNotBlank()) {
@@ -119,6 +129,7 @@ fun ClassicCard(
                             fontSize = 8.sp,
                             color = CardTokens.cloudGray,
                             fontWeight = null,
+                            family = InkFonts.composeFamily,
                         )
                     }
                     if (book.title.isNotBlank()) {
@@ -128,6 +139,7 @@ fun ClassicCard(
                             fontSize = 16.sp,
                             color = CardTokens.ink,
                             fontWeight = FontWeight.Bold,
+                            family = InkFonts.composeTitleFamily,
                         )
                     }
                 }
@@ -185,6 +197,7 @@ fun ClassicGrid(
  * @param fontSize 字号；适用：由调用方按规格档位传入 16 / 10 / 8sp。
  * @param color 文字色；适用：取基座语义色，不在此函数内定色。
  * @param fontWeight 字重；适用：仅书名传 [FontWeight.Bold]，其余列为常规。
+ * @param family 字体槽位；书名取标题槽，朝代 / 字数注记取正文槽，随调用方语义角色传入。
  */
 @Composable
 private fun VerticalText(
@@ -192,6 +205,7 @@ private fun VerticalText(
     fontSize: TextUnit,
     color: Color,
     fontWeight: FontWeight?,
+    family: FontFamily,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -206,7 +220,7 @@ private fun VerticalText(
                     fontSize = fontSize,
                     fontWeight = fontWeight,
                     // 宋体族：典籍竖卡走东方印刷字口径；平台 Serif 兜底，未注入定制字体时不崩。
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = family,
                     textAlign = TextAlign.Center,
                     // 行高 = 字号 × 1.25 兜底；适用：竖排字距不过挤也不过松，规格未给具体行距。
                     lineHeight = fontSize * 1.25f,

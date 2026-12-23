@@ -100,7 +100,7 @@ class ReadingStatsAggregatorTest {
         val partial = result as PartiallyAggregated
         assertEquals(1, partial.dropped.size)
         assertTrue(partial.dropped[0].reason.contains("重复上报"))
-        assertEquals(200.0, partial.stats.effectiveMs, 0.001)
+        assertEquals(2.0 * tenMin, partial.stats.effectiveMs, 0.001)
         assertEquals(240, partial.stats.closeChars)
     }
 

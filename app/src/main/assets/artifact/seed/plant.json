@@ -1,7 +1,7 @@
 {
   "schema": "artifact-seed/v1",
   "category": "plant",
-  "count": 4,
+  "count": 18,
   "entries": [
     {
       "id": "plant-tao",
@@ -15,7 +15,9 @@
       ],
       "source": "《诗经·周南·桃夭》；《毛诗草木鸟兽虫鱼疏》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "plant-mei"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -31,7 +33,9 @@
       ],
       "source": "《诗经·小雅·采薇》；《尔雅》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "plant-jianjia"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -48,7 +52,9 @@
       ],
       "source": "《诗经·卫风·伯兮》；《毛诗草木鸟兽虫鱼疏》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "plant-lan"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -64,7 +70,267 @@
       ],
       "source": "《诗经·秦风·蒹葭》；《尔雅》",
       "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "plant-he"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "plant-lan",
+      "name": "兰",
+      "type": "plant",
+      "headline": "兰 · 香草之属",
+      "body": "《楚辞·离骚》：「扈江离与辟芷兮，纫秋兰以为佩。」",
+      "detail": "兰为香草通名（古所谓兰多指菊科泽兰类），楚辞中以香草喻君子德行；与今之兰科兰花非一物。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "泽兰",
+        "秋兰"
+      ],
+      "source": "《楚辞·离骚》；《毛诗草木鸟兽虫鱼疏》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "plant-gui"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "plant-ju",
+      "name": "菊",
+      "type": "plant",
+      "headline": "菊 · 秋芳之属",
+      "body": "《楚辞·离骚》：「朝饮木兰之坠露兮，夕餐秋菊之落英。」",
+      "detail": "菊为菊科多年生草本，秋末开花；楚辞已见餐菊，后世以菊为隐逸、延寿之象，陶渊明「采菊东篱下」最著。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "菊花",
+        "秋菊"
+      ],
+      "source": "《楚辞·离骚》；《尔雅》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "wine-juhua"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "plant-mei",
+      "name": "梅",
+      "type": "plant",
+      "headline": "梅 · 花果之属",
+      "body": "《诗经·召南·摽有梅》：「摽有梅，其实七兮。」",
+      "detail": "梅为蔷薇科小乔木，先花后叶，果实可调羹作醯；《诗经》以梅实渐落喻年岁迟暮，宋以后以梅为清节之象。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "梅花"
+      ],
+      "source": "《诗经·召南·摽有梅》；《尔雅》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "plant-tao"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "plant-zhu",
+      "name": "竹",
+      "type": "plant",
+      "headline": "竹 · 竹箭之属",
+      "body": "《诗经·卫风·淇奥》：「瞻彼淇奥，绿竹猗猗。」",
+      "detail": "竹为禾本科多年生木质草本，中空有节；《诗经》以淇水绿竹起兴咏君子，后世以竹比德、为四君子之一。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "绿竹",
+        "竹箭"
+      ],
+      "source": "《诗经·卫风·淇奥》；《尔雅》",
+      "relatedPlaceId": null,
       "relatedArtifactIds": [],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "plant-song",
+      "name": "松",
+      "type": "plant",
+      "headline": "松 · 松柏之属",
+      "body": "《诗经·小雅·天保》：「如松柏之茂，无不尔或承。」",
+      "detail": "松为松科常绿乔木，岁寒不凋；《诗经》以松柏之茂祝人子孙昌盛，后世以松柏比坚贞。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "松柏",
+        "青松"
+      ],
+      "source": "《诗经·小雅·天保》；《尔雅》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "plant-zhu"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "plant-he",
+      "name": "荷",
+      "type": "plant",
+      "headline": "荷 · 芙蕖之属",
+      "body": "《诗经·陈风·泽陂》：「彼泽之陂，有蒲与荷。」《尔雅》：「荷，芙蕖。」",
+      "detail": "荷为睡莲科水生草本，又名芙蕖、芙蓉；《楚辞》「制芰荷以为衣」，宋人以《爱莲说》标其出淤泥不染。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "莲",
+        "芙蕖",
+        "芙蓉"
+      ],
+      "source": "《诗经·陈风·泽陂》；《尔雅·释草》；周敦颐《爱莲说》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "plant-jianjia"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "plant-gui",
+      "name": "桂",
+      "type": "plant",
+      "headline": "桂 · 香木之属",
+      "body": "《楚辞·九歌》：「结桂枝兮延伫，羌愈思兮愁人。」",
+      "detail": "桂为香木，古籍所记多指肉桂类或桂树；楚辞以桂枝为芳洁之佩，后世又以月中桂树喻科第。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "桂树",
+        "桂枝"
+      ],
+      "source": "《楚辞·九歌》；《尔雅》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "plant-lan"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "plant-huai",
+      "name": "槐",
+      "type": "plant",
+      "headline": "槐 · 朝位之木",
+      "body": "《周礼·秋官·朝士》：「面三槐，三公位焉。」",
+      "detail": "槐为豆科落叶乔木，周制外朝植三槐以表三公之位；后世以槐棘喻公卿，槐亦为科举吉兆之木。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "槐树",
+        "三槐"
+      ],
+      "source": "《周礼·秋官·朝士》；《尔雅》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "plant-song"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "plant-kui",
+      "name": "葵",
+      "type": "plant",
+      "headline": "葵 · 古菜之属",
+      "body": "《诗经·豳风·七月》：「七月亨葵及菽。」",
+      "detail": "葵为锦葵科冬葵一类古代蔬菜，嫩叶可烹食；古所谓葵即今之冬葵，与今之向日葵非一物。《七月》记七月烹葵煮菽，为农时家常菜蔬，《毛诗草木鸟兽虫鱼疏》《尔雅》均有著录。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "冬葵"
+      ],
+      "source": "《诗经·豳风·七月》；《毛诗草木鸟兽虫鱼疏》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "plant-jianjia"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "plant-jiu",
+      "name": "韭",
+      "type": "plant",
+      "headline": "韭 · 辛菜之属",
+      "body": "《诗经·豳风·七月》：「献羔祭韭。」",
+      "detail": "韭为百合科葱属多年生草本，叶细长辛香，宿根可再割；古以羊羔、春韭荐祭宗庙，《七月》所记祭韭为时鲜之菜。《毛诗草木鸟兽虫鱼疏》《尔雅》均有著录。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "韭菜"
+      ],
+      "source": "《诗经·豳风·七月》；《尔雅》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "plant-xuancao"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "plant-shu",
+      "name": "黍",
+      "type": "plant",
+      "headline": "黍 · 谷粟之属",
+      "body": "《诗经·王风·黍离》：「彼黍离离，彼稷之苗。」",
+      "detail": "黍为禾本科一年生谷物，籽实去皮称黄米，性黏可酿酒；《黍离》以黍苗离离起兴寄故都之思，为「黍离之悲」典故所本。《毛诗草木鸟兽虫鱼疏》《尔雅》均有著录。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "黄米"
+      ],
+      "source": "《诗经·王风·黍离》；《尔雅》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "plant-zhu"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "plant-ji",
+      "name": "稷",
+      "type": "plant",
+      "headline": "稷 · 百谷之长",
+      "body": "《诗经·大雅·生民》：「诞降嘉种，维秬维秠。」",
+      "detail": "稷为禾本科粟属谷物，古人尊为百谷之长，社稷之稷即此；《生民》颂后稷播降嘉种，秬、秠皆黑黍之异名。《毛诗草木鸟兽虫鱼疏》《尔雅》均有著录。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "粟"
+      ],
+      "source": "《诗经·大雅·生民》；《毛诗草木鸟兽虫鱼疏》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "plant-zhu"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "plant-sang",
+      "name": "桑",
+      "type": "plant",
+      "headline": "桑 · 蚕桑之木",
+      "body": "《诗经·豳风·七月》：「猗彼女桑。」",
+      "detail": "桑为桑科落叶乔木，叶饲蚕、椹可食可染；《七月》记采柔桑以饲蚕，为古代丝织之本，后世以桑梓代称故乡。《毛诗草木鸟兽虫鱼疏》《尔雅》均有著录。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "桑树"
+      ],
+      "source": "《诗经·豳风·七月》；《尔雅》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "plant-song"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "plant-ma",
+      "name": "麻",
+      "type": "plant",
+      "headline": "麻 · 枲麻之属",
+      "body": "《诗经·豳风·七月》：「禾麻菽麦。」",
+      "detail": "麻为桑科大麻类纤维作物，雄曰枲、雌曰苴，茎皮绩为布缕，是古代重要衣料来源；《七月》并举禾、麻、菽、麦为农时所获。《毛诗草木鸟兽虫鱼疏》《尔雅》均有著录。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "枲麻"
+      ],
+      "source": "《诗经·豳风·七月》；《尔雅》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "plant-zhu"
+      ],
       "longitude": null,
       "latitude": null
     }

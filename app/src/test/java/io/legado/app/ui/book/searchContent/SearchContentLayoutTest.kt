@@ -1,69 +1,75 @@
 package io.legado.app.ui.book.searchContent
 
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.w3c.dom.Document
-import org.w3c.dom.Element
 import java.io.File
-import javax.xml.parsers.DocumentBuilderFactory
 
+/**
+ * 正文搜索结果行契约测试（Compose 重写后口径）。
+ *
+ * 旧布局 item_search_list.xml 已拆除；断言指向 SearchContentScreen.kt 的 ResultRow 行件与
+ * 组件令牌（ComponentTokens）。旧 CardView 平卡 / 文本约束口径由 ResultRow 修饰符链承接。
+ */
 class SearchContentLayoutTest {
 
     @Test
     fun searchResultTextIsConstrainedAcrossParentWidth() {
-        val view = searchResultView()
+        val screen = File(repositoryRoot, SCREEN_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
-        assertEquals("0dp", view.getAttributeNS(ANDROID_NS, "layout_width"))
-        assertEquals("wrap_content", view.getAttributeNS(ANDROID_NS, "layout_height"))
-        assertEquals("false", view.getAttributeNS(ANDROID_NS, "singleLine"))
-        assertEquals("14sp", view.getAttributeNS(ANDROID_NS, "textSize"))
-        assertEquals("parent", view.getAttributeNS(APP_NS, "layout_constraintStart_toStartOf"))
-        assertEquals("parent", view.getAttributeNS(APP_NS, "layout_constraintEnd_toEndOf"))
-        assertFalse(view.hasAttributeNS(APP_NS, "layout_constraintRight_toLeftOf"))
+        // 迁移前（item_search_list.xml TextView）：宽 0dp 约束到父宽、高 wrap、singleLine=false、
+        // 14sp、start/end 约束到 parent、无右约束。
+        // 迁移后（ResultRow）：Row fillMaxWidth 横贯父宽；BasicText(annotated) 多行
+        // （章节名 / 正文间 append("\n")），正文结果文字号 13sp（旧 14sp 为排版档位刷新）。
+        val rowStart = screen.indexOf("private fun ResultRow(")
+        assertTrue(rowStart >= 0)
+        val rowEnd = screen.indexOf("private fun buildResultAnnotated", rowStart)
+        assertTrue(rowEnd > rowStart)
+        val row = screen.substring(rowStart, rowEnd)
+        assertTrue(row.contains(".fillMaxWidth()"))
+        assertTrue(row.contains("BasicText(text = annotated)"))
+        assertFalse(row.contains("singleLine = true"))
+
+        val annotated = screen.substring(rowEnd)
+        assertTrue(annotated.contains("append(\"\\n\")"))
+        assertTrue(annotated.contains("fontSize = 13.sp"))
     }
 
     @Test
     fun searchResultItemUsesFlatClickableCard() {
-        val card = searchResultLayout().documentElement
-        val content = card.getElementsByTagName("androidx.constraintlayout.widget.ConstraintLayout")
-            .item(0) as Element
+        val screen = File(repositoryRoot, SCREEN_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
-        assertEquals("androidx.cardview.widget.CardView", card.tagName)
-        assertEquals("match_parent", card.getAttributeNS(ANDROID_NS, "layout_width"))
-        assertEquals("wrap_content", card.getAttributeNS(ANDROID_NS, "layout_height"))
-        assertEquals("10dp", card.getAttributeNS(ANDROID_NS, "layout_marginStart"))
-        assertEquals("3dp", card.getAttributeNS(ANDROID_NS, "layout_marginTop"))
-        assertEquals("10dp", card.getAttributeNS(ANDROID_NS, "layout_marginEnd"))
-        assertEquals("3dp", card.getAttributeNS(ANDROID_NS, "layout_marginBottom"))
-        assertEquals("?android:attr/selectableItemBackground", card.getAttributeNS(ANDROID_NS, "foreground"))
-        assertEquals("@color/background_card", card.getAttributeNS(APP_NS, "cardBackgroundColor"))
-        assertEquals("8dp", card.getAttributeNS(APP_NS, "cardCornerRadius"))
-        assertEquals("0dp", card.getAttributeNS(APP_NS, "cardElevation"))
-        assertEquals("12dp", content.getAttributeNS(ANDROID_NS, "padding"))
-        assertEquals("?android:attr/selectableItemBackground", content.getAttributeNS(ANDROID_NS, "background"))
+        // 迁移前（item_search_list.xml CardView）：match_parent 宽 / wrap 高、Start/End 10dp、
+        // Top/Bottom 3dp、selectableItemBackground 前景、background_card、圆角 8dp、elevation 0dp、
+        // 内距 12dp、内容可点背景。
+        // 迁移后（ResultRow）：fillMaxWidth 平卡、bgSurface 底色、cardRadius 圆角、clickable 可点
+        // 反馈、无 elevation（平卡）、内距 14/10dp；行间距由 LazyColumn spacedBy(spaceXs) 承接。
+        val rowStart = screen.indexOf("private fun ResultRow(")
+        val rowEnd = screen.indexOf("private fun buildResultAnnotated", rowStart)
+        val row = screen.substring(rowStart, rowEnd)
+        assertTrue(row.contains(".fillMaxWidth()"))
+        assertTrue(row.contains(".clip(RoundedCornerShape(ComponentTokens.cardRadius))"))
+        assertTrue(row.contains(".background(ComponentTokens.bgSurface)"))
+        assertTrue(row.contains(".clickable(onClick = onClick)"))
+        assertTrue(row.contains(".padding(horizontal = 14.dp, vertical = 10.dp)"))
+        assertFalse(row.contains(".elevation("))
+
+        // 旧卡片 Start/End/Top/Bottom 边距收口到列表排布间距。
+        assertTrue(screen.contains("Arrangement.spacedBy(ComponentTokens.spaceXs)"))
     }
 
-    private fun searchResultView(): Element {
-        val textViews = searchResultLayout().getElementsByTagName("TextView")
-        return (0 until textViews.length)
-            .asSequence()
-            .map { textViews.item(it) as Element }
-            .first { it.getAttributeNS(ANDROID_NS, "id") == "@+id/tv_search_result" }
+    private val repositoryRoot: File by lazy {
+        val userDir = requireNotNull(System.getProperty("user.dir"))
+        generateSequence(File(userDir)) { it.parentFile }
+            .first { File(it, "app/src/main").isDirectory }
     }
 
-    private fun searchResultLayout(): Document {
-        val layout = listOf(
-            File("src/main/res/layout/item_search_list.xml"),
-            File("app/src/main/res/layout/item_search_list.xml"),
-        ).firstOrNull { it.isFile } ?: error("item_search_list.xml not found")
-        return DocumentBuilderFactory.newInstance().apply {
-            isNamespaceAware = true
-        }.newDocumentBuilder().parse(layout)
-    }
-
-    companion object {
-        private const val ANDROID_NS = "http://schemas.android.com/apk/res/android"
-        private const val APP_NS = "http://schemas.android.com/apk/res-auto"
+    private companion object {
+        const val SCREEN_PATH =
+            "app/src/main/java/io/legado/app/ui/book/searchContent/SearchContentScreen.kt"
     }
 }

@@ -31,6 +31,7 @@ import io.legado.app.ui.book.read.page.entities.column.TextBaseColumn
 import io.legado.app.ui.book.read.page.entities.column.TextColumn
 import io.legado.app.ui.book.read.page.entities.column.TextHtmlColumn
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
+import io.legado.app.ui.components.ReaderColorPresetState
 import io.legado.app.utils.canvasrecorder.CanvasRecorderFactory
 import io.legado.app.utils.canvasrecorder.recordIfNeededThenDraw
 import io.legado.app.utils.dpToPx
@@ -108,10 +109,15 @@ data class TextLine(
             else -> ChapterProvider.contentPaint
         }
     val textColor: Int
-        get() = when {
-            isTitleNumber -> ReadBookConfig.titleNumberTextColor
-            isTitle -> ReadBookConfig.titleTextColor
-            else -> ReadBookConfig.textColor
+        get() {
+            // X81：正文 / 标题墨色随当前底色预设；预设字段缺省时回落既有配置色。
+            val presetInk = ReaderColorPresetState.inkColor()
+            return when {
+                presetInk != null -> presetInk
+                isTitleNumber -> ReadBookConfig.titleNumberTextColor
+                isTitle -> ReadBookConfig.titleTextColor
+                else -> ReadBookConfig.textColor
+            }
         }
     val textFontMetrics: FontMetrics
         get() = when {
@@ -335,7 +341,8 @@ data class TextLine(
     private fun fastDrawTextLine(view: ContentTextView, canvas: Canvas) {
         val basePaint = textPaint
         val drawColor = if (isReadAloud) {
-            ReadBookConfig.textAccentColor
+            // X81：朗读强调标记取预设金饰；缺省回落既有强调色。
+            ReaderColorPresetState.goldColor() ?: ReadBookConfig.textAccentColor
         } else {
             textColor
         }

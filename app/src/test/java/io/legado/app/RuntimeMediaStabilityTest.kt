@@ -201,19 +201,22 @@ class RuntimeMediaStabilityTest {
 
     @Test
     fun audioCoverUsesTheBookScopedSourceOrigin() {
-        val source = listOf(File("src/main/java"), File("app/src/main/java"))
+        // 2026-12-14：封面装载移到 AudioPlayScreen（Compose 化），语义不变——来源仍是书维度 sourceOrigin，
+        // 断言改为「Activity 供 origin + Screen 用 origin」，同时禁直取 bookSourceUrl。
+        val base = listOf(File("src/main/java"), File("app/src/main/java"))
             .first { it.isDirectory }
-            .resolve("io/legado/app/ui/book/audio/AudioPlayActivity.kt")
-            .readText().lines()
+            .resolve("io/legado/app/ui/book/audio")
+        fun src(name: String) = base.resolve(name).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-        val upCover = source.substringAfter("private fun upCover(path: String?)")
-            .substringBefore("override fun upLyric")
+        val activity = src("AudioPlayActivity.kt")
+        val screen = src("AudioPlayScreen.kt")
 
-        assertTrue(upCover.contains("val sourceOrigin = AudioPlay.book?.getCoverSourceOrigin()"))
-        assertTrue(upCover.contains("BookCover.load(this, path, sourceOrigin = sourceOrigin)"))
-        assertTrue(upCover.contains("BookCover.loadBlur(this, path, sourceOrigin = sourceOrigin)"))
-        assertFalse(upCover.contains("AudioPlay.bookSource?.bookSourceUrl"))
+        assertTrue(activity.contains("coverSourceOrigin = AudioPlay.book?.getCoverSourceOrigin()"))
+        assertTrue(screen.contains("sourceOrigin = state.coverSourceOrigin"))
+        assertTrue(screen.contains("BookCover.loadBlur("))
+        assertTrue(screen.contains("BookCover.load("))
+        assertFalse(activity.contains("bookSource?.bookSourceUrl") || screen.contains("bookSource?.bookSourceUrl"))
     }
 
     @Test

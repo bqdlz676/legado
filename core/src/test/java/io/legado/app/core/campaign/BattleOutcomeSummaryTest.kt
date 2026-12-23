@@ -115,14 +115,15 @@ class BattleOutcomeSummaryTest {
         val result = BattleOutcomeSummaryContract.Contract.summarize(events, baseline())
         val summary = summarized(result).summary
         assertEquals("推演败方应为蓝方", "blue", summary.loserSideId)
-        assertEquals("蓝方累计损耗 = 90 - 30", 60.0, summary.sideLosses["blue"]!!, 1e-9)
+        // 〔按 KDoc 逐回合求和口径〕每回合按本快照 before-after 求和：(90-60)+(90-30)=90。
+        assertEquals("蓝方逐回合损耗求和", 90.0, summary.sideLosses["blue"]!!, 1e-9)
     }
 
     @Test
     fun `casualty far over interval lands severe over deviation`() {
         // 伤亡超区间：红方损耗 80，区间 10..30，倍率 2.67 > 1.25 → SEVERE / CASUALTY_OVER。
         val events = listOf(
-            event(1, listOf(side("red", before = 100.0, after = 20.0), side("blue", after = 40.0))),
+            event(1, listOf(side("red", before = 100.0, after = 20.0), side("blue", after = 10.0))),
         )
         val result = BattleOutcomeSummaryContract.Contract.summarize(
             events,

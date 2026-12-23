@@ -216,7 +216,8 @@ object LineBreakPolicy {
                     breaks += current.start
                 }
                 flushLine()
-                index += 1
+                // 当前单元落到下行：重新入队下一循环，不得跳过（否则字被漏切）。
+                requeue = current
                 continue
             }
 

@@ -48,3 +48,28 @@
 - 不在阅读层下载字体（离线 / 流量受控）；
 - 注音小字不随宋体走，按规格用无衬线 10sp；
 - 超出体积红线的内置资产会被加载器拒绝并回落系统字体，不强行打包。
+
+## 重建与校验（D-03：只校验不写盘）
+
+```bash
+# 1) 校验盘上资产与 coverage.json 是否一致（不需要源字体，CI 与接手都跑这条）
+python3 app/src/main/assets/fonts/subset_generate.py --verify-only
+
+# 2) 真正重建（需要 Noto CJK TTC 与 Inter / JetBrains Mono 可变字体）
+python3 subset_generate.py --noto-dir /usr/share/fonts/opentype/noto \
+    --inter-src /path/Inter-VF.ttf --jbm-src /path/JetBrainsMono-VF.ttf
+```
+
+`--verify-only` 逐角色比四项：字节数、字形数、体积红线、必覆盖 77 字是否全在 cmap；
+全绿 `exit 0`，任一不符 `exit 1` 并打印差在哪。**重建前后各跑一次**：前一次证明
+「基线没被动过」，后一次证明「重建结果与账一致」——这就是「重建一次不改变体积与覆盖」的自证闭环。
+
+## 654 与 653 差的那 1 个是什么（glyphUnmapped）
+
+正文子集 `glyphs=654`、`coveredChars=653`，差 1 个不是丢字，是 `.notdef`：子集器在
+`notdef_outline=True` 下强制保留的轮廓占位字形，设计上永远不进 cmap。同理
+`Inter-TabularNumbers.ttf` 有 14 个、`JetBrainsMono-Regular.ttf` 有 3 个「无名字形」，
+那是 GSUB `tnum` / `kern` 的替代形，只能经特性触达。逐角色拆解已写进
+`coverage.json` 的 `jobs[].glyphUnmapped`（schema v2）。
+
+**判缺字只看 `missingChars`，不看 `glyphs - coveredChars`**——后者永远差至少 1。

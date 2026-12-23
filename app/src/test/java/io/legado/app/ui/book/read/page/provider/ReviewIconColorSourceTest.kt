@@ -47,12 +47,15 @@ class ReviewIconColorSourceTest {
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
             .normalizeLines()
-        val activity = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
-        ).readText().lines()
-            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
-            .normalizeLines()
+        // 配色分支已随高亮域搬至 HighlightController，Activity + 控制器两件合读。
+        val activity = listOf(
+            "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt",
+            "src/main/java/io/legado/app/ui/book/read/HighlightController.kt"
+        ).joinToString("\n") { path ->
+            projectFile(path).readText().lines()
+                .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+                .joinToString("\n")
+        }.normalizeLines()
         val layout = projectFile(
             "src/main/res/layout/dialog_read_bg_text.xml"
         ).readText().lines()

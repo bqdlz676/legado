@@ -31,6 +31,13 @@ data class ReadRecord(
     var readTime: Long = 0L,
     @ColumnInfo(defaultValue = "0")
     var lastRead: Long = System.currentTimeMillis(),
+    /**
+     * D20 ⑥ 自然周锚点：本条记录归属自然周（周一至周日）周一 00:00 的 epoch 毫秒；
+     * 0 = 未归周（旧记录 / 跨周读取前回填）。周内记录归本周，跨周按本字段聚合，不按日历月。
+     * 纯逻辑口径见 [ReadRecordWeek]；Room 加列迁移版本号由组装段按 DatabaseMigrations 定位。
+     */
+    @ColumnInfo(name = "week_start", defaultValue = "0")
+    var weekStart: Long = 0L,
     /** Snapshot fields keep the record useful after its bookshelf row is removed. */
     var lastChapterTitle: String? = null,
     @ColumnInfo(defaultValue = "-1")

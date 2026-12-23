@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.fragment.app.DialogFragment
 import io.legado.app.R
 import io.legado.app.help.config.ThemeConfig
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -65,16 +66,16 @@ class ThemeListDialog : DialogFragment() {
                     style = androidx.compose.ui.text.TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 18.sp18(),
-                        fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                     ),
                 )
                 androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                InkButton("剪贴板导入", variant = InkButtonVariant.GHOST) {
+                InkButton(context.getString(R.string.theme_import_clipboard), variant = InkButtonVariant.GHOST) {
                     context.getClipText()?.let { json ->
                         if (ThemeConfig.addConfig(json)) {
                             items = ThemeConfig.configList.toList()
                         } else {
-                            context.toastOnUi("格式不对,添加失败")
+                            context.toastOnUi(R.string.theme_import_format_invalid)
                         }
                     }
                 }
@@ -91,7 +92,7 @@ class ThemeListDialog : DialogFragment() {
                             style = androidx.compose.ui.text.TextStyle(color = ComponentTokens.textPrimary, fontSize = 15.sp15()),
                         )
                         InkButton(context.getString(R.string.share), variant = InkButtonVariant.GHOST) {
-                            context.share(GSON.toJson(config), "主题分享")
+                            context.share(GSON.toJson(config), context.getString(R.string.theme_share_subject))
                         }
                         InkButton(context.getString(R.string.delete), variant = InkButtonVariant.GHOST) {
                             if (exit.canOpen) {

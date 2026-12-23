@@ -8,7 +8,10 @@ class ManualHighlightActivityTest {
 
     @Test
     fun `editing highlight is restored before fragments`() {
-        val content = readProjectFile(
+        val controller = readProjectFile(
+            "src/main/java/io/legado/app/ui/book/read/HighlightController.kt"
+        )
+        val content = controller + "\n" + readProjectFile(
             "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
         )
         val onCreate = content.indexOf("override fun onCreate(savedInstanceState: Bundle?)")

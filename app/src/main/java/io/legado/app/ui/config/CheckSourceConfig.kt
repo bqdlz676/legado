@@ -23,6 +23,7 @@ import androidx.fragment.app.DialogFragment
 import io.legado.app.R
 import io.legado.app.constant.PreferKey
 import io.legado.app.model.CheckSource
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -67,7 +68,7 @@ private fun CheckSourceDialog(onDismiss: () -> Unit) {
             style = androidx.compose.ui.text.TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 18.sp18(),
-                fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
             ),
         )
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {

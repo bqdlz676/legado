@@ -76,6 +76,13 @@ data class TextChapter(
 
     val lastReadLength: Int get() = getReadLength(lastIndex)
 
+    /** 章内已排文本总长：末页首行位置 + 末页字数；空章回落 0。供越界守卫取长，避免整章拼接。 */
+    val totalReadLength: Int
+        get() {
+            val last = lastPage ?: return 0
+            return last.chapterPosition + last.charSize
+        }
+
     val pageSize: Int get() = pages.size
 
     var listener: LayoutProgressListener? = null
@@ -115,13 +122,10 @@ data class TextChapter(
         highlightRuleMatchesBookUrl = null
     }
 
-    val paragraphs by lazy {
-        paragraphsInternal
-    }
+    // 边排版边补页：段落列表随页追加而变化，不做首访快照，每次访问按当前页现算，避免用到完成前的旧边界。
+    val paragraphs: ArrayList<TextParagraph> get() = paragraphsInternal
 
-    val pageParagraphs by lazy {
-        pageParagraphsInternal
-    }
+    val pageParagraphs: List<TextParagraph> get() = pageParagraphsInternal
 
     val paragraphsInternal: ArrayList<TextParagraph>
         get() {
@@ -171,14 +175,6 @@ data class TextChapter(
     fun getReadLength(pageIndex: Int): Int {
         if (pageIndex < 0 || pages.isEmpty()) return 0
         return pages[min(pageIndex, lastIndex)].chapterPosition
-        /*
-        var length = 0
-        val maxIndex = min(pageIndex, pages.size)
-        for (index in 0 until maxIndex) {
-            length += pages[index].charSize
-        }
-        return length
-        */
     }
 
     /**
@@ -244,13 +240,14 @@ data class TextChapter(
         val stringBuilder = StringBuilder()
         if (pages.isNotEmpty()) {
             for (index in pageIndex..min(pageEndIndex, pages.lastIndex)) {
-                stringBuilder.append(pages[index].text.replace(Regex("[袮꧁]"), " "))
+                stringBuilder.append(pages[index].text.replace(SPEECH_STRIP_REGEX, " "))
                 if (pageSplit && !stringBuilder.endsWith("\n")) {
                     stringBuilder.append("\n")
                 }
             }
         }
-        return stringBuilder.substring(startPos).toString()
+        // 续读位置陈旧时 startPos 可能越过串尾，先夹取再截，避免下标越界。
+        return stringBuilder.substring(startPos.coerceIn(0, stringBuilder.length)).toString()
     }
 
     fun getParagraphNum(
@@ -267,11 +264,7 @@ data class TextChapter(
     }
 
     fun getParagraphs(pageSplit: Boolean): List<TextParagraph> {
-        return if (pageSplit) {
-            if (isCompleted) pageParagraphs else pageParagraphsInternal
-        } else {
-            if (isCompleted) paragraphs else paragraphsInternal
-        }
+        return if (pageSplit) pageParagraphsInternal else paragraphsInternal
     }
 
     fun getLastParagraphPosition(): Int {
@@ -299,17 +292,6 @@ data class TextChapter(
             }
         }
         return index
-        /*
-        var length = 0
-        for (i in pages.indices) {
-            val page = pages[i]
-            length += page.charSize
-            if (length > charIndex) {
-                return page.index
-            }
-        }
-        return pages.lastIndex
-        */
     }
 
     fun clearSearchResult() {
@@ -376,6 +358,9 @@ data class TextChapter(
 
     companion object {
         const val UNKNOWN_LAYOUT_TITLE_LENGTH = -1
+
+        // 朗读文本需剔除的装饰符号；章节朗读热路径复用同一编译后的正则实例。
+        private val SPEECH_STRIP_REGEX = Regex("[袮꧁]")
 
         val emptyTextChapter = TextChapter(
             BookChapter(), -1, "emptyTextChapter", -1,

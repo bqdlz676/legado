@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.net.wifi.WifiManager
 import android.os.Bundle
@@ -22,9 +23,13 @@ import android.telephony.TelephonyManager
 import androidx.annotation.CallSuper
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.lifecycleScope
-import androidx.media.AudioFocusRequestCompat
-import androidx.media.AudioManagerCompat
 import io.legado.app.R
+import io.legado.app.audio.hear.HeadsetRouteProbe
+import io.legado.app.audio.hear.HearingDecision
+import io.legado.app.audio.hear.HearingGateBridge
+import io.legado.app.audio.net.AudioNetRuntimeSnapshot
+import io.legado.app.audio.net.AudioNetScheduleBridge
+import io.legado.app.audio.net.NetTierParams
 import io.legado.app.base.BaseService
 import io.legado.app.constant.AppConst
 import io.legado.app.constant.AppLog
@@ -99,6 +104,10 @@ internal fun shouldLoadDetachedParagraphChapter(
     following: Boolean,
     alreadyLoading: Boolean,
 ): Boolean = waiting && !following && !alreadyLoading
+
+/** 朗读段落游标夹取：空列表返回 -1，否则夹到 0..lastIndex，避免 -1/越界下标。 */
+internal fun clampSpeechIndex(index: Int, size: Int): Int =
+    if (size <= 0) -1 else index.coerceIn(0, size - 1)
 
 internal fun findReadAloudSentenceStart(text: String, visibleOffset: Int): Int {
     if (text.isEmpty()) return 0
@@ -243,8 +252,8 @@ abstract class BaseReadAloudService : BaseService(),
                 setReferenceCounted(false)
             }
     }
-    private val mFocusRequest: AudioFocusRequestCompat by lazy {
-        MediaHelp.buildAudioFocusRequestCompat(this)
+    private val mFocusRequest: AudioFocusRequest by lazy {
+        MediaHelp.buildAudioFocusRequest(this)
     }
     private val mediaSessionCompat by lazy {
         MediaSessionCompat(this, "readAloud")
@@ -288,11 +297,26 @@ abstract class BaseReadAloudService : BaseService(),
     @Volatile private var lastStartedParagraphProgress: ParagraphProgress? = null
     protected open val paragraphSpeechLimit: Int get() = Int.MAX_VALUE
 
+    /**
+     * 当前句快照：通知 / MediaSession / 耳机三处回执取同一句状态源，不再各自缓存下标。
+     * -1 表示尚无句段；文案为当前句原样切片（空白归一为 null）。
+     */
+    @Volatile internal var readAloudSentenceIndex: Int = -1
+        private set
+    @Volatile internal var readAloudSentenceText: String? = null
+        private set
+
+    /** 听力保护裁决桥：会话确认态与组件健康态归本桥持有；外放 / 耳机裁决统一走 [evaluateHearingGate]。 */
+    private val hearGate = HearingGateBridge()
+    /** 发声路由探测：只读系统音频路径，插拔变化后由广播回调重取。 */
+    private val headsetProbe by lazy { HeadsetRouteProbe(audioManager) }
+
     private fun invalidateParagraphPlayback() {
         readAloudGeneration.incrementAndGet()
         readAloudJob?.cancel()
         paragraphSession++
         paragraphWaitingForChapter = true
+        resetSentenceSnapshot()
         playStop()
     }
 
@@ -300,8 +324,6 @@ abstract class BaseReadAloudService : BaseService(),
         paragraphSession++
         announcedParagraphId = null
     }
-
-    internal fun paragraphUtteranceId(index: Int): String = "paragraph:$paragraphSession:$index"
 
     internal fun isParagraphPlaybackCurrent(): Boolean = currentService === this && isRun &&
         paragraphMode && !paragraphWaitingForChapter &&
@@ -322,6 +344,8 @@ abstract class BaseReadAloudService : BaseService(),
         val chapter = textChapter ?: return
         nowSpeak = index
         readAloudNumber = speech.item.canonicalPositionAt(speech.textStart)
+        // 段落模式句级快照由本处直喂：通知 / 会话 / 耳机三处同读当前段原文。
+        updateSentenceSnapshot(index, speech.text)
         pageIndex = chapter.getPageIndexByCharIndex(readAloudNumber)
         updateReadAloudChapterIndex(chapter.chapter.index)
         upTtsProgress(readAloudNumber)
@@ -425,8 +449,11 @@ abstract class BaseReadAloudService : BaseService(),
 
     private val broadcastReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (AudioManager.ACTION_AUDIO_BECOMING_NOISY == intent.action) {
-                pauseReadAloud()
+            when (intent.action) {
+                // 耳机拔出 / 音频 becoming noisy：既有口径暂停朗读。
+                AudioManager.ACTION_AUDIO_BECOMING_NOISY -> pauseReadAloud()
+                // 耳机插拔：路由变化后重取发声路径并刷新听力裁决快照，不打断既有播放。
+                Intent.ACTION_HEADSET_PLUG -> refreshHearingRoute()
             }
         }
     }
@@ -464,6 +491,9 @@ abstract class BaseReadAloudService : BaseService(),
                 cover = it
                 upReadAloudNotification()
             }
+        }.onError {
+            // 封面失败保留默认位图，失败原因落日志便于排查，不静默吞掉。
+            AppLog.put("朗读封面加载失败\n${it.localizedMessage}", it)
         }
     }
 
@@ -518,6 +548,8 @@ abstract class BaseReadAloudService : BaseService(),
         unregisterReceiver(broadcastReceiver)
         mediaSessionCompat.release()
         unregisterPhoneStateListener(phoneStateListener)
+        resetSentenceSnapshot()
+        hearGate.reset()
         // Switching engines can create the replacement before the old service is destroyed.
         if (!wasCurrentService) return
         restoreReadAloudFollow()
@@ -615,17 +647,29 @@ abstract class BaseReadAloudService : BaseService(),
                 .split("\n")
                 .filter { it.isNotEmpty() }
             var readAloudNumber = textChapter.getReadLength(pageIndex) + startPos
+            val rewindParagraphs = textChapter.paragraphs
+            if (rewindParagraphs.isEmpty()) return@execute
             if (shouldRewindReadAloudToSentenceStart(rewindToSentenceStart, toLast)) {
-                val paragraphIndex = textChapter.getParagraphNum(readAloudNumber + 1, false) - 1
-                val paragraph = textChapter.paragraphs[paragraphIndex]
+                // getParagraphNum 找不到时返回 -1，下标需夹取到段落数组范围内再取值。
+                val paragraphIndex = clampSpeechIndex(
+                    textChapter.getParagraphNum(readAloudNumber + 1, false) - 1,
+                    rewindParagraphs.size
+                )
+                val paragraph = rewindParagraphs.getOrNull(paragraphIndex) ?: return@execute
                 val sentenceStart = findReadAloudSentenceStart(
                     paragraph.text, readAloudNumber - paragraph.chapterPosition
                 )
                 readAloudNumber = paragraph.chapterPosition + sentenceStart
             }
             if (toLast) readAloudNumber = textChapter.getLastParagraphPosition()
-            val nowSpeak = textChapter.getParagraphNum(readAloudNumber + 1, readAloudByPage) - 1
-            val pos = readAloudNumber - textChapter.getParagraphs(readAloudByPage)[nowSpeak].chapterPosition
+            val speakParagraphs = textChapter.getParagraphs(readAloudByPage)
+            if (speakParagraphs.isEmpty()) return@execute
+            val nowSpeak = clampSpeechIndex(
+                textChapter.getParagraphNum(readAloudNumber + 1, readAloudByPage) - 1,
+                speakParagraphs.size
+            )
+            val speakParagraph = speakParagraphs.getOrNull(nowSpeak) ?: return@execute
+            val pos = readAloudNumber - speakParagraph.chapterPosition
             val prepared = PreparedReadAloud(
                 textChapter = textChapter,
                 pageIndex = textChapter.getPageIndexByCharIndex(readAloudNumber),
@@ -669,6 +713,8 @@ abstract class BaseReadAloudService : BaseService(),
         pause = false
         needResumeOnAudioFocusGain = false
         needResumeOnCallStateIdle = false
+        // 起播前刷新听力裁决快照：路由 / 音量口径落桥件，拦截原因留痕；交互式确认弹窗归后续槽位。
+        evaluateHearingGate()
         upReadAloudNotification()
         upMediaSessionPlaybackState(PlaybackStateCompat.STATE_PLAYING)
         postEvent(EventBus.ALOUD_STATE, Status.PLAY)
@@ -712,7 +758,63 @@ abstract class BaseReadAloudService : BaseService(),
 
     fun upTtsProgress(progress: Int) {
         readAloudChapterStart = progress
+        // 非段落模式下句级快照随进度回执刷新：取当前段落原文作句预览，通知 / 会话同口径读取。
+        if (!paragraphMode) {
+            updateSentenceSnapshot(nowSpeak, contentList.getOrNull(nowSpeak))
+        }
         postEvent(EventBus.TTS_PROGRESS, progress)
+    }
+
+    /** 刷新当前句快照；空白文案归一为 null，避免通知 / 会话落空串占位。 */
+    internal fun updateSentenceSnapshot(index: Int, text: String?) {
+        readAloudSentenceIndex = index
+        readAloudSentenceText = text?.trim()?.takeIf { it.isNotEmpty() }
+    }
+
+    /** 清空句级快照：换章 / 停止 / 销毁时收口，旧句预览不残留到新会话。 */
+    internal fun resetSentenceSnapshot() {
+        readAloudSentenceIndex = -1
+        readAloudSentenceText = null
+    }
+
+    /**
+     * 弱网调度参数：统一经调度桥取档，服务链路不另写 WiFi / 蜂窝分档判断。
+     * 离线 / 能力读数异常由桥件回落最保守参数。
+     */
+    protected fun readAloudNetParams(): NetTierParams {
+        val snapshot = AudioNetRuntimeSnapshot.from(this)
+        return AudioNetScheduleBridge.resolve(
+            online = snapshot.online,
+            transport = snapshot.transport,
+            isWifi = snapshot.isWifi,
+            cellular = snapshot.cellular,
+        )
+    }
+
+    /** 取音乐流音量刻度（0–100）；读数异常回落 0，交内核钳在安全上限。 */
+    private fun currentMusicVolumePercent(): Int = runCatching {
+        val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        val current = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+        if (max <= 0) 0 else (current * 100 / max)
+    }.getOrDefault(0)
+
+    /**
+     * 听力保护裁决：探测当前路由与音量，经桥件落放行 / 拦截口径。
+     * 耳机路径直接放行；外放首次未确认 / 组件不健康由内核拒绝。裁决结果仅回传快照，
+     * 交互式外放确认弹窗归 Activity / 设置槽位接线；本处不擅自最大音量外放。
+     */
+    private fun evaluateHearingGate(): HearingDecision {
+        val route = headsetProbe.currentRoute()
+        val decision = hearGate.decide(route, currentMusicVolumePercent(), firstConfirmed = false)
+        if (!decision.allowed) {
+            AppLog.put("听力保护拦截：${decision.reason}")
+        }
+        return decision
+    }
+
+    /** 插拔 / 路由变化后刷新一次裁决快照；耳机恢复时不打断既有播放。 */
+    private fun refreshHearingRoute() {
+        evaluateHearingGate()
     }
 
     private fun prevP() {
@@ -724,13 +826,17 @@ abstract class BaseReadAloudService : BaseService(),
             playStop()
             do {
                 nowSpeak--
-                readAloudNumber -= contentList[nowSpeak].length + 1 + paragraphStartPos
+                val current = contentList.getOrNull(nowSpeak) ?: break
+                readAloudNumber -= current.length + 1 + paragraphStartPos
                 paragraphStartPos = 0
-            } while (contentList[nowSpeak].matches(AppPattern.notReadAloudRegex))
+                // 段首命中跳过规则时下限锁在 0，避免游标下溢到 -1。
+            } while (nowSpeak > 0 && current.matches(AppPattern.notReadAloudRegex))
             textChapter?.let {
                 if (readAloudByPage) {
                     val paragraphs = it.getParagraphs(true)
-                    if (!paragraphs[nowSpeak].isParagraphEnd) readAloudNumber++
+                    paragraphs.getOrNull(nowSpeak)?.let { paragraph ->
+                        if (!paragraph.isParagraphEnd) readAloudNumber++
+                    }
                 }
                 if (readAloudNumber < it.getReadLength(pageIndex)) {
                     pageIndex--
@@ -752,13 +858,16 @@ abstract class BaseReadAloudService : BaseService(),
         }
         if (nowSpeak < contentList.size - 1) {
             playStop()
-            readAloudNumber += contentList[nowSpeak].length.plus(1) - paragraphStartPos
+            val currentLength = contentList.getOrNull(nowSpeak)?.length ?: 0
+            readAloudNumber += currentLength + 1 - paragraphStartPos
             paragraphStartPos = 0
             nowSpeak++
             textChapter?.let {
                 if (readAloudByPage) {
                     val paragraphs = it.getParagraphs(true)
-                    if (!paragraphs[nowSpeak].isParagraphEnd) readAloudNumber--
+                    paragraphs.getOrNull(nowSpeak)?.let { paragraph ->
+                        if (!paragraph.isParagraphEnd) readAloudNumber--
+                    }
                 }
                 if (pageIndex + 1 < it.pageSize
                     && readAloudNumber >= it.getReadLength(pageIndex + 1)
@@ -811,9 +920,8 @@ abstract class BaseReadAloudService : BaseService(),
             while (isActive) {
                 delay(60000)
                 if (!pause) {
-                    if (timeMinute >= 0) {
-                        timeMinute--
-                    }
+                    // setTimer 已把分钟夹取到 0..180，不存在负值路径，无需再判 >= 0。
+                    timeMinute--
                     if (timeMinute == 0) {
                         ReadAloud.stop(this@BaseReadAloudService)
                         postEvent(EventBus.READ_ALOUD_DS, timeMinute)
@@ -846,7 +954,7 @@ abstract class BaseReadAloudService : BaseService(),
      * 放弃音频焦点
      */
     private fun abandonFocus() {
-        AudioManagerCompat.abandonAudioFocusRequest(audioManager, mFocusRequest)
+        audioManager.abandonAudioFocusRequest(mFocusRequest)
     }
 
     /**
@@ -935,12 +1043,14 @@ abstract class BaseReadAloudService : BaseService(),
         nTitle += ": ${ReadBook.book?.name}"
         val metadata = MediaMetadataCompat.Builder()
             .putBitmap(MediaMetadataCompat.METADATA_KEY_ART, cover)
-            .putText(MediaMetadataCompat.METADATA_KEY_TITLE, ReadBook.curTextChapter?.title ?: "null")
+            .putText(MediaMetadataCompat.METADATA_KEY_TITLE, ReadBook.curTextChapter?.title ?: "")
             .putText(MediaMetadataCompat.METADATA_KEY_ARTIST, nTitle)
-            .putText(MediaMetadataCompat.METADATA_KEY_ALBUM, ReadBook.book?.author ?: "null")
-//            .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, nowSpeak.toLong())
-            .build()
-        mediaSessionCompat.setMetadata(metadata)
+            .putText(MediaMetadataCompat.METADATA_KEY_ALBUM, ReadBook.book?.author ?: "")
+        // 当前句作会话副标题：锁屏媒体控件与通知读同一句快照，不落第二份下标缓存。
+        readAloudSentenceText?.let { sentence ->
+            metadata.putText(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE, sentence)
+        }
+        mediaSessionCompat.setMetadata(metadata.build())
     }
 
     /**
@@ -948,6 +1058,7 @@ abstract class BaseReadAloudService : BaseService(),
      */
     private fun initBroadcastReceiver() {
         val intentFilter = IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
+        intentFilter.addAction(Intent.ACTION_HEADSET_PLUG)
         registerReceiver(broadcastReceiver, intentFilter)
     }
 
@@ -1016,6 +1127,10 @@ abstract class BaseReadAloudService : BaseService(),
         var nSubtitle = ReadBook.curTextChapter?.title
         if (nSubtitle.isNullOrBlank())
             nSubtitle = getString(R.string.read_aloud_s)
+        // 当前句预览并入通知副文案：与 MediaSession / 耳机回执同一句快照源。
+        readAloudSentenceText?.let { sentence ->
+            nSubtitle = listOfNotNull(nSubtitle, sentence).joinToString(" · ")
+        }
         val builder = NotificationCompat
             .Builder(this, AppConst.channelIdReadAloud)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

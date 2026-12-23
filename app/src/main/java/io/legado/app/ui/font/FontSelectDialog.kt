@@ -4,10 +4,19 @@ import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
 import androidx.appcompat.widget.Toolbar
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.documentfile.provider.DocumentFile
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import io.legado.app.R
@@ -21,6 +30,8 @@ import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.permission.Permissions
 import io.legado.app.lib.permission.PermissionsCompat
 import io.legado.app.lib.theme.primaryColor
+import io.legado.app.ui.components.InkBottomSheet
+import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.utils.FileDoc
 import io.legado.app.utils.FileUtils
@@ -36,7 +47,6 @@ import io.legado.app.utils.openInputStream
 import io.legado.app.utils.putPrefString
 import io.legado.app.utils.setLayout
 import io.legado.app.utils.toastOnUi
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -47,7 +57,7 @@ class FontSelectDialog : BaseDialogFragment(R.layout.dialog_font_select),
     Toolbar.OnMenuItemClickListener,
     FontAdapter.CallBack {
     private val fontRegex = Regex("(?i).*\\.[ot]tf")
-    private val binding by viewBinding(DialogFontSelectBinding::bind)
+    private lateinit var binding: DialogFontSelectBinding
     private val adapter by lazy {
         val curFontPath = callBack?.curFontPath ?: ""
         FontAdapter(requireContext(), curFontPath, this)
@@ -74,6 +84,30 @@ class FontSelectDialog : BaseDialogFragment(R.layout.dialog_font_select),
     }
     private val importFont = registerForActivityResult(HandleFileContract()) {
         it.uri?.let(::importFont)
+    }
+
+    /** 壳内三态：字体清单由既有适配器喂入，常态 DEFAULT；空目录走既有「打开目录」迂回。 */
+    private var sheetState by mutableStateOf(ComponentVisualState.DEFAULT)
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        val oldRoot = inflater.inflate(R.layout.dialog_font_select, null)
+        binding = DialogFontSelectBinding.bind(oldRoot)
+        return ComposeView(requireContext()).apply {
+            setContent {
+                InkBottomSheet(
+                    visible = true,
+                    onDismiss = { dismissAllowingStateLoss() },
+                    state = sheetState,
+                    title = "",
+                ) {
+                    AndroidView(factory = { oldRoot }, modifier = Modifier.fillMaxWidth())
+                }
+            }
+        }
     }
 
     override fun onStart() {
@@ -225,7 +259,7 @@ class FontSelectDialog : BaseDialogFragment(R.layout.dialog_font_select),
             adapter.setItems(it)
         }.onError {
             AppLog.put("加载字体文件失败\n${it.localizedMessage}", it)
-            toastOnUi("getFontFiles:${it.localizedMessage}")
+            toastOnUi(R.string.font_load_failed)
             loadLocalFonts()
         }
     }

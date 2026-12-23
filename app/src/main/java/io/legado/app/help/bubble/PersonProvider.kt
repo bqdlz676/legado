@@ -2,8 +2,11 @@ package io.legado.app.help.bubble
 
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.chrono.ContextAnchor
+import io.legado.app.help.person.AppearanceRecord
+import io.legado.app.help.person.AppearanceTable
 import io.legado.app.help.person.ConfidenceTier
 import io.legado.app.help.person.NameVariantKey
+import io.legado.app.help.person.PersonDirectory
 import io.legado.app.help.person.PersonProfile
 import io.legado.app.help.person.PersonSource
 import kotlin.math.abs
@@ -100,6 +103,7 @@ object PersonProvider : BubbleProvider {
             BubbleCandidate(
                 query = other.name,
                 display = if (decor.isBlank()) other.name else "${other.name}（$decor）",
+                personId = other.personId,
             )
         }
 
@@ -108,6 +112,28 @@ object PersonProvider : BubbleProvider {
         val phonetic = runCatching {
             PersonProfile.pinyinOf(canonical.ifBlank { selected.name })
         }.getOrNull()?.takeIf { it.isNotBlank() }
+
+        // D8 附加字段：同场名册 / 首末出场分别走两个独立槽位解析器收口；名册未注入、
+        // 出场表未索引等边界一律回退空列表 / null，不在人名气泡上凭上下文补人补位置。
+        val coPresence = runCatching {
+            (CoPresenceProvider.resolve(selected.name, anchor) as? CoPresenceResult.Hit)
+                ?.others.orEmpty()
+        }.getOrNull().orEmpty()
+
+        // Hit 为不可变纯数据；BubbleAppearance 在此装配（首末标签 / 段数 / 书数），
+        // 未命中或任一槽位缺失均回退 null，不凭上下文补位置。
+        val appearance = runCatching {
+            (AppearIndexProvider.resolve(selected.name, anchor) as? AppearIndexResult.Hit)
+                ?.let { hit ->
+                    val records = hit.records
+                    BubbleAppearance(
+                        firstLabel = appearanceLabel(hit.first),
+                        lastLabel = appearanceLabel(hit.last),
+                        recordCount = records.size,
+                        bookCount = records.map { it.bookId }.filter { it.isNotBlank() }.distinct().size,
+                    )
+                }
+        }.getOrNull()
 
         return BubbleContent(
             kind = BubbleKind.PERSON,
@@ -125,6 +151,8 @@ object PersonProvider : BubbleProvider {
             ),
             candidates = candidates,
             source = selected.source.label,
+            coPresence = coPresence,
+            appearance = appearance,
         )
     }
 
@@ -165,7 +193,8 @@ object PersonProvider : BubbleProvider {
      * 1. 锚点精确年被生卒区间覆盖者优先；
      * 2. 锚点区间与生卒区间相交者优先；
      * 3. 生卒中点距锚点（精确年 / 区间中点）最近者；
-     * 4. 仍无法区分取 [PersonProfile.preferred]，否则首位。
+     * 4. 锚点书非空时，取在当前书有出场记录者（年代口径都分不出时的兜底偏向）；
+     * 5. 仍无法区分取 [PersonProfile.preferred]，否则首位。
      */
     private fun selectByAnchor(
         candidates: List<PersonProfile>,
@@ -190,15 +219,29 @@ object PersonProvider : BubbleProvider {
             nearestMidpoint(pool, (range.first + range.last) / 2)?.let { return it }
         }
 
+        // 锚点书非空：优先在当前书有出场记录的候选（口径同 AppearIndexProvider.selectDefault）。
+        // 同名碰撞且无年代 / 区间可辨时，避免被先注册、本书无记录的旧档案顶掉，错配到空出场人物。
+        val book = anchor.bookId
+        if (book.isNotBlank()) {
+            pool.firstOrNull { candidateHasRecordInBook(it, book) }?.let { return it }
+        }
+
         return pool.firstOrNull { it.preferred } ?: pool.first()
     }
 
     private fun inSpan(p: PersonProfile, year: Int): Boolean =
-        p.birthYear != null && p.deathYear != null && year in p.birthYear!!..p.deathYear!!
+        p.birthYear != null && p.deathYear != null && year in p.birthYear..p.deathYear
+
+    /** 该候选在锚点书是否有出场记录；按主键直查出场表，不走称呼归并，避免同名二次错配。 */
+    private fun candidateHasRecordInBook(p: PersonProfile, bookId: String): Boolean =
+        runCatching { PersonDirectory.appearancesOf(p.personId) }
+            .getOrNull()
+            .orEmpty()
+            .any { it.bookId == bookId }
 
     private fun overlaps(p: PersonProfile, range: IntRange): Boolean =
         p.birthYear != null && p.deathYear != null &&
-            p.birthYear!! <= range.last && p.deathYear!! >= range.first
+            p.birthYear <= range.last && p.deathYear >= range.first
 
     private fun nearestMidpoint(candidates: List<PersonProfile>, target: Int): PersonProfile? {
         val withMid = candidates.mapNotNull { p ->
@@ -208,5 +251,11 @@ object PersonProvider : BubbleProvider {
         }
         if (withMid.isEmpty()) return null
         return withMid.minByOrNull { abs(it.second - target) }!!.first
+    }
+
+    /** 出场记录 → 首末出场标签：标题走 AppearanceTable.chapterTitleOf 归一口径；书号非空时括注书号。 */
+    private fun appearanceLabel(record: AppearanceRecord): String {
+        val title = AppearanceTable.chapterTitleOf(record)
+        return if (record.bookId.isNotBlank()) "$title（${record.bookId}）" else title
     }
 }

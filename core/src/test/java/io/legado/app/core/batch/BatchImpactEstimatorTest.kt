@@ -81,7 +81,7 @@ class BatchImpactEstimatorTest {
         val result = BatchImpactEstimator.estimate(books, BatchOperation.DELETE)
         val summary = summaryOf(result)
         assertEquals(BatchImpactEstimator.MAX_BOOK_COUNT, summary.bookCount)
-        assertEquals(BatchImpactEstimator.MAX_BOOK_COUNT, summary.readMinutesTotal)
+        assertEquals(BatchImpactEstimator.MAX_BOOK_COUNT.toLong(), summary.readMinutesTotal)
         assertEquals(PromptLevel.CONFIRM, summary.level)
     }
 
@@ -244,13 +244,14 @@ class BatchImpactEstimatorTest {
             book("m1"),
         )
         val result = BatchImpactEstimator.estimate(books, BatchOperation.CLEAR_GROUP)
-        val summary = summaryOf(result)
-        val reasons = summary.skipped.map { it.reason }
+        // 四条全部未过准入闸（空 id / 重复 / 不在组），落 AllSkipped 分支，跳过清单在其 skipped 上。
+        val allSkipped = result as EstimateResult.AllSkipped
+        val reasons = allSkipped.skipped.map { it.reason }
         assertEquals(
             listOf(SkipReason.BLANK_ID, SkipReason.DUPLICATE_ID, SkipReason.NOT_IN_GROUP, SkipReason.NOT_IN_GROUP),
             reasons,
         )
-        assertEquals(listOf("m1", "m2"), summary.skipped.filter { it.reason == SkipReason.NOT_IN_GROUP }.map { it.bookId })
+        assertEquals(listOf("m1", "m2"), allSkipped.skipped.filter { it.reason == SkipReason.NOT_IN_GROUP }.map { it.bookId })
     }
 
     @Test

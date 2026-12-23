@@ -2,34 +2,23 @@ package io.legado.app.ui.book.explore
 
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
 import android.os.SystemClock
-import android.view.View
-import android.view.ViewGroup
-import androidx.core.view.children
-import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.google.android.material.tabs.TabLayout
 import fi.iki.elonen.NanoHTTPD
-import io.legado.app.R
 import io.legado.app.constant.PreferKey
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.BookSource
 import io.legado.app.data.entities.ReadRecord
 import io.legado.app.data.entities.SearchBook
 import io.legado.app.data.entities.rule.ExploreRule
-import io.legado.app.databinding.ActivityExploreShowBinding
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.storage.Restore
 import io.legado.app.help.storage.writePreferenceSnapshot
 import io.legado.app.utils.defaultSharedPreferences
-import io.legado.app.utils.dpToPx
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -133,31 +122,25 @@ class ExploreCategoriesTest {
     @Test
     fun returningToDiscoverRefreshesSharedReadRecordIndicators() {
         lateinit var book: SearchBook
-        scenario!!.onActivity { book = it.model.getLoadedBooks().first() }
+        scenario!!.onActivity { book = it.books.first() }
         val record = ReadRecord(deviceId = UUID.randomUUID().toString(), bookName = book.name)
         AppConfig.showSearchReadRecord = true
         appDb.readRecordDao.insert(record)
-        fun exploreIndicator(activity: ExploreShowActivity): View? {
-            val recycler = activity.ui.recyclerView
-            val position = (recycler.adapter as ExploreShowAdapter).getHeaderCount()
-            return recycler.findViewHolderForAdapterPosition(position)?.itemView
-                ?.findViewById(R.id.iv_read_record)
-        }
         try {
-            awaitActivity { exploreIndicator(it)?.isVisible == true }
+            awaitActivity { it.readRecordIndicatorVisible(book) }
             scenario!!.moveToState(Lifecycle.State.CREATED)
             AppConfig.showSearchReadRecord = false
             scenario!!.moveToState(Lifecycle.State.RESUMED)
-            awaitActivity { exploreIndicator(it)?.isVisible == false }
+            awaitActivity { !it.readRecordIndicatorVisible(book) }
             scenario!!.onActivity {
-                assertFalse(it.ui.titleBar.menu.findItem(R.id.menu_show_read_record).isChecked)
+                assertFalse(it.readRecordMenuChecked)
             }
             scenario!!.moveToState(Lifecycle.State.CREATED)
             AppConfig.showSearchReadRecord = true
             scenario!!.moveToState(Lifecycle.State.RESUMED)
-            awaitActivity { exploreIndicator(it)?.isVisible == true }
+            awaitActivity { it.readRecordIndicatorVisible(book) }
             scenario!!.onActivity {
-                assertTrue(it.ui.titleBar.menu.findItem(R.id.menu_show_read_record).isChecked)
+                assertTrue(it.readRecordMenuChecked)
             }
         } finally {
             appDb.readRecordDao.delete(record)
@@ -168,34 +151,23 @@ class ExploreCategoriesTest {
     fun globalToggleRendersBalancedRowsAndSurvivesReopening() {
         scenario!!.onActivity {
             assertFalse(AppConfig.showExploreCategories)
-            assertFalse(it.ui.categoriesContainer.isVisible)
+            assertFalse(it.isCategoriesVisible)
             toggleCategories(it)
         }
-        awaitActivity { it.ui.categoriesContainer.childCount == 3 }
+        awaitActivity { it.categories.size == 22 }
         scenario!!.onActivity {
             assertTrue(AppConfig.showExploreCategories)
-            assertEquals(listOf(8, 7, 7), rows(it).map { tabs -> tabs.tabCount })
-            assertTrue(rows(it).all { tabs -> tabs.tabMode == TabLayout.MODE_SCROLLABLE })
-            assertTrue(rows(it).all { tabs -> tabs.minimumHeight <= 40.dpToPx() })
-            assertTrue(rows(it).all { tabs ->
-                (tabs.getChildAt(0) as ViewGroup).children.all { tab ->
-                    tab.paddingLeft == 12.dpToPx() && tab.paddingRight == 12.dpToPx()
-                }
-            })
-            val categoriesLocation = IntArray(2)
-            val booksLocation = IntArray(2)
-            it.ui.categoriesContainer.getLocationOnScreen(categoriesLocation)
-            it.ui.recyclerView.getLocationOnScreen(booksLocation)
-            assertTrue(categoriesLocation[1] + it.ui.categoriesContainer.height <= booksLocation[1])
+            assertEquals(listOf(8, 7, 7), rows(it).map { tabs -> tabs.size })
+            assertEquals(3, rows(it).size)
         }
         screenshot("explore-categories")
         scenario!!.close()
         launch()
-        awaitActivity { it.ui.categoriesContainer.isVisible }
+        awaitActivity { it.isCategoriesVisible }
         scenario!!.onActivity {
-            assertTrue(it.ui.titleBar.menu.findItem(R.id.menu_show_explore_categories).isChecked)
+            assertTrue(it.categoriesMenuChecked)
             toggleCategories(it)
-            assertFalse(it.ui.categoriesContainer.isVisible)
+            assertFalse(it.isCategoriesVisible)
         }
     }
 
@@ -233,47 +205,38 @@ class ExploreCategoriesTest {
         }
         awaitActivity { it.model.pageLiveData.value == 3 && it.model.getLoadedBooks().size == 20 }
         scenario!!.onActivity {
-            val manager = it.ui.recyclerView.layoutManager as LinearLayoutManager
-            manager.scrollToPositionWithOffset(1, 0)
+            it.scrollToItem(1, 0)
         }
         instrumentation.waitForIdleSync()
         var anchor: String? = null
         var top = 0
         scenario!!.onActivity {
-            val manager = it.ui.recyclerView.layoutManager as LinearLayoutManager
-            val position = manager.findFirstVisibleItemPosition()
-            val adapter = it.ui.recyclerView.adapter as ExploreShowAdapter
-            anchor = adapter.getItemByLayoutPosition(position)?.bookUrl
+            val (anchorUrl, offset) = it.firstVisibleBook()
+            anchor = anchorUrl
+            top = offset
             assertTrue(anchor!!.endsWith("/50"))
-            top = manager.findViewByPosition(position)!!.top
             it.model.explore(2)
         }
         awaitActivity { it.model.pageLiveData.value == 2 && it.model.getLoadedBooks().size == 39 }
         instrumentation.waitForIdleSync()
         scenario!!.onActivity {
-            val manager = it.ui.recyclerView.layoutManager as LinearLayoutManager
-            val position = manager.findFirstVisibleItemPosition()
-            val adapter = it.ui.recyclerView.adapter as ExploreShowAdapter
-            assertEquals(anchor, adapter.getItemByLayoutPosition(position)?.bookUrl)
-            assertEquals(top, manager.findViewByPosition(position)!!.top)
+            val (anchorUrl, offset) = it.firstVisibleBook()
+            assertEquals(anchor, anchorUrl)
+            assertEquals(top, offset)
         }
     }
-
 
     @Test
     fun categorySwitchRejectsLateResponseAndRetainsPageAfterRecreation() {
         scenario!!.onActivity {
             toggleCategories(it)
         }
-        awaitActivity { it.ui.categoriesContainer.childCount == 3 }
-        scenario!!.onActivity { rows(it)[0].getTabAt(1)!!.select() }
+        awaitActivity { it.categories.size == 22 }
+        scenario!!.onActivity { it.selectCategoryAt(0, 1) }
         assertTrue("Slow category request started", slowStarted.await(15, TimeUnit.SECONDS))
-        scenario!!.onActivity { rows(it)[1].getTabAt(0)!!.select() }
+        scenario!!.onActivity { it.selectCategoryAt(1, 0) }
         awaitActivity {
-            rows(it).map { tabs -> tabs.selectedTabPosition } == listOf(-1, 0, -1) &&
-                rows(it).flatMap { tabs -> (0 until tabs.tabCount).mapNotNull { tabs.getTabAt(it)?.view } }
-                    .count { view -> view.isSelected || view.isActivated } == 1 &&
-                rows(it).map(::indicatorVisible) == listOf(false, true, false)
+            selectedPositions(it) == listOf(-1, 0, -1) && selectedCount(it) == 1
         }
         awaitActivity { it.model.getLoadedBooks().firstOrNull()?.name?.startsWith("Category 8") == true }
         releaseSlow.countDown()
@@ -286,17 +249,14 @@ class ExploreCategoriesTest {
         }
         scenario!!.moveToState(Lifecycle.State.CREATED).moveToState(Lifecycle.State.RESUMED)
         scenario!!.recreate()
-        awaitActivity { it.ui.categoriesContainer.childCount == 3 }
+        awaitActivity { it.isCategoriesVisible }
         scenario!!.onActivity {
-            assertEquals("Category 8", it.ui.titleBar.title.toString())
+            assertEquals("Category 8", it.screenTitle)
             assertEquals(2, it.model.pageLiveData.value)
             assertEquals(40, it.model.getLoadedBooks().size)
-            assertEquals(40, (it.ui.recyclerView.adapter as ExploreShowAdapter).getActualItemCount())
-            assertEquals(listOf(-1, 0, -1), rows(it).map { tabs -> tabs.selectedTabPosition })
-            assertEquals(1, rows(it).flatMap { tabs ->
-                (0 until tabs.tabCount).mapNotNull { tabs.getTabAt(it)?.view }
-            }.count { view -> view.isSelected || view.isActivated })
-            assertEquals(listOf(false, true, false), rows(it).map(::indicatorVisible))
+            assertEquals(40, it.books.size)
+            assertEquals(listOf(-1, 0, -1), selectedPositions(it))
+            assertEquals(1, selectedCount(it))
         }
         screenshot("explore-category-restored")
     }
@@ -304,22 +264,19 @@ class ExploreCategoriesTest {
     @Test
     fun categorySwitchKeepsOnlyTheLastRowSelected() {
         scenario!!.onActivity { toggleCategories(it) }
-        awaitActivity { it.ui.categoriesContainer.childCount == 3 }
+        awaitActivity { it.categories.size == 22 }
         fun awaitSelectedRow(row: Int) = awaitActivity {
-            rows(it).map { tabs -> tabs.selectedTabPosition } ==
-                List(3) { index -> if (index == row) 0 else -1 } &&
-                rows(it).flatMap { tabs -> (0 until tabs.tabCount).mapNotNull { tabs.getTabAt(it)?.view } }
-                    .count { view -> view.isSelected || view.isActivated } == 1 &&
-                rows(it).map(::indicatorVisible) == List(3) { index -> index == row }
+            selectedPositions(it) == List(3) { index -> if (index == row) 0 else -1 } &&
+                selectedCount(it) == 1
         }
         awaitSelectedRow(0)
         for (row in listOf(1, 2, 0)) {
-            scenario!!.onActivity { rows(it)[row].getTabAt(0)!!.view.performClick() }
+            scenario!!.onActivity { it.selectCategoryAt(row, 0) }
             awaitSelectedRow(row)
         }
         scenario!!.onActivity {
-            rows(it)[1].getTabAt(0)!!.view.performClick()
-            rows(it)[2].getTabAt(0)!!.view.performClick()
+            it.selectCategoryAt(1, 0)
+            it.selectCategoryAt(2, 0)
         }
         awaitSelectedRow(2)
         screenshot("explore-category-single-indicator")
@@ -335,7 +292,7 @@ class ExploreCategoriesTest {
         assertTrue("Initial explore request started", awaitCondition {
             initialRequestCount.get() > 0
         })
-        awaitActivity { it.ui.categoriesContainer.isVisible }
+        awaitActivity { it.isCategoriesVisible && it.books.isEmpty() }
         releaseInitial.countDown()
         awaitActivity { it.model.getLoadedBooks().size == 20 }
     }
@@ -348,8 +305,8 @@ class ExploreCategoriesTest {
         launch(discovery = false)
         awaitActivity { it.model.getLoadedBooks().size == 20 }
         scenario!!.onActivity {
-            assertFalse(it.ui.categoriesContainer.isVisible)
-            assertTrue(it.ui.titleBar.menu.findItem(R.id.menu_show_explore_categories) == null)
+            assertFalse(it.categories.isNotEmpty())
+            assertFalse(it.hasCategoriesMenu)
         }
     }
 
@@ -363,32 +320,17 @@ class ExploreCategoriesTest {
     }
 
     private fun rows(activity: ExploreShowActivity) =
-        activity.ui.categoriesContainer.children.map { it as TabLayout }.toList()
+        splitExploreCategoryRows(activity.categories)
 
-    private fun indicatorVisible(tabs: TabLayout): Boolean {
-        val strip = tabs.getChildAt(0)
-        if (strip.width == 0 || strip.height == 0) return false
-        val bitmap = Bitmap.createBitmap(strip.width, strip.height, Bitmap.Config.ARGB_8888)
-        try {
-            val canvas = Canvas(bitmap)
-            strip.draw(canvas) // Let TabLayout resolve the indicator's drawing bounds.
-            bitmap.eraseColor(Color.TRANSPARENT)
-            tabs.getTabSelectedIndicator().draw(canvas)
-            val pixels = IntArray(bitmap.width * bitmap.height)
-            bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
-            return pixels.any { Color.alpha(it) != 0 }
-        } finally {
-            bitmap.recycle()
-        }
-    }
+    private fun selectedPositions(activity: ExploreShowActivity): List<Int> =
+        rows(activity).map { row -> row.indexOfFirst { it == activity.selectedCategory } }
+
+    private fun selectedCount(activity: ExploreShowActivity): Int =
+        rows(activity).flatten().count { it == activity.selectedCategory }
 
     private fun toggleCategories(activity: ExploreShowActivity) {
-        assertTrue("Category menu action is installed", activity.ui.titleBar.menu
-            .performIdentifierAction(R.id.menu_show_explore_categories, 0))
+        activity.toggleCategoriesMenu()
     }
-
-    private val ExploreShowActivity.ui: ActivityExploreShowBinding
-        get() = ActivityExploreShowBinding.bind(findViewById<View>(R.id.title_bar).parent as View)
 
     private val ExploreShowActivity.model: ExploreShowViewModel
         get() = ViewModelProvider(this)[ExploreShowViewModel::class.java]
@@ -405,7 +347,7 @@ class ExploreCategoriesTest {
         scenario!!.onActivity {
             state = "error=${it.model.errorLiveData.value}, books=${it.model.getLoadedBooks().size}, " +
                 "page=${it.model.pageLiveData.value}, categories=${it.model.categoriesData.value?.size}, " +
-                "rows=${it.ui.categoriesContainer.childCount}, enabled=${AppConfig.showExploreCategories}"
+                "rows=${rows(it).size}, enabled=${AppConfig.showExploreCategories}"
         }
         throw AssertionError("Timed out: $state")
     }

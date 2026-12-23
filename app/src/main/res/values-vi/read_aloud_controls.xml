@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="read_aloud_start_entries">
+        <item>@string/read_aloud_start_page</item>
+        <item>@string/read_aloud_start_sentence</item>
+    </string-array>
+    <string name="read_aloud_back_short">Tiến độ cũ</string>
+    <string name="read_aloud_controls">Cài đặt điều khiển đọc thành tiếng</string>
+    <string name="read_aloud_controls_auto_hide">Tự ẩn</string>
+    <string name="read_aloud_controls_dock">Dính cạnh trái phải</string>
+    <string name="read_aloud_controls_drag">Cho phép kéo</string>
+    <string name="read_aloud_controls_opacity">Độ trong suốt nền (%)</string>
+    <string name="read_aloud_controls_opacity_summary">0 là trong suốt, 100 là đục; biểu tượng và chữ giữ rõ</string>
+    <string name="read_aloud_controls_pause">Hiển thị điều khiển tạm dừng/tiếp tục</string>
+    <string name="read_aloud_controls_position">Hiển thị điều khiển tiến độ cũ / nghe từ trang này</string>
+    <string name="read_aloud_controls_realtime">Hiển thị trạng thái đọc trực tiếp</string>
+    <string name="read_aloud_controls_reset">Khôi phục vị trí mặc định</string>
+    <string name="read_aloud_controls_reset_summary">Xóa vị trí kéo; khi bật dính cạnh vẫn dính cạnh</string>
+    <string name="read_aloud_controls_reveal">Hiển thị lại điều khiển</string>
+    <string name="read_aloud_controls_reveal_summary">Hiển thị sau khi tắt menu đọc và đọc thành tiếng, vẫn quyết định loại điều khiển theo vị trí đọc hiện tại</string>
+    <string name="read_aloud_controls_size">Bề rộng thanh điều khiển (dp)</string>
+    <string name="read_aloud_controls_size_summary">85–432dp, tối đa không vượt màn hình; chiều cao, chữ và nút tròn tạm dừng co theo bề rộng</string>
+    <string name="read_aloud_controls_threshold">Ngưỡng tự ẩn (% trang)</string>
+    <string name="read_aloud_controls_threshold_summary">Lật một trang tính 100, cuộn xuống cộng theo chiều cao trang; mở rồi đóng menu đọc có thể hiển thị lại</string>
+    <string name="read_aloud_here_short">Nghe từ trang này</string>
+    <string name="read_aloud_start">Cài đặt bắt đầu đọc lần đầu</string>
+    <string name="read_aloud_start_page">Đọc từ đầu trang</string>
+    <string name="read_aloud_start_sentence">Đọc từ đầu câu</string>
+</resources>

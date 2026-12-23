@@ -142,7 +142,7 @@ class FirstPersonHorizon(
             val terrainElev = sampler.elevationAt(point.lng, point.lat, zoom)
             val rangeM = range * 1000.0
             val sightEl = if (rangeM > 0.0) {
-                atan2((terrainElev - observerAltM).toDouble(), rangeM) * RAD2DEG
+                atan2((terrainElev - observerAltM), rangeM) * RAD2DEG
             } else 0.0
             // 遮蔽判定：地形高于观测者眼高即被挡；俯仰角只作设备相对角，不参与世界遮蔽。
             val blocked = terrainElev > observerAltM + BLOCK_EPS_M

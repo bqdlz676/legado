@@ -14,7 +14,6 @@ export const bookRoutes = [
 ]
 
 const router = createRouter({
-  // mode: "history",
   history: createWebHashHistory(),
   routes: bookRoutes,
 })

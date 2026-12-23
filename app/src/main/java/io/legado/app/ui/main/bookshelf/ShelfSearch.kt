@@ -148,10 +148,10 @@ object ShelfSearch {
 
     /**
      * 组件族 → 构件符号名注册表。面板 / 列表 / 加载 / 兜底正文复用 `ui.main.search`
-     * 既有族；`OverlayFallbackWithCache` 是浮层本地兜底壳（内部包既有 `SearchFallbackBody`
-     * 与既有 `SearchResultList`），一并登记以便结构断言穷举。本注册表是「复用哪些构件」
-     * 的结构级表达，单测断本表完整性与符号归属，不再对画面源码做精确子串匹配
-     * （源码折行 / 构件改名不再直接击穿断言；改名时只需改这一处注册表）。
+     * 既有族；失败 / 离线兜底壳为搜索页四档正文内的 `SearchPageFallbackWithCache`
+     * （内部包既有 `SearchFallbackBody` 与既有 `SearchResultList`），一并登记以便结构断言穷举。
+     * 本注册表是「复用哪些构件」的结构级表达，单测断本表完整性与符号归属，不再对画面源码
+     * 做精确子串匹配（源码折行 / 构件改名不再直接击穿断言；改名时只需改这一处注册表）。
      */
     val sharedComponents: Map<OverlayComponent, Set<String>> = mapOf(
         OverlayComponent.NONE to emptySet(),
@@ -159,8 +159,8 @@ object ShelfSearch {
         OverlayComponent.LOADING_DOTS to setOf("SearchLoadingDots"),
         OverlayComponent.RESULT_LIST to setOf("SearchResultList"),
         OverlayComponent.EMPTY_FALLBACK to setOf("SearchFallbackBody"),
-        OverlayComponent.ERROR_FALLBACK to setOf("OverlayFallbackWithCache", "SearchFallbackBody"),
-        OverlayComponent.OFFLINE_FALLBACK to setOf("OverlayFallbackWithCache", "SearchFallbackBody"),
+        OverlayComponent.ERROR_FALLBACK to setOf("SearchPageFallbackWithCache", "SearchFallbackBody"),
+        OverlayComponent.OFFLINE_FALLBACK to setOf("SearchPageFallbackWithCache", "SearchFallbackBody"),
     )
 
     /**

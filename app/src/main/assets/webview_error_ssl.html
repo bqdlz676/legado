@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>证书安全校验未通过</title>
+  <style>
+    /* 内置 SSL 错误页（NAV-WEBVIEW-01 / SEC-WEBVIEW-01）：停止加载不安全内容，不 proceed。
+       纯静态内联样式，不引外部资源、不挂 JS bridge。 */
+    html, body { margin: 0; padding: 0; background: #F7F1E6; color: #3A3126; }
+    .wrap { max-width: 480px; margin: 0 auto; padding: 48px 24px; text-align: center; }
+    .mark { width: 40px; height: 40px; margin: 0 auto 20px; border-radius: 50%;
+      border: 1.5px solid #B4452F; background: rgba(180, 69, 47, 0.08); }
+    h1 { font-size: 18px; font-weight: 600; margin: 0 0 12px; }
+    p { font-size: 14px; line-height: 1.7; margin: 0 0 8px; color: #6B5D4A; }
+    .hint { margin-top: 20px; font-size: 13px; color: #8B6914; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="mark"></div>
+    <h1>证书安全校验未通过</h1>
+    <p>为保护阅读安全，已停止加载该页面，未继续访问不安全内容。</p>
+    <p class="hint">可返回后重试，或更换其他书源。</p>
+  </div>
+</body>
+</html>

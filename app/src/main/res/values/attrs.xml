@@ -56,14 +56,6 @@
 
     <attr name="titleBarStyle" format="reference" />
 
-    <declare-styleable name="DynamicFrameLayout">
-        <attr name="errorSrc" format="reference" />
-        <attr name="emptySrc" format="reference" />
-        <attr name="errorActionDescription" format="string|reference" />
-        <attr name="emptyActionDescription" format="string|reference" />
-        <attr name="emptyDescription" format="string|reference" />
-    </declare-styleable>
-
     <declare-styleable name="RefreshProgressBar">
         <attr name="max_progress" format="integer" />
         <attr name="dur_progress" format="integer" />
@@ -97,12 +89,6 @@
         <attr name="MinValue" format="integer" />
         <attr name="MaxValue" format="integer" />
         <attr name="android:summary" />
-    </declare-styleable>
-
-    <declare-styleable name="RefreshLayout">
-        <attr name="layout_refresh_empty" format="reference" />
-        <attr name="layout_refresh_error" format="reference" />
-        <attr name="layout_refresh_loading" format="reference" />
     </declare-styleable>
 
     <declare-styleable name="FastScroller">
@@ -143,15 +129,6 @@
         <attr name="textColor" format="color" />
     </declare-styleable>
 
-    <declare-styleable name="Battery">
-        <attr name="batteryOrientation">
-            <enum name="horizontal" value="0" />
-            <enum name="vertical" value="1" />
-        </attr>
-        <attr name="batteryColor" format="color" />
-        <attr name="batteryPower" format="integer" />
-    </declare-styleable>
-
     <declare-styleable name="AccentBgTextView">
         <attr name="radius" />
     </declare-styleable>
@@ -179,24 +156,6 @@
         <attr name="arcHeight" format="dimension" />
         <attr name="bgColor" format="color" />
         <attr name="arcDirectionTop" format="boolean" />
-    </declare-styleable>
-
-    <declare-styleable name="ShadowLayout">
-        <attr name="shadowColor" format="color" />
-        <attr name="shadowRadius" format="dimension" />
-        <attr name="shadowDx" format="dimension" />
-        <attr name="shadowDy" format="dimension" />
-        <attr name="shadowShape">
-            <flag name="rectangle" value="0x0001" />
-            <flag name="oval" value="0x0010" />
-        </attr>
-        <attr name="shadowSide">
-            <flag name="all" value="0x1111" />
-            <flag name="left" value="0x0001" />
-            <flag name="top" value="0x0010" />
-            <flag name="right" value="0x0100" />
-            <flag name="bottom" value="0x1000" />
-        </attr>
     </declare-styleable>
 
     <declare-styleable name="ThemeRadioNoButton">

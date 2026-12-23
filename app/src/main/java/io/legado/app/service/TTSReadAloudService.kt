@@ -1,6 +1,7 @@
 package io.legado.app.service
 
 import android.app.PendingIntent
+import android.os.Handler
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import io.legado.app.R
@@ -50,7 +51,10 @@ class TTSReadAloudService : BaseReadAloudService() {
     private val ttsUtteranceListener = TTSUtteranceListener()
     private var speakJob: Coroutine<*>? = null
     private val playbackSessionId = AtomicLong()
-    private val callbackHandler by lazy { buildMainHandler() }
+    // 懒建主线程 Handler：用可空引用显式持有，onDestroy 才能只清已创建的那一个（lazy val 不支持 ::isInitialized）。
+    private var callbackHandlerRef: Handler? = null
+    private val callbackHandler: Handler
+        get() = callbackHandlerRef ?: buildMainHandler().also { callbackHandlerRef = it }
     private val TAG = "TTSReadAloudService"
 
     override fun onCreate() {
@@ -64,8 +68,11 @@ class TTSReadAloudService : BaseReadAloudService() {
     }
 
     override fun onDestroy() {
-        super.onDestroy()
+        // 先摘掉主线程残留回调：晚到 Runnable 不再持已销毁服务实例；清消息早于 TTS 关停，断链后无新入队。
+        callbackHandlerRef?.removeCallbacksAndMessages(null)
+        callbackHandlerRef = null
         clearTTS()
+        super.onDestroy()
     }
 
     @Synchronized
@@ -148,8 +155,10 @@ class TTSReadAloudService : BaseReadAloudService() {
                 ensureActive()
                 if (!isCurrentPlayback(sessionId)) return@execute
                 val paragraphText = contentList[i]
-                val paragraph = paragraphs[i]
-                val firstOffset = if (i == startSpeak) startParagraphPos else 0
+                // 回调晚到/切章后下标可能越界：取不到段落即跳过本段，不直取下标。
+                val paragraph = paragraphs.getOrNull(i) ?: continue
+                val firstOffset = (if (i == startSpeak) startParagraphPos else 0)
+                    .coerceIn(0, paragraphText.length)
                 val text = paragraphText.substring(firstOffset)
                 if (text.matches(AppPattern.notReadAloudRegex)) continue
                 var chunkStart = paragraph.chapterPosition + firstOffset
@@ -236,6 +245,7 @@ class TTSReadAloudService : BaseReadAloudService() {
         textToSpeech?.runCatching {
             stop()
         }
+        resetSentenceSnapshot()
     }
 
     /**
@@ -291,7 +301,7 @@ class TTSReadAloudService : BaseReadAloudService() {
                     AppLog.putDebug("$TAG $msg")
                 }
                 if (textChapter != null) {
-                    if (contentList[nowSpeak].matches(AppPattern.notReadAloudRegex)) {
+                    if (contentList.getOrNull(nowSpeak)?.matches(AppPattern.notReadAloudRegex) == true) {
                         nextParagraph()
                     }
                     val position = utterancePosition(s)
@@ -357,8 +367,11 @@ class TTSReadAloudService : BaseReadAloudService() {
                     nextChapter(auto = true)
                     return
                 }
-                readAloudNumber = checkNotNull(textChapter).getParagraphs(readAloudByPage)[nowSpeak].chapterPosition
-            } while (contentList[nowSpeak].matches(AppPattern.notReadAloudRegex))
+                // 段落游标越界时收尾返回，不直取下标、不空转循环。
+                val nextParagraph = textChapter?.getParagraphs(readAloudByPage)?.getOrNull(nowSpeak)
+                    ?: return
+                readAloudNumber = nextParagraph.chapterPosition
+            } while (contentList.getOrNull(nowSpeak)?.matches(AppPattern.notReadAloudRegex) == true)
         }
 
         @Deprecated("Deprecated in Java")

@@ -98,7 +98,7 @@ class AsterismCatalog(
             val catalog = resolver.resolve(DataDomain.ASTERISM, "astro/asterisms.csv") ?: return null
             val members = resolver.resolve(DataDomain.ASTERISM, "astro/asterism_members.csv") ?: return null
             if (catalog.handle == null || members.handle == null) return null
-            return fromText(catalog.handle?.text, members.handle?.text)
+            return fromText(catalog.handle.text, members.handle.text)
         }
 
         /** 句柄装配口径：文本由供给方注入；测试 / 生产互换实现不改解析件。 */

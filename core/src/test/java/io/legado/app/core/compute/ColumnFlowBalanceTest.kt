@@ -261,7 +261,7 @@ class ColumnFlowBalanceTest {
     @Test
     fun `全零高块残差为零收敛`() {
         // 红点：零高块被当无效数据驳回，或残差口径把 0 高列判成负高差，状态 / 残差断言会红。
-        val result = balancedOf(ColumnFlowBalance.balance(blocks(0, 0, 0), columnCount = 2))
+        val result = balancedOf(ColumnFlowBalance.balance(blocks(0, 0, 0), columnCount = 2, toleranceCells = 0))
         assertEquals(0, result.residual)
         result.columns.forEach { assertEquals(0, it.heightCells) }
         assertEquals(listOf(0, 1, 2), flattenIndices(result.columns))

@@ -192,7 +192,8 @@ class NavStackTest {
         assertNotNull(result.target)
         assertTrue(result.popped)
         assertEquals(listOf(current), fBack)
-        assertEquals(1, fStats.snapshot().poppedCount)
+        // poppedCount 统计后退 + 前进成功弹出：两次 back 各弹一次，本次 forward 再弹一次，共 3。
+        assertEquals(3, fStats.snapshot().poppedCount)
     }
 
     /** ⑩ 连续前进到空后再前进一次标 exhausted。 */

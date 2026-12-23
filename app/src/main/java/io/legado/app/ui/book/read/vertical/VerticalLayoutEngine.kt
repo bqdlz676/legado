@@ -23,6 +23,14 @@ class VerticalLayoutEngine(
     private val metrics: VerticalTypefaceMetrics = DefaultTypefaceMetrics(),
     /** 标题列与正文列横向间距（px）；Android 工厂按 24dp 换算传入。 */
     private val titleGapPx: Float = VerticalTokens.TITLE_GAP_DP,
+    /** 正文行距倍率（lineSpacingExtra / 10）；1f 为规格基准，不缩字号凑效果。 */
+    private val bodyLineMul: Float = 1f,
+    /** 标题行距倍率（(100 + titleLineSpacingExtra) / 100）；1f 为基准。 */
+    private val titleLineMul: Float = 1f,
+    /** 标题序号与标题名之间的纵向额外间距（px）。 */
+    private val titleNumberGapPx: Float = 0f,
+    /** 是否拆分标题序号与标题名（对齐 splitChapterTitle）；false 时序号间距不生效。 */
+    private val splitTitle: Boolean = false,
 ) {
     // 字位缓存为引擎内部实现细节，不暴露进公开构造签名。
     private val cache = VerticalMeasureCache()
@@ -35,6 +43,16 @@ class VerticalLayoutEngine(
     private var lastTitle: String? = null
     private var lastSpecKey: Long = 0L
 
+    // 当前页快照缓存：toVerticalPage 会把列/字位全量 map 成新对象，UI 一帧多次取页时复用同一份。
+    private var cachedPage: VerticalPage? = null
+    private var cachedPageIndex = -1
+    private var cachedPageTotal = -1
+    private var cachedPagesRef: List<PageData>? = null
+
+    // 样式指纹只依赖构造入参（引擎生命周期内不变），初始化算一次，避免每次 layout 新建 listOf 求 hash。
+    private val styleHash: Long =
+        listOf(bodyLineMul, titleLineMul, titleNumberGapPx, splitTitle).hashCode().toLong()
+
     /** 最近一次排版是否复用字位缓存（重排 ×3 路径，bench/测试取用）。 */
     var lastLayoutReusedCache: Boolean = false
         private set
@@ -44,7 +62,19 @@ class VerticalLayoutEngine(
 
     /** 当前页（无页时返回 null）。 */
     val currentPage: VerticalPage?
-        get() = pages.getOrNull(currentIndex)?.toVerticalPage(totalCells)
+        get() {
+            val data = pages.getOrNull(currentIndex) ?: return null
+            // 页序 / 总字数 / 页表引用任一变化都视为新快照，不复用旧缓存。
+            if (cachedPage != null && cachedPageIndex == currentIndex &&
+                cachedPageTotal == totalCells && cachedPagesRef === pages
+            ) return cachedPage
+            val page = data.toVerticalPage(totalCells)
+            cachedPage = page
+            cachedPageIndex = currentIndex
+            cachedPageTotal = totalCells
+            cachedPagesRef = pages
+            return page
+        }
 
     /**
      * 排版入口（冻结签名）。把整段文本分页，返回当前页；列从右向左、列内自上而下。
@@ -62,6 +92,9 @@ class VerticalLayoutEngine(
             bodySizePx = bodySizePx,
             titleSizePx = titleSizePx,
             titleGapPx = titleGapPx,
+            bodyLineMul = bodyLineMul,
+            titleLineMul = titleLineMul,
+            titleNumberGapPx = titleNumberGapPx,
         )
         spec = layoutSpec
 
@@ -73,12 +106,14 @@ class VerticalLayoutEngine(
             // 热路径：同文同规格，分页快照与段落表整体复用，跳过测量与几何重建（重排 ×3）。
             lastLayoutReusedCache = true
         } else {
-            val paginator = VerticalPaginator(layoutSpec, metrics, cache)
+            val paginator = VerticalPaginator(layoutSpec, metrics, cache, splitTitle)
             val result = paginator.layout(text, title, reuseCache = false)
             pages = result.pages
             paragraphs = result.paragraphs
             totalCells = result.totalCells
             lastLayoutReusedCache = result.reusedFromCache
+            // 页表整体重建：旧页快照缓存作废，避免沿用上一份列/字位。
+            cachedPage = null
         }
         lastText = text
         lastTitle = title
@@ -157,6 +192,10 @@ class VerticalLayoutEngine(
         lastText = null
         lastTitle = null
         lastSpecKey = 0L
+        cachedPage = null
+        cachedPageIndex = -1
+        cachedPageTotal = -1
+        cachedPagesRef = null
         lastLayoutReusedCache = false
     }
 
@@ -190,7 +229,9 @@ class VerticalLayoutEngine(
         val h = viewHeightPx.toLong() and 0xFFFFL
         val body = bodySizePx.toLong() and 0xFFL
         val title = titleSizePx.toLong() and 0xFFL
-        return (w shl 40) or (h shl 24) or (body shl 8) or title
+        val base = (w shl 40) or (h shl 24) or (body shl 8) or title
+        // 行距倍率 / 序号间距 / 拆题开关纳入指纹：样式变更后旧字位（绝对 x/y）不得复用。
+        return base xor styleHash
     }
 
     private fun PageData.toVerticalPage(total: Int): VerticalPage {

@@ -4,6 +4,7 @@ package io.legado.app.ui.map.globe.input
 
 import io.legado.app.ui.map.globe.GlobeConfig
 import kotlin.math.abs
+import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
 
@@ -11,9 +12,10 @@ import kotlin.math.min
  * 球体惯性旋转（纯 JVM 状态机，输入层只喂位移增量与 dt）。
  *
  * 切片 19 / 20：
- *  - 单指拖动旋转；手指离开后带惯性继续转 0.8s，速度线性衰减到 0，像拨实心球；
+ *  - 单指拖动旋转；手指离开后带惯性按指数曲线衰减（时间常数与沙盘 CameraRig 同一档，
+ *    首尾两段软着陆，不做线性断崖），0.8s 窗口内必然停稳；
  *  - 自动旋转 0.2°/s；
- *  - 俯仰角钳制，避免翻到极点之外。
+ *  - 俯仰角钳制，惯性撞界时速度回弹而非静默压死，避免姿态贴边后失去阻尼。
  */
 class InertiaRotator(
     var yawDeg: Double = 0.0,
@@ -88,6 +90,9 @@ class InertiaRotator(
         val maxVel = GlobeConfig.INERTIA_MAX_VEL_DEG_PER_SEC
         v0Yaw = (lastDyaw / effDt).coerceIn(-maxVel, maxVel)
         v0Pitch = (lastDpitch / effDt).coerceIn(-maxVel, maxVel)
+        // 当前惯性速度从松手初速度起算；帧内按指数曲线逐帧衰减，撞界回弹也作用在这份速度上。
+        velocityYaw = v0Yaw
+        velocityPitch = v0Pitch
     }
 
     /** 松手初速度（°/s），供测试断言角速度量纲。 */
@@ -102,19 +107,24 @@ class InertiaRotator(
      */
     fun update(dt: Double) {
         if (dragging) return
+        if (dt <= 0.0) return
 
-        // 惯性：以松手初速度为基准，0.8s 内线性衰减到 0（切片 19：0.8s 停稳）
-        val k = (1.0 - coastTime / GlobeConfig.INERTIA_DECAY_SECONDS).coerceAtLeast(0.0)
-        velocityYaw = v0Yaw * k
-        velocityPitch = v0Pitch * k
+        // 指数衰减：v(t)=v·e^(-t/τ)，时间常数与沙盘 CameraRig 惯性档同口径；
+        // 停稳阈值按「每帧位移可忽略」取 1.2°/s（与 ROT_STOP_VEL 同档），低于即清零，不挂尾颤。
+        val k = exp(-dt / INERTIA_TAU_SEC)
+        velocityYaw *= k
+        velocityPitch *= k
         coastTime += dt
-        if (k <= 0.0) {
-            velocityYaw = 0.0
-            velocityPitch = 0.0
-        }
+        if (abs(velocityYaw) < STOP_VEL) velocityYaw = 0.0
+        if (abs(velocityPitch) < STOP_VEL) velocityPitch = 0.0
 
         yawDeg += velocityYaw * dt
-        pitchDeg = (pitchDeg + velocityPitch * dt).coerceIn(-pitchLimit, pitchLimit)
+        // 俯仰惯性撞界：回弹而非静默压死——界外速度反向压到 35%，姿态仍钳在 ±85° 内。
+        val nextPitch = pitchDeg + velocityPitch * dt
+        if (nextPitch > pitchLimit || nextPitch < -pitchLimit) {
+            velocityPitch = -velocityPitch * REBOUND_FACTOR
+        }
+        pitchDeg = nextPitch.coerceIn(-pitchLimit, pitchLimit)
 
         if (autoRotate) {
             yawDeg += GlobeConfig.AUTO_ROTATE_DEG_PER_SEC * dt
@@ -124,7 +134,7 @@ class InertiaRotator(
     /** 当前是否还在惯性滑行（供渲染层判断是否需要继续重绘）。 */
     val isCoasting: Boolean
         get() = !dragging && coastTime < GlobeConfig.INERTIA_DECAY_SECONDS &&
-            (abs(v0Yaw) > 1e-4 || abs(v0Pitch) > 1e-4)
+            (abs(velocityYaw) > STOP_VEL || abs(velocityPitch) > STOP_VEL)
 
     /** 测试 / 兜底用：直接设置姿态。 */
     fun setPose(yaw: Double, pitch: Double) {
@@ -143,6 +153,15 @@ class InertiaRotator(
     }
 
     companion object {
+        /** 惯性衰减时间常数（秒）：与沙盘 CameraRig.INERTIA_TAU_SEC 同档，跨槽手感一致。 */
+        private const val INERTIA_TAU_SEC: Double = 0.22
+
+        /** 停稳阈值（°/s）：低于此速度视为静止，与 CameraRig.ROT_STOP_VEL 同档。 */
+        private const val STOP_VEL: Double = 1.2
+
+        /** 撞界回弹系数：俯仰触界后界外速度反向保留 35%，不做硬切。 */
+        private const val REBOUND_FACTOR: Double = 0.35
+
         fun clamp(v: Double, lo: Double, hi: Double) = max(lo, min(hi, v))
     }
 }

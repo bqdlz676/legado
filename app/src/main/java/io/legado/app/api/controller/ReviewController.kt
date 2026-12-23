@@ -6,7 +6,6 @@ import com.google.gson.JsonParser
 import com.google.gson.annotations.SerializedName
 import com.script.rhino.runScriptWithContext
 import io.legado.app.api.ReturnData
-import io.legado.app.constant.BookType
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.BaseSource
 import io.legado.app.data.entities.Book
@@ -18,11 +17,12 @@ import io.legado.app.model.analyzeRule.AnalyzeRule.Companion.setCoroutineContext
 import io.legado.app.model.analyzeRule.AnalyzeUrl
 import io.legado.app.model.analyzeRule.ReviewRuleParser
 import io.legado.app.model.jsSource.JsSourceReview
-import io.legado.app.ui.rss.read.RssJsExtensions
+import io.legado.app.help.JsExtensions
 import io.legado.app.utils.GSON
 import io.legado.app.utils.fromJsonObject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
+import java.lang.ref.WeakReference
 import java.net.URLEncoder
 import java.util.UUID
 import kotlin.coroutines.coroutineContext
@@ -163,7 +163,13 @@ object ReviewController {
     private class LegacyReviewJsExtensions(
         source: BaseSource,
         private val onShowBrowser: (LegacyReviewBrowserPage) -> Unit = {},
-    ) : RssJsExtensions(null, source, BookType.text) {
+    ) : JsExtensions {
+
+        // ── 最小实现：源弱引用（原经 RssJsExtensions 基类提供，剥离继承后本地补齐） ──
+        private val sourceRef = WeakReference<BaseSource?>(source)
+
+        override fun getSource(): BaseSource? = sourceRef.get()
+        override fun getTag(): String? = getSource()?.getTag()
 
         override fun showBrowser(
             url: String,
@@ -634,15 +640,16 @@ object ReviewController {
             "<base href=\"${escapeHtmlAttribute(it)}\">"
         }.orEmpty()
         val injection = base + bridge
-        val headIndex = page.html!!.indexOf("<head", ignoreCase = true)
+        val html = page.html ?: return injection
+        val headIndex = html.indexOf("<head", ignoreCase = true)
         if (headIndex >= 0) {
-            val headEnd = page.html.indexOf('>', headIndex)
+            val headEnd = html.indexOf('>', headIndex)
             if (headEnd >= 0) {
-                return page.html.substring(0, headEnd + 1) + injection +
-                        page.html.substring(headEnd + 1)
+                return html.substring(0, headEnd + 1) + injection +
+                        html.substring(headEnd + 1)
             }
         }
-        return injection + page.html
+        return injection + html
     }
 
     private fun respond(block: suspend () -> Any): ReturnData {

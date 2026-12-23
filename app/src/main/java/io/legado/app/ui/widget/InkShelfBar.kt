@@ -11,6 +11,9 @@ import android.view.MotionEvent
 import android.view.View
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import io.legado.app.ui2.skin.spec.SkinRegistry
 import com.google.android.material.tabs.TabLayout
 
 /**
@@ -49,10 +52,12 @@ class InkShelfBar @JvmOverloads constructor(
         style = Paint.Style.STROKE
     }
 
-    private val cInk get() = if (night) 0xFFE8DFCB.toInt() else 0xFF1A1410.toInt()
-    private val cDim get() = if (night) 0xFF8B8272.toInt() else 0xFF8C8272.toInt()
-    private val cVermilion get() = 0xFFC23B2E.toInt()
-    private val cGold get() = 0xFFD4A54A.toInt()
+    // 色槽回落默认皮肤色板 [SkinRegistry.default]：日夜两分支就近取纸/墨/淡墨/朱砂/金；不复制色值常量。
+    private val palette = SkinRegistry.default.palette
+    private val cInk get() = if (night) Color(palette.paperBase).toArgb() else Color(palette.textPrimary).toArgb()
+    private val cDim get() = Color(palette.textTertiary).toArgb()
+    private val cVermilion get() = Color(palette.accent).toArgb()
+    // 已删未用金色槽位 cGold：暖金线直接取 palette.gold1 绘制，该 getter 全文件零读取。
 
     private val tabStartX get() = dp(84f)
     private val tabWidth get() = dp(52f)
@@ -93,12 +98,12 @@ class InkShelfBar @JvmOverloads constructor(
         val h = height.toFloat()
         val cy = paddingTop + barHeight / 2f
 
-        // 底色：绢纸 / 暖墨
-        bgPaint.color = if (night) 0xFF16130E.toInt() else 0xFFF7F1E6.toInt()
+        // 底色：绢纸 paperBase / 暖墨 textPrimary
+        bgPaint.color = if (night) Color(palette.textPrimary).toArgb() else Color(palette.paperBase).toArgb()
         canvas.drawRect(0f, 0f, width.toFloat(), h, bgPaint)
 
-        // 底部 1px 古铜金线
-        linePaint.color = if (night) 0x59D4A54A else 0x33D4A54A
+        // 底部 1px 暖金线：gold1 两成（日）/ 三成半（夜）透明
+        linePaint.color = Color(palette.gold1).copy(alpha = if (night) 0.35f else 0.2f).toArgb()
         linePaint.strokeWidth = d
         canvas.drawLine(0f, h - d / 2f, width.toFloat(), h - d / 2f, linePaint)
 

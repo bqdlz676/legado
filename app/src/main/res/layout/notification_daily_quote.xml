@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 每日一句通知自定义视图：只显竖排文字，不显来源 / 作者 / 按钮（规格 5.逻辑-3）。
+     RemoteViews 不动态加子 View，竖排靠 TextView 一字一行实现（见 Worker.toVerticalLines）。 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingLeft="12dp"
+    android:paddingRight="12dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp"
+    android:background="@color/ink_bg_page">
+
+    <TextView
+        android:id="@+id/notification_quote_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:lineSpacingExtra="4dp"
+        android:text=""
+        android:textColor="@color/ink_text_primary"
+        android:textSize="18sp" />
+</LinearLayout>

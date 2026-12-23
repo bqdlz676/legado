@@ -144,4 +144,26 @@ by appCtx.getSharedPreferences("local", Context.MODE_PRIVATE) {
             putBoolean("appCrash", value)
         }
 
+    // ── patch132 外置资源包状态记录 ─────────────────────────────────────────
+    /** 已导入资源包的 packVersion（0 = 未导入）；版本号与资源包 manifest 对齐。 */
+    var assetPackVersion: Long
+        get() = getLong("assetPackVersion", 0)
+        set(value) {
+            putLong("assetPackVersion", value)
+        }
+
+    /** 已导入资源包的条目数；0 = 未导入或清单为空。 */
+    var assetPackEntryCount: Long
+        get() = getLong("assetPackEntryCount", 0)
+        set(value) {
+            putLong("assetPackEntryCount", value)
+        }
+
+    /** 资源包构建时间戳（manifest.builtAt），仅作展示与排障留痕。 */
+    var assetPackBuiltAt: String?
+        get() = getString("assetPackBuiltAt", null)
+        set(value) {
+            if (value != null) putString("assetPackBuiltAt", value) else remove("assetPackBuiltAt")
+        }
+
 }

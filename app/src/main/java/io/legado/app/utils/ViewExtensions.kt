@@ -36,6 +36,7 @@ import androidx.core.view.marginBottom
 import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager.widget.ViewPager
+import io.legado.app.constant.AppLog
 import io.legado.app.help.GlideImageGetter
 import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.theme.TintHelper
@@ -118,7 +119,9 @@ fun ViewPager.setEdgeEffectColor(@ColorInt color: Int) {
             val edge = field.get(this)
             (edge as EdgeEffect).color = color
         }
-    } catch (ignored: Exception) {
+    } catch (e: Exception) {
+        // 反射取 EdgeEffect 在改版 ViewPager 上可能失败，留痕后保持默认滑动颜色
+        AppLog.putDebug("EdgeEffect 反射着色兜底失败", e)
     }
 }
 
@@ -200,10 +203,6 @@ fun View.screenshot(canvasRecorder: CanvasRecorder) {
     }
 }
 
-fun View.setPaddingBottom(bottom: Int) {
-    setPadding(paddingLeft, paddingTop, paddingRight, bottom)
-}
-
 fun SeekBar.progressAdd(int: Int) {
     progress += int
 }
@@ -211,15 +210,6 @@ fun SeekBar.progressAdd(int: Int) {
 fun RadioGroup.getIndexById(id: Int): Int {
     for (i in 0 until this.childCount) {
         if (id == get(i).id) {
-            return i
-        }
-    }
-    return 0
-}
-
-fun RadioGroup.getCheckedIndex(): Int {
-    for (i in 0 until this.childCount) {
-        if (checkedRadioButtonId == get(i).id) {
             return i
         }
     }
@@ -465,10 +455,6 @@ fun View.setBackgroundKeepPadding(@DrawableRes backgroundResId: Int) {
     val paddingBottom = paddingBottom
     setBackgroundResource(backgroundResId)
     setPadding(paddingLeft, paddingTop, paddingRight, paddingBottom)
-}
-
-fun View.canScroll(direction: Int): Boolean {
-    return canScrollVertically(direction) || canScrollHorizontally(direction)
 }
 
 private val requestLayoutBroken = Build.VERSION.SDK_INT <= Build.VERSION_CODES.M

@@ -59,15 +59,18 @@ class PackPresenceIndex(
                 degradedReason = "已装片索引未注入：在场路径全按缺失处理"
                 log?.record(INDEX_PATH, degradedReason)
             }
-            store.parseError != null -> {
-                degraded = true
-                degradedReason = "已装片索引不可读：${store.parseError}；在场路径全按缺失处理"
-                log?.record(INDEX_PATH, degradedReason)
-            }
             else -> {
-                degraded = false
-                degradedReason = null
-                present = buildPresent(store, manifestRef)
+                // 触发惰性装载：索引不可读须在构造期落 parseError，否则降级态判不出来。
+                store.installedIds()
+                if (store.parseError != null) {
+                    degraded = true
+                    degradedReason = "已装片索引不可读：${store.parseError}；在场路径全按缺失处理"
+                    log?.record(INDEX_PATH, degradedReason)
+                } else {
+                    degraded = false
+                    degradedReason = null
+                    present = buildPresent(store, manifestRef)
+                }
             }
         }
     }

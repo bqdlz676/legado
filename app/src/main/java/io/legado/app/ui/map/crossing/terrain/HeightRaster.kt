@@ -59,12 +59,11 @@ data class HeightRaster(
             data: IntArray?,
             degradedHint: Boolean = false,
         ): HeightRaster {
-            val valid = width > 0 && height > 0 && data != null && data.size == width * height
-            if (!valid) {
+            if (data == null || width <= 0 || height <= 0 || data.size != width * height) {
                 val n = if (width > 0 && height > 0) minOf(width, height).coerceIn(16, 128) else 64
                 return synthetic(seed = n.toLong(), gridN = n, degraded = true)
             }
-            val clamped = IntArray(data!!.size) { i -> data[i].coerceIn(0, 255) }
+            val clamped = IntArray(data.size) { i -> data[i].coerceIn(0, 255) }
             return HeightRaster(width, height, clamped, degradedHint)
         }
 

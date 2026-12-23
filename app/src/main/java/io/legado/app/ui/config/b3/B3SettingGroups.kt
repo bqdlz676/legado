@@ -1,27 +1,26 @@
 package io.legado.app.ui.config.b3
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import io.legado.app.R
+import io.legado.app.audio.SfxMode
 import io.legado.app.constant.PreferKey
-import io.legado.app.utils.putPrefInt
-import io.legado.app.utils.putPrefString
+import io.legado.app.ui2.skin.model.SkinId
+import io.legado.app.ui2.skin.spec.SkinRegistry
+import io.legado.app.ui.config.backuptool.BackupToolRoute
+import io.legado.app.ui.config.diag.DiagnosticPanelRoute
+import io.legado.app.ui.config.readercore.ReaderCorePanelRoute
+import io.legado.app.ui.book.read.sharecard.ShareCardSettings
 
 /**
- * B3 设置页 · 分组装配。
+ * B3 设置页 · 分组装配（纯函数，零 Context / SP / Room / Compose 副作用依赖）。
  *
- * 分组口径：外观 / 阅读 / 备份与云同步 / 其它（任务书 §七三阶）。行模型只持有数据与动作，
- * 视觉收口到 [io.legado.app.ui.card.SettingRowCard]；偏好键全部复用既有 [PreferKey]，
- * 不新增同义分叉键。跨域入口（书源 / 封面 / 规则弹窗本体）归对应批次，本页只留行位。
+ * 〔状态上提口径〕分组与行模型全部由 [B3SettingUiState] 派生；行内点击只发 [B3SettingAction]，
+ * 落盘 / 外链 / 备份 / 数据库收缩 / Activity 拉起等侧效归宿主桥接层。弹层目标（文本 / 数字盘 /
+ * 单选 / 确认 / 音量滑杆）仍由屏幕本地槽位持有，目标回调内只发动作，不直写偏好。
+ *
+ * 分组口径：外观 / 阅读 / 星图与战役 / 备份与云同步 / 其它（任务书 §七三阶）。行视觉收口到
+ * [io.legado.app.ui.card.SettingRowCard]；偏好键全部复用既有 [PreferKey]，不新增同义分叉键。
+ * 文案逐字对齐 `values-zh/strings.xml` 与既有行标题，离线帧直取字面量，不走 stringResource。
  */
-
-/** 主题模式档位：与 `theme_mode` 数组同序，值 0–3（P-13 四套主题口径）。 */
-private val themeEntries = listOf("跟随系统", "亮色主题", "暗色主题", "墨水屏模式")
-private val themeValues = listOf("0", "1", "2", "3")
-
-/** 阅读字体三选项（R11）；注音小字维持无衬线，不随正文字体切换。 */
-private val fontEntries = listOf("默认宋体", "外部目录字体", "应用目录字体")
 
 /** 坚果云 WebDAV 注册页（R10）。 */
 private const val JIANGUOYUN_URL = "https://www.jianguoyun.com/"
@@ -30,88 +29,140 @@ private const val JIANGUOYUN_URL = "https://www.jianguoyun.com/"
 private const val GOOGLE_TTS_URL = "https://play.google.com/store/apps/details?id=com.google.android.tts"
 
 /**
- * 装配当前可见分组列表。
+ * 阅读核心面板注册行清单（纯函数，无 Compose 副作用，供设置页装配与注册点单测共用）。
  *
- * @param actions 侧效动作契约
- * @param webDavTestSummary 测试连接结果文案；null = 尚未测试
- * @param onTestWebDav 点击「测试连接」回调，结果状态由页面持有
- * @param openTarget 打开弹层目标
+ * 每个路由一行：标题 / 摘要 / 别名取 [ReaderCorePanelRoute] 枚举；点击经 [openPanel]
+ * 上交设置页宿主挂起面板。新增 core 阅读域面板时在此追加路由，不在页面内联散点注册。
  */
-@Composable
+fun b3ReaderCorePanelRows(
+    openPanel: (ReaderCorePanelRoute) -> Unit,
+): List<B3Row> = ReaderCorePanelRoute.entries.map { route ->
+    B3PanelRow(
+        route = route,
+        title = route.title,
+        summary = route.summary,
+        keywords = route.keywords,
+        onClick = { openPanel(route) },
+    )
+}
+
+/**
+ * 备份与导入工具面板注册行清单（纯函数，无 Compose 副作用，供设置页装配与注册点单测共用）。
+ *
+ * 每个路由一行：标题 / 摘要 / 别名取 [BackupToolRoute] 枚举；点击经 [openBackupTool]
+ * 上交设置页宿主挂起 [io.legado.app.ui.config.backuptool.BackupToolPanelHost] 面板。
+ * 新增备份域工具面板时在此追加路由，不在页面内联散点注册。
+ */
+fun b3BackupToolRows(
+    openBackupTool: (BackupToolRoute) -> Unit,
+): List<B3Row> = BackupToolRoute.entries.map { route ->
+    B3BackupToolRow(
+        route = route,
+        title = route.title,
+        summary = route.summary,
+        keywords = route.keywords,
+        onClick = { openBackupTool(route) },
+    )
+}
+
+/**
+ * 诊断面板注册行清单（纯函数，无 Compose 副作用，供设置页装配与注册点单测共用）。
+ *
+ * 每个路由一行：标题 / 摘要 / 别名取 [DiagnosticPanelRoute] 枚举；点击经 [openDiagPanel]
+ * 上交设置页宿主挂起 [io.legado.app.ui.config.diag.DiagnosticPanelHost] 只读诊断面板。
+ * 新增诊断域面板时在此追加路由，不在页面内联散点注册。
+ */
+fun b3DiagPanelRows(
+    openDiagPanel: (DiagnosticPanelRoute) -> Unit,
+): List<B3Row> = DiagnosticPanelRoute.entries.map { route ->
+    B3DiagPanelRow(
+        route = route,
+        title = route.title,
+        summary = route.summary,
+        keywords = route.keywords,
+        onClick = { openDiagPanel(route) },
+    )
+}
+
+/**
+ * 由 [state] 装配当前可见分组列表。
+ *
+ * @param state 纯状态宿主快照
+ * @param dispatch 动作下发口；开关 / 单选 / 落盘 / 侧效动作统一走此通道
+ * @param openTarget 打开弹层目标（屏幕本地槽位路由）；目标确认回调内再发对应动作
+ * @param openPanel 阅读核心面板导航回调（屏幕本地面板槽位）
+ * @param openBackupTool 备份工具面板导航回调（屏幕本地面板槽位）
+ * @param openDiagPanel 诊断面板导航回调（屏幕本地面板槽位）
+ */
 internal fun b3SettingGroups(
-    actions: B3SettingActions,
-    webDavTestSummary: String?,
-    onTestWebDav: () -> Unit,
+    state: B3SettingUiState,
+    dispatch: (B3SettingAction) -> Unit,
     openTarget: (B3SheetTarget) -> Unit,
+    openPanel: (ReaderCorePanelRoute) -> Unit,
+    openBackupTool: (BackupToolRoute) -> Unit,
+    openDiagPanel: (DiagnosticPanelRoute) -> Unit,
 ): List<B3SettingGroup> {
-    val context = LocalContext.current
+    val themeLabel = b3ThemeEntries.getOrElse(b3ThemeValues.indexOf(state.themeMode)) { b3ThemeEntries.first() }
+    val fontNormalized = b3NormalizeFontPreset(state.fontFolder)
+    val fontChoice = b3FontLabelFor(fontNormalized)
+    val sfxMode = SfxMode.fromCode(state.sfxModeCode)
+    val sfxModeLabel = sfxMode.toastLabel
 
-    // ── 外观分组 ──
-    val themeCurrent = rememberB3String(PreferKey.themeMode, "0") ?: "0"
-    val themeLabel = themeEntries.getOrElse(themeValues.indexOf(themeCurrent)) { themeEntries.first() }
-    val fontScaleRaw = rememberB3Int(PreferKey.fontScale, 0)
-    // O-15：读取路径越界高值一并钳制到 8–16；非正回落默认 10，再走区间钳制。
-    val fontScale = clampB3Int(fontScaleRaw.takeIf { it > 0 } ?: 10, 8, 16)
+    val webDavUrlSummary = state.webDavUrl?.takeIf { it.isNotBlank() } ?: "输入你的服务器地址"
+    val webDavAccountSummary = state.webDavAccount?.takeIf { it.isNotBlank() } ?: "输入你的 WebDav 账号"
+    val webDavPasswordSummary = state.webDavPassword?.takeIf { it.isNotBlank() }
+        ?.let { "•".repeat(it.length) }
+        ?: "输入你的 WebDav 授权密码"
 
-    // ── 阅读分组 ──
-    // R11：字体档位落盘既有正文字体域字符串键（取值依据见返工报告 §R11）；初始值 / 外部改键均由桥重读。
-    val fontStored = rememberB3String(PreferKey.fontFolder, fontEntries.first())
-    val fontChoice = b3FontEntryFor(fontStored, fontEntries, fontEntries.first())
-
-    // ── 备份与云同步分组 ──
-    val webDavUrl = rememberB3String(PreferKey.webDavUrl, null)
-    val webDavAccount = rememberB3String(PreferKey.webDavAccount, null)
-    val webDavPassword = rememberB3String(PreferKey.webDavPassword, null)
-
-    // 弹层标题 / 提示必须在 composable 作用域先取，不能落在 onClick 这类非 Composable lambda 内（编译期硬约束）。
-    val themeModeTitle = stringResource(R.string.theme_mode)
-    val fontScaleTitle = stringResource(R.string.font_scale)
-    val fontScaleDefaultLabel = stringResource(R.string.restore_default)
-    val webDavUrlTitle = stringResource(R.string.web_dav_url)
-    val webDavUrlHint = stringResource(R.string.web_dav_url_s)
-    val webDavAccountTitle = stringResource(R.string.web_dav_account)
-    val webDavAccountHint = stringResource(R.string.web_dav_account_s)
-    val webDavPwTitle = stringResource(R.string.web_dav_pw)
-    val webDavPwHint = stringResource(R.string.web_dav_pw_s)
-    val clearCacheTitle = stringResource(R.string.clear_cache)
-    val clearWebviewTitle = stringResource(R.string.clear_webview_data)
-    val shrinkDbTitle = stringResource(R.string.shrink_database)
+    // R14 墨水屏四项独立降级态：由各开关当前值聚合，纯归拢不落盘；任意组合允许，不绑主开关。
+    val eInkState = B3EInkState(
+        animDisabled = state.switchChecked(PreferKey.noAnimScrollPage, false),
+        particlesDisabled = state.switchChecked(PreferKey.noParticle, false),
+        threeDDisabled = state.switchChecked(PreferKey.no3D, false),
+        grayPalette = state.switchChecked(PreferKey.enableMangaGray, false),
+    )
 
     return listOf(
         B3SettingGroup(
             title = "外观",
             rows = listOf(
                 B3ValueRow(
-                    title = stringResource(R.string.theme_mode),
+                    title = "主题模式",
                     summary = themeLabel,
                     keywords = listOf("theme", "主题", "外观"),
                     onClick = {
                         openTarget(
                             B3SheetTarget.ListPick(
-                                title = themeModeTitle,
-                                entries = themeEntries,
-                                values = themeValues,
-                                current = themeCurrent,
-                                onPick = { value -> context.putPrefString(PreferKey.themeMode, value) },
+                                title = "主题模式",
+                                entries = b3ThemeEntries,
+                                values = b3ThemeValues,
+                                current = state.themeMode,
+                                onPick = { value -> dispatch(B3SettingAction.PickThemeMode(value)) },
                             ),
                         )
                     },
                 ),
                 B3ValueRow(
-                    title = stringResource(R.string.font_scale),
-                    summary = fontScale.toString(),
+                    title = "皮肤",
+                    summary = SkinRegistry.byId(SkinId(state.skinId)).name,
+                    keywords = listOf("skin", "皮肤", "外观", "主题"),
+                    onClick = { dispatch(B3SettingAction.OpenSkinPicker) },
+                ),
+                B3ValueRow(
+                    title = "字体大小",
+                    summary = state.fontScale.toString(),
                     keywords = listOf("font", "字体", "字号"),
                     onClick = {
                         openTarget(
                             B3SheetTarget.Number(
-                                title = fontScaleTitle,
+                                title = "字体大小",
                                 min = 8,
                                 max = 16,
-                                current = fontScale,
+                                current = state.fontScale,
                                 unit = null,
-                                defaultLabel = fontScaleDefaultLabel,
-                                onDefault = { context.putPrefInt(PreferKey.fontScale, 10) },
-                                onConfirm = { value -> context.putPrefInt(PreferKey.fontScale, value) },
+                                defaultLabel = "恢复默认",
+                                onDefault = { dispatch(B3SettingAction.ResetFontScale) },
+                                onConfirm = { value -> dispatch(B3SettingAction.ConfirmFontScale(value)) },
                             ),
                         )
                     },
@@ -120,7 +171,7 @@ internal fun b3SettingGroups(
         ),
         B3SettingGroup(
             title = "阅读",
-            rows = listOf(
+            rows = listOfNotNull(
                 B3ValueRow(
                     title = "阅读字体",
                     summary = fontChoice,
@@ -129,23 +180,98 @@ internal fun b3SettingGroups(
                         openTarget(
                             B3SheetTarget.ListPick(
                                 title = "阅读字体",
-                                entries = fontEntries,
-                                values = fontEntries,
-                                current = fontChoice,
-                                onPick = { value -> context.putPrefString(PreferKey.fontFolder, value) },
+                                entries = b3FontEntries,
+                                values = b3FontValues,
+                                current = fontNormalized,
+                                onPick = { value -> dispatch(B3SettingAction.PickFontFolder(value)) },
+                            ),
+                        )
+                    },
+                ),
+                // 规格切片-03 §5：点选后立刻预览一段《左传》竖排文字；未下载档预览回落内置宋体并提示。
+                B3FontPreviewRow(
+                    presetValue = fontNormalized,
+                    label = fontChoice,
+                    keywords = listOf("font", "字体", "左传", "preview", "预览"),
+                ),
+                // X89：分享卡题字（落款署名）。与分享卡半屏共用同一 SP 键；空白回落默认题字，
+                // 不存第二份键名。
+                B3ValueRow(
+                    title = "分享卡题字",
+                    summary = state.inscription,
+                    keywords = listOf("题字", "署名", "落款", "分享卡", "摘录", "inscription"),
+                    onClick = {
+                        openTarget(
+                            B3SheetTarget.Text(
+                                key = ShareCardSettings.KEY_INSCRIPTION,
+                                title = "分享卡题字",
+                                initial = state.inscription,
+                                hint = ShareCardSettings.DEFAULT_INSCRIPTION,
+                                password = false,
+                                onConfirm = { value -> dispatch(B3SettingAction.PickInscription(value)) },
+                            ),
+                        )
+                    },
+                ),
+                // G5 空态：只在接线没跑时出现；接线正常时不占行位，不制造常驻噪音。
+                if (!state.sfxWired) B3InfoRow(
+                    title = "音效引擎未就绪",
+                    summary = "音效未接线，下面三行的档位与音量暂不生效；阅读与朗读不受影响。",
+                    keywords = listOf("sound", "音效", "诊断", "未接线"),
+                ) else null,
+                B3ValueRow(
+                    title = "音效反馈",
+                    summary = "${sfxModeLabel}${state.sfxHint?.let { " · $it" } ?: ""} · 点一下切一态并试听",
+                    keywords = listOf("sound", "音效", "声音", "InkSoundPool"),
+                    onClick = { dispatch(B3SettingAction.TapSfxFeedback) },
+                ),
+                B3ValueRow(
+                    title = "音效档位",
+                    summary = sfxModeLabel,
+                    keywords = listOf("sound", "档位", "三态", "全响", "仅音效"),
+                    onClick = {
+                        openTarget(
+                            B3SheetTarget.ListPick(
+                                title = "音效档位",
+                                entries = SfxMode.entries.map { it.toastLabel },
+                                values = SfxMode.entries.map { it.code.toString() },
+                                current = sfxMode.code.toString(),
+                                onPick = { value ->
+                                    dispatch(B3SettingAction.PickSfxMode(value.toIntOrNull() ?: sfxMode.code))
+                                },
+                            ),
+                        )
+                    },
+                ),
+                B3ValueRow(
+                    title = "音效音量",
+                    summary = "${state.sfxVolume}% · 滑杆",
+                    keywords = listOf("volume", "音量", "滑杆", "声音"),
+                    onClick = {
+                        openTarget(
+                            B3SheetTarget.SfxVolume(
+                                current = state.sfxVolume,
+                                onConfirm = { level -> dispatch(B3SettingAction.SetSfxVolume(level)) },
                             ),
                         )
                     },
                 ),
                 B3InfoRow(
-                    title = "《左传》预览",
-                    summary = "当前：$fontChoice —— 隐公元年，郑伯克段于鄢。注音小字维持无衬线不变。",
-                    keywords = listOf("preview", "预览"),
+                    title = "系统铃声态",
+                    summary = "${state.sfxRingerLabel}（音效随系统降级，不回绕系统静音）",
+                    keywords = listOf("ringer", "铃声", "静音", "振动", "降级"),
+                ),
+                // H3 诊断可见：报「没声音」时能当场分清是引擎没起来、还是三态/系统铃声把它静了。
+                // 只读一行字符串，不建池、不预加载、不写偏好。
+                B3InfoRow(
+                    title = "音效状态",
+                    summary = state.sfxDiagnostics,
+                    keywords = listOf("sound", "音效", "诊断", "状态", "没声音", "diag"),
                 ),
                 B3InfoRow(
-                    title = "音效反馈",
-                    summary = "与阅读底栏三态双向同步，默认全响；同源状态位随 D27 后端落地接入。",
-                    keywords = listOf("sound", "音效", "声音", "InkSoundPool"),
+                    title = "降级状态",
+                    summary = eInkState.summary,
+                    keywords = listOf("eink", "墨水屏", "降级"),
                 ),
                 B3SwitchRow(
                     key = PreferKey.enableMangaEInk,
@@ -162,11 +288,43 @@ internal fun b3SettingGroups(
                     keywords = listOf("anim", "动画"),
                 ),
                 B3SwitchRow(
+                    key = PreferKey.noParticle,
+                    title = "关闭粒子特效",
+                    summary = "墨水屏模式下关闭墨爆粒子与章节氛围点云",
+                    def = false,
+                    keywords = listOf("particle", "粒子", "墨爆"),
+                ),
+                B3SwitchRow(
+                    key = PreferKey.no3D,
+                    title = "关闭 3D 地形",
+                    summary = "墨水屏模式下降级地球仪 / 沙盘 / 地图三维渲染",
+                    def = false,
+                    keywords = listOf("3d", "3D", "地形", "地球仪", "沙盘"),
+                ),
+                B3SwitchRow(
                     key = PreferKey.enableMangaGray,
                     title = "黑白灰配色",
                     summary = "剔除彩色，仅保留黑白灰阶",
                     def = false,
                     keywords = listOf("gray", "灰度", "黑白"),
+                ),
+            ) + b3ReaderCorePanelRows(openPanel),
+        ),
+        // ── 星图与战役：把已在树里、但一直没进 Manifest 的两个产品面接出来 ──
+        B3SettingGroup(
+            title = "星图与战役",
+            rows = listOf(
+                B3ValueRow(
+                    title = "星图",
+                    summary = "天文投影 · 星表 / 节气 / 月建",
+                    keywords = listOf("sky", "星图", "星空", "天文", "节气"),
+                    onClick = { dispatch(B3SettingAction.OpenSkyActivity) },
+                ),
+                B3ValueRow(
+                    title = "战役回放",
+                    summary = "长平之战 · 回合 / 士气 / 告警",
+                    keywords = listOf("replay", "战役", "回放", "推演"),
+                    onClick = { dispatch(B3SettingAction.OpenReplayActivity) },
                 ),
             ),
         ),
@@ -174,83 +332,81 @@ internal fun b3SettingGroups(
             title = "备份与云同步",
             rows = listOf(
                 B3ValueRow(
-                    title = stringResource(R.string.web_dav_url),
-                    summary = webDavUrl?.takeIf { it.isNotBlank() } ?: stringResource(R.string.web_dav_url_s),
+                    title = "WebDav 服务器地址",
+                    summary = webDavUrlSummary,
                     keywords = listOf("webdav", "url", "地址"),
                     onClick = {
                         openTarget(
                             B3SheetTarget.Text(
                                 key = PreferKey.webDavUrl,
-                                title = webDavUrlTitle,
-                                initial = webDavUrl,
-                                hint = webDavUrlHint,
+                                title = "WebDav 服务器地址",
+                                initial = state.webDavUrl,
+                                hint = "输入你的服务器地址",
                                 password = false,
-                                onConfirm = { value ->
-                                    context.putPrefString(PreferKey.webDavUrl, value)
-                                    actions.saveWebDavConfig()
-                                },
+                                onConfirm = { value -> dispatch(B3SettingAction.SaveWebDavUrl(value)) },
                             ),
                         )
                     },
                 ),
                 B3ValueRow(
-                    title = stringResource(R.string.web_dav_account),
-                    summary = webDavAccount?.takeIf { it.isNotBlank() } ?: stringResource(R.string.web_dav_account_s),
+                    title = "WebDav 账号",
+                    summary = webDavAccountSummary,
                     keywords = listOf("webdav", "account", "账号"),
                     onClick = {
                         openTarget(
                             B3SheetTarget.Text(
                                 key = PreferKey.webDavAccount,
-                                title = webDavAccountTitle,
-                                initial = webDavAccount,
-                                hint = webDavAccountHint,
+                                title = "WebDav 账号",
+                                initial = state.webDavAccount,
+                                hint = "输入你的 WebDav 账号",
                                 password = false,
-                                onConfirm = { value ->
-                                    context.putPrefString(PreferKey.webDavAccount, value)
-                                    actions.saveWebDavConfig()
-                                },
+                                onConfirm = { value -> dispatch(B3SettingAction.SaveWebDavAccount(value)) },
                             ),
                         )
                     },
                 ),
                 B3ValueRow(
-                    title = stringResource(R.string.web_dav_pw),
-                    summary = webDavPassword?.takeIf { it.isNotBlank() }?.let { "•".repeat(it.length) }
-                        ?: stringResource(R.string.web_dav_pw_s),
+                    title = "WebDav 密码",
+                    summary = webDavPasswordSummary,
                     keywords = listOf("webdav", "password", "密码"),
                     onClick = {
                         openTarget(
                             B3SheetTarget.Text(
                                 key = PreferKey.webDavPassword,
-                                title = webDavPwTitle,
-                                initial = webDavPassword,
-                                hint = webDavPwHint,
+                                title = "WebDav 密码",
+                                initial = state.webDavPassword,
+                                hint = "输入你的 WebDav 授权密码",
                                 password = true,
-                                onConfirm = { value ->
-                                    context.putPrefString(PreferKey.webDavPassword, value)
-                                    actions.saveWebDavConfig()
-                                },
+                                onConfirm = { value -> dispatch(B3SettingAction.SaveWebDavPassword(value)) },
                             ),
                         )
                     },
                 ),
                 B3ValueRow(
                     title = "测试连接",
-                    summary = webDavTestSummary ?: "检查地址和密码后测试",
+                    summary = state.webDavTestSummary ?: "检查地址和密码后测试",
                     keywords = listOf("webdav", "test", "连接"),
-                    onClick = onTestWebDav,
+                    statusDot = state.webDavTestSuccess,
+                    onClick = { dispatch(B3SettingAction.TestWebDav) },
                 ),
                 B3ValueRow(
                     title = "推荐：坚果云 WebDAV",
                     summary = "每月 1GB 流量，够用了",
                     keywords = listOf("jianguoyun", "坚果云", "webdav"),
-                    onClick = { actions.openUrl(JIANGUOYUN_URL) },
+                    onClick = { dispatch(B3SettingAction.OpenUrl(JIANGUOYUN_URL)) },
                 ),
                 B3ValueRow(
-                    title = stringResource(R.string.backup),
+                    title = "备份",
                     summary = b3BackupSummary(b3BackupContents),
                     keywords = listOf("backup", "备份"),
-                    onClick = actions.backupNow,
+                    onClick = { dispatch(B3SettingAction.BackupNow) },
+                ),
+                B3ValueRow(
+                    title = "立即同步",
+                    summary = "推送阅读进度 / 生字本 / 批注 / 书签高亮，并拉取远端更新",
+                    keywords = listOf("cloud", "sync", "云同步", "立即同步", "同步"),
+                    statusDot = state.cloudSyncSuccess,
+                    onClick = { dispatch(B3SettingAction.SyncNow) },
                 ),
                 B3InfoRow(
                     title = "从备份文件恢复",
@@ -259,7 +415,7 @@ internal fun b3SettingGroups(
                     summary = "文件选择契约随宿主批次接入；冲突按最后修改时间戳晚覆盖早，不做 diff 合并。",
                     keywords = listOf("restore", "恢复"),
                 ),
-            ),
+            ) + b3BackupToolRows(openBackupTool),
         ),
         B3SettingGroup(
             title = "其它",
@@ -268,55 +424,100 @@ internal fun b3SettingGroups(
                     title = "推荐安装 Google TTS 引擎以获得更好的朗读体验",
                     summary = "Google Play",
                     keywords = listOf("tts", "朗读", "引擎"),
-                    onClick = { actions.openUrl(GOOGLE_TTS_URL) },
+                    onClick = { dispatch(B3SettingAction.OpenUrl(GOOGLE_TTS_URL)) },
                 ),
                 B3ValueRow(
-                    title = stringResource(R.string.clear_cache),
-                    summary = stringResource(R.string.clear_cache_summary),
+                    title = "清理缓存",
+                    summary = "清除已下载书籍和字体缓存",
                     danger = true,
                     keywords = listOf("cache", "缓存"),
                     onClick = {
                         openTarget(
                             B3SheetTarget.Confirm(
-                                title = clearCacheTitle,
+                                title = "清理缓存",
                                 message = "清除已下载书籍与字体缓存？此操作不可撤销。",
                                 confirmLabel = "清理",
-                                onConfirm = actions.clearCache,
+                                onConfirm = { dispatch(B3SettingAction.ClearCache) },
                             ),
                         )
                     },
                 ),
                 B3ValueRow(
-                    title = stringResource(R.string.clear_webview_data),
-                    summary = stringResource(R.string.clear_webview_data_summary),
+                    title = "清除 WebView 数据",
+                    summary = "清除内置浏览器所有数据",
                     danger = true,
                     keywords = listOf("webview", "浏览器"),
                     onClick = {
                         openTarget(
                             B3SheetTarget.Confirm(
-                                title = clearWebviewTitle,
+                                title = "清除 WebView 数据",
                                 message = "清除内置浏览器所有数据，应用将在 3 秒后重启？",
                                 confirmLabel = "清除",
-                                onConfirm = actions.clearWebViewData,
+                                onConfirm = { dispatch(B3SettingAction.ClearWebViewData) },
                             ),
                         )
                     },
                 ),
                 B3ValueRow(
-                    title = stringResource(R.string.shrink_database),
-                    summary = stringResource(R.string.shrink_database_summary),
+                    title = "压缩数据库",
+                    summary = "减小数据库文件的大小",
                     danger = true,
                     keywords = listOf("database", "数据库", "压缩"),
                     onClick = {
                         openTarget(
                             B3SheetTarget.Confirm(
-                                title = shrinkDbTitle,
+                                title = "压缩数据库",
                                 message = "收缩数据库文件（VACUUM）？",
                                 confirmLabel = "压缩",
-                                onConfirm = actions.shrinkDatabase,
+                                onConfirm = { dispatch(B3SettingAction.ShrinkDatabase) },
                             ),
                         )
                     },
+                ),
+            ) + b3DiagPanelRows(openDiagPanel),
+        ),
+        // ── 关于与合规：反馈 / 检查更新 / 证书校验 / 三份合规文档；旧 OtherSection 链路上的同一批入口在现役壳可达（B-1 / B-2 / B-16）。
+        B3SettingGroup(
+            title = "关于与合规",
+            rows = listOf(
+                B3ValueRow(
+                    title = "问题反馈",
+                    summary = "描述问题并附诊断包分享，便于排查",
+                    keywords = listOf("feedback", "反馈", "问题"),
+                    onClick = { dispatch(B3SettingAction.OpenFeedback) },
+                ),
+                B3ValueRow(
+                    title = "检查更新",
+                    summary = "检查应用是否有新版本",
+                    keywords = listOf("update", "更新", "版本"),
+                    onClick = { dispatch(B3SettingAction.CheckUpdate) },
+                ),
+                B3SwitchRow(
+                    key = PreferKey.trustAllCerts,
+                    title = "信任所有证书",
+                    summary = "开启后放宽 TLS 证书与主机名校验，兼容使用自签证书的旧书源；存在中间人攻击风险，仅在确有需要时开启。",
+                    def = false,
+                    keywords = listOf("tls", "证书", "https", "trust"),
+                    // B-9：高风险开关，翻到开启先经确认层二次拦截。
+                    confirmEnable = true,
+                ),
+                B3ValueRow(
+                    title = "用户隐私与协议",
+                    summary = "用户信息与权限使用约定",
+                    keywords = listOf("privacy", "隐私", "协议"),
+                    onClick = { dispatch(B3SettingAction.OpenMdAsset("privacyPolicy.md", R.string.privacy_policy)) },
+                ),
+                B3ValueRow(
+                    title = "开源许可",
+                    summary = "第三方开源协议与声明",
+                    keywords = listOf("license", "开源", "许可"),
+                    onClick = { dispatch(B3SettingAction.OpenMdAsset("LICENSE.md", R.string.license)) },
+                ),
+                B3ValueRow(
+                    title = "免责声明",
+                    summary = "应用使用风险与责任说明",
+                    keywords = listOf("disclaimer", "免责", "声明"),
+                    onClick = { dispatch(B3SettingAction.OpenMdAsset("disclaimer.md", R.string.disclaimer)) },
                 ),
             ),
         ),

@@ -20,8 +20,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Semaphore
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.CoroutineContext
-import android.provider.Settings
-import androidx.annotation.RequiresApi
 
 abstract class BaseService : LifecycleService() {
 

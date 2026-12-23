@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
@@ -12,32 +13,38 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.help.person.AppearanceRecord
+import io.legado.app.help.person.DefaultPersonRouteProvider
 import io.legado.app.help.person.NameVariantKey
 import io.legado.app.help.person.PersonDirectory
 import io.legado.app.help.person.PersonProfile
+import io.legado.app.help.person.PersonRoutePoint
 import io.legado.app.model.ReadBook
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 import io.legado.app.ui.components.HalfSheetFallback
+import io.legado.app.ui.components.contract.ComponentSystemParams
 import io.legado.app.ui.components.rememberInkGesture
 
 /**
- * 人物 Sheet 五段固定顺序（切片-11 §5.2，顺序铁律不可调换）。
+ * 人物 Sheet 固定顺序（切片-11 §5.2，顺序铁律不可调换）。
  *
  * ① [ACTION] 本段行为（一句加粗）；② [CAST] 本段同场人物；③ [TIMELINE] 本书时间轴；
- * ④ [ARCHIVE] 档案；⑤ [DOUBLETS] 同名的其他 N 人。任一段无数据即省略，顺序不变；
- * 五段全空时由调用方落 [HalfSheetFallback.MISSING_TEXT]，不留空白态。
+ * ④ [ARCHIVE] 档案；④b [ROUTE] 一生行迹入口行；⑤ [DOUBLETS] 同名的其他 N 人。
+ * ①~④ 无数据时该段保留标题并落 [HalfSheetFallback.MISSING_TEXT] 兜底行，不整段消失；
+ * ④b 无数据落灰态不可点；⑤ 无候选 / 无主键时整段省略（Q-828 自指防护，冻结模型
+ * HalfSheetMapper 同口径）。
  */
 internal enum class PersonSectionKind {
     ACTION,
     CAST,
     TIMELINE,
     ARCHIVE,
+    ROUTE,
     DOUBLETS,
 }
 
@@ -47,6 +54,7 @@ internal enum class PersonSectionKind {
  * @param labels 档案段左标签列；与 [lines] 逐行对齐，其余段为空。
  * @param links 与 [lines] 逐行对齐的跳转 query；空串表示该行不可点。
  * @param boldFirst 首行是否加粗（① 本段行为一句加粗）。
+ * @param gold 行是否亮暖金（④b 一生行迹有数据态）；false 按普通 / 灰态口径着色。
  */
 internal data class PersonSheetSection(
     val kind: PersonSectionKind,
@@ -55,6 +63,7 @@ internal data class PersonSheetSection(
     val labels: List<String> = emptyList(),
     val links: List<String> = emptyList(),
     val boldFirst: Boolean = false,
+    val gold: Boolean = false,
 )
 
 /**
@@ -80,6 +89,9 @@ internal interface PersonSheetResolver {
 
     /** 当前阅读书标识；不可定位返回 null，时间轴退化为跨书保留。 */
     fun currentBookId(): String?
+
+    /** 一生行迹点位；库未灌 / 查无返回空列表，装配层据此定亮金 / 灰态。 */
+    fun routePointsOf(name: String, personId: String?): List<PersonRoutePoint>
 }
 
 /** 生产默认出口：薄委托既有 [PersonDirectory] / [PersonProfile] 门面，不改出场表与档案层。 */
@@ -103,6 +115,9 @@ internal object DefaultPersonSheetResolver : PersonSheetResolver {
     }
 
     override fun currentBookId(): String? = ReadBook.book?.bookUrl
+
+    override fun routePointsOf(name: String, personId: String?): List<PersonRoutePoint> =
+        DefaultPersonRouteProvider.routeOf(personId, name)
 }
 
 /** ② 同场人物上限：规格取前 8 人。 */
@@ -117,6 +132,22 @@ private const val LINE_TRIM = 45
  */
 internal const val PERSON_LINK_PREFIX = "person:"
 
+/**
+ * 一生行迹入口链接载荷前缀：装配层把主键（回退称呼）编码进 `links`，覆盖层凭此前缀
+ * 拉起全屏地图页。与 [PERSON_LINK_PREFIX] 同口径：装配层 / 覆盖层共用此常量，不各写字面量。
+ */
+internal const val ROUTE_LINK_PREFIX = "route:"
+
+/** 行链接编码：主键非空 → `route:<主键>`；否则带称呼回退，空串表示该行不可点。 */
+private fun routeLinkOrEmpty(personId: String?, name: String): String {
+    val pid = personId?.takeIf { it.isNotBlank() }
+    return when {
+        pid != null -> ROUTE_LINK_PREFIX + pid
+        name.isNotBlank() -> ROUTE_LINK_PREFIX + "name:" + name
+        else -> ""
+    }
+}
+
 /** 行链接编码：主键非空 → `person:<主键>`；空主键给空串（沿用「空串表示该行不可点」既有契约）。 */
 private fun personLinkOrEmpty(personId: String): String =
     personId.takeIf { it.isNotBlank() }?.let { PERSON_LINK_PREFIX + it }.orEmpty()
@@ -125,7 +156,7 @@ private fun personLinkOrEmpty(personId: String): String =
  * 装配人物 Sheet 五段（非 Composable 纯函数，可补 JVM 单测）。
  *
  * 容错口径（任务约束 4）：档案 / 出场 / 共现 / 候选每一路取值都包 [runCatching]，
- * 失败按空段处理，不把异常抛进渲染层；缺字段按规格省略对应段，不塞假数据。
+ * 失败按空数据处理，不把异常抛进渲染层；①~④ 缺字段落兜底文案，不塞假数据。
  *
  * @param request 点字详情请求；[request.personId] / [request.bookId] 可为 null 回退称呼与当前书。
  * @param resolver 数据出口；生产传 [DefaultPersonSheetResolver]，测试传桩实现。
@@ -140,31 +171,36 @@ internal fun buildPersonSheetSections(
 
     val sections = mutableListOf<PersonSheetSection>()
 
-    // ① 本段行为：excerpt 首句 → detail 首行；再无则整段省略。
-    actionLine(request)?.let {
-        sections += PersonSheetSection(
-            kind = PersonSectionKind.ACTION,
-            title = "本段行为",
-            lines = listOf(it),
-            boldFirst = true,
-        )
-    }
+    // ① 本段行为：excerpt 首句 → detail 首行；再无则落「无载」兜底行，段不消失。
+    sections += actionSection(request)
 
-    // ② 本段同场人物：共现前 8 人，纯文本每人一行，点击回传名字交宿主切换。
-    castSection(resolver, selfId, name).let { if (it.lines.isNotEmpty()) sections += it }
+    // ② 本段同场人物：共现前 8 人，纯文本每人一行，点击回传名字交宿主切换；空共现落兜底行。
+    sections += castSection(resolver, selfId, name)
 
-    // ③ 本书时间轴：首次出场 → 关键事迹 → 末次出场；按 order 升序，事迹置于首末之间。
-    timelineSection(request, resolver, profile, name).let {
-        if (it.lines.isNotEmpty()) sections += it
-    }
+    // ③ 本书时间轴：首次出场 → 关键事迹 → 末次出场；按 order 升序，事迹置于首末之间；空出场落兜底行。
+    sections += timelineSection(request, resolver, profile, name)
 
-    // ④ 档案：六行左标签右值；值缺失显「—」，整段无任何字段才省略。
-    archiveSection(request, profile).let { if (it.lines.isNotEmpty()) sections += it }
+    // ④ 档案：六行左标签右值；值缺失显「无载」，整段无任何字段落兜底行。
+    sections += archiveSection(request, profile)
 
-    // ⑤ 同名的其他 N 人：同组仅本人时整段省略。
+    // ④b 一生行迹入口：有数据亮暖金可点全屏地图；无数据灰态不可点，行不省略。
+    sections += routeSection(resolver, selfId, name)
+
+    // ⑤ 同名的其他 N 人：无候选 / 无主键时整段省略（Q-828 自指防护）。
     doubletSection(resolver, name, selfId).let { if (it.lines.isNotEmpty()) sections += it }
 
     return sections
+}
+
+/** ① 本段行为段：首句加粗；无摘录 / 无小传时落「无载」兜底行，段不整段消失。 */
+private fun actionSection(request: ReaderDetailRequest): PersonSheetSection {
+    val line = actionLine(request)
+    return PersonSheetSection(
+        kind = PersonSectionKind.ACTION,
+        title = "本段行为",
+        lines = listOf(line ?: HalfSheetFallback.MISSING_TEXT),
+        boldFirst = true,
+    )
 }
 
 /** ① 取首句：excerpt 优先；为空回退 detail 首行；按句读标点截首句，无句读取整行。 */
@@ -179,7 +215,7 @@ private fun actionLine(request: ReaderDetailRequest): String? {
 }
 
 /**
- * ② 同场人物段；查询失败 / 零共现返回空段。
+ * ② 同场人物段；查询失败 / 零共现落兜底行，段保留不消失。
  *
  * 空主键口径（Q-828 复核）：[selfId] 为空时回退称呼 [name] 作查询键，不做候选剔除；
  * 己方排除由出场表 `AppearanceTable.aggregateCoAppeared` 在成员层按解析出的己方 id
@@ -200,6 +236,14 @@ private fun castSection(
     }
     // 链接只编码主键，与 [lines] 逐行对齐；展示文案不在链接载荷里。
     val links = co.map { (pid, _) -> personLinkOrEmpty(pid) }
+    if (lines.isEmpty()) {
+        // 无共现人物：段保留，落兜底行，不留空白态。
+        return PersonSheetSection(
+            kind = PersonSectionKind.CAST,
+            title = "本段同场人物",
+            lines = listOf(HalfSheetFallback.MISSING_TEXT),
+        )
+    }
     return PersonSheetSection(
         kind = PersonSectionKind.CAST,
         title = "本段同场人物",
@@ -221,7 +265,12 @@ private fun timelineSection(
     val inBook = records.filter { bookId.isEmpty() || it.bookId == bookId }
     val sorted = inBook.sortedBy { it.order }
     if (sorted.isEmpty()) {
-        return PersonSheetSection(PersonSectionKind.TIMELINE, "本书时间轴", emptyList())
+        // 无出场记录：段保留，落兜底行，不塞假事迹。
+        return PersonSheetSection(
+            PersonSectionKind.TIMELINE,
+            "本书时间轴",
+            listOf(HalfSheetFallback.MISSING_TEXT),
+        )
     }
 
     val lines = mutableListOf<String>()
@@ -249,7 +298,7 @@ private fun appearLabel(record: AppearanceRecord): String {
     return if (trimmed.isBlank()) title else "$title　$trimmed"
 }
 
-/** ④ 档案段：本名 / 字 / 号 / 封号 / 生卒 / 谱系六行；全空才省略。 */
+/** ④ 档案段：本名 / 字 / 号 / 封号 / 生卒 / 谱系六行；全空降兜底行，段不省略。 */
 private fun archiveSection(
     request: ReaderDetailRequest,
     profile: PersonProfile?,
@@ -268,7 +317,12 @@ private fun archiveSection(
         "谱系" to profile?.lineage?.let { NameVariantKey.joinVariants(it) },
     )
     if (rows.all { it.second.isNullOrBlank() }) {
-        return PersonSheetSection(PersonSectionKind.ARCHIVE, "档案", emptyList())
+        // 档案六字段全空：段保留，落兜底行；标签列随空段收拢，不摆空标签。
+        return PersonSheetSection(
+            PersonSectionKind.ARCHIVE,
+            "档案",
+            listOf(HalfSheetFallback.MISSING_TEXT),
+        )
     }
     val values = rows.map { (_, value) ->
         value?.takeIf { it.isNotBlank() } ?: HalfSheetFallback.MISSING_TEXT
@@ -294,6 +348,38 @@ private fun fmtYear(year: Int?): String? = when {
     year == null -> null
     year < 0 -> "前${-year}"
     else -> "$year"
+}
+
+/**
+ * ④b 一生行迹入口行（切片-04 §3 UI）：档案段之下单独一行。
+ *
+ * 有行迹点位 → 亮暖金、挂路由链接可点全屏地图；无数据 → 灰态、空链接不可点。
+ * 取值失败按空数据兜底（[runCatching]），不把异常抛进渲染层，也不塞假行迹。
+ */
+private fun routeSection(
+    resolver: PersonSheetResolver,
+    selfId: String?,
+    name: String,
+): PersonSheetSection {
+    val points = runCatching { resolver.routePointsOf(name, selfId) }
+        .getOrElse { emptyList() }
+    if (points.isNotEmpty()) {
+        return PersonSheetSection(
+            kind = PersonSectionKind.ROUTE,
+            title = "",
+            lines = listOf("一生行迹"),
+            links = listOf(routeLinkOrEmpty(selfId, name)),
+            gold = true,
+        )
+    }
+    // 无行迹：行保留落灰态，链接为空串，渲染层不挂手势。
+    return PersonSheetSection(
+        kind = PersonSectionKind.ROUTE,
+        title = "",
+        lines = listOf("一生行迹"),
+        links = listOf(""),
+        gold = false,
+    )
 }
 
 /**
@@ -357,8 +443,8 @@ internal fun PersonSheetSectionList(
                         text = section.title,
                         style = TextStyle(
                             color = ComponentTokens.stoneBlue,
-                            fontSize = 14.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontSize = ComponentTokens.fontSize14,
+                            fontFamily = TypographyTokens.resolveFamily(TypographyTokens.TITLE),
                         ),
                         modifier = Modifier.padding(bottom = 4.dp),
                     )
@@ -367,10 +453,12 @@ internal fun PersonSheetSectionList(
                     val label = section.labels.getOrNull(lineIndex)
                     val link = section.links.getOrNull(lineIndex).orEmpty()
                     val rowModifier = if (link.isNotEmpty()) {
-                        Modifier.then(
-                            rememberInkGesture(enabled = true) { onLinkSelected(link) }
-                                .gestureModifier,
-                        )
+                        // 可点行触达区外扩到无障碍下限 48dp（MIN_TOUCH_TARGET_DP），不按可视文字收窄。
+                        Modifier.heightIn(min = ComponentSystemParams.MIN_TOUCH_TARGET_DP.dp)
+                            .then(
+                                rememberInkGesture(enabled = true) { onLinkSelected(link) }
+                                    .gestureModifier,
+                            )
                     } else {
                         Modifier
                     }
@@ -378,15 +466,22 @@ internal fun PersonSheetSectionList(
                         ArchiveRow(label = label, value = line, modifier = rowModifier)
                     } else {
                         val bold = section.boldFirst && lineIndex == 0
+                        val fallbackLine = line == HalfSheetFallback.MISSING_TEXT
                         BasicText(
                             text = line,
                             style = TextStyle(
-                                color = if (link.isNotEmpty()) ComponentTokens.colorLink
-                                else ComponentTokens.textPrimary,
-                                fontSize = 16.sp,
-                                fontFamily = FontFamily.Serif,
+                                color = when {
+                                    // ④b 一生行迹有数据：暖金可点；无数据灰态不可点。
+                                    section.gold && link.isNotEmpty() -> ComponentTokens.brandGold
+                                    section.kind == PersonSectionKind.ROUTE -> ComponentTokens.textTertiary
+                                    link.isNotEmpty() -> ComponentTokens.colorLink
+                                    fallbackLine -> ComponentTokens.textTertiary
+                                    else -> ComponentTokens.textPrimary
+                                },
+                                fontSize = ComponentTokens.fontSize16,
+                                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                                 fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal,
-                                lineHeight = 26.sp,
+                                lineHeight = ComponentTokens.lineHeight26,
                             ),
                             modifier = rowModifier.padding(vertical = 2.dp),
                         )
@@ -409,9 +504,9 @@ private fun ArchiveRow(
             text = label,
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
-                fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
-                lineHeight = 26.sp,
+                fontSize = ComponentTokens.fontSize14,
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
+                lineHeight = ComponentTokens.lineHeight26,
             ),
             modifier = Modifier.width(56.dp).padding(end = 12.dp),
         )
@@ -419,9 +514,9 @@ private fun ArchiveRow(
             text = value,
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
-                fontSize = 16.sp,
-                fontFamily = FontFamily.Serif,
-                lineHeight = 26.sp,
+                fontSize = ComponentTokens.fontSize16,
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
+                lineHeight = ComponentTokens.lineHeight26,
             ),
             modifier = Modifier.weight(1f),
         )

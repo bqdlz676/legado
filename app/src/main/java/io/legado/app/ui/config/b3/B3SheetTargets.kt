@@ -49,4 +49,22 @@ internal sealed class B3SheetTarget {
         val confirmLabel: String,
         val onConfirm: () -> Unit,
     ) : B3SheetTarget()
+
+    /** 对比度自检目标：前景 / 背景灰度与 WCAG 门槛在弹层内调节（core `skincontrast`）。 */
+    data object ContrastCheck : B3SheetTarget()
+
+    /** 夜间遮罩合成预览目标：系统亮度 × 遮罩并联合成预览（core `dimmask`）。 */
+    data object DimmaskPreview : B3SheetTarget()
+
+    /** 字号分级 / 每行字数预览目标：屏宽 × 字号档位折算（core `fontsize`）。 */
+    data object FontsizeLadder : B3SheetTarget()
+
+    /**
+     * 音效音量滑杆目标：档位 0–100，拖动即时更新可见态，确定后经 [onConfirm] 落盘
+     * `sfxVolume` 并即时试听一次（D27 三态之外的第二参数）。
+     */
+    data class SfxVolume(
+        val current: Int,
+        val onConfirm: (Int) -> Unit,
+    ) : B3SheetTarget()
 }

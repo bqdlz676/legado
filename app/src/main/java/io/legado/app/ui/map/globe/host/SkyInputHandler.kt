@@ -32,6 +32,15 @@ class SkyInputHandler(
     /** 金字塔错误态回填（Corrupt / LowMemory）；默认空实现。 */
     private val onPyramidError: (String) -> Unit = {},
     /**
+     * 局部星图手势未提供回调：局部天区按需下载链路尚未装配，宿主据此回一次性提示；默认空实现。
+     */
+    private val onLocalChartUnavailable: () -> Unit = {},
+    /**
+     * 选中星官（星宿）回告：命中星反查到所属宿并选中后，携宿 code 回调宿主挂音效 / 高亮联动；
+     * 未反查到宿不回调。默认空实现 = 纯 JVM 测试口径，宿主不绑也不影响选中态。
+     */
+    private val onMansionSelected: (String) -> Unit = {},
+    /**
      * 后台执行器：跑 [pyramidLoader] 块（内含远程下载 / 落盘 / 解析，禁占主线程）。
      * 默认直跑 = 纯 JVM 测试口径；生产由宿主绑 `Dispatchers.IO` 协程。
      */
@@ -105,12 +114,12 @@ class SkyInputHandler(
 
     fun onZoom(scaleFactor: Float) {
         controller.onZoom(scaleFactor)
-        // §九.3：双指 ≥2× 进局部星图；按需下载留 TODO，先出可观测反馈，不许静默。
-        // 只累计拉近倍率（>1）；推远不抬高局部星图档位，松手归零。
+        // §九.3：双指 ≥2× 触发局部星图手势；局部天区按需下载 / 落盘链路尚未装配，
+        // 不挂伪进度条，改由宿主回一次性「尚未提供」提示。只累计拉近倍率；推远不抬高档位，松手归零。
         pinchAccum *= if (scaleFactor > 1f) scaleFactor.coerceAtMost(10f) else 1f
         if (!chartAnnounced && pinchAccum >= CHART_ZOOM_THRESHOLD) {
             chartAnnounced = true
-            renderer.notifyLocalChartRequested()
+            onLocalChartUnavailable()
         }
         // 缩放改变 blend → magLimit 随之连续变化；按当前星等上限评估金字塔层需求。
         evaluatePyramidDemand()
@@ -207,6 +216,11 @@ class SkyInputHandler(
         }
         val id = renderer.pickStar(x, y)
         controller.selectStar(if (id >= 0L) id else null)
+        // §十四.3 正向链：选中星 → 反查所属星官并 select；线框层据此高亮该宿，再由线框 pass 反查分野起脉冲。
+        if (id >= 0L) {
+            val mansionCode = renderer.selectAsterismForStar(id)
+            if (mansionCode != null) onMansionSelected(mansionCode)
+        }
     }
 
     /**
@@ -230,6 +244,9 @@ class SkyInputHandler(
         val region = resolver.resolve(lat, lng) ?: return
         // 选点即观测点：触点经纬度写回观测点（N3 选点入口接线），再聚焦分野州域。
         controller.setObserver(lat, lng)
+        // §十四.3 反向链：地球命中州域 → 渲染层分野层记选中并起脉冲、同步选中首项关联星官；
+        // 主表未命中时 focusRegion 返回空列表，选中态保持原值不清空（避免空脉冲落屏心）。
+        renderer.focusRegion(region, clock())
         controller.focusFieldRegion(region, null)
     }
 

@@ -253,7 +253,7 @@ class ObserverProjectionTest {
 
     @Test
     fun `no sensor fallback degrades to manual and never returns null`() {
-        val broken = Observer.of(20.0, 30.0, 0.0, 0L, Double.NaN, Double.NaN, 0.0, SENSOR)
+        val broken = Observer(20.0, 30.0, 0.0, 0L, Double.NaN, Double.NaN, 0.0, SENSOR)
         val result = ObserverFallback.noSensorFallback(broken)
         assertNotNull(result.observer)
         assertTrue(result.degraded)

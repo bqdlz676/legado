@@ -5,6 +5,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui.book.read.vertical.VerticalTokens
+import io.legado.app.ui.components.ComponentPalette
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.VerticalReaderParams
 
 /**
@@ -19,48 +21,49 @@ import io.legado.app.ui.components.VerticalReaderParams
  *  TEXT_ACCENT / BRAND_GOLD / BRAND_COPPER / COLOR_LINK / COLOR_DIVIDER / COLOR_GLOW。
  *  下面同时保留 camelCase 别名，供同仓旧引用平滑过渡；二者指向同一 [Color]。
  *
- * TODO(D23 收口)：12 色 / 曲线 / 时长的唯一真值源是 io.legado.app.ui.components.ComponentPalette；
- * 本对象是阅读页 Compose 侧副本，本轮只留值不改引用，后续改为转发到单源后删除本副本。
+ * 单源收口（D23）：12 色 / 缓动曲线 / 共享时长的唯一真值源是
+ * io.legado.app.ui.components.ComponentPalette；本对象只做 Compose 类型转换
+ * （Long → [Color]、FloatArray → [CubicBezierEasing]），不再持有独立色值 / 曲线 / 时长副本。
  */
 object InkTokens {
 
     // ─────────────────────────── 12 色语义 Token（冻结名） ───────────────────────────
 
     /** --bg-page 宣纸底 #F7F1E6 */
-    val BG_PAGE: Color = Color(0xFFF7F1E6)
+    val BG_PAGE: Color = Color(ComponentPalette.BG_PAGE)
 
     /** --bg-surface 绢帛面（气泡 / 底栏 / Sheet）#EFE8D8 */
-    val BG_SURFACE: Color = Color(0xFFEFE8D8)
+    val BG_SURFACE: Color = Color(ComponentPalette.BG_SURFACE)
 
     /** --bg-overlay 磨砂遮罩 rgba(26,20,16,.45) */
-    val BG_OVERLAY: Color = Color(0x731A1410)
+    val BG_OVERLAY: Color = Color(ComponentPalette.BG_OVERLAY)
 
     /** --text-primary 墨色 #1A1410 */
-    val TEXT_PRIMARY: Color = Color(0xFF1A1410)
+    val TEXT_PRIMARY: Color = Color(ComponentPalette.TEXT_PRIMARY)
 
     /** --text-secondary 茶褐 #5C4F3A */
-    val TEXT_SECONDARY: Color = Color(0xFF5C4F3A)
+    val TEXT_SECONDARY: Color = Color(ComponentPalette.TEXT_SECONDARY)
 
     /** --text-tertiary 灰褐（进度线未读段「云灰」）#9B9687 */
-    val TEXT_TERTIARY: Color = Color(0xFF9B9687)
+    val TEXT_TERTIARY: Color = Color(ComponentPalette.TEXT_TERTIARY)
 
     /** --text-accent 朱砂（进度线已读段）#C23B2E */
-    val TEXT_ACCENT: Color = Color(0xFFC23B2E)
+    val TEXT_ACCENT: Color = Color(ComponentPalette.TEXT_ACCENT)
 
     /** --brand-gold 暖金 #D4A54A */
-    val BRAND_GOLD: Color = Color(0xFFD4A54A)
+    val BRAND_GOLD: Color = Color(ComponentPalette.BRAND_GOLD)
 
     /** --brand-copper 古铜 #8B6914 */
-    val BRAND_COPPER: Color = Color(0xFF8B6914)
+    val BRAND_COPPER: Color = Color(ComponentPalette.BRAND_COPPER)
 
     /** --color-link 链接 / 朱砂 #C23B2E */
-    val COLOR_LINK: Color = Color(0xFFC23B2E)
+    val COLOR_LINK: Color = Color(ComponentPalette.COLOR_LINK)
 
     /** --color-divider 细分隔线 rgba(26,20,16,.08) */
-    val COLOR_DIVIDER: Color = Color(0x141A1410)
+    val COLOR_DIVIDER: Color = Color(ComponentPalette.COLOR_DIVIDER)
 
     /** --color-glow 金辉 rgba(212,165,74,.3) */
-    val COLOR_GLOW: Color = Color(0x4DD4A54A)
+    val COLOR_GLOW: Color = Color(ComponentPalette.COLOR_GLOW)
 
     // ─────────────────────── camelCase 过渡别名（与冻结名同色，勿新增独立色值） ───────────────────────
 
@@ -80,40 +83,60 @@ object InkTokens {
     // ─────────────────────────── 缓动曲线（切片-15，值不可变） ───────────────────────────
 
     /** 卡片浮入 cubic-bezier(0.22,0.61,0.36,1)：减速入，稳落。 */
-    val cardEnterEasing: CubicBezierEasing = CubicBezierEasing(0.22f, 0.61f, 0.36f, 1f)
+    val cardEnterEasing: CubicBezierEasing = CubicBezierEasing(
+        ComponentPalette.CARD_ENTER_EASING[0],
+        ComponentPalette.CARD_ENTER_EASING[1],
+        ComponentPalette.CARD_ENTER_EASING[2],
+        ComponentPalette.CARD_ENTER_EASING[3],
+    )
 
     /** 气泡弹入 cubic-bezier(0.34,1.56,0.64,1)：overshoot 回弹。 */
-    val bubbleEasing: CubicBezierEasing = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
+    val bubbleEasing: CubicBezierEasing = CubicBezierEasing(
+        ComponentPalette.BUBBLE_EASING[0],
+        ComponentPalette.BUBBLE_EASING[1],
+        ComponentPalette.BUBBLE_EASING[2],
+        ComponentPalette.BUBBLE_EASING[3],
+    )
 
     /** 翻页掀角 cubic-bezier(0.4,0,0.2,1)：匀速掀、急落。物理掀角仍以 [PeelSpring] 为主。 */
-    val peelEasing: CubicBezierEasing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)
+    val peelEasing: CubicBezierEasing = CubicBezierEasing(
+        ComponentPalette.PAGE_TURN_EASING[0],
+        ComponentPalette.PAGE_TURN_EASING[1],
+        ComponentPalette.PAGE_TURN_EASING[2],
+        ComponentPalette.PAGE_TURN_EASING[3],
+    )
 
     /** 遮罩淡入淡出 cubic-bezier(0.4,0,0.6,1)：对称，不抢。 */
-    val maskEasing: CubicBezierEasing = CubicBezierEasing(0.4f, 0f, 0.6f, 1f)
+    val maskEasing: CubicBezierEasing = CubicBezierEasing(
+        ComponentPalette.MASK_EASING[0],
+        ComponentPalette.MASK_EASING[1],
+        ComponentPalette.MASK_EASING[2],
+        ComponentPalette.MASK_EASING[3],
+    )
 
     // ─────────────────────────── 时长（毫秒，切片-15 全局统一） ───────────────────────────
 
     /** 微交互（点触反馈）120ms。 */
-    const val DURATION_MICRO: Int = 120
+    const val DURATION_MICRO: Int = ComponentPalette.DURATION_MICRO
 
     /** 卡片 / 气泡入场 250ms。 */
-    const val DURATION_CARD: Int = 250
-    const val DURATION_BUBBLE: Int = 250
+    const val DURATION_CARD: Int = ComponentPalette.DURATION_CARD
+    const val DURATION_BUBBLE: Int = ComponentPalette.DURATION_BUBBLE
 
     /** 页面转场 350ms。 */
-    const val DURATION_PAGE: Int = 350
+    const val DURATION_PAGE: Int = ComponentPalette.DURATION_PAGE
 
     /** 遮罩淡入淡出 200ms。 */
-    const val DURATION_MASK: Int = 200
+    const val DURATION_MASK: Int = ComponentPalette.DURATION_MASK
 
-    /** Sheet 弹起 250ms。 */
-    const val DURATION_SHEET: Int = 250
+    /** Sheet 弹起 250ms ease-out；转发全局 [ComponentPalette.DURATION_SHEET]。 */
+    const val DURATION_SHEET: Int = ComponentPalette.DURATION_SHEET
 
-    /** 翻页掀角 400ms（切片-09 §3.3「整页像真实纸张翻过去（400ms）」）。 */
-    const val DURATION_PEEL: Int = VerticalTokens.PAGE_PEEK_DURATION_MS
+    /** 翻页掀角 400ms（切片-15「翻页掀角 400ms」）；转发全局 [ComponentPalette.DURATION_TURN]。 */
+    const val DURATION_PEEL: Int = ComponentPalette.DURATION_TURN
 
     /** 启动页粒子整段编排 2800ms（不拆分）。 */
-    const val DURATION_BOOT: Int = 2800
+    const val DURATION_BOOT: Int = ComponentPalette.DURATION_BOOT
 
     // ─────────────────────────── 手势分区尺寸（切片-09 手势铁律） ───────────────────────────
 
@@ -126,8 +149,8 @@ object InkTokens {
     /** 底栏高度 60dp，Compose 全吃。 */
     val BOTTOM_BAR_HEIGHT: Dp = 60.dp
 
-    /** 气泡与原字间距 8dp。 */
-    val BUBBLE_GAP: Dp = 8.dp
+    /** 气泡与原字间距 8dp（转发组件库 [ComponentTokens.bubbleGap]，不在本件另立间距值）。 */
+    val BUBBLE_GAP: Dp = ComponentTokens.bubbleGap
 
     /** 气泡最大宽 = 屏宽 70%。 */
     const val BUBBLE_MAX_WIDTH_RATIO: Float = 0.7f
@@ -135,9 +158,9 @@ object InkTokens {
     /** 墨触按压朱砂覆盖透明度（0→8%）；不使用 Material 默认 ripple。 */
     const val PRESS_ACCENT_ALPHA: Float = 0.08f
 
-    /** 气泡尖角宽 / 高。 */
-    val BUBBLE_ARROW_WIDTH: Dp = 12.dp
-    val BUBBLE_ARROW_HEIGHT: Dp = 8.dp
+    /** 气泡尖角宽 / 高（转发组件库 [ComponentTokens.bubbleArrowWidth] / [ComponentTokens.bubbleArrowHeight]）。 */
+    val BUBBLE_ARROW_WIDTH: Dp = ComponentTokens.bubbleArrowWidth
+    val BUBBLE_ARROW_HEIGHT: Dp = ComponentTokens.bubbleArrowHeight
 
     // ─────────────────────────── 宣纸 / 光影 / 粒子 / 掀角（切片-09 §3.1~3.3） ───────────────────────────
 
@@ -206,8 +229,20 @@ object InkTokens {
     /** 墨爆冲击环最大半径（dp）。 */
     val BURST_RING_RADIUS_DP: Dp = 28.dp
 
-    /** 墨爆飞散墨点颗数。 */
-    const val BURST_FLECK_COUNT: Int = 6
+    /**
+     * 墨爆飞散粒子总颗数（墨点 + 暖金粉）。规格不削减粒子：性能靠单帧小圆与一次性 100ms
+     * 短爆优化，不靠砍颗数；颗数与章节氛围粒子 [PARTICLE_COUNT] 同档。
+     */
+    const val BURST_FLECK_COUNT: Int = 28
+
+    /** 墨爆粒子中暖金粉占比（其余为墨色点）；金粉随辉光一起淡出。 */
+    const val BURST_GOLD_RATIO: Float = 0.35f
+
+    /** 墨爆暖金辉光最大半径（dp）：字心径向金晕，独立于冲击环。 */
+    val BURST_GLOW_RADIUS_DP: Dp = 40.dp
+
+    /** 墨爆暖金辉光峰值透明度（0~1）；随扩散进度线性衰减到 0。 */
+    const val BURST_GLOW_ALPHA: Float = 0.28f
 
     /** 墨爆飞散墨点半径区间（dp）。 */
     val BURST_FLECK_MIN_DP: Dp = 1.dp
@@ -225,12 +260,12 @@ object InkTokens {
     /** 静止超时：用户滚动 / 阅读 3 秒无操作后氛围粒子自动暂停，不白烧 GPU（切片-03）。 */
     const val PARTICLE_IDLE_PAUSE_MS: Long = 3000L
 
-    // ─────────────────────────── 掀角 spring 物理 ───────────────────────────
+    // ─────────────────────────── 掀角 spring 物理（全站 Peel 弹簧唯一数值源） ───────────────────────────
 
-    /** 掀角弹簧刚度（N/m 量级）；与阻尼比配合使整定时间落在 400ms 量级。 */
+    /** 掀角弹簧刚度（N/m 量级）；与阻尼比配合使整定时间落在 400ms 量级。Peel 档唯一数值源，[InkTurnMotion.PEEL_SPEC] 与 [PeelSpring] 兜底档均转发本件。 */
     const val PEEL_SPRING_STIFFNESS: Float = 220f
 
-    /** 掀角弹簧阻尼比：略欠阻尼，纸角到位时留一丝轻微回弹。 */
+    /** 掀角弹簧阻尼比：略欠阻尼，纸角到位时留一丝轻微回弹。同上，单源在本件。 */
     const val PEEL_SPRING_DAMPING_RATIO: Float = 0.75f
 
     // ─────────────────────────── 帧预算 / 性能红线（切片-08） ───────────────────────────
@@ -241,7 +276,7 @@ object InkTokens {
     /** 气泡热路径预算（ms，规格：冷启 ≤300ms、之后 ≤80ms）。 */
     const val BUBBLE_HOT_BUDGET_MS: Double = 80.0
 
-    /** 连续超预算帧数阈值：达到即触发低端降级（粒子减半、跳过噪点叠层）。 */
+    /** 连续超预算帧数阈值：达到才让 [OpenBudget] 阶梯推进一档（防抖用，单帧尖刺不剥装饰）。 */
     const val OVER_BUDGET_STREAK: Int = 3
 
     /** 冷启动 → 书架可交互红线 ≤1.8s（切片-08 启动速度；bench 写死断言）。 */

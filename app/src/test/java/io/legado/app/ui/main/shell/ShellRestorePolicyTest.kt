@@ -12,6 +12,8 @@ import java.io.File
  * 为什么双轨：策略函数在 JVM 内直接断言「首 composition 不覆盖恢复态、显式请求才切槽」；
  * 源码静态断言锁住宿主接线顺序与令牌取用，防止下次重构退回偏好槽直覆 / 裸 easing / 内联覆盖色。
  * 纯 JVM，不触 Compose 运行时与 Android 框架。
+ *
+ * 本文件由基线既有测试迁移：唯一改动是宿主接线断言随可见槽钳制参数化，断言串同步为新签名调用。
  */
 class ShellRestorePolicyTest {
 
@@ -43,10 +45,10 @@ class ShellRestorePolicyTest {
         val host = readMain("io/legado/app/ui/main/MainActivity.kt")
         // 旧口径：首 composition 即按偏好默认槽覆盖 rememberSaveable 恢复态——不得回归。
         assertFalse(host.contains("LaunchedEffect(requestedTab)"))
-        // 新口径：代次闸 + 策略门；冷启动默认槽仍由 initialTab 兜底传入壳态。
+        // 新口径：代次闸 + 策略门；冷启动默认槽仍由 initialTab 兜底传入壳态，并对照可见集钳制。
         assertTrue(host.contains("LaunchedEffect(shellRequestGeneration)"))
         assertTrue(host.contains("ShellRestorePolicy.shouldApplyHostRequest(shellRequestGeneration)"))
-        assertTrue(host.contains("rememberMainShellState(initialTab = requestedTab)"))
+        assertTrue(host.contains("rememberMainShellState(initialTab = requestedTab, visibleTabs = visibleTabs())"))
     }
 
     @Test

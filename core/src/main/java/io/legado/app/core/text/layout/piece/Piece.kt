@@ -53,6 +53,7 @@ enum class PieceKind {
                 "postscript", "afterword", "ba", "跋", "后记", "跋尾" -> POSTSCRIPT
                 "colophon", "tiba", "题跋", "识语", "题记", "跋语" -> COLOPHON
                 "letter", "epistle", "shuzha", "书札", "尺牍", "手札" -> LETTER
+                "other", "misc", "杂篇" -> OTHER
                 else -> null
             }
             if (resolved == null) {

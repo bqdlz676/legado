@@ -1,4 +1,6 @@
 package io.legado.app.ui.book.read.ink
+import org.junit.experimental.categories.Category
+import io.legado.app.SlowBenchTest
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -10,6 +12,7 @@ import kotlin.math.sin
  *  - 气泡热路径：定位计算 + 候选循环须落在 [InkTokens.BUBBLE_HOT_BUDGET_MS]（80ms）内。
  * 注意：这是纯计算路径的预算基线；Compose 重组 / 真实绘制 / 触摸派发仍需真机复测。
  */
+@Category(SlowBenchTest::class)
 class InkBudgetBenchmarkTest {
 
     @Test

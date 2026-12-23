@@ -41,7 +41,7 @@ data class DictRule(
         val analyzeUrl = AnalyzeUrl(urlRule, key = word, coroutineContext = currentCoroutineContext())
         val body = analyzeUrl.getStrResponseAwait().body
         if (showRule.isBlank()) {
-            return body!!
+            return body ?: ""
         }
         val analyzeRule = AnalyzeRule().setCoroutineContext(currentCoroutineContext())
         analyzeRule.setRuleName(name)

@@ -50,6 +50,8 @@ data class SourceEditUiState(
     val errors: Map<String, String> = emptyMap(),
     val autoComplete: Boolean = false,
     val loading: Boolean = true,
+    /** 保存进行中：保存按钮转加载态并禁止重复提交；失败时回落为可重试提示。 */
+    val saving: Boolean = false,
     val message: String? = null,
     val toasts: List<ToastMessage> = emptyList(),
     /** 最近聚焦的字段（插入 URL 参数 / 分组 / 文件落点）；null 表示尚无焦点。 */

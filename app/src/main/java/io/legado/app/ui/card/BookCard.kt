@@ -2,7 +2,6 @@ package io.legado.app.ui.card
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -41,6 +40,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.motion.rememberReduceMotion
 
 /**
  * 书架页 · 书籍卡片（切片-25「一、书架页 · 书籍卡片」逐字落地）。
@@ -89,6 +91,7 @@ fun BookCard(
     var pressed by remember { mutableStateOf(false) }
     var dismissing by remember { mutableStateOf(false) }
     var dragDx by remember { mutableStateOf(0f) }
+    val reduceMotion = rememberReduceMotion()
 
     // 前倾角度：悬浮 5°、点击加深到 8°；适用：graphicsLayer.rotationX 俯仰，模拟书脊前倾立体感。
     val tiltTarget = when {
@@ -98,10 +101,7 @@ fun BookCard(
     }
     val tilt by animateFloatAsState(
         targetValue = tiltTarget,
-        animationSpec = spring(
-            dampingRatio = CardTokens.cardSpringDamping,
-            stiffness = CardTokens.cardSpringStiffness,
-        ),
+        animationSpec = InkMotion.pressSpring<Float>(reduceMotion),
         label = "bookCardTilt",
     )
 
@@ -120,6 +120,11 @@ fun BookCard(
         else -> CardState.Default
     }
 
+    // 按压 / 入场 spring：复用本卡既有 pressed 态，不另挂第二套手势；节奏收口全站具名档（按压 pressSpring / 浮入 revealSpring）。
+    val pressScale = cardPressScale(pressed)
+    val pressAlpha = cardPressAlpha(pressed)
+    val entrance = rememberCardEntrance()
+
     // 右滑删除阈值 40dp：超过该位移才判为删除手势，避免普通横向滚动误触；适用：触屏书架列表。
     val swipeThresholdPx = with(density) { 40.dp.toPx() }
 
@@ -132,9 +137,10 @@ fun BookCard(
                 // cameraDistance 取 density×12px 基准：距离过近俯仰会畸变，故沿用基座投影口径；角度由 tilt 驱动。
                 cameraDistance = density.density * 12f,
                 rotationX = tilt,
-                scaleX = dismiss.value,
-                scaleY = dismiss.value,
-                alpha = dismiss.value,
+                // 删除散开 × 按压缩放 × 入场浮入三者相乘；互不替代，各自只乘自己那一档。
+                scaleX = dismiss.value * pressScale * entrance.scale,
+                scaleY = dismiss.value * pressScale * entrance.scale,
+                alpha = dismiss.value * pressAlpha * entrance.alpha,
             )
             // 指针进入 / 离开：鼠标悬停置 hovered；触屏按下由 onPress 覆盖。
             .pointerInput(Unit) {
@@ -192,18 +198,21 @@ fun BookCard(
                         fontSize = 22.sp,
                         color = CardTokens.ink,
                         fontWeight = FontWeight.Bold,
+                        family = InkFonts.composeTitleFamily,
                     )
                     BookVerticalText(
                         text = author,
                         fontSize = 11.sp,
                         color = CardTokens.stoneBlue,
                         fontWeight = FontWeight.Normal,
+                        family = InkFonts.composeFamily,
                     )
                     BookVerticalText(
                         text = wordCount,
                         fontSize = 10.sp,
                         color = CardTokens.cloudGray,
                         fontWeight = FontWeight.Normal,
+                        family = InkFonts.composeFamily,
                     )
                 }
 
@@ -248,6 +257,8 @@ fun BookCard(
  * 竖排文字：逐字拆成单列 BasicText 纵向堆叠。
  * 为什么不用横排自动换行：规格要求书名 / 作者 / 字数均竖排，CJK 逐字下排即传统书脊排版；
  * 适用：仅本卡三段竖排文字，其他横排卡片不要复用。
+ *
+ * @param family 字体槽位；书名取标题槽，作者 / 字数标注取正文槽，随调用方语义角色传入。
  */
 @Composable
 private fun BookVerticalText(
@@ -255,6 +266,7 @@ private fun BookVerticalText(
     fontSize: TextUnit,
     color: Color,
     fontWeight: FontWeight,
+    family: FontFamily,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         text.forEach { ch ->
@@ -265,7 +277,7 @@ private fun BookVerticalText(
                     fontSize = fontSize,
                     fontWeight = fontWeight,
                     // 宋体衬线：与阅读页东方排印口径一致；适用：书籍标题与标注文字。
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = family,
                 ),
             )
         }

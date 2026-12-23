@@ -6,6 +6,7 @@ import androidx.lifecycle.lifecycleScope
 import io.legado.app.help.update.AppUpdate
 import io.legado.app.ui.widget.dialog.WaitDialog
 import io.legado.app.utils.showDialogFragment
+import io.legado.app.utils.UserErrorFormatter
 import io.legado.app.utils.toastOnUi
 import splitties.init.appCtx
 
@@ -18,7 +19,7 @@ fun Fragment.checkAppUpdate(beta: Boolean = false) {
     request.onSuccess {
         if (isAdded && !childFragmentManager.isStateSaved) showDialogFragment(UpdateDialog(it))
     }.onError {
-        appCtx.toastOnUi(it.localizedMessage)
+        appCtx.toastOnUi(UserErrorFormatter.message(appCtx, it))
     }.onFinally {
         waitDialog.dismiss()
     }
@@ -33,7 +34,7 @@ fun AppCompatActivity.checkAppUpdate(beta: Boolean = false) {
     request.onSuccess {
         if (!isFinishing && !supportFragmentManager.isStateSaved) showDialogFragment(UpdateDialog(it))
     }.onError {
-        appCtx.toastOnUi(it.localizedMessage)
+        appCtx.toastOnUi(UserErrorFormatter.message(appCtx, it))
     }.onFinally {
         waitDialog.dismiss()
     }

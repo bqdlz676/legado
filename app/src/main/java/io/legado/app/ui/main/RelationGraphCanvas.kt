@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -18,6 +19,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
@@ -29,12 +33,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.help.config.AppConfig
+import io.legado.app.help.config.NoParticleRuntimeState
+import io.legado.app.help.person.graph.EnmityStyle
 import io.legado.app.ui.book.read.ink.InkTokens
 import io.legado.app.ui.card.PersonPopCard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.cos
-import kotlin.math.min
 import kotlin.math.sin
 
 /**
@@ -66,6 +72,8 @@ fun RelationGraphCanvas(
     val textPaint = rememberTextPaint()
     // 非 DrawScope 的命中检测辅助函数没有 Density 接收者，由 Composable 作用域取当前密度传入。
     val density = LocalDensity.current
+    // 关粒子实时订阅：偏好落盘后已组合的尘粒层当场跳过，不待重组合（同 ChronoScreen 口径）。
+    val noParticle by NoParticleRuntimeState.particleDisabledState.collectAsState(initial = AppConfig.noParticle)
 
     // 布局计算：协程内做初始落环 + 力导向收敛，结果回主线程驱动绘制（路线 §三.5）。
     LaunchedEffect(view.centerId, view.nodes.size) {
@@ -104,24 +112,46 @@ fun RelationGraphCanvas(
             // 纸白底色（token: BG_PAGE）。
             drawRect(InkTokens.BG_PAGE)
 
-            // 极淡宣纸噪点：28 颗确定性散点，低 alpha，不抢正文视线。
-            drawDust(width = size.width, height = size.height)
+            // 极淡宣纸噪点：28 颗确定性散点，低 alpha，不抢正文视线；关粒子偏好下跳过尘粒层。
+            if (!noParticle) {
+                drawDust(width = size.width, height = size.height)
+            }
 
             val sx = size.width / DEFAULT_LAYOUT_WIDTH
             val sy = size.height / DEFAULT_LAYOUT_HEIGHT
 
-            // 边：暖铜细线，粗细随共现权重；敌对关系本期不在一层口径内标色（路线 §四不动数据层）。
+            // 边：颜色 / 线型 / 线宽取 EnmityStyle 契约——敌对朱砂虚线，其余铜色实线；粗细随共现权重。
             view.links.forEach { link ->
                 val a = positions[link.source] ?: return@forEach
                 val b = positions[link.target] ?: return@forEach
-                val width = 1.dp.toPx() + min(link.weight, 10) * 0.15f
-                drawLine(
-                    color = InkTokens.BRAND_COPPER,
-                    start = Offset(a.x * sx, a.y * sy),
-                    end = Offset(b.x * sx, b.y * sy),
-                    strokeWidth = width,
-                    alpha = 0.5f,
-                )
+                val start = Offset(a.x * sx, a.y * sy)
+                val end = Offset(b.x * sx, b.y * sy)
+                val edgeColor = Color(EnmityStyle.colorFor(link.label))
+                val edgeWidth = EnmityStyle.strokeWidth(link.weight).dp.toPx()
+                val dash = EnmityStyle.dashFor(link.label)
+                if (dash == null) {
+                    drawLine(
+                        color = edgeColor,
+                        start = start,
+                        end = end,
+                        strokeWidth = edgeWidth,
+                        alpha = 0.5f,
+                    )
+                } else {
+                    val edgePath = Path().apply {
+                        moveTo(start.x, start.y)
+                        lineTo(end.x, end.y)
+                    }
+                    drawPath(
+                        path = edgePath,
+                        color = edgeColor,
+                        style = Stroke(
+                            width = edgeWidth,
+                            pathEffect = PathEffect.dashPathEffect(dash),
+                        ),
+                        alpha = 0.5f,
+                    )
+                }
             }
 
             view.nodes.forEach { node ->

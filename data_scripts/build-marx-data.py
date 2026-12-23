@@ -15,6 +15,8 @@
 本脚本职责:
   1. --update：以内置只读种子（逐条带来源与许可）生成 topics/marx/ 下五件产物 +
      unresolved TSV，重算逐条 sha256/条数/许可分布，写出 topic_marx_manifest.json。
+     解耦口径：种子只重建条目骨架；人工按出处订正的年份/详情须同步进种子，人工标记位
+     （manual / manualSource）按条目 id 从既有产物合并保留，重跑不剥回。
   2. --check：只校验 + 比对磁盘清单，不一致即退出码 1；不写任何文件、不联网。
 
 红线:
@@ -133,6 +135,14 @@ LICENSES = {
         "full": "仓内既有世界地名坐标表（D3 地名层）事实坐标；今址概位",
         "openPackage": False,
     },
+    "GEONAMES-BYSA": {
+        "full": "GeoNames 城市清单 cities15000 结构化坐标事实，CC BY 3.0；app 侧署名 © GeoNames",
+        "openPackage": False,
+    },
+    "PG-PD-PENDING": {
+        "full": "Project Gutenberg 公版原著文本（作者逝世逾 70 年，原著 PD）；早期英译个别件残留旧版权注记，入开源包前须法务复核；本轮仅登记源锚点与字节/摘要，未取摘录入包",
+        "openPackage": False,
+    },
     "SPEC-ANCHOR": {
         "full": "仓内规格/流水登记锚点（非外部事实源；仅作流程锚点，不替代史实出处）",
         "openPackage": False,
@@ -146,6 +156,69 @@ LICENSES = {
         "openPackage": False,
     },
 }
+
+# ── Project Gutenberg 公版原著锚点目录（S8） ────────────────────────────────
+# 口径：仅登记源锚点（URL / 字节 / sha256 / 对应在册概念或著作），不取英文/德文摘录入包；
+# 早期英译个别件残留旧版权注记，开源包收录前须法务复核（license=PG-PD-PENDING）。
+# anchor 为在册概念 id 或著作名；concepts 摘录字段本轮保持原样，不填译文/外文句段。
+PG_ANCHORS = [
+    {"pgId": 61, "lang": "EN", "author": "Karl Marx",
+     "title": "The Communist Manifesto", "bytes": 94315,
+     "sha256": "ba4623f09e411351ad4f34488289c70eceda8fb9d7977c1db64f0f01ed80cb59",
+     "url": "https://www.gutenberg.org/cache/epub/61/pg61.txt",
+     "anchor": "共产党宣言；概念 class-conflict / proletariat / communism"},
+    {"pgId": 31193, "lang": "EN", "author": "Karl Marx",
+     "title": "Manifesto of the Communist Party", "bytes": 114428,
+     "sha256": "a9be3e03680a549508184829491dd7c2f1f1e6734db02c23e08f75400d1df12c",
+     "url": "https://www.gutenberg.org/cache/epub/31193/pg31193.txt",
+     "anchor": "共产党宣言（另一英译本）"},
+    {"pgId": 1346, "lang": "EN", "author": "Karl Marx",
+     "title": "The Eighteenth Brumaire of Louis Bonaparte", "bytes": 276779,
+     "sha256": "af5e849d9eb157bf437ca46808357492f837709af3a44a93cba8e64fed310f95",
+     "url": "https://www.gutenberg.org/cache/epub/1346/pg1346.txt",
+     "anchor": "著作《路易·波拿巴的雾月十八日》"},
+    {"pgId": 27814, "lang": "EN", "author": "Friedrich Engels",
+     "title": "Feuerbach: The Roots of the Socialist Philosophy", "bytes": 161938,
+     "sha256": "15a0e5b89a2cbc56a51bdf17cc6b20ce87d3838c8dbc7bde3746139816e5c84d",
+     "url": "https://www.gutenberg.org/cache/epub/27814/pg27814.txt",
+     "anchor": "概念 practice / historical-materialism（费尔巴哈论）"},
+    {"pgId": 32966, "lang": "EN", "author": "Friedrich Engels",
+     "title": "Revolution and Counter-Revolution; Or, Germany in 1848", "bytes": 288361,
+     "sha256": "be016be5c6e59a4f536c93d9444d869520776bf73e92095905cbdfa519a46eb1",
+     "url": "https://www.gutenberg.org/cache/epub/32966/pg32966.txt",
+     "anchor": "世界史锚点 1848 德国革命"},
+    {"pgId": 17306, "lang": "EN", "author": "Friedrich Engels",
+     "title": "The Condition of the Working-Class in England in 1844", "bytes": 736497,
+     "sha256": "25ff9b6ba4bef75632145e785f86acfaeeb0b437fd7f8f5409bf103eed7ae93b",
+     "url": "https://www.gutenberg.org/cache/epub/17306/pg17306.txt",
+     "anchor": "著作《英国工人阶级状况》"},
+    {"pgId": 31933, "lang": "EN", "author": "Friedrich Engels",
+     "title": "Landmarks of Scientific Socialism: \"Anti-Duehring\"", "bytes": 487465,
+     "sha256": "2b3967ff6448165537490cc14ed73d742dabcceec42fe09c31ea17347d91eca0",
+     "url": "https://www.gutenberg.org/cache/epub/31933/pg31933.txt",
+     "anchor": "概念 dialectical-materialism / realm-freedom（反杜林论）"},
+    {"pgId": 33111, "lang": "EN", "author": "Friedrich Engels",
+     "title": "The origin of the family, private property, and the state", "bytes": 416334,
+     "sha256": "bfa2671c6a925b8332e07ac5105cc7f05edc18298ae96e113b400c32a60af225",
+     "url": "https://www.gutenberg.org/cache/epub/33111/pg33111.txt",
+     "anchor": "概念 primitive-community / origin-family-state（家庭、私有制和国家的起源）"},
+    {"pgId": 39257, "lang": "EN", "author": "Friedrich Engels",
+     "title": "Socialism, Utopian and Scientific", "bytes": 180149,
+     "sha256": "b8a6d2c1820113230b6d02666373400e9a3ad01edbeeb101fa431acd20ad87a8",
+     "url": "https://www.gutenberg.org/cache/epub/39257/pg39257.txt",
+     "anchor": "概念 utopian-socialism / scientific-socialism（社会主义从空想到科学的发展）"},
+    {"pgId": 32370, "lang": "EN", "author": "Karl Marx",
+     "title": "Secret Diplomatic History of The Eighteenth Century", "bytes": 220103,
+     "sha256": "082ed41a31f183ef148900721947a907a26b7ff95480080360d4edc3f4566fa1",
+     "url": "https://www.gutenberg.org/cache/epub/32370/pg32370.txt",
+     "anchor": "著作《十八世纪外交史内幕》"},
+    {"pgId": 64327, "lang": "DE", "author": "Friedrich Engels",
+     "title": "Der Briefwechsel zwischen Friedrich Engels und Karl Marx 1844 bis 1883, Erster Band",
+     "bytes": 1224282,
+     "sha256": "be9338c6093bc97a73e378fdb9d0aeca3711db5324337f73b0200f9708a30bfb",
+     "url": "https://www.gutenberg.org/cache/epub/64327/pg64327.txt",
+     "anchor": "马恩书信集锚点（第一卷，德文）"},
+]
 
 # ── 来源登记（每条 data 的 source 字段都必须能在此查到） ──
 SOURCES = {
@@ -284,6 +357,20 @@ SOURCES = {
         "retrieved": "2026-12-02",
         "url": "仓内常识骨架；待公版编年史（MIA/Wikisource/PG 可达后）逐条复核",
         "scope": "同期世界史锚点（革命、危机、公社、战争、工人运动）；年份为通行史学年表，城市坐标取 S1/S3 离线表；细节不展开、不引原文",
+    },
+    "S7": {
+        "name": "GeoNames 城市清单 cities15000（离线快照，CC BY 3.0）",
+        "license": "GEONAMES-BYSA",
+        "retrieved": "2026-12-06",
+        "url": "https://download.geonames.org/export/dump/cities15000.zip",
+        "scope": "波恩/维也纳/布拉格/芝加哥等城市今址概位坐标；城市级精度，署名 © GeoNames",
+    },
+    "S8": {
+        "name": "Project Gutenberg 公版原著文本目录（11 件离线快照）",
+        "license": "PG-PD-PENDING",
+        "retrieved": "2026-12-06",
+        "url": "https://www.gutenberg.org/",
+        "scope": "马克思/恩格斯原著英/德文公版锚点；仅登记 URL/字节/sha256 与在册概念·著作对应关系，不取摘录入包；英译旧版权注记待法务复核",
     },
 }
 
@@ -928,8 +1015,7 @@ UNRESOLVED_SEED = [
     {"kind": "event", "anchor": "1857—1863 报刊撰稿与手稿逐年", "reason": "三锚：人名=马克思有；时间=区间，除 1857/1859/1861/1862/1863 锚点外逐年缺；地点=伦敦推定。20261203 判定：维持未解，缺逐年撰稿/手稿锚；待公版著作书信编年交叉", "source": "S2a/S5e", "confidence": "low"},
     {"kind": "event", "anchor": "1878—1882 马克思晚年疾病/疗养", "reason": "三锚：人名=马克思有；时间=区间，除 1880/1881/1882 锚点外缺；地点=伦敦/疗养地部分缺。S1 无。20261203 判定：维持未解，缺逐年疾病疗养锚；待公版年谱交叉", "source": "S1", "confidence": "low"},
     {"kind": "world-context", "anchor": "1818—1895 逐年同期世界史", "reason": "非个人事件；R4 已落教科书级重大锚点（S6）；逐年世界史仍无可达公版编年史，未逐年铺开。20261203 判定：维持未解，缺公版编年史页（书名·卷次·页）；confidence 一律 low，待公版年表接入后补", "source": "S6", "confidence": "low"},
-    {"kind": "concept-excerpt", "anchor": "全部概念的原著德/英公版原文摘录", "reason": "MIA/Wikisource/PG/Archive 本轮复测仍 000/503 不可达，未取到公版原文；当前摘录为中文选读件译文，已标译本。20261203 判定：维持未解，缺德/英公版原文附中译；公版源可达后逐条补", "source": "S2a/S2b/S2c", "confidence": "low"},
-    {"kind": "route-coord", "anchor": "波恩（马克思）", "reason": "DBpedia 实体无坐标谓词；仓内地名表未收录；坐标留 null，渲染侧跳过不画断线。20261203 判定：维持未解，缺坐标锚；待 CC0 地名源（Wikidata/GeoNames）可达后补", "source": "S1", "confidence": "low"},
+    {"kind": "concept-excerpt", "anchor": "全部概念的原著德/英公版原文摘录", "reason": "PG 已可达并登记 11 件公版原著锚点（S8，仅源目录未取摘录）；MIA/Wikisource/Archive 仍 000 不可达。当前摘录为中文选读件译文，已标译本。20261207 判定：维持未解，缺德/英公版原文附中译；法务复核放行后逐条从 S8 取摘录", "source": "S2a/S2b/S2c/S8", "confidence": "low"},
     {"kind": "route-year", "anchor": "科隆/卡尔斯巴德/巴黎(恩格斯)/布鲁塞尔(恩格斯) 起止年月", "reason": "不来梅 1838、曼彻斯特 1842/1850、伦敦 1849/1883 已补；其余居留起止年月仍无出处，year/month 留 null。20261203 判定：维持未解，缺年月锚；待公版年谱交叉", "source": "S1/S4", "confidence": "low"},
     {"kind": "translation-license", "anchor": "编译局/人民出版社通行译本版权状态", "reason": "译本版权归属与授权范围待法务复核；本轮以 TRANSLATION-CPC-PENDING 标注，开源包禁入。20261203 判定：维持未解·待法务；非回源可销账项", "source": "—", "confidence": "low"},
     {"kind": "work", "anchor": "政治经济学批判大纲（1844，署名存疑）", "reason": "仓内选读件署名为马克思，通行考订为恩格斯 1844 年著作；署名歧义未核清前不入库。20261203 判定：维持未解，缺公版原刊/目录署名交叉（书名·版次·页）；禁以现代译本篇名仲裁", "source": "S2a", "confidence": "low"},
@@ -949,7 +1035,7 @@ UNRESOLVED_SEED = [
 # 城市坐标表（lon, lat, source）；null 表示离线快照与仓内地名表均未收录，渲染跳过。
 CITY_COORDS = {
     "特里尔": (6.6414, 49.7567, "S1"),
-    "波恩": (None, None, "S1"),
+    "波恩": (7.09549, 50.73438, "S7"),
     "柏林": (13.4050, 52.5200, "S1"),
     "耶拿": (11.5861, 50.9272, "S1"),
     "巴黎": (2.35, 48.86, "S3"),
@@ -960,13 +1046,14 @@ CITY_COORDS = {
     "巴门（今伍珀塔尔）": (7.1833, 51.2667, "S1"),
     "不来梅": (8.8072, 53.0758, "S1"),
     "卡尔斯巴德": (12.8725, 50.2306, "S1"),
-    "维也纳": (16.37, 48.21, "S3"),
-    "布拉格": (14.44, 50.08, "S3"),
+    "维也纳": (16.37208, 48.20849, "S7"),
+    "布拉格": (14.42076, 50.08804, "S7"),
     "汉堡": (9.99, 53.55, "S3"),
     "日内瓦": (6.14, 46.20, "S3"),
     "伯尔尼": (7.45, 46.94, "S3"),
     "里昂": (4.84, 45.76, "S3"),
     "费城": (-75.17, 39.95, "S3"),
+    "芝加哥": (-87.65005, 41.85003, "S7"),
 }
 
 # 居留区间（起年, 止年, 城市）；用于给旧种子事件补城市与坐标。
@@ -1030,19 +1117,19 @@ NEW_WORLD = [
     (1873, None, None, "1873 年世界性经济危机", "1873 年爆发世界性经济危机，长期萧条席卷欧美。", "S6", "low"),
     (1876, None, None, "第一国际费城代表大会", "第一国际在费城代表大会上宣布解散，各国工人政党独立发展。", "S6", "low"),
     (1882, None, None, "德奥同盟缔结", "德国与奥匈帝国缔结军事同盟，欧洲列强分化为两大军事集团。", "S6", "low"),
-    (1886, None, None, "芝加哥工人五一大罢工", "芝加哥工人为争取八小时工作日举行罢工，成为五一国际劳动节的起源。", "S6", "low"),
+    (1886, None, "芝加哥", "芝加哥工人五一大罢工", "芝加哥工人为争取八小时工作日举行罢工，成为五一国际劳动节的起源。", "S6", "low"),
     (1889, None, "巴黎", "第二国际成立大会", "各国社会主义政党代表在巴黎召开大会，第二国际成立。", "S6", "low"),
     (1818, None, "伦敦", "《弗兰肯斯坦》出版", "玛丽·雪莱《弗兰肯斯坦》出版，科幻文学早期代表作。", "S6", "low"),
     (1821, None, None, "拿破仑·波拿巴去世", "拿破仑病逝于圣赫勒拿岛，欧洲复辟格局延续。", "S6", "low"),
     (1825, None, None, "俄国十二月党人起义", "俄国贵族军官在圣彼得堡发动起义，要求立宪，被镇压。", "S6", "low"),
-    (1829, None, "曼彻斯特", "利物浦—曼彻斯特铁路通车", "世界上第一条城际客运铁路通车，铁路时代开启。", "S6", "low"),
+    (1830, None, "曼彻斯特", "利物浦—曼彻斯特铁路通车", "世界上第一条城际客运铁路通车，铁路时代开启。", "S6", "low"),
     (1833, None, "伦敦", "英国废除殖民地奴隶制", "英国议会通过法案废除殖民地奴隶制。", "S6", "low"),
     (1837, None, "伦敦", "维多利亚女王即位", "维多利亚女王即位，英国进入工业繁荣与殖民扩张时期。", "S6", "low"),
     (1839, None, "伦敦", "宪章派第二次请愿", "宪章派向议会递交第二次请愿书，签名者众。", "S6", "low"),
     (1842, None, "伦敦", "宪章派第三次请愿", "宪章派第三次请愿被镇压，工人运动转入低潮。", "S6", "low"),
     (1849, None, None, "法兰克福国民议会", "德意志各邦资产阶级自由派在法兰克福召开国民议会，谋求统一。", "S6", "low"),
     (1850, None, None, "加利福尼亚淘金热兴起", "美国加利福尼亚发现金矿，淘金热兴起。", "S6", "low"),
-    (1853, None, None, "太平天国起义", "中国太平天国起义定都天京，动摇清王朝统治。", "S6", "low"),
+    (1851, None, None, "太平天国起义", "1851 年 1 月金田起义，建号太平天国；1853 年攻克南京、定都天京。", "S6", "low"),
     (1856, None, "巴黎", "克里米亚战争结束", "交战各方签订巴黎和约，克里米亚战争结束。", "S6", "low"),
     (1856, None, None, "第二次鸦片战争爆发", "英法联合发动侵华战争，中国半殖民地化加深。", "S6", "low"),
     (1860, None, None, "林肯当选美国总统", "林肯当选美国总统，南北矛盾激化。", "S6", "low"),
@@ -1355,11 +1442,12 @@ NEW_ROUTE_SEGMENTS = [
 ]
 
 # 未生成线段但列入城市登记表（坐标已核）；行程未核前不画边。
+# 维也纳/布拉格坐标经 GeoNames(S7) 复核吻合，转 verified；芝加哥为世界史锚点城市入册。
 ROUTE_CITY_REGISTRY = [
     {"city": c, "lon": CITY_COORDS[c][0], "lat": CITY_COORDS[c][1],
-     "coordSource": CITY_COORDS[c][2], "verified": c not in ("维也纳", "布拉格")}
+     "coordSource": CITY_COORDS[c][2], "verified": True}
     for c in ["特里尔", "波恩", "柏林", "耶拿", "巴黎", "布鲁塞尔", "伦敦", "曼彻斯特",
-              "科隆", "维也纳", "布拉格", "汉堡"]
+              "科隆", "维也纳", "布拉格", "汉堡", "芝加哥"]
 ]
 
 NEW_UNRESOLVED = [
@@ -1370,14 +1458,11 @@ NEW_UNRESOLVED = [
      "reason": "三锚：人名=马克思；地点=伦敦/卡尔斯巴德；时间缺——S1 仅记卡尔斯巴德疗养地名，1874/1875/1876 各次疗养月份无可达出处，year/month 置 null。20261203 判定：维持未解，缺年月锚；待公版书信年谱交叉",
      "source": "S1", "confidence": "low"},
     {"kind": "concept-excerpt", "anchor": "简单再生产 / 原始公社 摘录",
-     "reason": "快照无对应独立公版/译文句段，quote 置 null。20261203 判定：维持未解，缺德/英公版原文附中译；待 MIA/Wikisource 可达后补",
-     "source": "S2b/S5i", "confidence": "low"},
+     "reason": "原始公社已锚定 S8/PG 33111（《家庭、私有制和国家的起源》），摘录句段仍未取入包；简单再生产对应《资本论》第二卷，本轮 PG 目录无对应公版件，quote 置 null。20261207 判定：维持未解，缺德/英公版原文附中译；待法务复核与资本论二卷公版源可达后补",
+     "source": "S2b/S5i/S8", "confidence": "low"},
     {"kind": "world-context", "anchor": "1818—1895 世界史锚点为公版常识骨架",
      "reason": "S6 条目为教科书级通行史学年表，未取到在线公版编年史页；年份与城市待公版年表逐条复核，confidence 一律 low。20261203 判定：维持未解，缺公版编年史出处（书名·卷次·页）",
      "source": "S6", "confidence": "low"},
-    {"kind": "route-coord", "anchor": "波恩 / 芝加哥等城市坐标",
-     "reason": "里昂、费城已从仓内地名表 S3 补入；波恩 DBpedia 实体无坐标谓词、芝加哥仓内地名表未收录，坐标置 null，渲染侧跳过不画断线。20261203 判定：维持未解，缺坐标锚；待 CC0 地名源可达后补",
-     "source": "S1/S3", "confidence": "low"},
 ]
 
 
@@ -1387,6 +1472,18 @@ NEW_UNRESOLVED = [
 
 def _sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def _load_prior_timeline() -> dict | None:
+    """读既有 timeline.json 供人工字段按 id 合并保留；缺失/损坏返回 None（幂等、可离线）。"""
+    path = os.path.join(MARX_DIR, "timeline.json")
+    if not os.path.exists(path):
+        return None
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, json.JSONDecodeError):
+        return None
 
 
 def _require_source(record, errs, where):
@@ -1489,15 +1586,38 @@ def _slug(text: str) -> str:
     return re.sub(r"[^0-9A-Za-z一-鿿]+", "-", text).strip("-")[:40]
 
 
+# 人工订正字段白名单（种子骨架与人工回源数据解耦，与 build-cpc-data.py 同一范式）。
+# 适用条件：manual / manualSource 为预留人工标记位——条目上一旦出现即按 id 从既有产物
+# 合并保留，缺省不回填、不剥回；脚本自身不生成这两个标记。种子骨架字段（year/title/detail
+# 等）以种子为准；人工按出处订正过的条目，其订正值须同步进种子（见 NEW_WORLD 铁路/太平天国两行）。
+TIMELINE_MANUAL_FIELDS = ("manual", "manualSource")
+
+
 def build_timeline():
-    """扁平时间轴记录：旧种子事件/著作逐条压平为记录，再追加世界史锚点与章节级著作。"""
+    """扁平时间轴记录：旧种子事件/著作逐条压平为记录，再追加世界史锚点与章节级著作。
+
+    解耦口径：种子只重建骨架字段；白名单内人工标记按条目 id 从既有 timeline.json 合并
+    保留，重跑 --update 不剥回。
+    """
     records: list[dict] = []
     seen: set[str] = set()
+
+    prior_doc = _load_prior_timeline()
+    prior_by_id = {
+        e.get("id"): e for e in prior_doc.get("entries", [])
+        if isinstance(e, dict) and e.get("id")
+    } if prior_doc else {}
 
     def add(rec: dict):
         if rec["id"] in seen:
             return
         seen.add(rec["id"])
+        prior = prior_by_id.get(rec["id"])
+        if prior:
+            # 解耦：种子只写骨架字段；白名单内人工标记按 id 合并保留，种子不覆盖。
+            for field in TIMELINE_MANUAL_FIELDS:
+                if field in prior:
+                    rec[field] = prior[field]
         records.append(rec)
 
     for row in merge_timeline_rows(TIMELINE_SEED, TIMELINE_R2_SEED):
@@ -1548,11 +1668,13 @@ def build_timeline():
         })
 
     records.sort(key=lambda r: (r["year"] if r["year"] is not None else 0, r["id"]))
+    # 顶层 note 属人工说明文案：既有产物已带 note 时原样保留，种子只在缺省时补默认值。
+    prior_note = prior_doc.get("note") if prior_doc else None
     return {
         "schemaVersion": 2,
         "topic": "marx",
         "layer": "timeline",
-        "note": "扁平记录：event 生平事件 / work 著作 / 章节 选读件章节 / world 同期世界史锚点；age 脚本按生年计算；取不到的年月/坐标置 null 见 unresolved。",
+        "note": prior_note or "扁平记录：event 生平事件 / work 著作 / 章节 选读件章节 / world 同期世界史锚点；age 脚本按生年计算；取不到的年月/坐标置 null 见 unresolved。",
         "persons": {p: {"birthYear": BIRTH_YEAR[p], "deathYear": (1883 if p == "marx" else 1895)} for p in BIRTH_YEAR},
         "entries": records,
     }
@@ -1857,6 +1979,13 @@ def build_sources_md(unresolved_count: int) -> str:
             lines.append(f"- 仓内快照：{s['cache'].replace('@SNAP@', snap_rel)}")
         if s["license"] == "DBPEDIA-BYSA":
             lines.append(f"- 许可原文存档：`{snap_rel}/{LICENSE_ARCHIVE_NAME}`（CC BY-SA 3.0 deed 关键段 + DBpedia About 句逐字；版本分歧与商用放行待法务，详见 `docs/台账-数据源许可.md` 条目 S-15）")
+        if sid == "S8":
+            lines.append("- 公版锚点清单（11 件；未取摘录入包）：")
+            lines.append("")
+            lines.append("| PG ID | 语种 | 著作 | 字节 | sha256 | 锚点 | URL |")
+            lines.append("| --- | --- | --- | --- | --- | --- | --- |")
+            for a in PG_ANCHORS:
+                lines.append(f"| {a['pgId']} | {a['lang']} | {a['title']} | {a['bytes']} | `{a['sha256']}` | {a['anchor']} | {a['url']} |")
         lines.append("")
     lines += [
         "## 二、未取到的源（本轮不可达，相关条目已入 unresolved）",

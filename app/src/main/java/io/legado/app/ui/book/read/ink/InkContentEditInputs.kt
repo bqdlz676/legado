@@ -26,14 +26,13 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.legado.app.R
 import io.legado.app.ui.book.read.cycleContentMatchIndex
 import io.legado.app.ui.book.read.findContentMatches
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.rememberInkGesture
@@ -67,8 +66,8 @@ internal fun TitleRow(state: InkContentEditState, onRename: (String) -> Unit) {
                 text = state.title.ifBlank { context.getString(R.string.title) },
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
-                    fontSize = 17.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontSize = ComponentTokens.fontSize17,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.TITLE),
                     fontWeight = FontWeight.SemiBold,
                 ),
                 modifier = Modifier
@@ -85,8 +84,8 @@ internal fun TitleRow(state: InkContentEditState, onRename: (String) -> Unit) {
                 text = context.getString(R.string.edit),
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
-                    fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontSize = ComponentTokens.fontSize12,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
         } else {
@@ -97,8 +96,8 @@ internal fun TitleRow(state: InkContentEditState, onRename: (String) -> Unit) {
                 modifier = Modifier.weight(1f),
                 textStyle = TextStyle(
                     color = ComponentTokens.textPrimary,
-                    fontSize = 17.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontSize = ComponentTokens.fontSize17,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.TITLE),
                     fontWeight = FontWeight.SemiBold,
                 ),
             )
@@ -127,13 +126,14 @@ internal fun TitleRow(state: InkContentEditState, onRename: (String) -> Unit) {
             }
         }
     }
-    if (localError != null) {
+    val errorText = localError
+    if (errorText != null) {
         BasicText(
-            text = localError!!,
+            text = errorText,
             style = TextStyle(
                 color = ComponentTokens.brandCopper,
-                fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
+                fontSize = ComponentTokens.fontSize12,
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
             modifier = Modifier.padding(horizontal = 16.dp),
         )
@@ -179,8 +179,8 @@ internal fun SearchBar(state: InkContentEditState) {
                 modifier = Modifier.weight(1f),
                 textStyle = TextStyle(
                     color = ComponentTokens.textPrimary,
-                    fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontSize = ComponentTokens.fontSize14,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
                 decorationBox = { inner ->
                     Box(Modifier.padding(vertical = 8.dp)) { inner() }
@@ -207,8 +207,8 @@ internal fun SearchBar(state: InkContentEditState) {
                     "${state.matchIndex + 1}/${state.matches.size}",
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
-                    fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontSize = ComponentTokens.fontSize13,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
             NavArrow("✕", enabled = true) { state.searchVisible = false }
@@ -218,8 +218,8 @@ internal fun SearchBar(state: InkContentEditState) {
                 text = err,
                 style = TextStyle(
                     color = ComponentTokens.brandCopper,
-                    fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontSize = ComponentTokens.fontSize12,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
         }
@@ -240,9 +240,10 @@ private fun Chip(label: String, checked: Boolean, onClick: () -> Unit) {
         BasicText(
             text = label,
             style = TextStyle(
-                color = if (checked) ComponentTokens.bgPage else ComponentTokens.textSecondary,
-                fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
+                // R78：选中金底标签取深墨（金底 8.06），未选保持茶褐次级。
+                color = if (checked) ComponentTokens.textPrimary else ComponentTokens.textSecondary,
+                fontSize = ComponentTokens.fontSize12,
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )
     }
@@ -263,8 +264,8 @@ private fun NavArrow(label: String, enabled: Boolean, onClick: () -> Unit) {
             text = label,
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
-                fontSize = 16.sp,
-                fontFamily = FontFamily.Serif,
+                fontSize = ComponentTokens.fontSize16,
+                fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
             ),
         )
     }

@@ -14,6 +14,7 @@ import android.text.style.ReplacementSpan
 import android.util.AttributeSet
 import android.view.KeyEvent
 import androidx.annotation.ColorInt
+import io.legado.app.constant.AppLog
 import io.legado.app.lib.theme.ThemeUtils
 import io.legado.app.ui.widget.text.ScrollMultiAutoCompleteTextView
 import io.legado.app.utils.dpToPx
@@ -203,6 +204,11 @@ class CodeView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
     // Code is not prose: spell-check spans can emit whole-document accessibility events.
     override fun isSuggestionsEnabled(): Boolean = false
 
+    // 测试按公开 getter 直访 EmojiCompat 开关：显式覆写透传 appcompat 父类实现；
+    // 为什么：继承自 appcompat 接口的该 getter 在 Kotlin 测试侧未被合成可见，直覆写后成为 CodeView 直接成员；
+    // 构造期已 setEmojiCompatEnabled(false)，此处仅透传状态，不改业务行为。
+    override fun isEmojiCompatEnabled(): Boolean = super.isEmojiCompatEnabled()
+
     // AutoCompleteTextView checks this after every edit, even without an installed adapter.
     override fun enoughToFilter(): Boolean = adapter != null && super.enoughToFilter()
 
@@ -345,7 +351,7 @@ class CodeView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
             highlightErrorLines(editable)
             highlightSyntax(editable)
         } catch (e: IllegalStateException) {
-            e.printStackTrace()
+            AppLog.putDebug("代码高亮失败，返回未高亮文本\n${e.localizedMessage}", e)
         }
         return editable
     }

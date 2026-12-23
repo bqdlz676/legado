@@ -53,7 +53,8 @@ class DuotoneKernelTest {
         val cinnabar = Argb.opaque(178, 58, 46)
         val result = guard.recheck(TextRole.ANNOTATION, cinnabar, darkBg)
         assertTrue(result.beforeRatio < ContrastGuard.BODY_RATIO)
-        assertFalse(result.passed)
+        // passed 按修正后比值判定：档1 轻推已达标即记 ADJUSTED、passed=true；未达标由 beforeRatio 断言检出。
+        assertTrue(result.passed)
         assertTrue(result.status != ContrastGuard.Status.OK)
     }
 

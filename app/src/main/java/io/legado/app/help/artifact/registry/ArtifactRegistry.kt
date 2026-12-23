@@ -216,8 +216,8 @@ object ArtifactRegistry {
             source = "《随园食单》/ 《齐民要术》/ 《礼记·内则》",
             license = PD_SYNTH,
             route = ArtifactRoute.ENTITY_PROVIDER,
-            category = null,
-            basis = "F-07 名酒 / 名食拆类；food type=dish（09:22）；枚举回填前 category 为 null",
+            category = ArtifactCategory.FOOD,
+            basis = "F-07 名酒 / 名食拆类；food type=dish（09:22）；N-002 定案：同属 FOOD 类，按类别并查使名食可被 wine 入口查到",
         ),
         ArtifactRegistration(
             id = "textile",

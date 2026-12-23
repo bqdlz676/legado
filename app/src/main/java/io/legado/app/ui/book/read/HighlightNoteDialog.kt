@@ -22,13 +22,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.fragment.app.DialogFragment
 import io.legado.app.R
 import io.legado.app.data.entities.BookHighlight
 import io.legado.app.model.ReadBook
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.HalfSheetAnchors
 import io.legado.app.ui.components.InkButton
@@ -131,8 +130,8 @@ class HighlightNoteDialog() : DialogFragment() {
                                     text = highlight.chapterName,
                                     style = TextStyle(
                                         color = ComponentTokens.textSecondary,
-                                        fontSize = 14.sp,
-                                        fontFamily = FontFamily.Serif,
+                                        fontSize = ComponentTokens.fontSize14,
+                                        fontFamily = InkFonts.composeFamily,
                                     ),
                                 )
                             }
@@ -270,8 +269,8 @@ private fun LabeledField(
                 text = label,
                 style = TextStyle(
                     color = ComponentTokens.stoneBlue,
-                    fontSize = 13.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontSize = ComponentTokens.fontSize13,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
                 modifier = Modifier.weight(1f),
             )
@@ -279,8 +278,8 @@ private fun LabeledField(
                 text = "${value.length}/$maxLength",
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
-                    fontSize = 13.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontSize = ComponentTokens.fontSize13,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
         }
@@ -289,8 +288,8 @@ private fun LabeledField(
                 text = hintFormat.format(dropped, maxLength),
                 style = TextStyle(
                     color = ComponentTokens.brandCopper,
-                    fontSize = 12.sp,
-                    fontFamily = FontFamily.SansSerif,
+                    fontSize = ComponentTokens.fontSize12,
+                    fontFamily = InkFonts.composeSansFamily,
                 ),
             )
         }

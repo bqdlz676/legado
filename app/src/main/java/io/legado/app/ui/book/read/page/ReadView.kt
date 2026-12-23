@@ -16,6 +16,8 @@ import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.widget.Magnifier
 import androidx.annotation.RequiresApi
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import io.legado.app.BuildConfig
 import io.legado.app.R
 import io.legado.app.constant.PageAnim
@@ -25,6 +27,7 @@ import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.model.ReadAloud
 import io.legado.app.model.ReadBook
 import io.legado.app.service.BaseReadAloudService
+import io.legado.app.ui.book.read.ink.D20PresetController
 import io.legado.app.ui.book.read.ContentEditDialog
 import io.legado.app.ui.book.read.page.api.DataSource
 import io.legado.app.ui.book.read.page.delegate.CoverPageDelegate
@@ -43,7 +46,10 @@ import io.legado.app.ui.book.read.page.entities.column.TextBaseColumn
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
 import io.legado.app.ui.book.read.page.provider.LayoutProgressListener
 import io.legado.app.ui.book.read.page.provider.TextPageFactory
+import io.legado.app.ui.components.ReaderColorPresetState
+import io.legado.app.ui.components.ReaderColorPresetToken
 import io.legado.app.ui.widget.InkPaperDrawable
+import io.legado.app.ui2.skin.spec.SkinRegistry
 import io.legado.app.utils.activity
 import io.legado.app.utils.invisible
 import io.legado.app.utils.longToastOnUi
@@ -148,7 +154,9 @@ class ReadView(context: Context, attrs: AttributeSet) :
     val prevPage by lazy { PageView(context) }
     val curPage by lazy { PageView(context) }
     val nextPage by lazy { PageView(context) }
-    val defaultAnimationSpeed = 300
+    // A-1：翻页时长档改读 [ReadBookConfig.pageAnimSpeed]（慢 / 中 / 快三档落库，默认对齐旧基线 300ms）；
+    // 不再在视图内写死常量，档位由排版面板回写。
+    val defaultAnimationSpeed: Int get() = ReadBookConfig.pageAnimSpeed
     private var pressDown = false
     internal val isTouching: Boolean get() = pressDown
     // 翻页动画正跟随手指拖动，抬起手指后才会完成或取消翻页
@@ -228,8 +236,14 @@ class ReadView(context: Context, attrs: AttributeSet) :
     internal val pdfZoom = PdfZoom(this)
     val isAutoPage get() = autoPager.isRunning
 
+    // X81：预设状态流订阅——切换底色预设后重跑样式 / 背景刷新，不重建引擎、不丢阅读位置。
+    private val presetChangeListener: (ReaderColorPresetToken) -> Unit = { onPresetChanged() }
+
     init {
         if (!isInEditMode) {
+            // X81：先对齐当前预设 id，首帧背景 / 墨色即随预设；坏值由状态层回落默认。
+            ReaderColorPresetState.sync(D20PresetController.current.id)
+            ReaderColorPresetState.addListener(presetChangeListener)
             upBg()
             setWillNotDraw(false)
             upPageAnim()
@@ -267,8 +281,12 @@ class ReadView(context: Context, attrs: AttributeSet) :
         }
     }
 
-    private val inkReadPaint = Paint().apply { color = 0xFFC23B2E.toInt() }
-    private val inkUnreadPaint = Paint().apply { color = 0x2E9B9687 }
+    // 页边进度：已读朱砂取 accent 槽；未读云灰取 textTertiary 槽并保留原 0x2E 半透明档。
+    // 普通 View 取不到 CompositionLocal，回落 SkinRegistry.default.palette，不复制色值常量。
+    private val inkReadPaint = Paint().apply { color = Color(SkinRegistry.default.palette.accent).toArgb() }
+    private val inkUnreadPaint = Paint().apply {
+        color = Color(SkinRegistry.default.palette.textTertiary).copy(alpha = 0x2E / 255f).toArgb()
+    }
 
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
@@ -451,21 +469,25 @@ class ReadView(context: Context, attrs: AttributeSet) :
                     return true
                 }
                 resetPullBookmarkGesture()
-                if (!pageDelegate!!.isMoved && !isMove) {
-                    if (selectedOnDown) {
-                        // 点击取消选择, 拖动过则保留选区
-                        cancelSelect()
-                    } else if (!longPressed && !pressOnTextSelected) {
-                        if (!curPage.onClick(startX, startY)) {
-                            onSingleTapUp()
+                val delegate = pageDelegate
+                // 委托未装配时按未拖动处理，走页面点击兜底，不取空断言抛 NPE
+                if (delegate == null || !delegate.isMoved) {
+                    if (!isMove) {
+                        if (selectedOnDown) {
+                            // 点击取消选择, 拖动过则保留选区
+                            cancelSelect()
+                        } else if (!longPressed && !pressOnTextSelected) {
+                            if (!curPage.onClick(startX, startY)) {
+                                onSingleTapUp()
+                            }
+                            return true
                         }
-                        return true
                     }
                 }
                 if (isTextSelected) {
                     callBack.showTextActionMenu()
-                } else if (pageDelegate!!.isMoved) {
-                    pageDelegate?.onTouch(event)
+                } else if (delegate?.isMoved == true) {
+                    delegate.onTouch(event)
                 }
                 pressOnTextSelected = false
             }
@@ -486,7 +508,7 @@ class ReadView(context: Context, attrs: AttributeSet) :
                 }
                 if (isTextSelected) {
                     callBack.showTextActionMenu()
-                } else if (pageDelegate!!.isMoved) {
+                } else if (pageDelegate?.isMoved == true) {
                     pageDelegate?.onTouch(event)
                 }
                 pressOnTextSelected = false
@@ -937,6 +959,7 @@ class ReadView(context: Context, attrs: AttributeSet) :
      * 销毁事件
      */
     fun onDestroy() {
+        upProgressThrottle.cancel()
         curPage.closePdfRenderer()
         cancelTouchGestures()
         dismissTextMagnifier()
@@ -1082,6 +1105,8 @@ class ReadView(context: Context, attrs: AttributeSet) :
      * 更新样式
      */
     fun upStyle() {
+        // X81：对齐当前预设后再重设共享 Paint 墨色。
+        ReaderColorPresetState.sync(D20PresetController.current.id)
         ChapterProvider.upStyle()
         curPage.upStyle()
         prevPage.upStyle()
@@ -1096,10 +1121,30 @@ class ReadView(context: Context, attrs: AttributeSet) :
      */
     fun upBg() {
         ReadBookConfig.upBg(width, height)
-        setBackground(InkPaperDrawable(ReadBookConfig.bgMeanColor))
+        // X81：纸面底色随当前预设纸色；预设字段缺省回落既有配置底色。
+        val paperColor = ReaderColorPresetState.paperColor()
+        setBackground(
+            InkPaperDrawable(paperColor ?: ReadBookConfig.bgMeanColor)
+        )
         curPage.upBg()
         prevPage.upBg()
         nextPage.upBg()
+    }
+
+    /**
+     * X81：预设切换回调——状态流已对齐新预设；重跑样式与背景并触发重绘。
+     * 不走重启屏：保留章节位置与翻页状态；不单帧重绘：共享 Paint 墨色需经 upStyle 重设。
+     */
+    private fun onPresetChanged() {
+        if (!isAttachedToWindow) return
+        upStyle()
+        upBg()
+        invalidate()
+    }
+
+    override fun onDetachedFromWindow() {
+        ReaderColorPresetState.removeListener(presetChangeListener)
+        super.onDetachedFromWindow()
     }
 
     /**

@@ -299,6 +299,7 @@ object FootnoteFlow {
         return when {
             pending.isNotEmpty() || wholeDeferred -> FootnoteFlowResult.Degraded(
                 pages = pages,
+                carried = carried,
                 reason = when {
                     pending.isNotEmpty() ->
                         "末页仍有 ${pending.size} 条注文顺延未决；整条顺延 " +
@@ -489,10 +490,12 @@ sealed class FootnoteFlowResult {
      * 上层应扩页 / 精简注文后再排，不得把未决尾段静默丢弃。
      *
      * @param pages 逐页脚注区格位序列（已落位部分如实记录）。
+     * @param carried 顺延 / 未决尾段链表（整条顺延、拆余、未决尾段条目，供上层扩页或精简注文时定位）。
      * @param reason 顺延 / 未决成因与条数（中文短句，含数值，可直接展示核对）。
      */
     data class Degraded(
         val pages: List<FootnotePageLayout>,
+        val carried: List<CarriedEntry>,
         val reason: String,
     ) : FootnoteFlowResult()
 

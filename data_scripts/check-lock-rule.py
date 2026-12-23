@@ -46,6 +46,10 @@ QUOTE_REF_WORDS = ["旧口径", "原文", "此前", "曾", "已改", "作废", "
 _REF_FILES = None
 
 
+# 判不了项登记：引述件读不到属证据面缺失，交主流程按 UNKNOWN rc=2 收口，不静默按不豁免处理。
+_UNKNOWN: list[str] = []
+
+
 def _ref_file_ok(rel: str) -> bool:
     """引述件豁免：路径与内容 sha256 都必须命中 exempt-files.json（Q-241 口径，绑定身份）。
     为什么不用文件名前缀：新建一个「复盘-*.md」就能藏裸句，前缀＝可伪造身份（㊼ 同族坑）。"""
@@ -59,7 +63,8 @@ def _ref_file_ok(rel: str) -> bool:
     full = os.path.join(ROOT, rel)
     try:
         sha = hashlib.sha256(open(full, encoding="utf-8").read().encode()).hexdigest()[:12]
-    except OSError:
+    except OSError as exc:
+        _UNKNOWN.append(f"引述件 {rel} 读不到：{type(exc).__name__}: {exc}")
         return False
     return any(e.get("path") == rel and e.get("sha") == sha for e in _REF_FILES)
 
@@ -204,6 +209,7 @@ def main(argv):
         print(__doc__)
         return 2
 
+    _UNKNOWN.clear()
     baseline = load_baseline()
     expansion = ratchet_expansion(baseline)
     hits, scanned, exempt = scan(ROOT, baseline)
@@ -219,6 +225,10 @@ def main(argv):
     if expansion or hits:
         print("LOCK-RULE: FAIL")
         return 1
+    if _UNKNOWN:
+        print("LOCK-RULE: UNKNOWN（判不了项：%s；证据面缺失，不冒充 PASS）"
+              % "；".join(_UNKNOWN))
+        return 2
     print("LOCK-RULE: PASS（现行规则无旧锁口径裸句）")
     return 0
 

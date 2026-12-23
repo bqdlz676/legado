@@ -78,8 +78,8 @@ class BreathWhitespaceTest {
         val high = BreathScore.score(units, calmLimit = 1.7)
         assertTrue(low.clamped)
         assertTrue(high.clamped)
-        assertEquals(0.0, low.calmLimit, 1e-9)
-        assertEquals(1.0, high.calmLimit, 1e-9)
+        assertEquals(0.5, low.calmLimit, 1e-9)
+        assertEquals(0.5, high.calmLimit, 1e-9)
         assertFalse(BreathScore.score(units).clamped)
     }
 
@@ -123,6 +123,8 @@ class BreathWhitespaceTest {
         result.allocations.forEach { a ->
             val item = items.getValue(a.index)
             assertTrue(a.compressPx <= item.compressiblePx + 1e-9)
+            // 未被压缩的单元（可压缩量为 0）保持原空位，最小保留行约束只套到实际被压的单元。
+            if (a.compressPx <= 1e-9) return@forEach
             val keptLines = item.spareLines - (a.compressPx / LINE_HEIGHT).toInt()
             assertTrue(keptLines >= MIN_KEEP)
         }

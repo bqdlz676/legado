@@ -2,6 +2,7 @@ package io.legado.app.ui.map.crossing.engine
 
 import io.legado.app.ui.map.crossing.model.Morale
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -162,6 +163,65 @@ class CampaignFireAttackWeatherTest {
         controller.step()
         val target = controller.corps.first { it.id == "c_fire" }
         assertEquals(Morale.STEADY, target.morale)
+    }
+
+    // ── 玩家主动下令火攻裁决入口（GOTY-08-FIRE-COMMAND） ──────────
+
+    @Test
+    fun `玩家下令火攻 大风 判反噬 目标阵脚未乱`() {
+        val controller = CampaignController.load(weatherJson(wind = 14.0, temp = 30.0), null)
+        val outcome = requireNotNull(controller.issueFireAttack("c_fire"))
+        assertEquals(FireAttackRule.BACKFIRE, outcome.rule)
+        assertTrue(!outcome.moraleDrops)
+        assertEquals(Morale.STEADY, controller.corps.first { it.id == "c_fire" }.morale)
+    }
+
+    @Test
+    fun `玩家下令火攻 湿冷 判受控压制 折损低于基础值`() {
+        val controller = CampaignController.load(weatherJson(wind = 0.0, temp = -50.0), null)
+        val outcome = requireNotNull(controller.issueFireAttack("c_fire"))
+        assertEquals(FireAttackRule.CONTAINED, outcome.rule)
+        assertTrue(outcome.moraleDrops)
+        assertTrue(outcome.damageFrac < CampaignController.LOSS_FIRE_ATTACK)
+    }
+
+    @Test
+    fun `玩家下令火攻 干热大风 判蔓延 折损放大且士气下降`() {
+        val controller = CampaignController.load(weatherJson(wind = 8.0, temp = 35.0), null)
+        val outcome = requireNotNull(controller.issueFireAttack("c_fire"))
+        assertEquals(FireAttackRule.SPREAD, outcome.rule)
+        assertTrue(outcome.moraleDrops)
+        assertTrue(outcome.damageFrac > CampaignController.LOSS_FIRE_ATTACK)
+    }
+
+    @Test
+    fun `玩家下令火攻 目标 corps 不存在 记告警返回 null 不崩`() {
+        val controller = CampaignController.load(weatherJson(wind = 8.0, temp = 35.0), null)
+        assertNull(controller.issueFireAttack("no_such_corps"))
+        assertNull(controller.issueFireAttack(null))
+        assertTrue(controller.snapshot().events.any { it.text.contains("no_such_corps") })
+    }
+
+    @Test
+    fun `玩家下令火攻 目标已出局 记告警返回 null 不抛`() {
+        val controller = CampaignController.load(weatherJson(wind = 8.0, temp = 35.0), null)
+        controller.corps.first { it.id == "c_fire" }.disband()
+
+        assertNull("已出局目标不得重复结算", controller.issueFireAttack("c_fire"))
+        assertNull("目标 id 为 null 记告警返回 null", controller.issueFireAttack(null))
+        val texts = controller.snapshot().events.map { it.text }
+        assertTrue("出局告警须落日志", texts.any { it.contains("失去作战能力") })
+        assertTrue("null 目标告警须落日志", texts.any { it.contains("全局") })
+    }
+
+    @Test
+    fun `玩家命令与脚本事件 同风温同目标 产出同一 Outcome 逐字段相等`() {
+        val script = CampaignController.load(weatherJson(wind = 8.0, temp = 35.0), null)
+        val command = CampaignController.load(weatherJson(wind = 8.0, temp = 35.0), null)
+        script.step() // 脚本 FIRE_ATTACK 在 turn 1 点燃 c_fire
+        val commandOutcome = requireNotNull(command.issueFireAttack("c_fire"))
+        val scriptOutcome = requireNotNull(script.lastFireAttackOutcome)
+        assertEquals(scriptOutcome, commandOutcome)
     }
 
     private companion object {

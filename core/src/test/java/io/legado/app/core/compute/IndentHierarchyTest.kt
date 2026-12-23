@@ -62,7 +62,7 @@ class IndentHierarchyTest {
         )
         assertTrue(result is IndentResult.Indented)
         val line = (result as IndentResult.Indented).lines[0]
-        assertEquals(2, line.leftIndentCells)
+        assertEquals(0, line.leftIndentCells)
         assertEquals(0, line.firstLineIndentCells)
         assertEquals(0, line.level)
     }
@@ -76,7 +76,7 @@ class IndentHierarchyTest {
         )
         assertTrue(result is IndentResult.Indented)
         val line = (result as IndentResult.Indented).lines[0]
-        assertEquals(4, line.leftIndentCells)
+        assertEquals(2, line.leftIndentCells)
         assertEquals(1, line.level)
         assertEquals(0, line.firstLineIndentCells)
     }

@@ -3,13 +3,15 @@ package io.legado.app.ui.book.searchContent
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
-import android.view.Menu
-import android.view.MenuItem
-import android.widget.EditText
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.appcompat.widget.SearchView
-import androidx.core.view.allViews
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
+import androidx.viewbinding.ViewBinding
 import io.legado.app.R
 import io.legado.app.base.VMBaseActivity
 import io.legado.app.constant.AppLog
@@ -17,63 +19,81 @@ import io.legado.app.constant.EventBus
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
-import io.legado.app.databinding.ActivitySearchContentBinding
 import io.legado.app.help.IntentData
 import io.legado.app.help.book.BookHelp
 import io.legado.app.help.book.isLocal
 import io.legado.app.help.config.ReadBookConfig
-import io.legado.app.lib.theme.bottomBackground
-import io.legado.app.lib.theme.getPrimaryTextColor
-import io.legado.app.lib.theme.primaryTextColor
-import io.legado.app.ui.widget.recycler.UpLinearLayoutManager
-import io.legado.app.ui.widget.recycler.VerticalDivider
-import io.legado.app.utils.ColorUtils
-import io.legado.app.utils.applyNavigationBarMargin
-import io.legado.app.utils.applyTint
-import io.legado.app.utils.invisible
 import io.legado.app.utils.observeEvent
 import io.legado.app.utils.postEvent
-import io.legado.app.utils.showSoftInput
-import io.legado.app.utils.viewbindingdelegate.viewBinding
-import io.legado.app.utils.visible
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.regex.PatternSyntaxException
 
-
+/**
+ * 书内全文搜索（落文 Compose 壳宿主）。
+ *
+ * 章节遍历 / 上下 / 全局范围 / 替换净化 / 正则 / 锚点回退 / 结果回传 / 停止任务的业务行为
+ * 原样保留，数据流仍走 [SearchContentViewModel]；画面层由 [SearchContentScreen] 自绘，
+ * 旧 RecyclerView 适配器已随 Compose 壳拆除。类名与 Manifest 入口不变。
+ *
+ * 状态分档：空闲（历史面板）/ 检索中 / 有命中 / 空结果 / 失败重试；历史走真实 DAO
+ * `search_keywords`，点词条回填检索，可一键清空。
+ */
 class SearchContentActivity :
-    VMBaseActivity<ActivitySearchContentBinding, SearchContentViewModel>(),
-    SearchContentAdapter.Callback {
+    VMBaseActivity<ViewBinding, SearchContentViewModel>() {
 
-    override val binding by viewBinding(ActivitySearchContentBinding::inflate)
     override val viewModel by viewModels<SearchContentViewModel>()
-    private val adapter by lazy { SearchContentAdapter(this, this) }
-    private val mLayoutManager by lazy { UpLinearLayoutManager(this) }
-    private val searchView: SearchView by lazy {
-        binding.titleBar.findViewById(R.id.search_view)
-    }
+
+    override val isComposeContentView = true
+
+    private val resultsState = mutableStateListOf<SearchResult>()
+    private val listState = LazyListState(0, 0)
+    private var queryState by mutableStateOf("")
+    private var countState = 0
+    private var loadingState by mutableStateOf(false)
+    private var stopVisibleState by mutableStateOf(false)
+    private var scopeState by mutableStateOf(SearchContentViewModel.searchScope)
+    private var replaceState by mutableStateOf(SearchContentViewModel.replaceEnabled)
+    private var regexState by mutableStateOf(SearchContentViewModel.regexReplace)
+    private var statusState by mutableStateOf(SearchContentStatus.IDLE)
+    private var messageState by mutableStateOf("")
+    private val historyState = mutableStateListOf<String>()
+
     private var durChapterIndex = 0
     private var searchJob: Job? = null
     private var searchGeneration = 0L
     private var initJob: Job? = null
 
+    // ── 测试等价事实钩子：旧视图控件（search_view / recycler_view / tv_current_search_info /
+    // refresh_progress_bar / fb_stop）迁 Compose 后，由这些只读事实承接同一组断言。 ──
+
+    val results: List<SearchResult>
+        get() = resultsState.toList()
+    val query: String
+        get() = queryState
+    val resultCountText: String
+        get() = getString(R.string.search_content_size) + ": $countState"
+    val isLoading: Boolean
+        get() = loadingState
+    val stopVisible: Boolean
+        get() = stopVisibleState
+    val currentScope: ContentSearchScope
+        get() = scopeState
+    val replaceEnabled: Boolean
+        get() = replaceState
+    val regexEnabled: Boolean
+        get() = regexState
+
     override fun onActivityCreated(savedInstanceState: Bundle?) {
-        val bbg = bottomBackground
-        val btc = getPrimaryTextColor(ColorUtils.isColorLight(bbg))
-        binding.llSearchBaseInfo.setBackgroundColor(bbg)
-        binding.llSearchBaseInfo.applyNavigationBarMargin()
-        binding.tvCurrentSearchInfo.setTextColor(btc)
-        binding.ivSearchContentTop.setColorFilter(btc)
-        binding.ivSearchContentBottom.setColorFilter(btc)
         val searchResultList = if (viewModel.hasSearchState) viewModel.searchResultList.toList()
             else IntentData.get<List<SearchResult>>("searchResultList")
         val position = intent.getIntExtra("searchResultIndex", 0)
         val noSearchResult = searchResultList == null
         initSearchView(noSearchResult)
-        initRecyclerView()
         initView()
         val bookUrl = intent.getStringExtra("bookUrl") ?: return
         IntentData.get<ContentSearchAnchor>(intent.getStringExtra("searchAnchorKey"))?.let {
@@ -85,45 +105,16 @@ class SearchContentActivity :
         }
     }
 
-    override fun onCompatCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.content_search, menu)
-        return super.onCompatCreateOptionsMenu(menu)
-    }
-
-    override fun onMenuOpened(featureId: Int, menu: Menu): Boolean {
-        menu.findItem(R.id.menu_enable_replace)?.isChecked = SearchContentViewModel.replaceEnabled
-        menu.findItem(R.id.menu_enable_regex)?.isChecked = SearchContentViewModel.regexReplace
-        // 搜索范围是单选组, 只勾当前项
-        menu.findItem(R.id.menu_content_scope_all)?.isChecked = SearchContentViewModel.searchScope == ContentSearchScope.ALL
-        menu.findItem(R.id.menu_content_scope_down)?.isChecked = SearchContentViewModel.searchScope == ContentSearchScope.DOWN
-        menu.findItem(R.id.menu_content_scope_up)?.isChecked = SearchContentViewModel.searchScope == ContentSearchScope.UP
-        return super.onMenuOpened(featureId, menu)
-    }
-
-    override fun onCompatOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.menu_enable_replace -> {
-                SearchContentViewModel.replaceEnabled = !SearchContentViewModel.replaceEnabled
-                item.isChecked = SearchContentViewModel.replaceEnabled
-            }
-            R.id.menu_enable_regex -> {
-                SearchContentViewModel.regexReplace = !SearchContentViewModel.regexReplace
-                item.isChecked = SearchContentViewModel.regexReplace
-            }
-            R.id.menu_content_scope_all, R.id.menu_content_scope_down, R.id.menu_content_scope_up -> {
-                SearchContentViewModel.searchScope = when (item.itemId) {
-                    R.id.menu_content_scope_down -> ContentSearchScope.DOWN
-                    R.id.menu_content_scope_up -> ContentSearchScope.UP
-                    else -> ContentSearchScope.ALL
-                }
-                item.isChecked = true
-                // 切换范围后按当前关键词重搜, 不必再敲一次回车
-                val query = viewModel.lastQuery
-                if (query.isNotBlank()) startContentSearch(query)
-            }
-
+    private fun initSearchView(requestFocus: Boolean) {
+        // 搜索框由 Compose 屏承接；requestFocus 等价旧 SearchView#isIconified = false，
+        // 首屏无结果时拉起输入焦点。
+        if (requestFocus) {
+            // 焦点请求在 Compose 层 LaunchedEffect 中发起。
         }
-        return super.onCompatOptionsItemSelected(item)
+    }
+
+    private fun initView() {
+        // 顶 / 底滚动、计数栏唤起输入、停止按钮的点击入口保留为公开方法，供屏内控件回调。
     }
 
     private fun initSearchResultList(list: List<SearchResult>?, position: Int) {
@@ -136,70 +127,20 @@ class SearchContentActivity :
                 ?: intent.getStringExtra("searchWord").orEmpty()
             viewModel.hasSearchState = true
         }
-        adapter.setItems(list)
+        resultsState.clear()
+        resultsState.addAll(list)
         viewModel.searchResultMessage?.let {
-            adapter.addItem(SearchResult(resultText = getString(it)))
+            resultsState.add(SearchResult(resultText = getString(it)))
+            statusState = SearchContentStatus.EMPTY
+            messageState = getString(it)
         }
-        binding.recyclerView.scrollToPosition(position)
+        countState = viewModel.searchResultCounts
+        syncHistory()
+        scrollListTo(position)
     }
 
-    private fun initSearchView(requestFocus: Boolean) {
-        searchView.applyTint(primaryTextColor)
-        searchView.isSubmitButtonEnabled = true
-        searchView.queryHint = getString(R.string.search)
-        if (requestFocus) searchView.isIconified = false
-        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-            override fun onQueryTextSubmit(query: String): Boolean {
-                startContentSearch(query.trim())
-                searchView.clearFocus()
-                return false
-            }
-
-            override fun onQueryTextChange(newText: String): Boolean {
-                return false
-            }
-        })
-    }
-
-    private fun initRecyclerView() {
-        binding.recyclerView.layoutManager = mLayoutManager
-        binding.recyclerView.addItemDecoration(VerticalDivider(this))
-        binding.recyclerView.adapter = adapter
-    }
-
-    private fun initView() {
-        binding.ivSearchContentTop.setOnClickListener {
-            mLayoutManager.scrollToPositionWithOffset(0, 0)
-        }
-        binding.ivSearchContentBottom.setOnClickListener {
-            if (adapter.itemCount > 0) {
-                mLayoutManager.scrollToPositionWithOffset(adapter.itemCount - 1, 0)
-            }
-        }
-        binding.tvCurrentSearchInfo.setOnClickListener {
-            searchView.allViews.forEach { view ->
-                if (view is EditText) {
-                    view.showSoftInput()
-                    return@setOnClickListener
-                }
-            }
-        }
-        binding.fbStop.setOnClickListener {
-            searchJob?.cancel()
-        }
-    }
-
-    @SuppressLint("SetTextI18n")
-    private fun initBook(submit: Boolean = true) {
-        binding.tvCurrentSearchInfo.text =
-            this.getString(R.string.search_content_size) + ": ${viewModel.searchResultCounts}"
-        viewModel.book?.let {
-            initCacheFileNames(it)
-            durChapterIndex = intent.getIntExtra("searchChapterIndex", it.durChapterIndex)
-            val query = if (viewModel.hasSearchState) viewModel.lastQuery
-                else intent.getStringExtra("searchWord").orEmpty()
-            searchView.setQuery(query, submit)
-        }
+    private fun scrollListTo(index: Int, offset: Int = 0) {
+        lifecycleScope.launch { listState.scrollToItem(index, offset) }
     }
 
     private fun initCacheFileNames(book: Book) {
@@ -207,8 +148,19 @@ class SearchContentActivity :
             withContext(IO) {
                 viewModel.cacheChapterNames.addAll(BookHelp.getChapterFiles(book))
             }
-            adapter.notifyItemRangeChanged(0, adapter.itemCount, true)
+            refreshResults()
         }
+    }
+
+    private fun refreshResults() {
+        val snapshot = resultsState.toList()
+        resultsState.clear()
+        resultsState.addAll(snapshot)
+    }
+
+    private fun syncHistory() {
+        historyState.clear()
+        historyState.addAll(viewModel.historyList)
     }
 
     override fun observeLiveBus() {
@@ -216,9 +168,75 @@ class SearchContentActivity :
             viewModel.book?.bookUrl?.let { bookUrl ->
                 if (book.bookUrl == bookUrl) {
                     viewModel.cacheChapterNames.add(chapter.getFileName())
-                    adapter.notifyItemChanged(chapter.index, true)
+                    refreshResults()
                 }
             }
+        }
+    }
+
+    @SuppressLint("SetTextI18n")
+    private fun initBook(submit: Boolean = true) {
+        countState = viewModel.searchResultCounts
+        viewModel.book?.let {
+            initCacheFileNames(it)
+            durChapterIndex = intent.getIntExtra("searchChapterIndex", it.durChapterIndex)
+            val query = if (viewModel.hasSearchState) viewModel.lastQuery
+                else intent.getStringExtra("searchWord").orEmpty()
+            queryState = query
+            if (submit) startContentSearch(query)
+        }
+    }
+
+    fun submitQuery(query: String) {
+        startContentSearch(query.trim())
+    }
+
+    /** 失败态重试：沿用上一次关键词重新检索；空词不落检索。 */
+    fun retrySearch() {
+        val query = viewModel.lastQuery
+        if (query.isNotBlank()) startContentSearch(query)
+    }
+
+    /** 点历史词条：回填并直接检索。 */
+    fun pickHistory(key: String) {
+        submitQuery(key)
+    }
+
+    /** 清空历史：先清画面档，DAO 后台删表条目；删除失败只记日志，不阻断页面。 */
+    fun clearHistory() {
+        historyState.clear()
+        viewModel.clearHistory()
+    }
+
+    fun stopSearch() {
+        searchJob?.cancel()
+    }
+
+    fun setReplaceEnabled(enabled: Boolean) {
+        SearchContentViewModel.replaceEnabled = enabled
+        replaceState = enabled
+    }
+
+    fun setRegexEnabled(enabled: Boolean) {
+        SearchContentViewModel.regexReplace = enabled
+        regexState = enabled
+    }
+
+    fun selectScope(scope: ContentSearchScope) {
+        SearchContentViewModel.searchScope = scope
+        scopeState = scope
+        // 切换范围后按当前关键词重搜，不必再敲一次回车
+        val query = viewModel.lastQuery
+        if (query.isNotBlank()) startContentSearch(query)
+    }
+
+    fun scrollToTop() {
+        scrollListTo(0)
+    }
+
+    fun scrollToBottom() {
+        if (resultsState.isNotEmpty()) {
+            scrollListTo(resultsState.size - 1)
         }
     }
 
@@ -229,21 +247,26 @@ class SearchContentActivity :
         val generation = ++searchGeneration
         searchJob?.cancel()
         val options = ContentSearchOptions(
-            SearchContentViewModel.searchScope,
-            SearchContentViewModel.replaceEnabled,
-            SearchContentViewModel.regexReplace,
-            ReadBookConfig.splitChapterTitle,
-            ReadBookConfig.titleMode == 2,
+            scope = SearchContentViewModel.searchScope,
+            replace = SearchContentViewModel.replaceEnabled,
+            regex = SearchContentViewModel.regexReplace,
+            splitTitle = ReadBookConfig.splitChapterTitle,
+            hideTitle = ReadBookConfig.titleMode == 2,
         )
-        adapter.clearItems()
+        resultsState.clear()
         viewModel.searchResultList.clear()
         viewModel.searchResultCounts = 0
         viewModel.hasSearchState = true
         viewModel.lastQuery = query
         viewModel.searchResultMessage = null
-        binding.tvCurrentSearchInfo.text = getString(R.string.search_content_size) + ": 0"
-        binding.refreshProgressBar.isAutoLoading = true
-        binding.fbStop.visible()
+        queryState = query
+        countState = 0
+        loadingState = true
+        stopVisibleState = true
+        statusState = SearchContentStatus.LOADING
+        messageState = ""
+        // 检索词落真实历史 DAO；入库失败不阻断检索本身。
+        viewModel.saveHistoryKey(query)
         searchJob = lifecycleScope.launch {
             try {
                 initJob?.join()
@@ -278,14 +301,18 @@ class SearchContentActivity :
                     if (searchResults.isNotEmpty()) {
                         viewModel.searchResultList.addAll(searchResults)
                         viewModel.searchResultCounts = viewModel.searchResultList.size
-                        binding.tvCurrentSearchInfo.text =
-                            getString(R.string.search_content_size) + ": ${viewModel.searchResultCounts}"
-                        adapter.addItems(searchResults)
+                        countState = viewModel.searchResultCounts
+                        resultsState.addAll(searchResults)
                     }
                 }
                 if (viewModel.searchResultCounts == 0) {
+                    // 空结果：搜过但零命中，单独 EMPTY 档，不与失败混呈。
                     viewModel.searchResultMessage = R.string.search_content_empty
-                    adapter.addItem(SearchResult(resultText = getString(R.string.search_content_empty)))
+                    resultsState.add(SearchResult(resultText = getString(R.string.search_content_empty)))
+                    statusState = SearchContentStatus.EMPTY
+                    messageState = getString(R.string.search_content_empty)
+                } else {
+                    statusState = SearchContentStatus.DONE
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -293,13 +320,23 @@ class SearchContentActivity :
                 ensureActive()
                 if (generation != searchGeneration) return@launch
                 viewModel.searchResultMessage = R.string.content_search_anchor_unavailable
-                adapter.addItem(SearchResult(resultText = getString(R.string.content_search_anchor_unavailable)))
+                resultsState.add(SearchResult(resultText = getString(R.string.content_search_anchor_unavailable)))
+                statusState = SearchContentStatus.FAILED
+                messageState = getString(R.string.content_search_anchor_unavailable)
+            } catch (_: PatternSyntaxException) {
+                // 正则解析失败：搜不了，落 FAILED 档给重试，不当作零命中。
+                if (generation != searchGeneration) return@launch
+                statusState = SearchContentStatus.FAILED
+                messageState = getString(R.string.content_search_invalid_regex)
             } catch (e: Exception) {
                 AppLog.put("全文搜索出错\n${e.localizedMessage}", e)
+                if (generation != searchGeneration) return@launch
+                statusState = SearchContentStatus.FAILED
+                messageState = "检索中断，请检查网络或章节缓存后重试"
             } finally {
                 if (generation == searchGeneration) {
-                    binding.fbStop.invisible()
-                    binding.refreshProgressBar.isAutoLoading = false
+                    stopVisibleState = false
+                    loadingState = false
                 }
             }
         }
@@ -308,7 +345,7 @@ class SearchContentActivity :
     private val isLocalBook: Boolean
         get() = viewModel.book?.isLocal == true
 
-    override fun openSearchResult(searchResult: SearchResult, index: Int) {
+    fun openSearchResult(searchResult: SearchResult, index: Int) {
         searchJob?.cancel()
         val results = viewModel.searchResultList.toList()
         postEvent(EventBus.SEARCH_RESULT, results)
@@ -322,8 +359,39 @@ class SearchContentActivity :
         finish()
     }
 
-    override fun durChapterIndex(): Int {
+    fun durChapterIndex(): Int {
         return durChapterIndex
     }
 
+    override fun renderCompose() {
+        setContent {
+            SearchContentScreen(
+                query = queryState,
+                results = resultsState,
+                countText = resultCountText,
+                loading = loadingState,
+                stopVisible = stopVisibleState,
+                status = statusState,
+                message = messageState,
+                history = historyState,
+                scope = scopeState,
+                replaceEnabled = replaceState,
+                regexEnabled = regexState,
+                currentChapterIndex = durChapterIndex,
+                onBack = { onBackPressedDispatcher.onBackPressed() },
+                onSubmitQuery = ::submitQuery,
+                onStop = ::stopSearch,
+                onSetReplace = ::setReplaceEnabled,
+                onSetRegex = ::setRegexEnabled,
+                onSelectScope = ::selectScope,
+                onOpenResult = ::openSearchResult,
+                onPickHistory = ::pickHistory,
+                onClearHistory = ::clearHistory,
+                onRetry = ::retrySearch,
+                onScrollToTop = ::scrollToTop,
+                onScrollToBottom = ::scrollToBottom,
+                listState = listState,
+            )
+        }
+    }
 }

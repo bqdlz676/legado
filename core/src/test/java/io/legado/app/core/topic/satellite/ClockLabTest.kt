@@ -80,7 +80,9 @@ class ClockLabTest {
         val json = SatelliteTestAssets.readText("slider_curve.json")
         assumeNotNull(json)
         val cross = SatelliteTestAssets.firstNumber(json!!, "cross_altitude_km")
-        val issNet = SatelliteTestAssets.firstNumber(json, "net_us_per_day")
+        // net_us_per_day 首处是跨高度曲线的 -0.0；ISS 锚点在 points 数组内，需切片后再取。
+        val pointsJson = json.substringAfter("\"points\"")
+        val issNet = SatelliteTestAssets.firstNumber(pointsJson, "net_us_per_day")
         assumeNotNull(cross)
         assumeNotNull(issNet)
         assertEquals(3189.0, cross!!, 1e-6)

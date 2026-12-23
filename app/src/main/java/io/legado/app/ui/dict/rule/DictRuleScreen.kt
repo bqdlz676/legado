@@ -23,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -41,6 +40,9 @@ import io.legado.app.ui.components.ToolTextField
 import io.legado.app.ui.components.toolListArrangement
 import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui.config.settings.rememberSheetExitController
+import io.legado.app.ui.book.read.ink.InkFonts
+import io.legado.app.ui.book.read.ink.LexiconLookupPanel
+import io.legado.app.help.data.PackMissingHints
 import io.legado.app.ui.sheet.HalfSheetExitHost
 
 /**
@@ -108,7 +110,7 @@ fun DictRuleScreen(
     ) {
         when {
             state.loading -> LoadingBody()
-            state.error != null -> ErrorBody(state.error ?: "", onRetry)
+            state.error != null -> ErrorBody(state.error, onRetry)
             state.rules.isEmpty() -> EmptyBody(onAdd, onImportDefault)
             else -> RuleList(
                 state = state,
@@ -229,11 +231,28 @@ private fun RuleList(
         verticalArrangement = toolListArrangement,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 12.dp),
     ) {
+        // X67：本地字词典查询面板。与阅读页长按取词查典共用同一桥接件 [LexiconLookupPanel] /
+        // InkLexiconBridge，数据与呈现只此一套；下方仍是旧词典规则管理列表，互不复制词表。
+        item {
+            LexiconLookupPanel(
+                initialQuery = "",
+                showSearch = true,
+                onSupplement = {
+                    PackMissingHints.requestOpenDataStore(
+                        packId = null,
+                        reason = "本地字词典未收录，待数据馆补齐",
+                    )
+                },
+                modifier = Modifier.padding(bottom = 12.dp),
+            )
+        }
         items(state.rules, key = { it.name }) { rule ->
             val selected = rule.name in state.selection
             ToolRow(
                 onClick = { if (state.selectionMode) onToggleSelect(rule.name) else onEdit(rule) },
                 selected = selected,
+                // 空选状态下长按本行即勾选首条并进入多选；单条操作仍由行内 上移/下移/编辑/删除 承接，能力不丢。
+                onLongClick = { onToggleSelect(rule.name) },
             ) {
                 Column(Modifier.fillMaxWidth()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -243,7 +262,7 @@ private fun RuleList(
                                 style = TextStyle(
                                     color = ComponentTokens.textPrimary,
                                     fontSize = 15.sp,
-                                    fontFamily = FontFamily.Serif,
+                                    fontFamily = InkFonts.composeFamily,
                                 ),
                             )
                             if (rule.urlRule.isNotBlank()) {
@@ -252,7 +271,7 @@ private fun RuleList(
                                     style = TextStyle(
                                         color = ComponentTokens.textTertiary,
                                         fontSize = 12.sp,
-                                        fontFamily = FontFamily.SansSerif,
+                                        fontFamily = InkFonts.composeSansFamily,
                                     ),
                                 )
                             }
@@ -296,7 +315,7 @@ private fun MiniAction(label: String, onClick: () -> Unit, danger: Boolean = fal
             style = TextStyle(
                 color = if (danger) ComponentTokens.textAccent else ComponentTokens.textSecondary,
                 fontSize = 13.sp,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = InkFonts.composeSansFamily,
             ),
         )
     }
@@ -360,7 +379,7 @@ private fun ConfirmDialog(
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 16.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                 ),
             )
             androidx.compose.foundation.text.BasicText(
@@ -441,7 +460,7 @@ private fun HelpSheet(mdText: String, visible: Boolean, onDismiss: () -> Unit) {
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     lineHeight = 20.sp,
                 ),
             )

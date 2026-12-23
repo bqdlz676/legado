@@ -3,7 +3,6 @@ package io.legado.app.help.sim
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**

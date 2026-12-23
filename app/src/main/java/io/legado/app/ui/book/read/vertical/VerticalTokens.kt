@@ -1,5 +1,6 @@
 package io.legado.app.ui.book.read.vertical
 
+import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui.components.VerticalReaderParams
 
 /**
@@ -54,8 +55,8 @@ object VerticalTokens {
     /** 左右边缘翻页手势区各占屏宽 1/5，中间 3/5 为正文点字区。 */
     const val EDGE_ZONE_RATIO = 1f / 5f
 
-    /** 翻页掀角时长 400ms（动画层取用；引擎不消费）。 */
-    const val PAGE_PEEK_DURATION_MS = 400
+    /** 翻页掀角时长 400ms（动画层取用；引擎不消费）；转发全局 [ComponentPalette.DURATION_TURN]。 */
+    const val PAGE_PEEK_DURATION_MS: Int = ComponentPalette.DURATION_TURN
 
     /** 翻页背面墨色透印 alpha 15%（动画层取用；引擎不消费）。 */
     const val BACK_INK_ALPHA = 0.15f

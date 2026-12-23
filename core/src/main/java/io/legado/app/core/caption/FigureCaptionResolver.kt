@@ -289,8 +289,8 @@ object FigureCaptionResolver {
 
         val hasPrefix = matchesPrefix(trimmed)
         val smallFont = block.fontSizeLevel != null &&
-            block.fontSizeLevel!!.isFinite() &&
-            block.fontSizeLevel!! <= bodyFontSize * CAPTION_FONT_RATIO_MAX
+            block.fontSizeLevel.isFinite() &&
+            block.fontSizeLevel <= bodyFontSize * CAPTION_FONT_RATIO_MAX
         val nearImage = neighborImages(index, blocks, effectiveChapter).isNotEmpty()
 
         val signals = ArrayList<String>()
@@ -347,7 +347,13 @@ object FigureCaptionResolver {
         val sameChapterImages = imageIndices.filter { sameChapter(blocks[it].chapterId, effectiveChapter) }
 
         if (candidates.isEmpty()) {
-            val reason = if (sameChapterImages.isEmpty()) OrphanReason.CROSS_CHAPTER else OrphanReason.NO_IMAGE_IN_WINDOW
+            // 全表无图 → 窗内无图；表内有图但同章一张都没有 → 候选图属跨章；
+            // 同章有图却不在邻域窗内 → 窗内无同章图。
+            val reason = when {
+                imageIndices.isEmpty() -> OrphanReason.NO_IMAGE_IN_WINDOW
+                sameChapterImages.isEmpty() -> OrphanReason.CROSS_CHAPTER
+                else -> OrphanReason.NO_IMAGE_IN_WINDOW
+            }
             orphans += OrphanCaption(
                 blockIndex = index,
                 sequenceNo = block.sequenceNo,

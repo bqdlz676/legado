@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_interval_days">Khoảng cách sao lưu (ngày)</string>
+    <string name="backup_destination_summary">Chọn sao lưu chỉ cục bộ hoặc cục bộ và WebDav</string>
+    <string name="backup_local_only">Sao lưu chỉ cục bộ</string>
+    <string name="backup_local_webdav">Sao lưu cục bộ và WebDav</string>
+</resources>

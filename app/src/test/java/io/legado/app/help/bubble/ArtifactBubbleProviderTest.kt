@@ -251,6 +251,40 @@ class ArtifactBubbleProviderTest {
     }
 
     @Test
+    fun `契约兜底两标志透传既有气泡原样保留`() {
+        // §2 Missing 兜底入口开关：契约侧置 true 后，toLegacy 桥接不得落默认 false 吃掉标志。
+        val hit = ContractContent(
+            kind = Kind.WORD,
+            token = "龙泉剑",
+            phonetic = null,
+            headline = "龙泉剑",
+            body = "body",
+            detail = "detail",
+            actions = emptyList(),
+            candidates = emptyList(),
+            source = "seed:test",
+            allowWebSearch = true,
+            allowNotebook = true,
+        )
+        val adapter = ArtifactBubbleProvider(StubEntity(hit = hit))
+        val bubble = adapter.query("龙泉剑", ContextAnchor)
+        assertNotNull(bubble)
+        assertTrue(bubble!!.allowWebSearch)
+        assertTrue(bubble.allowNotebook)
+    }
+
+    @Test
+    fun `契约正常命中两标志缺省false透传后仍为false`() {
+        // 正常命中两侧恒 false：契约缺省 false 经桥接到旧套不得被翻转成 true。
+        val hit = contractContent(Kind.WORD, "龙泉剑")
+        val adapter = ArtifactBubbleProvider(StubEntity(hit = hit))
+        val bubble = adapter.query("龙泉剑", ContextAnchor)
+        assertNotNull(bubble)
+        assertFalse(bubble!!.allowWebSearch)
+        assertFalse(bubble.allowNotebook)
+    }
+
+    @Test
     fun `人物地名典故类别不在实体查询类型清单`() {
         val recorded = mutableListOf<String>()
         val adapter = ArtifactBubbleProvider(StubEntity(recorded = recorded))

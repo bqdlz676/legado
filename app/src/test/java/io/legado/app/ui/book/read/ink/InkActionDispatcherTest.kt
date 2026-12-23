@@ -2,6 +2,7 @@ package io.legado.app.ui.book.read.ink
 
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.chrono.ContextAnchor
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -24,6 +25,11 @@ class InkActionDispatcherTest {
     fun setUp() {
         ContextAnchor.reset()
         ContextAnchor.setYear(-722)
+    }
+
+    @After
+    fun tearDown() {
+        ContextAnchor.reset()
     }
 
     @Test

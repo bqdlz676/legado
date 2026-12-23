@@ -1,4 +1,6 @@
 package io.legado.app.ui.book.read.ink
+import org.junit.experimental.categories.Category
+import io.legado.app.SlowBenchTest
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -10,6 +12,7 @@ import org.junit.Test
  * 这段纯决策路径的耗时；掀角 spring 积分 / 粒子明灭的帧预算另见 [InkPerfBenchmarkTest]。
  * 断言写死指标，不在源码里放宽阈值；CI 未跑过时交付说明标注「bench 未验证」。
  */
+@Category(SlowBenchTest::class)
 class InkPageTurnBenchTest {
 
     private companion object {

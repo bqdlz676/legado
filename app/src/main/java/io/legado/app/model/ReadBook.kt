@@ -19,6 +19,8 @@ import io.legado.app.data.entities.ReadRecord
 import io.legado.app.data.entities.updateSnapshot
 import io.legado.app.data.entities.saveWithCover
 import io.legado.app.help.AppWebDav
+import io.legado.app.help.cloudread.CloudReadSync
+import io.legado.app.help.cloudread.SyncReason
 import io.legado.app.help.HighlightAnchor
 import io.legado.app.help.HighlightMatcher
 import io.legado.app.help.HighlightRuleMatcher
@@ -1043,7 +1045,8 @@ object ReadBook : CoroutineScope by MainScope() {
         }
         if (durChapterIndex > 0) {
             val restartReadAloud = prepareReadAloudPageNavigation(syncReadAloudFollow)
-            durChapterPos = if (toLast) prevTextChapter?.lastReadLength ?: Int.MAX_VALUE else 0
+            // 上一章未缓存时位置回退 0，模型层自洽夹取，不落异常大值交给下游容忍。
+            durChapterPos = if (toLast) prevTextChapter?.lastReadLength ?: 0 else 0
             durChapterIndex--
             clearExpiredChapterLoadingJob()
             nextTextChapter?.invalidateHighlightRuleMatches()
@@ -1511,7 +1514,7 @@ object ReadBook : CoroutineScope by MainScope() {
     }
 
     private suspend fun downloadAwait(chapter: BookChapter): String {
-        val book = book!!
+        val book = book ?: return ""
         val bookSource = bookSource
         if (bookSource != null) {
             return CacheBook.getOrCreate(bookSource, book).downloadAwait(chapter)
@@ -1836,8 +1839,7 @@ object ReadBook : CoroutineScope by MainScope() {
                     appDb.bookDao.replace(oldBook, book)
                     BookHelp.updateCacheFolder(oldBook, book)
                 }
-                appDb.bookChapterDao.delByBook(oldBook.bookUrl)
-                appDb.bookChapterDao.insert(*cList.toTypedArray())
+                appDb.bookChapterDao.replaceChapters(oldBook.bookUrl, cList)
                 onChapterListUpdated(book, false)
                 nextTextChapter ?: loadContent(durChapterIndex + 1)
             }
@@ -1919,6 +1921,10 @@ object ReadBook : CoroutineScope by MainScope() {
                     }
                 }
                 book.update()
+                // 规格 §1：读完一章（章节边界）自动推一次云同步；章节未变不触发，避免翻页连带上传。
+                if (chapterChanged) {
+                    CloudReadSync.trigger(SyncReason.CHAPTER_END)
+                }
             }.onFailure {
                 AppLog.put("保存书籍阅读进度信息出错\n$it", it)
             }

@@ -71,9 +71,7 @@ class TitleLineSpacingTest {
         val provider = readProjectFile(
             "src/main/java/io/legado/app/ui/book/read/page/provider/ChapterProvider.kt"
         )
-        val layout = readProjectFile(
-            "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayout.kt"
-        )
+        val layout = layoutSource()
         val page = readProjectFile(
             "src/main/java/io/legado/app/ui/book/read/page/entities/TextPage.kt"
         )
@@ -89,7 +87,7 @@ class TitleLineSpacingTest {
             )
         )
         assertTrue(layout.contains("isTitle && !isTitleNumber"))
-        assertTrue(layout.contains("textHeight * (1f + (layout.lineCount - 1) * lineSpacing)"))
+        assertTrue(layout.contains("textHeight * (1f + (lineCount - 1) * lineSpacing)"))
         assertTrue(layout.contains("if (it === fontMetrics) textHeight"))
         assertTrue(layout.contains("val lineHeight = lineHeights[lineIndex]"))
         assertTrue(layout.contains("prepareNextPageIfNeed(durY + lineHeight)"))
@@ -98,6 +96,13 @@ class TitleLineSpacingTest {
         assertTrue(page.contains("ChapterProvider.lineSpacingFor(lastLine)"))
         assertTrue(config.contains("exportConfig.titleLineSpacingExtra = shareConfig.titleLineSpacingExtra"))
     }
+
+    private fun layoutSource(): String = listOf(
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayout.kt",
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutCommon.kt",
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutHtmlStrategy.kt",
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutTextStrategy.kt",
+    ).joinToString("\n") { readProjectFile(it) }
 
     private fun readProjectFile(pathInApp: String): String {
         return projectFile(pathInApp).readText()

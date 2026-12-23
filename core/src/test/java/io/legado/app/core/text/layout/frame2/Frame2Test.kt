@@ -129,8 +129,9 @@ class Frame2Test {
         assertTrue(topLeft.insetDiff)
         assertEquals(2.0, topLeft.insetPx, 1e-9)
 
-        assertTrue(corners[CornerKind.TOP_RIGHT]!!.noCorner)
-        assertTrue(corners[CornerKind.BOTTOM_LEFT]!!.noCorner)
+        // 仅单面到场的角不算无角；两面皆无（BR）才标 noCorner。
+        assertFalse(corners[CornerKind.TOP_RIGHT]!!.noCorner)
+        assertFalse(corners[CornerKind.BOTTOM_LEFT]!!.noCorner)
         assertTrue(corners[CornerKind.BOTTOM_RIGHT]!!.noCorner)
     }
 

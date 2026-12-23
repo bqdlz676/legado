@@ -54,7 +54,7 @@ class LodSelector(initial: LodLevel = LodLevel.LOD0) {
         get() {
             val t = (lastRatio - GlobeConfig.LOD_NEAR_RATIO) /
                 (GlobeConfig.LOD_FAR_RATIO - GlobeConfig.LOD_NEAR_RATIO)
-            return t.toFloat().coerceIn(0f, 1f)
+            return t.coerceIn(0f, 1f)
         }
 
     /**

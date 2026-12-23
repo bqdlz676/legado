@@ -21,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.IntentCompat
@@ -33,7 +32,7 @@ import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.permission.Permissions
 import io.legado.app.lib.permission.PermissionsCompat
 import io.legado.app.ui.autoTask.ImportAutoTaskDialog
-import io.legado.app.ui.book.import.local.ImportBook
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -128,7 +127,7 @@ class FileAssociationActivity : FragmentActivity() {
                                 style = TextStyle(
                                     color = ComponentTokens.textTertiary,
                                     fontSize = 14.sp,
-                                    fontFamily = FontFamily.Serif,
+                                    fontFamily = InkFonts.composeFamily,
                                 ),
                             )
                         }
@@ -292,7 +291,7 @@ private fun AssociationNoticeCard(
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 17.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
             ),
         )
         BasicText(
@@ -300,7 +299,7 @@ private fun AssociationNoticeCard(
             style = TextStyle(
                 color = ComponentTokens.textSecondary,
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {

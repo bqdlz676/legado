@@ -362,7 +362,7 @@ object InlineRefResolver {
             ?.let { parseNumeral(it) }
         val chapterText = chapterNumberRegex.find(span.inner)?.groupValues?.get(1)
         val targetNumber = chapterText?.let { parseNumeral(it) }
-        val intent = chapterIntent(targetNumber, chapterText, currentChapterNumber, knownChapters)
+        val intent = chapterIntent(targetNumber, chapterText, span.inner, currentChapterNumber, knownChapters)
         return InlineReference(
             form = RefForm.VOLUME_POINTER,
             rawText = span.raw,
@@ -386,7 +386,7 @@ object InlineRefResolver {
         if (!parenthesisLeadRegex.containsMatchIn(span.inner.trim())) return null
         val chapterText = chapterNumberRegex.find(span.inner)?.groupValues?.get(1)
         val targetNumber = chapterText?.let { parseNumeral(it) }
-        val intent = chapterIntent(targetNumber, chapterText, currentChapterNumber, knownChapters)
+        val intent = chapterIntent(targetNumber, chapterText, span.inner, currentChapterNumber, knownChapters)
         return InlineReference(
             form = RefForm.PARENTHESIS_POINTER,
             rawText = span.raw,
@@ -408,11 +408,12 @@ object InlineRefResolver {
     private fun chapterIntent(
         targetNumber: Int?,
         chapterText: String?,
+        rawAnchor: String,
         currentChapterNumber: Int,
         knownChapters: List<KnownChapter>,
     ): JumpIntent {
         if (targetNumber == null) {
-            val reason = chapterFailureReason(chapterText ?: "")
+            val reason = chapterFailureReason(rawAnchor)
             val label = chapterText ?: EMPTY_ANCHOR
             return JumpIntent.Unresolved(reason, "章 / 回号「$label」解析失败，无法定位目标章")
         }

@@ -27,11 +27,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.core.host.card.CardExportName
+import io.legado.app.ui.book.read.ink.InkFonts
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -161,7 +162,7 @@ fun ShareCard(
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Normal,
                             // 宋体衬线：与阅读页东方排印口径一致；适用：书摘正文，不做粗体压韵。
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
                 }
@@ -178,7 +179,7 @@ fun ShareCard(
                             color = sourceColor,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Normal,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
 
@@ -213,7 +214,7 @@ private fun ShareVerticalText(
                     color = color,
                     fontSize = fontSize,
                     fontWeight = FontWeight.Normal,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -223,16 +224,12 @@ private fun ShareVerticalText(
 /**
  * 导出文件名：`书名_日期.png`。
  *
- * 书名内文件系统非法字符（`\ / : * ? " < > |`，FAT32 与 Android 存储均禁用）统一替换为 `_`；
- * 书名清洗后为空时兜底「未命名」，避免产出 `_日期.png` 无名文件。日期格式由调用方保证。
+ * 非法字符清洗（`\ / : * ? " < > |` → `_`）与空书名兜底「未命名」规则单源收口在
+ * core [CardExportName.build]（host/card 契约）；本门面只做同名透传，签名与出参口径不变。
+ * 日期格式由调用方保证。
  */
-fun shareCardFileName(book: String, date: String): String {
-    val safeBook = book
-        .replace(Regex("""[\\/:*?"<>|]"""), "_")
-        .trim()
-        .ifEmpty { "未命名" }
-    return "${safeBook}_$date.png"
-}
+fun shareCardFileName(book: String, date: String): String =
+    CardExportName.build(book, date)
 
 /**
  * 导出分享卡 PNG：写入 `Download/落文卡片/`，文件名走 [shareCardFileName]（`书名_日期.png`）。

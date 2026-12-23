@@ -186,6 +186,7 @@ AUX_REGISTRY = [
      "note": "2026-12-04 作者缺失回源轮三轮回扫无命中的 id 清单（底本块头未署作者或署名残缺）；非待办台账。"},
     {"path": "_poetry_title_exhausted_ids.tsv", "role": "poetry-title-exhausted",
      "note": "2026-12-04 题行不可判回源轮三轮回扫无命中的 id 清单（全唐诗残块）；非待办台账。"},
+    # 为什么补这条：缺源条目即便本轮永不重试也必须登记进单一来源常量，否则
     # --sync-ledger 重建 aux 块时会把未登记辅助清单静默剔除（D17 曾因此丢过 2211 行）。
     # 适用条件：仅当清单实盘存在时由 _refresh_aux_block 按实盘补算 rows/bytes/sha256。
     {"path": "_allusion_lost_anchor_exhausted_ids.tsv", "role": "allusion-lost-anchor-exhausted",

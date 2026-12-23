@@ -92,6 +92,8 @@ class HighlightFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_bookmar
         binding.recyclerView.addItemDecoration(VerticalDivider(requireContext()))
         binding.recyclerView.adapter = adapter
         binding.recyclerView.applyNavigationBarPadding()
+        // F-4：标注空态说明文案；可见性随条目集合空否在回调分支切换。
+        binding.tvEmptyBookmark.text = getString(R.string.highlight_empty)
     }
 
     override fun upHighlight(searchKey: String?) {
@@ -100,6 +102,9 @@ class HighlightFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_bookmar
         if (!supportsHighlightPosition(book)) {
             chapterIndexes = emptyMap()
             adapter?.setItems(emptyList())
+            // F-4：不支持标注定位的书目同样落空态说明，不留整屏空白。
+            binding.tvEmptyBookmark.visibility = View.VISIBLE
+            binding.recyclerView.visibility = View.GONE
             return
         }
         highlightJob = viewLifecycleOwner.lifecycleScope.launch {
@@ -123,6 +128,10 @@ class HighlightFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_bookmar
                     )
                 )
                 adapter?.setItems(orderedHighlights)
+                // F-4：空集合切空态说明、隐藏列表；有记录则反向，两态可区分。
+                val empty = orderedHighlights.isEmpty()
+                binding.tvEmptyBookmark.visibility = if (empty) View.VISIBLE else View.GONE
+                binding.recyclerView.visibility = if (empty) View.GONE else View.VISIBLE
                 val scrollPosition = orderedHighlights
                     .indexOfLast {
                         resolveHighlightChapterIndex(it, chapterIndexes)

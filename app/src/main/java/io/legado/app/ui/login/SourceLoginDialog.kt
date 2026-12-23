@@ -48,8 +48,6 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import splitties.init.appCtx
-import kotlin.text.lastIndexOf
-import kotlin.text.startsWith
 import kotlin.text.substring
 import android.view.MotionEvent
 import android.widget.AdapterView

@@ -55,10 +55,11 @@ import io.legado.app.help.webView.WebJsExtensions.Companion.nameBasic
 import io.legado.app.help.webView.WebJsExtensions.Companion.nameCache
 import io.legado.app.help.webView.WebJsExtensions.Companion.nameJava
 import io.legado.app.help.webView.WebJsExtensions.Companion.nameSource
+import io.legado.app.help.webView.WebProfile
 import io.legado.app.help.webView.WebViewPool
+import io.legado.app.help.webView.WebViewSecurityBaseline
 import io.legado.app.help.webView.shouldInjectPreloadJs
 import io.legado.app.model.analyzeRule.AnalyzeUrl
-import io.legado.app.ui.association.OnLineImportActivity
 import io.legado.app.ui.widget.DialogHosts
 import io.legado.app.utils.invisible
 import io.legado.app.utils.keepScreenOn
@@ -66,7 +67,6 @@ import io.legado.app.utils.longSnackbar
 import io.legado.app.utils.openUrl
 import io.legado.app.utils.runOnUI
 import io.legado.app.utils.setLayout
-import io.legado.app.utils.startActivity
 import io.legado.app.utils.toastOnUi
 import io.legado.app.utils.viewbindingdelegate.viewBinding
 import io.legado.app.utils.visible
@@ -986,7 +986,11 @@ class BottomWebViewDialog() : BottomSheetDialogFragment(R.layout.dialog_web_view
         bookType: Int
     ) {
         currentWebView.webChromeClient = CustomWebChromeClient()
+        // R15 安全基线：远程书源剖面收口 file/content 跨域、混合内容与第三方 Cookie。
+        WebViewSecurityBaseline.apply(currentWebView.settings, WebProfile.RemoteSource, "BottomWebViewDialog")
+        WebViewSecurityBaseline.applyCookiePolicy(currentWebView, "BottomWebViewDialog")
         currentWebView.addJavascriptInterface(JSInterface(this), nameBasic)
+        WebViewSecurityBaseline.auditBridge("BottomWebViewDialog", nameBasic)
         currentWebView.webViewClient = CustomWebViewClient()
         currentWebView.settings.userAgentString = headerMap.get(AppConst.UA_NAME, true)
         source?.let { source ->
@@ -994,9 +998,12 @@ class BottomWebViewDialog() : BottomSheetDialogFragment(R.layout.dialog_web_view
                 val webJsExtensions =
                     WebJsExtensions(source, currentActivity, currentWebView, bookType, callback = this)
                 currentWebView.addJavascriptInterface(webJsExtensions, nameJava)
+                WebViewSecurityBaseline.auditBridge("BottomWebViewDialog", nameJava)
             }
             currentWebView.addJavascriptInterface(source, nameSource)
+            WebViewSecurityBaseline.auditBridge("BottomWebViewDialog", nameSource)
             currentWebView.addJavascriptInterface(WebCacheManager, nameCache)
+            WebViewSecurityBaseline.auditBridge("BottomWebViewDialog", nameCache)
         }
         currentWebView.loadDataWithBaseURL(url, html, "text/html", "utf-8", url)
     }
@@ -1253,16 +1260,16 @@ class BottomWebViewDialog() : BottomSheetDialogFragment(R.layout.dialog_web_view
         }
 
         private fun shouldOverrideUrlLoading(url: Uri): Boolean {
-            return when (url.scheme) {
-                "http", "https" -> false
-                "legado", "yuedu" -> {
+            return when (val decision = WebViewSecurityBaseline.classify(url, "BottomWebViewDialog")) {
+                is WebViewSecurityBaseline.SchemeDecision.Load -> false
+                is WebViewSecurityBaseline.SchemeDecision.InternalImport -> {
                     DialogHosts.importer.onInternalSchemeLink(activity, url)
                     true
                 }
 
-                else -> {
+                is WebViewSecurityBaseline.SchemeDecision.ExternalConfirm -> {
                     binding.root.longSnackbar(R.string.jump_to_another_app, R.string.confirm) {
-                        activity?.openUrl(url)
+                        activity?.openUrl(decision.uri)
                     }
                     true
                 }
@@ -1273,6 +1280,7 @@ class BottomWebViewDialog() : BottomSheetDialogFragment(R.layout.dialog_web_view
         override fun onReceivedSslError(
             view: WebView?, handler: SslErrorHandler?, error: SslError?
         ) {
+            WebViewSecurityBaseline.recordSslError("BottomWebViewDialog", view?.url, error)
             handler?.proceed()
         }
 

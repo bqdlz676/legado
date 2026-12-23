@@ -25,7 +25,6 @@
 from __future__ import annotations
 
 import csv
-import hashlib
 import os
 import re
 import sys

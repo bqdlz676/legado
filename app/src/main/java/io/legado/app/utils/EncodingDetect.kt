@@ -1,6 +1,7 @@
 package io.legado.app.utils
 
 import android.text.TextUtils
+import io.legado.app.constant.AppLog
 import io.legado.app.lib.icu4j.CharsetDetector
 import org.jsoup.Jsoup
 import java.io.File
@@ -47,7 +48,9 @@ object EncodingDetect {
                     }
                 }
             }
-        } catch (ignored: Exception) {
+        } catch (e: Exception) {
+            // 解析 meta 失败不致命，回退到字节编码识别；留痕便于定位坏 HTML
+            AppLog.putDebug("HTML 元信息编码探测失败，回退字节编码识别", e)
         }
         return getEncode(bytes)
     }
@@ -91,7 +94,7 @@ object EncodingDetect {
                 }
             }
         } catch (e: Exception) {
-            System.err.println("Error: $e")
+            AppLog.putDebug("文件编码探测读流失败，返回已读部分字节\n${e.localizedMessage}", e)
         }
         return byteArray.copyOf(pos)
     }

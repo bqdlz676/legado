@@ -31,10 +31,16 @@ data class VerticalLayoutSpec(
     val titleThicknessPx: Float,
     /** 列间距。 */
     val columnGapPx: Float,
-    /** 列内纵向字距 pitch。 */
+    /** 列内纵向字距 pitch（正文，等价 [bodyPitchPx]；命中回退容差继续读本字段）。 */
     val charPitchPx: Float,
     /** 标题列与正文列之间的横向间距。 */
     val titleGapPx: Float,
+    /** 正文行距倍率（ReadBookConfig.lineSpacingExtra / 10）；1f 为规格基准，不缩字号。 */
+    val bodyLineMul: Float = 1f,
+    /** 标题行距倍率（(100 + titleLineSpacingExtra) / 100）；1f 为基准。 */
+    val titleLineMul: Float = 1f,
+    /** 标题序号与标题名之间的纵向额外间距（px，dp 换算；可负，由分页器在序号段后一次性叠加）。 */
+    val titleNumberGapPx: Float = 0f,
     val topPaddingPx: Float,
     val bottomPaddingPx: Float,
 ) {
@@ -50,20 +56,27 @@ data class VerticalLayoutSpec(
 
     val contentHeight: Float get() = contentBottom - contentTop
 
+    /**
+     * 正文列内纵向 pitch（px）：基准 = 字号 × 1.8（S-09 行距系数），再乘正文行距倍率；
+     * 保底 1 em——负向行距只允许收紧呼吸位，不允许字形方框上下叠压。
+     */
+    val bodyPitchPx: Float
+        get() = (bodySizePx * VerticalTokens.LINE_HEIGHT_RATIO * bodyLineMul)
+            .coerceAtLeast(bodySizePx)
+
+    /**
+     * 标题列内纵向 pitch（px）：标题字号 × 1.8 × 标题行距倍率；保底 1 em。
+     */
+    val titlePitchPx: Float
+        get() = (titleSizePx * VerticalTokens.LINE_HEIGHT_RATIO * titleLineMul)
+            .coerceAtLeast(titleSizePx)
+
     /** 每页可容纳的正文列数（版心宽 ÷ 单列厚度+列间距，向下取整，至少 1）。 */
     val columnsPerPage: Int
         get() {
             val slot = bodyThicknessPx + columnGapPx
             if (slot <= 0f) return 1
             val count = ((textBlockRight - textBlockLeft) + columnGapPx) / slot
-            return count.toInt().coerceAtLeast(1)
-        }
-
-    /** 每列可容纳的字数（版心高 ÷ 字距 pitch，向下取整，至少 1）。 */
-    val rowsPerColumn: Int
-        get() {
-            if (charPitchPx <= 0f) return 1
-            val count = (contentHeight + FIT_EPSILON) / charPitchPx
             return count.toInt().coerceAtLeast(1)
         }
 
@@ -82,14 +95,15 @@ data class VerticalLayoutSpec(
     }
 
     companion object {
-        private const val FIT_EPSILON = 0.5f
-
         /**
          * 由 px 数值构造规格。sp/dp → px 由 Android 层完成后传入。
          *
          * @param bodySizePx 正文字号（px）。
          * @param titleSizePx 标题字号（px），默认正文 + 2sp 量级。
          * @param titleGapPx 标题列与正文列横向间距（px）。
+         * @param bodyLineMul 正文行距倍率（lineSpacingExtra / 10）；1f 为规格基准。
+         * @param titleLineMul 标题行距倍率（(100 + titleLineSpacingExtra) / 100）；1f 为基准。
+         * @param titleNumberGapPx 标题序号与标题名之间的纵向额外间距（px）。
          */
         fun create(
             viewWidthPx: Float,
@@ -97,6 +111,9 @@ data class VerticalLayoutSpec(
             bodySizePx: Float,
             titleSizePx: Float = bodySizePx + VerticalTokens.TITLE_SIZE_OFFSET_SP,
             titleGapPx: Float = VerticalTokens.TITLE_GAP_DP,
+            bodyLineMul: Float = 1f,
+            titleLineMul: Float = 1f,
+            titleNumberGapPx: Float = 0f,
             topPaddingPx: Float = bodySizePx,
             bottomPaddingPx: Float = bodySizePx,
         ): VerticalLayoutSpec {
@@ -116,8 +133,12 @@ data class VerticalLayoutSpec(
                 bodyThicknessPx = bodySizePx,
                 titleThicknessPx = titleSizePx,
                 columnGapPx = metrics.columnGapSp.toFloat(),
-                charPitchPx = metrics.lineHeightSp.toFloat(),
+                // 基准 lineHeightSp = 字号 × 1.8；正文 pitch 再叠正文行距倍率，保底 1 em。
+                charPitchPx = (metrics.lineHeightSp.toFloat() * bodyLineMul).coerceAtLeast(bodySizePx),
                 titleGapPx = titleGapPx,
+                bodyLineMul = bodyLineMul,
+                titleLineMul = titleLineMul,
+                titleNumberGapPx = titleNumberGapPx,
                 topPaddingPx = topPaddingPx,
                 bottomPaddingPx = bottomPaddingPx,
             )

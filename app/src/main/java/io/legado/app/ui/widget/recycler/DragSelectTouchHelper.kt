@@ -25,7 +25,6 @@ import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.OnItemTouchListener
-import io.legado.app.BuildConfig
 import io.legado.app.ui.widget.recycler.DragSelectTouchHelper.AdvanceCallback.Mode
 import io.legado.app.utils.DebugLog
 import java.util.Locale
@@ -60,7 +59,7 @@ class DragSelectTouchHelper(
 ) {
 
     companion object {
-        private const val TAG = "DSTH"
+        // 已删未用日志标签 TAG：旧 Log.d 链已收口 Logger，该常量全文件零引用。
         private const val MAX_HOTSPOT_RATIO = 0.5f
         private val DEFAULT_EDGE_TYPE = EdgeType.INSIDE_EXTEND
         private const val DEFAULT_HOTSPOT_RATIO = 0.2f
@@ -969,7 +968,7 @@ class DragSelectTouchHelper(
     }
 
     private object Logger {
-        private val DEBUG = BuildConfig.DEBUG
+        // 已删未用发布闸门 DEBUG：d/e/i 均未按它分流，该字段全文件零读取。
         fun d(msg: String) {
             DebugLog.d(javaClass.name, msg)
         }

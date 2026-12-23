@@ -91,7 +91,7 @@ object GlossaryWiring {
         val report = check(source, kinds, degradationLog)
         val lineReader = AssetLineReader(source, degradationLog)
         val reader: LineReader = { relPath ->
-            if (relPath in report.excludedPaths) emptySequence() else lineReader(relPath)
+            if (relPath in report.excludedPaths) emptySequence() else lineReader.invoke(relPath)
         }
         val bundle = GlossaryCatalog.load(reader, kinds)
         return GlossaryScanner(bundle)

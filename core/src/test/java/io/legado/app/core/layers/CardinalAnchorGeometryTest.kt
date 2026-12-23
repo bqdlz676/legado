@@ -153,13 +153,14 @@ class CardinalAnchorGeometryTest {
     fun `non finite camera coordinate is rejected`() {
         // 红点：NaN / 无穷相机经纬绕过合法性判断。
         assertTrue(asRejected(resolve(camLat = Double.NaN)).contains("非有限"))
-        assertTrue(asRejected(resolve(camLng = 200.0)).contains("越界"))
+        assertTrue(asRejected(resolve(camLat = 200.0)).contains("越界"))
     }
 
     @Test
     fun `camera longitude crossing prime meridian resolves deterministically`() {
         // 红点：跨 0 / 360 经线时经度归一化出错，结果随象限跳变。
-        val a = asResolved(resolve(camLng = 179.0, fovDegrees = 120.0))
+        // 181° 与 -179° 跨 ±180° 经线等价（wrapLng 归一化到同一方向），投影须逐位一致。
+        val a = asResolved(resolve(camLng = 181.0, fovDegrees = 120.0))
         val b = asResolved(resolve(camLng = -179.0, fovDegrees = 120.0))
         assertEquals(a.slots.map { it.screenX to it.screenY }, b.slots.map { it.screenX to it.screenY })
     }

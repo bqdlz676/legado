@@ -101,7 +101,8 @@ class CodeEditViewModel(application: Application, private val savedState: SavedS
         }.onSuccess {
             success.invoke()
         }.onError {
-            context.toastOnUi("error\n${it.localizedMessage}")
+            AppLog.put("编辑器加载失败", it)
+            context.toastOnUi(R.string.operation_failed_retry)
             it.printOnDebug()
         }
     }
@@ -277,7 +278,7 @@ internal suspend fun formatRuleExpression(
 ): String? {
     val matcher = AppPattern.EXP_PATTERN.matcher(text.trim())
     if (!matcher.matches()) return null
-    val body = matcher.group(1).trim()
+    val body = matcher.group(1)?.trim().orEmpty()
     val formattedBody = if (body.isEmpty()) body else formatter(body) ?: body
     return "{{$formattedBody}}"
 }

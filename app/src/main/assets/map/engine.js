@@ -23,11 +23,31 @@
     };
   }
 
+  // ---------- 空值安全兜底（不伪造史实） ----------
+  // 取不到的数值不给 0 冒充：用引擎侧默认值，并在装配结果上打 *Estimated 标记，
+  // 下游（壳棋子尺寸/推演日志）可据此区分「史实值」与「引擎推算值」。
+  function finiteNum(v, dflt) {
+    return (typeof v === 'number' && isFinite(v)) ? v : dflt;
+  }
+  // 地形焦点缺省：center/radius 都可能缺；缺省给华北一带示意范围，属引擎推算，非实测地望
+  const DEFAULT_FOCUS = { center: [110.0, 35.0], radius: 25 };
+  function safeFocus(campaign) {
+    const f = (campaign && campaign.terrainFocus) || {};
+    const c = (Array.isArray(f.center) && isFinite(f.center[0]) && isFinite(f.center[1]))
+      ? f.center : DEFAULT_FOCUS.center;
+    return { center: [c[0], c[1]], radius: finiteNum(f.radius, DEFAULT_FOCUS.radius) };
+  }
+
   // ---------- 地形坐标 ----------
   function bbox(focus) {
-    const [lng, lat] = focus.center;
-    const dLat = focus.radius / 111.0;
-    const dLng = focus.radius / (111.0 * Math.cos(lat * Math.PI / 180));
+    const f = focus || DEFAULT_FOCUS;
+    const lng = finiteNum(f.center && f.center[0], DEFAULT_FOCUS.center[0]);
+    const lat = finiteNum(f.center && f.center[1], DEFAULT_FOCUS.center[1]);
+    const radius = finiteNum(f.radius, DEFAULT_FOCUS.radius);
+    const dLat = radius / 111.0;
+    // 高纬 cos 趋零会让经度跨度爆 Infinity，夹紧到下限 0.2
+    const cosLat = Math.max(0.2, Math.cos(lat * Math.PI / 180));
+    const dLng = radius / (111.0 * cosLat);
     return { west: lng - dLng, east: lng + dLng, south: lat - dLat, north: lat + dLat };
   }
   function toCell(b, lng, lat, n) {
@@ -120,8 +140,9 @@
   function analyze(campaign, n) {
     const rand = rng((campaign.terrain && campaign.terrain.seed) || 7);
     const hm = buildHeight(campaign, n, rand);
-    const b = bbox(campaign.terrainFocus);
-    const cellKm = (campaign.terrainFocus.radius * 2) / n;
+    const focus = safeFocus(campaign);
+    const b = bbox(focus);
+    const cellKm = (focus.radius * 2) / n;
     const h = hm.h;
     const slope = new Float32Array(n * n);
     const trav = new Uint8Array(n * n);
@@ -272,18 +293,49 @@
       return row ? row.relation : 'hostile';
     };
     const armyTypeSpeed = { cavalry: 1.5, elite: 1.2, regular: 1.0, militia: 0.8 };
+    const ARMY_TYPES = Object.keys(armyTypeSpeed);
+    // 未载兵力的引擎相对值（千人制占位量级），非史实兵力；装配结果上打 strengthEstimated 标记
+    const DEFAULT_STRENGTH = 100;
+    const focus0 = safeFocus(campaign);
+    const rawArmies = campaign.armies || [];
+    const sideOrder = (campaign.sides || []).map(s => s.id);
+    // 无坐标军队兜底布点：按阵营分侧、靠近焦点中心排布，避免环布把敌我甩到对侧
+    // （间距越过接敌阈值就会双双掘壕僵死）；同营小角度抖动散开。纯格网推算，不冒充史实地望。
+    function fallbackCoord(a, idx) {
+      const si = sideOrder.indexOf(a.side);
+      const sideIdx = si < 0 ? idx : si;
+      const spread = sideOrder.length > 1 ? sideIdx / (sideOrder.length - 1) : 0.5;
+      const ang = Math.PI * spread + (idx % 3 - 1) * 0.12;
+      const rr = focus0.radius * 0.16;
+      return [
+        +(focus0.center[0] + rr * Math.cos(ang) / 111.0).toFixed(5),
+        +(focus0.center[1] + rr * Math.sin(ang) / 111.0).toFixed(5),
+      ];
+    }
     const dayKmOf = (a) => {
       const base = a.intent === 'rush' ? 30 : a.intent === 'rout' ? 24 : 15;
       return base * (armyTypeSpeed[a.type] || 1) * (a.fatigue >= 4 ? 0.6 : a.fatigue >= 3 ? 0.8 : 1);
     };
 
-    const armies = (campaign.armies || []).map((a, idx) => {
-      const cell = toCell(T.b, a.initialPos[0], a.initialPos[1], n);
+    const armies = rawArmies.map((a, idx) => {
+      const rawPos = a.initialPos;
+      const hasPos = Array.isArray(rawPos) && rawPos.length === 2 && isFinite(rawPos[0]) && isFinite(rawPos[1]);
+      const coord = hasPos ? [rawPos[0], rawPos[1]] : fallbackCoord(a, idx);
+      const cell = toCell(T.b, coord[0], coord[1], n);
+      const strengthKnown = typeof a.strength === 'number' && isFinite(a.strength);
+      const strength = strengthKnown ? a.strength : DEFAULT_STRENGTH;
+      const type = ARMY_TYPES.indexOf(a.type) >= 0 ? a.type : 'regular';
       return Object.assign({}, a, {
         idx, r: cell.r, c: cell.c, alive: true,
-        pos: a.initialPos.slice(),
-        morale: a.morale || 'steady', fatigue: a.fatigue || 0,
-        supply: a.supply == null ? 5 : a.supply,
+        pos: coord.slice(),
+        initialPos: coord,                 // 兜底后写回可解析坐标，避免下游再遇 null
+        posEstimated: !hasPos,
+        strength,
+        strengthEstimated: !strengthKnown,
+        type,
+        morale: a.morale || 'steady',
+        fatigue: finiteNum(a.fatigue, 0),
+        supply: a.supply == null ? 5 : finiteNum(a.supply, 5),
         lastSeen: {}, path: null, intentActive: a.intent || 'hold', reason: '初始意图',
       });
     });
@@ -357,7 +409,9 @@
       if (chokeNear && nd && nd.d < 20 && a.intent === 'ambush') { setIntent(a, 'ambush', chokeNear, '规则4：据关隘设伏'); return; }
       if (a.supply <= 0 && (a.noSupplyTurn || 0) >= 3) { setIntent(a, 'retreat', null, '规则5：断粮，撤退'); return; }
       const hg = T.high.find(h => cheb(a, h.r, h.c) <= 2);
-      if (hg && nd && nd.d < 12 && (a.intent === 'hold' || a.morale === 'wavering')) {
+      // 制高点据守只在敌未逼近时生效；敌在接敌半径内（≤20km）必须先接战，
+      // 否则高地密集时规则6会自锁成「双方据守、永不接敌」的僵死局面。
+      if (hg && nd && nd.d >= 20 && (a.intent === 'hold' || a.morale === 'wavering')) {
         setIntent(a, 'hold', { r: hg.r, c: hg.c }, '规则6：占制高点据守'); return;
       }
       if (nd && a.strength >= 3 * nd.army.strength && nd.d < 25) {
@@ -379,7 +433,7 @@
         }
         a.hunt = null;
       }
-      if (a.target) {
+      if (Array.isArray(a.target) && a.target.length === 2) {
         const tc = toCell(T.b, a.target[0], a.target[1], n);
         const d = cheb(a, tc.r, tc.c);
         if (d <= 1) {
@@ -431,8 +485,12 @@
     function combat(att, def, T) {
       const attPow = att.strength * (att.intentActive === 'ambush' ? 2 : 1) *
         ((att.type === 'cavalry' && def.type !== 'cavalry') ? 1.3 : 1);
-      const defPow = def.strength * (def.intentActive === 'hold' ? 1.3 : 1) *
-        (T.high.some(h => Math.hypot(h.r - def.r, h.c - def.c) <= 1) ? 1.5 : 1);
+      // 守方防御倍率（平衡修正·常数级）：原据守 ×1.3 与高地 ×1.5 几何叠乘最高 1.95×，
+      // 对等兵力下守方系统性偏强。此处只收窄常数并对乘积封顶：据守 1.3→1.2、高地 1.5→1.25，
+      // 两项乘积封顶 1.5，避免阵地与地形优势被二次放大；平方律主体与损耗系数不动。
+      const _holdM = def.intentActive === 'hold' ? 1.2 : 1;
+      const _highM = T.high.some(h => Math.hypot(h.r - def.r, h.c - def.c) <= 1) ? 1.25 : 1;
+      const defPow = def.strength * Math.min(1.5, _holdM * _highM);
       const ratio = (defPow * defPow) / (attPow * attPow + defPow * defPow || 1);
       // 兰彻斯特平方律给的是「这一战谁压过谁」，不是一次相遇就双双蒸发。
       // 按日战损耗系数折算，一次遭遇最多削去三成半，连续压迫才见分晓。
@@ -469,9 +527,12 @@
         if (tr.turn != null) ok = ok && turn >= tr.turn;
         if (tr.army) {
           const a = armies.find(x => x.id === tr.army);
-          if (!a) ok = false;
-          if (tr.strengthBelow != null) ok = ok && a.strength < tr.strengthBelow;
-          if (tr.moraleIs) ok = ok && a.morale === tr.moraleIs;
+          if (!a) {
+            ok = false;                       // 引用了不存在的军队：条件不成立，不取字段防崩
+          } else {
+            if (tr.strengthBelow != null) ok = ok && a.strength < tr.strengthBelow;
+            if (tr.moraleIs) ok = ok && a.morale === tr.moraleIs;
+          }
         }
         if (!ok) continue;
         ev.__done = true;
@@ -486,7 +547,7 @@
         if (ev.action === 'setIntent' && target) {
           target.intent = ev.value || 'hold';
           target.intentActive = target.intent;
-          if (ev.targetPos) target.target = ev.targetPos;
+          if (Array.isArray(ev.targetPos) && ev.targetPos.length === 2) target.target = ev.targetPos;
           target.path = null; target.hunt = null;
         }
         if (ev.action === 'supplyCut' && target) target.supply = 0;
@@ -513,13 +574,31 @@
           return { winner: side, type: 'rout', description: '敌军全线崩溃' };
         }
       }
-      if (v.type === 'escape' && tgt) {
-        const tc = toCell(T.b, tgt.target ? tgt.target[0] : tgt.pos[0], tgt.target ? tgt.target[1] : tgt.pos[1], n);
-        if (tgt.alive && Math.max(Math.abs(tc.r - tgt.r), Math.abs(tc.c - tgt.c)) <= 1) {
-          return { winner: tgt.side, type: 'escape', description: (tgt.name || '') + ' 突围成功' };
+      // 俘获：目标可指一名主将（军队 id/名），也可指被擒方阵营（side）。
+      // 只判「目标已被击破」，不编造具体俘获过程。
+      if (v.type === 'capture') {
+        const tArmy = v.target ? armies.find(a => a.id === v.target || a.name === v.target) : null;
+        const tSide = armies.some(a => a.side === v.target) ? v.target : null;
+        if (tArmy) {
+          if (!tArmy.alive) {
+            return { winner: v.side, type: 'capture', description: (tArmy.name || tArmy.id) + ' 被擒获' };
+          }
+        } else if (tSide) {
+          if (!armies.some(a => a.side === tSide && a.alive)) {
+            return { winner: v.side, type: 'capture', description: '已平定 ' + tSide };
+          }
         }
       }
-      if (v.type === 'reachPoint' && tgt) {
+      if (v.type === 'escape' && tgt) {
+        const anchor = Array.isArray(tgt.target) && tgt.target.length === 2 ? tgt.target : tgt.pos;
+        if (Array.isArray(anchor) && anchor.length === 2) {
+          const tc = toCell(T.b, anchor[0], anchor[1], n);
+          if (tgt.alive && Math.max(Math.abs(tc.r - tgt.r), Math.abs(tc.c - tgt.c)) <= 1) {
+            return { winner: tgt.side, type: 'escape', description: (tgt.name || '') + ' 突围成功' };
+          }
+        }
+      }
+      if (v.type === 'reachPoint' && tgt && Array.isArray(v.point) && v.point.length === 2) {
         const tc = toCell(T.b, v.point[0], v.point[1], n);
         if (tgt.alive && Math.max(Math.abs(tc.r - tgt.r), Math.abs(tc.c - tgt.c)) <= 1) {
           return { winner: tgt.side, type: 'reachPoint', description: '到达目标点' };
@@ -626,7 +705,7 @@
         if (!a) return false;
         a.intent = intent;
         a.intentActive = intent;
-        if (target) a.target = target;
+        if (Array.isArray(target) && target.length === 2) a.target = target;
         return true;
       },
     };

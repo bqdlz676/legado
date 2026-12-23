@@ -39,15 +39,16 @@ class RssArticleAdapterReuseTest {
 
     @Test
     fun `image changes use a full binding`() {
+        // D2 死壳批次：旧 RssArticlesFragment 内联 DiffUtil 回调随碎片下线，
+        // 契约收口到 BaseRssArticlesAdapter.diffCallback（适配器层保留同一载荷规则）。
         val source = readProjectFile(
-            "src/main/java/io/legado/app/ui/rss/article/RssArticlesFragment.kt"
+            "src/main/java/io/legado/app/ui/rss/article/BaseRssArticlesAdapter.kt"
         )
         val payloadStart = source.indexOf("override fun getChangePayload")
-        val payloadEnd = source.indexOf("}, true)", payloadStart)
-        require(payloadStart >= 0 && payloadEnd > payloadStart)
-        val payload = source.substring(payloadStart, payloadEnd)
+        require(payloadStart >= 0)
+        val payload = source.substring(payloadStart)
 
-        assertTrue(payload.contains("return if (oldItem.image != newItem.image) { null }"))
+        assertTrue(payload.contains("oldItem.image != newItem.image) null"))
         assertTrue(
             payload.indexOf("oldItem.image != newItem.image") <
                 payload.indexOf("oldItem.read != newItem.read")

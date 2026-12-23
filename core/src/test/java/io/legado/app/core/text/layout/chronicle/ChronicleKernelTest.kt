@@ -183,4 +183,47 @@ class ChronicleKernelTest {
         assertEquals(0.0, empty.maxResidual, 0.0)
         assertEquals(0, empty.coveredTermCount)
     }
+
+    // ⑫ 候名收口单一来源后，72 候与改造前逐字一致（两处异文旧版原字保留）。
+    @Test
+    fun houNames_matchPreExtractionTextVerbatim() {
+        // 红点：候名随上游归一被改字、候位串位、异文登记漏挂，逐字与非空断言会红。
+        val expected = listOf(
+            listOf("东风解冻", "蛰虫始振", "鱼陟负冰"),
+            listOf("獭祭鱼", "候雁北", "草木萌动"),
+            listOf("桃始华", "仓庚鸣", "鹰化为鸠"),
+            listOf("玄鸟至", "雷乃发声", "始电"),
+            listOf("桐始华", "田鼠化为鴽", "虹始见"),
+            listOf("萍始生", "鸣鸠拂其羽", "戴胜降于桑"),
+            listOf("蝼蝈鸣", "蚯蚓出", "王瓜生"),
+            listOf("苦菜秀", "靡草死", "麦秋至"),
+            listOf("螳螂生", "鵙始鸣", "反舌无声"),
+            listOf("鹿角解", "蜩始鸣", "半夏生"),
+            listOf("温风至", "蟋蟀居壁", "鹰始鸷"),
+            listOf("腐草为萤", "土润溽暑", "大雨时行"),
+            listOf("凉风至", "白露生", "寒蝉鸣"),
+            listOf("鹰乃祭鸟", "天地始肃", "禾乃登"),
+            listOf("鸿雁来", "玄鸟归", "群鸟养羞"),
+            listOf("雷始收声", "蛰虫坯户", "水始涸"),
+            listOf("鸿雁来宾", "雀入大水为蛤", "菊有黄华"),
+            listOf("豺乃祭兽", "草木黄落", "蛰虫咸俯"),
+            listOf("水始冰", "地始冻", "雉入大水为蜃"),
+            listOf("虹藏不见", "天气上升地气下降", "闭塞而成冬"),
+            listOf("鹖鴠不鸣", "虎始交", "荔挺出"),
+            listOf("蚯蚓结", "麋角解", "水泉动"),
+            listOf("雁北乡", "鹊始巢", "雉始雊"),
+            listOf("鸡始乳", "征鸟厉疾", "水泽腹坚"),
+        )
+        assertEquals(Terms.size, expected.size)
+        for (termIndex in expected.indices) {
+            for (houIndex in 0..2) {
+                val hou = houOf(termIndex, houIndex).hou!!
+                assertEquals(expected[termIndex][houIndex], hou.name)
+                assertEquals(expected[termIndex][houIndex], hou.label)
+                assertFalse(hou.unnamed)
+                assertEquals(houIndex * 5, hou.startOffset)
+                assertEquals((houIndex + 1) * 5, hou.endOffset)
+            }
+        }
+    }
 }

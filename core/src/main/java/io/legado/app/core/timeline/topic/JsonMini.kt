@@ -18,11 +18,13 @@ internal object JsonMini {
         return runCatching { Parser(text).readValue() }.getOrNull()
     }
 
-    /** 取对象视图：非对象返空表，调用侧不必先判类型。 */
-    fun obj(value: Any?): Map<String, Any?> = value as? Map<String, Any?> ?: emptyMap()
+    /** 取对象视图：非对象返空表；通配符收口，避免泛型 Map 未检取转换告警。 */
+    fun obj(value: Any?): Map<String, Any?> =
+        (value as? Map<*, *>)?.entries?.associate { it.key.toString() to it.value } ?: emptyMap()
 
-    /** 取数组视图：非数组返空表，调用侧不必先判类型。 */
-    fun arr(value: Any?): List<Any?> = value as? List<Any?> ?: emptyList()
+    /** 取数组视图：非数组返空表；通配符收口，避免泛型 List 未检取转换告警。 */
+    fun arr(value: Any?): List<Any?> =
+        (value as? List<*>)?.toList() ?: emptyList()
 
     /** 取字符串：非字符串返 null。 */
     fun str(value: Any?): String? = value as? String

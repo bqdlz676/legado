@@ -110,12 +110,13 @@ class TerrainHeightSamplerTest {
         assertEquals(2, result.grid.width)
         assertEquals(2, result.grid.height)
 
-        // 左上 0..15 均值 7.5，右上 16..31 均值 23.5，左下 32..47 均值 39.5，右下 48..63 均值 55.5。
+        // 空间 4×4 方阵分块：左上 (0..3,0..3) 均值 13.5，右上 (0..3,4..7) 均值 17.5，
+        // 左下 (4..7,0..3) 均值 45.5，右下 (4..7,4..7) 均值 49.5。
         val h = result.grid.heights
-        assertNear(7.5, h[0].toDouble())
-        assertNear(23.5, h[1].toDouble())
-        assertNear(39.5, h[2].toDouble())
-        assertNear(55.5, h[3].toDouble())
+        assertNear(13.5, h[0].toDouble())
+        assertNear(17.5, h[1].toDouble())
+        assertNear(45.5, h[2].toDouble())
+        assertNear(49.5, h[3].toDouble())
     }
 
     @Test
@@ -126,12 +127,13 @@ class TerrainHeightSamplerTest {
         assertEquals(2, result.grid.width)
         assertEquals(2, result.grid.height)
 
-        // 四块分别覆盖 0..63 / 64..127 / 128..191 / 192..255，均值 31.5 / 95.5 / 159.5 / 223.5。
+        // 空间 8×8 方阵分块：左上 (0..7,0..7) 均值 59.5，右上 (0..7,8..15) 均值 67.5，
+        // 左下 (8..15,0..7) 均值 187.5，右下 (8..15,8..15) 均值 195.5。
         val h = result.grid.heights
-        assertNear(31.5, h[0].toDouble())
-        assertNear(95.5, h[1].toDouble())
-        assertNear(159.5, h[2].toDouble())
-        assertNear(223.5, h[3].toDouble())
+        assertNear(59.5, h[0].toDouble())
+        assertNear(67.5, h[1].toDouble())
+        assertNear(187.5, h[2].toDouble())
+        assertNear(195.5, h[3].toDouble())
     }
 
     @Test

@@ -157,8 +157,8 @@ object ScriptVariantMapper {
     )
 
     private val TRAD_TO_SIMPLE_AMBIGUOUS: Map<Char, Char> = buildMap {
-        for (entry in SIMPLIFIED_AMBIGUOUS.values) {
-            for (candidate in entry.candidates) put(candidate, entry.default)
+        for ((simple, entry) in SIMPLIFIED_AMBIGUOUS) {
+            for (candidate in entry.candidates) put(candidate, simple)
         }
     }
 
@@ -228,6 +228,8 @@ object ScriptVariantMapper {
         if (length == 0) return emptySet()
         val covered = HashSet<Int>()
         for (span in spans) {
+            // 整段落在正文区间之外：非法区间直接过滤，不钳位到末位下标。
+            if (span.first >= length || span.last < 0) continue
             val start = span.first.coerceIn(0, length - 1)
             val end = span.last.coerceIn(0, length - 1)
             if (start > end) continue
@@ -269,7 +271,10 @@ object ScriptVariantMapper {
                     continue
                 }
                 val wordLen = matchWord(i)
-                if (wordLen > 0) continue
+                if (wordLen > 0) {
+                    i += wordLen
+                    continue
+                }
                 i = matchChar(i)
             }
             return outcome

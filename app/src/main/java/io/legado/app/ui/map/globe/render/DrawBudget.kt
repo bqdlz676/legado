@@ -6,7 +6,7 @@ import io.legado.app.ui.map.globe.mesh.LodLevel
 /**
  * draw call 预算核算（纯 JVM，切片 19 / 20 性能表）。
  *
- * 红线：手机端 ≤15 draw call；LOD0 ≤10，LOD1 ≤14，LOD2（战场高精）≤18。
+ * 红线：手机端 ≤15 draw call；LOD0 ≤10，LOD1 ≤14，LOD2 对齐总上限 ≤15（切片-19 §71）。
  * 渲染层每注册一个 pass 调 [add]，帧末 [exceeded] 检查是否超预算；
  * 超预算时降级策略是合并同材质 pass，而不是砍功能或留白。
  */

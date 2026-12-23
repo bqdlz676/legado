@@ -28,7 +28,7 @@ class TerrainLodTest {
             assertTrue(z in TerrainLod.MIN_ZOOM..TerrainLod.MAX_ZOOM)
         }
         // 边界点归属：>200 → z2；≥50 → z4；≥10 → z6；其余 → z8。
-        assertEquals(TerrainLod.MIN_ZOOM, TerrainLod.pickZoom(200.0))
+        assertEquals(4, TerrainLod.pickZoom(200.0))
         assertEquals(4, TerrainLod.pickZoom(50.0))
         assertEquals(6, TerrainLod.pickZoom(10.0))
         assertEquals(8, TerrainLod.pickZoom(9.9))

@@ -1,5 +1,6 @@
 package io.legado.app.help.gsyVideo
 
+import android.util.Log
 import android.graphics.Color
 import android.text.TextUtils
 import master.flame.danmaku.danmaku.model.AlphaValue
@@ -23,6 +24,7 @@ import java.util.Locale
 
 class BiliDanmukuParser : BaseDanmakuParser() {
     companion object {
+        private const val TAG = "BiliDanmukuParser"
         private const val TRUE_STRING = "true"
         init {
             System.setProperty("org.xml.sax.driver", "org.xmlpull.v1.sax2.Driver")
@@ -41,9 +43,9 @@ class BiliDanmukuParser : BaseDanmakuParser() {
                 xmlReader.parse(InputSource(source.data()))
                 return contentHandler.result
             } catch (e: SAXException) {
-                e.printStackTrace()
+                Log.e(TAG, "弹幕 XML 解析失败", e)
             } catch (e: IOException) {
-                e.printStackTrace()
+                Log.e(TAG, "弹幕数据读取失败", e)
             }
         }
 
@@ -75,7 +77,8 @@ class BiliDanmukuParser : BaseDanmakuParser() {
             qName: String?,
             attributes: Attributes
         ) {
-            var tagName: String = (if (localName.length != 0) localName else qName)!!
+            // 命名空间解析下 localName 可能为空、qName 可能为 null；XML 输入不可信，双缺时回落空串，不强解包。
+            var tagName: String = localName.ifEmpty { qName ?: "" }
             tagName = tagName.lowercase(Locale.getDefault()).trim { it <= ' ' }
             if (tagName == "d") {
                 // <d p="23.826000213623,1,25,16777215,1422201084,0,057075e9,757076900">我从未见过如此厚颜无耻之猴</d>
@@ -87,17 +90,17 @@ class BiliDanmukuParser : BaseDanmakuParser() {
                 // 5:弹幕池id
                 // 6:用户hash
                 // 7:弹幕id
-                val pValue = attributes.getValue("p")
-                // parse p value to danmaku
+                val pValue = attributes.getValue("p") ?: return
+                // parse p value to danmaku；弹幕 XML 来自网络/文件，字段缺失或非数字时丢弃本条，不强解包。
                 val values: Array<String?> =
                     pValue.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
-                if (values.size > 0) {
-                    val time = (values[0]!!.toFloat() * 1000).toLong() // 出现时间
-                    val type = values[1]!!.toInt() // 弹幕类型
-                    val textSize = values[2]!!.toFloat() // 字体大小
-                    val color =
-                        ((0x00000000ff000000L or values[3]!!.toLong()) and 0x00000000ffffffffL).toInt() // 颜色
-                    // int poolType = Integer.parseInt(values[5]); // 弹幕池类型（忽略
+                if (values.size >= 4) {
+                    val time = values[0]?.toFloatOrNull()?.let { (it * 1000).toLong() } ?: return
+                    val type = values[1]?.toIntOrNull() ?: return
+                    val textSize = values[2]?.toFloatOrNull() ?: return
+                    val color = values[3]?.toLongOrNull()?.let {
+                        ((0x00000000ff000000L or it) and 0x00000000ffffffffL).toInt()
+                    } ?: return
                     item = mContext.mDanmakuFactory.createDanmaku(type, mContext)
                     if (item != null) {
                         item!!.setTime(time)
@@ -114,7 +117,7 @@ class BiliDanmukuParser : BaseDanmakuParser() {
         override fun endElement(uri: String?, localName: String, qName: String?) {
             if (item != null && item!!.text != null) {
                 if (item!!.duration != null) {
-                    val tagName: String = (if (localName.length != 0) localName else qName)!!
+                    val tagName: String = localName.ifEmpty { qName ?: "" }
                     if (tagName.equals("d", ignoreCase = true)) {
                         item!!.setTimer(mTimer)
                         item!!.flags = mContext.mGlobalFlagValues
@@ -138,7 +141,6 @@ class BiliDanmukuParser : BaseDanmakuParser() {
                 if (item!!.getType() == BaseDanmaku.TYPE_SPECIAL && text.startsWith("[")
                     && text.endsWith("]")
                 ) {
-                    //text = text.substring(1, text.length() - 1);
                     var textArr: Array<String?>? = null //text.split(",", -1);
                     try {
                         val jsonArray = JSONArray(text)
@@ -147,7 +149,7 @@ class BiliDanmukuParser : BaseDanmakuParser() {
                             textArr[i] = jsonArray.getString(i)
                         }
                     } catch (e: JSONException) {
-                        e.printStackTrace()
+                        Log.e(TAG, "特殊弹幕 JSON 解析失败", e)
                     }
 
                     if (textArr == null || textArr.size < 5 || TextUtils.isEmpty(textArr[4])) {
@@ -155,19 +157,22 @@ class BiliDanmukuParser : BaseDanmakuParser() {
                         return
                     }
                     item!!.text = textArr[4]
-                    var beginX = textArr[0]!!.toFloat()
-                    var beginY = textArr[1]!!.toFloat()
+                    // 高级弹幕坐标来自解析后的 JSON；缺字段或非数字时丢弃本条，不强解包。
+                    val bx = textArr[0]?.toFloatOrNull() ?: run { item = null; return }
+                    val by = textArr[1]?.toFloatOrNull() ?: run { item = null; return }
+                    var beginX = bx
+                    var beginY = by
                     var endX = beginX
                     var endY = beginY
                     val alphaArr: Array<String?> =
-                        textArr[2]!!.split("-".toRegex()).dropLastWhile { it.isEmpty() }
-                            .toTypedArray()
-                    val beginAlpha = (AlphaValue.MAX * alphaArr[0]!!.toFloat()).toInt()
+                        textArr[2]?.split("-".toRegex())?.dropLastWhile { it.isEmpty() }
+                            ?.toTypedArray() ?: run { item = null; return }
+                    val beginAlpha = (AlphaValue.MAX * (alphaArr[0]?.toFloatOrNull() ?: 0f)).toInt()
                     var endAlpha = beginAlpha
                     if (alphaArr.size > 1) {
-                        endAlpha = (AlphaValue.MAX * alphaArr[1]!!.toFloat()).toInt()
+                        endAlpha = (AlphaValue.MAX * (alphaArr[1]?.toFloatOrNull() ?: 0f)).toInt()
                     }
-                    val alphaDuraion = (textArr[3]!!.toFloat() * 1000).toLong()
+                    val alphaDuraion = ((textArr[3]?.toFloatOrNull() ?: 0f) * 1000).toLong()
                     var translationDuration = alphaDuraion
                     var translationStartDelay: Long = 0
                     var rotateY = 0f
@@ -240,6 +245,8 @@ class BiliDanmukuParser : BaseDanmakuParser() {
                                     val pointArray: Array<String?> =
                                         pointStrArray[i]!!.split(",".toRegex())
                                             .dropLastWhile { it.isEmpty() }.toTypedArray()
+                                    // 路径点缺逗号只剩单段时第二坐标缺失，跳过该点，不拿空段强解包
+                                    if (pointArray.size < 2) continue
                                     points[i]!![0] = pointArray[0]!!.toFloat()
                                     points[i]!![1] = pointArray[1]!!.toFloat()
                                 }

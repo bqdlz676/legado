@@ -21,10 +21,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.contract.ComponentVisualState
 
 /**
@@ -184,17 +185,21 @@ private fun TimelineBody(
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 16.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                         fontWeight = FontWeight.SemiBold,
                     ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 androidx.compose.foundation.text.BasicText(
                     text = node.yearLabel,
                     style = TextStyle(
                         color = ComponentTokens.textSecondary,
                         fontSize = 13.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 node.regimes.forEach { row ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -210,8 +215,10 @@ private fun TimelineBody(
                             style = TextStyle(
                                 color = ComponentTokens.textSecondary,
                                 fontSize = 13.sp,
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = InkFonts.composeFamily,
                             ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                         Spacer(Modifier.width(10.dp))
                         androidx.compose.foundation.text.BasicText(
@@ -219,8 +226,10 @@ private fun TimelineBody(
                             style = TextStyle(
                                 color = ComponentTokens.textTertiary,
                                 fontSize = 12.sp,
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = InkFonts.composeFamily,
                             ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -243,7 +252,7 @@ private fun TimelineBody(
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
             TimelineArrow(
@@ -261,7 +270,15 @@ private fun TimelineArrow(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    val gesture = rememberInkGesture(enabled = enabled, onClick = onClick)
+    // J-7 通用触感：左右箭头轻击档；禁用态被手势闸拦下不触发。
+    val hapticCue = rememberHapticCueDispatcher()
+    val gesture = rememberInkGesture(
+        enabled = enabled,
+        onClick = {
+            hapticCue(HapticCue.TAP)
+            onClick()
+        },
+    )
     val tint = if (enabled) ComponentTokens.brandGold else ComponentTokens.textTertiary
     Box(
         Modifier

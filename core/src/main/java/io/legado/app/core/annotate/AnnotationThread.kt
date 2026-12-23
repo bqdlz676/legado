@@ -280,7 +280,10 @@ object AnnotationThread {
             if (adjacent) {
                 buffer += reply
             } else {
-                if (buffer.isNotEmpty()) segments += flushSegment(buffer)
+                if (buffer.isNotEmpty()) {
+                    segments += flushSegment(buffer)
+                    buffer.clear()
+                }
                 buffer += reply
             }
         }

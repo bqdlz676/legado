@@ -63,9 +63,9 @@ class DirectLinkUploadConfig : DialogFragment() {
         var compress by remember { mutableStateOf(initial.compress) }
 
         fun buildRule(): DirectLinkUpload.Rule? {
-            if (uploadUrl.isBlank()) { context.toastOnUi("上传Url不能为空"); return null }
-            if (downloadRule.isBlank()) { context.toastOnUi("下载Url规则不能为空"); return null }
-            if (summary.isBlank()) { context.toastOnUi("注释不能为空"); return null }
+            if (uploadUrl.isBlank()) { context.toastOnUi(R.string.upload_url_empty); return null }
+            if (downloadRule.isBlank()) { context.toastOnUi(R.string.download_url_rule_empty); return null }
+            if (summary.isBlank()) { context.toastOnUi(R.string.summary_empty); return null }
             val days = expiry.toIntOrNull()
             if (days == null || days !in 0..SourceSharePassphrase.MAX_EXPIRY_DAYS) {
                 context.toastOnUi(R.string.invalid_share_expiry_days); return null
@@ -106,7 +106,7 @@ class DirectLinkUploadConfig : DialogFragment() {
                             uploadUrl = rule.uploadUrl; downloadRule = rule.downloadUrlRule
                             summary = rule.summary; compress = rule.compress; expiry = rule.expiryDate.toString()
                         }
-                    }.onFailure { context.toastOnUi("剪贴板为空或格式不对") }
+                    }.onFailure { context.toastOnUi(R.string.clipboard_empty_format_invalid) }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {

@@ -2,8 +2,9 @@ package io.legado.app.ui.book.read.page.delegate
 
 import android.content.Context
 import android.graphics.Canvas
+import android.os.SystemClock
 import android.view.MotionEvent
-import android.view.animation.LinearInterpolator
+import android.view.animation.DecelerateInterpolator
 import android.widget.Scroller
 import androidx.annotation.CallSuper
 import com.google.android.material.snackbar.Snackbar
@@ -11,7 +12,11 @@ import io.legado.app.R
 import io.legado.app.ui.book.read.page.PageView
 import io.legado.app.ui.book.read.page.ReadView
 import io.legado.app.ui.book.read.page.entities.PageDirection
+import io.legado.app.ui.components.ComponentPalette
 import kotlin.math.abs
+
+/** A-17：按键 / 外设翻页统一节流窗（ms）；转发组件库单源 [ComponentPalette.PAGE_TURN_THROTTLE_MS]，与滚轮防抖同节奏。 */
+private val keyTurnThrottleMs: Long = ComponentPalette.PAGE_TURN_THROTTLE_MS.toLong()
 
 abstract class PageDelegate(protected val readView: ReadView) {
 
@@ -36,9 +41,14 @@ abstract class PageDelegate(protected val readView: ReadView) {
     protected var viewWidth: Int = readView.width
     protected var viewHeight: Int = readView.height
 
+    // A-1：减速插值（Decelerate 1.2f）替代线性匀速——翻页到位段收减速收敛，消除机械匀速手感；
+    // 曲率与组件库 pageTurnEasing 同向，不另立第二套缓动口径。
     protected val scroller: Scroller by lazy {
-        Scroller(readView.context, LinearInterpolator())
+        Scroller(readView.context, DecelerateInterpolator(1.2f))
     }
+
+    /** A-17：最近一次按键翻页时间戳（uptime ms），与 [keyTurnPage] 节流闸门配对。 */
+    private var lastKeyTurnMs: Long = 0L
 
     private val snackBar: Snackbar by lazy {
         Snackbar.make(readView, "", Snackbar.LENGTH_SHORT)
@@ -53,7 +63,7 @@ abstract class PageDelegate(protected val readView: ReadView) {
     var isRunning = false
     var isStarted = false
 
-    private var selectedOnDown = false
+    // 已删未用旧选区标记 selectedOnDown：选区按下态已由 ReadView 自持字段承载，本基类字段零读写。
 
     init {
         curPage.resetPageOffset()
@@ -120,7 +130,14 @@ abstract class PageDelegate(protected val readView: ReadView) {
     abstract fun prevPageByAnim(animationSpeed: Int)
 
     open fun keyTurnPage(direction: PageDirection) {
+        // A-17：动画 / fling 整定期间按键一律拒绝（不排队、不缓存），各翻页委托共用基类此入口，
+        // 拒绝策略全站一致；整定完成后由下方时间戳闸门放行下一次翻页。
         if (isRunning) return
+        // A-17：动画整定外再叠一层时间戳节流，音量键连点 / 长按重复与滚轮共用同一节奏，
+        // 避免 fling 未整定完成时叠翻多页；长按重复同样受本档限速（250ms 一档，快翻不迟钝、连发不连翻）。
+        val now = SystemClock.uptimeMillis()
+        if (now - lastKeyTurnMs < keyTurnThrottleMs) return
+        lastKeyTurnMs = now
         when (direction) {
             PageDirection.NEXT -> nextPageByAnim(100)
             PageDirection.PREV -> prevPageByAnim(100)

@@ -1,7 +1,7 @@
 {
   "schema": "artifact-seed/v1",
   "category": "vessel",
-  "count": 4,
+  "count": 8,
   "entries": [
     {
       "id": "vessel-houmuwu",
@@ -15,7 +15,9 @@
       ],
       "source": "殷墟出土器；《金石录》体例著录",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "vessel-siyang"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -31,7 +33,9 @@
       ],
       "source": "出土器铭文；《金石录》(赵明诚)体例著录",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "vessel-maogong"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -47,7 +51,9 @@
       ],
       "source": "出土器铭文；《金石录》(赵明诚)体例著录",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "vessel-sanshi"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -63,7 +69,77 @@
       ],
       "source": "宁乡出土器；《金石录》体例著录",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "vessel-houmuwu"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "vessel-sanshi",
+      "name": "散氏盘",
+      "type": "vessel",
+      "headline": "散氏盘 · 礼器",
+      "body": "西周厉王时青铜盘，铭文记散、夨两国土地契约，乾隆年间出土于凤翔。",
+      "detail": "散氏盘（矢人盘）为西周晚期青铜盘，腹内铭文三百五十余字，记散国与夨国勘定田界之事，是研究西周土地制度的第一手材料。种子释义为公版出土器名辑录合成口径。",
+      "aliases": [
+        "矢人盘"
+      ],
+      "source": "出土器铭文；《金石录》(赵明诚)体例著录",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "vessel-dayu"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "vessel-lianhe",
+      "name": "莲鹤方壶",
+      "type": "vessel",
+      "headline": "莲鹤方壶 · 礼器",
+      "body": "春秋中期青铜方壶，1923 年新郑李家楼出土，冠盖立鹤。",
+      "detail": "莲鹤方壶为春秋郑国青铜器，壶盖双层莲瓣中立一展翅鹤，郭沫若称其「时代精神之象征」；一对分藏故宫博物院与河南博物院。种子释义为公版出土器名辑录合成口径。",
+      "aliases": [
+        "莲鹤壶"
+      ],
+      "source": "新郑出土器；《金石录》体例著录",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "vessel-siyang"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "vessel-dake",
+      "name": "大克鼎",
+      "type": "vessel",
+      "headline": "大克鼎 · 礼器",
+      "body": "西周孝王时青铜鼎，清光绪年间陕西扶风出土，铭文记册命克，今藏上海博物馆。",
+      "detail": "大克鼎为西周孝王时青铜鼎，清光绪年间陕西扶风出土，铭文记周王册命善夫克之事；今藏上海博物馆。种子释义为公版古籍辑录合成口径。",
+      "aliases": [],
+      "source": "出土器铭文；《金石录》体例著录",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "vessel-maogong"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "vessel-hezun",
+      "name": "何尊",
+      "type": "vessel",
+      "headline": "何尊 · 礼器",
+      "body": "西周早期青铜尊，1963 年宝鸡出土，铭文有「宅兹中国」四字。",
+      "detail": "何尊为西周早期青铜尊，1963 年陕西宝鸡出土，内底铭文有「宅兹中国」四字，为「中国」一词最早见诸金文之一。种子释义为公版古籍辑录合成口径。",
+      "aliases": [],
+      "source": "出土器铭文；《金石录》体例著录",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "vessel-siyang"
+      ],
       "longitude": null,
       "latitude": null
     }

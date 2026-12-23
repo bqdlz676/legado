@@ -29,10 +29,16 @@ data class SwitchRow(
     val onChange: ((Boolean) -> Unit)? = null,
 ) : SettingRow
 
-/** 取值行：右侧显示 [summary] 或当前值，点击触发 [onClick]（弹数字盘 / 文本框 / 选择器 / 跳转）。 */
+/**
+ * 取值行：左侧 [title] + [summary] 副标题说明；右侧 [value] 为当前取值（可空）。
+ * 点击触发 [onClick]（弹数字盘 / 文本框 / 选择器 / 跳转）。
+ * 〔B-8 口径〕说明与取值语义分离：副标题不再作为右侧取值重复渲染；右侧仅在 [value] 非空时挂取值文字与箭头。
+ */
 data class ValueRow(
     val title: String,
     val summary: String? = null,
+    /** 右侧当前取值；null = 无取值（纯说明 / 跳转行），右侧不挂取值文字。 */
+    val value: String? = null,
     val key: String? = null,
     val enabled: Boolean = true,
     val danger: Boolean = false,

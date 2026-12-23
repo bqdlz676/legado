@@ -56,16 +56,23 @@ class ReadStyleLineSpacingTest {
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-        val layout = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayout.kt"
-        ).readText().lines()
-            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
+        val layout = layoutSource()
 
         assertTrue(provider.contains("lineSpacingExtra = ReadBookConfig.lineSpacingExtra / 10f"))
         assertTrue(layout.contains("durY += lineHeight * lineSpacingExtra"))
         assertTrue(layout.contains("val lineHeight = lineHeights[lineIndex]"))
         assertTrue(layout.contains("durY += lineHeight * lineSpacing"))
+    }
+
+    private fun layoutSource(): String = listOf(
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayout.kt",
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutCommon.kt",
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutHtmlStrategy.kt",
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutTextStrategy.kt",
+    ).joinToString("\n") { path ->
+        projectFile(path).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
     }
 
     private fun projectFile(pathInApp: String): File {

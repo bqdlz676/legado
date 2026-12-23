@@ -71,7 +71,8 @@ class AnomalyWitnessJudgeTest {
         assertEquals(1.0, sep.observed!!, 1.0e-9)
         assertEquals(Contract.COR_SEPARATION_COMMON_DEG, sep.thresholdDeg!!, 1.0e-9)
         assertEquals(CriterionState.MET, sep.state)
-        assertEquals(3, r.evidences.count { it.state != CriterionState.SOFT_MISSING })
+        // 观测点给定即记 MET（非软缺），连同三条硬判据共 4 条计入非软缺计数。
+        assertEquals(4, r.evidences.count { it.state != CriterionState.SOFT_MISSING })
     }
 
     @Test
@@ -113,9 +114,10 @@ class AnomalyWitnessJudgeTest {
             daysToStation = 10.0, angles = mapOf(Contract.BODY_XINSU to 12.0))
         val r = refuted(AnomalyWitnessJudge.judge(
             request(AnomalyKind.MARS_RETROGRADE_COR, listOf(mars, body(Contract.BODY_XINSU, 58.0)))))
-        assertEquals("mars-xinsu-separation", r.nearestMiss.criterionKey)
+        // nearestMiss 取差值最差（margin 最负）的未满足判据：黄经带赤字 -55.71 大于角距赤字 -7。
+        assertEquals("mars-in-xinsu-band", r.nearestMiss.criterionKey)
         assertTrue(r.nearestMiss.gapDeg!! < 0.0)
-        assertEquals(5.0 - 12.0, r.nearestMiss.gapDeg!!, 1.0e-9)
+        assertEquals(Contract.XINSU_BAND_END_DEG - 120.0, r.nearestMiss.gapDeg!!, 1.0e-9)
     }
 
     @Test

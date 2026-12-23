@@ -438,8 +438,8 @@ object PlateBlockMeter {
             rawH = FALLBACK_PLATE_HEIGHT_CELLS
             reason = stronger(reason, EstimateReason.SIZE_MISSING)
         } else {
-            rawW = pw!!.toFloat() / bodyPx
-            rawH = ph!!.toFloat() / bodyPx
+            rawW = pw.toFloat() / bodyPx
+            rawH = ph.toFloat() / bodyPx
             // ⑤ 极端比例夹取：长边 / 短边超阈值时压回 16:1 可读带，标 EXTREME_RATIO。
             val ratio = max(rawW, rawH) / min(rawW, rawH)
             if (ratio > EXTREME_RATIO + SQUEEZE_EPSILON) {

@@ -17,9 +17,10 @@ class UrlOptionDialogContractTest {
 
     @Test
     fun `request and response scripts use their matching setters`() {
-        assertTrue(source.contains("urlOption.setJs(binding.editJs.text.toString())"))
-        assertTrue(source.contains("urlOption.setBodyJs(binding.editBodyJs.text.toString())"))
-        assertFalse(source.contains("urlOption.setJs(binding.editBodyJs.text.toString())"))
+        // 旧 binding.editJs / editBodyJs 链已由 UrlOptionState 快照取代；锚点校验 js / bodyJs 状态字段各归其 setter，无交叉接线。
+        assertTrue(source.contains("setJs(current.js)"))
+        assertTrue(source.contains("setBodyJs(current.bodyJs)"))
+        assertFalse(source.contains("setJs(current.bodyJs)"))
     }
 
     private fun projectFile(pathInApp: String): File {

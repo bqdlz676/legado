@@ -141,9 +141,12 @@ class ShelfOverlaySearchTest {
         assertTrue("Finish 是唯一的收口来源", finished.paging is SearchPagingState.Idle)
     }
 
-    // 5.【兜底回证，非主锁】源码文本检查：浮层复用既有历史面板与结果列表单源；书架包不得
+    // 5.【兜底回证，非主锁】源码文本检查：四档正文复用既有历史面板与结果列表单源；书架包不得
     //    复制热门三元回落词表；结果列不得保留 260dp 硬限高。组件族归属的结构主锁在
     //    ShelfOverlayBodyBehaviorTest 的 sharedComponents 注册表断言；本子串匹配仅兜底。
+    //    〔迁移留档〕正文面板 / 列表构件调用点由 BookshelfScreen.kt 迁入搜索包
+    //    SearchPageScreen.kt（四档正文壳），本子串断言随之改读壳文件；宿主文件仍锁
+    //    「不复制词表 / 不限高」两条。
     @Test
     fun `overlay reuses shared search stack without copied fallback or height cap`() {
         val screen = File(
@@ -152,9 +155,15 @@ class ShelfOverlaySearchTest {
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
+        val shell = File(
+            javaRoot,
+            "io/legado/app/ui/main/search/SearchPageScreen.kt",
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
-        assertTrue("浮层历史/热门面板必须复用 SearchHistoryPanel", screen.contains("SearchHistoryPanel("))
-        assertTrue("浮层结果列表必须复用 SearchResultList", screen.contains("SearchResultList("))
+        assertTrue("四档正文历史/热门面板必须复用 SearchHistoryPanel", shell.contains("SearchHistoryPanel("))
+        assertTrue("四档正文结果列表必须复用 SearchResultList", shell.contains("SearchResultList("))
         assertFalse("浮层不得复制精选兜底词表 SEED_KEYS", screen.contains("SEED_KEYS"))
         assertFalse("结果列不得保留 260dp 硬限高", screen.contains("260.dp"))
 

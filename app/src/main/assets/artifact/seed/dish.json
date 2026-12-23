@@ -1,7 +1,7 @@
 {
   "schema": "artifact-seed/v1",
   "category": "dish",
-  "count": 4,
+  "count": 8,
   "entries": [
     {
       "id": "dish-bazhen",
@@ -15,7 +15,9 @@
       ],
       "source": "《周礼·天官》；《礼记·内则》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "dish-paotun"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -32,7 +34,9 @@
       ],
       "source": "《世说新语·识鉴》；《齐民要术》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "dish-yukuai"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -48,7 +52,9 @@
       ],
       "source": "《礼记·内则》；《齐民要术》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "dish-bazhen"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -65,7 +71,84 @@
       ],
       "source": "《诗经·小雅·六月》；《齐民要术》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "dish-chunghuailu"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "dish-botuo",
+      "name": "馎饦",
+      "type": "dish",
+      "headline": "馎饦 · 名食",
+      "body": "《齐民要术·饼法》记馎饦制法：溲面搓如指大，按令极薄，煮之。",
+      "detail": "馎饦为北朝至唐宋流行的水煮面食，形近今之面片；《齐民要术》详记其和面、按薄、下汤工序。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "䬪饦",
+        "面片"
+      ],
+      "source": "《齐民要术·饼法》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "dish-huntun"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "dish-wuhouqing",
+      "name": "五侯鲭",
+      "type": "dish",
+      "headline": "五侯鲭 · 名食",
+      "body": "《西京杂记》载娄护合五侯所馈珍膳为一鲭，世称五侯鲭。",
+      "detail": "五侯鲭为汉代名馔，娄护以五侯各自所赠肴膳合烩一器，味兼五家；后世以「五侯鲭」喻杂合众味之珍。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "五侯鲭鱼"
+      ],
+      "source": "《西京杂记》；《齐民要术》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "dish-bazhen"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "dish-huntun",
+      "name": "馄饨",
+      "type": "dish",
+      "headline": "馄饨 · 名食",
+      "body": "宋《东京梦华录》《武林旧事》记市食有馄饨，冬至尤重。",
+      "detail": "馄饨为薄面裹馅汤煮之食，形制近今之云吞；宋时市肆通行，冬至食馄饨之俗见于岁时记。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "云吞",
+        "抄手"
+      ],
+      "source": "《东京梦华录》；《武林旧事》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "dish-botuo"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "dish-hanju",
+      "name": "寒具",
+      "type": "dish",
+      "headline": "寒具 · 名食",
+      "body": "《齐民要术·饼法》记「环饼」，即寒食节所食寒具。",
+      "detail": "寒具为油炸环状面食，可久贮，寒食禁火时用以代餐；《齐民要术》作环饼，后世亦称馓子。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "环饼",
+        "馓子"
+      ],
+      "source": "《齐民要术·饼法》；《荆楚岁时记》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "dish-huntun"
+      ],
       "longitude": null,
       "latitude": null
     }

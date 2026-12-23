@@ -10,6 +10,7 @@ import io.legado.app.core.export.ExportPlanner.ExportPlanResult.MissingBookTitle
 import io.legado.app.core.export.ExportPlanner.ExportPlanResult.OverflowRejected
 import io.legado.app.core.export.ExportPlanner.ExportPlanResult.Planned
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 /**
@@ -114,15 +115,16 @@ class ExportPlannerTest {
 
     @Test
     fun `重名段自动加序号后缀`() {
-        // 红点：重名未加序导致两个文件名相同，或后缀格式不是 (2)，文件名相等性断言会红。
+        // 红点：段序进文件名后两条同名章主干天然去重，不应再触发 (2) 后缀或重名加序留痕。
         val chapters = listOf(chapter("同章", 100), chapter("同章", 100))
         val result = ExportPlanner.plan(ExportMode.PerChapter, "左传", chapters)
         val planned = result as Planned
         val names = planned.segments.map { it.fileName }
         assertEquals(2, names.size)
         assertEquals(false, names[0] == names[1])
-        assertEquals(true, names[1].contains("(2)"))
-        assertEquals(true, planned.notes.any { it.contains("重名加序") })
+        // 段序进文件名：两条同名章的主干名已按段序区分，不触发重名加序后缀。
+        assertFalse(names[1].contains("(2)"))
+        assertFalse(planned.notes.any { it.contains("重名加序") })
     }
 
     @Test

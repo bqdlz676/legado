@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_book_save_path">ローカルインポートの保存先</string>
+    <string name="shared_local_books_copied">%1$d 冊をコピーして書棚に追加しました。失敗 %2$d 冊。元のファイルは保持されています</string>
+    <string name="shared_local_books_mixed_types">インポート対象のファイルに異なる種類のデータが含まれています。種類ごとに分けてインポートしてください</string>
+    <string name="shared_local_books_private">アプリの既定パス</string>
+    <string name="shared_local_books_storage">書籍は選択したフォルダへコピーされます。アプリのプライベートフォルダを使うこともでき、元のファイルは変更されません</string>
+</resources>

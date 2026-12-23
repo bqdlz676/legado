@@ -56,7 +56,6 @@ public class AndroidZipEntry implements ZipConstants, Cloneable {
      * @throws IllegalArgumentException when name is bigger then 65535 chars.
      */
     public AndroidZipEntry(String name, int nameLen) {
-        //int length = name.length();
         this.nameLen = nameLen;
         if (nameLen > 65535)
             throw new IllegalArgumentException("name length is " + nameLen);

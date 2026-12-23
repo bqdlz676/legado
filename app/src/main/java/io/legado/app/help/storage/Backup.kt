@@ -2,7 +2,9 @@ package io.legado.app.help.storage
 
 import android.content.Context
 import android.net.Uri
+import android.provider.DocumentsContract
 import androidx.core.net.toUri
+import androidx.core.util.AtomicFile
 import androidx.documentfile.provider.DocumentFile
 import io.legado.app.R
 import io.legado.app.constant.AppLog
@@ -41,7 +43,6 @@ import kotlinx.coroutines.withContext
 import splitties.init.appCtx
 import java.io.File
 import java.io.FileInputStream
-import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -83,7 +84,13 @@ internal fun selectedBackupFileNames(isEnabled: (String) -> Boolean): List<Strin
             )
         }
         if (isEnabled(BackupConfig.historyContentKey)) {
-            addAll(listOf("readRecord.json", "searchHistory.json"))
+            addAll(
+                listOf(
+                    "readRecord.json",
+                    "searchHistory.json",
+                    "readDailyRecords.json",
+                )
+            )
         }
         if (isEnabled(BackupConfig.settingContentKey)) {
             addAll(
@@ -320,6 +327,11 @@ object Backup {
             prepareReadRecordBackup(appDb.readRecordDao.all, appCtx.externalFiles, File(backupPath), includeReadRecordCovers),
             "readRecord.json", backupPath,
         )
+        // 逐日明细（X117）：与阅读进度同组落包；漏备即用户数据丢失，宁可随组多备。
+        writeListToJson(
+            appDb.readDailyRecordDao.all(),
+            "readDailyRecords.json", backupPath,
+        )
         writeListToJson(appDb.searchKeywordDao.all, "searchHistory.json", backupPath)
         writeListToJson(appDb.ruleSubDao.all, "sourceSub.json", backupPath)
         writeListToJson(appDb.txtTocRuleDao.all, "txtTocRule.json", backupPath)
@@ -518,27 +530,61 @@ object Backup {
     @Throws(Exception::class)
     @Suppress("SameParameterValue")
     private fun copyBackup(source: File, context: Context, uri: Uri, fileName: String) {
-        val treeDoc = DocumentFile.fromTreeUri(context, uri)!!
-        treeDoc.findFile(fileName)?.delete()
-        val fileDoc = treeDoc.createFile("", fileName)
-            ?: throw NoStackTraceException("创建文件失败")
-        val outputS = fileDoc.openOutputStream()
-            ?: throw NoStackTraceException("打开OutputStream失败")
-        outputS.use {
-            FileInputStream(source).use { inputS ->
-                inputS.copyTo(outputS)
+        val treeDoc = DocumentFile.fromTreeUri(context, uri)
+            ?: throw NoStackTraceException("存储位置无效")
+        // 先写同树临时条目，校验非零后再替换目标；失败只清临时件，旧备份保持不动。
+        val pendingName = ".$fileName.pending"
+        treeDoc.findFile(pendingName)?.delete()
+        val pendingDoc = treeDoc.createFile("", pendingName)
+            ?: throw NoStackTraceException("创建临时备份文件失败")
+        try {
+            val outputS = pendingDoc.openOutputStream()
+                ?: throw NoStackTraceException("打开OutputStream失败")
+            outputS.use {
+                FileInputStream(source).use { inputS ->
+                    inputS.copyTo(it)
+                }
             }
+            check(pendingDoc.length() > 0) { "备份包为空: $fileName" }
+            val targetDoc = treeDoc.findFile(fileName)
+            if (targetDoc == null) {
+                DocumentsContract.renameDocument(
+                    appCtx.contentResolver, pendingDoc.uri, fileName
+                ) ?: throw NoStackTraceException("重命名临时备份文件失败")
+            } else {
+                // 旧目标存在：临时件拷到目标流；Provider 覆盖语义不一，真机回归同名覆盖路径。
+                val targetOut = appCtx.contentResolver.openOutputStream(targetDoc.uri)
+                    ?: throw NoStackTraceException("打开目标OutputStream失败")
+                targetOut.use {
+                    val pendingIn = appCtx.contentResolver.openInputStream(pendingDoc.uri)
+                        ?: throw NoStackTraceException("打开临时备份InputStream失败")
+                    pendingIn.use { it.copyTo(targetOut) }
+                }
+                treeDoc.findFile(pendingName)?.delete()
+            }
+        } catch (error: Throwable) {
+            treeDoc.findFile(pendingName)?.delete()
+            throw error
         }
     }
 
     @Throws(Exception::class)
     @Suppress("SameParameterValue")
     private fun copyBackup(source: File, rootFile: File, fileName: String) {
-        FileInputStream(source).use { inputS ->
-            val file = FileUtils.createFileIfNotExist(rootFile, fileName)
-            FileOutputStream(file).use { outputS ->
-                inputS.copyTo(outputS)
+        val target = File(rootFile, fileName)
+        // AtomicFile 先把旧件留作备份，流式写完校验非零再激活；失败回滚旧件，避免先删后写丢包。
+        val atomicFile = AtomicFile(target)
+        val targetOut = atomicFile.startWrite()
+        try {
+            FileInputStream(source).use { inputS ->
+                inputS.copyTo(targetOut)
             }
+            targetOut.flush()
+            check(target.length() > 0) { "备份包为空: $fileName" }
+            atomicFile.finishWrite(targetOut)
+        } catch (error: Throwable) {
+            atomicFile.failWrite(targetOut)
+            throw error
         }
     }
 

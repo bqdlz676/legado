@@ -13,9 +13,9 @@
   },
   {
    "city": "波恩",
-   "lon": null,
-   "lat": null,
-   "coordSource": "S1",
+   "lon": 7.09549,
+   "lat": 50.73438,
+   "coordSource": "S7",
    "verified": true
   },
   {
@@ -69,23 +69,30 @@
   },
   {
    "city": "维也纳",
-   "lon": 16.37,
-   "lat": 48.21,
-   "coordSource": "S3",
-   "verified": false
+   "lon": 16.37208,
+   "lat": 48.20849,
+   "coordSource": "S7",
+   "verified": true
   },
   {
    "city": "布拉格",
-   "lon": 14.44,
-   "lat": 50.08,
-   "coordSource": "S3",
-   "verified": false
+   "lon": 14.42076,
+   "lat": 50.08804,
+   "coordSource": "S7",
+   "verified": true
   },
   {
    "city": "汉堡",
    "lon": 9.99,
    "lat": 53.55,
    "coordSource": "S3",
+   "verified": true
+  },
+  {
+   "city": "芝加哥",
+   "lon": -87.65005,
+   "lat": 41.85003,
+   "coordSource": "S7",
    "verified": true
   }
  ],
@@ -97,8 +104,8 @@
    "to_city": "波恩",
    "from_lon": 6.6414,
    "from_lat": 49.7567,
-   "to_lon": null,
-   "to_lat": null,
+   "to_lon": 7.09549,
+   "to_lat": 50.73438,
    "year": 1835,
    "month": 10,
    "reason": "求学",
@@ -111,8 +118,8 @@
    "person": "marx",
    "from_city": "波恩",
    "to_city": "柏林",
-   "from_lon": null,
-   "from_lat": null,
+   "from_lon": 7.09549,
+   "from_lat": 50.73438,
    "to_lon": 13.405,
    "to_lat": 52.52,
    "year": 1836,
@@ -145,8 +152,8 @@
    "to_city": "波恩",
    "from_lon": 11.5861,
    "from_lat": 50.9272,
-   "to_lon": null,
-   "to_lat": null,
+   "to_lon": 7.09549,
+   "to_lat": 50.73438,
    "year": 1841,
    "month": null,
    "reason": "迁居",
@@ -159,8 +166,8 @@
    "person": "marx",
    "from_city": "波恩",
    "to_city": "科隆",
-   "from_lon": null,
-   "from_lat": null,
+   "from_lon": 7.09549,
+   "from_lat": 50.73438,
    "to_lon": 6.9528,
    "to_lat": 50.9364,
    "year": 1842,

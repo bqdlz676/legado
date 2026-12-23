@@ -164,7 +164,9 @@ class CrashHandler(val context: Context) : Thread.UncaughtExceptionHandler {
                 val fileDoc = FileDoc.fromUri(uri, true)
                 fileDoc.createFileIfNotExist(fileName, "crash")
                     .writeText(crashLog)
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                // 备份目录写失败不阻断下方 externalCacheDir 兜底；补一条留痕，避免异常原因被静默吞掉。
+                AppLog.put("崩溃日志写入备份目录失败", e)
             }
             kotlin.runCatching {
                 appCtx.externalCacheDir?.let { rootFile ->

@@ -91,7 +91,9 @@ class SatelliteSkyViewTest {
 
     @Test
     fun `missing sensor observer falls back to manual without crashing`() {
-        val broken = Observer.of(20.0, 30.0, 0.0, 0L, Double.NaN, Double.NaN, 0.0, ObserverSource.SENSOR)
+        // 直接构造原始快照：Observer.of 会先把非有限姿态收口成 0，
+        // 缺传感器信号要在兜底层被识别，故绕过规范化工厂保留 NaN。
+        val broken = Observer(20.0, 30.0, 0.0, 0L, Double.NaN, Double.NaN, 0.0, ObserverSource.SENSOR)
         val snapshot = skyView().project(broken, 0L)
         assertEquals(6, snapshot.satellites.size)
         assertEquals(ObserverSource.MANUAL, snapshot.observer.source)

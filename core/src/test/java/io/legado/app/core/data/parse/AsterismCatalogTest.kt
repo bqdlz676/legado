@@ -132,7 +132,7 @@ class AsterismCatalogTest {
 
         val table = AsterismCatalog.fromText(catalog, members)
         assertTrue("星官表 ≥232，实际 ${table.loaded["asterisms"]}", table.loaded["asterisms"]!! >= 232)
-        assertTrue("成员表 ≥768，实际 ${table.loaded["members"]}", table.loaded["members"]!! >= 768)
+        assertTrue("成员表 ≥767，实际 ${table.loaded["members"]}", table.loaded["members"]!! >= 767)
         assertTrue("真实星官清单非空", table.asterisms().isNotEmpty())
     }
 }

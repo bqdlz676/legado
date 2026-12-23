@@ -4,12 +4,21 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import io.legado.app.constant.BookType
+import io.legado.app.data.appDb
 import io.legado.app.data.entities.BaseSource
+import io.legado.app.data.entities.Book
+import io.legado.app.data.entities.BookChapter
 import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.CacheManager
+import io.legado.app.help.JsExtensions
 import io.legado.app.help.coroutine.Coroutine
+import io.legado.app.model.AudioPlay
+import io.legado.app.model.ReadBook
+import io.legado.app.model.VideoPlay
+import io.legado.app.model.analyzeRule.AnalyzeRule
+import io.legado.app.model.analyzeRule.AnalyzeRule.Companion.setChapter
 import io.legado.app.model.analyzeRule.AnalyzeRule.Companion.setCoroutineContext
-import io.legado.app.ui.rss.read.RssJsExtensions
 import io.legado.app.utils.GSON
 import io.legado.app.utils.fromJsonObject
 import java.lang.ref.WeakReference
@@ -22,11 +31,47 @@ class WebJsExtensions(
     source: BaseSource,
     activity: AppCompatActivity?,
     webView: WebView,
-    bookType: Int = 0,
+    private val bookType: Int = 0,
     callback: Callback? = null,
     private val navigationContext: CoroutineContext = EmptyCoroutineContext,
-): RssJsExtensions(activity, source, bookType) {
+) : JsExtensions {
     override fun getSourceNavigationContext(): CoroutineContext = navigationContext
+
+    // ── 最小实现：源 / 活动弱引用与 AnalyzeRule 上下文（原经 RssJsExtensions 基类提供，
+    // 剥离继承后在此本地补齐，JS 扩展能力不丢） ──
+    private val sourceRef: WeakReference<BaseSource?> = WeakReference(source)
+    private val activityRef: WeakReference<AppCompatActivity?> = WeakReference(activity)
+
+    override fun getSource(): BaseSource? = sourceRef.get()
+    override fun getTag(): String? = getSource()?.getTag()
+
+    private val bookAndChapter by lazy {
+        var book: Book? = null
+        var chapter: BookChapter? = null
+        when (bookType) {
+            BookType.text -> {
+                book = ReadBook.book?.also {
+                    chapter = appDb.bookChapterDao.getChapter(it.bookUrl, ReadBook.durChapterIndex)
+                }
+            }
+
+            BookType.audio -> {
+                book = AudioPlay.book
+                chapter = AudioPlay.durChapter
+            }
+
+            BookType.video -> {
+                book = VideoPlay.book
+                chapter = VideoPlay.chapter
+            }
+        }
+        Pair(book, chapter)
+    }
+
+    private val analyzeRule by lazy {
+        AnalyzeRule(bookAndChapter.first, source = getSource()).setChapter(bookAndChapter.second)
+    }
+
     private val callbackRef: WeakReference<Callback> = WeakReference(callback)
     private val webViewRef: WeakReference<WebView?> = WeakReference(webView)
     private var lastForwardedConfig: String? = null
@@ -168,51 +213,51 @@ class WebJsExtensions(
     }
     @JavascriptInterface
     fun toast(msg: String?) {
-        super.toast(msg)
+        super<JsExtensions>.toast(msg)
     }
     @JavascriptInterface
     fun longToast(msg: String?) {
-        super.longToast(msg)
+        super<JsExtensions>.longToast(msg)
     }
     @JavascriptInterface
     fun log(msg: String?): String {
-        return super.log(msg).toString()
+        return super<JsExtensions>.log(msg).toString()
     }
     @JavascriptInterface
     @JvmOverloads
     fun ajax(url: String, callTimeout: Int = 9000): String? {
-        return super.ajax(url, callTimeout.toLong())
+        return super<JsExtensions>.ajax(url, callTimeout.toLong())
     }
     @JavascriptInterface
     @JvmOverloads
     fun connect(urlStr: String, header: String? = null, callTimeout: Int? = 9000): String {
-        return super.connect(urlStr, header, callTimeout?.toLong()).toString()
+        return super<JsExtensions>.connect(urlStr, header, callTimeout?.toLong()).toString()
     }
     @JavascriptInterface
     @JvmOverloads
     fun get(urlStr: String, header: String, timeout: Int? = 9000): String {
         val headers = GSON.fromJsonObject<Map<String, String>>(header).getOrNull() ?: emptyMap()
-        return super.get(urlStr, headers, timeout).body()
+        return super<JsExtensions>.get(urlStr, headers, timeout).body()
     }
     @JavascriptInterface
     @JvmOverloads
     fun post(urlStr: String, body: String, header: String, timeout: Int? = 9000): String {
         val headers = GSON.fromJsonObject<Map<String, String>>(header).getOrNull() ?: emptyMap()
-        return super.post(urlStr, body, headers, timeout).body()
+        return super<JsExtensions>.post(urlStr, body, headers, timeout).body()
     }
     @JavascriptInterface
     @JvmOverloads
     fun head(urlStr: String, header: String, timeout: Int? = 9000): String {
         val headers = GSON.fromJsonObject<Map<String, String>>(header).getOrNull() ?: emptyMap()
-        return GSON.toJson(super.head(urlStr, headers, timeout).headers())
+        return GSON.toJson(super<JsExtensions>.head(urlStr, headers, timeout).headers())
     }
     @JavascriptInterface
     fun getStringList(rule: String?, mContent: String? = null, isUrl: Boolean = false): List<String>? {
-        return super.getStringList(rule, mContent, isUrl)
+        return analyzeRule.getStringList(rule, mContent, isUrl)
     }
     @JavascriptInterface
     fun getString(ruleStr: String?, mContent: String? = null, isUrl: Boolean = false): String {
-        return super.getString(ruleStr, mContent, isUrl)
+        return analyzeRule.getString(ruleStr, mContent, isUrl)
     }
 
     companion object{

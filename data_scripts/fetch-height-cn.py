@@ -36,7 +36,7 @@ WORLD = tc.WORLD_ROOT
 DATE = datetime.now(timezone(timedelta(hours=8))).strftime("%Y%m%d")
 SNAP = tc.CACHE_ROOT / f"terrarium-{DATE}" / "china"
 CN_LEVELS = [7, 8, 9]
-# 内置 / 按需分档：25MiB 内置预算已被世界层 z2–z4 占用，中国三级全部按需下载档。
+# 内置 / 按需分档：160MiB 内置预算（2026-12-16 口令放宽）已被世界层 z2–z4 占用，中国三级全部按需下载档。
 TIER = {7: "onDemand", 8: "onDemand", 9: "onDemand"}
 WORLD_REF_LEVEL = 5  # 世界层最近已部署级（z5）；z7+ 无 world 同级片可对照。
 OVERLAP_GRID = 32  # 对照采样网格 32×32 点

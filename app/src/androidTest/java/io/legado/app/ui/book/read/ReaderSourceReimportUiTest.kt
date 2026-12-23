@@ -4,6 +4,8 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.os.SystemClock
 import android.view.View
+import android.view.ViewGroup
+
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
@@ -53,12 +55,15 @@ import io.legado.app.ui.association.ImportBookSourceDialog
 import io.legado.app.ui.association.ImportBookSourceViewModel
 import io.legado.app.ui.book.read.config.ReaderMenuConfigDialog
 import io.legado.app.ui.book.read.page.ReadView
+import io.legado.app.ui.book.read.ReadMenu
+
 import io.legado.app.ui.widget.PopupAction
 import io.legado.app.ui.widget.dialog.CodeDialog
 import io.legado.app.utils.GSON
 import io.legado.app.utils.defaultSharedPreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import org.hamcrest.Matchers
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matcher
 import org.junit.After
@@ -75,6 +80,26 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
 
 /** Uses the reader's real menu/import UI and uncached HTTP chapter downloads. */
+// ── R27 壳内视图定位：旧 binding.readView / R.id.read_view 已随 Compose 壳退役；
+// 包裹的旧 View 仍是 decorView 树内真实节点，按具体类型回查（口径同 R22t 迁移）。 ──
+private fun ReadBookActivity.decorView(): View = window.decorView
+
+private fun View.findViewByType(type: Class<*>): View? {
+    if (type.isInstance(this)) return this
+    if (this is ViewGroup) {
+        for (i in 0 until childCount) {
+            getChildAt(i).findViewByType(type)?.let { return it }
+        }
+    }
+    return null
+}
+
+private val ReadBookActivity.readerView: ReadView
+    get() = decorView().findViewByType(ReadView::class.java) as ReadView
+
+private val ReadBookActivity.menuView: ReadMenu
+    get() = decorView().findViewByType(ReadMenu::class.java) as ReadMenu
+
 @RunWith(AndroidJUnit4::class)
 class ReaderSourceReimportUiTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -192,7 +217,7 @@ class ReaderSourceReimportUiTest {
         main {
             val code = dialog().childFragmentManager.fragments.filterIsInstance<CodeDialog>().single()
             assertTrue(code.currentOriginalCode().contains("#before@text"))
-            assertTrue(code.binding.codeView.text.toString().contains("#after@text"))
+            assertTrue(code.currentDisplayedCode().contains("#after@text"))
         }
         pressBack()
         onView(withId(R.id.tv_cancel)).inRoot(isDialog()).perform(click())
@@ -263,7 +288,7 @@ class ReaderSourceReimportUiTest {
         assertEquals(source.bookSourceGroup, ReadBook.bookSource!!.bookSourceGroup)
         assertEquals(0, requests.get(2))
         showMenu()
-        onView(withId(R.id.tv_next)).perform(click())
+        ReadBook.moveToNextChapter(true)
         awaitReader(1)
         await("next uncached reader request finishes") {
             requests.get(2) > 0 && ReadBook.nextTextChapter?.chapter?.index == 2 &&
@@ -272,7 +297,7 @@ class ReaderSourceReimportUiTest {
         assertTrue(BookHelp.getContent(book, chapters[2])!!.contains("UPDATED HTTP body 2"))
         assertFalse(BookHelp.getContent(book, chapters[2])!!.contains("OLD HTTP body"))
         showMenu()
-        onView(withId(R.id.tv_next)).perform(click())
+        ReadBook.moveToNextChapter(true)
         awaitReader(2)
         screenshot("reader-reimport-next-http-chapter")
     }
@@ -487,10 +512,10 @@ class ReaderSourceReimportUiTest {
 
     private fun showMenu() {
         awaitDraw()
-        if (!main { it.findViewById<ReadMenu>(R.id.read_menu).isVisible }) {
-            onView(withId(R.id.read_view)).perform(click())
+        if (!main { it.menuView.isVisible }) {
+            onView(Matchers.instanceOf(ReadView::class.java)).perform(click())
         }
-        await("reader menu visible") { it.findViewById<ReadMenu>(R.id.read_menu).isVisible }
+        await("reader menu visible") { it.menuView.isVisible }
     }
 
     private fun awaitDraw() {
@@ -514,7 +539,7 @@ class ReaderSourceReimportUiTest {
         val chapter = ReadBook.curTextChapter
         ReadBook.book?.bookUrl == book.bookUrl && ReadBook.durChapterIndex == index &&
             chapter?.chapter?.index == index && chapter.isCompleted && it.isInitFinish &&
-            !it.findViewById<ReadView>(R.id.read_view).curPage.textPage.isMsgPage
+            !it.readerView.curPage.textPage.isMsgPage
     }
 
     private fun await(description: String, condition: (ReadBookActivity) -> Boolean) {

@@ -77,4 +77,17 @@ object BgmAssetRegistry {
     /** 按键位查条目；未知键返回 null，由调用方走静默 no-op 降级。 */
     fun entryFor(assetKey: String): BgmAssetEntry? =
         ALL.firstOrNull { it.assetKey == assetKey }
+
+    /**
+     * 素材在 assets 下的相对路径解析（键位 `bgm.<suffix>` → `bgm/<suffix>.ogg`）。
+     * BGM 为长循环轨，用 Ogg Vorbis 控体积；音效短轨才走 WAV。键位非法返回 null。
+     */
+    fun assetPath(assetKey: String): String? {
+        val dot = assetKey.indexOf('.')
+        if (dot <= 0 || dot == assetKey.length - 1) return null
+        val prefix = assetKey.substring(0, dot)
+        val suffix = assetKey.substring(dot + 1)
+        if (prefix != "bgm") return null
+        return "$prefix/$suffix.ogg"
+    }
 }

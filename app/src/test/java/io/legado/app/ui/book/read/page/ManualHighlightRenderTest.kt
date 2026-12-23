@@ -46,9 +46,7 @@ class ManualHighlightRenderTest {
 
     @Test
     fun `layout captures the exact raw title prefix before body content`() {
-        val layout = readProjectFile(
-            "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayout.kt"
-        )
+        val layout = layoutSource()
         val capture = layout.indexOf("textChapter.layoutTitleLength =")
         val body = layout.indexOf("contents.forEach")
 
@@ -142,23 +140,36 @@ class ManualHighlightRenderTest {
 
     @Test
     fun `page changes dismiss visible highlight actions`() {
-        val activity = readProjectFile("src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
+        val controller = readProjectFile(
+            "src/main/java/io/legado/app/ui/book/read/HighlightController.kt"
+        )
+        val readAloudController = readProjectFile(
+            "src/main/java/io/legado/app/ui/book/read/ReadAloudController.kt"
+        )
+        val activity = controller + "\n" + readProjectFile(
+            "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
+        ) + "\n" + readAloudController
         val popupMenu = readProjectFile("src/main/java/io/legado/app/ui/widget/PopupActionMenu.kt")
         val pageChanged = activity.substringAfter("override fun pageChanged()")
-            .substringBefore("private fun upSeekBarProgress()")
+            .substringBefore("fun upSeekBarProgress()")
         val onDestroy = activity.substringAfter("override fun onDestroy()")
 
         assertTrue(popupMenu.contains("fun show(anchor: View, onClick: (String) -> Unit): PopupAction"))
         assertTrue(popupMenu.contains("return PopupAction(context).apply"))
-        assertTrue(activity.contains("highlightPopup = popupActionMenu(this)"))
-        assertTrue(pageChanged.contains("highlightPopup?.dismiss()"))
-        assertTrue(onDestroy.contains("highlightPopup?.dismiss()"))
+        assertTrue(activity.contains("highlightPopup = popupActionMenu(activity)"))
+        assertTrue(pageChanged.contains("highlightController.dismissHighlightPopup()"))
+        assertTrue(onDestroy.contains("highlightController.dismissHighlightPopup()"))
     }
 
     @Test
     fun `automatic highlight clicks fall back to the visible matching rule`() {
         val content = readProjectFile("src/main/java/io/legado/app/ui/book/read/page/ContentTextView.kt")
-        val activity = readProjectFile("src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
+        val controller = readProjectFile(
+            "src/main/java/io/legado/app/ui/book/read/HighlightController.kt"
+        )
+        val activity = controller + "\n" + readProjectFile(
+            "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
+        )
         val notify = content.substringAfter("private fun notifyHighlightClick(")
             .substringBefore("private fun relativeOffset(")
         val manual = notify.indexOf("highlightAt(column, textPos, page)?.let")
@@ -344,6 +355,13 @@ class ManualHighlightRenderTest {
         assertTrue(image.contains("override val positionLength: Int = 1"))
         assertTrue(content.contains("line.columns.map { it.positionLength }"))
     }
+
+    private fun layoutSource(): String = listOf(
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayout.kt",
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutCommon.kt",
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutHtmlStrategy.kt",
+        "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutTextStrategy.kt",
+    ).joinToString("\n") { readProjectFile(it) }
 
     private fun readProjectFile(pathInApp: String): String {
         return sequenceOf(File(pathInApp), File("app/$pathInApp"))

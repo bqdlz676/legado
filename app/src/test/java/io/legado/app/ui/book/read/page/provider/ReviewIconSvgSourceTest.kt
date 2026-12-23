@@ -43,13 +43,11 @@ class ReviewIconSvgSourceTest {
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-            .normalizeLines()
         val column = projectFile(
             "src/main/java/io/legado/app/ui/book/read/page/entities/column/ReviewColumn.kt"
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-            .normalizeLines()
 
         assertTrue(provider.contains("private const val reviewIconPlaceholder = \"{{count}}\""))
         assertTrue(provider.contains("reviewIconCacheMaxBytes = 1024 * 1024"))
@@ -84,7 +82,6 @@ class ReviewIconSvgSourceTest {
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-            .normalizeLines()
 
         assertTrue(column.contains("parseImageReviewOption(src, click)"))
         assertTrue(column.contains("takeUnless { textLine.isImage }"))
@@ -96,37 +93,34 @@ class ReviewIconSvgSourceTest {
 
     @Test
     fun `settings validate svg and refresh current review columns`() {
+        // 旧 `ReviewIconSvgTemplateAdapter.kt`（模板网格 RecyclerView 适配器）已随阅读配置 Compose 化删除。
+        // 模板预览的 SVG 占位符回填 / 解码校验迁入宿主 `BgTextConfigDialog.isValidReviewIconSvg`；
+        // 模板入口与标签落到纯展示面板 `BgTextConfigPanel`。旧网格的行绑定 / 网格布局 / 点击长线接线
+        // 在新 Compose 屏暂无承接件，登记 R26 挂账（见回执 §3.6），不在此伪造承接断言。
         val dialog = projectFile(
             "src/main/java/io/legado/app/ui/book/read/config/BgTextConfigDialog.kt"
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-            .normalizeLines()
-        val adapter = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/config/ReviewIconSvgTemplateAdapter.kt"
+        val panel = projectFile(
+            "src/main/java/io/legado/app/ui/book/read/config/BgTextConfigPanel.kt"
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-            .normalizeLines()
         val layout = projectFile(
             "src/main/res/layout/dialog_read_bg_text.xml"
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-            .normalizeLines()
 
         assertTrue(dialog.contains("isValidReviewIconSvg(newSvg)"))
-        assertTrue(dialog.contains("ReadBookConfig.durConfig.reviewIconSvgTemplates"))
-        assertTrue(dialog.contains("ReviewIconSvgTemplateAdapter("))
-        assertTrue(dialog.contains("GridLayoutManager(requireContext(), 3)"))
-        assertTrue(dialog.contains("templateAdapter.setOnItemClickListener"))
-        assertTrue(dialog.contains("templateAdapter.setOnItemLongClickListener"))
-        assertTrue(adapter.contains("ItemBgImageBinding"))
-        assertTrue(adapter.contains("item.svg.replace(\"{{count}}\", \"88\")"))
-        assertTrue(adapter.contains("SvgUtils.createBitmapFromSvgText"))
-        assertTrue(adapter.contains("ivBg.contentDescription = displayName"))
-        assertTrue(adapter.contains("tvName.text = displayName"))
-        assertTrue(dialog.contains("ReadBookConfig.reviewIconSvg = svg"))
+        assertTrue(dialog.contains("dur.reviewIconSvgTemplates"))
+        assertTrue(panel.contains("reviewSvgLabel"))
+        assertTrue(panel.contains("onPickReviewSvg"))
+        // 模板预览 SVG：占位符 {{count}} 回填 88 后解码位图（旧适配器 item.svg 回填 + 解码链）。
+        assertTrue(dialog.contains("svg.replace(\"{{count}}\", \"88\")"))
+        assertTrue(dialog.contains("SvgUtils.createBitmapFromSvgText(resolvedSvg, 48, 48)"))
+        assertTrue(dialog.contains("ReadBookConfig.reviewIconSvg = newSvg"))
         assertTrue(dialog.contains("scale !in 50..200"))
         assertTrue(dialog.contains("ChapterProvider.clearReviewIconCache()"))
         assertTrue(dialog.contains("ChapterProvider.refreshReviewColumnsForStyleChange()"))
@@ -141,7 +135,6 @@ class ReviewIconSvgSourceTest {
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-            .normalizeLines()
 
         assertTrue(source.contains("MAX_SVG_TEXT_LENGTH = 512 * 1024"))
         assertTrue(source.contains("fun createBitmapFromSvgText("))

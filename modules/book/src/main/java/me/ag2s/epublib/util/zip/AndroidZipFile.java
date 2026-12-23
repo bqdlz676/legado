@@ -51,7 +51,6 @@ public class AndroidZipFile implements ZipConstants {
     private final String name;
 
     // File from which zip entries are read.
-    //private final RandomAccessFile raf;
 
     private final ParcelFileDescriptor pfd;
 
@@ -101,14 +100,6 @@ public class AndroidZipFile implements ZipConstants {
      *                      archive.
      * @since JDK1.3
      */
-//    public AndroidZipFile(File file, int mode) throws ZipException, IOException {
-//        if ((mode & OPEN_DELETE) != 0) {
-//            throw new IllegalArgumentException
-//                    ("OPEN_DELETE mode not supported yet in net.sf.jazzlib.AndroidZipFile");
-//        }
-//        this.raf = new RandomAccessFile(file, "r");
-//        this.name = file.getPath();
-//    }
 
     /**
      * Read an unsigned short in little endian byte order from the given
@@ -193,7 +184,6 @@ public class AndroidZipFile implements ZipConstants {
          * FIXME: This searches the whole file in a very slow manner if the
          * file isn't a zip file.
          */
-        //long pos = raf.length() - ENDHDR;
         long pos = PfdHelper.length(pfd) - ENDHDR;
         byte[] ebs = new byte[CENHDR];
 
@@ -201,27 +191,22 @@ public class AndroidZipFile implements ZipConstants {
             if (pos < 0)
                 throw new ZipException
                         ("central directory not found, probably not a zip file: " + name);
-            //raf.seek(pos--);
             seek(pfd, pos--);
         }
-        //while (readLeInt(raf, ebs) != ENDSIG);
         while (readLeInt(pfd, ebs) != ENDSIG);
 
         if (PfdHelper.skipBytes(pfd, ENDTOT - ENDNRD) != ENDTOT - ENDNRD)
             throw new EOFException(name);
-        //int count = readLeShort(raf, ebs);
         int count = readLeShort(pfd, ebs);
         if (PfdHelper.skipBytes(pfd, ENDOFF - ENDSIZ) != ENDOFF - ENDSIZ)
             throw new EOFException(name);
         int centralOffset = readLeInt(pfd, ebs);
 
         entries = new HashMap<>(count + count / 2);
-        //raf.seek(centralOffset);
         seek(pfd, centralOffset);
 
         byte[] buffer = new byte[16];
         for (int i = 0; i < count; i++) {
-            //raf.readFully(ebs);
             PfdHelper.readFully(pfd, ebs);
             if (readLeInt(ebs, 0) != CENSIG)
                 throw new ZipException("Wrong Central Directory signature: " + name);
@@ -260,9 +245,7 @@ public class AndroidZipFile implements ZipConstants {
                 entry.setComment(new String(buffer, 0, commentLen));
             }
             entry.offset = offset;
-            //ZipEntryHelper.setOffset(entry,offset);
 
-            //entry. = offset;
             entries.put(name, entry);
         }
     }

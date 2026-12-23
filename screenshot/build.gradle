@@ -49,10 +49,29 @@ android {
         // :app 的 astro 子目录由下方 syncAstroAssets 任务只读同步进 build 资产目录；源数据仍在
         // app/src/main/assets/astro，本模块不整份复制 app assets 入库，也不改 :app 的构建脚本。
         main.assets.srcDirs += files("$buildDir/astro-assets")
+        // 资源表补齐：:app 是 application 模块，不向 :screenshot 库模块发布 ANDROID_RES 产物，app 的
+        // values 串 / drawable 矢量进不了 Paparazzi 资源表——串表现为 NotFoundException（R id 查不到），
+        // 矢量表现为 Only VectorDrawables 解析失败。把 app 主 res 目录只读挂进本模块 res 源集补齐资源表；
+        // 帧渲染仍只取 :app 公开签名，不起 Application / Room / 网络 / 路由，不改 :app 生产文案与取色。
+        main.res.srcDirs += files("$rootDir/app/src/main/res")
     }
 
     lint {
         checkDependencies = true
+    }
+}
+
+// 测试报告可观测性（SHOTR2）：:screenshot 只留 JUnit XML，关闭 Gradle HTML 报告。
+// 为什么关 HTML：Gradle 8.14.4 本链路渲染 HTML 测试报告时崩溃于
+// NoClassDefFoundError: org/gradle/reporting/CodePanelRenderer$Data（末因 ClassNotFoundException）；
+// 该嵌套类只被 HTML 渲染器引用，JUnit XML 写入链路不经过它。HTML 渲染一崩，整个测试报告产物落不下来，
+// 22 条帧红的 message 与内部堆栈全丢（日志只剩异常类 + 文件:行）。关掉 HTML 即绕开这条崩类路径，
+// XML 里 <failure> 的 message/stacktrace 保留原文。
+// 作用域：本脚本仅被 :screenshot apply，不影响 :app / :core 的报告配置；不换 Gradle 版本。
+tasks.withType(Test).configureEach {
+    reports {
+        html.required = false
+        junitXml.required = true
     }
 }
 
@@ -71,10 +90,39 @@ tasks.register("syncAstroAssets", Copy) {
 tasks.matching { it.name in ["mergeDebugAssets", "mergeDebugUnitTestAssets", "preparePaparazziDebugResources"] }
     .configureEach { dependsOn(tasks.named("syncAstroAssets")) }
 
+// ---------- PixelVerify 像素基线门（书架域 + 阅读域各 2 帧，共 4 张 golden） ----------
+// 双模式口径（已核 Paparazzi 2.0.0-alpha05 插件与运行时 API）：
+//   - record 模式：插件任务 recordPaparazziDebug，渲染并落盘 PNG（现有 Screenshot frames 车道，默认不变）；
+//   - verify 模式：插件任务 verifyPaparazziDebug，运行时按系统属性 paparazzi.test.verify=true 切到
+//     SnapshotVerifier，从 golden 目录 `<snapshot.dir>/images/` 读基线 PNG 逐帧比对；
+//     本模块库模块无 flavor，变体名 debug，任务名即 verifyPaparazziDebug。
+// 基线清单（4 帧 / 阈值 / 入库路径）唯一事实源：screenshot/pixel-baseline.json。
+// 阈值双层：Paparazzi 内置 OffByTwo 容差（单通道 ≤2/255 记为相似）+ 本仓
+// data_scripts/pixel_baseline_verify.py 的外置像素门（单通道 ≤8/255、变化像素占比 ≤1.0%，
+// 并按 4×6 网格定位差异区块）。内置只兜底帧存在性与硬像素漂移，外置门负责容差与区域点名。
+// 作用域：只挂书架域（BookshelfSnapshotTest）与阅读域（ReaderSnapshotPartA）各 2 帧；
+// 其它既有帧断言与本门互不影响，record 车道行为不变。
+// 基线 PNG 入库路径：screenshot/src/test/snapshots/images/<包名>_<类名>_<方法名>.png；
+// 本地禁编译禁渲染，首批 golden 由 CI PixelVerify 车道 bootstrap record 落盘后入库（清单内
+// width/height/sha256 留空待回填，口径同 frames-baseline.json）。
+tasks.register("pixelVerifyPaparazziDebug") {
+    group = "paparazzi"
+    description = "PixelVerify 像素基线门：对书架/阅读 4 帧跑 Paparazzi verify 比对（--tests 帧清单见 pixel-baseline.json；外置阈值门见 data_scripts/pixel_baseline_verify.py）"
+    // 懒解析插件已注册的 verifyPaparazziDebug；本任务只做车道聚合入口，不另起渲染链路。
+    dependsOn("verifyPaparazziDebug")
+}
+
 dependencies {
     // 被截图的展示组件 / 模型目前仍在 :app 源码内；编译期只取其 public 签名，
     // 运行时不起 app 的 Application / Room / 网络，夹具见 ScreenshotFixtures。
     implementation(project(":app"))
+    // 纯 JVM 排版内核（:core 主源零 android / androidx import，由 check-core-purity.py 机械把守）；
+    // 引擎快照帧直接消费其合成计划（RenderPlan 逐页 / 行 / 字几何），不经旧引擎 View 链路。
+    implementation(project(":core"))
+    // 歌词 View 类型必须在本模块编译期可见：AudioPlayScreen 公开签名是 onLyricViewReady: (LyricViewX) -> Unit，
+    // 而 :app 以 implementation 引入该库（不向依赖方暴露传递），缺这条则帧源码 4 处报
+    // "Cannot access class 'com.dirror.lyricviewx.LyricViewX'"。版本仍由 catalog 单点收口，不加新版本号。
+    implementation(libs.lyricViewx)
 
     testImplementation(libs.junit)
     // Paparazzi 截图帧渲染（插件本身也会再补一份同版本依赖，此处显式声明便于版本收口在 catalog）。

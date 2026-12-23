@@ -23,7 +23,9 @@ import io.legado.app.help.config.AppConfig
 import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.help.source.withSourceNavigationContext
 import io.legado.app.help.webView.PooledWebView
+import io.legado.app.help.webView.WebProfile
 import io.legado.app.help.webView.WebViewRequestConfig
+import io.legado.app.help.webView.WebViewSecurityBaseline
 import io.legado.app.help.webView.WebJsExtensions
 import io.legado.app.help.webView.WebJsExtensions.Companion.getInjectionString
 import io.legado.app.help.webView.WebJsExtensions.Companion.nameCache
@@ -121,13 +123,16 @@ class BackstageWebView(
                 !html.isNullOrEmpty() -> {
                     if (isRule) {
                         webView.addJavascriptInterface(WebCacheManager, nameCache)
+                        WebViewSecurityBaseline.auditBridge("BackstageWebView", nameCache)
                         tag?.let { key ->
                            appDb.bookSourceDao.getBookSource(key)?.let {
                                val source = (it as BaseSource).withSourceNavigationContext(navigationContext)
                                webView.addJavascriptInterface(source, nameSource)
+                               WebViewSecurityBaseline.auditBridge("BackstageWebView", nameSource)
                                val webJsExtensions = WebJsExtensions(it, null, webView,
                                    navigationContext = navigationContext)
                                webView.addJavascriptInterface(webJsExtensions, nameJava)
+                               WebViewSecurityBaseline.auditBridge("BackstageWebView", nameJava)
                             }
                         }
                     }
@@ -137,10 +142,13 @@ class BackstageWebView(
                     webView.loadDataWithBaseURL(url, html, "text/html", getEncoding(), url)
                 }
 
-                else -> if (requestConfig.additionalHeaders.isEmpty()) {
-                    webView.loadUrl(url!!)
-                } else {
-                    webView.loadUrl(url!!, requestConfig.additionalHeaders)
+                else -> {
+                    val targetUrl = url ?: return
+                    if (requestConfig.additionalHeaders.isEmpty()) {
+                        webView.loadUrl(targetUrl)
+                    } else {
+                        webView.loadUrl(targetUrl, requestConfig.additionalHeaders)
+                    }
                 }
             }
         } catch (e: Exception) {
@@ -159,6 +167,9 @@ class BackstageWebView(
         val webView = pooledWebView.realWebView
         webView.onResume() //缓存库拿的需要激活
         val settings = webView.settings
+        // R15 安全基线：远程书源剖面，file/content 跨域与混合内容统一收口。
+        WebViewSecurityBaseline.apply(settings, WebProfile.RemoteSource, "BackstageWebView")
+        WebViewSecurityBaseline.applyCookiePolicy(webView, "BackstageWebView")
         settings.blockNetworkImage = true
         settings.userAgentString = requestConfig.userAgent
         settings.cacheMode = if(cacheFirst) WebSettings.LOAD_CACHE_ELSE_NETWORK else WebSettings.LOAD_DEFAULT
@@ -249,6 +260,7 @@ class BackstageWebView(
             error: SslError?
         ) {
             if (view != null && ownsWebView(view, navigationContext)) {
+                WebViewSecurityBaseline.recordSslError("BackstageWebView", view.url, error)
                 handler?.proceed()
             } else {
                 handler?.cancel()
@@ -358,10 +370,11 @@ class BackstageWebView(
         }
 
         private fun shouldOverrideUrlLoading(requestUrl: String): Boolean {
+            val baseUrl = url ?: return false
             overrideUrlRegex?.let {
                 if (requestUrl.matches(it.toRegex())) {
                     try {
-                        val response = StrResponse(url!!, requestUrl)
+                        val response = StrResponse(baseUrl, requestUrl)
                         callback?.onResult(response)
                     } catch (e: Exception) {
                         callback?.onError(e)
@@ -377,8 +390,9 @@ class BackstageWebView(
             if (!ownsWebView(view, navigationContext)) return
             sourceRegex?.let {
                 if (resUrl.matches(it.toRegex())) {
+                    val baseUrl = url ?: return
                     try {
-                        val response = StrResponse(url!!, resUrl)
+                        val response = StrResponse(baseUrl, resUrl)
                         callback?.onResult(response)
                     } catch (e: Exception) {
                         callback?.onError(e)
@@ -404,6 +418,7 @@ class BackstageWebView(
             error: SslError?
         ) {
             if (view != null && ownsWebView(view, navigationContext)) {
+                WebViewSecurityBaseline.recordSslError("BackstageWebView", view.url, error)
                 handler?.proceed()
             } else {
                 handler?.cancel()

@@ -96,7 +96,8 @@ object NoteNumbering {
             val tens = n / 10
             val ones = n % 10
             return buildString {
-                append(DIGITS[tens]); append('十')
+                if (tens != 1) append(DIGITS[tens])
+                append('十')
                 if (ones != 0) append(DIGITS[ones])
             }
         }
@@ -129,7 +130,8 @@ object NoteNumbering {
         val tens = n / 10
         val ones = n % 10
         return buildString {
-            append(DIGITS[tens]); append('十')
+            if (tens != 1) append(DIGITS[tens])
+            append('十')
             if (ones != 0) append(DIGITS[ones])
         }
     }

@@ -8,7 +8,6 @@ import io.legado.app.ui.map.crossing.model.TerrainKind
 import kotlin.math.atan
 import kotlin.math.hypot
 import kotlin.math.max
-import kotlin.math.min
 
 /**
  * 地形分析层（纯 JVM，§二 地形通用算法）。
@@ -29,6 +28,11 @@ class TerrainMap(
 
     /** 河流覆盖单元集（行优先编码）。 */
     private val riverCells: Set<Long> = rasterizeRivers(rivers)
+
+    /** 河流单元缓存：编码表构造期已定，展开成 Cell 表只算一次，帧内只读复用。 */
+    private val riverCellList: List<Cell> = riverCells.map { key ->
+        Cell((key % gridN).toInt(), (key / gridN).toInt())
+    }
 
     /** 缓存：涉渡点 / 关隘在构造时算一次，回合内只读。 */
     val fordCells: List<Cell> = detectFords()
@@ -80,9 +84,7 @@ class TerrainMap(
     fun isFord(cell: Cell): Boolean = fordCells.contains(cell)
 
     /** 河流覆盖单元清单（壳层画河线 / 渡口金柱消费；纯只读快照）。 */
-    fun riverCells(): List<Cell> = riverCells.map { key ->
-        Cell((key % gridN).toInt(), (key / gridN).toInt())
-    }
+    fun riverCells(): List<Cell> = riverCellList
 
     // ── 通行性（§二 traversable） ─────────────────────────────
 

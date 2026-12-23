@@ -21,9 +21,12 @@ class ThemeFontScalePickerTest {
             .let { if (it > from) it else full.length }
         val source = full.substring(from, to)
 
-        // 已配置值优先；档位边界保持 8..16；不得在弹窗上写死初始 10。
+        // READ-FONT-01：档位改走七档+特大离散预设（FontScalePreset），旧 8..16 就近落档；
+        // 断言预设下标边界与内核引用，不再写死 8..16 连续滑杆。
         assertTrue(source.contains("context.getPrefInt(PreferKey.fontScale, 0)"))
-        assertTrue(source.contains("NumberTarget(R.string.font_scale, 8, 16, scale)"))
+        assertTrue(source.contains("FontScalePreset.indexFromLegacy(legacy)"))
+        assertTrue(source.contains("FontScalePreset.PRESETS.lastIndex"))
+        assertFalse(source.contains("NumberTarget(R.string.font_scale, 8, 16, scale)"))
         assertFalse(source.contains(".setValue(10)"))
     }
 

@@ -19,11 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.data.entities.StarEntity
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.map.globe.GlobeTokens
 import io.legado.app.ui.map.globe.astro.contract.SkyParams
 import io.legado.app.ui.map.globe.astro.data.StarStore
@@ -122,6 +122,31 @@ internal fun resolveSheetTitle(
     return selectedId?.let { "星表 #$it" } ?: "未选中星体"
 }
 
+/**
+ * 坐标行回退链（§十四.4：星名 / 星官 / 星等 / 赤经赤纬）：实体 `raDeg/decDeg` 优先；
+ * 实体缺失时回目录索引（L0 目录数组 / 金字塔层数组）；两路都取不到返回 null，不渲染坐标行。
+ * 坐标只是只读展示，不回写相机姿态；字号走正文 [BodyRow] 恒定 14sp，不随缩放变小。
+ */
+internal fun resolveSheetCoords(
+    store: StarStore?,
+    entity: StarEntity?,
+    selectedId: Long?,
+): String? {
+    entity?.let {
+        if (it.raDeg.isFinite() && it.decDeg.isFinite()) {
+            return "RA %.2f° Dec %+.2f°".format(it.raDeg, it.decDeg)
+        }
+    }
+    val s = store ?: return null
+    val idx = selectedId?.let { id -> s.byId(id) } ?: -1
+    if (idx < 0) return null
+    val catalog = s.catalog
+    val ra = if (s.isPyramidIndex(idx)) catalog.pyramidRaAt(s.pyramidSlot(idx)) else catalog.raAt(idx)
+    val dec = if (s.isPyramidIndex(idx)) catalog.pyramidDecAt(s.pyramidSlot(idx)) else catalog.decAt(idx)
+    if (!ra.isFinite() || !dec.isFinite()) return null
+    return "RA %.2f° Dec %+.2f°".format(ra, dec)
+}
+
 /** 实体可读编号：优先跨表主键，其次拜耳 / 弗兰斯蒂德；都缺回落星表主键。 */
 private fun catalogDesignation(e: StarEntity): String? {
     e.hd?.let { return "HD $it" }
@@ -194,6 +219,7 @@ fun SkySheet(
 ) {
     val entity: StarEntity? = selectedId?.let { store?.entityById(it) }
     val names: SkyStarNames? = selectedId?.let { nameProvider?.nameOf(it) }
+    val coords = resolveSheetCoords(store, entity, selectedId)
 
     // 标题走三级回退链：星名 → 星表编号 → 坐标串；任何一路都不留空白 / "null"（判据 4 · ①）。
     val title = resolveSheetTitle(names, entity, store, selectedId)
@@ -222,7 +248,7 @@ fun SkySheet(
                 style = TextStyle(
                     color = Color(GlobeTokens.brandGold),
                     fontSize = 16.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                 ),
             )
         }
@@ -236,13 +262,14 @@ fun SkySheet(
         entity?.magVt?.takeIf { it.isFinite() }?.let {
             BodyRow(label = "星等", value = String.format("%.2f", it))
         }
+        coords?.let { BodyRow(label = "坐标", value = it) }
         entity?.distanceLy?.takeIf { isValidDistanceLy(it) }?.let {
             BodyRow(label = "距离", value = String.format("%.1f 光年", it))
         }
 
         // 空态补编号：store 为空 / 无记录且星名表也查不到时，显式给编号，不留空白（§七.6）。
         if (noRecord && names == null) {
-            BodyRow(label = "编号", value = selectedId?.toString() ?: "—")
+            BodyRow(label = "编号", value = selectedId.toString() ?: "—")
         }
 
         // 出处 14sp / textTertiary：弱化不缩字号（§五.5）。
@@ -252,7 +279,7 @@ fun SkySheet(
                 style = TextStyle(
                     color = Color(GlobeTokens.textTertiary),
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -271,7 +298,7 @@ fun SkySheet(
                 style = TextStyle(
                     color = Color(GlobeTokens.textSecondary),
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -287,7 +314,7 @@ private fun BodyRow(label: String, value: String) {
             style = TextStyle(
                 color = Color(GlobeTokens.textTertiary),
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
         Spacer(Modifier.width(6.dp))
@@ -296,7 +323,7 @@ private fun BodyRow(label: String, value: String) {
             style = TextStyle(
                 color = Color(GlobeTokens.textPrimary),
                 fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }

@@ -1,3 +1,4 @@
+@file:Suppress("DEPRECATION") // 旧 media compat 会话层收口：MediaSessionCompat / PlaybackStateCompat 等沿用旧 compat 包装，无框架等价落点
 package io.legado.app.service
 
 import android.animation.ObjectAnimator
@@ -111,7 +112,7 @@ class VideoPlayService : BaseService() {
         try {
             windowManager.updateViewLayout(floatingView, params)
         } catch (e: Exception) {
-            e.printStackTrace()
+            AppLog.putDebug("悬浮窗位置布局更新失败，保留当前位置\n${e.localizedMessage}", e)
         }
     }
 
@@ -634,7 +635,7 @@ class VideoPlayService : BaseService() {
             application.unregisterActivityLifecycleCallbacks(activityLifecycleCallbacks)
             playerView.release()
         } catch (e: Exception) {
-            e.printStackTrace()
+            AppLog.putDebug("播放服务销毁清理失败，不阻断后续销毁流程\n${e.localizedMessage}", e)
         }
     }
 

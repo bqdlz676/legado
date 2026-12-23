@@ -63,14 +63,32 @@ jobs:
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Cache Gradle wrapper, modules and build cache
+      - name: Cache Gradle wrapper distribution (wrapper/dists)
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: shadow-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
-          restore-keys: shadow-
+          path: ~/.gradle/wrapper/dists
+          key: gradle-dist-${{ runner.os }}-jdk21
+          restore-keys: |
+            gradle-dist-${{ runner.os }}-jdk21-
+            gradle-dist-
+
+      - name: Cache Gradle modules-2 (dependency artifacts)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: gradle-mod-${{ runner.os }}-jdk21-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          restore-keys: |
+            gradle-mod-${{ runner.os }}-jdk21-
+            gradle-mod-
+
+      - name: Cache Gradle build cache (cross-job, build-cache-1)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: gradle-bc-${{ runner.os }}-jdk21-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-bc-${{ runner.os }}-jdk21-
+            gradle-bc-
 
       - name: Run full unit tests
         run: |

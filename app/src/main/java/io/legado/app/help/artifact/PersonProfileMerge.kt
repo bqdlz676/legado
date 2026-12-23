@@ -245,7 +245,7 @@ object PersonProfileMerge {
             .distinct()
 
         val profile = MergedPersonProfile(
-            name = nameResolution.adopted!!,
+            name = nameResolution.adopted,
             style = styleResolution.adopted,
             courtesy = courtesyResolution.adopted,
             birthYear = lifespanResolution.birth,
@@ -350,7 +350,7 @@ object PersonProfileMerge {
 
         // 生卒颠倒：卒早于生不合史实，该对年份不予采纳；不把颠倒年份写进档案。
         val reversed = ordered.filter { source ->
-            source.birthYear != null && source.deathYear != null && source.deathYear!! < source.birthYear!!
+            source.birthYear != null && source.deathYear != null && source.deathYear < source.birthYear
         }
         if (birth != null && death != null && death < birth) {
             birth = null

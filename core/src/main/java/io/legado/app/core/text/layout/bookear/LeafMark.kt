@@ -81,7 +81,7 @@ object LeafMark {
     private fun hanNumeral(n: Int): String {
         if (n == 10) return "十"
         val raw = buildUnits(n)
-        return if (n in 11..19) raw.removePrefix("一十") else raw
+        return if (n in 11..19) raw.removePrefix("一") else raw
     }
 
     private fun buildUnits(n: Int): String {

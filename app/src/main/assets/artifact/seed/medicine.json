@@ -1,7 +1,7 @@
 {
   "schema": "artifact-seed/v1",
   "category": "medicine",
-  "count": 4,
+  "count": 18,
   "entries": [
     {
       "id": "med-renshen",
@@ -16,7 +16,9 @@
       ],
       "source": "《神农本草经》(辑佚)；《本草纲目》(1596)",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "med-huangqi"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -32,7 +34,9 @@
       ],
       "source": "《神农本草经》(辑佚)；《本草纲目》(1596)",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "med-dahuang"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -48,7 +52,9 @@
       ],
       "source": "《神农本草经》(辑佚)；《本草纲目》(1596)",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "med-dihuang"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -64,7 +70,269 @@
       ],
       "source": "《神农本草经》(辑佚)；《本草纲目》(1596)",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "med-shu"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "med-dahuang",
+      "name": "大黄",
+      "type": "medicine",
+      "headline": "大黄 · 药名之属",
+      "body": "《神农本草经》下品：「大黄，味苦寒，主下瘀血、血闭寒热。」",
+      "detail": "大黄为蓼科草本之根茎，古称「将军」，攻下泻热之要药；《本经》列下品，示其性猛不可轻用。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "川军",
+        "将军"
+      ],
+      "source": "《神农本草经》(辑佚)；《本草纲目》(1596)",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "med-huanglian"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "med-guizhi",
+      "name": "桂",
+      "type": "medicine",
+      "headline": "桂 · 药名之属",
+      "body": "《神农本草经》上品列「牡桂」「菌桂」，主百病、养精神。",
+      "detail": "桂为樟科肉桂类树皮与嫩枝，古分牡桂、菌桂；张仲景方中桂枝通阳解肌，为伤寒要药。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "桂枝",
+        "牡桂"
+      ],
+      "source": "《神农本草经》(辑佚)；《伤寒论》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "med-mahuang"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "med-shu",
+      "name": "术",
+      "type": "medicine",
+      "headline": "术 · 药名之属",
+      "body": "《神农本草经》上品：「术，味苦温，主风寒湿痹、死肌。」",
+      "detail": "术为菊科草本根茎，古不分苍白，后世分白术健脾、苍术燥湿；《本经》列上品，久服轻身延年之说见其文。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "白术",
+        "苍术"
+      ],
+      "source": "《神农本草经》(辑佚)；《本草纲目》(1596)",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "med-fuling"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "med-mahuang",
+      "name": "麻黄",
+      "type": "medicine",
+      "headline": "麻黄 · 药名之属",
+      "body": "《神农本草经》中品：「麻黄，味苦温，主中风伤寒头痛。」",
+      "detail": "麻黄为麻黄科小灌木茎枝，发汗解表、宣肺平喘；《伤寒论》麻黄汤为太阳伤寒主方。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "龙沙"
+      ],
+      "source": "《神农本草经》(辑佚)；《伤寒论》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "med-guizhi"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "med-dihuang",
+      "name": "地黄",
+      "type": "medicine",
+      "headline": "地黄 · 药名之属",
+      "body": "《神农本草经》上品：「干地黄，味甘寒，主折跌绝筋、伤中。」",
+      "detail": "地黄为玄参科草本块根，生用清热凉血、熟用补血滋阴；《本经》列上品，为补益要药。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "干地黄",
+        "熟地"
+      ],
+      "source": "《神农本草经》(辑佚)；《本草纲目》(1596)",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "med-danggui"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "med-huangqi",
+      "name": "黄芪",
+      "type": "medicine",
+      "headline": "黄芪 · 药名之属",
+      "body": "《神农本草经》上品作「黄耆」，主痈疽久败疮、大风癞疾。",
+      "detail": "黄芪为豆科草本根，补气固表、托疮生肌；古写「黄耆」，耆者长也，言其为补药之长。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "黄耆"
+      ],
+      "source": "《神农本草经》(辑佚)；《本草纲目》(1596)",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "med-renshen"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "med-wuweizi",
+      "name": "五味子",
+      "type": "medicine",
+      "headline": "五味子 · 药名之属",
+      "body": "《神农本草经》上品：「五味子，味酸温，主益气、补不足。」",
+      "detail": "五味子为木兰科藤本果实，皮肉甘酸、核中辛苦、都有咸味，故名五味；敛肺滋肾、生津收汗。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "五梅子"
+      ],
+      "source": "《神农本草经》(辑佚)；《本草纲目》(1596)",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "med-renshen"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "med-huanglian",
+      "name": "黄连",
+      "type": "medicine",
+      "headline": "黄连 · 药名之属",
+      "body": "《神农本草经》上品：「黄连，味苦寒，主热气、目痛眦伤泣出。」",
+      "detail": "黄连为毛茛科草本根茎，大苦大寒，清热燥湿、泻火解毒；俗语「哑巴吃黄连」即取其苦。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "味连",
+        "川连"
+      ],
+      "source": "《神农本草经》(辑佚)；《本草纲目》(1596)",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "med-dahuang"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "med-shaoyao",
+      "name": "芍药",
+      "type": "medicine",
+      "headline": "芍药 · 药名之属",
+      "body": "《诗经·郑风·溱洧》：「维士与女，伊其相谑，赠之以勺药。」",
+      "detail": "芍药为毛茛科草本根，古作「勺药」；《本经》分赤白二种，白芍养血敛阴、赤芍凉血散瘀。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "勺药",
+        "白芍"
+      ],
+      "source": "《诗经·郑风·溱洧》；《神农本草经》(辑佚)",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "med-danggui"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "med-chaihu",
+      "name": "柴胡",
+      "type": "medicine",
+      "headline": "柴胡 · 药名之属",
+      "body": "《神农本草经》上品：「柴胡，味苦平，主心腹肠胃中结气。」",
+      "detail": "柴胡为伞形科草本根，和解少阳、疏肝升阳；《伤寒论》小柴胡汤为少阳病主方。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "茈胡"
+      ],
+      "source": "《神农本草经》(辑佚)；《伤寒论》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "med-gancao"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "med-banxia",
+      "name": "半夏",
+      "type": "medicine",
+      "headline": "半夏 · 药名之属",
+      "body": "《神农本草经》下品：「半夏，味辛平，主伤寒寒热。」",
+      "detail": "半夏为天南星科草本块茎，燥湿化痰、降逆止呕；生用有毒，须姜制。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "三叶半夏"
+      ],
+      "source": "《神农本草经》(辑佚)；《本草纲目》(1596)",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "med-mahuang"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "med-shigao",
+      "name": "石膏",
+      "type": "medicine",
+      "headline": "石膏 · 药名之属",
+      "body": "《神农本草经》中品：「石膏，味辛微寒，主中风寒热。」",
+      "detail": "石膏为含水硫酸钙矿石，清热泻火、除烦止渴；《伤寒论》白虎汤以之为君。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "细理石"
+      ],
+      "source": "《神农本草经》(辑佚)；《伤寒论》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "med-huanglian"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "med-ejiao",
+      "name": "阿胶",
+      "type": "medicine",
+      "headline": "阿胶 · 药名之属",
+      "body": "《神农本草经》上品：「阿胶，味甘平，主心腹内崩。」",
+      "detail": "阿胶以驴皮熬制，古出东阿（今山东东阿）故名；补血滋阴、润燥止血。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "驴皮胶",
+        "傅致胶"
+      ],
+      "source": "《神农本草经》(辑佚)；《本草纲目》(1596)",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "med-dihuang"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "med-gouqi",
+      "name": "枸杞",
+      "type": "medicine",
+      "headline": "枸杞 · 药名之属",
+      "body": "《神农本草经》上品：「枸杞，味苦寒，主五内邪气。」",
+      "detail": "枸杞为茄科灌木果实与根皮（地骨皮），滋补肝肾、益精明目；《诗经》「集于苞杞」已见其名。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "杞",
+        "地骨皮"
+      ],
+      "source": "《神农本草经》(辑佚)；《诗经·小雅·四牡》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "med-wuweizi"
+      ],
       "longitude": null,
       "latitude": null
     }

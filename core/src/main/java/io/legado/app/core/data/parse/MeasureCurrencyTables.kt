@@ -125,7 +125,7 @@ class MeasureCurrencyTables(
             val measure = resolver.resolve(DataDomain.MEASURE, "entity/measure.tsv") ?: return null
             val currency = resolver.resolve(DataDomain.CURRENCY, "entity/currency.tsv") ?: return null
             if (measure.handle == null || currency.handle == null) return null
-            return fromText(measure.handle?.text, currency.handle?.text)
+            return fromText(measure.handle.text, currency.handle.text)
         }
 
         /** 句柄装配口径：文本由供给方注入；测试 / 生产互换实现不改解析件。 */

@@ -2,21 +2,33 @@ package io.legado.app.ui.book.audio.config
 
 import android.content.DialogInterface
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.fragment.app.DialogFragment
 import io.legado.app.R
-import io.legado.app.base.BaseDialogFragment
 import io.legado.app.data.entities.Book
-import io.legado.app.databinding.DialogAudioSkipCreditsBinding
 import io.legado.app.help.book.savePreservingCustomCoverUrl
 import io.legado.app.help.config.AppConfig
+import io.legado.app.ui.components.dialog.AudioSkipCreditsDialog
+import io.legado.app.ui.components.dialog.AudioSkipCreditsState
 import io.legado.app.utils.setLayout
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 import java.lang.ref.WeakReference
 
-class AudioSkipCredits : BaseDialogFragment(R.layout.dialog_audio_skip_credits) {
-    private val binding by viewBinding(DialogAudioSkipCreditsBinding::bind)
+/**
+ * 听书跳过片头片尾弹窗（旧 `dialog_audio_skip_credits.xml` / `DialogAudioSkipCreditsBinding`
+ * 链已替换为 Compose [AudioSkipCreditsDialog]）。
+ *
+ * 对外口径保留：[newInstance] 静态入口签名不变；作用域单选 / 片头 / 片尾三档回调顺序与旧链路一致；
+ * 关闭时仍 `book.savePreservingCustomCoverUrl()`。作用域切换后秒数按 Book / AppConfig 重新回读。
+ */
+class AudioSkipCredits : DialogFragment() {
 
     companion object {
         private var bookRef: WeakReference<Book>? = null
@@ -31,11 +43,6 @@ class AudioSkipCredits : BaseDialogFragment(R.layout.dialog_audio_skip_credits) 
     private val book: Book by lazy {
         bookRef?.get() ?: throw IllegalStateException("Book reference lost")
     }
- 
-    override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
-        initData()
-        initView()
-    }
 
     override fun onStart() {
         super.onStart()
@@ -43,33 +50,54 @@ class AudioSkipCredits : BaseDialogFragment(R.layout.dialog_audio_skip_credits) 
         setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
     }
 
-    private fun initData() {
-        binding.run {
-            rgScope.check(if (book.isAudioSkipUsingGlobal()) R.id.rb_global else R.id.rb_book)
-            updateValues()
-        }
-    }
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        return ComposeView(requireContext()).apply {
+            setContent {
+                var useGlobal by remember { mutableStateOf(book.isAudioSkipUsingGlobal()) }
+                var openSeconds by remember { mutableStateOf(book.getOpenCredits()) }
+                var closeSeconds by remember { mutableStateOf(book.getCloseCredits()) }
 
-    private fun initView() {
-        binding.run {
-            rgScope.setOnCheckedChangeListener { _, checkedId ->
-                book.setAudioSkipUsingGlobal(checkedId == R.id.rb_global)
-                updateValues()
-            }
-            openCredits.onChanged = {
-                if (rbGlobal.isChecked) AppConfig.audioSkipOpenCredits = it
-                else book.setOpenCredits(it)
-            }
-            closeCredits.onChanged = {
-                if (rbGlobal.isChecked) AppConfig.audioSkipCloseCredits = it
-                else book.setCloseCredits(it)
+                AudioSkipCreditsDialog(
+                    state = AudioSkipCreditsState(
+                        useGlobal = useGlobal,
+                        openSeconds = openSeconds,
+                        closeSeconds = closeSeconds,
+                        title = getString(R.string.skip_book_credits),
+                        scopeBookLabel = getString(R.string.audio_skip_scope_book),
+                        scopeGlobalLabel = getString(R.string.audio_skip_scope_global),
+                        openTitle = getString(R.string.audio_skip_opening_seconds),
+                        closeTitle = getString(R.string.audio_skip_closing_seconds),
+                    ),
+                    onScopeChange = { checkedGlobal ->
+                        book.setAudioSkipUsingGlobal(checkedGlobal)
+                        useGlobal = checkedGlobal
+                        openSeconds = book.getOpenCredits()
+                        closeSeconds = book.getCloseCredits()
+                    },
+                    onOpenSecondsChange = { value ->
+                        openSeconds = value
+                        if (book.isAudioSkipUsingGlobal()) {
+                            AppConfig.audioSkipOpenCredits = value
+                        } else {
+                            book.setOpenCredits(value)
+                        }
+                    },
+                    onCloseSecondsChange = { value ->
+                        closeSeconds = value
+                        if (book.isAudioSkipUsingGlobal()) {
+                            AppConfig.audioSkipCloseCredits = value
+                        } else {
+                            book.setCloseCredits(value)
+                        }
+                    },
+                    onDismiss = { dismissAllowingStateLoss() },
+                )
             }
         }
-    }
-
-    private fun updateValues() = binding.run {
-        openCredits.progress = book.getOpenCredits()
-        closeCredits.progress = book.getCloseCredits()
     }
 
     override fun onDismiss(dialog: DialogInterface) {

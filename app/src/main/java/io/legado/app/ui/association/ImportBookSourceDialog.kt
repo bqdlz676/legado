@@ -519,7 +519,7 @@ class ImportBookSourceDialog() : BaseDialogFragment(R.layout.dialog_recycler_vie
                 cbSourceName.isEnabled = canImport && interactionEnabled
                 cbSourceName.text = source.bookSourceName
                 val comment = replacementError?.let {
-                    getString(R.string.source_replacement_error, it)
+                    getString(R.string.source_replacement_error)
                 } ?: source.bookSourceComment?.takeIf {
                     AppConfig.importShowComment && it.isNotBlank()
                 }

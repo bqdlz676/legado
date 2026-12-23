@@ -206,8 +206,8 @@ object VerticalRubyBandContract {
             )
         }
 
-        // 第二档：注音按可用预算 / 自然宽等比压缩；比例不低于可读下限即落位。
-        val ratio = rubyBudget / rubyNatural
+        // 第二档：注音按可用预算 / 自然宽等比压缩；比例不低于可读下限即落位（比例夹到 1，压缩不放大自然宽）。
+        val ratio = minOf(1f, rubyBudget / rubyNatural)
         if (ratio >= MIN_RUBY_BAND_RATIO - SQUEEZE_EPSILON) {
             val bands = page.requests.map { req ->
                 val rubyCells = if (req.rubyEntries > 0) req.rubyWidthCells * ratio else 0f

@@ -41,7 +41,7 @@ class JsonStatsRecorder {
     private var notFoundCount = 0L
 
     /** 上报一次修补结果。unparseable 条目不计入修补数与分类计数。 */
-    fun record(repair: JsonRepair) {
+    fun record(repair: JsonRepairResult) {
         if (repair.unparseable) {
             unparseableCount++
             return

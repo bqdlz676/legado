@@ -7,20 +7,24 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.fragment.app.activityViewModels
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import io.legado.app.R
 import io.legado.app.base.BaseDialogFragment
-import io.legado.app.base.adapter.ItemViewHolder
-import io.legado.app.base.adapter.RecyclerAdapter
+import io.legado.app.base.adapter.ComposeRowAdapter
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.ReplaceRule
 import io.legado.app.databinding.DialogRecyclerViewBinding
-import io.legado.app.databinding.Item1lineTextAndCloseBinding
 import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.theme.primaryColor
 import io.legado.app.model.ReadBook
+import io.legado.app.ui.components.list.PlainTextRow
+import io.legado.app.ui.components.list.PlainTrailing
 import io.legado.app.ui.replace.edit.ReplaceEditActivity
 import io.legado.app.utils.setLayout
 import io.legado.app.utils.viewbindingdelegate.viewBinding
@@ -100,46 +104,56 @@ class EffectiveReplacesDialog() : BaseDialogFragment(R.layout.dialog_recycler_vi
         }
     }
 
+    /**
+     * 起效规则列表适配器（Compose 通道）。
+     *
+     * 迁移前：`RecyclerAdapter<ReplaceRule, Item1lineTextAndCloseBinding>`，行绑
+     * `item_1line_text_and_close.xml`。迁移后：[ComposeRowAdapter] 挂 F1 [PlainTextRow]
+     * （尾部关闭槽）。交互原样保留：
+     * - 整行点击 → 繁体转换弹层 / 跳转规则编辑页（旧 `binding.root.setOnClickListener`）
+     * - 尾部关闭槽 → 移出当前起效列表并落库禁用（旧 `binding.icClose.setOnClickListener`）
+     */
     private inner class ReplaceAdapter(context: Context) :
-        RecyclerAdapter<ReplaceRule, Item1lineTextAndCloseBinding>(context) {
-
-        override fun getViewBinding(parent: ViewGroup): Item1lineTextAndCloseBinding {
-            return Item1lineTextAndCloseBinding.inflate(inflater, parent, false)
-        }
-
-        override fun registerListener(holder: ItemViewHolder, binding: Item1lineTextAndCloseBinding) {
-            binding.root.setOnClickListener {
-                getItem(holder.layoutPosition)?.let { item ->
-                    if (item == chineseConvert) {
-                        showChineseConvertAlert()
-                        return@let
-                    }
-                    editActivity.launch(ReplaceEditActivity.startIntent(requireContext(), item.id))
-                }
-            }
-            binding.icClose.setOnClickListener {
-                getItem(holder.layoutPosition)?.let { item ->
-                    isEdit = true
-                    removeItem(holder.layoutPosition)
-                    if (item == chineseConvert) {
-                        AppConfig.chineseConverterType = 0
-                        return@let
-                    }
-                    item.isEnabled = false
-                    appDb.replaceRuleDao.enable(item.id, false)
-                }
-            }
-        }
-
-        override fun convert(
-            holder: ItemViewHolder,
-            binding: Item1lineTextAndCloseBinding,
-            item: ReplaceRule,
-            payloads: MutableList<Any>
+        ComposeRowAdapter<ReplaceRule>(
+            context = context,
+            content = { item, _ ->
+                PlainTextRow(
+                    label = item.name,
+                    trailing = PlainTrailing.CLOSE,
+                    trailingPainter = painterResource(R.drawable.ic_baseline_close),
+                    onClick = { onRuleRowClick(item) },
+                    onTrailing = { onRuleClose(item) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
         ) {
-            binding.textView.text = item.name
+            override val diffItemCallback: DiffUtil.ItemCallback<ReplaceRule> =
+                object : DiffUtil.ItemCallback<ReplaceRule>() {
+                    override fun areItemsTheSame(oldItem: ReplaceRule, newItem: ReplaceRule) =
+                        oldItem.id == newItem.id
+
+                    override fun areContentsTheSame(oldItem: ReplaceRule, newItem: ReplaceRule) =
+                        oldItem == newItem
+                }
         }
 
+    private fun onRuleRowClick(item: ReplaceRule) {
+        if (item == chineseConvert) {
+            showChineseConvertAlert()
+            return
+        }
+        editActivity.launch(ReplaceEditActivity.startIntent(requireContext(), item.id))
+    }
+
+    private fun onRuleClose(item: ReplaceRule) {
+        isEdit = true
+        adapter.setItems(adapter.getItems().filterNot { it.id == item.id })
+        if (item == chineseConvert) {
+            AppConfig.chineseConverterType = 0
+            return
+        }
+        item.isEnabled = false
+        appDb.replaceRuleDao.enable(item.id, false)
     }
 
 }

@@ -200,9 +200,9 @@ object BubbleProviderChain {
     /** 同桶落选归因：先看长度，再看置信，再看下划线锁定，最后稳定决胜。 */
     private fun siblingDropReason(winner: ProviderHit, sibling: ProviderHit): RejectReason =
         when {
+            !sibling.underlined && winner.underlined -> RejectReason.UNDERLINED_LOCK
             sibling.length < winner.length -> RejectReason.SHORTER_SIBLING
             sibling.confidence.rank > winner.confidence.rank -> RejectReason.LOWER_CONFIDENCE_SIBLING
-            !sibling.underlined && winner.underlined -> RejectReason.UNDERLINED_LOCK
             else -> RejectReason.STABLE_TIEBREAK
         }
 
@@ -213,6 +213,9 @@ object BubbleProviderChain {
             out += AmbiguousCandidate(token = alt, slot = winner.slot, note = "同名 / 多义写法")
         }
         bucket.filter { it !== winner }.forEach { sibling ->
+            sibling.candidates.forEach { alt ->
+                out += AmbiguousCandidate(token = alt, slot = sibling.slot, note = "同名 / 多义写法")
+            }
             out += AmbiguousCandidate(token = sibling.token, slot = sibling.slot, note = "同槽并列候选")
         }
         return out

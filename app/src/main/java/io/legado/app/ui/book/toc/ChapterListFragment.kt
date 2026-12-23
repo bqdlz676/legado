@@ -29,16 +29,19 @@ import io.legado.app.lib.theme.bottomBackground
 import io.legado.app.lib.theme.getPrimaryTextColor
 import io.legado.app.model.AudioCacheKey
 import io.legado.app.model.AudioCacheStateChanged
+import io.legado.app.model.CacheBook
 import io.legado.app.model.localBook.PdfFile
 import io.legado.app.model.localBook.EpubFile
 import io.legado.app.model.localBook.EpubTocNode
 import io.legado.app.model.localBook.PdfOutline
 import io.legado.app.model.localBook.PdfOutlineNode
+import io.legado.app.model.localBook.TocTreeBridge
 import io.legado.app.ui.widget.recycler.UpLinearLayoutManager
 import io.legado.app.ui.widget.recycler.VerticalDivider
 import io.legado.app.utils.ColorUtils
 import io.legado.app.utils.applyNavigationBarPadding
 import io.legado.app.utils.observeEvent
+import io.legado.app.utils.toastOnUi
 import io.legado.app.utils.viewbindingdelegate.viewBinding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers.IO
@@ -62,6 +65,7 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
     private var pdfOutlineLoading = false
     private var epubToc: List<EpubTocNode>? = null
     private var epubTocLoading = false
+    private var tocTreeNodes: List<TocTreeBridge.BridgeNode>? = null
     private val pdfOutlineAdapter by lazy {
         PdfOutlineAdapter(requireContext(), ::openPdfOutline) { id ->
             pdfOutlineState?.toggle(id)
@@ -77,6 +81,14 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
     private val pendingAudioCacheChanges = linkedMapOf<AudioCacheKey, Boolean>()
     private var pendingScrollItemKey: String? = null
     private var pendingChapterScroll: Int? = null
+
+    /** 四档相位：加载中/就绪/无目录/失败可重试；多选选中章序；书签流任务与标记集合。 */
+    private enum class TocPhase { Loading, Ready, Empty, Error }
+    private var tocPhase: TocPhase = TocPhase.Loading
+    private var selectionMode = false
+    private val selectedIndexes = mutableSetOf<Int>()
+    private var bookmarkJob: Job? = null
+    private var bookmarkedIndexes: Set<Int> = emptySet()
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) = binding.run {
         viewModel.chapterListCallBack = this@ChapterListFragment
@@ -96,10 +108,13 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
     override fun onDestroyView() {
         chapterListJob?.cancel()
         cacheFileJob?.cancel()
+        bookmarkJob?.cancel()
         pdfOutlineLoading = false
         epubTocLoading = false
         pendingScrollItemKey = null
         pendingChapterScroll = null
+        selectionMode = false
+        selectedIndexes.clear()
         binding.recyclerView.adapter = null
         binding.recyclerView.layoutManager = null
         adapter.release()
@@ -131,6 +146,20 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
             scrollToChapterIndex(durChapterIndex, expandVolume = true)
         }
         llChapterBaseInfo.applyNavigationBarPadding()
+        btnBatchDownload.setOnClickListener { batchAction(refreshResources = true) }
+        btnBatchCache.setOnClickListener { batchAction(refreshResources = false) }
+        btnSelectionCancel.setOnClickListener { exitSelection() }
+        btnTocRetry.setOnClickListener { viewModel.bookData.value?.let { initBook(it) } }
+    }
+
+    /** 四档画面可见性收口：仅就绪档铺列表与当前章信息条，其余三档各自独立兜底。 */
+    private fun renderTocPhase() = binding.run {
+        val ready = tocPhase == TocPhase.Ready
+        recyclerView.visibility = if (ready) View.VISIBLE else View.GONE
+        llChapterBaseInfo.visibility = if (ready) View.VISIBLE else View.GONE
+        llTocLoading.visibility = if (tocPhase == TocPhase.Loading) View.VISIBLE else View.GONE
+        llTocEmpty.visibility = if (tocPhase == TocPhase.Empty) View.VISIBLE else View.GONE
+        llTocError.visibility = if (tocPhase == TocPhase.Error) View.VISIBLE else View.GONE
     }
 
     @SuppressLint("SetTextI18n")
@@ -141,6 +170,7 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
         pdfOutlineLoading = book.isPdf
         epubToc = null
         epubTocLoading = book.isEpub
+        tocTreeNodes = null
         binding.recyclerView.adapter = adapter
         durChapterIndex = book.durChapterIndex
         binding.tvCurrentChapterInfo.text =
@@ -157,7 +187,12 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
         currentSearchKey = normalizedSearchKey
         pendingScrollItemKey = null
         pendingChapterScroll = null
+        tocPhase = TocPhase.Loading
+        exitSelection()
+        observeBookmarks(book)
+        renderTocPhase()
         chapterListJob = viewLifecycleOwner.lifecycleScope.launch {
+            try {
             if (book.isEpub) {
                 epubToc = try {
                     withContext(IO) { EpubFile.getToc(book) }
@@ -183,11 +218,14 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
                     pdfOutlineState = PdfOutlineListState(outline, book.getTocExpanded())
                     binding.recyclerView.adapter = pdfOutlineAdapter
                     showPdfOutline()
+                    tocPhase = TocPhase.Ready
+                    renderTocPhase()
                     return@launch
                 }
             }
             val chapters = queryChapterList(book)
             chapterList = chapters
+            rebuildTreeNodes(chapters)
             tocListState.setFullChapters(
                 chapters = chapters,
                 reverseOrder = book.getReverseToc(),
@@ -196,6 +234,7 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
                 defaultExpanded = book.getTocExpanded(),
                 currentChapterIndex = durChapterIndex,
                 epubToc = epubToc,
+                treeNodes = tocTreeNodes,
             )
             val searchKey = currentSearchKey
             adapter.setItems(
@@ -208,6 +247,14 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
                     )
                 }
             )
+            tocPhase = if (chapters.isEmpty()) TocPhase.Empty else TocPhase.Ready
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppLog.put("读取目录失败", e)
+                tocPhase = TocPhase.Error
+            }
+            renderTocPhase()
         }
         cacheFileJob = viewLifecycleOwner.lifecycleScope.launch {
             if (book.isPdf) return@launch
@@ -293,6 +340,7 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
                 if (resetCollapse || !tocListState.hasFullChapters()) {
                     val chapters = queryChapterList(currentBook)
                     chapterList = chapters
+                    rebuildTreeNodes(chapters)
                     tocListState.setFullChapters(
                         chapters = chapters,
                         reverseOrder = reverseOrder,
@@ -301,6 +349,7 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
                         defaultExpanded = currentBook.getTocExpanded(),
                         currentChapterIndex = durChapterIndex,
                         epubToc = epubToc,
+                        treeNodes = tocTreeNodes,
                     )
                 }
                 submitChapterItems(
@@ -312,6 +361,7 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
                 if (resetCollapse || !tocListState.hasFullChapters()) {
                     val chapters = queryChapterList(currentBook)
                     chapterList = chapters
+                    rebuildTreeNodes(chapters)
                     tocListState.setFullChapters(
                         chapters = chapters,
                         reverseOrder = reverseOrder,
@@ -320,6 +370,7 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
                         defaultExpanded = currentBook.getTocExpanded(),
                         currentChapterIndex = durChapterIndex,
                         epubToc = epubToc,
+                        treeNodes = tocTreeNodes,
                     )
                 }
                 submitChapterItems(
@@ -341,6 +392,14 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
             adapter.setItemsNoDiff(items)
         } else {
             adapter.setItems(items)
+        }
+    }
+
+    /** 章表 → 折叠树快照；内核落空目录 / 不可受理态时回平铺，`tocTreeNodes` 置空走既有卷组展示。 */
+    private fun rebuildTreeNodes(chapters: List<BookChapter>) {
+        tocTreeNodes = when (val outcome = TocTreeBridge.build(chapters)) {
+            is TocTreeBridge.BuildOutcome.Ready -> outcome.view.nodes
+            is TocTreeBridge.BuildOutcome.FlatFallback -> null
         }
     }
 
@@ -503,6 +562,102 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
 
     override fun durChapterIndex(): Int {
         return durChapterIndex
+    }
+
+    /** 书签流回灌：复用阅读页同一份 bookmarks 表，章序集合供目录行可见标记。 */
+    private fun observeBookmarks(book: Book) {
+        bookmarkJob?.cancel()
+        bookmarkJob = viewLifecycleOwner.lifecycleScope.launch {
+            appDb.bookmarkDao.flowByBook(book.name, book.author).collect { list ->
+                bookmarkedIndexes = list.map { it.chapterIndex }.toSet()
+                adapter.setBookmarkedIndexes(bookmarkedIndexes)
+            }
+        }
+    }
+
+    override fun onToggleBookmark(chapter: BookChapter) {
+        val book = book ?: return
+        viewLifecycleOwner.lifecycleScope.launch {
+            val existing = withContext(IO) {
+                appDb.bookmarkDao.getByBook(book.name, book.author)
+                    .filter { it.chapterIndex == chapter.index && it.chapterPos == 0 }
+            }
+            if (existing.isNotEmpty()) {
+                withContext(IO) { appDb.bookmarkDao.delete(*existing.toTypedArray()) }
+                toastOnUi(R.string.bookmark_removed)
+            } else {
+                val bookmark = book.createBookMark().apply {
+                    chapterIndex = chapter.index
+                    chapterPos = 0
+                    chapterName = chapter.title
+                }
+                withContext(IO) { appDb.bookmarkDao.insert(bookmark) }
+                toastOnUi(R.string.bookmark_added)
+            }
+        }
+    }
+
+    override fun onLongClickChapter(chapter: BookChapter) {
+        selectionMode = true
+        adapter.setSelectionMode(true)
+        toggleSelect(chapter)
+    }
+
+    override fun onToggleSelect(chapter: BookChapter) = toggleSelect(chapter)
+
+    private fun toggleSelect(chapter: BookChapter) {
+        if (!selectedIndexes.add(chapter.index)) selectedIndexes.remove(chapter.index)
+        adapter.setSelectedIndexes(selectedIndexes)
+        updateSelectionBar()
+    }
+
+    private fun exitSelection() {
+        selectionMode = false
+        selectedIndexes.clear()
+        adapter.setSelectionMode(false)
+        updateSelectionBar()
+    }
+
+    private fun updateSelectionBar() = binding.run {
+        llSelectionBar.visibility = if (selectionMode) View.VISIBLE else View.GONE
+        tvSelectionCount.text = getString(R.string.toc_select_count, selectedIndexes.size)
+    }
+
+    /** 批量下载/缓存：透传既有 CacheBook / AudioCacheManager 通道，不另写下载器；refreshResources 下载=true 缓存=false。 */
+    private fun batchAction(refreshResources: Boolean) {
+        val book = book ?: return
+        if (selectedIndexes.isEmpty()) return
+        if (book.isLocal) {
+            toastOnUi(R.string.toc_local_no_action)
+            exitSelection()
+            return
+        }
+        val chapters = chapterList.filter { !it.isVolume && it.index in selectedIndexes }
+        if (chapters.isEmpty()) {
+            exitSelection()
+            return
+        }
+        if (book.isAudio) {
+            val bookSource = appDb.bookSourceDao.getBookSource(book.origin)
+            viewLifecycleOwner.lifecycleScope.launch {
+                chapters.forEach { chapter ->
+                    bookSource?.let { source ->
+                        AudioCacheManager.cacheChapter(
+                            AppConfig.audioCacheTreeUri, source, book, chapter
+                        )
+                    }
+                }
+                toastOnUi(getString(R.string.toc_batch_done, chapters.size))
+                exitSelection()
+            }
+        } else {
+            val model = CacheBook.getOrCreate(book.bookUrl)
+            chapters.forEach {
+                model?.addDownload(it.index, it.index, refreshResources = refreshResources)
+            }
+            toastOnUi(getString(R.string.toc_batch_done, chapters.size))
+            exitSelection()
+        }
     }
 
     override fun openChapter(bookChapter: BookChapter) {

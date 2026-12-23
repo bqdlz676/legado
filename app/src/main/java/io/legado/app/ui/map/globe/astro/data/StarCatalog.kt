@@ -27,7 +27,7 @@ import java.util.zip.GZIPInputStream
  *  写入 [importReport] 可读记录并经既有 [AppLog] 落一条日志；异常计数另暴露为
  *  [importAnomalies]，上层错误态据此回填，不许静默吞掉坏行。
  */
-class StarCatalog private constructor(
+class StarCatalog internal constructor(
     /** 内置星数（占位态为 0）。 */
     val size: Int,
     /**  true = 内置表不可用，上层必须走程序化兜底。 */
@@ -204,7 +204,9 @@ class StarCatalog private constructor(
 
         val raw = try {
             shard.readBytes()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            // 坏片读取异常留痕：记录片名与异常类别后隔离降级，不静默吞掉 IO 失败。
+            AppLog.put("金字塔片读取失败，隔离降级：${shard.name}", e)
             isolateShard(dir, shard.name)
             return PyramidResult.Corrupt
         }
@@ -213,7 +215,9 @@ class StarCatalog private constructor(
         if (!sidecar.exists()) return PyramidResult.Missing
         val expected = try {
             sidecar.readText(Charsets.UTF_8).trim().split(Regex("\\s+"))[0]
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            // 旁证读取异常留痕：记录片名与异常类别后隔离降级，不静默吞掉解析失败。
+            AppLog.put("金字塔旁证读取失败，隔离降级：${shard.name}.sha256", e)
             isolateShard(dir, shard.name)
             return PyramidResult.Corrupt
         }
@@ -226,7 +230,9 @@ class StarCatalog private constructor(
         val text = try {
             if (shard.name.endsWith(".gz")) gunzip(raw).decodeToString()
             else raw.decodeToString()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            // 解压 / 解码异常留痕：记录片名与异常类别后隔离降级，不静默吞掉坏片解析失败。
+            AppLog.put("金字塔片解压 / 解码失败，隔离降级：${shard.name}", e)
             isolateShard(dir, shard.name)
             return PyramidResult.Corrupt
         }
@@ -306,7 +312,8 @@ class StarCatalog private constructor(
             val raw = shardPart.readBytes()
             val expected = try {
                 sidecarPart.readText(Charsets.UTF_8).trim().split(Regex("\\s+"))[0]
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                runCatching { AppLog.put("金字塔旁证临时片读取失败，弃用该轮下载：level=$level", e) }
                 return@runCatching false
             }
             if (!sha256Hex(raw).equals(expected, ignoreCase = true)) return@runCatching false
@@ -418,9 +425,11 @@ class StarCatalog private constructor(
         pyramidNanMag.addAndGet(nanMag)
         pyramidBandMag.addAndGet(bandMag)
         pyramidDupId.addAndGet(dupId)
+        // 规整为非空 String[]：空位回落空串，避免 Array<String?> 强转 Array<String> 的 unchecked cast 警告。
+        val consOut = Array(k) { cons[it] ?: "" }
         return PyramidParsed(
             ids.copyOf(k), ra.copyOf(k), dec.copyOf(k), mag.copyOf(k),
-            bv.copyOf(k), cons.copyOf(k) as Array<String>, k,
+            bv.copyOf(k), consOut, k,
         )
     }
 
@@ -464,9 +473,7 @@ class StarCatalog private constructor(
 
     companion object {
 
-        private const val ASSET_PATH = "astro/stars.csv"
-
-        /** L1 星等上界 9.0 等（manifest `level1UpperMag`；提为 SkyParams 契约常量属交接项，本单不改契约层）。 */
+        /** L1 星等上界 9.0 等（manifest `level1UpperMag`）。 */
         private const val LEVEL1_UPPER_MAG: Float = 9.0f
 
         /** 金字塔单行扁平数组估算字节（ra 8 + dec 8 + mag 4 + id 8 + bv 8 + 引用 12），内存评估用。 */
@@ -478,114 +485,14 @@ class StarCatalog private constructor(
         /** 远程片读取超时 20s：单块读不到即判失败，回 Missing 走冷却重试。 */
         private const val PYRAMID_READ_TIMEOUT_MS: Long = 20_000L
 
-        /**
-         * 从 `assets/astro/stars.csv` 加载内置星表。
-         *
-         * 任何失败（assets 缺失、文件读不出、列不全、零行）都收敛为占位态星表，绝不向上抛；
-         * 失败原因与计数写进 [importReport] 并落 AppLog 留痕，不静默。
-         */
-        fun fromAssets(assets: AssetManager?): StarCatalog {
-            if (assets == null) return placeholder("assets=null：目录句柄缺失，回落占位态")
-            val rows: List<Array<String>> = try {
-                assets.open(ASSET_PATH).bufferedReader().useLines { lines ->
-                    val out = ArrayList<Array<String>>()
-                    var headerSkipped = false
-                    for (line in lines) {
-                        if (!headerSkipped) { headerSkipped = true; continue }
-                        if (line.isBlank()) continue
-                        out.add(line.split(',').toTypedArray())
-                    }
-                    out
-                }
-            } catch (e: Exception) {
-                val report = "assets 读取异常：${e.javaClass.simpleName}，回落占位态"
-                runCatching { AppLog.put("星表导入留痕 · $report") }
-                return placeholder(report)
-            }
-
-            if (rows.isEmpty()) return placeholder("rows=0：内置表为空，回落占位态")
-            val catalog = parseRows(rows)
-            runCatching { AppLog.put("星表导入留痕 · ${catalog.importReport}") }
-            return catalog
-        }
-
-        /**
-         * 纯解析入口（不碰 AssetManager，便于 JVM 单测构造夹具行）。
-         * 坏行跳过并计数，不整表回退；有效行为 0 时收敛占位态。
-         */
-        internal fun parseRows(rows: List<Array<String>>): StarCatalog {
-            val n = rows.size
-            val ra = DoubleArray(n)
-            val dec = DoubleArray(n)
-            val mag = FloatArray(n)
-            val ids = LongArray(n)
-            val cons = arrayOfNulls<String>(n)
-            val bv = DoubleArray(n)
-            val idToIndex = HashMap<Long, Int>(n)
-
-            var badCoord = 0
-            var nanMag = 0
-            var dupId = 0
-            var k = 0
-            val seen = HashSet<Long>()
-
-            for (f in rows) {
-                // 列序与生成脚本一致：id,tychoId,raDeg,decDeg,magVt,bayer,flamsteed,
-                // hip,hd,colorBv,spectralType,distanceLy,constellation
-                if (f.size < 13) { badCoord++; continue }
-                val id = f[0].toLongOrNull() ?: run { badCoord++; continue }
-                val raD = f[2].toDoubleOrNull() ?: run { badCoord++; continue }
-                val decD = f[3].toDoubleOrNull() ?: run { badCoord++; continue }
-                val mV = f[4].toFloatOrNull()
-                if (raD < 0.0 || raD >= 360.0 || decD < -90.0 || decD > 90.0) { badCoord++; continue }
-                if (mV == null || !mV.isFinite()) { nanMag++; continue }
-                if (!seen.add(id)) { dupId++; continue }
-
-                ids[k] = id
-                ra[k] = raD
-                dec[k] = decD
-                mag[k] = mV
-                cons[k] = f[12]
-                bv[k] = f[9].toDoubleOrNull() ?: Double.NaN
-                idToIndex[id] = k
-                k++
-            }
-
-            val anomalies = badCoord + nanMag + dupId
-            val report = "rows=$n badCoord=$badCoord nanMag=$nanMag dupId=$dupId"
-            if (k == 0) return placeholder("$report · 有效行 0，回落占位态")
-
-            @Suppress("UNCHECKED_CAST")
-            return StarCatalog(
-                size = k,
-                isPlaceholder = false,
-                raDeg = ra.copyOf(k),
-                decDeg = dec.copyOf(k),
-                magVt = mag.copyOf(k),
-                ids = ids.copyOf(k),
-                constellations = cons.copyOf(k) as Array<String>,
-                colorBv = bv.copyOf(k),
-                importReport = report,
-                importAnomalies = anomalies,
-                idToIndex = idToIndex,
-            )
-        }
-
-        private fun placeholder(report: String): StarCatalog = StarCatalog(
-            size = 0,
-            isPlaceholder = true,
-            raDeg = DoubleArray(0),
-            decDeg = DoubleArray(0),
-            magVt = FloatArray(0),
-            ids = LongArray(0),
-            constellations = emptyArray(),
-            colorBv = DoubleArray(0),
-            importReport = report,
-            importAnomalies = 0,
-            idToIndex = emptyMap()
-        )
-
         /** 内置层星等上限锚点（6.5 等），与契约常量单源一致，留作上层裁剪参照。 */
-        const val BUILTIN_MAG_LIMIT: Float = SkyParams.MAG_BRIGHT_ENTITY
-    }
+    const val BUILTIN_MAG_LIMIT: Float = SkyParams.MAG_BRIGHT_ENTITY
+
+    /** 从内置 assets 表加载；解析收口到 [StarCatalogParser]，目录模型只留门面。 */
+    fun fromAssets(assets: AssetManager?): StarCatalog = StarCatalogParser.fromAssets(assets)
+
+    /** 纯解析入口（JVM 单测夹具行）；解析收口到 [StarCatalogParser]。 */
+    internal fun parseRows(rows: List<Array<String>>): StarCatalog = StarCatalogParser.parseRows(rows)
+}
+
 }

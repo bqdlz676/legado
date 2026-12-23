@@ -2,7 +2,6 @@ package io.legado.app.core.topic.satellite
 
 import io.legado.app.core.observer.Observer
 import io.legado.app.core.observer.ObserverSource
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeNotNull
 import org.junit.Test

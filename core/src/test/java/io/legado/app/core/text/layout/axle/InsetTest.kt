@@ -75,7 +75,7 @@ class InsetTest {
         val pageW = 300f
         val spec = AxleSpec.of(
             headPx = head, tailPx = tail, rollPx = 0f,
-            headGapPx = gap, rollGapPx = 0f, side = AxleSide.NONE, pageHeightPx = pageH,
+            headGapPx = gap, rollGapPx = 0f, side = AxleSide.NONE, pageHeightPx = 300f,
         )
         val inset = AxleInset.inset(spec, pageWidthPx = pageW, pageHeightPx = pageH, lineHeightPx = line)
         assertTrue(inset.exhausted)
@@ -88,10 +88,10 @@ class InsetTest {
     // ⑥ shrunk 之后可排宽 / 高恒为正，绝不返负尺寸。
     @Test
     fun `shrunk rectangle dimensions stay positive`() {
-        // 竖向挤瘦：两轴吃光页高。
+        // 竖向挤瘦：两轴吃光页高；规格按大页高钳制，避免 tooTall 前置压轴头。
         val tallSpec = AxleSpec.of(
-            headPx = 80f, tailPx = 80f, rollPx = 0f,
-            headGapPx = 5f, rollGapPx = 0f, side = AxleSide.NONE, pageHeightPx = 120f,
+            headPx = 70f, tailPx = 70f, rollPx = 0f,
+            headGapPx = 5f, rollGapPx = 0f, side = AxleSide.NONE, pageHeightPx = 300f,
         )
         val tall = AxleInset.inset(tallSpec, pageWidthPx = 300f, pageHeightPx = 120f, lineHeightPx = 20f)
         assertTrue(tall.shrunk)

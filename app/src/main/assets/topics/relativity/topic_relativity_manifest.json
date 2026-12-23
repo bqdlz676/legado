@@ -7,8 +7,8 @@
   {
    "path": "app/src/main/assets/topics/relativity/satellites.json",
    "rows": 6,
-   "bytes": 4857,
-   "sha256": "1184abfcf056e097a8d1a644cf462b714d03a72f3f4d7b326ad72789936ac186"
+   "bytes": 6900,
+   "sha256": "3e996a92aa26aa3de57260d6129f781ea41bada42210b3191df9b5db571fa569"
   },
   {
    "path": "app/src/main/assets/topics/relativity/derivation.json",
@@ -50,7 +50,7 @@
    "path": "app/src/main/assets/topics/relativity/pass_geometry.json",
    "rows": 3,
    "bytes": 2112,
-   "sha256": "4d037112926da038e7933857dd32bb6ed0966b01fec0741bfe85583f53e957c1"
+   "sha256": "84fa31ccec588e18d3f2ecb8e90edf2aac4db753121b950ebb4f7a8a6a599211"
   },
   {
    "path": "app/src/main/assets/topics/relativity/sources.md",

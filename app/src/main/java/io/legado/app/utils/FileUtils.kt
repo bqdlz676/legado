@@ -3,6 +3,8 @@ package io.legado.app.utils
 import android.os.Environment
 import android.webkit.MimeTypeMap
 import androidx.annotation.IntDef
+import androidx.core.util.AtomicFile
+import io.legado.app.constant.AppLog
 import splitties.init.appCtx
 import java.io.*
 import java.nio.charset.Charset
@@ -45,7 +47,7 @@ object FileUtils {
                 file.createNewFile()
             }
         } catch (e: IOException) {
-            e.printOnDebug()
+            AppLog.put("文件/父目录创建失败，仍返回 File 对象，调用方需自行 exists 自检\n${e.localizedMessage}", e)
         }
         return file
     }
@@ -64,6 +66,27 @@ object FileUtils {
             file.createNewFile()
         }
         return file
+    }
+
+    /**
+     * 原子落盘文本：先写同目录固定临时件，再 rename 覆盖目标；中途失败删临时件、保留旧目标。
+     * 调用方需自行保证同一目标串行（配置 saveNow 已有 @Synchronized；章节缓存按保存闸门串行）。
+     * 与 BookHelp.reverseContent 的 AtomicFile 口径一致，避免各写一套临时件命名。
+     */
+    @Synchronized
+    fun atomicWriteText(target: File, content: String) {
+        target.parent?.let { createFolderIfNotExist(it) }
+        val atomicFile = AtomicFile(target)
+        var output: FileOutputStream? = null
+        try {
+            output = atomicFile.startWrite()
+            output.write(content.toByteArray(Charsets.UTF_8))
+            atomicFile.finishWrite(output)
+            output = null
+        } catch (error: Throwable) {
+            atomicFile.failWrite(output)
+            throw error
+        }
     }
 
     fun getPath(rootPath: String, vararg subDirFiles: String): String {
@@ -98,7 +121,7 @@ object FileUtils {
         try {
             sdCardDirectory = File(sdCardDirectory).canonicalPath
         } catch (e: IOException) {
-            e.printOnDebug()
+            AppLog.putDebug("canonicalPath 规范化失败，回退原绝对路径\n${e.localizedMessage}", e)
         }
         return sdCardDirectory
     }
@@ -136,6 +159,8 @@ object FileUtils {
         try {
             c.close()
         } catch (ignored: IOException) {
+            // 为何可吞：close 失败不影响已读到的内容与调用方控制流；本工具即 JDK closeQuietly 口径，
+            // 不在每个流关闭处重复留痕，避免正常关闭路径刷日志。
         }
 
     }
@@ -422,7 +447,9 @@ object FileUtils {
             if (data != null) {
                 return String(data, Charset.forName(charset)).trim { it <= ' ' }
             }
-        } catch (ignored: UnsupportedEncodingException) {
+        } catch (e: UnsupportedEncodingException) {
+            // 指定编码不可用导致读文本失败，回退空串；留痕便于定位坏编码名
+            AppLog.putDebug("readText 编码解析失败，返回空串", e)
         }
 
         return ""
@@ -575,6 +602,8 @@ object FileUtils {
             }
             fileName
         } catch (e: Exception) {
+            // 取文件名去扩展名失败回退空串；留痕便于定位坏路径
+            AppLog.putDebug("getNameExcludeExtension 解析文件名失败", e)
             ""
         }
 

@@ -1,10 +1,10 @@
 package io.legado.app.core.shelf
 
 /**
- * 书架生命周期态（七态，对齐老书架 `ShelfState` 枚举）。
+ * 书架生命周期态（六态，对齐老书架 `ShelfState` 枚举）。
  *
- * 回源 `app/src/main/java/io/legado/app/ui/main/bookshelf/ShelfBookUi.kt:27-48`：
- * CONTENT / INIT_LOADING / REFRESHING / EMPTY / ERROR / DISABLED / OFFLINE。
+ * 回源 `app/src/main/java/io/legado/app/ui/main/bookshelf/ShelfBookUi.kt:34-54`：
+ * CONTENT / INIT_LOADING / EMPTY / ERROR / DISABLED / OFFLINE。
  *
  * 为什么 core 独立枚举、不反向 import ui 包：core 纯度闸禁 `io.legado.app.ui.*` 依赖
  * （`data_scripts/check-core-purity.py:31`）；枚举名与老件逐一对齐，接入层做一次映射即可。
@@ -15,9 +15,6 @@ enum class ShelfLifecycle {
 
     /** 首帧加载中（骨架槽位归视觉层，内核只记态）。 */
     INIT_LOADING,
-
-    /** 下拉 / 后台刷新中（保留已有内容）。 */
-    REFRESHING,
 
     /** 书架为空；必须带引导入口，不许空白态。 */
     EMPTY,

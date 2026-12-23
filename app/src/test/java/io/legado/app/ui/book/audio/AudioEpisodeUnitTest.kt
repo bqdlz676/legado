@@ -41,8 +41,12 @@ class AudioEpisodeUnitTest {
         assertTrue(activity.contains("R.string.audio_stop_chapters"))
         assertTrue(activity.contains("R.string.audio_chapter_progress"))
         assertTrue(activity.contains("AudioPlay.durChapterIndex + 1"))
-        assertTrue(activity.contains("binding.tvChapterIndex.visible()"))
-        assertTrue(activity.contains("binding.tvChapterIndex.gone()"))
+        // 2026-12-14：Activity 侧改多行调用，断言语义不变，改跨行正则（原单行字面量已不存在）
+        assertTrue(
+            Regex("chapterIndexState = getString\\s*\\(\\s*R.string.audio_chapter_progress,")
+                .containsMatchIn(activity),
+        )
+        assertTrue(activity.contains("chapterIndexState = null"))
         assertEquals(
             1,
             Regex("AudioPlay\\.upData\\(book, preserveProgress = true\\)")
@@ -91,12 +95,12 @@ class AudioEpisodeUnitTest {
             .joinToString("\n")
         val upLyric = source.substringAfter("override fun upLyric(lyric: String?)")
             .substringBefore("override fun upLyricP(position: Int)")
-        val invisible = upLyric.indexOf("lyricViewX.invisible()")
-        val layout = upLyric.indexOf("lyricViewX.doOnLayout")
-        val widthGuard = upLyric.indexOf("view.width <= 32.dpToPx()")
-        val retry = upLyric.indexOf("view.doOnNextLayout(::loadLyricWhenWide)")
-        val load = upLyric.indexOf("lyricViewX.loadLyric(lyricEntries)")
-        val visible = upLyric.indexOf("lyricViewX.visible()")
+        val invisible = upLyric.indexOf("view.invisible()")
+        val layout = upLyric.indexOf("view.doOnLayout")
+        val widthGuard = upLyric.indexOf("target.width <= 32.dpToPx()")
+        val retry = upLyric.indexOf("target.doOnNextLayout(::loadLyricWhenWide)")
+        val load = upLyric.indexOf("view.loadLyric(lyricEntries)")
+        val visible = upLyric.indexOf("view.visible()")
 
         assertTrue(invisible >= 0)
         assertTrue(layout > invisible)
@@ -116,21 +120,19 @@ class AudioEpisodeUnitTest {
             .joinToString("\n")
         val upLyric = source.substringAfter("override fun upLyric(lyric: String?)")
             .substringBefore("override fun upLyricP(position: Int)")
-        val hide = upLyric.indexOf("binding.lyricViewX.gone()")
+        val hide = upLyric.indexOf("lyricView?.gone()")
         val background = upLyric.indexOf("withContext(Default)")
-        val parse = upLyric.indexOf("LyricUtil.parseLrc(arrayOf(lyric, null))")
-        val emptyOrStale = upLyric.indexOf(
-            "if (oldLyric != lyric || lyricEntries.isNullOrEmpty()) return@launch"
-        )
-        val layout = upLyric.indexOf("fun loadLyricWhenWide(view: View)")
-        val staleLayout = upLyric.indexOf("if (oldLyric != lyric) return", layout)
-        val load = upLyric.indexOf("lyricViewX.loadLyric(lyricEntries)")
+        val parse = upLyric.indexOf("LyricUtil.parseLrc(arrayOf(resolved.text, null))")
+        val emptyOrStale = upLyric.indexOf("if (lyricEntries.isNullOrEmpty())")
+        val layout = upLyric.indexOf("fun loadLyricWhenWide(target:")
+        val staleLayout = upLyric.indexOf("if (oldLyric != sourceLrc) return", layout)
+        val load = upLyric.indexOf("view.loadLyric(lyricEntries)")
 
         assertTrue(hide >= 0)
         assertTrue(background > hide)
         assertTrue(parse > background)
         assertTrue(emptyOrStale > parse)
-        assertTrue(upLyric.indexOf("lyricViewX.invisible()") > emptyOrStale)
+        assertTrue(upLyric.indexOf("view.invisible()") > emptyOrStale)
         assertTrue(staleLayout > layout)
         assertTrue(load > staleLayout)
         assertTrue(upLyric.contains("setLabel(\"\")"))
@@ -138,7 +140,8 @@ class AudioEpisodeUnitTest {
 
     private fun chineseString(name: String) = stringValue("values-zh", name)
 
-    private fun defaultString(name: String) = stringValue("values", name)
+    // 英文侧在 values-en（X28 资源归位后）；默认 values/ 是中文镜像，不再充当英文取值目录。
+    private fun defaultString(name: String) = stringValue("values-en", name)
 
     private fun stringValue(directory: String, name: String): String {
         val document = DocumentBuilderFactory.newInstance()

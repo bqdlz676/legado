@@ -59,9 +59,7 @@ class ReplacePreviewTest {
             "app/src/main/java/io/legado/app/ui/book/read/page/provider/ChapterProvider.kt"
         )
         assertTrue(chapterProvider.contains("isTransient = !saveChapterData"))
-        val layout = source(
-            "app/src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayout.kt"
-        )
+        val layout = layoutSource()
         assertTrue(layout.contains("if (saveChapterData)"))
         val contentView = source(
             "app/src/main/java/io/legado/app/ui/book/read/page/ContentTextView.kt"
@@ -99,18 +97,20 @@ class ReplacePreviewTest {
 
         val activity = source(
             "app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
+        ) + source(
+            "app/src/main/java/io/legado/app/ui/book/read/ReaderSessionController.kt"
         )
         val preview = activity.substringAfter("override fun setReplacePreview")
-            .substringBefore("private fun startBackupJob")
+            .substringBefore("internal fun startBackupJob()")
         assertTrue(preview.contains("++replacePreviewGeneration"))
         assertTrue(preview.contains("generation != replacePreviewGeneration"))
-        assertTrue(preview.contains("binding.readView.getReadPosition()"))
+        assertTrue(preview.contains("readView.getReadPosition()"))
 
         val pause = activity.substringAfter("override fun onPause()")
             .substringBefore("override fun onCompatCreateOptionsMenu")
         assertOrder(
             pause,
-            "binding.readView.cancelTouchGestures()",
+            "readView.cancelTouchGestures()",
             "updateScrollReadPosition()",
             "ReadBook.saveRead()",
         )
@@ -137,6 +137,13 @@ class ReplacePreviewTest {
             position = next
         }
     }
+
+    private fun layoutSource(): String = listOf(
+        "app/src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayout.kt",
+        "app/src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutCommon.kt",
+        "app/src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutHtmlStrategy.kt",
+        "app/src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayoutTextStrategy.kt",
+    ).joinToString("\n") { source(it) }
 
     private fun source(relativePath: String): String {
         val userDir = requireNotNull(System.getProperty("user.dir"))

@@ -123,11 +123,13 @@ class TimelineEntryPointTest {
         val cpcEvents = ParseTestAssets.readText("topics/cpc/events.json")
         val marxRoutes = ParseTestAssets.readText("topics/marx/routes.json")
         val marchNodes = ParseTestAssets.readText("topics/cpc/long_march.json")
-        val personEvents = ParseTestAssets.readText("people/person_events.json")
-        assumeTrue("专题 / 人物资产未随包注入，跳过集成测", marxTimeline != null && cpcEvents != null &&
-            marxRoutes != null && marchNodes != null && personEvents != null)
+        // 人物出场资产已迁移到 people/events/ 分片目录（_index.json + 分片），旧单文件
+        // people/person_events.json 已退役删除；本集成测只对账「时间轴 ↔ 行迹」两侧，
+        // 人物侧由 PersonPresence / EventsQueryLoader 专测覆盖，此处按空表注入不参与对账。
+        assumeTrue("专题资产未随包注入，跳过集成测", marxTimeline != null && cpcEvents != null &&
+            marxRoutes != null && marchNodes != null)
 
-        val point = TimelineEntryPoint.fromTexts(marxTimeline, cpcEvents, marxRoutes, marchNodes, personEvents)
+        val point = TimelineEntryPoint.fromTexts(marxTimeline, cpcEvents, marxRoutes, marchNodes, null)
         val entries = point.entriesAt(1848)
         val segments = point.segmentsAtYear(1848)
         assertTrue("真实马克思时间轴 1848 有条目", entries.isNotEmpty())

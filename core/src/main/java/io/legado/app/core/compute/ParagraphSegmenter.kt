@@ -212,8 +212,8 @@ object ParagraphSegmenter {
 
                 else -> {
                     out += buildSegment(
-                        offset = line.start,
-                        endOffset = line.start + trimmed.length,
+                        offset = line.start + leading.length,
+                        endOffset = line.start + leading.length + trimmed.length,
                         kind = kind,
                         indent = indent,
                         leading = leading,

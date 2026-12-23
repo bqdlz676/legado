@@ -8,7 +8,7 @@
 口径: 只报可举证的三类结论（零引用页面 / 无处理分支的 action / 无渲染分支的 Kind），不猜。
 用法: python3 data_scripts/selfcheck-flow.py
 """
-import os, re, subprocess, sys
+import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'app/src/main/java/io/legado/app')

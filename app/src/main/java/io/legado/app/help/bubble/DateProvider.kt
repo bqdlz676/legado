@@ -100,10 +100,14 @@ object DateProvider : BubbleProvider {
         }
 
         // 强锚定回写共享总线：地名选层 / 人物消歧都读这一个锚点。
-        runCatching { anchor.setYear(year, prefix.firstOrNull()?.toString()) }
+        val focusState = prefix.firstOrNull()?.toString()
+        runCatching { anchor.setYear(year, focusState) }
 
         val report = runCatching { Chronology.timelineReport(year) }.getOrNull()
         val title = report?.title ?: Chronology.yearTitle(year)
+
+        // 同年多政权对照快照：公元年 + 干支 + 距今 + 各诸侯在位行，供半屏 Sheet 左右切年 / 切诸侯。
+        val timeline = EraTimeline.forYear(year, anchor.state ?: focusState)
 
         val bodyText = buildString {
             append("距今约").append(Chronology.yearsAgo(year)).append("年")
@@ -140,6 +144,7 @@ object DateProvider : BubbleProvider {
             actions = listOf(Action.OpenTimeline(year, title)),
             candidates = candidates,
             source = source,
+            timeline = timeline,
         )
     }
 

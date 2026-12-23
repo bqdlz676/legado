@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_source_manage_title">Sources management</string>
+    <string name="debug_empty_log">No debug logs yet. Enter a keyword or pick an example above to start.</string>
+    <string name="debug_help_content">Debug content page &gt;&gt; Enter the content page URL, e.g.:</string>
+    <string name="debug_help_explore">Debug explore &gt;&gt; Enter the explore URL, e.g.:</string>
+    <string name="debug_help_info">Debug detail page &gt;&gt; Enter the detail page URL, e.g.:</string>
+    <string name="debug_help_mine">Me</string>
+    <string name="debug_help_search">Debug search &gt;&gt; Enter a keyword, e.g.:</string>
+    <string name="debug_help_system">System</string>
+    <string name="debug_help_toc">Debug TOC page &gt;&gt; Enter the TOC page URL, e.g.:</string>
+    <string name="debug_pick_explore">Select explore</string>
+    <string name="debug_placeholder_content">--https://www.zhaishuyuan.com/chapter/30394/20940996</string>
+    <string name="debug_placeholder_info">https://m.qidian.com/book/1015609210</string>
+    <string name="debug_placeholder_toc">++https://www.zhaishuyuan.com/read/30394</string>
+    <string name="js_lib">jsLib</string>
+    <string name="source_add_group_title">Add to Group</string>
+    <string name="source_check_busy">Source debug channel busy, please try later</string>
+    <string name="source_check_keyword_hint">Search keyword</string>
+    <string name="source_check_select_first">Select the sources to verify first</string>
+    <string name="source_check_start_failed">Cannot start source verification</string>
+    <string name="source_copied">Copied</string>
+    <string name="source_copy_path">Copy path</string>
+    <string name="source_debug_title">Source debug</string>
+    <string name="source_edit_title">Source edit</string>
+    <string name="source_empty_all">No sources yet; tap the button below to add one</string>
+    <string name="source_empty_filter">No matching source</string>
+    <string name="source_exit_confirm">Unsaved changes before exit</string>
+    <string name="source_export_title">Export finished</string>
+    <string name="source_field_error">Invalid field, check before saving</string>
+    <string name="source_filter_all">All</string>
+    <string name="source_group_name_hint">Group name</string>
+    <string name="source_js_tutorial">JS tutorial</string>
+    <string name="source_more">More</string>
+    <string name="source_online_import_hint">Source URL (http/https)</string>
+    <string name="source_passphrase_copied">Passphrase copied</string>
+    <string name="source_passphrase_unsuitable">This URL is not suitable for passphrase sharing</string>
+    <string name="source_regex_tutorial">Regex tutorial</string>
+    <string name="source_remove_group_title">Remove from group</string>
+    <string name="source_selection_count">Selected %1$d items</string>
+    <string name="source_share_passphrase">Share passphrase</string>
+    <string name="sure_rename">Rename</string>
+</resources>

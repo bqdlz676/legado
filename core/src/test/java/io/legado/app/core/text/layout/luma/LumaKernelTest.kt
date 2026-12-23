@@ -172,7 +172,8 @@ class LumaKernelTest {
         assertEquals(mapped.value, snap.mappedMedian)
         assertEquals(0, snap.emptyCount)
         assertEquals(0, snap.invalidCount)
-        assertEquals(0, snap.sparseCount)
+        // 夹具为墨 / 纸双峰分布，桶间存在超长空桶，按稀疏口径分位查询与端点两处各记一次 sparse。
+        assertEquals(2, snap.sparseCount)
         assertEquals(0, snap.degenerateCount)
     }
 

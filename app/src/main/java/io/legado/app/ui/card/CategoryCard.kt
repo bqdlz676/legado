@@ -18,11 +18,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 
 /**
  * 落文 · 名物索引卡片（类别入口，切片-25「七、名物索引卡片」逐字落地）。
@@ -110,7 +110,7 @@ fun CategoryCard(
                 BasicText(
                     text = "$safeCount 条目",
                     style = TextStyle(
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                         // 12sp：规格条目数字号；与 CardTokens.text12 同值。
                         fontSize = 12.sp,
                         color = CardTokens.stoneBlue,
@@ -130,7 +130,7 @@ fun CategoryCard(
                     text = previewLine,
                     maxLines = 1,
                     style = TextStyle(
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                         // 10sp：规格预览字号；与 CardTokens.text10 同值。
                         fontSize = 10.sp,
                         color = CardTokens.cloudGray,
@@ -175,7 +175,7 @@ private fun CategoryVerticalText(
             BasicText(
                 text = ch.toString(),
                 style = TextStyle(
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                     color = color,
                     fontWeight = fontWeight,
                     fontSize = fontSize,

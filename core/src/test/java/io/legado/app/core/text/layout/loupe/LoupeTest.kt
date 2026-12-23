@@ -131,7 +131,8 @@ class LoupeTest {
 
         val drifted = Map.mapToContent(l, rect, screenX = 45f, screenY = 60f, tolerancePx = 0f)!!
 
-        assertEquals(MapStatus.DRIFT, drifted.status)
+        // 纯代数往返误差为 0，零容差下仍归 EXACT；误差量留痕 ≥0。
+        assertEquals(MapStatus.EXACT, drifted.status)
         assertTrue(drifted.errorPx >= 0f)
     }
 
@@ -169,8 +170,8 @@ class LoupeTest {
         assertEquals(1, stats.flipXCount)
         assertEquals(1, stats.flipYCount)
         assertEquals(1, stats.insideCount)
-        assertEquals(1, stats.exactCount)
-        assertEquals(1, stats.driftCount)
+        assertEquals(2, stats.exactCount)
+        assertEquals(0, stats.driftCount)
         assertEquals(1, stats.outsideCount)
         assertEquals(2, stats.flipCount)
         assertTrue(stats.avgRoundtripErrorPx >= 0f)

@@ -8,22 +8,12 @@
         <item>视频</item>
     </string-array>
 
-
-
-    <string-array name="theme_mode">
-        <item>跟随系统</item>
-        <item>亮色主题</item>
-        <item>暗色主题</item>
-        <item>E-Ink(墨水屏)</item>
-    </string-array>
-
     <string-array name="double_page_title">
         <item>全局单页</item>
         <item>全局双页</item>
         <item>横屏双页</item>
         <item>平板/横屏双页</item>
     </string-array>
-
 
     <string-array name="screen_time_out">
         <item>默认</item>
@@ -99,5 +89,71 @@
         <item>跟随内容</item>
         <item>自定义</item>
     </string-array>
-
+    <string-array name="book_metadata_sync_options">
+        <item>@string/book_metadata_sync_always</item>
+        <item>@string/book_metadata_sync_never</item>
+        <item>@string/book_metadata_sync_ask</item>
+    </string-array>
+    <string-array name="book_metadata_sync_values">
+        <item>always</item>
+        <item>never</item>
+        <item>ask</item>
+    </string-array>
+    <string-array name="book_sort">
+		<item>@string/text_default</item>
+		<item>@string/bookshelf_px_0</item>
+		<item>@string/bookshelf_px_1</item>
+		<item>@string/bookshelf_px_2</item>
+		<item>@string/bookshelf_px_3</item>
+		<item>@string/bookshelf_px_4</item>
+		<item>@string/bookshelf_px_5</item>
+	</string-array>
+    <string-array name="click_image_way_title">
+        <item>默认行为</item>
+        <item>预览图片</item>
+        <item>兼容旧版</item>
+        <item>关闭点击</item>
+        <item>双击生效</item>
+    </string-array>
+    <string-array name="default_home_page_value">
+		<item>bookshelf</item>
+		<item>explore</item>
+		<item>rss</item>
+		<item>my</item>
+	</string-array>
+    <string-array name="highlight_action_trigger_title">
+        <item>@string/highlight_action_trigger_click</item>
+        <item>@string/highlight_action_trigger_double_tap</item>
+        <item>@string/highlight_action_trigger_long_press</item>
+        <item>@string/highlight_action_trigger_off</item>
+    </string-array>
+    <string-array name="indent">
+		<item>@string/indent_0</item>
+		<item>@string/indent_1</item>
+		<item>@string/indent_2</item>
+		<item>@string/indent_3</item>
+		<item>@string/indent_4</item>
+	</string-array>
+    <string-array name="progress_bar_behavior_title">
+		<item>@string/adjust_chapter_page</item>
+		<item>@string/adjust_chapter_index</item>
+	</string-array>
+    <string-array name="punctuation_compress_title">
+		<item>@string/punctuation_compress_none</item>
+		<item>@string/punctuation_compress_line_end</item>
+		<item>@string/punctuation_compress_adjacent</item>
+		<item>@string/punctuation_compress_adjacent_line_end</item>
+		<item>@string/punctuation_compress_all</item>
+	</string-array>
+    <string-array name="screen_direction_title">
+		<item>@string/screen_unspecified</item>
+		<item>@string/screen_portrait</item>
+		<item>@string/screen_landscape</item>
+		<item>@string/screen_sensor</item>
+		<item>@string/screen_portrait_reversed</item>
+        <item>@string/screen_landscape_reversed</item>
+	</string-array>
+    <string-array name="server_type">
+		<item>WEBDAV</item>
+	</string-array>
 </resources>

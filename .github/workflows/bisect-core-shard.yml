@@ -1,0 +1,179 @@
+name: Bisect core shard hang
+
+# 一次性诊断工作流：定位"core 单测第 4/8 分片必挂死"的具体测试类。
+# 只在这个文件自身被改动时随 push 触发（GitHub 不给非默认分支的 workflow 提供 manual dispatch），
+# 不参与 verify 判定，不改任何测试代码。
+# 做法：按 verify.yml 完全相同的枚举/切分逻辑复算第 4/8 分片的类清单，再切成 16 块并行跑；
+# 每块用 Gradle -i 输出 "Test ... STARTED"，挂死那块日志里最后一条 STARTED 即嫌疑类。
+
+on:
+  push:
+    branches: [ 'wip/**' ]
+    paths:
+      - '.github/workflows/bisect-core-shard.yml'
+      - '.github/bisect/classes.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Build suspect class list
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Enumerate core test classes exactly as verify does, take shard 4/8, split into 16
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, re
+          if os.path.exists('.github/bisect/classes.txt'):
+              todo = [l.strip() for l in open('.github/bisect/classes.txt', encoding='utf-8')
+                      if l.strip() and not l.startswith('#')]
+              chunks = [[c] for c in todo] + [[] for _ in range(16 - len(todo))]
+              with open('chunks.json', 'w', encoding='utf-8') as fh:
+                  json.dump(chunks[:16], fh, ensure_ascii=False)
+              print('explicit class list mode:', len(todo), 'classes')
+              raise SystemExit(0)
+          root = 'core/src/test/java'
+          N = 8
+          TARGET = 4
+          CHUNKS = 16
+          TEST_ANNOT = re.compile(r'@(?:org\.junit\.)?Test\b')
+          DECL = re.compile(
+              r'^((?:public |internal |private |protected |abstract |open |final |sealed |data |enum |value )*)'
+              r'(object|interface|class)\s+(\w+)'
+          )
+          classes = []
+          for dirpath, _, files in os.walk(root):
+              for fn in sorted(files):
+                  if not fn.endswith(('.kt', '.java')):
+                      continue
+                  path = os.path.join(dirpath, fn)
+                  with open(path, encoding='utf-8') as fh:
+                      text = fh.read()
+                  if not TEST_ANNOT.search(text):
+                      continue
+                  pm = re.search(r'^\s*package\s+([\w.]+)', text, re.M)
+                  if not pm:
+                      continue
+                  pkg = pm.group(1)
+                  for line in text.splitlines():
+                      m = DECL.match(line)
+                      if not m or line.startswith((' ', '\t')):
+                          continue
+                      mods, kind, simple = m.group(1), m.group(2), m.group(3)
+                      if kind in ('object', 'interface') or any(
+                              k in mods for k in ('abstract', 'sealed', 'data', 'enum')):
+                          continue
+                      classes.append(f'{pkg}.{simple}')
+          classes = sorted(set(classes))
+          if not classes:
+              raise SystemExit('::error::no core test class found')
+          shards = [sorted(classes[i::N]) for i in range(N)]
+          assert set().union(*map(set, shards)) == set(classes)
+          shard = shards[TARGET - 1]
+          chunks = [sorted(shard[i::CHUNKS]) for i in range(CHUNKS)]
+          with open('chunks.json', 'w', encoding='utf-8') as fh:
+              json.dump(chunks, fh, ensure_ascii=False)
+          print(f'classes={len(classes)} shard{TARGET}={len(shard)} chunk_sizes={[len(c) for c in chunks]}')
+          print('shard head:', shard[:3])
+          PY
+
+      - name: Upload chunk manifests
+        uses: actions/upload-artifact@v4
+        with:
+          name: bisect-chunks
+          path: chunks.json
+          if-no-files-found: error
+
+  probe:
+    name: Cumulative prefix probe (localize trigger class)
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Download chunk manifests
+        uses: actions/download-artifact@v4
+        with:
+          name: bisect-chunks
+
+      - name: Detect preinstalled JDK 21
+        id: jdk
+        run: |
+          set -euo pipefail
+          for H in "${JAVA_HOME_21_X64:-}" "${JAVA_HOME_21_ARM64:-}"; do
+            if [ -n "$H" ] && [ -x "$H/bin/java" ]; then
+              echo "JAVA_HOME=$H" >> "$GITHUB_ENV"; echo "$H/bin" >> "$GITHUB_PATH"
+              echo "found=true" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          done
+          echo "found=false" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK 21 (fallback)
+        if: steps.jdk.outputs.found != 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Warm compile once (so later runs are test-only)
+        run: |
+          set -uo pipefail
+          ./gradlew :core:compileDebugUnitTestKotlin --console=plain --no-daemon --max-workers=2 || true
+
+      - name: Probe cumulative prefixes of the suspicious group
+        run: |
+          set -uo pipefail
+          python3 - <<'PY' > classes-all.txt
+          import json
+          chunks = json.load(open('chunks.json', encoding='utf-8'))
+          for c in chunks:
+              for fqcn in c:
+                  print(fqcn)
+          PY
+          mapfile -t ALL < classes-all.txt
+          echo "total ${#ALL[@]}"
+          : > summary.tsv
+          for N in 1 2 3 4 6 8 12 16; do
+            [ "$N" -gt "${#ALL[@]}" ] && break
+            SUBSET=("${ALL[@]:0:$N}")
+            ARGS=()
+            for c in "${SUBSET[@]}"; do ARGS+=(--tests "$c"); done
+            echo "=== PREFIX $N classes: last=${SUBSET[$((N-1))]} $(date -u +%H:%M:%S)"
+            set +e
+            timeout --signal=KILL 240 ./gradlew :core:testDebugUnitTest --console=plain \
+              --no-daemon --max-workers=2 "${ARGS[@]}" > "prefix-$N.log" 2>&1
+            rc=$?
+            set -e
+            echo "=== PREFIX $N rc=$rc $(date -u +%H:%M:%S)"
+            printf '%s\t%s\t%s\n' "$N" "$rc" "${SUBSET[$((N-1))]}" >> summary.tsv
+            if [ "$rc" -ne 0 ] && [ "$rc" -ne 1 ]; then
+              echo "::error title=HANG at prefix $N::挂死/异常，新增类 ${SUBSET[$((N-1))]}"
+              break
+            fi
+          done
+          echo "==== SUMMARY ===="; cat summary.tsv
+          echo "==== 已产生的测试 XML ====";
+          find core/build/test-results -name '*.xml' 2>/dev/null | sed 's#.*/##' | sort | head -40 || true
+          echo "==== JVM 崩溃日志 ====";
+          find . /tmp /home/runner -maxdepth 3 -name 'hs_err_pid*.log' 2>/dev/null | head -5 || true
+
+      - name: Upload prefix logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prefix-logs
+          path: |
+            summary.tsv
+            prefix-*.log
+          if-no-files-found: warn

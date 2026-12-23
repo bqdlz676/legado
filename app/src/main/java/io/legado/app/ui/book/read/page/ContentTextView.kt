@@ -21,8 +21,15 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityEvent
 import android.view.animation.OvershootInterpolator
 import android.widget.PopupWindow
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.accessibility.AccessibilityNodeProviderCompat
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import io.legado.app.R
 import io.legado.app.data.entities.BookHighlight
 import io.legado.app.data.entities.Bookmark
@@ -52,7 +59,9 @@ import io.legado.app.ui.book.read.page.entities.column.ReviewColumn
 import io.legado.app.ui.book.read.page.entities.column.TextBaseColumn
 import io.legado.app.ui.book.read.page.entities.column.TextColumn
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
+import io.legado.app.ui.components.ReaderColorPresetState
 import io.legado.app.ui.book.read.page.provider.TextPageFactory
+import io.legado.app.ui2.skin.spec.SkinRegistry
 import io.legado.app.ui.widget.dialog.PhotoDialog
 import io.legado.app.utils.activity
 import io.legado.app.utils.dpToPx
@@ -73,7 +82,9 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
     private val allusionCache = IdentityHashMap<TextPage, Map<TextLine, List<AllusionDict.Hit>>>()
     private val allusionPaint by lazy {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0x80567A46.toInt()
+            // X81：典故 / 注释下划线取预设次阶色；缺省回落默认皮肤 textTertiary 槽，保留原 0x80 半透明档。
+            color = ReaderColorPresetState.mutedColor() ?: Color(SkinRegistry.default.palette.textTertiary)
+                .copy(alpha = 0x80 / 255f).toArgb()
             style = Paint.Style.STROKE
             strokeWidth = 1.3f * resources.displayMetrics.density
         }
@@ -120,6 +131,9 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
     internal val pdfRenderCount: Int get() = pdfRenderer?.renderCount ?: 0
     internal val pdfRenderedPages: List<Int> get() = pdfRenderer?.renderedPages.orEmpty()
 
+    // 帧内复用：PDF 缩放叠加的页对列表每帧重建会丢一次容器分配；这里只清空再填充，容器不新建。
+    private val overlayPages = mutableListOf<Pair<TextPage, Float>>()
+
     internal fun closePdfRenderer() {
         pdfRenderer?.close()
         pdfRenderer = null
@@ -138,8 +152,55 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         }
     }
 
+    /**
+     * A-16 读屏逐行语义：正文是自绘 Canvas 视图、没有子 View，TalkBack 默认只能读到宿主整页
+     * 描述。这里把当前页每行挂成虚拟节点（行序即虚拟 view id），读屏可逐行聚焦浏览；宿主
+     * 不再挂整页全文（见 PageView.setContentDescription），避免与子节点重复播报。标题行标
+     * heading；空行 / 图片行不挂节点，避免噪声。节点边界取视图屏幕坐标，滚动偏移量的精确
+     * 命中框留真机 TalkBack 复核。
+     */
+    private val readAccessibilityDelegate = object : AccessibilityDelegateCompat() {
+        private val provider = object : AccessibilityNodeProviderCompat() {
+            override fun createAccessibilityNodeInfo(
+                virtualViewId: Int,
+            ): AccessibilityNodeInfoCompat? {
+                if (virtualViewId < 0) return null
+                val line = textPage.lines.getOrNull(virtualViewId) ?: return null
+                if (line.text.isBlank()) return null
+                val node = AccessibilityNodeInfoCompat.obtain()
+                node.setClassName("android.widget.TextView")
+                node.setText(line.text)
+                node.setEnabled(true)
+                node.setHeading(line.isTitle)
+                val screenLocation = IntArray(2)
+                getLocationOnScreen(screenLocation)
+                val rect = Rect(
+                    screenLocation[0] + paddingLeft,
+                    screenLocation[1] + line.lineTop.toInt(),
+                    screenLocation[0] + width - paddingRight,
+                    screenLocation[1] + line.lineBottom.toInt(),
+                )
+                node.setBoundsInScreen(rect)
+                return node
+            }
+        }
+
+        override fun getAccessibilityNodeProvider(host: View): AccessibilityNodeProviderCompat = provider
+
+        override fun onInitializeAccessibilityNodeInfo(
+            host: View,
+            info: AccessibilityNodeInfoCompat,
+        ) {
+            super.onInitializeAccessibilityNodeInfo(host, info)
+            textPage.lines.forEachIndexed { index, line ->
+                if (line.text.isNotBlank()) info.addChild(host, index)
+            }
+        }
+    }
+
     init {
         callBack = activity as CallBack
+        ViewCompat.setAccessibilityDelegate(this, readAccessibilityDelegate)
     }
 
     /**
@@ -149,6 +210,8 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         cancelHighlightTap()
         this.textPage = textPage
         upHighlight()
+        // A-16：翻页后通知读屏重建逐行虚拟节点，否则仍播报上一页的行内容。
+        sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
         // 非滑动翻页动画需要同步重绘，不然翻页可能会出现闪烁
         if (isScroll) {
             postInvalidate()
@@ -182,7 +245,9 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
             drawPage(canvas)
             canvas.restoreToCount(saved)
             if (isMainView && zoom.scale > 1f && ReadBook.book?.isPdf == true) {
-                val pages = mutableListOf(textPage to relativeOffset(0))
+                val pages = overlayPages
+                pages.clear()
+                pages.add(textPage to relativeOffset(0))
                 if (callBack.isScroll && pageFactory.hasNext()) {
                     pages.add(relativePage(1) to relativeOffset(1))
                     if (pageFactory.hasNextPlus()) pages.add(relativePage(2) to relativeOffset(2))
@@ -461,7 +526,6 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         touch(x, y) { relativeOffset, textPos, textPage, textLine, column ->
             when (column) {
                 is ButtonColumn -> {
-                    context.toastOnUi("Button Pressed!")
                     handled = true
                 }
 
@@ -1073,7 +1137,8 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
             page.lines.forEachIndexed { lineIndex, line ->
                 line.columns.forEachIndexed { columnIndex, column ->
                     if (column is TextBaseColumn) {
-                        column.highlightStyle = styles[lineIndex][columnIndex]
+                        // styles 形状与行列数不一致时按空样式兜底，短一不越界。
+                        column.highlightStyle = styles.getOrNull(lineIndex)?.getOrNull(columnIndex)
                     }
                 }
             }
@@ -1391,7 +1456,7 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
             ViewGroup.LayoutParams.WRAP_CONTENT,
             true
         ).apply {
-            setBackgroundDrawable(ColorDrawable(0x00000000))
+            setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
             isOutsideTouchable = true
             isFocusable = false
         }
@@ -1423,14 +1488,15 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         private val pad = 14f * dm.density
         private val arrowH = 9f * dm.density
         private val arrowW = 8f * dm.density
-        private val radius = 12f * dm.density
+        // 已删未用私有尺寸 radius：气泡纸面走撕边 Path，不走圆角半径，该值全文件零引用。
         private val maxBoxW = 236f * dm.density
         private val gap = 4f * dm.density
         private val detH = 22f * dm.density
         private var meaningLayout: StaticLayout? = null
 
         private val detPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFFC23B2E.toInt()
+            // X95：详情链接强调取对比度裁决后的预设金饰；缺省回落默认皮肤 accent 槽（朱砂）。
+            color = ReaderColorPresetState.goldResolvedArgb() ?: Color(SkinRegistry.default.palette.accent).toArgb()
             textSize = 12f * dm.scaledDensity
             textAlign = Paint.Align.RIGHT
         }
@@ -1440,27 +1506,26 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         }
 
         private val charPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFF24201A.toInt()
+            // X81：单字墨色随预设；缺省回落默认皮肤 textPrimary 槽。
+            color = ReaderColorPresetState.inkColor() ?: Color(SkinRegistry.default.palette.textPrimary).toArgb()
             textSize = 26f * dm.scaledDensity
             textAlign = Paint.Align.CENTER
         }
         private val pyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFF3A5C6C.toInt()
+            // X95：注音次阶随预设次阶色；缺省回落默认皮肤 textTertiary 槽。
+            color = ReaderColorPresetState.mutedColor() ?: Color(SkinRegistry.default.palette.textTertiary).toArgb()
             textSize = 13f * dm.scaledDensity
             textAlign = Paint.Align.CENTER
         }
         private val meanPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFF1A1410.toInt()
+            // X81：释义正文墨色随预设；缺省回落默认皮肤 textPrimary 槽。
+            color = ReaderColorPresetState.inkColor() ?: Color(SkinRegistry.default.palette.textPrimary).toArgb()
             textSize = 12f * dm.scaledDensity
             textAlign = Paint.Align.LEFT
         }
         private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFFFBF6EA.toInt()
-        }
-        private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFFCFC6B4.toInt()
-            style = Paint.Style.STROKE
-            strokeWidth = 1.2f * dm.density
+            // X81：释义气泡纸面随预设纸色；缺省回落默认皮肤 paperBase 槽。
+            color = ReaderColorPresetState.paperColor() ?: Color(SkinRegistry.default.palette.paperBase).toArgb()
         }
 
         // —— 撕边纸片 / 金边流光 ——
@@ -1469,18 +1534,23 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         private var builtW = -1f
         private var builtH = -1f
         private val goldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xC08B6914.toInt()
+            // X95：金边取对比度裁决后的预设金饰；缺省回落默认皮肤 gold3 槽（铜金描边）。
+            color = ReaderColorPresetState.goldResolvedArgb() ?: Color(SkinRegistry.default.palette.gold3).toArgb()
             style = Paint.Style.STROKE
             strokeWidth = 1f * dm.density
         }
         private val flowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFFE8C77A.toInt()
+            // X95：流光金饰取对比度裁决后的预设金饰；缺省回落默认皮肤 gold1 槽（亮金流光）。
+            color = ReaderColorPresetState.goldResolvedArgb() ?: Color(SkinRegistry.default.palette.gold1).toArgb()
             style = Paint.Style.STROKE
             strokeWidth = 1.4f * dm.density
             strokeCap = Paint.Cap.ROUND
         }
         private val flowDst = Path()
         private val flowMeasure = PathMeasure()
+        // 帧内复用：Paint.fontMetrics 每次取值都新建 FontMetrics 对象；这里复用成员，measure/draw 内只刷新字段。
+        private val charFm = Paint.FontMetrics()
+        private val pyFm = Paint.FontMetrics()
         private var flowOn = false
         private var flowPos = 0f
         private var flowAnimator: ValueAnimator? = null
@@ -1488,7 +1558,8 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         init {
             // 暖金辉光走 software layer，撕边 path 的阴影才画得出来
             setLayerType(LAYER_TYPE_SOFTWARE, null)
-            bgPaint.setShadowLayer(7f * dm.density, 0f, 3f * dm.density, 0x40D4A54A)
+            bgPaint.setShadowLayer(7f * dm.density, 0f, 3f * dm.density,
+                Color(SkinRegistry.default.palette.glowWarm).copy(alpha = 0x40 / 255f).toArgb())
         }
 
         /** 金边流光跑一圈（2s）后自动熄灭。 */
@@ -1524,7 +1595,7 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
                 titleSmall -> 18f * dm.scaledDensity
                 else -> 26f * dm.scaledDensity
             }
-            val fm = charPaint.fontMetrics
+            val fm = charPaint.let { it.getFontMetrics(charFm); charFm }
             val hasPy = pinyin.isNotEmpty()
             val innerMax = (maxBoxW - pad * 2).toInt().coerceAtLeast(1)
             val ml = if (meaning.isNotEmpty()) {
@@ -1547,7 +1618,8 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
             val boxW = (tw + pad * 2).coerceAtMost(maxBoxW)
             val th = fm.descent - fm.ascent
             val ph = if (hasPy) {
-                pyPaint.fontMetrics.let { it.descent - it.ascent } + 3f * dm.density
+                pyPaint.getFontMetrics(pyFm)
+                pyFm.descent - pyFm.ascent + 3f * dm.density
             } else 0f
             val mh = if (ml != null) ml.height + gap * 2f else 0f
             val dh = if (showDetail) detH else 0f
@@ -1644,12 +1716,14 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
                     canvas.drawPath(flowDst, flowPaint)
                 }
             }
-            val fm = charPaint.fontMetrics
+            charPaint.getFontMetrics(charFm)
+            val fm = charFm
             val charBase = rt + pad - fm.ascent
             canvas.drawText(char, w / 2f, charBase, charPaint)
             var bottom = charBase + fm.descent
             if (pinyin.isNotEmpty()) {
-                val pfm = pyPaint.fontMetrics
+                pyPaint.getFontMetrics(pyFm)
+                val pfm = pyFm
                 val pyBase = bottom + 3f * dm.density - pfm.ascent
                 canvas.drawText(pinyin, w / 2f, pyBase, pyPaint)
                 bottom = pyBase + pfm.descent

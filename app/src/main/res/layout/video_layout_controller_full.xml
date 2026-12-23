@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 全屏态播放器控制器（GSY 表面 / 手势 / 自动隐藏时序不动，本件只重排视觉）。
+     色值对照 EasternTokens.paper / ComponentTokens.brandGold / EasternTokens.scrim；
+     触控热区统一 ≥48dp，条目文字绢帛底字，选中与强调走暖金。 -->
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -29,12 +32,31 @@
         android:background="@color/ink_text_primary"
         android:scaleType="fitCenter" />
 
+    <!-- 分辨率标签：解码输出真实宽×高，未知隐藏；只读展示，不改解码策略。 -->
+    <TextView
+        android:id="@+id/resolution_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/video_badge_bg"
+        android:paddingStart="10dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="6dp"
+        android:textColor="@color/ink_bg_page"
+        android:textSize="12sp"
+        android:visibility="gone"
+        tools:visibility="gone" />
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/layout_bottom"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
-        android:background="#80000000"
+        android:background="@drawable/video_bar_scrim_bottom"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingBottom="12dp"
@@ -48,6 +70,7 @@
             android:layout_marginStart="12dp"
             android:text="00:00"
             android:textColor="@color/ink_bg_page"
+            android:textSize="12sp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             tools:ignore="HardcodedText" />
@@ -58,6 +81,7 @@
             android:layout_height="wrap_content"
             android:text="/"
             android:textColor="@color/ink_bg_page"
+            android:textSize="12sp"
             app:layout_constraintStart_toEndOf="@+id/current"
             app:layout_constraintTop_toTopOf="parent"
             tools:ignore="HardcodedText" />
@@ -68,6 +92,7 @@
             android:layout_height="wrap_content"
             android:text="00:00"
             android:textColor="@color/ink_bg_page"
+            android:textSize="12sp"
             app:layout_constraintStart_toEndOf="@+id/sprit"
             app:layout_constraintTop_toTopOf="parent"
             tools:ignore="HardcodedText" />
@@ -88,24 +113,22 @@
 
         <ImageView
             android:id="@+id/start"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_centerHorizontal="true"
-            android:layout_centerVertical="true"
-            android:layout_gravity="center_vertical"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:layout_marginStart="12dp"
+            android:padding="12dp"
+            android:scaleType="centerInside"
             android:src="@drawable/ic_play_24dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/progress" />
 
         <ImageView
             android:id="@+id/next"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_centerHorizontal="true"
-            android:layout_centerVertical="true"
-            android:layout_gravity="center_vertical"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:layout_marginStart="12dp"
+            android:padding="12dp"
+            android:scaleType="centerInside"
             android:src="@drawable/ic_skip_next"
             app:layout_constraintStart_toEndOf="@+id/start"
             app:layout_constraintTop_toBottomOf="@+id/progress" />
@@ -113,10 +136,11 @@
         <TextView
             android:id="@+id/toggle_danmaku"
             android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:layout_marginEnd="16dp"
+            android:layout_height="48dp"
             android:gravity="center"
             android:minEms="2"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
             android:text="关弹幕"
             android:textColor="@color/ink_bg_page"
             android:visibility="invisible"
@@ -127,10 +151,11 @@
         <TextView
             android:id="@+id/episode_list"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="16dp"
+            android:layout_height="48dp"
             android:gravity="center"
             android:minEms="2"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
             android:text="选集"
             android:textColor="@color/ink_bg_page"
             app:layout_constraintEnd_toStartOf="@+id/playback_speed"
@@ -139,10 +164,11 @@
         <TextView
             android:id="@+id/playback_speed"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="32dp"
+            android:layout_height="48dp"
             android:gravity="center"
             android:minEms="2"
+            android:paddingStart="12dp"
+            android:paddingEnd="20dp"
             android:text="倍速"
             android:textColor="@color/ink_bg_page"
             app:layout_constraintEnd_toEndOf="parent"
@@ -174,11 +200,10 @@
         android:layout_centerVertical="true"
         android:visibility="invisible" />
 
-
     <ImageView
         android:id="@+id/small_close"
-        android:layout_width="30dp"
-        android:layout_height="30dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:paddingStart="10dp"
         android:paddingTop="10dp"
         android:scaleType="centerInside"
@@ -187,11 +212,12 @@
 
     <ImageView
         android:id="@+id/lock_screen"
-        android:layout_width="30dp"
-        android:layout_height="30dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_alignParentEnd="true"
         android:layout_centerVertical="true"
         android:layout_marginEnd="50dp"
+        android:padding="12dp"
         android:scaleType="centerInside"
         android:src="@drawable/unlock"
         android:visibility="gone"
@@ -203,7 +229,7 @@
         android:layout_height="48dp"
         android:layout_alignParentTop="true"
         android:layout_toEndOf="@+id/back_tiny"
-        android:background="@drawable/video_title_bg"
+        android:background="@drawable/video_bar_scrim_top"
         android:gravity="center_vertical">
 
         <ImageView
@@ -221,7 +247,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:paddingStart="10dp"
-            android:textColor="@android:color/white"
+            android:textColor="@color/ink_bg_page"
             android:textSize="18sp"
             tools:ignore="RtlSymmetry" />
 
@@ -244,11 +270,11 @@
         android:layout_centerInParent="true"
         android:layout_marginTop="50dp"
         android:alpha="0"
-        android:background="@drawable/bg_fillet_btn"
+        android:background="@drawable/video_badge_bg"
         android:elevation="4dp"
         android:gravity="center"
         android:padding="12dp"
-        android:textColor="@android:color/white"
+        android:textColor="@color/ink_bg_page"
         android:visibility="invisible" />
 
 </RelativeLayout>

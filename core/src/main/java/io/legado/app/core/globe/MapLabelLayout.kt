@@ -405,14 +405,14 @@ data class LayoutConfig(
     val tiers: List<LayoutSizeTier> = DEFAULT_TIERS,
 ) {
     companion object {
-        /** 默认配置实例；单测可调参拷贝（copy）后传入。 */
-        val Default: LayoutConfig = LayoutConfig()
-
         /** 默认字号档：原档 1.0 → 小字 0.78；缩字档不足时由降档链自动跳过。 */
         val DEFAULT_TIERS: List<LayoutSizeTier> = listOf(
             LayoutSizeTier(scale = 1.0, label = "原档"),
             LayoutSizeTier(scale = 0.78, label = "小字"),
         )
+
+        /** 默认配置实例；单测可调参拷贝（copy）后传入。 */
+        val Default: LayoutConfig = LayoutConfig()
     }
 }
 

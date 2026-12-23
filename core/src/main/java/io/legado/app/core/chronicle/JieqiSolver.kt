@@ -319,8 +319,12 @@ interface JieqiSolverContract {
             }
             var millis = ((jd - JD_EPOCH) * DAY_MS).toLong()
             val yearMs = (YEAR_DAYS * DAY_MS).toLong()
+            // 年份回绕双向守卫：过去交点落到晚于参考点一天内、未来交点落到早于参考点一天内，
+            // 均说明牛顿步长跨回卷年；对称地按一整年回拨 / 补回，避免进度区间倒挂。
             if (past && millis > refMillis + DAY_MS.toLong()) millis -= yearMs
+            if (past && millis < refMillis - yearMs) millis += yearMs
             if (!past && millis < refMillis - DAY_MS.toLong()) millis += yearMs
+            if (!past && millis > refMillis + yearMs) millis -= yearMs
             return millis
         }
 

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -23,10 +22,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.contract.ComponentVisualState
+import io.legado.app.ui.components.motion.rememberReduceMotion
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * Toast 轻提示：成功（暖金）/ 失败（朱砂）/ 提示（石青）三色。
@@ -96,10 +97,22 @@ fun InkToast(
 ) {
     if (!toast.isValid) return
 
-    val accent = ToastPalette.composeColor(toast.kind)
+    // 宿主取色走当前皮肤色板槽：成功暖金 gold1、失败朱砂 accent、提示石青 info；
+    // ToastPalette.colorOf 公开返回契约保留（单测断言源），不在组合期二次取静态档。
+    val palette = LocalSkin.current.palette
+    val accent = when (toast.kind) {
+        ToastKind.SUCCESS -> Color(palette.gold1)
+        ToastKind.FAILURE -> Color(palette.accent)
+        ToastKind.INFO -> Color(palette.info)
+    }
+    // J-6 reduce-motion：入场时长归零，Toast 直接落定，不淡入上移。
+    val reduceMotion = rememberReduceMotion()
     val enter = animateFloatAsState(
         targetValue = 1f,
-        animationSpec = tween(ComponentPalette.DURATION_CARD, easing = ComponentTokens.cardEnterEasing),
+        animationSpec = tween(
+            durationMillis = ComponentPalette.DURATION_CARD.takeUnless { reduceMotion } ?: 0,
+            easing = ComponentTokens.cardEnterEasing,
+        ),
         label = "toastEnter",
     ).value
 
@@ -128,8 +141,8 @@ fun InkToast(
             style = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 14.sp,
-                lineHeight = 20.sp,
-                fontFamily = FontFamily.Serif,
+                lineHeight = ComponentTokens.lineHeight20,
+                fontFamily = InkFonts.composeFamily,
             ),
             modifier = Modifier.weight(1f),
         )
@@ -149,7 +162,7 @@ fun InkToast(
                     style = TextStyle(
                         color = actionColor,
                         fontSize = 13.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
             }

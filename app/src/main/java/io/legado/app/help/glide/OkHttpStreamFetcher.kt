@@ -121,8 +121,12 @@ class OkHttpStreamFetcher(
             callback?.onLoadFailed(HttpException(response.message, response.code))
             return
         }
+        val body = responseBody ?: run {
+            callback?.onLoadFailed(NoStackTraceException("响应体为空"))
+            return
+        }
         if (ImageUtils.skipDecode(source, !manga)) {
-            onStreamReady(responseBody!!.byteStream())
+            onStreamReady(body.byteStream())
             return
         }
         Coroutine.async(coroutineScope, executeContext = IO) {
@@ -130,14 +134,14 @@ class OkHttpStreamFetcher(
                 if (manga) {
                     ImageUtils.decode(
                         url.toString(),
-                        responseBody!!.bytes(),
+                        body.bytes(),
                         isCover = false,
                         source,
                         ReadManga.book
                     )?.inputStream()
                 } else {
                     ImageUtils.decode(
-                        analyzedUrl.toStringUrl(), responseBody!!.byteStream(),
+                        analyzedUrl.toStringUrl(), body.byteStream(),
                         isCover = true, source
                     )
                 }
@@ -155,7 +159,7 @@ class OkHttpStreamFetcher(
         } else {
             val contentLength: Long =
                 if (inputStream is ByteArrayInputStream) inputStream.available().toLong()
-                else responseBody!!.contentLength()
+                else responseBody?.contentLength() ?: -1
             stream = ContentLengthInputStream.obtain(inputStream, contentLength)
             callback?.onDataReady(stream)
         }

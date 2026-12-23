@@ -1,7 +1,6 @@
 package io.legado.app.help.artifact
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertInstanceOf
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -12,6 +11,16 @@ import org.junit.Test
  * 既有 W57 [PersonProfileMerge]、W90 [KinshipAddressing] 契约只读参考，本测试不改既有文件。
  */
 class PersonDisambiguatorTest {
+
+    /**
+     * JUnit 4.13.2 的 [org.junit.Assert] 未提供 assertInstanceOf；本私有封装保持「类型断言 + 回传实例」
+     * 语义，等价 JUnit5 `Assertions.assertInstanceOf`；调用点签名与原写法一致。
+     */
+    private fun <T> assertInstanceOf(expected: Class<T>, actual: Any?): T {
+        org.junit.Assert.assertTrue(expected.isInstance(actual))
+        @Suppress("UNCHECKED_CAST")
+        return actual as T
+    }
 
     private fun occ(chapter: Int, paragraph: Int = 0) = Occurrence(chapter, paragraph)
 
@@ -34,8 +43,9 @@ class PersonDisambiguatorTest {
         val result = PersonDisambiguator.resolve(
             listOf(
                 app("苏轼", AppellationKind.NAME, occ(1, 0), occ(2, 0)),
-                app("子瞻", AppellationKind.STYLE, occ(1, 1)),
-                app("东坡居士", AppellationKind.COURTESY, occ(2, 1)),
+                // 异称置同章段距 2（> 默认共现窗口 1），避免被同场并存硬排除，保住互补 + 共享章节两条归并证据。
+                app("子瞻", AppellationKind.STYLE, occ(1, 2)),
+                app("东坡居士", AppellationKind.COURTESY, occ(2, 2)),
             ),
         )
         assertInstanceOf(PersonDisambiguationResult.Merged::class.java, result)
@@ -63,7 +73,7 @@ class PersonDisambiguatorTest {
         val result = PersonDisambiguator.resolve(
             listOf(
                 app("贾政", AppellationKind.NAME, occ(1, 0)),
-                app("父亲", AppellationKind.KINSHIP, occ(1, 1)),
+                app("父亲", AppellationKind.KINSHIP, occ(1, 2)),
             ),
         )
         assertInstanceOf(PersonDisambiguationResult.Merged::class.java, result)
@@ -76,7 +86,7 @@ class PersonDisambiguatorTest {
         val result = PersonDisambiguator.resolve(
             listOf(
                 app("宋江", AppellationKind.NAME, occ(1, 0), occ(2, 0)),
-                app("及时雨", AppellationKind.NICKNAME, occ(2, 1)),
+                app("及时雨", AppellationKind.NICKNAME, occ(2, 2)),
             ),
         )
         assertInstanceOf(PersonDisambiguationResult.Merged::class.java, result)
@@ -162,7 +172,7 @@ class PersonDisambiguatorTest {
         val result = PersonDisambiguator.resolve(
             listOf(
                 app("武松", AppellationKind.NAME, occ(1, 0), occ(2, 0), occ(3, 0), occ(4, 0), occ(5, 0)),
-                app("武二郎", AppellationKind.NICKNAME, occ(1, 1), occ(2, 1)),
+                app("武二郎", AppellationKind.NICKNAME, occ(1, 2), occ(2, 2)),
             ),
         )
         assertInstanceOf(PersonDisambiguationResult.Merged::class.java, result)
@@ -176,7 +186,7 @@ class PersonDisambiguatorTest {
         val result = PersonDisambiguator.resolve(
             listOf(
                 app("赵云", AppellationKind.NAME, occ(1, 0), occ(2, 0)),
-                app("子龙", AppellationKind.STYLE, occ(1, 1), occ(3, 1), occ(4, 1)),
+                app("子龙", AppellationKind.STYLE, occ(1, 2), occ(3, 1), occ(4, 1)),
             ),
         )
         assertInstanceOf(PersonDisambiguationResult.Merged::class.java, result)

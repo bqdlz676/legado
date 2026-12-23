@@ -41,7 +41,6 @@ class PredictiveBackTest {
     fun `activities intercept back before finish may defer closing`() {
         // 旧壳 Activity：返回回调内守卫 finish()，并保留 override fun finish() 收口。
         val oldShell = listOf(
-            "src/main/java/io/legado/app/ui/rss/source/edit/RssSourceEditActivity.kt",
             "src/main/java/io/legado/app/ui/code/CodeEditActivity.kt",
             "src/main/java/io/legado/app/ui/book/audio/AudioPlayActivity.kt",
             "src/main/java/io/legado/app/ui/book/manga/ReadMangaActivity.kt",
@@ -70,6 +69,23 @@ class PredictiveBackTest {
                 .joinToString("\n")
             assertTrue("$path must route back through dirty-guarded exit",
                 source.contains("requestExit()") || source.contains("isDirty()"))
+        }
+
+        // 已迁 Compose 宿主的 RSS 源编辑：isComposeContentView = true，返回由 addCallback 收口并
+        // 转发到 Compose 的 onBack 槽；草稿守卫在 VM，宿主不再覆写旧 override fun finish()。
+        val migratedComposeHosts = listOf(
+            "src/main/java/io/legado/app/ui/rss/source/edit/RssSourceEditActivity.kt",
+        )
+        migratedComposeHosts.forEach { path ->
+            val source = File(path).readText().lines()
+                .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+                .joinToString("\n")
+            assertTrue("$path must register a back callback",
+                source.contains("onBackPressedDispatcher.addCallback(this)"))
+            assertTrue("$path must forward back to the Compose onBack slot",
+                source.contains("onBack = {"))
+            assertFalse("$path must keep the legacy finish() override removed",
+                source.contains("override fun finish()"))
         }
         val bookSourceEdit = File(
             "src/main/java/io/legado/app/ui/book/source/edit/BookSourceEditActivity.kt"

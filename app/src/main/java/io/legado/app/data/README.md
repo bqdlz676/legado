@@ -11,6 +11,7 @@
 * \ReplaceRule 替换规则
 * \RssArticle rss条目
 * \RssReadRecord rss阅读记录
+* \ReadDailyRecord 逐日阅读时长明细（一书一日一行，X112）
 * \RssSource rss源
 * \RssStar rss收藏
 * \SearchBook 搜索结果

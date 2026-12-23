@@ -24,6 +24,14 @@ class ScriptVariantMapperTest {
     private fun asAllUnmapped(r: ScriptVariantMapper.MapResult) = r as ScriptVariantMapper.MapResult.AllUnmapped
     private fun asUnacceptable(r: ScriptVariantMapper.MapResult) = r as ScriptVariantMapper.MapResult.Unacceptable
 
+    /** 二遍回读文本：成品可能落 Converted / PartialUnmapped / AllUnmapped 任一留痕分支，Unacceptable 无成品文。 */
+    private fun resultText(r: ScriptVariantMapper.MapResult): String = when (r) {
+        is ScriptVariantMapper.MapResult.Converted -> r.text
+        is ScriptVariantMapper.MapResult.PartialUnmapped -> r.text
+        is ScriptVariantMapper.MapResult.AllUnmapped -> r.text
+        is ScriptVariantMapper.MapResult.Unacceptable -> ""
+    }
+
     @Test
     fun s2t_oneToOne_mapsKnownChars() {
         val result = mapper.map("飞龙过国", ScriptVariantMapper.Direction.SIMPLIFIED_TO_TRADITIONAL)
@@ -196,7 +204,7 @@ class ScriptVariantMapperTest {
     fun idempotent_s2tSecondPassUnchanged() {
         val first = asConverted(mapper.map("飞龙过国", ScriptVariantMapper.Direction.SIMPLIFIED_TO_TRADITIONAL)).text
         val second = mapper.map(first, ScriptVariantMapper.Direction.SIMPLIFIED_TO_TRADITIONAL)
-        assertEquals(first, asConverted(second).text)
+        assertEquals(first, resultText(second))
     }
 
     @Test
@@ -255,7 +263,7 @@ class ScriptVariantMapperTest {
     fun t2s_idempotentSecondPassUnchanged() {
         val first = asConverted(mapper.map("飛龍", ScriptVariantMapper.Direction.TRADITIONAL_TO_SIMPLIFIED)).text
         val second = mapper.map(first, ScriptVariantMapper.Direction.TRADITIONAL_TO_SIMPLIFIED)
-        assertEquals(first, asConverted(second).text)
+        assertEquals(first, resultText(second))
     }
 
     @Test

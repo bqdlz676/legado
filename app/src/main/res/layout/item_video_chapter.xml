@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 剧集条目：绢帛磨砂底 + 暖金描边胶囊；选中字色由 ChapterAdapter 置暖金，常态正文墨。 -->
 <androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="100dp"
-    android:layout_height="50dp"
-    app:cardCornerRadius="4dp"
+    android:layout_height="48dp"
+    app:cardCornerRadius="10dp"
     app:cardElevation="0dp"
     app:cardUseCompatPadding="true"
     app:cardBackgroundColor="@android:color/transparent"
@@ -14,10 +15,12 @@
         android:id="@+id/tvChapterName"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="@drawable/video_chip_bg"
+        android:ellipsize="end"
         android:gravity="center"
+        android:maxLines="1"
         android:padding="4dp"
         android:textSize="12sp"
-        android:textStyle="bold"
-        android:background="@drawable/card_video_background" />
+        android:textStyle="bold" />
 
 </androidx.cardview.widget.CardView>

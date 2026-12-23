@@ -8,6 +8,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.Instant
+import kotlin.checkNotNull
 
 /**
  * 地球仪门面反向分野聚焦与观测点 / 时刻注入纯 JVM 单测（D39 + 判据 2；§十一.2、§十四.2）。
@@ -49,14 +50,17 @@ class GlobeControllerTest {
         val snapshot = controller.nextFrame(0.016, FIXED_UTC_B)
 
         assertNotNull(snapshot.sky?.observerLatLon)
-        assertEquals(30.0, snapshot.sky!!.observerLatLon!!.latDeg, 1e-9)
-        assertEquals(120.0, snapshot.sky!!.observerLatLon!!.lonDeg, 1e-9)
+        val sky = checkNotNull(snapshot.sky)
+        val observer = checkNotNull(sky.observerLatLon)
+        assertEquals(30.0, observer.latDeg, 1e-9)
+        assertEquals(120.0, observer.lonDeg, 1e-9)
 
         // 改坏推演：若钳制缺失，999° 会原样写进快照，下面两条断言变红。
         controller.setObserver(999.0, 999.0)
         val clamped = controller.nextFrame(0.016, FIXED_UTC_B)
-        assertEquals(90.0, clamped.sky!!.observerLatLon!!.latDeg, 1e-9)
-        assertEquals(180.0, clamped.sky!!.observerLatLon!!.lonDeg, 1e-9)
+        val clampedObserver = checkNotNull(checkNotNull(clamped.sky).observerLatLon)
+        assertEquals(90.0, clampedObserver.latDeg, 1e-9)
+        assertEquals(180.0, clampedObserver.lonDeg, 1e-9)
     }
 
     @Test

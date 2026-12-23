@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 进度 4×1 壳：书名两行 + 朱砂进度竖线 + 当前章名。
+     配色取既有 ink 色板；XML 布局无法引用 Compose token，故直接引用 res 颜色资源。
+     竖线高度随进度占比的映射留给后续美化层接自定义 RemoteViews 视图。 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ink_bg_page"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="12dp">
+
+    <TextView
+        android:id="@+id/widget_progress_book"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="@color/ink_text_primary"
+        android:textSize="13sp" />
+
+    <View
+        android:id="@+id/widget_progress_bar"
+        android:layout_width="3dp"
+        android:layout_height="36dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
+        android:background="@color/ink_text_accent" />
+
+    <TextView
+        android:id="@+id/widget_progress_chapter"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/ink_text_secondary"
+        android:textSize="12sp" />
+</LinearLayout>

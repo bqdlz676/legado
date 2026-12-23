@@ -1,5 +1,6 @@
 package io.legado.app.ui.main.search
 
+import io.legado.app.core.host.searchmerge.MergeEntry
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.SearchBook
 
@@ -17,9 +18,15 @@ fun SearchBook.toSearchItem(): SearchResultItem = SearchResultItem(
     author = author,
     snippet = intro?.trim().orEmpty(),
     field = SearchField.BOOK_TITLE,
+    origin = origin,
+    originName = originName,
+    chapterCount = chapterWordCount,
+    latestChapter = latestChapterTitle,
+    updateTime = time,
+    completeness = SourceCompareBuilder.completenessOf(this),
 )
 
-/** 本地书架结果 → 搜索条目。 */
+/** 本地书架结果 → 搜索条目；本地条目无书源键，速度排序 / 换源半屏按 origin 为空归集。 */
 fun Book.toSearchItem(): SearchResultItem = SearchResultItem(
     id = bookUrl.ifBlank { "$name-$author" },
     title = name,
@@ -29,10 +36,14 @@ fun Book.toSearchItem(): SearchResultItem = SearchResultItem(
 )
 
 /**
- * 本地书架 + 远程书源合并去重：
- * - 同 id（或同名同作者）视为同一条，先出现者保留，本地书架条目前置；
- * - 标题为空的脏数据不参与展示；
- * - 入参为空安全回落空列表。纯 JVM 可单测。
+ * 本地书架 + 远程书源合并去重。
+ *
+ * 分组、正本优选（信息最全者，并列简介更长、来源字典序靠前）、副本计数、去重来源数规则
+ * 收口在 core [SearchmergeHost]，经 [SearchMergeBridge] 事件转发；标题为空的脏数据不参与
+ * 展示（core 归并条目不判标题空，该防御口径暂留壳层，见报告缺口节）。
+ *
+ * 元数据回挂：core 归并条目不携带书源键 / 章节字段，壳层按归并键保留原始条目快照，
+ * 桥报告出序后按键回挂 origin / 章节 / 完整度等字段，供速度排序与换源半屏读取。
  */
 object SearchMerger {
 
@@ -40,16 +51,29 @@ object SearchMerger {
         local: List<SearchResultItem>,
         remote: List<SearchResultItem>,
     ): List<SearchResultItem> {
-        val seen = HashSet<String>()
-        val out = ArrayList<SearchResultItem>()
+        val byKey = HashMap<String, SearchResultItem>()
         (local + remote).forEach { item ->
-            val key = dedupKey(item)
-            if (seen.add(key) && item.title.isNotBlank()) {
-                out.add(item)
-            }
+            if (item.title.isBlank()) return@forEach
+            byKey.putIfAbsent(dedupKey(item), item)
         }
-        return out
+
+        val bridge = SearchMergeBridge()
+        val entries = (local.map { it.toMergeEntry("local") } +
+            remote.map { it.toMergeEntry("remote") })
+            .filter { it.title.isNotBlank() }
+        bridge.dataReady(entries)
+        bridge.compile()
+
+        return bridge.report().books.mapNotNull { book -> byKey[book.bookId] }
     }
+
+    private fun SearchResultItem.toMergeEntry(source: String): MergeEntry = MergeEntry(
+        bookId = dedupKey(this),
+        title = title,
+        author = author,
+        description = snippet.ifBlank { null },
+        source = source,
+    )
 
     private fun dedupKey(item: SearchResultItem): String =
         item.id.ifBlank { "${item.title}::${item.author}" }.trim().lowercase()

@@ -128,10 +128,9 @@ class PeelSpring(
         const val SETTLE_VALUE_EPSILON = 0.01f
         const val SETTLE_VELOCITY_EPSILON = 0.02f
 
-        // 与 InkTokens.PEEL_SPRING_STIFFNESS / PEEL_SPRING_DAMPING_RATIO 同值；
-        // 本件保持纯 JVM 不直引 Compose token 对象，默认值仅在入参非法时兜底使用。
-        const val DEFAULT_STIFFNESS = 220f
-        const val DEFAULT_DAMPING_RATIO = 0.75f
+        // 兜底档只在入参非法时使用；刚度 / 阻尼比转发单源 [InkTokens]，不另留一套字面量默认值。
+        val DEFAULT_STIFFNESS: Float = InkTokens.PEEL_SPRING_STIFFNESS
+        val DEFAULT_DAMPING_RATIO: Float = InkTokens.PEEL_SPRING_DAMPING_RATIO
         const val MAX_DAMPING_RATIO = 2f
         const val MAX_VELOCITY = 8f
     }

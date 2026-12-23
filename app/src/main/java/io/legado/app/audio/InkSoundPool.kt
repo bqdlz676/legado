@@ -1,5 +1,7 @@
 package io.legado.app.audio
 
+import io.legado.app.audio.sfx.SfxDebounce
+
 /**
  * D27 全 App 响应音效全局单例（InkSoundPool）。
  *
@@ -49,6 +51,38 @@ object InkSoundPool {
         }
     }
 
+    /**
+     * 三态持久化桩口（可注入测试桩）；生产实现走 [SfxModePrefStore] 读写同一偏好键。
+     * 枚举映射在控制器层收口，桩口只传 Int 码（对齐 D26 `BgmSwitchStore` 同族形态）。
+     */
+    interface SfxModeStore {
+        /** 读当前三态码；缺失 / 越界由 [SfxMode.fromCode] 回落默认 ALL。 */
+        fun readModeCode(): Int
+
+        /** 写三态码（0/1/2）；越界钳制由生产适配器完成。 */
+        fun writeModeCode(code: Int)
+    }
+
+    /**
+     * 音量增益口（可注入测试桩）；生产实现读设置音量档 `sfxVolume` 换算 0–1 增益。
+     *
+     * 未绑定时回落满档 1f，与占位期 `playSound(id, 1f, 1)` 行为逐字等价，纯 JVM 用例不受影响。
+     */
+    fun interface SfxGainProvider {
+        /** 当前增益，取值 0–1；越界由 [currentGain] 钳制。 */
+        fun gain(): Float
+    }
+
+    /**
+     * 系统铃声态闸门（可注入测试桩）；返回 false 即降级不发声（静音 / 振动 / 未知码值）。
+     *
+     * 未绑定时视为放行，纯 JVM 用例不必触达 `AudioManager`。
+     */
+    fun interface SfxRingerGate {
+        /** 是否允许发起可听播放。 */
+        fun allow(): Boolean
+    }
+
     @Volatile
     private var factory: SfxPoolFactory? = null
 
@@ -59,6 +93,18 @@ object InkSoundPool {
 
     @Volatile
     private var warningSink: SfxWarningSink = SfxWarningSink.Noop
+
+    @Volatile
+    private var modeStore: SfxModeStore? = null
+
+    @Volatile
+    private var gainProvider: SfxGainProvider? = null
+
+    @Volatile
+    private var ringerGate: SfxRingerGate? = null
+
+    @Volatile
+    private var debounce: SfxDebounce? = null
 
     /** 绑定池工厂（可替换观测桩）；绑定即按 [MAX_STREAMS] 配额创建底层池。 */
     fun bindFactory(factory: SfxPoolFactory) {
@@ -71,6 +117,56 @@ object InkSoundPool {
         this.warningSink = sink
     }
 
+    /** 绑定三态持久化桩口；生产侧绑 [SfxModePrefStore]，测试用内存桩替换。 */
+    fun bindModeStore(store: SfxModeStore) {
+        this.modeStore = store
+    }
+
+    /** 绑定音量增益口；生产侧由 [SfxPlaybackWiring] 绑读设置音量档的实现。 */
+    fun bindGainProvider(provider: SfxGainProvider) {
+        this.gainProvider = provider
+    }
+
+    /** 绑定系统铃声态闸门；生产侧由 [SfxPlaybackWiring] 绑系统铃声态实现。 */
+    fun bindRingerGate(gate: SfxRingerGate) {
+        this.ringerGate = gate
+    }
+
+    /**
+     * 绑定连点去抖器（判定项 B4）。未绑定时不做去抖，纯 JVM 既有用例行为不变；
+     * 生产侧由 [SfxPlaybackWiring] 绑默认 60ms 间隔的 [SfxDebounce]。
+     */
+    fun bindDebounce(debounce: SfxDebounce) {
+        this.debounce = debounce
+    }
+
+    /** 当前生效增益（0–1）；未绑增益口时满档，绑定后每次播放现读。 */
+    val currentGain: Float
+        get() = (gainProvider?.gain() ?: 1f).coerceIn(0f, 1f)
+
+    /**
+     * 当前三态（只读同源入口，供阅读底栏 / 设置页镜像 / D29 设置行卡读取同一状态位）。
+     * 无桩 / 偏好缺失回退默认 [SfxMode.DEFAULT]（切片-23:40/:81 默认全响）。
+     */
+    val currentMode: SfxMode
+        get() = SfxMode.fromCode(modeStore?.readModeCode() ?: SfxMode.DEFAULT.code)
+
+    /** 当前三态 toast 文案；D29 设置行卡同源读取入口（只暴露读取，不反向改卡）。 */
+    val currentModeLabel: String
+        get() = currentMode.toastLabel
+
+    /** 写入三态；枚举映射在本层收口（路线-D27 §2.3）。 */
+    fun setMode(mode: SfxMode) {
+        modeStore?.writeModeCode(mode.code)
+    }
+
+    /** 点一下切一态：ALL → SFX_ONLY → MUTED → ALL 循环；返回落盘后的新态（切片-23:36）。 */
+    fun cycleMode(): SfxMode {
+        val next = SfxMode.nextOf(currentMode)
+        setMode(next)
+        return next
+    }
+
     private fun ensurePool(): SfxSoundPool? {
         if (pool == null) {
             val f = factory ?: return null
@@ -80,15 +176,15 @@ object InkSoundPool {
     }
 
     /**
-     * 预加载：占位期逐条登记占位 / 缺失告警，不触达真实解码；批 1 接 `R.raw` 资产后
-     * 在此逐条 `load` 并回填 [soundIds]（docs/落文-规格切片/切片-23-全App音效.md:44）。
+     * 预加载：逐条登记占位 / 缺失告警；可播条目按 [SfxAssetRegistry.assetPath] 解析到
+     * `assets/sfx/{suffix}.wav` 后在此逐条 `load` 并回填 [soundIds]（docs/落文-规格切片/切片-23-全App音效.md:44）。
      */
     fun preload() {
         runCatching {
             for (entry in SfxAssetRegistry.ALL) {
                 if (entry.silent) continue
-                if (entry.isPlaceholder) {
-                    warn("音效资产占位缺失，静默跳过: ${entry.assetKey}", null)
+                if (SfxAssetRegistry.assetPath(entry.assetKey) == null) {
+                    warn("音效资产路径未落档（assetPath 解析为空），静默跳过: ${entry.assetKey}", null)
                     continue
                 }
                 val p = ensurePool()
@@ -111,9 +207,13 @@ object InkSoundPool {
     /**
      * 统一播放入口（docs/落文-规格切片/切片-23-全App音效.md:70）。
      * 未知键 / 明确静音项 / 缺资产 / 池未绑定 / 内部异常一律静默 no-op，不抛到调用方。
+     *
+     * 三态闸门（路线-D27 §2.1）：[SfxMode.MUTED] 全静时直接返回，不触达底层池、不记降级告警；
+     * [SfxMode.ALL] / [SfxMode.SFX_ONLY] 音效可播。BGM 是否播放由 D26 读同一状态位决策，本层不代播。
      */
     fun play(name: String) {
         runCatching {
+            if (currentMode == SfxMode.MUTED) return
             val entry = SfxAssetRegistry.entryFor(name)
             if (entry == null) {
                 warn("音效未知资产键，静默 no-op: $name", null)
@@ -125,16 +225,33 @@ object InkSoundPool {
                 warn("音效未预加载或资产缺失，静默 no-op: $name", null)
                 return
             }
+            // 铃声态闸门（路线-D27 第七节 F-73 第 5 条降级口径）：系统静音 / 振动 / 未知不发声。
+            if (ringerGate?.allow() == false) {
+                warn("系统铃声态降级，静默 no-op: $name", null)
+                return
+            }
+            // 连点去抖（B4）：铃声闸门之后、池判空之前。间隔内重复触发静默丢弃，不记降级告警
+            // （连点是正常用户行为，不是故障）；丢弃事件不刷新去抖时间戳，窗口始终从上一次真实
+            // 放行时刻起算。放在 MUTED 闸门之后是为了不让"全静时的连点"污染去抖表。
+            if (debounce?.shouldAllow(name) == false) return
             val p = pool
             if (p == null) {
                 warn("音效池未绑定，静默 no-op: $name", null)
                 return
             }
-            p.playSound(id, 1f, 1)
+            // 音量：设置页档位 0–100 → 感知增益（dB 曲线，D3）；未绑增益口时仍为满档 1f。
+            p.playSound(id, currentGain, 1)
         }.onFailure { throwable ->
             warn("音效播放降级被捕获: $name", throwable)
         }
     }
+
+    /**
+     * 调用面白名单断言：[name] 必须是注册表内登记键（12 可播 + 2 静音）。
+     * 全仓统一走 [play]，业务处不得传入表外裸键；未知键在 [play] 内静默 no-op。
+     */
+    fun isAllowedAssetKey(name: String): Boolean =
+        SfxAssetRegistry.entryFor(name) != null
 
     private fun warn(message: String, throwable: Throwable?) {
         runCatching { warningSink.onSfxWarning(message, throwable) }
@@ -146,5 +263,10 @@ object InkSoundPool {
         pool = null
         soundIds.clear()
         warningSink = SfxWarningSink.Noop
+        modeStore = null
+        gainProvider = null
+        ringerGate = null
+        debounce?.reset()
+        debounce = null
     }
 }

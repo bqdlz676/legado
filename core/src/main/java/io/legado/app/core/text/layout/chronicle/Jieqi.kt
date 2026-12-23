@@ -72,7 +72,7 @@ fun dateFor(year: Int, dayOfYear: Double): CalendarDate {
     val ee = floor(365.25 * dd)
     val ff = floor((c - ee) / 30.6001)
     val day = (c - ee - floor(30.6001 * ff)).toInt()
-    val month = (ff - 1 + if (ff > 13) 12 else 0).toInt()
+    val month = (ff - 1 - if (ff > 13) 12 else 0).toInt()
     val resolvedYear = (dd - 4716 + if (month <= 2) 1 else 0).toInt()
     return CalendarDate(
         year = resolvedYear,

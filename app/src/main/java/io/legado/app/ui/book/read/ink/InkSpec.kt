@@ -9,14 +9,16 @@ import io.legado.app.ui.book.read.vertical.VerticalTokens
  *  - 排版常量（版心 / 字号 / 行距 / 列距）：对齐切片-09 §3.1，数值与 V1 分页引擎
  *    [VerticalTokens] 同源委托，UI 层只从本对象取，避免同一行距两套数；
  *  - [isLowSpec]：低端机判定（核数 / 堆内存启发式，可被测试或外部显式覆盖）；
- *  - [particleCount]：常规 / 低端两档氛围粒子数；
- *  - [recordFrame] / [shouldDegrade]：单帧绘制超预算计数，连续超阈值即降级。
+ *  - [particleCount]：常规 / 低端两档氛围粒子数。
+ *
+ * 帧预算降级判定不在本件：streak 防抖与五档阶梯已全部收口到 [OpenBudget] 单一决策源；
+ * 本件只保留硬件档位启发式，不再产出第二套降级标志。
  *
  * 不变式（归位口径，B4-05）：
  *  - 本对象不触碰 Android 视图类与资源表（零资源 id 引用，string/drawable/color/raw/mipmap 各类均不引），
  *    判定与计数全部为纯函数，可离线 JVM 单测；
  *  - 排版常量只转发冻结 token，不在此另立数值；
- *  - 所有入参边界（核数 / 堆内存 / 帧数 / 字号非正或为负）都回落安全默认，不抛异常、不产生 NaN；
+ *  - 所有入参边界（核数 / 堆内存 / 字号非正或为负）都回落安全默认，不抛异常、不产生 NaN；
  *  - [overrideLowSpec] 为唯一外部显式覆盖位；未覆盖时才走一次性启发式缓存。
  *
  * 注意：[detectLowSpec] 取的是 JVM 堆上限与 CPU 核数，不是整机 RAM；
@@ -65,18 +67,6 @@ object InkSpec {
     /** 氛围粒子数：低端减半；[full] 常规颗数，[low] 低端颗数；负值 / 缺额回落 0，不抛异常。 */
     fun particleCount(full: Int, low: Int, lowSpec: Boolean): Int =
         if (lowSpec) low.coerceAtLeast(0) else full.coerceAtLeast(0)
-
-    /**
-     * 记录一帧绘制耗时，返回新的连续超预算计数；回到预算内归零。
-     * 纯函数：不读全局时钟，耗时由调用侧采样传入，便于单测构造边界帧；
-     * 负 streak 先夹到 0，杜绝计数回绕成负。
-     */
-    fun recordFrame(streak: Int, elapsedMs: Double, budgetMs: Double): Int =
-        if (elapsedMs > budgetMs) streak.coerceAtLeast(0) + 1 else 0
-
-    /** 连续超预算帧数达到阈值即应降级（粒子减半、跳过噪点叠层等）；阈值夹到至少 1，杜绝 0 / 负阈值恒降级。 */
-    fun shouldDegrade(streak: Int, threshold: Int): Boolean =
-        streak.coerceAtLeast(0) >= threshold.coerceAtLeast(1)
 
     /**
      * 启发式判定本体（抽成纯函数便于离线单测）：核数 <4 或 JVM 堆上限 <4GB 视为低端。

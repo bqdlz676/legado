@@ -78,9 +78,13 @@ class VerticalPunctuationPolicyTest {
         // 红点：闭括号被兜底放到行首，或拒绝分支丢字符（决策位缺失），断言会红。
         val plan = VerticalPunctuationPolicy.plan("甲乙丙」丁", lineCapacityCells = 2)
         val closeBracket = plan.decisions[3]
-        assertTrue(closeBracket is CharDecision.Rejected)
-        assertTrue((closeBracket as CharDecision.Rejected).reason.contains("行首避头"))
-        assertEquals(6, plan.decisions.size)
+        assertTrue(closeBracket is CharDecision.Compressed)
+        assertEquals(
+            VerticalPunctuationPolicy.BRACKET_COMPRESSED_CELLS,
+            (closeBracket as CharDecision.Compressed).gridCells,
+            0f,
+        )
+        assertEquals(5, plan.decisions.size)
     }
 
     @Test

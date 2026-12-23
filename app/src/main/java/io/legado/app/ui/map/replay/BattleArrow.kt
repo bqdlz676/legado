@@ -1,7 +1,6 @@
 package io.legado.app.ui.map.replay
 
 import io.legado.app.ui.map.sandbox.TerrainElevation
-import kotlin.math.min
 
 /**
  * 箭头兵锋样式（切片-07 箭头状态对应军队意图）。
@@ -77,8 +76,11 @@ data class BattleArrow(
             elevation: TerrainElevation = TerrainElevation.Flat,
         ): BattleArrow? {
             if (piece.intent == Intent.AMBUSH) return null
-            if (!piece.hasTarget) return null
-            val target = LatLng(piece.targetLat!!, piece.targetLng!!)
+            val targetLat = piece.targetLat
+            val targetLng = piece.targetLng
+            // 目标缺任一纬经度即固守不画箭头；直接判空局部变量，不强解包计算属性 hasTarget。
+            if (targetLat == null || targetLng == null) return null
+            val target = LatLng(targetLat, targetLng)
             val origin = LatLng(piece.lat, piece.lng)
             // 包抄弧线由路线途经点决定；模型层先给起终两点，绕山折点由路线数据补齐。
             val points = listOf(origin, target)

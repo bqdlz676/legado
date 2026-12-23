@@ -102,7 +102,7 @@ class Glyph2Test {
         kern.put(16, 'x', 'y', 2.0)
         kern.kerning(16, 'x', 'y')
         kern.kerning(16, 'x', 'y')
-        assertEquals(1L, kern.size())
+        assertEquals(1, kern.size())
         assertEquals(2L, recorder.snapshot().kernHits)
     }
 
@@ -123,7 +123,7 @@ class Glyph2Test {
         kern.put(-3, 'a', 'b', 3.0)
         assertEquals(0.0, kern.kerning(0, 'a', 'b'), 1e-9)
         assertEquals(0.0, kern.kerning(-3, 'a', 'b'), 1e-9)
-        assertEquals(0L, kern.size())
+        assertEquals(0, kern.size())
     }
 
     /** 边界：无任何字距请求时命中率记 0，不除零。 */

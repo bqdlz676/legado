@@ -94,7 +94,8 @@ class AssetResolver(
         val entry = catalog.entryOf(name)
 
         if (!source.exists(name)) {
-            degradationLog.record(name, "Missing: 文件不存在")
+            val reason = "Missing: 文件不存在"
+            degradationLog.record(name, reason)
             return ResolvedAsset(
                 path = name,
                 domain = domain,
@@ -102,7 +103,7 @@ class AssetResolver(
                 handle = null,
                 manifest = entry,
                 contract = contract,
-                degradeReason = "资产文件不存在，按契约 fallback 降级",
+                degradeReason = reason,
             )
         }
 

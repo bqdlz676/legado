@@ -91,6 +91,8 @@ object MarchCurve {
             cy = cy,
             ax = fromX,
             ay = fromY,
+            bx = toX,
+            by = toY,
             step = step,
             depth = 0,
             out = out,
@@ -133,12 +135,14 @@ object MarchCurve {
         cy: Double,
         ax: Double,
         ay: Double,
+        bx: Double,
+        by: Double,
         step: Double,
         depth: Int,
         out: MutableList<WarPoint>,
     ) {
         val tm = (t1 + t2) / 2.0
-        val pm = bezier(tm, ax, ay, cx, cy, p2.x, p2.y)
+        val pm = bezier(tm, ax, ay, cx, cy, bx, by)
         val chord = hypot(p2.x - p1.x, p2.y - p1.y)
         val dev = perpendicularDistance(pm, p1, p2)
         val needSplit = depth < MAX_DEPTH && (chord > step || dev > step * DEV_RATIO)
@@ -146,8 +150,8 @@ object MarchCurve {
             out.add(p2)
             return
         }
-        subdivide(t1, p1, tm, pm, cx, cy, ax, ay, step, depth + 1, out)
-        subdivide(tm, pm, t2, p2, cx, cy, ax, ay, step, depth + 1, out)
+        subdivide(t1, p1, tm, pm, cx, cy, ax, ay, bx, by, step, depth + 1, out)
+        subdivide(tm, pm, t2, p2, cx, cy, ax, ay, bx, by, step, depth + 1, out)
     }
 
     /** 点到线段的垂距；线段退化时回退到点到端点距离。 */

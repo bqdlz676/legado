@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "note": "世界季节单一状态预设；缺件时由 WorldSeasonService 内置默认四季兜底。雾段 start/end 为归一化 0..1，color 为配色键（渲染层映射，不写裸 hex）。",
+  "seasons": [
+    {
+      "season": "spring",
+      "temperatureC": 12.0,
+      "precipitationMm": 80.0,
+      "snow": false,
+      "surfaceMaterial": "foliage_fresh",
+      "fog": { "start": 0.5, "end": 0.92, "color": "haze_mist" },
+      "platform": { "shadow": true, "volumetricFog": true, "bloom": true, "pointLights": true, "reflections": false },
+      "hou": "桃始华"
+    },
+    {
+      "season": "summer",
+      "temperatureC": 26.0,
+      "precipitationMm": 120.0,
+      "snow": false,
+      "surfaceMaterial": "foliage_lush",
+      "fog": { "start": 0.55, "end": 0.95, "color": "haze_warm" },
+      "platform": { "shadow": true, "volumetricFog": true, "bloom": true, "pointLights": true, "reflections": false },
+      "hou": "蝉始鸣"
+    },
+    {
+      "season": "autumn",
+      "temperatureC": 14.0,
+      "precipitationMm": 60.0,
+      "snow": false,
+      "surfaceMaterial": "foliage_amber",
+      "fog": { "start": 0.5, "end": 0.9, "color": "haze_cool" },
+      "platform": { "shadow": true, "volumetricFog": false, "bloom": true, "pointLights": true, "reflections": false },
+      "hou": "鸿雁来"
+    },
+    {
+      "season": "winter",
+      "temperatureC": -2.0,
+      "precipitationMm": 30.0,
+      "snow": true,
+      "surfaceMaterial": "snow_cover",
+      "fog": { "start": 0.45, "end": 0.85, "color": "mist_pale" },
+      "platform": { "shadow": true, "volumetricFog": false, "bloom": false, "pointLights": true, "reflections": true },
+      "hou": "水始冰"
+    }
+  ]
+}

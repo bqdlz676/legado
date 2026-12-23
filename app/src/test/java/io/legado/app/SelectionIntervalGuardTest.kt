@@ -8,7 +8,21 @@ class SelectionIntervalGuardTest {
 
     @Test
     fun `selection interval returns before reading empty bounds`() {
-        // 旧适配器口径：checkSelectedInterval() 内先判空再 Collections.min。
+        // Compose 多选态：SelectionState.intervalFill() 先判空再取 min/max，空选择不读下标边界。
+        val state = File(
+            sourceRoot,
+            "io/legado/app/ui/components/SelectionActionBar.kt"
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val stateStart = state.indexOf("fun intervalFill(")
+        val stateGuard = state.indexOf("if (positions.isEmpty()) return", stateStart)
+        val stateMin = state.indexOf("positions.min()", stateStart)
+        assertTrue("missing intervalFill in SelectionActionBar.kt", stateStart >= 0)
+        assertTrue("missing empty selection guard in SelectionActionBar.kt", stateGuard > stateStart)
+        assertTrue("empty selection guard must precede positions.min()", stateGuard < stateMin)
+
+        // 旧 RSS 适配器口径：checkSelectedInterval() 内先判空再 Collections.min。
         legacyAdapters.forEach { relativePath ->
             val source = File(sourceRoot, relativePath).readText().lines()
                 .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
@@ -40,15 +54,24 @@ class SelectionIntervalGuardTest {
 
     @Test
     fun `book selection uses stable book urls`() {
-        val source = File(
+        // Compose 多选态以 bookUrl 稳定键维护：键集合是 String 集，键提取器 keyOf 由宿主书卷传入。
+        val state = File(
             sourceRoot,
-            "io/legado/app/ui/book/manage/BookAdapter.kt"
+            "io/legado/app/ui/components/SelectionActionBar.kt"
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-        assertTrue(source.contains("HashSet<String>"))
-        assertTrue(source.contains("AdvanceCallback<String>"))
-        assertTrue(source.contains("selectedBookUrls.contains(it.bookUrl)"))
+        assertTrue(state.contains("mutableStateSetOf<String>"))
+        assertTrue(state.contains("keyOf"))
+        assertTrue(state.contains("selectedKeys.contains(keyOf("))
+
+        val activity = File(
+            sourceRoot,
+            "io/legado/app/ui/book/manage/BookshelfManageActivity.kt"
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        assertTrue(activity.contains("keyOf = { it.bookUrl }"))
     }
 
     private val sourceRoot: File by lazy {
@@ -58,7 +81,6 @@ class SelectionIntervalGuardTest {
 
     private companion object {
         val legacyAdapters = listOf(
-            "io/legado/app/ui/book/manage/BookAdapter.kt",
             "io/legado/app/ui/rss/source/manage/RssSourceAdapter.kt",
         )
     }

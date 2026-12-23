@@ -34,7 +34,8 @@ class DialogViewLifecycleContractTest {
         val resetMenu = source.section("R.id.menu_reset", "R.id.menu_copy_all")
         val editTitle = source.section("private fun editTitle", "override fun onCancel")
         val save = source.section("private fun save", "class ContentEditViewModel")
-        val activity = source("book/read/ReadBookActivity.kt")
+        // 菜单命令分派（含 ContentEditDialog 入口）已搬入 MenuActionController；拼读两件，断言不弱化。
+        val activity = source("book/read/ReadBookActivity.kt") + source("book/read/MenuActionController.kt")
         val readView = source("book/read/page/ReadView.kt")
 
         assertTrue(created.contains("val owner = viewLifecycleOwner"))

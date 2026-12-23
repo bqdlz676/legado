@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<network-security-config xmlns:tools="http://schemas.android.com/tools">
-    <base-config
-        cleartextTrafficPermitted="true"
-        tools:ignore="InsecureBaseConfiguration" />
+<network-security-config>
+    <!-- 默认拒绝明文 HTTP；release 包对所有 http 流量默认拦截 -->
+    <base-config cleartextTrafficPermitted="false" />
 
+    <!-- 窄域白名单：仅内置默认源中确定需走明文的固定主机 -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">tts.baidu.com</domain>
+    </domain-config>
+
+    <!-- 以下配置仅 debug 构建生效：保留调试抓包所需的用户 CA 信任与明文放行，release 不继承 -->
     <debug-overrides cleartextTrafficPermitted="true">
         <trust-anchors>
             <certificates src="user" />
-            <certificates src="system"/>
+            <certificates src="system" />
         </trust-anchors>
     </debug-overrides>
 </network-security-config>

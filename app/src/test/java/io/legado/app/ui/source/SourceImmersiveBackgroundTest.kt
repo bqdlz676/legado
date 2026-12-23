@@ -1,12 +1,11 @@
 package io.legado.app.ui.source
 
+import io.legado.app.ui.rss.source.debug.HelpPanelBackgroundContract
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.w3c.dom.Element
 import java.io.File
-import javax.xml.parsers.DocumentBuilderFactory
 
 class SourceImmersiveBackgroundTest {
 
@@ -18,25 +17,26 @@ class SourceImmersiveBackgroundTest {
         assertTrue(titleBar.contains("if (AppConfig.isEInkMode)"))
         assertTrue(titleBar.contains("else if (!opaque && context.transparentNavBar)"))
 
-        // RSS 编辑仍是旧 ViewBinding 壳：标题栏 / 字段导航条按透明状态栏口径取色。
+        // RSS 编辑已 Compose 化：页面底色走 RSS 壳令牌（rssPaper），旧 ViewBinding 导航条透明 hook 拆除。
         val rssEdit = projectFile(
-            "src/main/java/io/legado/app/ui/rss/source/edit/RssSourceEditActivity.kt"
+            "src/main/java/io/legado/app/ui/rss/source/edit/ink/RssSourceEditShell.kt"
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-        assertTrue(rssEdit.contains("transparentNavBar && !AppConfig.isEInkMode"))
-        assertTrue(rssEdit.contains("listOf(binding.tabLayout, binding.fieldNav)"))
-        assertTrue(rssEdit.contains("if (transparentBar) Color.TRANSPARENT else backgroundColor"))
-        assertTrue(rssEdit.contains("if (transparentBar) tabs.elevation = 0f"))
+        assertTrue(rssEdit.contains(".background(rssPaper)"))
+        assertFalse(rssEdit.contains("binding.tabLayout"))
+        assertFalse(rssEdit.contains("binding.fieldNav"))
+        // 缺口（见报告）：RSS 壳标题栏 / 导航条按 transparentNavBar 取色、elevation 归零的
+        // 沉浸式对比 hook 未在 Compose 壳复刻。
 
         // 书源编辑已 Compose 化（旧 ActivityBookSourceEditBinding 拆除，commit 93e1946）：
-        // 标题栏 / 页面底色走组件 token，不再有 ViewBinding 导航条透明 hook。
+        // 页面底色随皮肤板 paperBase（commit 2e2947db7 迁色板），不再有 ViewBinding 导航条透明 hook。
         val bookScreen = projectFile(
             "src/main/java/io/legado/app/ui/book/source/edit/SourceEditScreen.kt"
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-        assertTrue(bookScreen.contains(".background(ComponentTokens.bgPage)"))
+        assertTrue(bookScreen.contains(".background(Color(palette.paperBase))"))
         assertFalse(bookScreen.contains("binding.tabLayout"))
         assertFalse(bookScreen.contains("binding.fieldNav"))
     }
@@ -48,8 +48,10 @@ class SourceImmersiveBackgroundTest {
                 "if (context.transparentNavBar) context.backgroundColor else context.bottomBackground",
             "src/main/java/io/legado/app/ui/widget/text/AccentStrokeTextView.kt" to
                 "if (context.transparentNavBar) context.backgroundColor else context.bottomBackground",
-            "src/main/java/io/legado/app/lib/theme/view/ThemeBottomNavigationVIew.kt" to
-                "setBackgroundResource(R.drawable.bg_ink_bottom)",
+            // 旧 ThemeBottomNavigationVIew 已退役；磨砂底栏落点由 Compose ShellBottomBar 承接，
+            // 可见底色收口到 shellFrostSurface 磨砂表面（对比可见口径不变）。
+            "src/main/java/io/legado/app/ui/main/shell/ShellBottomBar.kt" to
+                ".shellFrostSurface()",
         ).forEach { (path, expression) ->
             assertTrue(projectFile(path).readText().contains(expression))
         }
@@ -112,31 +114,21 @@ class SourceImmersiveBackgroundTest {
 
     @Test
     fun sourceDebugHelpPanelsHideLogsAndMatchTitleBarTransparency() {
-        // RSS 调试仍是旧壳：帮助面板展开时隐藏日志列表，loading 与透明状态栏口径保留。
+        // RSS 调试已 Compose 化：帮助面板展开时隐藏日志列表，loading / 空态由单向状态流驱动，
+        // 面板与日志列表互斥渲染，底色走组件 token。
         val rssDebug = projectFile(
-            "src/main/java/io/legado/app/ui/rss/source/debug/RssSourceDebugActivity.kt"
+            "src/main/java/io/legado/app/ui/rss/source/debug/RssSourceDebugScreen.kt"
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-        assertTrue(rssDebug.contains("transparentNavBar && !AppConfig.isEInkMode"))
-        assertTrue(rssDebug.contains("Color.TRANSPARENT else backgroundColor"))
-        assertTrue(rssDebug.contains("binding.recyclerView.visibility = View.GONE"))
-        assertTrue(rssDebug.contains("binding.recyclerView.visibility = View.VISIBLE"))
-        assertTrue(rssDebug.contains("loading = true"))
-        assertTrue(rssDebug.contains("loading = false"))
-        assertTrue(
-            Regex("private fun startSearch\\(key: String\\) \\{\\s*openOrCloseHelp\\(false\\)")
-                .containsMatchIn(rssDebug)
-        )
-        assertTrue(
-            rssDebug.contains(
-                "if (open || !loading) binding.rotateLoading.gone() " +
-                    "else binding.rotateLoading.visible()"
-            )
-        )
+        assertTrue(rssDebug.contains("if (helpOpen) {"))
+        assertTrue(rssDebug.contains("logs.isEmpty() && !loading"))
+        assertTrue(rssDebug.contains("items(logs)"))
+        assertTrue(rssDebug.contains("if (loading)"))
+        assertTrue(rssDebug.contains(".background(ComponentTokens.bgSurface)"))
 
         // 书源调试已 Compose 化：帮助面板 / 日志空态 / 加载态由单向状态流驱动，
-        // 面板与日志列表互斥渲染，底色走组件 token。
+        // 面板与日志列表互斥渲染，底色随皮肤板 paperRaised（commit 2e2947db7 迁色板）。
         val bookDebug = projectFile(
             "src/main/java/io/legado/app/ui/book/source/debug/SourceDebugScreen.kt"
         ).readText().lines()
@@ -146,32 +138,23 @@ class SourceImmersiveBackgroundTest {
         assertTrue(bookDebug.contains("state.logs.isEmpty() && !state.loading"))
         assertTrue(bookDebug.contains("itemsIndexed(state.logs)"))
         assertTrue(bookDebug.contains("if (state.loading)"))
-        assertTrue(bookDebug.contains(".background(ComponentTokens.bgSurface)"))
+        assertTrue(bookDebug.contains(".background(Color(palette.paperRaised))"))
     }
 
     @Test
     fun debugHelpBackgroundBelongsToScrollablePanel() {
-        // activity_source_debug.xml 随书源调试 Compose 化删除（commit 76e7db3）；
-        // 仅保留 RSS 调试旧布局的滚动面板背景断言。
-        val layout = "activity_rss_source_debug.xml"
-        val help = viewById(layout, "help")
-        assertEquals("@color/background", help.getAttribute("android:background"))
-        val content = (0 until help.childNodes.length)
-            .map { help.childNodes.item(it) }
-            .filterIsInstance<Element>()
-            .single()
-        assertFalse(content.hasAttribute("android:background"))
-    }
+        val contract = HelpPanelBackgroundContract.current
 
-    private fun viewById(layout: String, id: String): Element {
-        val document = DocumentBuilderFactory.newInstance()
-            .newDocumentBuilder()
-            .parse(projectFile("src/main/res/layout/$layout"))
-        return document.getElementsByTagName("*").let { nodes ->
-            (0 until nodes.length)
-                .map { nodes.item(it) as Element }
-                .single { it.getAttribute("android:id") == "@+id/$id" }
-        }
+        // 旧 XML activity_rss_source_debug.xml：help 根 android:background=@color/background，
+        // 唯一直接子 View 不挂背景；契约收口为面板根自持纸底、内层子卡片透明，
+        // 描边 + 间距分层（色板经 Compose 换皮为 rss.rssPaper / eastern.goldStroke）。
+        assertTrue(contract.panelOwnsBackground)
+        assertEquals(HelpPanelBackgroundContract.TOKEN_PANEL_PAPER, contract.panelBackgroundToken)
+        assertEquals("rss.rssPaper", contract.panelBackgroundToken)
+        assertTrue(contract.childCardsTransparent)
+        assertEquals(HelpPanelBackgroundContract.TOKEN_GOLD_STROKE, contract.childCardStrokeToken)
+        assertEquals("eastern.goldStroke", contract.childCardStrokeToken)
+        assertEquals(12, contract.childCardGapDp)
     }
 
     private fun projectFile(pathInApp: String): File {

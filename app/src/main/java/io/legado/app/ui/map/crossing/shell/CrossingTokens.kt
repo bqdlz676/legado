@@ -38,9 +38,6 @@ object CrossingTokens {
     /** --brand-copper 古铜（盟友 / 山脊线 / 次要路线）。 */
     val brandCopper: Long get() = ComponentPalette.BRAND_COPPER
 
-    /** --color-link 链接朱砂。 */
-    val colorLink: Long get() = ComponentPalette.COLOR_LINK
-
     /** --color-divider 细分隔线。 */
     val colorDivider: Long get() = ComponentPalette.COLOR_DIVIDER
 
@@ -60,4 +57,7 @@ object CrossingTokens {
 
     /** 盟友势力填充透明度 0.08。 */
     const val ALLY_FILL_ALPHA: Float = 0.08f
+
+    /** 中立势力填充透明度 0.06：中性方不参与交战，底色压到最弱，不抢己方 / 敌方视觉层级。 */
+    const val NEUTRAL_FILL_ALPHA: Float = 0.06f
 }

@@ -12,7 +12,6 @@ import io.legado.app.ui.map.globe.astro.data.StarStoreProvider
 import io.legado.app.ui.map.globe.astro.proj.StarProjector
 import io.legado.app.ui.map.globe.host.SkyCanvasRenderer
 import io.legado.app.ui.map.globe.offline.AssetStatus
-import io.legado.app.ui.map.globe.offline.DegradationLevel
 import io.legado.app.ui.map.globe.offline.FallbackKind
 import io.legado.app.ui.map.globe.offline.OfflineFallback
 import io.legado.app.ui.map.globe.offline.TextureKind

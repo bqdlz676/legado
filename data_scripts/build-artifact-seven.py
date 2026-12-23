@@ -145,7 +145,9 @@ STOP = {
            "旧寺", "入寺", "过寺", "至寺", "有寺", "此寺", "其寺", "诸寺", "群寺",
            "一寺", "数寺", "多寺", "招提", "兰若", "经寺", "讲寺", "教寺", "律寺",
            "太常寺", "宗正寺", "太府寺", "光禄寺", "鸿胪寺", "大理寺", "司农寺",
-           "太仆寺", "卫尉寺", "宗伯寺", "少府寺", "都水寺", "内侍寺"},
+           "太仆寺", "卫尉寺", "宗伯寺", "少府寺", "都水寺", "内侍寺",
+           "奉常寺", "宗簿寺", "军器寺", "礼宾寺", "棘寺", "法寺", "府寺",
+           "府郭寺", "阍寺", "国子寺", "六曹寺"},
     "观": {"道观", "宫观", "寺观", "楼观", "台观", "观者", "观看", "外观", "美观",
            "可观", "旁观", "参观", "大观", "观望", "观听", "观览", "观书", "观棋",
            "观瀑", "观鱼", "观梅", "观稼", "入观", "至观", "有观", "此观", "其观",
@@ -154,37 +156,41 @@ STOP = {
            # 实测泄漏：人名/年号/动宾短语混入（2026-12-03 白名单采收复核）
            "叶观", "张观", "宋可观", "元宵观", "鄜州观", "孔子观", "同友人观",
            "唐贞观", "寺院宫", "告成观", "不喜观", "不观", "丘懋观", "两观",
-           "余观", "令观", "仰观", "九品观"},
+           "余观", "令观", "仰观", "九品观",
+           # 二轮实测泄漏：动宾/人名截断观
+           "朕观", "历观", "罢观", "请观", "冀观", "幸观", "奄观", "微观",
+           "竒观", "重观", "翠观", "扶观", "窦观"},
     "宫": {"宫殿", "宫室", "宫阙", "宫掖", "宫禁", "宫苑", "宫馆", "宫府", "宫城",
            "皇宫", "王宫", "公宫", "侯宫", "后宫", "内宫", "外宫", "离宫", "别宫",
            "行宫", "东宫", "西宫", "南宫", "北宫", "上宫", "下宫", "中宫", "天子宫",
            "萧宫", "攒宫", "欑宫", "九宫", "椒宫", "掖庭宫",
            "本宫", "鲛宫", "左宫", "唐永安宫", "唐万泉宫", "宗庙攒宫", "宫如桂宫",
-           "寺院宫观", "琳宫", "两宫", "为宫", "主宫", "令宫", "人物汉臧宫"},
-    "楼": {"高楼", "城楼", "门楼", "酒楼", "茶楼", "楼阁", "楼船", "楼殿", "楼观",
-           "楼橹", "楼子", "楼房", "楼榭", "楼阙", "楼角", "楼头", "楼上", "楼下",
-           "层楼", "危楼", "朱楼", "红楼", "青楼", "画楼", "玉楼", "琼楼", "香楼",
-           "歌楼", "舞楼", "戏楼", "箭楼", "下楼", "上楼", "内楼", "外楼"},
-    "台": {"楼台", "台榭", "亭台", "高台", "平台", "露台", "歌台", "舞台", "钓台",
-           "书台", "砚台", "镜台", "梳妆台", "炮台", "烽台", "烽火台", "望台",
-           "观台", "后台", "前台", "上台", "下台", "东台", "西台", "南台", "北台",
-           "内台", "外台", "一台", "数台", "此台", "其台", "诸台", "邢台", "烟台"},
+           "寺院宫观", "琳宫", "两宫", "为宫", "主宫", "令宫", "人物汉臧宫",
+           "抚育宫", "二宫", "圣宫", "和宫", "应宫", "修宫", "汉宫",
+           "於宫", "学宫", "梓宫"},  # 梓宫为葬具泛称，非宫观
     "阁": {"楼阁", "阁道", "台阁", "阁臣", "内阁", "外阁", "阁子", "阁楼", "阁老",
            "阁下", "画阁", "朱阁", "飞阁", "层阁", "高阁", "仙阁", "架阁", "秘阁",
            "秘阁校理", "张阁", "谢阁", "藏阁", "传紫阁", "岧峣杰阁",
-           "主管架阁", "乗鹥阁"},
+           "主管架阁", "乗鹥阁", "复道重阁", "士传馆阁",
+           "汉阁", "生阁", "闭阁", "杰阁"},
     "楼": {"高楼", "城楼", "门楼", "酒楼", "茶楼", "楼阁", "楼船", "楼殿", "楼观",
            "楼橹", "楼子", "楼房", "楼榭", "楼阙", "楼角", "楼头", "楼上", "楼下",
            "层楼", "危楼", "朱楼", "红楼", "青楼", "画楼", "玉楼", "琼楼", "香楼",
            "歌楼", "舞楼", "戏楼", "箭楼", "下楼", "上楼", "内楼", "外楼", "棚楼",
            "栝楼", "把楼", "幽楼", "修勤政楼", "元化造楼", "五楼", "井楼",
-           "介子剌楼", "介子诛楼"},
+           "介子剌楼", "介子诛楼",
+           # 二轮实测泄漏：建筑泛称/山水地名/人物名截断
+           "谯楼", "鼓楼", "钟鼓楼", "羯鼓楼", "吹楼", "纳楼", "扒楼",
+           "成楼", "岑楼"},
     "台": {"楼台", "台榭", "亭台", "高台", "平台", "露台", "歌台", "舞台", "钓台",
            "书台", "砚台", "镜台", "梳妆台", "炮台", "烽台", "烽火台", "望台",
            "观台", "后台", "前台", "上台", "下台", "东台", "西台", "南台", "北台",
            "内台", "外台", "一台", "数台", "此台", "其台", "诸台", "邢台", "烟台",
            "五台", "戏台", "傀儡台", "乐视台", "应台", "业台", "举台", "井台",
-           "令台", "仪台", "主台"},
+           "令台", "仪台", "主台", "春台",
+           # 二轮实测泄漏：地理区划名+台、职官分巡台、山岩地名台
+           "宁绍温台", "绍温台", "温台", "道乡台",
+           "墩台", "二台", "舆台"},
     "琴": {"古琴", "瑶琴", "玉琴", "素琴", "弹琴", "鼓琴", "抚琴", "援琴", "操琴",
            "琴琴", "素琴", "鸣琴", "听琴", "论琴", "寄琴", "抱琴", "负琴"},
     "瑟": {"鼓瑟", "弹瑟", "琴瑟", "瑟瑟", "朱瑟", "宝瑟"},
@@ -212,6 +218,14 @@ STEM_BAD = set(
     "本友可造把乐同宋唐谁何"
     "为令主两不予余作业举井仪丘位丛京仰人物"
     "游详遍窃达览俯省略按据诏谕"
+    # 二轮收口：出/引/赠/兼/管/记/诗/序/碑/铭/赋/巡/抚/提/按/第/段/
+    # 亭/夜/图/卷/字/亡/独 为动词、职官、文章标题截断、序数段次或
+    # 墓志称谓字、诗题起字、诗题动词，入词干即判短语，不收专名。
+    "出引赠兼管记诗序碑铭赋巡抚提按第段亭夜图卷字亡独晚"
+    "宿憩寻登游题过寄还居"
+    # 三轮实测截断字：判（判寺/判秘阁）、舍（精舍X寺）、设（设宫）、
+    # 历（历馆阁）、典（典台）为叙事/职官截断字，入词干即不收。
+    "判舍设历典吊充县帝"
 )
 
 # 单字姓氏：方志/史传里「姓+观/阁/宫」多为人物传主（孙观、刘观、臧宫），
@@ -221,6 +235,20 @@ SURNAME_STEMS = set(
     "苏卢蒋蔡贾丁魏薛叶阎潘杜戴夏钟汪田任姜范石姚谭廖邹熊金陆郝孔白崔康"
     "毛邱秦史顾侯邵孟龙万段钱汤尹黎易常武乔贺赖龚文顾陆赵邵鄂邬"
 )
+
+# 十二律名：「林钟宫/太簇宫」一类是乐调名（律+声），不是宫观建筑，拒收。
+LV_STEMS = {"黄钟", "大吕", "太簇", "夹钟", "姑洗", "仲吕", "蕤宾",
+            "林钟", "夷则", "南吕", "无射", "应钟"}
+
+# 词干含以下职官/官署子串即拒收：人名+鸿胪寺/太常寺一类是官署截断（费澄鸿胪寺），
+# 不是寺名；官署泛称本身已在 STOP，子串拦截覆盖「姓+官署」拼接形态。
+BAD_SUBSTR = ("鸿胪", "太常", "光禄", "宗正", "太府", "大理", "司农", "太仆",
+              "卫尉", "宗伯", "少府", "都水", "内侍", "奉常", "宗簿", "军器",
+              "礼宾", "府郭", "阍寺", "国子", "六曹")
+
+# 诗题/文题起字：词干首字为咏/送/饭/翻/诣/晨/嫌/邸/修/重 一类，行多为
+# 「咏X寺」「送刘寺丞」「重修X寺碑铭」标题截断，非专名条目。
+TITLE_FIRST = set("咏送饭翻诣晨嫌邸重修和别")
 
 # 专名前文语境字：方志条目多作「X寺在…」「名X观」；非语境位置的同后缀
 # 组合按短语处理，不收。
@@ -647,12 +675,17 @@ UNRES_SEEDS: dict[str, list[tuple[str, str, str, str]]] = {
 }
 
 
-def load_catalog() -> tuple[dict[str, str], dict[str, str]]:
-    """返回 (filename->title, title->filename)；不在目录的 book 一律不采信。"""
+def load_catalog() -> tuple[dict[str, str], dict[str, str], dict[str, str]]:
+    """返回 (filename->title, title->filename, filename->经史子集分段)。
+
+    不在目录的 book 一律不采信；分段取自来源路径第二段（地理/政书/小说/话本/
+    演义/文评），四库/待核无路径的记为 blank，由白名单显式复核纳入。
+    """
     title: dict[str, str] = {}
     by_title: dict[str, str] = {}
+    seg: dict[str, str] = {}
     if not os.path.isfile(CATALOG_TSV):
-        return title, by_title
+        return title, by_title, seg
     with open(CATALOG_TSV, encoding="utf-8") as f:
         first = True
         for raw in f:
@@ -666,7 +699,10 @@ def load_catalog() -> tuple[dict[str, str], dict[str, str]]:
                 t = cols[5].strip()
                 title[fn] = t
                 by_title[t] = fn
-    return title, by_title
+                src = cols[9] if len(cols) > 9 else ""
+                parts = src.split("/")
+                seg[fn] = parts[1].strip() if len(parts) >= 3 else "blank"
+    return title, by_title, seg
 
 
 def _iter_lines(path: str):
@@ -690,13 +726,18 @@ def find_hit(name: str, books: list[str], title_map: dict[str, str]):
     return None
 
 
+def _norm_ws(s: str) -> str:
+    """压平制表符/回车/换行：产物列以 \\t 分隔，源行自带制表符会撑裂列位。"""
+    return s.replace("\t", " ").replace("\r", " ").replace("\n", " ")
+
+
 def make_gloss(text: str, name: str) -> str:
     pos = text.find(name)
     if pos < 0:
         return ""
     start = max(0, pos - GLOSS_LEFT)
     end = min(len(text), pos + len(name) + GLOSS_RIGHT)
-    gloss = text[start:end].strip()
+    gloss = _norm_ws(text[start:end]).strip()
     return gloss if name in gloss else name
 
 
@@ -716,6 +757,10 @@ def classify(name: str, prev: str = "") -> tuple[str, str] | None:
                 return None
             if stem[-1] == suf[0]:
                 return None  # 后缀字重复（楼楼/阁阁/宫宫）
+            if suf == "宫" and stem in LV_STEMS:
+                return None  # 十二律+宫：乐调名，非宫观
+            if suf == "观" and stem[-1] == "察":
+                return None  # 「X观察使」职官截断，非观名
             if stem in SURNAME_STEMS:
                 return None  # 单姓 + 观/阁/宫：人物传主同名多指
             if "架" in stem or "室" in stem:
@@ -724,8 +769,44 @@ def classify(name: str, prev: str = "") -> tuple[str, str] | None:
                 return None
             if any(ch in STEM_BAD for ch in stem):
                 return None
+            if any(b in stem for b in BAD_SUBSTR):
+                return None  # 职官官署子串截断，非寺观专名
+            if stem[0] in TITLE_FIRST:
+                return None  # 诗题/文题起字，标题截断不收
+            # 类目名前缀：「寺观X寺」「楼阁X阁」是方志类目标签截断，不是专名。
+            if stem[:2] in {"寺观", "观宫", "宫观", "寺院", "楼阁", "楼台",
+                            "馆阁", "殿阁", "台阁", "总宫"}:
+                return None
+            # 寺字打头（「寺隆福寺」）或「湾台」（台湾被误拆），不收。
+            if stem[:1] == "寺" or name.endswith("湾台"):
+                return None
+            # 学宫/孔庙类泛称前缀截断（「纂刋布学宫」是书题残文）。
+            if stem[-1] == "学" and suf == "宫":
+                return None
             return cat, kind
     return None
+
+
+def _is_guanyin(name: str, text: str) -> bool:
+    """「观音」被误拆为观名：观字后紧跟音字（观音院/观音庵/观音山），拒收。"""
+    if not name.endswith("观"):
+        return False
+    pos = text.find(name)
+    return pos >= 0 and text[pos + len(name): pos + len(name) + 1] == "音"
+
+
+def _title_truncated(name: str, text: str) -> bool:
+    """人名前缀 + 建筑名 + 记/诗/序/碑/铭/赋 的文章标题截断，不收专名。"""
+    pos = text.find(name)
+    if pos < 0:
+        return False
+    stem = name[:-1]
+    if len(stem) < 2 or stem[0] not in SURNAME_STEMS:
+        return False
+    nxt = text[pos + len(name): pos + len(name) + 1]
+    # 名后接记/诗/序/碑/铭/赋/传/赞/图/卷，或二首/登高/偶书/寄/游/咏/和韵
+    # 一类题尾字，判为文章标题截断；姓氏前缀路径已在上方，此处补题尾字表。
+    return nxt in "记诗序碑铭赋传赞图巻卷二偶别寄游咏和韵题"
 
 
 def row_from_hit(name: str, alias: str, kind: str, hit: dict,
@@ -746,32 +827,46 @@ def row_from_hit(name: str, alias: str, kind: str, hit: dict,
 
 
 def make_verify(text: str) -> str:
-    return text.strip()[:VERIFY_HEAD]
+    return _norm_ws(text).strip()[:VERIFY_HEAD]
 
 
-# 采收白名单：条目体方志/梵志/地志/类书，专名 lead the line；小说史传散文
-# 不做后缀采收（行首多叙事语，后缀组合是动词/泛称，漏噪不可控）。
-HARVEST_BOOKS = [
-    "洛阳伽蓝记.txt", "武林梵志.txt", "少林寺志.txt", "黄檗山寺志.txt",
-    "长安志.txt", "类边长安志.txt", "太平寰宇记.txt", "吴郡志.txt",
-    "吴郡图经续记.txt", "姑苏志.txt", "会稽志.txt", "嘉泰会稽志.txt",
-    "宝庆会稽续志.txt", "吴兴备志.txt", "嘉泰吴兴志.txt", "咸淳临安志.txt",
-    "乾道临安志.txt", "淳佑临安志.txt", "全蜀艺文志.txt", "八闽通志.txt",
-    "泉州府志选录.txt", "福州府志万历本.txt", "福建通志.txt", "南海志.txt",
-    "厦门志.txt", "乌石山志.txt", "临汀志.txt", "仙溪志.txt",
-    "元丰九域志.txt", "元和郡县志.txt", "元和郡县图志.txt", "大元一统志.txt",
-    "明一统志.txt", "洞霄图志.txt", "洛阳名园记.txt", "洛阳记.txt",
-    "艺文类聚.txt", "初学记.txt", "北堂书钞.txt", "咸淳毗陵志.txt",
-    "嘉定赤城志.txt", "嘉定镇江志.txt", "至顺镇江志.txt", "海国图志.txt",
-]
+# ─────────────────────────────────────────────────────────────────────────────
+# 二轮白名单分流（2026-12-03，实测收口）：catalog 全 1126 部按书类分流。
+#   只有「史藏/地理」方志地志条目体，及显式复核的地理游记/总志走后缀+条目位采收；
+#   政书律法、礼典、类书引文、诗文总集、营造器物、史传诸子文集小说，一律只走
+#   种子锚定——二轮实测这些书行首/条目引文全是叙事语，后缀组合是动词截断、
+#   职官泛称、赋题诗题（如「沂海观察使」「曹毗观涛赋」「重脩照觉寺记」），
+#   后缀采收必漏噪，故整类移出采收白名单（种子仍在全量扫描里回锚）。
+# ─────────────────────────────────────────────────────────────────────────────
+HARVEST_SEGS = {"地理"}
 
-# 超大底本（>15M 且非类书锚点源）跳过逐行采收；种子检索白名单仍可覆盖。
+# blank 段中显式复核纳入采收的地理总志/游记（条目体：专名 lead 条目，后接
+# 「在…」【…】或坊里地望注）。其余 blank 多为史传、诸子、文集、农兵医译著、
+# 类书引文、礼典政书，行首叙事语为主，不入采收。
+HARVEST_EXTRA = {
+    "元丰九域志.txt", "元和郡县志.txt", "元和郡县图志.txt",
+    "大元一统志.txt", "明一统志.txt", "太平寰宇记.txt",
+    "读史方舆纪要.txt",
+}
+
+# 超大底本（>15M 且非类书锚点源）跳过逐行采收与种子全量扫描；
 # 跳过清单写进报告「源耗尽判据」，注明体量与原因，不留空白态。
 BIG_SKIP = {
     "宋会要辑稿.txt", "全唐文.txt", "续资治通鉴长编.txt",
     "全上古三代秦汉三国六朝文.txt", "清史稿.txt", "文苑英华.txt",
-    "全唐诗.txt",
+    "全唐诗.txt", "大清一统志.txt",
 }
+
+
+def compute_harvest_files(title_map: dict[str, str], seg: dict[str, str]) -> list[str]:
+    """按分流规则算出采收白名单（已去 BIG_SKIP、已对 catalog 校验）。"""
+    out = []
+    for fn in title_map:
+        if fn in BIG_SKIP:
+            continue
+        if seg.get(fn) in HARVEST_SEGS or fn in HARVEST_EXTRA:
+            out.append(fn)
+    return sorted(out)
 
 # 行首锚定采收：方志条目专名 lead the line（去前导空白/全角空格/括号）。
 ANCHORED_RE = re.compile(r"^[一-龥]{1,6}(?:" + _SUFFIX_ALT + r")")
@@ -779,6 +874,11 @@ ANCHORED_RE = re.compile(r"^[一-龥]{1,6}(?:" + _SUFFIX_ALT + r")")
 MARKER_RE = re.compile(
     r"(?:名|号|曰|额|旧名|改曰|赐名|名为|号曰)([一-龥]{2,6})"
     r"(寺|观|宫|楼|台|阁)")
+# 条目位方括号专名：方志长行内「　西禅寺【在…】」「　五龙宫【…】」，
+# 专名前须是分隔/空白/括号位，后接【条目起首；仅建筑三类适用。
+BRACKET_RE = re.compile(
+    r"(?:^|[\s　【「『、，。；：])([一-龥]{1,6}"
+    r"(?:寺|观|宫|楼|台|阁))【")
 ARCH_CATS = {"temple", "taoist_temple", "tower"}
 
 
@@ -800,14 +900,15 @@ def _emit(book: str, lineno: int, text: str, name: str, kind: str,
     }
 
 
-def harvest_books(title_map: dict[str, str], seen: dict[str, set[str]],
-                  stats: dict[str, int]):
-    """方志/梵志/类书白名单内流式采收：行首锚定 + 标记后专名。
+def harvest_books(title_map: dict[str, str], seg: dict[str, str],
+                  seen: dict[str, set[str]], stats: dict[str, int]):
+    """分流白名单内流式采收：行首锚定 + 标记后专名 + 方括号条目位。
 
-    剑/马/琴/鼎不靠散文后缀（小说史传行首多叙事语，后缀组合是动词/泛称），
-    这四类由种子白名单锚定；建筑三类（寺/观宫/楼台阁）在条目体方志里采收。
+    建筑三类（寺/观宫/楼台阁）在条目体方志/地志/类书/寺志里采收；
+    剑/马/琴/鼎只在类书/器物/金石/礼典条目体里采收（方志地理里这四类
+    多为叙事比喻或地名，不收）；小说史传散文不做后缀采收。
     """
-    files = sorted(fn for fn in HARVEST_BOOKS if fn in title_map)
+    files = compute_harvest_files(title_map, seg)
     for book in files:
         path = os.path.join(BOOKS_DIR, book)
         if not os.path.isfile(path):
@@ -819,7 +920,9 @@ def harvest_books(title_map: dict[str, str], seen: dict[str, set[str]],
             if m0:
                 name = m0.group(0)
                 rule = classify(name)
-                if rule and rule[0] in ARCH_CATS:
+                if rule and rule[0] in ARCH_CATS and len(name) - 1 >= 2 \
+                        and not _title_truncated(name, text) \
+                        and not _is_guanyin(name, text):
                     cat, kind = rule
                     got = _emit(book, lineno, text, name, kind, cat,
                                 title, seen, stats)
@@ -830,6 +933,27 @@ def harvest_books(title_map: dict[str, str], seen: dict[str, set[str]],
                 rule = classify(name)
                 if rule is None or rule[0] not in ARCH_CATS:
                     continue
+                if len(name) - 1 < 2:
+                    continue  # 单字词干：泛称短语，不收
+                if _title_truncated(name, text) or _is_guanyin(name, text):
+                    continue
+                after = text[mm.end(): mm.end() + 1]
+                if after and after not in "在名号额旧赐建曰为是【，。；：　」』":
+                    continue  # 标记后是地名后缀（胡同/山/水），非建筑条目
+                cat, kind = rule
+                got = _emit(book, lineno, text, name, kind, cat,
+                            title, seen, stats)
+                if got:
+                    yield got
+            for mb in BRACKET_RE.finditer(text):
+                name = mb.group(1)
+                rule = classify(name)
+                if rule is None or rule[0] not in ARCH_CATS:
+                    continue
+                if len(name) - 1 < 2:
+                    continue
+                if _title_truncated(name, text) or _is_guanyin(name, text):
+                    continue
                 cat, kind = rule
                 got = _emit(book, lineno, text, name, kind, cat,
                             title, seen, stats)
@@ -838,8 +962,9 @@ def harvest_books(title_map: dict[str, str], seen: dict[str, set[str]],
 
 
 def harvest_lexicon(title_map: dict[str, str], by_title: dict[str, str],
-                    seen: dict[str, set[str]], stats: dict[str, int]):
-    """lexicon 两部 entries 作候选源：抽出候选名后回 books/ 白名单回锚。"""
+                    seg: dict[str, str], seen: dict[str, set[str]],
+                    stats: dict[str, int]):
+    """lexicon 两部 entries 作候选源：抽出候选名后回 books/ 采收白名单回锚。"""
     lex_files = [os.path.join(LEX_DIR, "leishu", "entries.tsv"),
                  os.path.join(LEX_DIR, "dianzhang", "entries.tsv")]
     for lf in lex_files:
@@ -866,8 +991,9 @@ def harvest_lexicon(title_map: dict[str, str], by_title: dict[str, str],
                         cat, kind = rule
                         if name in seen[cat]:
                             continue
-                        hit = find_hit(name, HARVEST_BOOKS, title_map)
-                        if hit is None:
+                        hit = find_hit(name, compute_harvest_files(title_map, seg),
+                                       title_map)
+                        if hit is None or _is_guanyin(name, hit["text"]):
                             continue
                         seen[cat].add(name)
                         stats[cat] += 1
@@ -877,10 +1003,12 @@ def harvest_lexicon(title_map: dict[str, str], by_title: dict[str, str],
 
 
 def apply_seeds(main_rows: dict[str, list[dict]], seen: dict[str, set[str]],
-                 title_map: dict[str, str], unresolved: dict[str, list[dict]]):
-    """种子单遍锚定：交替正则一次扫完白名单，首命中即锚点。
+                 title_map: dict[str, str], seg: dict[str, str],
+                 unresolved: dict[str, list[dict]]):
+    """种子单遍锚定：交替正则一次扫完 catalog 全量（去超大跳过本），首命中即锚点。
 
-    已被采收收录的种子只并别名；未命中进未解表。
+    二轮：种子回查不再局限核心白名单，preferred 原典 → 采收白名单 → 其余
+    catalog 逐部流式扫描；已被采收收录的种子只并别名；未命中进未解表。
     """
     registry: dict[str, dict] = {}
     alias_of: dict[str, str] = {}
@@ -897,9 +1025,12 @@ def apply_seeds(main_rows: dict[str, list[dict]], seen: dict[str, set[str]],
     seed_re = re.compile("|".join(re.escape(n) for n in names))
 
     hits: dict[str, dict] = {}
-    all_books = [b for b in SEED_BOOKS if b in title_map]
     preferred = [b for b in PREFERRED_BOOKS if b in title_map]
-    rest = [b for b in all_books if b not in preferred]
+    core = [b for b in SEED_BOOKS if b in title_map and b not in preferred]
+    harvest = [b for b in compute_harvest_files(title_map, seg)]
+    rest = [b for b in title_map
+            if b not in BIG_SKIP and b not in preferred and b not in core
+            and b not in harvest]
     total_seeds = len({e["name"] for e in registry.values()})
 
     def scan(book_list: list[str]) -> None:
@@ -926,6 +1057,8 @@ def apply_seeds(main_rows: dict[str, list[dict]], seen: dict[str, set[str]],
                                   "matched": m.group(0)}
 
     scan(preferred)
+    scan(core)
+    scan(harvest)
     scan(rest)
 
     unres_seen: dict[str, set[str]] = {c: set() for c in TABLE_FILE}
@@ -950,9 +1083,9 @@ def apply_seeds(main_rows: dict[str, list[dict]], seen: dict[str, set[str]],
             unresolved[cat].append({
                 "name": name, "alias": alias, "kind": entry["kind"],
                 "missingFields": "缺 books/ 公版原文直证行号；地点年代仅后世条目线索",
-                "triedSources": "本地 books/ 核心经史子集 + 演义话本流式 grep；lexicon 类书典章两条目流",
-                "nextSources": "回查越绝书/穆天子传/拾遗记/博物志/琴操等公版辑本；补地方志与金石录条目后再核",
-                "reason": "原文只见异称或书名有载而本库无对应底本；同名多指未消歧",
+                "triedSources": "二轮全量 1126 部分流：方志/地志/类书/政书/器物金石逐条采收；核心经史子集+演义话本种子锚定；lexicon 类书典章两条目流回 books/ 重锚",
+                "nextSources": "补越绝书/穆天子传/拾遗记/博物志/琴操/金石录等公版辑本入 books/ 后逐字核对；同名多指先按人物传主条目排除",
+                "reason": "已试二轮新白名单仍缺：" + (entry["note"] or "原文只见异称或书名有载而本库无对应底本；同名多指未消歧"),
             })
 
     # 未解表专项候选：不回锚，直接按三要素模板落表（reason 用候选具体说明）。
@@ -964,23 +1097,24 @@ def apply_seeds(main_rows: dict[str, list[dict]], seen: dict[str, set[str]],
             unresolved[cat].append({
                 "name": name, "alias": alias, "kind": kind,
                 "missingFields": "缺 books/ 公版原文直证行号；地点年代待补",
-                "triedSources": "本地 books/ 经史子集白名单 + 仪礼/礼记/类书流式 grep；lexicon 类书典章两条目流",
+                "triedSources": "二轮全量 1126 部分流采收；本地经史子集+仪礼/礼记/类书流式 grep；lexicon 类书典章两条目流",
                 "nextSources": "补金石录/拾遗记/水经注/越绝书公版辑本后逐字核对；同名多指先按人物传主条目排除",
-                "reason": reason,
+                "reason": "已试二轮新白名单仍缺：" + reason,
             })
 
 
-def build(title_map: dict[str, str], by_title: dict[str, str]):
+def build(title_map: dict[str, str], by_title: dict[str, str],
+          seg: dict[str, str]):
     main_rows: dict[str, list[dict]] = {c: [] for c in TABLE_FILE}
     unresolved: dict[str, list[dict]] = {c: [] for c in TABLE_FILE}
     seen: dict[str, set[str]] = {c: set() for c in TABLE_FILE}
     stats: dict[str, int] = {c: 0 for c in TABLE_FILE}
 
-    for cat, row in harvest_books(title_map, seen, stats):
+    for cat, row in harvest_books(title_map, seg, seen, stats):
         main_rows[cat].append(row)
-    for cat, row in harvest_lexicon(title_map, by_title, seen, stats):
+    for cat, row in harvest_lexicon(title_map, by_title, seg, seen, stats):
         main_rows[cat].append(row)
-    apply_seeds(main_rows, seen, title_map, unresolved)
+    apply_seeds(main_rows, seen, title_map, seg, unresolved)
 
     for cat in TABLE_FILE:
         main_rows[cat].sort(key=lambda r: (r["book"], int(r["line"]), r["name"]))
@@ -1010,8 +1144,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--probe", action="store_true", help="只打印命中/缺口，不写盘")
     args = ap.parse_args(argv)
 
-    title_map, by_title = load_catalog()
-    main_rows, unresolved, stats = build(title_map, by_title)
+    title_map, by_title, seg = load_catalog()
+    main_rows, unresolved, stats = build(title_map, by_title, seg)
 
     print("类别        达标线  主表  未解  缺口")
     for cat, fn in TABLE_FILE.items():

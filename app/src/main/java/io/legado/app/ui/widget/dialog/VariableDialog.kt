@@ -1,26 +1,28 @@
 package io.legado.app.ui.widget.dialog
 
-import android.app.Application
 import android.os.Bundle
-import android.view.MenuItem
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.appcompat.widget.Toolbar
-import androidx.fragment.app.viewModels
-import io.legado.app.R
-import io.legado.app.base.BaseDialogFragment
-import io.legado.app.base.BaseViewModel
-import io.legado.app.databinding.DialogVariableBinding
-import io.legado.app.lib.theme.primaryColor
-import io.legado.app.utils.applyTint
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.fragment.app.DialogFragment
+import io.legado.app.ui.components.dialog.VariableState
 import io.legado.app.utils.setLayout
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 
-class VariableDialog() : BaseDialogFragment(R.layout.dialog_variable, true),
-    Toolbar.OnMenuItemClickListener {
-
-    private val binding by viewBinding(DialogVariableBinding::bind)
-    private val viewModel by viewModels<ViewModel>()
+/**
+ * 变量设置弹窗（旧 `dialog_variable.xml` / `DialogVariableBinding` 链已替换为 Compose
+ * [VariableDialog]）。
+ *
+ * 对外口径保留：`title, key, variable, comment` 构造与 arguments 键不变；
+ * [Callback.setVariable] 回调签名、保存后关闭时机不变；键名 / 注释只读展示，变量值可编辑。
+ * 说明：旧嵌套 VM 仅把 Bundle 字符串搬到 IO 线程再回灌视图，Bundle 在显示前已挂载，
+ * 新链路直接读 arguments，展示值与旧链路一致；未保留该空转 VM。
+ */
+class VariableDialog() : DialogFragment() {
 
     constructor(title: String, key: String, variable: String?, comment: String) : this() {
         arguments = Bundle().apply {
@@ -31,60 +33,47 @@ class VariableDialog() : BaseDialogFragment(R.layout.dialog_variable, true),
         }
     }
 
+    private val callback get() = (parentFragment as? Callback) ?: (activity as? Callback)
+
     override fun onStart() {
         super.onStart()
         setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
-    override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
-        binding.toolBar.setBackgroundColor(primaryColor)
-        arguments?.let {
-            binding.toolBar.title = it.getString("title")
-            viewModel.init(it) {
-                binding.tvComment.text = viewModel.comment
-                binding.tvVariable.setText(viewModel.variable)
-            }
-        } ?: let {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        val arguments = arguments ?: run {
             dismiss()
-            return
+            return ComposeView(requireContext())
         }
-        binding.toolBar.inflateMenu(R.menu.save)
-        binding.toolBar.menu.applyTint(requireContext())
-        binding.toolBar.setOnMenuItemClickListener(this)
-    }
+        val title = arguments.getString("title").orEmpty()
+        val key = arguments.getString("key").orEmpty()
+        val initialVariable = arguments.getString("variable")
+        val comment = arguments.getString("comment").orEmpty()
 
-    override fun onMenuItemClick(item: MenuItem?): Boolean {
-        when (item?.itemId) {
-            R.id.menu_save -> {
-                callback?.setVariable(
-                    viewModel.key ?: "",
-                    binding.tvVariable.text?.toString()
+        return ComposeView(requireContext()).apply {
+            setContent {
+                var variable by remember { mutableStateOf(initialVariable) }
+
+                io.legado.app.ui.components.dialog.VariableDialog(
+                    state = VariableState(
+                        title = title,
+                        key = key,
+                        variable = variable.orEmpty(),
+                        comment = comment,
+                    ),
+                    onVariableChange = { variable = it },
+                    onSave = {
+                        callback?.setVariable(key, variable)
+                        dismissAllowingStateLoss()
+                    },
+                    onDismiss = { dismissAllowingStateLoss() },
                 )
-                dismissAllowingStateLoss()
             }
         }
-        return true
-    }
-
-    val callback get() = (parentFragment as? Callback) ?: (activity as? Callback)
-
-    class ViewModel(application: Application) : BaseViewModel(application) {
-
-        var key: String? = null
-        var comment: String? = null
-        var variable: String? = null
-
-        fun init(arguments: Bundle, onFinally: () -> Unit) {
-            if (key != null) return
-            execute {
-                key = arguments.getString("key")
-                comment = arguments.getString("comment")
-                variable = arguments.getString("variable")
-            }.onFinally {
-                onFinally.invoke()
-            }
-        }
-
     }
 
     interface Callback {

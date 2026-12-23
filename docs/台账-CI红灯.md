@@ -1,6 +1,6 @@
 # 台账 · CI 红灯（2026-12-03 新开）
 
-> **当前快照（2026-12-03 14:05）**：HEAD `1d658f1c`（`wip/q549-q553-20261129`，本地与远端一致）；CI = **红**（B 线修红 run `47045596269` 13:54 终态 failure；A 线最后 Verify `47044332240` failure；当日真绿 0）。
+> **当前快照（2026-12-04 00:26）**：HEAD `f545f19d`（`wip/q549-q553-20261129`，00:07:50，本地与远端一致）；CI = **红**（q549 连续 `feat(core/layout)` 提交全被判非码变、Core 全跳，静态门禁固定判红 2 份文档；B-c2 `47143573664` 首次真编译后收全 599 条单测失败（394+49+35+65+56），run failure；当日真绿 0）。
 
 > **为什么开这本**：用户 2026-12-03 口令「你去看着云端github正在进行的编译ci有红就新开一门台账记下来」。此前红点散在 `docs/台账-CI红率.md`（自动统计比例）、`docs/台账-CI红因归口.md`（只归 compile 类机检）和各棒回执里，没有一本按「一次红 = 一条可回源记录」逐条闭环的账；本本补这个口。
 > **登记口径**：每条必须可回源——`run id` + `head sha` + 分支 + 失败 job + 首错原文（文件:行）。状态只允许四种：`OPEN` 未修 / `已转绿`（附真绿 run id）/ `假绿`（测试被跳过，不算绿）/ `作废`（取消或人为放弃，附理由）。
@@ -21,7 +21,8 @@
   - `core/.../sky/CelestialCoordinateSolver.kt:347:1 Syntax error: Unclosed comment.`
   - `core/.../topic/satellite/SatelliteOrbit.kt:90:78` 与 `155:46 / 156:58`：`Cannot access 'val E_MAX / TWO_PI: Double': it is private in 'SatelliteOrbitMath'.`
 - **定性**：`docs/机制-总控必读.md` §6 级 1 的教科书案例——一条词法错伪装成上百条 `Unresolved reference`。本 run 的 Core job 共 746 条错误，其中语法/可见性只有 9 条，其余全部是级联。
-- **今日总账（截至 13:50）**：Verify 共 113 条——Core 真跑 **72 条，全 failure**；success 31 条全 skipped（假绿）；cancelled 10 条；**真绿 0 条**。
+- **12-03 截至 13:50 总账**：Verify 共 113 条——Core 真跑 **72 条，全 failure**；success 31 条全 skipped（假绿）；cancelled 10 条；**真绿 0 条**。
+- **12-03 14:00–12-04 00:00 补账**：Verify 共 120 条——failure 91、success 23（全 skipped 假绿）、cancelled 4、在飞 2；**真绿 0**。q549 夜空红多为「core 提交被跳 + 静态门禁 2 份文档红」，与 R-01 编译根因分开记（见 R-05）。
 - **今日同族红（本次回扫明细，12 条，按时间）**：
   - `47014978285` ｜ 14ce62f9 ｜ 09:51
   - `47022851623` ｜ 8eb6bb3d ｜ 10:49
@@ -54,6 +55,22 @@
 - **仍红（Core / Rhino）**：`AnchorDriftCorrector.kt:3:53 Unresolved reference 'Aligned'`（只把 `Rejected` 改成 `DriftState.Rejected`，`Aligned` 仍是 `AnchorDriftState.Aligned`，漏改）；`AnchorShiftCorrector.kt:4:53 Unresolved reference 'Delete'`（同类嵌套层级漏改）。`Task :core:compileDebugKotlin FAILED`。
 - **仍红（Static gate，独立）**：`Builtin catalog row-level gate` 崩——`data_scripts/astro_check_catalog.py:201` `KeyError: 'asterismCode'`；成员表实际表头是 `asterismId`（`app/src/main/assets/astro/asterism_members.csv` 第 1 行），脚本按 `asterismCode` 取，字段名不匹配。
 - **状态**：红。这次修红不完整，R-01/R-02 不能关；等下一笔修红提交再验。
+
+### R-04 ｜ C2 首跑：编译首次真过，单测真红 ｜ `wip/b-c2-wf-1203` ｜ OPEN
+
+- **run**：`47143573664` ｜ `b5cb447a` ｜ 2026-12-03 23:51 → 2026-12-04 00:2x **failure**（全 job 收齐）。
+- **意义**：这是多日来第一个「真编译通道」——Rhino / AndroidTest / Slow bench / Discover 四个 job **success**，说明 core 编译本身已过；不再是 R-01 那种词法级联。
+- **真红（测试级，已收全）**：Core unit tests `394 failed`；Unit tests shard 1/4 `49 failed`（`ArtifactSuggestContractTest`、`ErrataCollationTest`、`PersonDisambiguatorTest` 等）；shard 2/4 `35 failed`（`SyncConflictJudgerTest.kt:49`、`WidgetSnapResolverTest.kt:86`、`ArtifactAliasMergeTest` 等）；shard 3/4 `65 failed`（`ArtifactEntryAssemblerTest` 等，AssertionError/ClassCastException 于测试行）；shard 4/4 `56 failed`（`InkStrokeSessionMachineTest` 等）。**合计 599 条失败，跨 Artifact/Errata/人物消歧/墨迹多个域，非单点编译级联**。
+- **Static gate**：`astro_check_catalog.py:201` `KeyError: 'asterismCode'`（同 R-03，成员表列名是 `asterismId`）。
+- **状态**：OPEN（真红，测试级；编译级已过，归 C2 全量验收闸的欠账）。
+
+### R-05 ｜ q549 静态门禁 2 份文档红 + core 全跳 ｜ OPEN
+
+- **run**：`47146138475`（`e02428f3`，00:04→00:05 failure）、`47146441540`（`f573ca77`，00:05→failure）、`47146656459`（`b4488725`，00:06 起跑，在飞）、`47146913265`（`f545f19d`，00:07 pending）；前夜同型 `47143997172`（`355d1452`）。
+- **红（Static gate）**：`FAIL（判红 2 份）`——`docs/修复-CI红-803错-20261203.md`、`docs/修复-CI红-第二轮-20261203.md` 均缺「新发现问题」小节（F8 体例）。
+- **同 run 的 core 状态**：Core / Discover / Shard 全 skipped——`e02428f3`、`f573ca77`、`b4488725`、`f545f19d` 全是 `feat(core/layout...)`，`core/` 不在码变白名单（M-01），又一次「真码变被跳过」。
+- **状态**：OPEN（文档补节即可关；但 core 编译仍未验，M-01 未修前 q549 永远出不了真绿）。
+- **状态**：OPEN（文档补节即可关；但 core 编译仍未验，M-01 未修前 q549 永远出不了真绿）。
 
 ## 二、假绿清单（本次回扫明细 17 条；今日共 31 条 success 全为 skipped）
 

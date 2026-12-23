@@ -1,6 +1,5 @@
 package io.legado.app.ui.main.search
 
-import kotlin.math.roundToLong
 
 /**
  * 搜索页模型层 bench（纯 JVM，离线可跑，不依赖 Compose 渲染）。
@@ -138,5 +137,3 @@ fun SearchBenchReport.summary(): String = buildString {
     }
 }
 
-@Suppress("unused")
-private fun Long.roundToMs(): Long = (this / 1_000_000.0).roundToLong()

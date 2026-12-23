@@ -3,10 +3,10 @@ package io.legado.app.help.http
 import io.legado.app.utils.EncodingDetect
 import io.legado.app.utils.GSON
 import io.legado.app.utils.Utf8BomUtils
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call
 import okhttp3.Callback
-import okhttp3.FormBody
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -26,13 +26,25 @@ import java.util.zip.ZipInputStream
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
+// 重试次数上界：书源 URL 选项写入超大数值时不得把重试循环放大；负值按 0 次处理。
+private const val MAX_RETRY_ATTEMPTS = 5
+
+// 退避基数 500ms 起步按 2^n 递增，封顶 5s；429 优先读 Retry-After 头（秒）。
+private const val RETRY_BACKOFF_BASE_MILLIS = 500L
+private const val RETRY_BACKOFF_MAX_MILLIS = 5_000L
+
+private fun retryBackoffMillis(attempt: Int): Long =
+    (RETRY_BACKOFF_BASE_MILLIS shl (attempt - 1).coerceAtLeast(0))
+        .coerceAtMost(RETRY_BACKOFF_MAX_MILLIS)
+
 suspend fun OkHttpClient.newCallResponse(
     retry: Int = 0,
     builder: Request.Builder.() -> Unit
 ): Response {
     val requestBuilder = Request.Builder()
     requestBuilder.apply(builder)
-    var retriesRemaining = retry.coerceAtLeast(0)
+    var retriesRemaining = retry.coerceIn(0, MAX_RETRY_ATTEMPTS)
+    var attempt = 0
     while (true) {
         val response = newCall(requestBuilder.build()).await()
         if (response.isSuccessful || response.code in 300..399 || retriesRemaining == 0) {
@@ -40,6 +52,18 @@ suspend fun OkHttpClient.newCallResponse(
         }
         response.close()
         retriesRemaining--
+        attempt++
+        // 退避等待用可取消的 delay，不要包成不可中断睡眠；429 优先遵循 Retry-After，其余 5xx/4xx 走指数退避。
+        val backoffMillis = if (response.code == 429) {
+            response.header("Retry-After")?.toLongOrNull()?.times(1000)
+                ?.coerceAtMost(RETRY_BACKOFF_MAX_MILLIS)
+                ?: retryBackoffMillis(attempt)
+        } else {
+            retryBackoffMillis(attempt)
+        }
+        if (retriesRemaining > 0) {
+            delay(backoffMillis)
+        }
     }
 }
 
@@ -47,7 +71,9 @@ suspend fun OkHttpClient.newCallResponseBody(
     retry: Int = 0,
     builder: Request.Builder.() -> Unit
 ): ResponseBody {
-    return newCallResponse(retry, builder).body
+    val response = newCallResponse(retry, builder)
+    // 空体/204/被拦截器改写的响应体：OkHttp 平台类型 body 按非空处理，取体即返回。
+    return response.body
 }
 
 suspend fun OkHttpClient.newCallStrResponse(
@@ -139,19 +165,6 @@ private val formContentType = "application/x-www-form-urlencoded".toMediaType()
 
 fun Request.Builder.postForm(encodedForm: String) {
     post(encodedForm.toRequestBody(formContentType))
-}
-
-@Suppress("unused")
-fun Request.Builder.postForm(form: Map<String, String>, encoded: Boolean = false) {
-    val formBody = FormBody.Builder()
-    form.forEach {
-        if (encoded) {
-            formBody.addEncoded(it.key, it.value)
-        } else {
-            formBody.add(it.key, it.value)
-        }
-    }
-    post(formBody.build())
 }
 
 fun Request.Builder.postMultipart(type: String?, form: Map<String, Any>) {

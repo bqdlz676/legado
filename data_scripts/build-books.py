@@ -27,12 +27,75 @@ CATALOG_PATH = os.path.join(BOOKS_DIR, "_catalog.tsv")
 SOURCES_PATH = os.path.join(BOOKS_DIR, "SOURCES.md")
 
 # 当前随包语料总数；目录后续增减时本常量与 --check 门禁同步更新（不静默放宽）。
-EXPECTED_TOTAL = 49
+EXPECTED_TOTAL = 8784
 STATUS_OK = "已核"
 STATUS_PENDING = "待核"
 ALLOWED_STATUS = {STATUS_OK, STATUS_PENDING}
 COLUMNS = ["file", "bytes", "chars", "lines", "sha256", "title",
            "author", "底本(版本)", "许可", "来源", "status"]
+
+# 英文位 20261206 交付的登记/语言侧车快照（只读并入；不重新下载生成）。
+SIDECAR_DIR = os.path.join(REPO_ROOT, "data_scripts", "_cache",
+                           "books-en-20261206")
+REGISTER_SIDECARS = ["en_register.tsv", "en_register_list2.tsv"]
+LANG_SIDECARS = ["en_language_rows.tsv", "en_lang_list2.tsv"]
+LANG_PATH = os.path.join(BOOKS_DIR, "_language.tsv")
+LANG_COLUMNS = ["file", "language", "cjk_ratio", "依据"]
+LANG_NOTE = "正文前2万字 CJK 占比 ≥0.05 判中文正文"
+
+# 第一批 OPDS 落盘、侧车 pg_id 留空的 11 部，按英文位交接表回填 PG 编号。
+BACKFILL_PG = {
+    "奥斯丁·理智与情感.txt": "161",
+    "奥斯丁·曼斯菲尔德庄园.txt": "141",
+    "奥斯丁·诺桑觉寺.txt": "121",
+    "勃朗特·呼啸山庄.txt": "768",
+    "狄更斯·雾都孤儿.txt": "730",
+    "莎士比亚·罗密欧与朱丽叶.txt": "1513",
+    "莎士比亚·威尼斯商人.txt": "1515",
+    "莎士比亚·皆大欢喜.txt": "1523",
+    "莎士比亚·第十二夜.txt": "1526",
+    "莎士比亚·暴风雨.txt": "1540",
+    "王尔德·不可儿戏.txt": "844",
+}
+
+
+def _load_sidecar(name: str) -> list[dict]:
+    """读一件侧车 TSV；文件缺失返回空表，表头按首行分列。"""
+    path = os.path.join(SIDECAR_DIR, name)
+    if not os.path.exists(path):
+        return []
+    rows = []
+    with open(path, encoding="utf-8") as f:
+        raw = [ln.rstrip("\n") for ln in f if ln.strip()]
+    if not raw:
+        return []
+    header = raw[0].split("\t")
+    for ln in raw[1:]:
+        cols = ln.split("\t")
+        rows.append(dict(zip(header, cols)))
+    return rows
+
+
+def load_register() -> dict:
+    """文件名 → 侧车登记（author/source/pg_id/pg_title）。字节/哈希以磁盘重算为准，不取侧车。"""
+    reg: dict = {}
+    for name in REGISTER_SIDECARS:
+        for r in _load_sidecar(name):
+            fn = r.get("file", "").strip()
+            if fn:
+                reg[fn] = r
+    return reg
+
+
+def load_sidecar_lang() -> dict:
+    """文件名 → 侧车语言行（lang/cjk_ratio）。"""
+    lang: dict = {}
+    for name in LANG_SIDECARS:
+        for r in _load_sidecar(name):
+            fn = r.get("file", "").strip()
+            if fn:
+                lang[fn] = r
+    return lang
 
 DYN = "汉魏晋唐宋元明清民国"
 # 只在短书名页/序跋行上匹配作者；提要长段、目录、回目、馆臣署名行不参与，防误取词。
@@ -198,15 +261,34 @@ def measure(path: str, name: str) -> dict:
 
 def scan():
     entries = []
+    register = load_register()
     if os.path.isdir(BOOKS_DIR):
         for name in sorted(os.listdir(BOOKS_DIR)):
             if name.startswith("_") or not name.lower().endswith(".txt"):
                 continue
             full = os.path.join(BOOKS_DIR, name)
             if os.path.isfile(full):
-                entries.append(measure(full, name))
+                entry = measure(full, name)
+                _enrich(entry, register)
+                entries.append(entry)
     entries.sort(key=lambda e: e["file"])
     return entries
+
+
+def _enrich(entry: dict, register: dict) -> None:
+    """按英文位侧车补作者/来源；11 部回填 PG 编号。不覆盖磁盘重算的字节/哈希/行数。"""
+    reg = register.get(entry["file"])
+    if not reg:
+        return
+    author = (reg.get("author") or "").strip()
+    if author and author != STATUS_PENDING:
+        entry["author"] = author
+    source = (reg.get("source") or "").strip()
+    if source:
+        entry["来源"] = source
+    if entry["file"] in BACKFILL_PG:
+        entry["来源"] = "Project Gutenberg ebook #%s" % BACKFILL_PG[entry["file"]]
+        entry["_foreign"] = True
 
 
 def _tsv_escape(value) -> str:
@@ -218,6 +300,30 @@ def write_catalog(entries):
         f.write("\t".join(COLUMNS) + "\n")
         for e in entries:
             f.write("\t".join(_tsv_escape(e[c]) for c in COLUMNS) + "\n")
+
+
+def write_language() -> int:
+    """重生 _language.tsv：保留既有行，并入英文位侧车语言行（按 file 去重）。"""
+    rows: dict = {}
+    if os.path.exists(LANG_PATH):
+        with open(LANG_PATH, encoding="utf-8") as f:
+            raw = [ln.rstrip("\n") for ln in f if ln.strip()]
+        if raw:
+            header = raw[0].split("\t")
+            for ln in raw[1:]:
+                cols = ln.split("\t")
+                if len(cols) == len(LANG_COLUMNS):
+                    rows[cols[0]] = cols
+    for fn, r in load_sidecar_lang().items():
+        if fn not in rows:
+            rows[fn] = [fn, (r.get("lang") or "en").strip(),
+                        (r.get("cjk_ratio") or "").strip(),
+                        (r.get("note") or LANG_NOTE).strip()]
+    with open(LANG_PATH, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\t".join(LANG_COLUMNS) + "\n")
+        for fn in sorted(rows):
+            f.write("\t".join(_tsv_escape(v) for v in rows[fn]) + "\n")
+    return len(rows)
 
 
 def _md_line(e: dict) -> str:
@@ -266,9 +372,11 @@ def cmd_update():
     entries = scan()
     write_catalog(entries)
     write_sources(entries)
+    lang_n = write_language()
     ok = sum(1 for e in entries if e["status"] == STATUS_OK)
     pending = len(entries) - ok
-    print("BOOKS: UPDATE（总数 %d / 已核 %d / 待核 %d）" % (len(entries), ok, pending))
+    print("BOOKS: UPDATE（总数 %d / 已核 %d / 待核 %d / 语言行 %d）" % (
+        len(entries), ok, pending, lang_n))
     return 0
 
 

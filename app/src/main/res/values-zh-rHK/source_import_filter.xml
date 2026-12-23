@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_no_results">沒有匹配的源</string>
+    <string name="import_remember_group">記住上次分組</string>
+    <string name="import_select_results">全選當前結果（%1$d/%2$d），共選中 %3$d 項</string>
+    <string name="import_unselect_results">取消當前全選（%1$d/%2$d），共選中 %3$d 項</string>
+</resources>

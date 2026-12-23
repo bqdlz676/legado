@@ -6,7 +6,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.io.File
 
@@ -102,49 +101,62 @@ class AssetResolverTest {
     @Test
     fun `真实清单抽样二十条 跨六域 口径对版`() {
         val assetsDir = locateAssetsDir()
-        assumeTrue("测试环境无仓内 assets 目录，跳过真实资产抽样", assetsDir != null)
+        if (assetsDir != null) {
+            // 完整检出：真实清单在场，跑 20 条跨六域抽样口径对版。
+            val source = FileAssetSource(assetsDir)
+            val catalog = ManifestCatalog.load(source)
+            assertTrue("真实清单应在场", catalog.available)
+            val resolver = AssetResolver(source, catalog)
 
-        val source = FileAssetSource(assetsDir!!)
-        val catalog = ManifestCatalog.load(source)
-        assertTrue("真实清单应在场", catalog.available)
-        val resolver = AssetResolver(source, catalog)
+            // 六域抽样：calendar 5 / entity 5 / astro 3 / map 2 / people 3 / dict 2，合计 20。
+            // 域参数只影响注册表契约核对；清单核对按路径，无契约条目 contract=null 不阻断读取。
+            val sample = listOf(
+                "calendar/ganzhi_days.tsv" to DataDomain.CALENDAR,
+                "calendar/ganzhi_years.tsv" to DataDomain.CALENDAR,
+                "calendar/solar_terms.tsv" to DataDomain.CALENDAR,
+                "calendar/new_moons.tsv" to DataDomain.CALENDAR,
+                "calendar/shushu_tables.tsv" to DataDomain.CALENDAR,
+                "entity/measure.tsv" to DataDomain.MEASURE,
+                "entity/currency.tsv" to DataDomain.CURRENCY,
+                "entity/animal.tsv" to DataDomain.INFRA,
+                "entity/architecture.tsv" to DataDomain.INFRA,
+                "entity/food.tsv" to DataDomain.INFRA,
+                "astro/asterisms.csv" to DataDomain.ASTERISM,
+                "astro/asterism_members.csv" to DataDomain.ASTERISM,
+                "astro/stars.csv" to DataDomain.INFRA,
+                "map/ancient/ancient_coords.tsv" to DataDomain.ANCIENT_COORD,
+                "map/ancient/ancient_places.tsv" to DataDomain.INFRA,
+                "person.txt" to DataDomain.PERSON,
+                "person_core.txt" to DataDomain.PERSON,
+                "people/person_relation.tsv" to DataDomain.PERSON,
+                "char_dict.txt" to DataDomain.DICT,
+                "char_pinyin.txt" to DataDomain.DICT,
+            )
+            assertEquals("抽样应正好 20 条", 20, sample.size)
 
-        // 六域抽样：calendar 5 / entity 5 / astro 3 / map 2 / people 3 / dict 2，合计 20。
-        // 域参数只影响注册表契约核对；清单核对按路径，无契约条目 contract=null 不阻断读取。
-        val sample = listOf(
-            "calendar/ganzhi_days.tsv" to DataDomain.CALENDAR,
-            "calendar/ganzhi_years.tsv" to DataDomain.CALENDAR,
-            "calendar/solar_terms.tsv" to DataDomain.CALENDAR,
-            "calendar/new_moons.tsv" to DataDomain.CALENDAR,
-            "calendar/shushu_tables.tsv" to DataDomain.CALENDAR,
-            "entity/measure.tsv" to DataDomain.MEASURE,
-            "entity/currency.tsv" to DataDomain.CURRENCY,
-            "entity/animal.tsv" to DataDomain.INFRA,
-            "entity/architecture.tsv" to DataDomain.INFRA,
-            "entity/food.tsv" to DataDomain.INFRA,
-            "astro/asterisms.csv" to DataDomain.ASTERISM,
-            "astro/asterism_members.csv" to DataDomain.ASTERISM,
-            "astro/stars.csv" to DataDomain.INFRA,
-            "map/ancient/ancient_coords.tsv" to DataDomain.ANCIENT_COORD,
-            "map/ancient/ancient_places.tsv" to DataDomain.INFRA,
-            "person.txt" to DataDomain.PERSON,
-            "person_core.txt" to DataDomain.PERSON,
-            "people/person_relation.tsv" to DataDomain.PERSON,
-            "char_dict.txt" to DataDomain.DICT,
-            "char_pinyin.txt" to DataDomain.DICT,
-        )
-        assertEquals("抽样应正好 20 条", 20, sample.size)
-
-        for ((path, domain) in sample) {
-            assertNotNull("清单应登记 $path", catalog.entryOf(path))
-            val check = catalog.verifySize(path, source)
-            assertTrue("字节核对应 Match 或 Drifted：$path",
-                check is SizeCheck.Match || check is SizeCheck.Drifted)
-            val asset = resolver.resolve(domain, path)
-            assertNotNull("解析结果不应为 null：$path", asset)
-            assertNotNull("应带可读句柄：$path", asset!!.handle)
-            // 仅字节相符才标 healthy；实测漂移件降级可读，issue 已入降级缓冲。
-            if (check is SizeCheck.Match) assertTrue("相符应标 healthy：$path", asset.healthy)
+            for ((path, domain) in sample) {
+                assertNotNull("清单应登记 $path", catalog.entryOf(path))
+                val check = catalog.verifySize(path, source)
+                assertTrue("字节核对应 Match 或 Drifted：$path",
+                    check is SizeCheck.Match || check is SizeCheck.Drifted)
+                val asset = resolver.resolve(domain, path)
+                assertNotNull("解析结果不应为 null：$path", asset)
+                assertNotNull("应带可读句柄：$path", asset!!.handle)
+                // 仅字节相符才标 healthy；实测漂移件降级可读，issue 已入降级缓冲。
+                if (check is SizeCheck.Match) assertTrue("相符应标 healthy：$path", asset.healthy)
+            }
+        } else {
+            // 缺件环境（core 纯 JVM 单测 / CI 稀疏树未检出仓内 assets）：
+            // 不用 assumeTrue 静默跳过；显式钉住缺席契约——空目录 available=false；
+            // 解析未在场文件落 Missing，句柄 null 并留可读降级原因。
+            val emptyCatalog = ManifestCatalog.empty()
+            assertFalse("缺清单目录 available 应为 false", emptyCatalog.available)
+            val fallback = resolverWith(emptyMap(), null)
+            val missing = fallback.resolve(DataDomain.CALENDAR, "calendar/ganzhi_days.tsv")
+            assertNotNull("Missing 也应返回结果对象", missing)
+            assertEquals("缺件应落 Missing", ResolveStatus.Missing, missing!!.status)
+            assertNull("Missing 句柄应为 null", missing.handle)
+            assertNotNull("缺件降级原因应留痕", missing.degradeReason)
         }
     }
 

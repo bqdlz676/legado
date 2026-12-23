@@ -14,6 +14,8 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
+import androidx.compose.ui.graphics.toArgb
+import io.legado.app.ui2.skin.spec.SkinRegistry
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.sqrt
@@ -35,11 +37,11 @@ class InkView @JvmOverloads constructor(
 ) : View(context, attrs) {
 
     companion object {
-        /** 朱砂 / 花青 / 藤黄 / 墨灰 */
-        val INK_RED = Color.parseColor("#C23B2E")
-        val INK_BLUE = Color.parseColor("#2F5D73")
-        val INK_YELLOW = Color.parseColor("#D99B3C")
-        val INK_GRAY = Color.parseColor("#4A4A46")
+        /** 朱砂 / 花青 / 藤黄 / 墨灰：取默认皮肤色板槽；伴生对象非组合期，回落 SkinRegistry.default.palette */
+        val INK_RED = androidx.compose.ui.graphics.Color(SkinRegistry.default.palette.accent).toArgb()
+        val INK_BLUE = androidx.compose.ui.graphics.Color(SkinRegistry.default.palette.info).toArgb()
+        val INK_YELLOW = androidx.compose.ui.graphics.Color(SkinRegistry.default.palette.gold2).toArgb()
+        val INK_GRAY = androidx.compose.ui.graphics.Color(SkinRegistry.default.palette.textTertiary).toArgb()
 
         private const val SEG = 6
         private const val GRID = 32
@@ -60,6 +62,14 @@ class InkView @JvmOverloads constructor(
         fun x(i: Int) = a[i * 3]
         fun y(i: Int) = a[i * 3 + 1]
         fun w(i: Int) = a[i * 3 + 2]
+
+        /** 深拷贝一笔：后台线程序列化落盘时使用副本，避免与主线程触摸改写竞争数组 */
+        fun copy(): Stroke {
+            val s = Stroke(color, baseWidth)
+            s.a = a.copyOf(n)
+            s.n = n
+            return s
+        }
 
         fun copyRange(from: Int, to: Int): Stroke {
             val s = Stroke(color, baseWidth)
@@ -384,9 +394,19 @@ class InkView @JvmOverloads constructor(
         saveListener?.invoke(this)
     }
 
-    fun toJson(): String {
+    fun toJson(): String = strokesToJson(strokes)
+
+    /** 主线程深拷贝当前笔画快照；供后台线程序列化落盘，不把 strokes 数组直接暴露给子线程 */
+    fun snapshotStrokes(): List<Stroke> {
+        val out = ArrayList<Stroke>(strokes.size)
+        for (s in strokes) out.add(s.copy())
+        return out
+    }
+
+    /** 把给定笔画快照按既有 JSON 格式序列化；列表由调用方保证线程安全，格式与 [toJson] 逐字一致 */
+    fun strokesToJson(list: List<Stroke>): String {
         val arr = JSONArray()
-        for (s in strokes) {
+        for (s in list) {
             val o = JSONObject()
             o.put("c", s.color)
             o.put("w", s.baseWidth)
@@ -403,15 +423,15 @@ class InkView @JvmOverloads constructor(
     }
 
     fun fromJson(json: String?) {
-        strokes.clear()
-        removing = null
-        if (json.isNullOrBlank()) {
-            rebuild()
-            invalidate()
-            return
-        }
-        runCatching {
+        applyStrokes(parseStrokes(json))
+    }
+
+    /** 后台线程把 JSON 解析为笔画快照（纯数据，不碰视图态）；解析失败或空串返回 null，按空页处理 */
+    fun parseStrokes(json: String?): List<Stroke>? {
+        if (json.isNullOrBlank()) return null
+        return runCatching {
             val arr = JSONArray(json)
+            val out = ArrayList<Stroke>(arr.length())
             for (i in 0 until arr.length()) {
                 val o = arr.getJSONObject(i)
                 val s = Stroke(o.getInt("c"), o.getDouble("w").toFloat())
@@ -426,9 +446,17 @@ class InkView @JvmOverloads constructor(
                     s.add(x, y, w)
                     j += step
                 }
-                strokes.add(s)
+                out.add(s)
             }
-        }
+            out
+        }.getOrNull()
+    }
+
+    /** 主线程灌入已解析的笔画快照；null 等价于清空（与原 fromJson 空串/解析失败口径一致） */
+    fun applyStrokes(list: List<Stroke>?) {
+        strokes.clear()
+        removing = null
+        if (list != null) strokes.addAll(list)
         rebuild()
         invalidate()
     }

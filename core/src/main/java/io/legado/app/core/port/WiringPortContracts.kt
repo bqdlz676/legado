@@ -123,8 +123,8 @@ class InMemoryPersistence : PersistencePort {
         synchronized(table) {
             for (m in mutations) {
                 val previous = table[m.key]?.version ?: 0L
-                // 长整型溢出按 JVM 算术自然回绕到 0；回绕口径由单测钉死。
-                val next = previous + 1L
+                // 长整型溢出回绕到 0；回绕口径由单测钉死，不抛异常。
+                val next = if (previous == Long.MAX_VALUE) 0L else previous + 1L
                 table[m.key] = StoredEntry(m.key, m.value, next)
                 newVersions[m.key] = next
             }

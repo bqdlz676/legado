@@ -5,9 +5,9 @@ import android.content.Context
 import android.media.AudioManager
 import android.os.Build
 import android.os.Message
+import android.util.Log
 import android.view.Surface
 import android.view.SurfaceControl
-import androidx.annotation.RequiresApi
 import androidx.core.net.toUri
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.video.PlaceholderSurface
@@ -15,7 +15,9 @@ import com.shuyu.gsyvideoplayer.cache.ICacheManager
 import com.shuyu.gsyvideoplayer.model.GSYModel
 import com.shuyu.gsyvideoplayer.model.VideoOptionModel
 import com.shuyu.gsyvideoplayer.player.BasePlayerManager
+import io.legado.app.model.ContentGate
 import tv.danmaku.ijk.media.player.IMediaPlayer
+import java.util.concurrent.ConcurrentHashMap
 
 
 /**
@@ -24,13 +26,32 @@ import tv.danmaku.ijk.media.player.IMediaPlayer
 @UnstableApi
 class ExoPlayerManager : BasePlayerManager() {
     companion object {
+        private const val TAG = "ExoPlayerManager"
         private const val SURFACE_CONTROL_NAME = "surfacedemo"
+
+        // R65：已 prepare / 已播放媒体的采样探针表，key 为播放地址；供闸门解析器按 URL 回查。
+        // 条目在播放器 release 时摘除，不随进程残留；并发读取走 ConcurrentHashMap。
+        private val probeByUrl = ConcurrentHashMap<String, ContentGate.MediaProbe>()
+
+        // 解析器幂等安装标记：重复进入不叠加注册，闭包不持有监听 / 线程，无泄漏面。
+        @Volatile
+        private var resolverInstalled = false
+
+        // 幂等把播放器侧采样解析器接到 ContentGate；未命中的 URL 返回 null，时长类规则回落原判定。
+        @Synchronized
+        private fun installMediaProbeResolver() {
+            if (resolverInstalled) return
+            ContentGate.mediaProbeResolver = { url -> probeByUrl[url] ?: ContentGate.MediaProbe.UNKNOWN }
+            resolverInstalled = true
+        }
     }
     private var surface: Surface? = null
     private var dummySurface: PlaceholderSurface? = null
     private var surfaceControl: SurfaceControl? = null
     private var videoSurface: Surface? = null
     private var mediaPlayer: Exo2MediaPlayer? = null
+    // 当前播放地址；release 时按此摘除探针条目。
+    private var mediaUrl: String? = null
     override fun getMediaPlayer(): IMediaPlayer? {
         return mediaPlayer
     }
@@ -42,7 +63,7 @@ class ExoPlayerManager : BasePlayerManager() {
         cacheManager: ICacheManager
     ) {
         mediaPlayer = Exo2MediaPlayer(context)
-        mediaPlayer!!.setAudioStreamType(AudioManager.STREAM_MUSIC)
+        mediaPlayer?.setAudioStreamType(AudioManager.STREAM_MUSIC)
         if (dummySurface == null) {
             dummySurface = PlaceholderSurface.newInstance(context, false)
         }
@@ -52,8 +73,10 @@ class ExoPlayerManager : BasePlayerManager() {
                 // 处理URL为空的情况
                 return
             }
-            mediaPlayer!!.setLooping(model.isLooping)
-            mediaPlayer!!.setPreview(!model.getMapHeadData().isNullOrEmpty())
+            mediaUrl = model.getUrl()
+            installMediaProbeResolver()
+            mediaPlayer?.setLooping(model.isLooping)
+            mediaPlayer?.setPreview(!model.getMapHeadData().isNullOrEmpty())
             if (model.isCache()) {
                 //通过管理器处理
                 cacheManager.doCacheLogic(
@@ -65,10 +88,10 @@ class ExoPlayerManager : BasePlayerManager() {
                 )
             } else {
                 //通过自己的内部缓存机制
-                mediaPlayer!!.setCache(model.isCache())
-                mediaPlayer!!.setCacheDir(model.cachePath)
-                mediaPlayer!!.setOverrideExtension(model.getOverrideExtension())
-                mediaPlayer!!.setDataSource(
+                mediaPlayer?.setCache(model.isCache())
+                mediaPlayer?.setCacheDir(model.cachePath)
+                mediaPlayer?.setOverrideExtension(model.getOverrideExtension())
+                mediaPlayer?.setDataSource(
                     context,
                     model.getUrl().toUri(),
                     model.getMapHeadData()
@@ -76,7 +99,7 @@ class ExoPlayerManager : BasePlayerManager() {
             }
             //很遗憾，EXO2的setSpeed只能在播放前生效
             if (model.getSpeed() != 1f && model.getSpeed() > 0) {
-                mediaPlayer!!.setSpeed(model.getSpeed(), 1f)
+                mediaPlayer?.setSpeed(model.getSpeed(), 1f)
             }
             // 仅在 API 29+ 使用 SurfaceControl
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -84,13 +107,13 @@ class ExoPlayerManager : BasePlayerManager() {
                     .setName(SURFACE_CONTROL_NAME)
                     .setBufferSize(0, 0)
                     .build()
-                videoSurface = Surface(surfaceControl!!)
-                mediaPlayer!!.setSurface(videoSurface)
+                videoSurface = surfaceControl?.let { Surface(it) }
+                mediaPlayer?.setSurface(videoSurface)
             } else {
-                mediaPlayer!!.setSurface(dummySurface)
+                mediaPlayer?.setSurface(dummySurface)
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.e(TAG, "播放器初始化失败", e)
         }
         initSuccess(model)
     }
@@ -98,22 +121,21 @@ class ExoPlayerManager : BasePlayerManager() {
     override fun showDisplay(msg: Message) {
         if (mediaPlayer == null) return
         if (msg.obj == null) {
-            mediaPlayer!!.setSurface(dummySurface)
+            mediaPlayer?.setSurface(dummySurface)
         } else {
             val holder: Surface? = msg.obj as? Surface
             surface = holder
-            mediaPlayer!!.setSurface(holder)
+            mediaPlayer?.setSurface(holder)
         }
     }
 
     override fun setSpeed(speed: Float, soundTouch: Boolean) {
         //很遗憾，EXO2的setSpeed只能在播放前生效
-        //Debuger.printfError("很遗憾，目前EXO2的setSpeed只能在播放前设置生效");
         if (mediaPlayer != null) {
             try {
-                mediaPlayer!!.setSpeed(speed, 1f)
+                mediaPlayer?.setSpeed(speed, 1f)
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.e(TAG, "播放器倍速设置失败", e)
             }
         }
     }
@@ -121,22 +143,21 @@ class ExoPlayerManager : BasePlayerManager() {
     override fun setNeedMute(needMute: Boolean) {
         if (mediaPlayer != null) {
             if (needMute) {
-                mediaPlayer!!.setVolume(0f, 0f)
+                mediaPlayer?.setVolume(0f, 0f)
             } else {
-                mediaPlayer!!.setVolume(1f, 1f)
+                mediaPlayer?.setVolume(1f, 1f)
             }
         }
     }
 
     override fun setVolume(left: Float, right: Float) {
         if (mediaPlayer != null) {
-            mediaPlayer!!.setVolume(left, right)
+            mediaPlayer?.setVolume(left, right)
         }
     }
 
     override fun releaseSurface() {
         if (surface != null) {
-            //surface.release();
             surface = null
         }
     }
@@ -146,21 +167,24 @@ class ExoPlayerManager : BasePlayerManager() {
      */
     @SuppressLint("NewApi")
     override fun release() {
+        // 摘除本实例的采样条目；全局解析器闭包只持有探针表、不持有监听 / 线程，不随实例销毁泄漏。
+        mediaUrl?.let { probeByUrl.remove(it) }
+        mediaUrl = null
         if (mediaPlayer != null) {
-            mediaPlayer!!.setSurface(null)
-            mediaPlayer!!.release()
+            mediaPlayer?.setSurface(null)
+            mediaPlayer?.release()
             mediaPlayer = null
         }
         if (dummySurface != null) {
-            dummySurface!!.release()
+            dummySurface?.release()
             dummySurface = null
         }
         if (surfaceControl != null) {
-            surfaceControl!!.release()
+            surfaceControl?.release()
             surfaceControl = null
         }
         if (videoSurface != null) {
-            videoSurface!!.release()
+            videoSurface?.release()
             videoSurface = null
         }
     }
@@ -176,7 +200,7 @@ class ExoPlayerManager : BasePlayerManager() {
         if (mediaPlayer == null) {
             return
         }
-        mediaPlayer!!.previous()
+        mediaPlayer?.previous()
     }
 
     /**
@@ -186,7 +210,7 @@ class ExoPlayerManager : BasePlayerManager() {
         if (mediaPlayer == null) {
             return
         }
-        mediaPlayer!!.next()
+        mediaPlayer?.next()
     }
 
     override fun getNetSpeed(): Long {
@@ -198,75 +222,72 @@ class ExoPlayerManager : BasePlayerManager() {
 
     override fun start() {
         if (mediaPlayer != null) {
-            mediaPlayer!!.start()
+            mediaPlayer?.start()
+            recordCurrentProbe()
         }
+    }
+
+    /**
+     * 采样当前媒体真实时长送入闸门探针；未 prepare / 未知时长（≤0，含 Exo TIME_UNSET=-1）记 null，
+     * 不传 0 冒充。redirectHops 由闸门静态解析 URL 得出，播放器侧留默认 0，不解析跳转层数。
+     */
+    private fun recordCurrentProbe() {
+        val url = mediaUrl ?: return
+        val probe = ContentGate.MediaProbe(durationMs = getDuration().takeIf { it > 0 })
+        probeByUrl[url] = probe
     }
 
     override fun stop() {
         if (mediaPlayer != null) {
-            mediaPlayer!!.stop()
+            mediaPlayer?.stop()
         }
     }
 
     override fun pause() {
         if (mediaPlayer != null) {
-            mediaPlayer!!.pause()
+            mediaPlayer?.pause()
         }
     }
 
     override fun getVideoWidth(): Int {
-        if (mediaPlayer != null) {
-            return mediaPlayer!!.videoWidth
-        }
-        return 0
+        val player = mediaPlayer ?: return 0
+        return player.videoWidth
     }
 
     override fun getVideoHeight(): Int {
-        if (mediaPlayer != null) {
-            return mediaPlayer!!.videoHeight
-        }
-        return 0
+        val player = mediaPlayer ?: return 0
+        return player.videoHeight
     }
 
     override fun isPlaying(): Boolean {
-        if (mediaPlayer != null) {
-            return mediaPlayer!!.isPlaying()
-        }
-        return false
+        val player = mediaPlayer ?: return false
+        return player.isPlaying()
     }
 
     override fun seekTo(time: Long) {
         if (mediaPlayer != null) {
-            mediaPlayer!!.seekTo(time)
+            mediaPlayer?.seekTo(time)
         }
     }
 
     override fun getCurrentPosition(): Long {
-        if (mediaPlayer != null) {
-            return mediaPlayer!!.getCurrentPosition()
-        }
-        return 0
+        val player = mediaPlayer ?: return 0
+        return player.getCurrentPosition()
     }
 
     override fun getDuration(): Long {
-        if (mediaPlayer != null) {
-            return mediaPlayer!!.getDuration()
-        }
-        return 0
+        val player = mediaPlayer ?: return 0
+        return player.getDuration()
     }
 
     override fun getVideoSarNum(): Int {
-        if (mediaPlayer != null) {
-            return mediaPlayer!!.videoSarNum
-        }
-        return 1
+        val player = mediaPlayer ?: return 1
+        return player.videoSarNum
     }
 
     override fun getVideoSarDen(): Int {
-        if (mediaPlayer != null) {
-            return mediaPlayer!!.videoSarDen
-        }
-        return 1
+        val player = mediaPlayer ?: return 1
+        return player.videoSarDen
     }
 
     override fun isSurfaceSupportLockCanvas(): Boolean {

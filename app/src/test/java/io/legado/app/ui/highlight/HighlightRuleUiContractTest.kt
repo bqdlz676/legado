@@ -16,27 +16,38 @@ class HighlightRuleUiContractTest {
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
         val readMenu = parseXml("src/main/res/menu/book_read.xml")
+        // 菜单命令分派已搬入 MenuActionController；拼读 Activity + 分派控制器两件，断言不弱化。
         val activity = projectFile(
             "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
+            .joinToString("\n") +
+            projectFile(
+                "src/main/java/io/legado/app/ui/book/read/MenuActionController.kt"
+            ).readText().lines()
+                .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+                .joinToString("\n")
 
         assertTrue(manifest.contains(".ui.highlight.HighlightRuleActivity"))
         assertEquals(1, readMenu.elementsWithAndroidId("@+id/menu_highlight_rule"))
-        assertTrue(activity.contains("R.id.menu_highlight_rule -> startActivity<HighlightRuleActivity>()"))
+        assertTrue(activity.contains("R.id.menu_highlight_rule -> activity.startActivity<HighlightRuleActivity>()"))
     }
 
     @Test
     fun `reading actions use the themed popup menu`() {
-        val activity = projectFile(
+        val controller = projectFile(
+            "src/main/java/io/legado/app/ui/book/read/HighlightController.kt"
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val activity = controller + "\n" + projectFile(
             "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
 
         assertTrue(activity.contains("ACTION_HIGHLIGHT_CREATE_RULE"))
-        assertTrue(activity.contains("popupActionMenu(this)"))
+        assertTrue(activity.contains("popupActionMenu(activity)"))
         assertFalse(activity.contains("private var highlightActionMenu:"))
         assertFalse(activity.contains("HighlightRulePopup(this"))
     }
@@ -58,12 +69,21 @@ class HighlightRuleUiContractTest {
 
     @Test
     fun `rule list has empty state and row actions`() {
-        val activity = parseXml("src/main/res/layout/activity_highlight_rule.xml")
+        val screen = projectFile(SCREEN_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
         val item = parseXml("src/main/res/layout/item_highlight_rule.xml")
         val menu = parseXml("src/main/res/menu/highlight_rule.xml")
 
-        assertEquals(1, activity.elementsWithAndroidId("@+id/tv_empty_msg"))
-        assertEquals(1, activity.elementsWithAndroidId("@+id/select_action_bar"))
+        // 迁移前（activity_highlight_rule.xml）：tv_empty_msg ×1 空态、select_action_bar ×1
+        // 批量选择栏。迁移后（HighlightRuleScreen.kt）：rules.isEmpty() 渲染 InkEmptyState；
+        // selection.isNotEmpty() 渲染 SelectionBar（批量选择栏）。
+        assertTrue(screen.contains("if (rules.isEmpty())"))
+        assertTrue(screen.contains("InkEmptyState(message = \"No highlight rules\""))
+        assertTrue(screen.contains("if (selection.isNotEmpty())"))
+        assertTrue(screen.contains("SelectionBar("))
+
+        // item_highlight_rule.xml / menu/highlight_rule.xml 不在本单处置范围，原断言保留。
         assertEquals(1, item.elementsWithAndroidId("@+id/cb_name"))
         assertEquals(1, item.elementsWithAndroidId("@+id/swt_enabled"))
         assertEquals(1, item.elementsWithAndroidId("@+id/iv_edit"))
@@ -90,6 +110,8 @@ class HighlightRuleUiContractTest {
             ?: error("Missing project file: $pathInApp")
 
     private companion object {
+        const val SCREEN_PATH =
+            "src/main/java/io/legado/app/ui/highlight/HighlightRuleScreen.kt"
         const val ANDROID_NAMESPACE = "http://schemas.android.com/apk/res/android"
     }
 }

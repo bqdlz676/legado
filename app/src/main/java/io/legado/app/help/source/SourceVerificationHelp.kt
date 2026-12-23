@@ -292,6 +292,8 @@ object SourceVerificationHelp {
     ): Pair<String, String> {
         val sourceKey = source.getKey()
         val verificationResultKey = registerVerificationAttempt(Thread.currentThread())
+        // 超时标记提升到 try 外，catch 清理分支才能读到（原先声明在 try 内，catch 中 timedOut 未解析导致编译红）。
+        var timedOut = false
         try {
             if (!useBrowser) {
                 appCtx.startActivity<VerificationCodeActivity> {
@@ -314,12 +316,19 @@ object SourceVerificationHelp {
             }
 
             var waitUserInput = false
+            // 等待总截止：复用 flight 5 分钟预算；超时走既有验证失败兜底，不让弹窗/线程无限挂着。
+            val deadlineNanos = System.nanoTime() + flightWaitTime
             while (getResult(verificationResultKey) == null) {
                 if (coroutineContext?.isActive == false) {
                     throw CancellationException("source verification cancelled")
                 }
                 if (Thread.interrupted()) {
                     throw InterruptedException("source verification interrupted")
+                }
+                // 先取结果再判超时：用户刚好填好的结果不被超时判成失败。
+                if (System.nanoTime() > deadlineNanos) {
+                    timedOut = true
+                    throw NoStackTraceException("验证等待超时")
                 }
                 if (!waitUserInput && html == null) {
                     AppLog.putDebug("等待返回验证结果...")
@@ -332,7 +341,8 @@ object SourceVerificationHelp {
             if (result.second.isEmpty()) throw NoStackTraceException("验证结果为空")
             return result
         } catch (error: Throwable) {
-            if (error is CancellationException || error is InterruptedException) {
+            // 取消/中断/超时路径都对齐清理：释放注册表占用并关闭验证 UI，避免残留键占住 flight。
+            if (error is CancellationException || error is InterruptedException || timedOut) {
                 cancelVerificationAttempt(verificationResultKey)
             }
             throw error

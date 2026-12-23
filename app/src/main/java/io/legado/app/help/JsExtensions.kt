@@ -27,7 +27,6 @@ import io.legado.app.help.source.SourceVerificationHelp
 import io.legado.app.help.source.shouldSuppressSourceNavigation
 import io.legado.app.help.source.VerificationResult
 import io.legado.app.help.source.getSourceType
-import io.legado.app.help.book.BookHelp
 import io.legado.app.model.BatchContentContext
 import io.legado.app.model.Debug
 import io.legado.app.model.VideoPlay
@@ -824,7 +823,7 @@ interface JsExtensions : JsEncodeUtils {
             cachePath + File.separator + path
         }
         val file = File(aPath)
-        val safeDir = appCtx.externalCache.parentFile!!
+        val safeDir = appCtx.externalCache.parentFile ?: appCtx.externalCache
         if (!file.isSameOrDescendantOf(safeDir)) {
             throw SecurityException("非法路径")
         }
@@ -1387,7 +1386,7 @@ interface JsExtensions : JsEncodeUtils {
      */
     @JavascriptInterface
     fun getThemeMode(): String {
-        return AppConfig.themeMode ?: "0"
+        return AppConfig.themeMode
     }
 
     /**

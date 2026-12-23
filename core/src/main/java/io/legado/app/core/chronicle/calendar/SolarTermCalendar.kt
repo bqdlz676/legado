@@ -32,7 +32,7 @@ data class TermAt(
     /** 最近节气条目。 */
     val term: SolarTermRef,
     /** 距给定日期的日数差（口径见类 KDoc）。 */
-    val daysDiff: Long,
+    val daysDiff: Int,
 )
 
 /**
@@ -57,7 +57,7 @@ class SolarTermCalendar(private val tables: CalendarTables) {
         val diff = ChronoUnit.DAYS.between(termDate, date)
         return TermAt(
             term = SolarTermRef(nearest.year, nearest.name, nearest.dateTime, nearest.sunLon),
-            daysDiff = diff,
+            daysDiff = diff.toInt(),
         )
     }
 

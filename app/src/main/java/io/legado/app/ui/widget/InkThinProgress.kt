@@ -5,11 +5,16 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import io.legado.app.ui2.skin.spec.SkinRegistry
 
 /**
  * 落文 · 细横线进度
  *
  * 一条 1dp 云灰底线，已读部分压一条 1.4dp 朱砂线。没有 Material 的 track / indicator。
+ * 普通 View 取不到 CompositionLocal，取色回落默认皮肤色板 [SkinRegistry.default]；
+ * 槽位：底线走 strokeHairline，已读朱砂走 accent，不复制第二份色值常量。
  */
 class InkThinProgress @JvmOverloads constructor(
     context: Context,
@@ -19,11 +24,11 @@ class InkThinProgress @JvmOverloads constructor(
     private val d = context.resources.displayMetrics.density
 
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0x1A1A1410
+        color = Color(SkinRegistry.default.palette.strokeHairline).toArgb()
         strokeWidth = d
     }
     private val readPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFFC23B2E.toInt()
+        color = Color(SkinRegistry.default.palette.accent).toArgb()
         strokeWidth = 1.4f * d
     }
 

@@ -32,10 +32,14 @@ object PersonAssets {
         val fief: String?,
     )
 
-    /** person_alias.txt 一行：别名 → 归属人物（@国 为君主占位）。 */
+    /**
+     * person_alias.txt 一行：归属人物（本名，列 1）→ 别名（列 2），其后为 类型 / 国 / 起年 / 止年。
+     * 列序逐字回源自资产盘：`晋文公\t重耳\t字\t晋`、`伍子胥\t员\t字\t吴`；
+     * `@国` 君主占位占归属列（如 `@卫\t卫侯`），归并时整行跳过，不落到具体人物。
+     */
     data class AliasEntry(
-        val alias: String,
         val owner: String,
+        val alias: String,
         val type: String,
         val state: String,
         val reignStart: Int?,
@@ -138,12 +142,14 @@ object PersonAssets {
             if (ln.isBlank() || ln.startsWith("#")) return@forEach
             val p = ln.split('\t')
             if (p.size < 4) return@forEach
-            val alias = p[0].trim()
-            val owner = p[1].trim()
+            // 列序：归属本名(p0) 别名(p1) 类型(p2) 国(p3) 起年(p4) 止年(p5)；
+            // 早年版本把两列读反，归属按别名列去索引，导致别名几乎全部落空，此处逐字回源校正。
+            val owner = p[0].trim()
+            val alias = p[1].trim()
             if (alias.isEmpty() || owner.isEmpty()) return@forEach
             out += AliasEntry(
-                alias = alias,
                 owner = owner,
+                alias = alias,
                 type = p[2].trim(),
                 state = p[3].trim(),
                 reignStart = p.getOrNull(4)?.trim()?.toIntOrNull(),
@@ -279,9 +285,12 @@ object PersonAssets {
         return byName.values.toList()
     }
 
+    /** feat 文案里「在位 N 年（起—止）」区间正则：捕获起、止两位年份。 */
+    private val REIGN_RANGE_REGEX = Regex("在位\\d+年\\（(-?\\d+)—(-?\\d+)\\）")
+
     /** feat 文案里抽「在位 N 年（起—止）」；抽不到返回 null。 */
     private fun reignFromFeat(feat: String): Pair<Int?, Int?>? {
-        val m = Regex("在位\\d+年\\（(-?\\d+)—(-?\\d+)\\）").find(feat) ?: return null
+        val m = REIGN_RANGE_REGEX.find(feat) ?: return null
         val start = m.groupValues.getOrNull(1)?.toIntOrNull() ?: return null
         val end = m.groupValues.getOrNull(2)?.toIntOrNull() ?: return null
         return start to end

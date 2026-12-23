@@ -50,14 +50,18 @@ from sky_spec_model import CORE_FILES, ROOT
 import sky_spec_checks as checks
 
 
+# 判不了项登记：git 取 HEAD 失败属环境证据面缺失，交主流程收口，不静默吞掉。
+_UNKNOWN: list[str] = []
+
+
 def _git_head(root: Path) -> str:
     try:
         proc = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(root),
                               capture_output=True, text=True, timeout=10)
         if proc.returncode == 0:
             return proc.stdout.strip()[:12]
-    except OSError:
-        pass
+    except OSError as exc:
+        _UNKNOWN.append(f"git rev-parse HEAD 失败：{type(exc).__name__}: {exc}")
     return "unknown"
 
 
@@ -106,6 +110,7 @@ def main(argv: list[str] | None = None) -> int:
         return selftest()
 
     root = Path(args.root)
+    _UNKNOWN.clear()
     now = datetime.datetime.now().strftime("%F %T")
     head = _git_head(root)
     items = checks.collect(root)
@@ -140,6 +145,10 @@ def main(argv: list[str] | None = None) -> int:
     print("")
     print(f"== 汇总: PASS {stats['PASS']} / 🟢黄 {yellow_hits} / FAIL {stats['FAIL']} / "
           f"UNKNOWN {stats['UNKNOWN']} / DEFER {stats['DEFER']} ==")
+    if rc == 0 and _UNKNOWN:
+        print("SKY-SPEC: UNKNOWN（判不了项：%s；证据面缺失，不冒充 PASS）"
+              % "；".join(_UNKNOWN))
+        return 2
     print(status_line())
     return rc
 

@@ -1,5 +1,6 @@
 package io.legado.app.ui.book.read
 
+import androidx.annotation.RequiresApi
 import android.annotation.SuppressLint
 import android.app.SearchManager
 import android.content.Context
@@ -8,117 +9,107 @@ import android.content.pm.ResolveInfo
 import android.net.Uri
 import android.os.Build
 import android.view.Gravity
-import android.view.LayoutInflater
 import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupWindow
-import androidx.annotation.RequiresApi
-import androidx.appcompat.view.SupportMenuInflater
-import androidx.appcompat.view.menu.MenuBuilder
-import androidx.appcompat.view.menu.MenuItemImpl
-import androidx.core.view.isVisible
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.legado.app.R
-import io.legado.app.base.adapter.ItemViewHolder
-import io.legado.app.base.adapter.RecyclerAdapter
 import io.legado.app.constant.AppLog
-import io.legado.app.databinding.ItemTextBinding
-import io.legado.app.databinding.PopupActionMenuBinding
 import io.legado.app.help.config.AppConfig
-import io.legado.app.utils.gone
+import io.legado.app.ui.book.read.ink.InkFonts
+import io.legado.app.ui.book.read.ink.InkTokens
 import io.legado.app.utils.isAbsUrl
 import io.legado.app.utils.printOnDebug
 import io.legado.app.utils.sendToClip
 import io.legado.app.utils.share
+import io.legado.app.utils.UserErrorFormatter
 import io.legado.app.utils.toastOnUi
-import io.legado.app.utils.visible
 
+/**
+ * 文本选择动作菜单（旧 PopupWindow 壳保留，内部承载切到 ink Compose 令牌体系）。
+ *
+ * 对外口径逐字冻结：构造 [TextActionMenu] (context, callBack)、[upMenu]、[show] 七参
+ * 定位口径与 [CallBack] 签名不变。旧 RecyclerView + 旧 item 布局已移除；条目分区仍走
+ * [loadTextSelectMenuConfig] 既有配置口径，动作先交宿主 [CallBack.onMenuItemSelected]
+ * 拦截，未拦截再走本件复制 / 分享 / 浏览器 / 外部 PROCESS_TEXT 兜底。
+ *
+ * 承接落点：选词 / 手柄 / 高亮落库链由新壳 [io.legado.app.ui.book.read.ink.InkSelectionController]
+ * 与 [io.legado.app.ui.book.read.ink.InkHighlightActionMenu] 承接（InkSelectionHost 装配）；
+ * 本旧壳只保留条目派发与回调桥，不另造第二份选区状态。
+ */
 @SuppressLint("RestrictedApi")
 class TextActionMenu(private val context: Context, private val callBack: CallBack) :
     PopupWindow(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT) {
 
-    private val binding = PopupActionMenuBinding.inflate(LayoutInflater.from(context))
-    private val adapter = Adapter(context).apply {
-        setHasStableIds(true)
-    }
-    private val menuItems: List<MenuItemImpl>
-    private val visibleMenuItems = arrayListOf<MenuItemImpl>()
-    private val moreMenuItems = arrayListOf<MenuItemImpl>()
+    private data class ActionDescriptor(
+        val itemId: Int,
+        val title: String,
+        val intent: Intent? = null,
+        /** 条目前置图标；无对应登记图标的条目为 null，只画文字。 */
+        val iconRes: Int? = null,
+    )
+
+    private var barItems: List<ActionDescriptor> = emptyList()
+    private var moreItems: List<ActionDescriptor> = emptyList()
+    private var moreExpanded by mutableStateOf(false)
 
     init {
-        @SuppressLint("InflateParams")
-        contentView = binding.root
-
         isTouchable = true
         isOutsideTouchable = false
         isFocusable = false
-
-        val myMenu = MenuBuilder(context)
-        val otherMenu = MenuBuilder(context)
-        SupportMenuInflater(context).inflate(R.menu.content_select_action, myMenu)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            onInitializeMenu(otherMenu)
+        val composeView = ComposeView(context).apply {
+            setContent { MenuContent() }
         }
-        menuItems = myMenu.visibleItems + otherMenu.visibleItems
-        binding.recyclerView.adapter = adapter
-        binding.recyclerViewMore.adapter = adapter
-        setOnDismissListener {
-            resetToPrimaryView()
-        }
-        binding.ivMenuMore.setOnClickListener {
-            if (binding.recyclerView.isVisible) {
-                binding.ivMenuMore.setImageResource(R.drawable.ic_arrow_back)
-                adapter.setItems(moreMenuItems)
-                binding.recyclerView.gone()
-                binding.recyclerViewMore.visible()
-            } else {
-                resetToPrimaryView()
-            }
-        }
-        binding.ivMenuMore.setOnLongClickListener {
-            dismiss()
-            callBack.onEditTextActionMenu()
-            true
-        }
+        contentView = composeView
+        setOnDismissListener { resetToPrimaryView() }
         upMenu()
     }
 
-    private fun resetToPrimaryView() {
-        binding.ivMenuMore.setImageResource(R.drawable.ic_more_vert)
-        binding.recyclerViewMore.gone()
-        adapter.setItems(visibleMenuItems)
-        binding.recyclerView.visible()
-    }
-
+    /** 按既有配置分区重建条目（bar / more）；外部 PROCESS_TEXT 应用条目同口径保留。 */
     fun upMenu() {
-        buildPartition()
-        resetToPrimaryView()
-        if (moreMenuItems.isEmpty()) {
-            binding.ivMenuMore.gone()
-        } else {
-            binding.ivMenuMore.visible()
+        val builtInItems = TextSelectMenuItem.entries.associate { item ->
+            item.key to ActionDescriptor(
+                itemId = item.menuId ?: Menu.NONE,
+                title = context.getString(item.titleRes),
+                // 弹窗四件（复制/高亮/搜索/分享）取 PopupActionIcons 映射；其余条目回落 null。
+                iconRes = PopupActionIcons.iconFor(item),
+            )
         }
-    }
-
-    private fun buildPartition() {
-        val itemsById = menuItems
-            .filter { it.itemId != Menu.NONE }
-            .associateBy { it.itemId }
-        val builtInItems = TextSelectMenuItem.entries.mapNotNull { item ->
-            item.menuId?.let { id -> itemsById[id]?.let { item.key to it } }
-        }.toMap()
-        val processTextItems = menuItems.filter {
-            it.itemId == Menu.NONE && it.intent?.action == Intent.ACTION_PROCESS_TEXT
-        }
+        val processTextItems = queryProcessTextActivities()
         val partition = loadTextSelectMenuConfig(context).partitionItems(
             builtInItems = builtInItems,
             processTextItems = processTextItems,
-            allItems = menuItems
+            allItems = builtInItems.values + processTextItems,
         )
-        visibleMenuItems.clear()
-        visibleMenuItems.addAll(partition.bar)
-        moreMenuItems.clear()
-        moreMenuItems.addAll(partition.more)
+        barItems = partition.bar
+        moreItems = partition.more
+        resetToPrimaryView()
+    }
+
+    private fun resetToPrimaryView() {
+        moreExpanded = false
     }
 
     fun show(
@@ -151,84 +142,7 @@ class TextActionMenu(private val context: Context, private val callBack: CallBac
         }
     }
 
-    inner class Adapter(context: Context) :
-        RecyclerAdapter<MenuItemImpl, ItemTextBinding>(context) {
-
-        override fun getItemId(position: Int): Long {
-            return position.toLong()
-        }
-
-        override fun getViewBinding(parent: ViewGroup): ItemTextBinding {
-            return ItemTextBinding.inflate(inflater, parent, false)
-        }
-
-        override fun convert(
-            holder: ItemViewHolder,
-            binding: ItemTextBinding,
-            item: MenuItemImpl,
-            payloads: MutableList<Any>
-        ) {
-            with(binding) {
-                textView.text = item.title
-            }
-        }
-
-        override fun registerListener(holder: ItemViewHolder, binding: ItemTextBinding) {
-            holder.itemView.setOnClickListener {
-                getItem(holder.layoutPosition)?.let {
-                    if (!callBack.onMenuItemSelected(it.itemId)) {
-                        onMenuItemSelected(it)
-                    }
-                }
-                callBack.onMenuActionFinally()
-            }
-            holder.itemView.setOnLongClickListener {
-                if (AppConfig.contentSelectSpeakMod == 0) {
-                    AppConfig.contentSelectSpeakMod = 1
-                    context.toastOnUi("切换为从选择的地方开始一直朗读")
-                } else {
-                    AppConfig.contentSelectSpeakMod = 0
-                    context.toastOnUi("切换为朗读选择内容")
-                }
-                true
-            }
-        }
-    }
-
-    private fun onMenuItemSelected(item: MenuItemImpl) {
-        when (item.itemId) {
-            R.id.menu_copy -> context.sendToClip(callBack.selectedText)
-            R.id.menu_share_str -> context.share(callBack.selectedText)
-            R.id.menu_browser -> {
-                kotlin.runCatching {
-                    val intent = if (callBack.selectedText.isAbsUrl()) {
-                        Intent(Intent.ACTION_VIEW).apply {
-                            data = Uri.parse(callBack.selectedText)
-                        }
-                    } else {
-                        Intent(Intent.ACTION_WEB_SEARCH).apply {
-                            putExtra(SearchManager.QUERY, callBack.selectedText)
-                        }
-                    }
-                    context.startActivity(intent)
-                }.onFailure {
-                    it.printOnDebug()
-                    context.toastOnUi(it.localizedMessage ?: "ERROR")
-                }
-            }
-
-            else -> item.intent?.let {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    kotlin.runCatching {
-                        it.putExtra(Intent.EXTRA_PROCESS_TEXT, callBack.selectedText)
-                        context.startActivity(it)
-                    }.onFailure { e ->
-                        AppLog.put("执行文本菜单操作出错\n$e", e, true)
-                    }
-                }
-            }
-        }
-    }
+    // ── 外部 PROCESS_TEXT 应用枚举（旧壳同口径保留） ──
 
     @RequiresApi(Build.VERSION_CODES.M)
     private fun createProcessTextIntent(): Intent {
@@ -250,23 +164,142 @@ class TextActionMenu(private val context: Context, private val callBack: CallBac
             .setClassName(info.activityInfo.packageName, info.activityInfo.name)
     }
 
-    /**
-     * Start with a menu Item order value that is high enough
-     * so that your "PROCESS_TEXT" menu items appear after the
-     * standard selection menu items like Cut, Copy, Paste.
-     */
-    @RequiresApi(Build.VERSION_CODES.M)
-    private fun onInitializeMenu(menu: Menu) {
-        kotlin.runCatching {
-            var menuItemOrder = 100
-            for (resolveInfo in getSupportedActivities()) {
-                menu.add(
-                    Menu.NONE, Menu.NONE,
-                    menuItemOrder++, resolveInfo.loadLabel(context.packageManager)
-                ).intent = createProcessTextIntentForResolveInfo(resolveInfo)
+    private fun queryProcessTextActivities(): List<ActionDescriptor> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return emptyList()
+        return runCatching {
+            getSupportedActivities().map { info ->
+                ActionDescriptor(
+                    itemId = Menu.NONE,
+                    title = info.loadLabel(context.packageManager).toString(),
+                    intent = createProcessTextIntentForResolveInfo(info),
+                )
             }
         }.onFailure {
-            context.toastOnUi("获取文字操作菜单出错:${it.localizedMessage}")
+            context.toastOnUi(UserErrorFormatter.message(context, it))
+        }.getOrDefault(emptyList())
+    }
+
+    // ── 动作派发 ──
+
+    private fun onItemClick(descriptor: ActionDescriptor) {
+        if (!callBack.onMenuItemSelected(descriptor.itemId)) {
+            onDescriptorAction(descriptor)
+        }
+        callBack.onMenuActionFinally()
+    }
+
+    private fun onDescriptorAction(descriptor: ActionDescriptor) {
+        when (descriptor.itemId) {
+            R.id.menu_copy -> context.sendToClip(callBack.selectedText)
+            R.id.menu_share_str -> context.share(callBack.selectedText)
+            R.id.menu_browser -> {
+                runCatching {
+                    val intent = if (callBack.selectedText.isAbsUrl()) {
+                        Intent(Intent.ACTION_VIEW).apply {
+                            data = Uri.parse(callBack.selectedText)
+                        }
+                    } else {
+                        Intent(Intent.ACTION_WEB_SEARCH).apply {
+                            putExtra(SearchManager.QUERY, callBack.selectedText)
+                        }
+                    }
+                    context.startActivity(intent)
+                }.onFailure {
+                    it.printOnDebug()
+                    context.toastOnUi(UserErrorFormatter.message(context, it))
+                }
+            }
+
+            else -> descriptor.intent?.let {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    runCatching {
+                        it.putExtra(Intent.EXTRA_PROCESS_TEXT, callBack.selectedText)
+                        context.startActivity(it)
+                    }.onFailure { e ->
+                        AppLog.put("执行文本菜单操作出错\n$e", e, true)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun onItemLongClick(): Boolean {
+        // 旧壳长按条目：切换「朗读选择内容 / 从选择处一直朗读」偏好，toast 口径不变。
+        if (AppConfig.contentSelectSpeakMod == 0) {
+            AppConfig.contentSelectSpeakMod = 1
+            context.toastOnUi("切换为从选择的地方开始一直朗读")
+        } else {
+            AppConfig.contentSelectSpeakMod = 0
+            context.toastOnUi("切换为朗读选择内容")
+        }
+        return true
+    }
+
+    // ── Compose 组合 ──
+
+    @Composable
+    private fun MenuContent() {
+        val visibleItems = if (moreExpanded) moreItems else barItems
+        val interactionSource = remember { MutableInteractionSource() }
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(8.dp),
+        ) {
+            visibleItems.forEach { descriptor ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().combinedClickable(
+                        interactionSource = interactionSource,
+                        indication = null,
+                        onClick = { onItemClick(descriptor) },
+                        onLongClick = { onItemLongClick() },
+                    ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    // 弹窗动作图标（复制/高亮/搜索/分享）：图标与文字同色，外层行已有读屏语义，
+                    // 图标 contentDescription 置 null，避免 TalkBack 把同一动作念两遍。
+                    descriptor.iconRes?.let { iconRes ->
+                        Image(
+                            painter = painterResource(iconRes),
+                            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(InkTokens.textPrimary),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    BasicText(
+                        text = descriptor.title,
+                        style = TextStyle(
+                            fontFamily = InkFonts.composeFamily,
+                            fontSize = 15.sp,
+                            color = InkTokens.textPrimary,
+                        ),
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 10.dp),
+                    )
+                }
+            }
+            if (moreItems.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().combinedClickable(
+                        interactionSource = interactionSource,
+                        indication = null,
+                        onClick = { moreExpanded = !moreExpanded },
+                        onLongClick = { callBack.onEditTextActionMenu() },
+                    ),
+                ) {
+                    BasicText(
+                        text = if (moreExpanded) {
+                            context.getString(R.string.back)
+                        } else {
+                            context.getString(R.string.reader_menu_more)
+                        },
+                        style = TextStyle(
+                            fontFamily = InkFonts.composeFamily,
+                            fontSize = 15.sp,
+                            color = InkTokens.textSecondary,
+                        ),
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 10.dp),
+                    )
+                }
+            }
         }
     }
 

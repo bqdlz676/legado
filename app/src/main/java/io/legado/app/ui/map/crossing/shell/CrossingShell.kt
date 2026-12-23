@@ -7,7 +7,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,51 +16,87 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
+import io.legado.app.audio.SfxMode
+import io.legado.app.audio.sfx.SfxPlaybackEntry
+import io.legado.app.audio.sfx.SfxRingerMode
+import io.legado.app.help.audio.bgm.BgmController
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentPalette
+import io.legado.app.service.AudioPlayService
+import io.legado.app.ui.map.crossing.engine.BgmShellWire
+import io.legado.app.ui.map.crossing.engine.CampaignBrief
 import io.legado.app.ui.map.crossing.engine.CampaignController
+import io.legado.app.ui.map.crossing.engine.DiplomacySystem
+import io.legado.app.ui.map.crossing.engine.CrossingBudgetReporter
+import io.legado.app.ui.map.crossing.engine.FeedbackCues
+import io.legado.app.ui.map.crossing.engine.GuidanceEvent
+import io.legado.app.ui.map.crossing.engine.GuidanceStep
+import io.legado.app.ui.map.crossing.engine.HapticCues
+import io.legado.app.ui.map.crossing.engine.HapticDispatcher
+import io.legado.app.ui.map.crossing.engine.HapticEvent
+import io.legado.app.ui.map.crossing.engine.HapticGate
+import io.legado.app.ui.map.crossing.engine.HapticKind
+import io.legado.app.ui.map.crossing.engine.HistoryBaselineFactory
 import io.legado.app.ui.map.crossing.model.BranchCompareAssembly
 import io.legado.app.ui.map.crossing.model.BranchSnapshot
 import io.legado.app.ui.map.crossing.model.CompareEntry
-import io.legado.app.ui.map.crossing.model.CompareSession
-import io.legado.app.ui.map.crossing.model.CorpsDiff
 import io.legado.app.ui.map.crossing.model.CorpsView
 import io.legado.app.ui.map.crossing.model.EventEntry
 import io.legado.app.ui.map.crossing.model.FactionRole
 import io.legado.app.ui.map.crossing.model.Geo
 import io.legado.app.ui.map.crossing.model.Intent
-import io.legado.app.ui.map.crossing.model.SnapshotDiff
 import io.legado.app.ui.map.crossing.model.TerrainKind
 import io.legado.app.ui.map.crossing.model.TurnSnapshot
+import io.legado.app.ui.map.MapSilkWeave
 import io.legado.app.ui.map.crossing.terrain.GeoProjection
+import android.content.ComponentCallbacks2
+import android.content.res.Configuration
 import android.graphics.Paint
-import android.graphics.Typeface
+import android.view.HapticFeedbackConstants
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.atan2
 import kotlin.math.hypot
 
@@ -78,76 +113,242 @@ fun CrossingCampaignShell(
     modifier: Modifier = Modifier,
 ) {
     var host by remember { mutableStateOf(controller) }
-    var snapshot by remember { mutableStateOf(host.snapshot()) }
-    var autoPlay by remember { mutableStateOf(false) }
-    var overrides by remember { mutableStateOf<Map<String, Intent>>(emptyMap()) }
-    // B10 接线：当前线逐回合不可变快照留档（对比装配只消费这份历史，不回写活控制器）；
-    // archived 为手动分支存档；compareSession 非空时双栏对比面板覆盖在军图之上。
-    var history by remember { mutableStateOf(listOf(host.snapshot())) }
-    var archived by remember { mutableStateOf<List<BranchSnapshot>>(emptyList()) }
-    var compareSession by remember { mutableStateOf<CompareSession?>(null) }
+    // 会话状态收口到容器：主壳只持有一份句柄，子壳经只读参数 + 回调上浮；复位口径见 [CrossingShellState]。
+    val state = rememberCrossingShellState(host)
+    val context = LocalContext.current
+    // 卡13 壳层触感挂载：会话级闸门随 host 重建（选仗装配 / 重置换新控制器时终局去重标记随之复位）；
+    // 分发走 View 级 performHapticFeedback（免 VIBRATE 权限），档位常数映射见 hapticFeedbackConstant。
+    val hapticGate = remember(host) { HapticGate() }
+    val hostView = LocalView.current
+    val hapticDispatcher = remember(hostView) {
+        HapticDispatcher { kind -> hostView.performHapticFeedback(hapticFeedbackConstant(kind)) }
+    }
+    val scope = rememberCoroutineScope()
+
+    // 进入壳层绑定己方阵营；宿主被目录装配 / 重置替换时按新控制器重绑。首帧喂入当前快照，
+    // 后续新快照在两处推进点交控制器裁决；阶段分流委托 PaceClassifier 既有口径，壳层不反推。
+    LaunchedEffect(host) {
+        BgmController.bindPlayerSide(BgmShellWire.sideToBind(host.ownSideId))
+        BgmController.checkSnapshotPhase(host.snapshot(), host.ownSideId)
+    }
+
+    // 切后台停轨：TRIM_MEMORY_UI_HIDDEN 是官方「UI 已不可见」时机；只停轨不置 OFF，
+    // 阶段记忆留给控制器，回前台原位补一次。回前台 / 用户音乐上下沿在下方 SideEffect 收口。
+    DisposableEffect(context) {
+        val callbacks = object : ComponentCallbacks2 {
+            override fun onTrimMemory(level: Int) {
+                if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+                    BgmController.pauseForBackground()
+                    state.bgStopped = true
+                }
+            }
+
+            @Suppress("DEPRECATION")
+            override fun onConfigurationChanged(newConfig: Configuration) = Unit
+
+            override fun onLowMemory() = Unit
+        }
+        context.applicationContext.registerComponentCallbacks(callbacks)
+        onDispose { context.applicationContext.unregisterComponentCallbacks(callbacks) }
+    }
+
+    SideEffect {
+        // 回前台首帧：后台停过才按阶段记忆补一次原位恢复；用户音乐在播时不叠播。
+        if (BgmShellWire.shouldResumeAfterBackground(state.bgStopped) &&
+            BgmShellWire.canPlayBgm(AudioPlayService.isPlaying)
+        ) {
+            state.bgStopped = false
+            BgmController.resumeFromBackground()
+        }
+        // 用户音乐上下沿：起播让位、停播接管；只记布尔沿，不另存播放状态。
+        val userMusic = AudioPlayService.isPlaying
+        when (BgmShellWire.musicEdge(userMusic, state.wasUserMusic)) {
+            BgmShellWire.MusicEdge.YIELD -> BgmController.yieldToUserMusic()
+            BgmShellWire.MusicEdge.RESTORE -> BgmController.resumeFromBackground()
+            BgmShellWire.MusicEdge.STEADY -> Unit
+        }
+        state.wasUserMusic = userMusic
+
+        // 交战帧 duck：新遭遇战条目出现即下压；音效尾后按令牌恢复，避免短间隔交战提前解除 duck。
+        val clashes = BgmShellWire.clashCount(state.snapshot.events)
+        if (clashes > state.lastClashCount) {
+            BgmController.duckBgm()
+            val token = state.restoreToken + 1
+            state.restoreToken = token
+            scope.launch {
+                delay(BgmController.CLASH_SFX_TAIL_MS.toLong())
+                if (state.restoreToken == token) BgmController.restoreBgm()
+            }
+        }
+        state.lastClashCount = clashes
+
+        // 终局定格：进入终局的单边沿显式通知一次；控制器内幂等，重复调用不重播。
+        val finished = BgmShellWire.isFinished(state.snapshot)
+        if (BgmShellWire.shouldFinishNow(state.lastFinished, finished)) {
+            BgmController.finale()
+            // 卡13 终局触感：与 BGM finale 同一边沿；闸门 finaleAlreadyEmitted 二次兜底去重。
+            hapticGate.evaluate(
+                HapticEvent.FINALE,
+                SfxPlaybackEntry.currentMode(),
+                SfxPlaybackEntry.ringerMode(),
+            )?.let(hapticDispatcher::dispatch)
+        }
+        // 终局收起军令面板：命令入口按钮终局后已禁用，但面板若此前已打开不会自行关闭；
+        // 进入终局即收起，避免终局态残留一张不可再下令的覆盖层。关闭幂等，已关则不再写。
+        if (finished && state.commandOpen) {
+            state.commandOpen = false
+        }
+        state.lastFinished = finished
+    }
 
     // 自动推演：单一协程逐回合驱动（不为每步另起 sleep，避免长局 N 个协程堆积）。
     // 节拍由纯函数 [beatDelayMs] 按事件档位 + 回合进度计算；状态先推进，弹簧动画跟随新状态，
     // 不挂「动画播完再下一步」的栅栏——快速连点/快进时弹簧直接改追新目标，不会错位。
-    LaunchedEffect(autoPlay, host) {
-        while (autoPlay) {
-            snapshot = host.step(overrides)
-            overrides = emptyMap()
-            history = history + snapshot
-            if (snapshot.status != io.legado.app.ui.map.crossing.model.BattleStatus.ONGOING) {
-                autoPlay = false
+    LaunchedEffect(state.autoPlay, host, state.briefOpen) {
+        while (autoAdvanceAllowed(state.briefOpen, state.autoPlay)) {
+            val prev = state.history.lastOrNull()
+            val next = host.step(state.overrides)
+            val advanceObservation = GuidanceWire.observation(next, state.overrides.isNotEmpty())
+            // 推进前 history 末份即 prev；cue 只做两帧只读 diff，不改快照与结算口径。
+            state.feedbackCues = feedbackCuesForAdvance(state.history, next)
+            state.snapshot = next
+            state.overrides = emptyMap()
+            state.history = state.history.append(next)
+            // P3-16 推进事件：观测取新快照与本回合下令口径；既有 cue 覆写 / BGM 喂入 / 触感链不互删。
+            state.guidance = state.guidance.advance(GuidanceEvent.ROUND_ADVANCED, advanceObservation)
+            // P1-5 阶段喂入：新快照交控制器裁决（分流委托分类器既有口径，壳层不反推胜败）。
+            BgmController.checkSnapshotPhase(next, host.ownSideId)
+            // P2-12 推演反馈音：cue 逐条映射既有键，null 静音；闸门 / 去抖沿用既有播放链。
+            playAdvanceCues(prev, state.feedbackCues, next)
+            // 卡13 触感挂载：与音效同源 cue 链（交战重触 / 溃散轻触），闸门读三态与铃态后经 View 级分发。
+            emitCueHaptics(
+                cues = state.feedbackCues,
+                gate = hapticGate,
+                mode = SfxPlaybackEntry.currentMode(),
+                ringer = SfxPlaybackEntry.ringerMode(),
+                dispatch = hapticDispatcher::dispatch,
+            )
+            if (state.snapshot.status != io.legado.app.ui.map.crossing.model.BattleStatus.ONGOING) {
+                state.autoPlay = false
                 break
             }
-            delay(beatDelayMs(snapshot.events, snapshot.turn))
+            delay(beatDelayMs(state.snapshot.events, state.snapshot.turn))
+        }
+    }
+
+    // P2-10 选仗目录：首次打开面板时枚举清单；目录不缓存控制器，点选另行装配。
+    // 枚举 / 读 JSON 切到 IO 线程，避免主线程同步扫资产阻塞首帧；装配完回主线程落状态。
+    LaunchedEffect(state.pickerOpen) {
+        if (state.pickerOpen && state.campaignEntries.isEmpty()) {
+            state.campaignEntries = withContext(Dispatchers.IO) {
+                mapCampaignEntries(CampaignShellAssets.catalog().entries())
+            }
         }
     }
 
     // 入口可用性纯判定：存档 / 对比按钮的启用口径只读本结构，壳层不另写一套。
     val entry = CompareEntry.decide(
-        archivedCount = archived.size,
-        currentAlive = snapshot.corps.isNotEmpty(),
+        archivedCount = state.archived.size,
+        currentAlive = state.snapshot.corps.isNotEmpty(),
     )
+    // GOTY-26 简报视图：标题 / 年代等缺项经投影置 null，顶栏与弹层共用这份展示态。
+    // 映射是纯函数，按 brief 缓存，避免每次重组重算一遍侧别表。
+    val briefView = remember(state.brief) { mapBriefToView(state.brief) }
+    // P3-19 预算标记位：随 snapshot 刷新派生；未超限（含空 / 退化快照）为 null，HUD 静默不出行。
+    // 派生结果按快照缓存：上报投影与 marker 装配不依赖手势 / 配色，避免每次重组重算一遍。
+    val budgetMarker = remember(state.snapshot) {
+        BudgetMarkerWire.marker(CrossingBudgetReporter.report(state.snapshot))
+    }
+
+    // P2-10 点选装配：每次 load 重新装配独立实例，不缓存控制器；坏件 / 空 armies 由
+    // 装配兜底链回落降级战场，异常不抛到 UI。
+    val onPickCampaign: (String) -> Unit = { key ->
+        val next = CampaignShellAssets.repository().load(key, ownSideId = null)
+        host = next
+        state.resetForCampaign(next)
+        state.pickerOpen = false
+    }
+
+    // GOTY-46 军令面板回调：命令裁决交控制器只读入口，回执文案由 CommandPanelWire 投影；
+    // 每次命令后只刷新快照，不推进回合、不写 history / overrides / feedbackCues / 结算态。
+    val onFireCommand: (String) -> String = { targetId ->
+        val outcome = host.issueFireAttack(targetId)
+        state.snapshot = host.snapshot()
+        CommandPanelWire.fireOutcomeText(outcome)
+    }
+    val onDiplomacyCommand: (String, Boolean) -> String = { sideId, allied ->
+        val command = if (allied) {
+            DiplomacySystem.DiplomacyCommand.BreakAlliance(host.ownSideId, sideId)
+        } else {
+            DiplomacySystem.DiplomacyCommand.FormAlliance(host.ownSideId, sideId)
+        }
+        val outcome = host.issueDiplomacyCommand(command)
+        state.snapshot = host.snapshot()
+        CommandPanelWire.diplomacyOutcomeText(outcome)
+    }
+    val scoutCostPreview: (String, Int) -> String = { scoutId, intensity ->
+        CommandPanelWire.costText(host.scoutCostFor(scoutId, intensity), intensity)
+    }
+    val probePreview: (String, String) -> String = { scoutId, enemyId ->
+        CommandPanelWire.contactText(
+            contact = host.probeEnemy(scoutId, enemyId),
+            radiusCells = host.scoutVisionRadiusCellsFor(scoutId),
+        )
+    }
+    val visionPreview: (String) -> String = { scoutId ->
+        val cells = host.scoutVisionRadiusCellsFor(scoutId)
+        if (cells == null) "视野信息缺失" else "侦察视野 $cells 格"
+    }
+
+    // P3-16 选子 / 详情卡打开回调：先写 detailFor 选中态；id 非空才发引导事件，
+    // 观测取当前快照与本军意图是否已定；事件口径归状态机，乱序 / 重复由机器幂等收口。
+    val onCorpsPicked: (String?) -> Unit = { id ->
+        state.detailFor = id
+        if (id != null) {
+            val intentSet = state.overrides[id] != null ||
+                state.snapshot.corps.firstOrNull { it.id == id }?.intent != null
+            val observation = GuidanceWire.observation(state.snapshot, intentSet)
+            state.guidance = state.guidance.advance(GuidanceEvent.PIECE_SELECTED, observation)
+            state.guidance = state.guidance.advance(GuidanceEvent.DETAIL_CARD_OPENED, observation)
+        }
+    }
 
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .pointerInput(host) {
-                detectTapGestures { /* 预留棋盘点选：点棋子展开意图面板 */ }
-            },
+        modifier = modifier.fillMaxSize(),
     ) {
         // 回合切换过渡：Crossfade 以透明度跟随回合状态做淡入淡出（动画跟随状态，幂等）。
         // 旧快照在弹簧期间短暂保留，新快照落位后即替换；不等待动画结束再推进，故不会出现
         // 「动画未结束就进入下一回合」的错位。弹簧角色见 [SpringRole.TURN_CROSSFADE]。
         Crossfade(
-            targetState = snapshot.turn,
+            targetState = state.snapshot.turn,
             animationSpec = springFor(SpringRole.TURN_CROSSFADE),
             label = "turn-crossfade",
         ) { _ ->
             MapCanvas(
                 host = host,
-                snapshot = snapshot,
+                snapshot = state.snapshot,
+                onPickCorps = onCorpsPicked,
                 modifier = Modifier.fillMaxSize(),
             )
         }
 
         // 空数据兜底：军队为空时居中写明提示，画布不留白。
-        if (snapshot.corps.isEmpty()) {
+        if (state.snapshot.corps.isEmpty()) {
             Column(
                 modifier = Modifier.align(Alignment.Center),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 BasicText(
-                    text = "暂无可用推演军队",
+                    text = stringResource(R.string.crossing_empty_army),
                     style = TextStyle(
                         color = Color(CrossingTokens.textPrimary),
                         fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
                 Spacer(Modifier.height(6.dp))
                 BasicText(
-                    text = host.warnings.firstOrNull() ?: "战役数据缺失，已按兜底战场渲染",
+                    text = host.warnings.firstOrNull() ?: stringResource(R.string.crossing_brief_missing),
                     style = TextStyle(
                         color = Color(CrossingTokens.textSecondary),
                         fontSize = 11.sp,
@@ -157,13 +358,13 @@ fun CrossingCampaignShell(
         }
 
         // 全域盲区兜底：军队在册但全部未观测 → 画布不留白，给一条可读提示条。
-        if (snapshot.corps.isNotEmpty() && snapshot.corps.all { !it.observed }) {
+        if (state.snapshot.corps.isNotEmpty() && state.snapshot.corps.all { !it.observed }) {
             BasicText(
-                text = "全域盲区：当面之敌均未侦察到，方位不明",
+                text = stringResource(R.string.crossing_all_blind),
                 style = TextStyle(
                     color = Color(CrossingTokens.textSecondary),
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
                 modifier = Modifier
                     .align(Alignment.TopCenter)
@@ -180,26 +381,26 @@ fun CrossingCampaignShell(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BasicText(
-                    text = host.definition.title.ifBlank { "推演战场" },
+                    text = briefView.title ?: stringResource(R.string.crossing_brief_default),
                     style = TextStyle(
                         color = Color(CrossingTokens.textPrimary),
                         fontSize = 20.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                     ),
                 )
                 Spacer(Modifier.width(10.dp))
                 BasicText(
-                    text = host.definition.era,
+                    text = briefBlank(briefView.era),
                     style = TextStyle(
                         color = Color(CrossingTokens.textSecondary),
                         fontSize = 12.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
                 if (host.degraded) {
                     Spacer(Modifier.width(10.dp))
                     BasicText(
-                        text = "演示降级",
+                        text = stringResource(R.string.crossing_demo_degraded),
                         style = TextStyle(
                             color = Color(CrossingTokens.textAccent),
                             fontSize = 11.sp,
@@ -209,12 +410,50 @@ fun CrossingCampaignShell(
             }
             Spacer(Modifier.height(4.dp))
             BasicText(
-                text = "回合 ${snapshot.turn} / ${host.definition.duration}",
+                text = stringResource(R.string.crossing_turn_progress, state.snapshot.turn, host.definition.duration),
                 style = TextStyle(
                     color = Color(CrossingTokens.brandGold),
                     fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
+            )
+            // P3-19 预算超限只读标记：独立成行的极小号文本，不挂毛玻璃条、不加动画循环；
+            // 标记为 null（未超限）时整行不出现，不占位、不显示安抚句。
+            if (budgetMarker != null) {
+                Spacer(Modifier.height(2.dp))
+                BasicText(
+                    text = budgetMarker.line,
+                    style = TextStyle(
+                        color = Color(CrossingTokens.textSecondary),
+                        fontSize = 10.sp,
+                        fontFamily = InkFonts.composeFamily,
+                    ),
+                )
+            }
+        }
+
+        // 势力图例：右上角小列，色点与散点 [pieceColor] 同源；不叠磨砂底，避免压住军图线条。
+        FactionLegend(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = 16.dp, end = 16.dp),
+        )
+
+        // P3-16 引导浮层：HUD 只读层，仅在状态机 showPrompt 时挂；不阻塞主操作，与 FeedbackCueStrip
+        // 并列不互遮。简报 / 选仗目录 / 详情卡 / 结算弹层在本层之后声明，自动盖在浮层之上。
+        if (state.guidance.showPrompt) {
+            GuidanceHud(
+                step = state.guidance.step,
+                onConfirm = {
+                    state.guidance = state.guidance.advance(
+                        GuidanceEvent.CONTACT_OBSERVED,
+                        GuidanceWire.observation(state.snapshot, state.overrides.isNotEmpty()),
+                    )
+                },
+                onDismiss = { state.guidance = state.guidance.advance(GuidanceEvent.DISMISS) },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 92.dp),
             )
         }
 
@@ -225,42 +464,84 @@ fun CrossingCampaignShell(
                 .fillMaxWidth()
                 .padding(12.dp),
         ) {
-            EventLog(snapshot.events)
+            EventLog(state.snapshot.events)
+            FeedbackCueStrip(state.feedbackCues)
             Spacer(Modifier.height(8.dp))
             CorpsRoster(
-                snapshot = snapshot,
-                overrides = overrides,
-                onPickIntent = { id, intent -> overrides = overrides + (id to intent) },
+                host = host,
+                snapshot = state.snapshot,
+                overrides = state.overrides,
+                weatherCondition = host.definition.weather?.condition,
+                projection = host.projection,
+                onPickIntent = { id, intent ->
+                    state.overrides = state.overrides + (id to intent)
+                    // P3-16 下令事件：意图已定，观测透传当前快照。
+                    state.guidance = state.guidance.advance(
+                        GuidanceEvent.ORDER_ISSUED,
+                        GuidanceWire.observation(state.snapshot, intentSet = true),
+                    )
+                },
             )
             Spacer(Modifier.height(8.dp))
             ControlRow(
-                autoPlay = autoPlay,
-                finished = snapshot.status != io.legado.app.ui.map.crossing.model.BattleStatus.ONGOING,
+                autoPlay = state.autoPlay,
+                finished = state.snapshot.status != io.legado.app.ui.map.crossing.model.BattleStatus.ONGOING,
                 canSave = entry.canSave,
                 canCompare = entry.canCompare,
-                archivedCount = archived.size,
+                archivedCount = state.archived.size,
+                onOpenSettlement = { state.settlementDismissed = false },
+                onOpenPicker = { state.pickerOpen = true },
+                onOpenCommands = { state.autoPlay = false; state.commandOpen = true },
+                onPickCampaign = onPickCampaign,
                 onNext = {
-                    snapshot = host.step(overrides)
-                    overrides = emptyMap()
-                    history = history + snapshot
+                    val prev = state.history.lastOrNull()
+                    val next = host.step(state.overrides)
+                    val advanceObservation = GuidanceWire.observation(next, state.overrides.isNotEmpty())
+                    state.feedbackCues = feedbackCuesForAdvance(state.history, next)
+                    state.snapshot = next
+                    state.overrides = emptyMap()
+                    state.history = state.history.append(next)
+                    // P3-16 推进事件：观测取新快照与本回合下令口径；既有 cue 覆写 / BGM 喂入 / 触感链不互删。
+                    state.guidance = state.guidance.advance(GuidanceEvent.ROUND_ADVANCED, advanceObservation)
+                    // P1-5 阶段喂入：新快照交控制器裁决（分流委托分类器既有口径，壳层不反推胜败）。
+                    BgmController.checkSnapshotPhase(next, host.ownSideId)
+                    // P2-12 推演反馈音：cue 逐条映射既有键，null 静音；闸门 / 去抖沿用既有播放链。
+                    playAdvanceCues(prev, state.feedbackCues, next)
+                    // 卡13 触感挂载：同源 cue 链，与自动推进点同口径。
+                    emitCueHaptics(
+                        cues = state.feedbackCues,
+                        gate = hapticGate,
+                        mode = SfxPlaybackEntry.currentMode(),
+                        ringer = SfxPlaybackEntry.ringerMode(),
+                        dispatch = hapticDispatcher::dispatch,
+                    )
                 },
-                onToggleAuto = { autoPlay = !autoPlay },
+                onToggleAuto = { state.autoPlay = !state.autoPlay },
                 onReset = {
-                    host = CampaignController.demo()
-                    snapshot = host.snapshot()
-                    overrides = emptyMap()
-                    autoPlay = false
-                    history = listOf(host.snapshot())
-                    compareSession = null
+                    // 重置按当前战役定义重新装配：沿用选仗目录同一仓库通路（CampaignShellAssets.repository），
+                    // 不再写死内置演示，避免选仗后重置退回演示战役；资产缺失 / 解析失败由仓库兜底链回落降级战场。
+                    val campaignKey = host.definition.id
+                    val next = CampaignShellAssets.repository().load(campaignKey, ownSideId = null)
+                    host = next
+                    state.resetForCampaign(next)
                 },
-                onSaveBranch = { archived = archived + host.saveBranch() },
+                onSaveBranch = {
+                    state.archived = state.archived + host.saveBranch()
+                    // 卡13 存档成功触感：saveBranch 为内存深拷贝无失败分支，按成功回执口径评估。
+                    hapticGate.evaluate(
+                        HapticEvent.SAVE_OK,
+                        SfxPlaybackEntry.currentMode(),
+                        SfxPlaybackEntry.ringerMode(),
+                        saveSucceeded = true,
+                    )?.let(hapticDispatcher::dispatch)
+                },
                 onCompare = {
                     // 打开对比即暂停自动推演：对照线是装配时刻的冻结快照，后台继续推进会让
                     // 活控制器与对照线漂移；关闭面板后用户可再手动续推。
-                    autoPlay = false
-                    val replay = archived.lastOrNull()?.let { replayBranchLine(it) }
-                    compareSession = BranchCompareAssembly.prepare(
-                        current = history,
+                    state.autoPlay = false
+                    val replay = state.archived.lastOrNull()?.let { replayBranchLine(it) }
+                    state.compareSession = BranchCompareAssembly.prepare(
+                        current = state.history,
                         archived = replay?.first,
                         warningsLeft = host.warnings,
                         warningsRight = replay?.second,
@@ -269,35 +550,237 @@ fun CrossingCampaignShell(
             )
         }
 
+        // M2 史载基线：按战役身份经仓库做无头确定性回放。回放要跑满战役回合，放在组合期同步算
+        // 会在对比面板未开时也阻塞首帧；改为后台线程计算、协程回写状态。键只看战役 id，换仗才
+        // 重算；算完前 baseline 为 null，注记走原「无史实基线」提示句，算完自动刷新。换仗瞬间
+        // 先清回 null，避免上一场基线在新结果落地前透出；协程取消时不回写结果，也不留脏值。
+        val baselineLine by produceState<List<TurnSnapshot>?>(initialValue = null, host.definition.id) {
+            value = null
+            val result = withContext(Dispatchers.Default) {
+                HistoryBaselineFactory.build(CampaignShellAssets.repository(), host.definition.id)
+            }
+            value = result
+        }
+
         // B10 对比面板覆盖层：会话非空时双栏并看；关闭只清会话态，不回写活控制器与存档列表。
-        compareSession?.let { session ->
+        state.compareSession?.let { session ->
             BranchCompareShell(
                 session = session,
-                onClose = { compareSession = null },
+                onClose = { state.compareSession = null },
+                modifier = Modifier.fillMaxSize(),
+                baseline = baselineLine,
+            )
+        }
+
+        // GOTY-26 开场简报弹层：首帧入场展示双方兵力 / 胜利条件 / 地形天候；关闭前不进入自动推演。
+        if (state.briefOpen) {
+            BriefOverlay(
+                brief = state.brief,
+                onClose = { state.briefOpen = false },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
+        // P2-10 选仗目录覆盖层：清单条目点选后装配新战役替换宿主；关闭只清面板态。
+        if (state.pickerOpen) {
+            CampaignPickerOverlay(
+                entries = state.campaignEntries,
+                onPick = onPickCampaign,
+                onClose = { state.pickerOpen = false },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
+        // GOTY-46 军令面板覆盖层：火攻 / 缔盟背盟 / 侦察探测；候选集只读投影自当前快照与静态定义。
+        if (state.commandOpen) {
+            CommandPanelOverlay(
+                fireTargets = CommandPanelWire.fireTargets(
+                    snapshot = state.snapshot,
+                    ownSideId = host.ownSideId,
+                    sides = host.definition.sides,
+                ),
+                diplomacyOptions = CommandPanelWire.diplomacyOptions(
+                    sides = host.definition.sides,
+                    ownSideId = host.ownSideId,
+                    alliedSideIds = host.diplomacyAlliesView,
+                ),
+                scoutCorps = CommandPanelWire.scoutCorps(
+                    snapshot = state.snapshot,
+                    ownSideId = host.ownSideId,
+                ),
+                probeTargets = CommandPanelWire.probeTargets(
+                    snapshot = state.snapshot,
+                    ownSideId = host.ownSideId,
+                    sides = host.definition.sides,
+                ),
+                onFire = onFireCommand,
+                onDiplomacy = onDiplomacyCommand,
+                scoutCostFor = scoutCostPreview,
+                probeFor = probePreview,
+                visionFor = visionPreview,
+                onClose = { state.commandOpen = false },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
+        // P1-6 棋子详情卡：点选棋子弹出；选中态独立于名册长按意图面板（paletteFor），两套互不覆盖。
+        state.detailFor?.let { id ->
+            state.snapshot.corps.firstOrNull { it.id == id }?.let { selected ->
+                CorpsDetailCard(
+                    corps = selected,
+                    onDismiss = { state.detailFor = null },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(12.dp),
+                )
+            }
+        }
+
+        // P1-7 战后结算弹层：终局态升起，读 history 快照链 + 控制器只读进度投影；关闭只收回本层。
+        if (state.snapshot.status != io.legado.app.ui.map.crossing.model.BattleStatus.ONGOING && !state.settlementDismissed) {
+            SettlementOverlay(
+                snapshots = state.history,
+                ownSideId = host.ownSideId,
+                projection = host.victoryProgressNow(),
+                onClose = { state.settlementDismissed = true },
                 modifier = Modifier.fillMaxSize(),
             )
         }
     }
 }
 
-// ── B10 分支并列对比：双快照并排回放 + 逐回合差异标注 ──────────
+// ── B10 推进点接线（纯 JVM 桥，表驱动单测覆盖） ──────────────────
 
-/** 对比栏渲染态（纯 JVM 判定，供单测锁定；Composable 只按此态分支渲染）。 */
-internal enum class CompareRender { PLACEHOLDER, EMPTY_NOTE, ROWS }
+/**
+ * GOTY-33 推进点接线：以历史线末份快照为 prev、新快照为 current，算本回合反馈提示。
+ * 纯函数，不读 Compose 状态、不改入参；历史为空（首帧 / 重置后首步）时 prev 为 null，
+ * [FeedbackCues.cues] 回落空列表不抛。两处推进点（自动 / 手动下一步）共用本口径。
+ */
+internal fun feedbackCuesForAdvance(
+    history: List<TurnSnapshot>,
+    current: TurnSnapshot?,
+): List<FeedbackCues.FeedbackCue> = FeedbackCues.cues(history.lastOrNull(), current)
 
-/** 快照 → 栏内渲染态：null 占位卡 / 空军队空注 / 否则逐军行。纯函数，不读 Compose 状态。 */
-internal fun compareRenderMode(snapshot: TurnSnapshot?): CompareRender = when {
-    snapshot == null -> CompareRender.PLACEHOLDER
-    snapshot.corps.isEmpty() -> CompareRender.EMPTY_NOTE
-    else -> CompareRender.ROWS
+/**
+ * P2-12 推进点播放：cue 列表 + 终局边沿逐条映射可播键；null 键不触发。
+ * 三态 / 铃声态 / 音量 / 连点去抖全部在既有 SfxPlaybackEntry → InkSoundPool 链内裁决，
+ * 本函数不另写闸门、不手写时间窗；缺资产由播放层静默 no-op。
+ *
+ * 终局音只在「进行中 → 终局」那一边沿触发一次：终局后再点下一步控制器回吐同一快照，
+ * 由 prev 已终局的状态挡住重复重播，与 BGM finale 边沿口径对齐。
+ *
+ * @param prev 上一回合快照（history 末份）；首帧 / 重置后首步为 null。
+ * @param cues 本回合反馈提示（[feedbackCuesForAdvance] 产出）。
+ * @param next 新快照。
+ */
+internal fun playAdvanceCues(
+    prev: TurnSnapshot?,
+    cues: List<FeedbackCues.FeedbackCue>,
+    next: TurnSnapshot?,
+) {
+    CuePlaybackPlan.keys(cues).forEach { SfxPlaybackEntry.trigger(it) }
+    val prevTerminal = prev != null && prev.status != io.legado.app.ui.map.crossing.model.BattleStatus.ONGOING
+    val nextTerminal = next != null && next.status != io.legado.app.ui.map.crossing.model.BattleStatus.ONGOING
+    if (!prevTerminal && nextTerminal) {
+        CuePlaybackPlan.terminalKey(next)?.let { SfxPlaybackEntry.trigger(it) }
+    }
 }
 
 /**
- * 回合下标钳制纯函数：线长异步由 0 变非 0 时下标不得越界；maxTurns=0 时回落到 0，
- * 区间不反转（下限 [coerceAtLeast] 0）。壳层步进与读取共用本函数，口径只此一处。
+ * 卡13 触感分发桥（纯 JVM）：cue 逐条经 [HapticCues.eventForCue] 适配事件，命中则交 [HapticGate]
+ * 按当前三态 / 铃态裁决，非 null 档位经 [dispatch] 回调落 View 级触感；贴不上的 cue 静默跳过。
+ * 闸门拦截 / 终局单次全部在 [HapticGate]，本函数不另写闸门、不触 Android API。
+ *
+ * @param cues 本回合反馈提示（[feedbackCuesForAdvance] 产出）。
+ * @param gate 会话级触感闸门（壳层 remember(host) 持有，换局即重建）。
+ * @param mode 当前三态（[SfxPlaybackEntry.currentMode]）。
+ * @param ringer 当前系统铃声态（[SfxPlaybackEntry.ringerMode]）。
+ * @param dispatch 档位分发回调（壳层接 View.performHapticFeedback）。
  */
-internal fun compareClampedIndex(raw: Int, maxTurns: Int): Int =
-    raw.coerceIn(0, (maxTurns - 1).coerceAtLeast(0))
+internal fun emitCueHaptics(
+    cues: List<FeedbackCues.FeedbackCue>,
+    gate: HapticGate,
+    mode: SfxMode,
+    ringer: SfxRingerMode,
+    dispatch: (HapticKind) -> Unit,
+) {
+    cues.forEach { cue ->
+        val event = HapticCues.eventForCue(cue) ?: return@forEach
+        gate.evaluate(event, mode, ringer)?.let(dispatch)
+    }
+}
+
+/**
+ * 触感档位 → 系统触感常数：四档互斥，重触走长按、轻触走滴答、存档走虚拟键确认、终局走上下文收束。
+ * 常数选择属真机复测项（规格未定）；全为 API 23 及以下既有常数，minSdk 26 无版本门槛、免 VIBRATE 权限。
+ */
+private fun hapticFeedbackConstant(kind: HapticKind): Int = when (kind) {
+    HapticKind.COMBAT_HEAVY -> HapticFeedbackConstants.LONG_PRESS
+    HapticKind.LOSS_ROUT -> HapticFeedbackConstants.CLOCK_TICK
+    HapticKind.SAVE_OK -> HapticFeedbackConstants.VIRTUAL_KEY
+    HapticKind.FINALE -> HapticFeedbackConstants.CONTEXT_CLICK
+}
+
+// ── GOTY-26 开场简报：投影展示态映射 + 自动推演门控（纯 JVM，表驱动单测覆盖） ──
+
+/** 简报侧别展示态：兵力 / 军数取自 [CampaignBrief.SideBrief]；name 为 null 表示阵营名缺失。 */
+internal data class BriefSideView(
+    val sideId: String,
+    val name: String?,
+    val strength: Double,
+    val armyCount: Int,
+)
+
+/** 简报弹层展示态：缺项一律置 null，弹层按 [BRIEF_PLACEHOLDER] 留白，不编假文案。 */
+internal data class BriefView(
+    val title: String?,
+    val era: String?,
+    val context: String?,
+    val sides: List<BriefSideView>,
+    val victoryText: String?,
+    val maxTurns: Int?,
+    val focusLabel: String?,
+    val weatherLabel: String?,
+    val ridgeCount: Int,
+    val riverCount: Int,
+    val missing: List<String>,
+)
+
+/** 缺项统一占位灰字：标题 / 年代 / 天候等空白槽位只出「—」，不补默认数字或文案。 */
+internal const val BRIEF_PLACEHOLDER = "—"
+
+/** 投影结果 → 弹层展示态纯映射：只读入参、不回写；同一份结果两次映射逐字相等。 */
+internal fun mapBriefToView(brief: CampaignBrief.CampaignBriefResult): BriefView = BriefView(
+    title = brief.title,
+    era = brief.era,
+    context = brief.context,
+    sides = brief.sides.map { side ->
+        BriefSideView(
+            sideId = side.sideId,
+            name = side.name,
+            strength = side.initialStrength,
+            armyCount = side.armyCount,
+        )
+    },
+    victoryText = brief.victory?.text,
+    maxTurns = brief.maxTurns,
+    focusLabel = brief.terrain.focusLabel,
+    weatherLabel = brief.terrain.weatherLabel,
+    ridgeCount = brief.terrain.ridgeCount,
+    riverCount = brief.terrain.riverCount,
+    missing = brief.missing,
+)
+
+/** 空标量 → 占位灰字：null / 空白串统一回落 [BRIEF_PLACEHOLDER]，不留空白槽。 */
+internal fun briefBlank(value: String?): String =
+    value?.takeIf { it.isNotBlank() } ?: BRIEF_PLACEHOLDER
+
+/**
+ * 自动推演门控：弹层存续期间不进入自动推演；关闭后门控解除，按 [autoPlay] 原口径。
+ * 手动下一步不受本门控约束（规格仅约束自动推进）。
+ */
+internal fun autoAdvanceAllowed(briefOpen: Boolean, autoPlay: Boolean): Boolean =
+    !briefOpen && autoPlay
 
 /**
  * 把存档分支重放成快照线：在一次性新建的控制器上恢复存档再跑到底，
@@ -311,299 +794,44 @@ private fun replayBranchLine(branch: BranchSnapshot): Pair<List<TurnSnapshot>, L
     return line to ctl.warnings
 }
 
-/**
- * 分支并列对比壳：按装配态 [CompareSession] 穷举渲染（§五「开一个分支跑到底，跟原历史线对比」）。
- *
- * 纯展示子组件：不持有引擎状态、不回写控制器；双栏共用同一回合下标，任一栏步进两栏同步。
- * 三态空态（无存档 / 存档失效 / 两线一致）各自出可读卡片，不留白屏、不崩。
- */
-@Composable
-fun BranchCompareShell(
-    session: CompareSession,
-    onClose: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier
-            .background(Color(CrossingTokens.bgPage).copy(alpha = 0.96f))
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            BasicText(
-                text = "分支并列对比",
-                style = TextStyle(
-                    color = Color(CrossingTokens.textPrimary),
-                    fontSize = 16.sp,
-                    fontFamily = FontFamily.Serif,
-                ),
-            )
-            Spacer(Modifier.weight(1f))
-            ShellButton("退出对比", enabled = true, onClick = onClose)
-        }
-
-        when (session) {
-            is CompareSession.NeedArchive -> CompareSessionCard(
-                title = "仅存当前一线，尚无分支存档可对照",
-                body = "推演途中先「存档分支」，再与历史线并看；已存 ${session.archivedCount} 条，本线 ${session.currentTurns} 回合",
-            )
-            is CompareSession.Invalidated -> CompareSessionCard(
-                title = session.reason,
-                body = "该分支已不可用，可重置战局后另存新档",
-            )
-            is CompareSession.Ready -> ReadyCompareBody(session)
-        }
-    }
-}
-
-@Composable
-private fun ReadyCompareBody(session: CompareSession.Ready) {
-    val safeLeft = session.left
-    val safeRight = session.right
-    val maxTurns = maxOf(safeLeft.size, safeRight.size)
-    var rawIndex by remember { mutableStateOf(0) }
-    val turnIndex = compareClampedIndex(rawIndex, maxTurns)
-
-    val leftSnap = safeLeft.getOrNull(turnIndex)
-    val rightSnap = safeRight.getOrNull(turnIndex)
-    val diff = remember(turnIndex, safeLeft, safeRight) {
-        SnapshotDiff.diff(leftSnap, rightSnap, session.warningsLeft, session.warningsRight)
-    }
-
-    if (session.identical) {
-        BasicText(
-            text = "两线推演一致，未见分歧",
-            style = TextStyle(
-                color = Color(CrossingTokens.brandGold),
-                fontSize = 13.sp,
-                fontFamily = FontFamily.Serif,
-            ),
-        )
-    }
-
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        CompareColumn(
-            title = "本线",
-            snapshot = leftSnap,
-            warnings = session.warningsLeft,
-            status = diff.statusLeft,
-            winner = diff.winnerLeft,
-            diffMap = diff.corps.associateBy { it.corpsId },
-            turnIndex = turnIndex,
-            maxTurns = maxTurns,
-            onStep = { delta -> rawIndex = compareClampedIndex(rawIndex + delta, maxTurns) },
-            modifier = Modifier.weight(1f),
-        )
-        CompareColumn(
-            title = "分支线",
-            snapshot = rightSnap,
-            warnings = session.warningsRight,
-            status = diff.statusRight,
-            winner = diff.winnerRight,
-            diffMap = diff.corps.associateBy { it.corpsId },
-            turnIndex = turnIndex,
-            maxTurns = maxTurns,
-            onStep = { delta -> rawIndex = compareClampedIndex(rawIndex + delta, maxTurns) },
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-@Composable
-private fun CompareSessionCard(title: String, body: String) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Color(CrossingTokens.bgSurface).copy(alpha = 0.6f))
-            .border(1.dp, Color(CrossingTokens.colorDivider), RoundedCornerShape(10.dp))
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        BasicText(
-            text = title,
-            style = TextStyle(
-                color = Color(CrossingTokens.textSecondary),
-                fontSize = 13.sp,
-                fontFamily = FontFamily.Serif,
-            ),
-        )
-        BasicText(
-            text = body,
-            style = TextStyle(color = Color(CrossingTokens.textTertiary), fontSize = 11.sp),
-        )
-    }
-}
-
-@Composable
-private fun CompareColumn(
-    title: String,
-    snapshot: TurnSnapshot?,
-    warnings: List<String>?,
-    status: io.legado.app.ui.map.crossing.model.BattleStatus?,
-    winner: String?,
-    diffMap: Map<String, CorpsDiff>,
-    turnIndex: Int,
-    maxTurns: Int,
-    onStep: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            BasicText(
-                text = title,
-                style = TextStyle(
-                    color = Color(CrossingTokens.textPrimary),
-                    fontSize = 15.sp,
-                    fontFamily = FontFamily.Serif,
-                ),
-            )
-            Spacer(Modifier.width(8.dp))
-            BasicText(
-                text = if (snapshot != null) "回合 ${snapshot.turn}" else "— / ${maxTurns.coerceAtLeast(1)}",
-                style = TextStyle(color = Color(CrossingTokens.brandGold), fontSize = 12.sp),
-            )
-            Spacer(Modifier.weight(1f))
-            ShellButton("上一回合", enabled = turnIndex > 0, onClick = { onStep(-1) })
-            Spacer(Modifier.width(6.dp))
-            ShellButton("下一回合", enabled = maxTurns > 0 && turnIndex < maxTurns - 1, onClick = { onStep(1) })
-        }
-
-        // 告警行：台账为 null（旧档 / 降级装配未收集）显式写「未知」，不留空、不臆造空告警。
-        BasicText(
-            text = warnings?.let { "告警：" + (if (it.isEmpty()) "无" else it.take(2).joinToString("、")) } ?: "告警：未知",
-            style = TextStyle(color = Color(CrossingTokens.textTertiary), fontSize = 11.sp),
-        )
-        // 战况行：档位 / 胜负归属随快照下发；缺侧占位时不臆造胜负。
-        BasicText(
-            text = "战况 ${status?.label() ?: "未知"}｜胜负 ${winner ?: "未定"}",
-            style = TextStyle(color = Color(CrossingTokens.textTertiary), fontSize = 11.sp),
-        )
-
-        when (compareRenderMode(snapshot)) {
-            CompareRender.PLACEHOLDER -> ComparePlaceholderCard()
-            CompareRender.EMPTY_NOTE -> CompareEmptyNote()
-            CompareRender.ROWS -> snapshot!!.corps.take(6).forEach { view ->
-                CompareCorpsRow(view, diffMap[view.id])
-            }
-        }
-
-        // 事件行：本侧最近两条；空事件明示「事件：无」，不留白。
-        val sideEvents = snapshot?.events.orEmpty().takeLast(2)
-        if (sideEvents.isEmpty()) {
-            BasicText(
-                text = "事件：无",
-                style = TextStyle(color = Color(CrossingTokens.textTertiary), fontSize = 11.sp),
-            )
-        } else {
-            sideEvents.forEach { entry ->
-                BasicText(
-                    text = "· ${entry.text}",
-                    style = TextStyle(
-                        color = Color(CrossingTokens.textSecondary),
-                        fontSize = 11.sp,
-                        fontFamily = FontFamily.Serif,
-                    ),
-                )
-            }
-        }
-    }
-}
-
-/** 空侧占位卡：绢帛茶玻面 + 细分隔线圆角，文案明示「该分支未推进」，不崩不白屏。 */
-@Composable
-private fun ComparePlaceholderCard(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(Color(CrossingTokens.bgSurface).copy(alpha = 0.6f))
-            .border(1.dp, Color(CrossingTokens.colorDivider), RoundedCornerShape(10.dp))
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        BasicText(
-            text = "该分支未推进",
-            style = TextStyle(
-                color = Color(CrossingTokens.textSecondary),
-                fontSize = 13.sp,
-                fontFamily = FontFamily.Serif,
-            ),
-        )
-        BasicText(
-            text = "本回合无快照，等待该线推演后再对照",
-            style = TextStyle(color = Color(CrossingTokens.textTertiary), fontSize = 11.sp),
-        )
-    }
-}
-
-@Composable
-private fun CompareEmptyNote() {
-    BasicText(
-        text = "本回合无可视军队",
-        style = TextStyle(
-            color = Color(CrossingTokens.textTertiary),
-            fontSize = 12.sp,
-            fontFamily = FontFamily.Serif,
-        ),
-    )
-}
-
-@Composable
-private fun CompareCorpsRow(view: CorpsView, diff: CorpsDiff?) {
-    val highlighted = diff?.different == true
-    // 差异高亮走 spring 淡入（禁固定 delay 硬切）：alpha 随弹簧逼近目标值，快速连点不跳帧。
-    val highlightAlpha by animateFloatAsState(
-        targetValue = if (highlighted) 1f else 0f,
-        animationSpec = springFor(SpringRole.REVEAL_HIGHLIGHT),
-        label = "compare-row-highlight",
-    )
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(
-                width = 1.dp,
-                color = Color(CrossingTokens.brandGold).copy(alpha = 0.35f + 0.65f * highlightAlpha),
-                shape = RoundedCornerShape(8.dp),
-            )
-            .padding(horizontal = 8.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        BasicText(
-            text = view.name,
-            style = TextStyle(
-                color = pieceColor(view.role),
-                fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
-            ),
-            modifier = Modifier.width(64.dp),
-        )
-        BasicText(
-            text = "兵力 ${view.strength.round1()}｜${view.morale.label()}",
-            style = TextStyle(color = Color(CrossingTokens.textSecondary), fontSize = 11.sp),
-            modifier = Modifier.weight(1f),
-        )
-        if (highlighted) {
-            BasicText(
-                text = diff!!.fields.joinToString("·") { it.label },
-                style = TextStyle(color = Color(CrossingTokens.brandGold), fontSize = 11.sp),
-                modifier = Modifier.alpha(highlightAlpha),
-            )
-        }
-    }
-}
-
 // ── 军图绘制 ─────────────────────────────────────────────────
 
 @Composable
 private fun MapCanvas(
     host: CampaignController,
     snapshot: TurnSnapshot,
+    onPickCorps: (String?) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val projection = host.projection
     val map = host.map
     val raster = host.raster
+
+    // 地形类别在战役期内静态：按宿主缓存每格 kind，帧内只查表，不再逐格 kindAt 重复纯算。
+    val terrainKinds = remember(host) {
+        Array(raster.height) { row ->
+            Array(raster.width) { col ->
+                map.kindAt(io.legado.app.ui.map.crossing.model.Cell(col, row))
+            }
+        }
+    }
+    // 盲区文案 Paint 复用：字族 / 对齐固定复用；字号 / 颜色每帧按当前密度与透明度刷新。
+    val blindPaint = remember {
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = InkFonts.viewTypeface
+            textAlign = Paint.Align.CENTER
+        }
+    }
+    // 路线航点缓存：快照内 route 静态，先按军过滤 NaN 航点（剔除口径与原逐帧 mapNotNull 一致）；
+    // 帧内只把缓存航点投影到当前尺寸，不再逐帧建 List<Offset>。像素坐标不进缓存，尺寸变化时
+    // 投影随帧重算，不会错位；中段 NaN 航点剔除后仍与邻格有效航点相连，断连语义不变。
+    val routeWaypoints = remember(snapshot) {
+        snapshot.corps
+            .filter { it.alive && it.observed }
+            .associate { corps ->
+                corps.id to corps.route.filterNot { it.lat.isNaN() || it.lng.isNaN() }
+            }
+    }
 
     // 盲区显隐弹簧：任一部队进入 / 离开盲区状态时，透明度随 REVEAL_HIGHLIGHT 弹簧逼近目标值；
     // 禁固定 delay 硬切（与对比行高亮同一口径，弹簧角色取自既有 SpringRole 表，不另设数值）。
@@ -614,23 +842,48 @@ private fun MapCanvas(
         label = "blind-zone-reveal",
     )
 
-    Canvas(modifier = modifier) {
+    Canvas(
+        modifier = modifier.pointerInput(projection, snapshot) {
+            detectTapGestures { pos ->
+                // 像素 → 格 → geo 反投影；命中判定在纯函数层走米制距离，不做像素比较。
+                val geo = offsetToGeo(pos.x, pos.y, minOf(size.width, size.height).toFloat(), projection)
+                val pick = geo?.let {
+                    pickCorps(it, snapshot.corps, projection, PICK_RADIUS_CELLS * projection.cellSizeMeters)
+                }
+                onPickCorps(pick?.corps?.id)
+            }
+        },
+    ) {
         val n = projection.gridN
         val step = size.minDimension / n
 
-        // 绢帛底。
-        drawRect(Color(CrossingTokens.bgPage))
+        // 绢帛底：程序化经纬 + 定点噪点 + 轻微色差（MapSilkWeave，不叠大图）。
+        // MapSilkWeave 内函数是 DrawScope 成员扩展：分发接收者 MapSilkWeave 须为隐式接收者，
+        // 用 with 提供；扩展接收者即外层 Canvas 的 DrawScope（this@DrawScope）。
+        with(MapSilkWeave) {
+            drawLightSilkBase()
+        }
 
         // 地形高程栅格：按地形类别落 token 浅色层，不引入地貌数据色。
         for (row in 0 until raster.height) {
             for (col in 0 until raster.width) {
-                val kind = map.kindAt(io.legado.app.ui.map.crossing.model.Cell(col, row))
+                val kind = terrainKinds[row][col]
                 val shade = terrainShade(kind)
                 drawRect(
                     color = shade,
                     topLeft = Offset(col * step, row * step),
-                    size = androidx.compose.ui.geometry.Size(step, step),
+                    size = Size(step, step),
                 )
+                // 墨线山脊：山地 / 丘陵格叠 V 形墨笔描边，与纯色块铺底区分开。
+                if (kind == TerrainKind.MOUNTAIN || kind == TerrainKind.HILL) {
+                    with(MapSilkWeave) {
+                        drawInkRidge(
+                            topLeft = Offset(col * step, row * step),
+                            step = step,
+                            heavy = kind == TerrainKind.MOUNTAIN,
+                        )
+                    }
+                }
             }
         }
 
@@ -640,7 +893,7 @@ private fun MapCanvas(
             drawRect(
                 color = riverColor,
                 topLeft = Offset(cell.col * step, cell.row * step),
-                size = androidx.compose.ui.geometry.Size(step, step),
+                size = Size(step, step),
             )
         }
 
@@ -660,17 +913,16 @@ private fun MapCanvas(
         // 行军线路：己方暖金、盟友古铜、敌方灰青。未观测敌军路线引擎已清空；这里再拦一道，
         // 防御性跳过 NaN 路点，避免盲区路线被投影到左上角格。
         snapshot.corps.filter { it.alive && it.observed }.forEach { corps ->
-            if (corps.route.size >= 2) {
+            val waypoints = routeWaypoints[corps.id].orEmpty()
+            if (waypoints.size >= 2) {
                 val color = routeColor(corps.role)
-                val pts = corps.route.mapNotNull { routeGeo ->
-                    if (routeGeo.lat.isNaN() || routeGeo.lng.isNaN()) null
-                    else geoToOffset(routeGeo, projection, size)
-                }
-                for (i in 1 until pts.size) {
+                for (i in 1 until waypoints.size) {
+                    val a = geoToOffset(waypoints[i - 1], projection, size)
+                    val b = geoToOffset(waypoints[i], projection, size)
                     drawLine(
                         color = color.copy(alpha = 0.7f),
-                        start = pts[i - 1],
-                        end = pts[i],
+                        start = a,
+                        end = b,
                         strokeWidth = 1.6f,
                     )
                 }
@@ -686,6 +938,7 @@ private fun MapCanvas(
                     projection = projection,
                     step = step,
                     alpha = blindAlpha,
+                    paint = blindPaint,
                 )
                 return@forEach
             }
@@ -694,15 +947,17 @@ private fun MapCanvas(
                 FactionRole.OWN -> CrossingTokens.OWN_FILL_ALPHA
                 FactionRole.ENEMY -> CrossingTokens.ENEMY_FILL_ALPHA
                 FactionRole.ALLY -> CrossingTokens.ALLY_FILL_ALPHA
-                FactionRole.NEUTRAL -> 0.06f
+                FactionRole.NEUTRAL -> CrossingTokens.NEUTRAL_FILL_ALPHA
             }
-            val pieceColor = pieceColor(corps.role)
-            drawCircle(pieceColor.copy(alpha = fillAlpha), radius = step * 0.72f, center = pos)
+            val piece = pieceColor(corps.role)
+            drawCircle(piece.copy(alpha = fillAlpha), radius = step * 0.72f, center = pos)
             val dim = !corps.alive || corps.surrendered
-            drawCircle(
-                color = pieceColor.copy(alpha = if (dim) 0.35f else 1.0f),
-                radius = step * 0.30f,
+            // 内标按阵营落形状（圆 / 三角 / 方块 / 菱形），色弱场景不靠色相单点区分。
+            drawRoleMarker(
+                role = corps.role,
+                color = piece.copy(alpha = if (dim) 0.35f else 1.0f),
                 center = pos,
+                radius = step * 0.30f,
             )
             drawCircle(
                 color = Color(CrossingTokens.colorGlow),
@@ -711,7 +966,6 @@ private fun MapCanvas(
                 style = Stroke(width = 1f),
             )
         }
-
     }
 }
 
@@ -729,10 +983,7 @@ private fun blindCenter(corps: CorpsView, projection: GeoProjection, size: Size)
     return geoToOffset(Geo(lat, lng), projection, size)
 }
 
-/** 盲区文案缺省占位：引擎未下发 blindZoneLabel 时的中文兜底，不留空白。 */
-private const val DEFAULT_BLIND_ZONE_LABEL = "情报空白区：方位不明"
-
-/** 画布盲区文案最大字数：原生 Canvas 不换行，超长截断避免压出圈外。 */
+/** 盲区文案最大字数：原生 Canvas 不换行，超长截断避免压出圈外。 */
 private const val BLIND_LABEL_MAX_CHARS = 12
 
 /**
@@ -745,6 +996,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBlindZone(
     projection: GeoProjection,
     step: Float,
     alpha: Float,
+    paint: Paint,
 ) {
     val center = blindCenter(corps, projection, size)
     // 半径：模型字段优先，缺省回读引擎内部出口；都拿不到按 0 处理（只文案）。
@@ -782,12 +1034,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBlindZone(
     }
 
     if (center != null) {
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.SERIF
-            textAlign = Paint.Align.CENTER
-            textSize = 11.sp.toPx()
-            color = Color(CrossingTokens.textSecondary).copy(alpha = 0.85f * alpha).toArgb()
-        }
+        // 复用壳层 Paint：字族 / 对齐已装配；字号随当前密度、颜色透明度随帧刷新。
+        paint.textSize = 11.sp.toPx()
+        paint.color = Color(CrossingTokens.textSecondary).copy(alpha = 0.85f * alpha).toArgb()
         val text = label.take(BLIND_LABEL_MAX_CHARS)
         val labelY = center.y + (if (radiusCells > 0) radiusCells * step else 0f) + 14.sp.toPx()
         drawContext.canvas.nativeCanvas.drawText(text, center.x, labelY, paint)
@@ -795,6 +1044,92 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBlindZone(
 }
 
 // ── 底部面板 ────────────────────────────────────────────────
+
+/**
+ * P1-6 棋子详情卡：observed 全字段 / 未观测仅盲区占位两套分支；无障碍描述与可见文案同口径。
+ * 纯展示子组件：不持有引擎状态、不回写控制器；关闭只清 detailFor 选中态，不动长按意图面板。
+ */
+@Composable
+private fun CorpsDetailCard(
+    corps: CorpsView,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val detail = buildCorpsDetail(corps)
+    // 信息卡复述阵营名：可见行与读屏语义同源，点选棋子即可读出己方 / 盟友 / 敌方 / 中立。
+    val factionName = factionLabel(corps.role)
+    Column(
+        modifier = modifier
+            .background(Color(CrossingTokens.bgSurface).copy(alpha = 0.94f))
+            .border(1.dp, Color(CrossingTokens.colorDivider), RoundedCornerShape(10.dp))
+            .padding(12.dp)
+            .semantics { contentDescription = "${detail.name}，$factionName，${detail.semantics}" },
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = detail.name,
+                style = TextStyle(
+                    color = pieceColor(corps.role),
+                    fontSize = 15.sp,
+                    fontFamily = InkFonts.composeTitleFamily,
+                ),
+            )
+            Spacer(Modifier.weight(1f))
+            BasicText(
+                text = stringResource(R.string.close),
+                style = TextStyle(
+                    color = Color(CrossingTokens.textSecondary),
+                    fontSize = 11.sp,
+                    fontFamily = InkFonts.composeFamily,
+                ),
+                modifier = Modifier.pointerInput(corps.id) {
+                    detectTapGestures { onDismiss() }
+                },
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = stringResource(R.string.crossing_faction_row),
+                style = TextStyle(
+                    color = Color(CrossingTokens.brandGold),
+                    fontSize = 11.sp,
+                    fontFamily = InkFonts.composeFamily,
+                ),
+                modifier = Modifier.width(56.dp),
+            )
+            BasicText(
+                text = factionName,
+                style = TextStyle(
+                    color = Color(CrossingTokens.textSecondary),
+                    fontSize = 12.sp,
+                    fontFamily = InkFonts.composeFamily,
+                ),
+            )
+        }
+        detail.lines.forEach { line ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BasicText(
+                    text = line.label,
+                    style = TextStyle(
+                        color = Color(CrossingTokens.brandGold),
+                        fontSize = 11.sp,
+                        fontFamily = InkFonts.composeFamily,
+                    ),
+                    modifier = Modifier.width(56.dp),
+                )
+                BasicText(
+                    text = line.value,
+                    style = TextStyle(
+                        color = Color(CrossingTokens.textSecondary),
+                        fontSize = 12.sp,
+                        fontFamily = InkFonts.composeFamily,
+                    ),
+                )
+            }
+        }
+    }
+}
 
 @Composable
 private fun EventLog(events: List<EventEntry>) {
@@ -805,228 +1140,66 @@ private fun EventLog(events: List<EventEntry>) {
                 style = TextStyle(
                     color = Color(CrossingTokens.textSecondary),
                     fontSize = 11.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
     }
 }
 
+/**
+ * 反馈提示只读条（GOTY-33）：只复述两帧快照间可核对的事实（兵力 / 士气 / 存亡 / 暴露转折），
+ * 不拼说教句、不反推未观测事实；空列表不占位，取末三条与事件条同档视觉层级。
+ */
 @Composable
-private fun CorpsRoster(
-    snapshot: TurnSnapshot,
-    overrides: Map<String, Intent>,
-    onPickIntent: (String, Intent) -> Unit,
-) {
-    // 空/缺失兜底：军队列表为空或全部溃散 → 明示「该回合无可选意图」，不崩不空白。
-    val aliveCorps = snapshot.corps.filter { it.alive }
-    if (aliveCorps.isEmpty()) {
-        BasicText(
-            text = "该回合无可选意图",
-            style = TextStyle(
-                color = Color(CrossingTokens.textTertiary),
-                fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
-            ),
-            modifier = Modifier.semantics {
-                contentDescription = "该回合无可选意图：军队列表为空或均已溃散"
-            },
-        )
-        return
-    }
-
-    var paletteFor by remember { mutableStateOf<String?>(null) }
-    var dragVector by remember { mutableStateOf<Offset?>(null) }
-
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        aliveCorps.take(6).forEach { corps ->
-            val override = overrides[corps.id]
-            // 数据层口径：未观测敌军 intent 已掩码为 null（见 CampaignController.toView）；
-            // 壳层不另建一套视野 / 情报判断，只按 `observed` 单一分支渲染未探明态或真实意图。
-            val current = override ?: corps.intent
-            val spec = IntentGestureMap.entries[current]
-            val dialPreview = dragVector?.let { dialIntent(it.x, it.y) }
-            // 意图改写高亮走 spring（复用对比行 reveal 口径）；禁固定 delay 硬切，连拖不跳帧。
-            val intentAlpha by animateFloatAsState(
-                targetValue = if (override != null) 1f else 0f,
-                animationSpec = springFor(SpringRole.INTENT_OVERRIDE),
-                label = "intent-override-alpha",
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics {
-                        contentDescription = buildString {
-                            append("${corps.name}，")
-                            if (!corps.observed) {
-                                // 未探明态：数据层已不下发意图，无障碍描述同样只读盲区占位文案。
-                                append(corps.blindZoneLabel ?: DEFAULT_BLIND_ZONE_LABEL)
-                            } else {
-                                append("当前意图${current?.label() ?: "未知"}。")
-                                if (corps.routeDegraded) append("本回合侧翼路线被迫降级绕行。")
-                                if (spec != null) append("上下左右拖拽调整方向，长按展开意图面板。")
-                            }
-                        }
-                    }
-                    // 长按通道：静止按住展开意图面板（不改写意图）。
-                    .pointerInput(corps.id) {
-                        detectTapGestures(
-                            onLongPress = { paletteFor = corps.id },
-                        )
-                    }
-                    // 拖拽通道：累积向量，抬手时交纯函数按八向罗盘归位。
-                    .pointerInput(corps.id) {
-                        detectDragGestures(
-                            onDragStart = { dragVector = Offset.Zero },
-                            onDragEnd = {
-                                dragVector?.let { v ->
-                                    when (val r = resolveGesture(GestureInput(v.x, v.y, 0L, 1))) {
-                                        is GestureResult.Pick -> onPickIntent(corps.id, r.intent)
-                                        else -> Unit
-                                    }
-                                }
-                                dragVector = null
-                            },
-                            onDragCancel = { dragVector = null },
-                            onDrag = { change, amount ->
-                                change.consume()
-                                // 预览向量钳到 maxDragPx：超长拖不放大预览，判定仍只看角度。
-                                val next = (dragVector ?: Offset.Zero) + amount
-                                val cap = DefaultGestureThresholds.maxDragPx
-                                dragVector = Offset(
-                                    next.x.coerceIn(-cap, cap),
-                                    next.y.coerceIn(-cap, cap),
-                                )
-                            },
-                        )
-                    },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                BasicText(
-                    text = corps.name,
-                    style = TextStyle(
-                        color = pieceColor(corps.role),
-                        fontSize = 12.sp,
-                        fontFamily = FontFamily.Serif,
-                    ),
-                    modifier = Modifier.width(72.dp),
-                )
-                BasicText(
-                    text = "兵力 ${corps.strength.round1()}｜${corps.morale.label()}",
-                    style = TextStyle(
-                        color = Color(CrossingTokens.textSecondary),
-                        fontSize = 11.sp,
-                    ),
-                    modifier = Modifier.weight(1f),
-                )
-                if (!corps.observed) {
-                    // 单一展示分支：数据层已把未观测敌军的 intent / 目标点掩码为 null，此处只渲染
-                    // 未探明占位文案；不再在壳层二次推断敌方意图，避免两层遮罩互相打架。
-                    BasicText(
-                        text = corps.blindZoneLabel ?: DEFAULT_BLIND_ZONE_LABEL,
-                        style = TextStyle(
-                            color = Color(CrossingTokens.textTertiary),
-                            fontSize = 10.sp,
-                        ),
-                    )
-                } else {
-                    BasicText(
-                        text = (dialPreview ?: current)?.label() ?: "未知",
-                        style = TextStyle(
-                            color = Color(CrossingTokens.brandGold),
-                            fontSize = 11.sp,
-                        ),
-                        modifier = Modifier.alpha(0.55f + 0.45f * intentAlpha),
-                    )
-                    // B8R4：侧翼路线被迫降级（加价绕行 / 折线兜底）时挂朱砂小标识，与战役级
-                    // 「演示降级」（host.degraded，载入兜底）作用域不同：本条只标单支军队本回合路线。
-                    if (corps.routeDegraded) {
-                        BasicText(
-                            text = "降级·绕行",
-                            style = TextStyle(
-                                color = Color(CrossingTokens.textAccent),
-                                fontSize = 10.sp,
-                                fontFamily = FontFamily.Serif,
-                            ),
-                        )
-                    }
-                }
-            }
-        }
-
-        // 长按展开的意图面板：12 意图命中区全列，点选直改，不再走点按循环。
-        paletteFor?.let { corpsId ->
-            val selected = overrides[corpsId]
-                ?: aliveCorps.firstOrNull { it.id == corpsId }?.intent
-            IntentPalette(
-                selected = selected,
-                onPick = { intent ->
-                    onPickIntent(corpsId, intent)
-                    paletteFor = null
-                },
-                onDismiss = { paletteFor = null },
+private fun FeedbackCueStrip(cues: List<FeedbackCues.FeedbackCue>) {
+    if (cues.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        cues.takeLast(3).forEach { cue ->
+            BasicText(
+                text = "· ${cue.corpsName}｜${cue.kind.cueLabel()}",
+                style = TextStyle(
+                    color = Color(CrossingTokens.textSecondary),
+                    fontSize = 11.sp,
+                    fontFamily = InkFonts.composeFamily,
+                ),
             )
         }
     }
 }
 
 /**
- * 意图面板：12 枚命中区两排陈列；每枚带一句话无障碍语义，点选经纯函数校验区码后落定。
+ * 引导提示浮层（P3-16）：短句只读 + 观察步确认 / 跳过入口；样式复用既有 token 与字族，
+ * 不新增颜色 token、不进主画布帧预算。按钮显隐口径归 [GuidanceWire]，壳层不另造步骤枚举。
  */
 @Composable
-private fun IntentPalette(
-    selected: Intent?,
-    onPick: (Intent) -> Unit,
+private fun GuidanceHud(
+    step: GuidanceStep,
+    onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Color(CrossingTokens.bgSurface).copy(alpha = 0.6f))
-            .border(1.dp, Color(CrossingTokens.colorDivider), RoundedCornerShape(10.dp))
-            .padding(8.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+    Row(
+        modifier = modifier
+            .background(Color(CrossingTokens.bgOverlay).copy(alpha = 0.92f))
+            .border(1.dp, Color(CrossingTokens.colorDivider), RoundedCornerShape(12.dp))
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        IntentGestureMap.entries.keys.chunked(6).forEach { rowIntents ->
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                rowIntents.forEach { intent ->
-                    val spec = IntentGestureMap.entries.getValue(intent)
-                    val active = intent == selected
-                    val chipAlpha by animateFloatAsState(
-                        targetValue = if (active) 1f else 0f,
-                        animationSpec = springFor(SpringRole.PALETTE_CHIP),
-                        label = "intent-chip-alpha",
-                    )
-                    BasicText(
-                        text = intent.label(),
-                        style = TextStyle(
-                            color = if (active) {
-                                Color(CrossingTokens.brandGold)
-                            } else {
-                                Color(CrossingTokens.textSecondary)
-                            },
-                            fontSize = 11.sp,
-                        ),
-                        modifier = Modifier
-                            .semantics { contentDescription = spec.semantics }
-                            .background(
-                                Color(CrossingTokens.brandGold).copy(alpha = 0.10f + 0.25f * chipAlpha),
-                                RoundedCornerShape(6.dp),
-                            )
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                            .pointerInput(intent) {
-                                detectTapGestures {
-                                    val zone = IntentGestureMap.zoneLabel(intent)
-                                    when (val r = resolveGesture(GestureInput(0f, 0f, 0L, 1, zone))) {
-                                        is GestureResult.Pick -> onPick(r.intent)
-                                        GestureResult.Ignored -> onDismiss()
-                                        GestureResult.OpenPalette -> Unit
-                                    }
-                                }
-                            },
-                    )
-                }
-            }
+        BasicText(
+            text = GuidanceWire.promptFor(step),
+            style = TextStyle(
+                color = Color(CrossingTokens.textPrimary),
+                fontSize = 13.sp,
+                fontFamily = InkFonts.composeFamily,
+            ),
+        )
+        if (GuidanceWire.showConfirm(step)) {
+            ShellButton(stringResource(R.string.crossing_observed), enabled = true, onClick = onConfirm)
+        }
+        if (GuidanceWire.showDismiss(step)) {
+            ShellButton(stringResource(R.string.crossing_skip_guide), enabled = true, onClick = onDismiss)
         }
     }
 }
@@ -1038,6 +1211,10 @@ private fun ControlRow(
     canSave: Boolean,
     canCompare: Boolean,
     archivedCount: Int,
+    onOpenSettlement: () -> Unit,
+    onOpenPicker: () -> Unit,
+    onOpenCommands: () -> Unit,
+    onPickCampaign: (String) -> Unit,
     onNext: () -> Unit,
     onToggleAuto: () -> Unit,
     onReset: () -> Unit,
@@ -1045,31 +1222,353 @@ private fun ControlRow(
     onCompare: () -> Unit,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        ShellButton(if (finished) "已终局" else "下一步", enabled = !finished, onClick = onNext)
-        ShellButton(if (autoPlay) "暂停推演" else "自动推演", enabled = !finished, onClick = onToggleAuto)
-        ShellButton("重置", enabled = true, onClick = onReset)
+        // 终局后「下一步」位改挂「战后结算」重开入口：复用同一槽位，不增按钮不挤窄屏。
+        if (finished) {
+            ShellButton(stringResource(R.string.crossing_settlement), enabled = true, onClick = onOpenSettlement)
+        } else {
+            ShellButton(stringResource(R.string.crossing_next), enabled = true, onClick = onNext)
+        }
         ShellButton(
-            text = if (archivedCount > 0) "存档分支（$archivedCount）" else "存档分支",
+            if (autoPlay) stringResource(R.string.crossing_pause_replay) else stringResource(R.string.crossing_auto_replay),
+            enabled = !finished,
+            onClick = onToggleAuto,
+        )
+        ShellButton(stringResource(R.string.crossing_pick_campaign), enabled = true, onClick = onOpenPicker)
+        ShellButton(stringResource(R.string.crossing_orders), enabled = !finished, onClick = onOpenCommands)
+        ShellButton(stringResource(R.string.crossing_reset), enabled = true, onClick = onReset)
+        ShellButton(
+            text = if (archivedCount > 0) {
+                stringResource(R.string.crossing_save_branch_count, archivedCount)
+            } else {
+                stringResource(R.string.crossing_save_branch)
+            },
             enabled = canSave,
             onClick = onSaveBranch,
         )
-        ShellButton("分支对比", enabled = canCompare, onClick = onCompare)
+        ShellButton(stringResource(R.string.crossing_compare), enabled = canCompare, onClick = onCompare)
     }
 }
 
 @Composable
-private fun ShellButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+internal fun ShellButton(text: String, enabled: Boolean, onClick: () -> Unit) {
     val color = when {
         !enabled -> Color(CrossingTokens.textTertiary)
         else -> Color(CrossingTokens.brandGold)
     }
     BasicText(
         text = text,
-        style = TextStyle(color = color, fontSize = 13.sp, fontFamily = FontFamily.Serif),
+        style = TextStyle(color = color, fontSize = 13.sp, fontFamily = InkFonts.composeFamily),
         modifier = Modifier
             .pointerInput(text) { detectTapGestures(if (enabled) ({ onClick() }) else ({})) }
             .padding(horizontal = 12.dp, vertical = 6.dp),
     )
+}
+
+/**
+ * P2-10 选仗目录覆盖层：清单条目点选后交装配口重建控制器。纯展示子组件：
+ * 不持有引擎状态、不回写控制器；空目录给可读兜底提示，不留白屏。
+ */
+@Composable
+private fun CampaignPickerOverlay(
+    entries: List<CampaignEntryView>,
+    onPick: (String) -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color(CrossingTokens.bgPage).copy(alpha = 0.96f))
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = stringResource(R.string.crossing_pick_title),
+                style = TextStyle(
+                    color = Color(CrossingTokens.textPrimary),
+                    fontSize = 16.sp,
+                    fontFamily = InkFonts.composeTitleFamily,
+                ),
+            )
+            Spacer(Modifier.weight(1f))
+            ShellButton(stringResource(R.string.back), enabled = true, onClick = onClose)
+        }
+        if (entries.isEmpty()) {
+            BasicText(
+                text = stringResource(R.string.crossing_empty_campaign),
+                style = TextStyle(
+                    color = Color(CrossingTokens.textSecondary),
+                    fontSize = 12.sp,
+                    fontFamily = InkFonts.composeFamily,
+                ),
+            )
+            return
+        }
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            entries.forEach { entry ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp)
+                        .pointerInput(entry.key) { detectTapGestures { onPick(entry.key) } },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    BasicText(
+                        text = entry.title,
+                        style = TextStyle(
+                            color = Color(CrossingTokens.textPrimary),
+                            fontSize = 15.sp,
+                            fontFamily = InkFonts.composeFamily,
+                        ),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    BasicText(
+                        text = entry.era,
+                        style = TextStyle(
+                            color = Color(CrossingTokens.textSecondary),
+                            fontSize = 11.sp,
+                            fontFamily = InkFonts.composeFamily,
+                        ),
+                    )
+                    Spacer(Modifier.weight(1f))
+                    BasicText(
+                        text = entry.opponents,
+                        style = TextStyle(
+                            color = Color(CrossingTokens.textSecondary),
+                            fontSize = 11.sp,
+                            fontFamily = InkFonts.composeFamily,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * GOTY-26 开场简报弹层：首帧入场展示双方兵力 / 胜利条件 / 地形天候。
+ * 缺项经投影置 null，按 [BRIEF_PLACEHOLDER] 留白；不编兵力、胜利条件或天候文案。
+ * 纯展示子组件：不持有引擎状态、不回写控制器；关闭只回写弹层显隐。
+ */
+@Composable
+private fun BriefOverlay(
+    brief: CampaignBrief.CampaignBriefResult,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // 简报视图映射为纯函数：按 brief 缓存，弹层重组不重算侧别表（与顶栏 briefView 同口径）。
+    val view = remember(brief) { mapBriefToView(brief) }
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color(CrossingTokens.bgPage).copy(alpha = 0.86f))
+            .padding(20.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color(CrossingTokens.bgSurface).copy(alpha = 0.92f))
+                .border(1.dp, Color(CrossingTokens.colorDivider), RoundedCornerShape(10.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BasicText(
+                    text = briefBlank(view.title),
+                    style = TextStyle(
+                        color = Color(CrossingTokens.textPrimary),
+                        fontSize = 18.sp,
+                        fontFamily = InkFonts.composeTitleFamily,
+                    ),
+                )
+                Spacer(Modifier.weight(1f))
+                BasicText(
+                    text = briefBlank(view.era),
+                    style = TextStyle(
+                        color = Color(CrossingTokens.textSecondary),
+                        fontSize = 12.sp,
+                        fontFamily = InkFonts.composeFamily,
+                    ),
+                )
+            }
+            BasicText(
+                text = briefBlank(view.context),
+                style = TextStyle(
+                    color = Color(CrossingTokens.textSecondary),
+                    fontSize = 12.sp,
+                    fontFamily = InkFonts.composeFamily,
+                ),
+            )
+
+            // 双方兵力：名称缺失按 sideId 兜底（引擎口径）；兵力 / 军数不编默认值。
+            view.sides.forEach { side ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    BasicText(
+                        text = side.name ?: side.sideId,
+                        style = TextStyle(
+                            color = Color(CrossingTokens.textPrimary),
+                            fontSize = 13.sp,
+                            fontFamily = InkFonts.composeFamily,
+                        ),
+                        modifier = Modifier.width(96.dp),
+                    )
+                    BasicText(
+                        text = stringResource(R.string.crossing_strength, side.strength.round1(), side.armyCount),
+                        style = TextStyle(
+                            color = Color(CrossingTokens.textSecondary),
+                            fontSize = 12.sp,
+                            fontFamily = InkFonts.composeFamily,
+                        ),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+
+            BriefRow(label = stringResource(R.string.crossing_label_victory), value = view.victoryText)
+            BriefRow(
+                label = stringResource(R.string.crossing_label_weather),
+                value = listOfNotNull(view.focusLabel, view.weatherLabel)
+                    .ifEmpty { listOf(stringResource(R.string.crossing_terrain_river, view.ridgeCount, view.riverCount)) }
+                    .joinToString("；"),
+            )
+
+            Spacer(Modifier.height(2.dp))
+            ShellButton(stringResource(R.string.crossing_start_replay), enabled = true, onClick = onClose)
+        }
+    }
+}
+
+/** 简报弹层一行：左标签暖金，右文案缺项回落占位灰字。 */
+@Composable
+private fun BriefRow(label: String, value: String?) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        BasicText(
+            text = label,
+            style = TextStyle(
+                color = Color(CrossingTokens.brandGold),
+                fontSize = 12.sp,
+                fontFamily = InkFonts.composeFamily,
+            ),
+            modifier = Modifier.width(72.dp),
+        )
+        BasicText(
+            text = briefBlank(value),
+            style = TextStyle(
+                color = Color(CrossingTokens.textSecondary),
+                fontSize = 12.sp,
+                fontFamily = InkFonts.composeFamily,
+            ),
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+/** 阵营短标：组合层取资源键，与图例 / 信息卡同源。 */
+@Composable
+private fun factionLabel(role: FactionRole): String = when (role) {
+    FactionRole.OWN -> stringResource(R.string.crossing_faction_own)
+    FactionRole.ENEMY -> stringResource(R.string.crossing_faction_enemy)
+    FactionRole.ALLY -> stringResource(R.string.crossing_faction_ally)
+    FactionRole.NEUTRAL -> stringResource(R.string.crossing_faction_neutral)
+}
+
+/**
+ * 势力图例：常驻一枚可收纳的图例开关，展开后列四阵营色 + 形状 + 短标；
+ * 色值与散点 [pieceColor] 同源，形状与棋子内标 [FactionRole.shape] 同源，色弱场景不靠色相单点区分。
+ * 小屏收纳后只留 48dp 图例开关，不压军图线条。
+ */
+@Composable
+private fun FactionLegend(modifier: Modifier = Modifier) {
+    val legendRoles = listOf(FactionRole.OWN, FactionRole.ENEMY, FactionRole.ALLY, FactionRole.NEUTRAL)
+    var expanded by remember { mutableStateOf(true) }
+    val legendTitle = stringResource(R.string.crossing_faction_legend)
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .pointerInput(Unit) { detectTapGestures { expanded = !expanded } }
+                .semantics {
+                    role = Role.Button
+                    contentDescription = legendTitle
+                },
+        ) {
+            RoleMarker(FactionRole.OWN, 10.dp)
+            BasicText(
+                text = legendTitle,
+                style = TextStyle(
+                    color = Color(CrossingTokens.textSecondary),
+                    fontSize = 11.sp,
+                    fontFamily = InkFonts.composeFamily,
+                ),
+            )
+        }
+        if (expanded) {
+            legendRoles.forEach { role ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    RoleMarker(role, 8.dp)
+                    BasicText(
+                        text = factionLabel(role),
+                        style = TextStyle(
+                            color = Color(CrossingTokens.textSecondary),
+                            fontSize = 11.sp,
+                            fontFamily = InkFonts.composeFamily,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** 图例 / 棋子共用的阵营形状标记：按 [FactionRole.shape] 落第二编码维度。 */
+@Composable
+private fun RoleMarker(role: FactionRole, size: Dp) {
+    Canvas(Modifier.size(size)) {
+        val radius = size.toPx() / 2f
+        drawRoleMarker(role, pieceColor(role), center, radius)
+    }
+}
+
+/** DrawScope 侧阵营形状绘制：圆 / 三角 / 方块 / 菱形，图例与棋子内标同形。 */
+private fun DrawScope.drawRoleMarker(role: FactionRole, color: Color, center: Offset, radius: Float) {
+    when (role.shape()) {
+        FactionShape.CIRCLE -> drawCircle(color, radius, center)
+        FactionShape.SQUARE -> drawRect(
+            color,
+            topLeft = Offset(center.x - radius, center.y - radius),
+            size = Size(radius * 2, radius * 2),
+        )
+        FactionShape.TRIANGLE -> drawPath(trianglePath(center, radius), color)
+        FactionShape.DIAMOND -> drawPath(diamondPath(center, radius), color)
+    }
+}
+
+/** 等边三角标记：顶点朝上，外接圆半径 [radius]。 */
+private fun trianglePath(center: Offset, radius: Float): Path = Path().apply {
+    moveTo(center.x, center.y - radius)
+    lineTo(center.x + radius * 0.87f, center.y + radius * 0.5f)
+    lineTo(center.x - radius * 0.87f, center.y + radius * 0.5f)
+    close()
+}
+
+/** 菱形标记：外接圆半径 [radius]，上下左右四点落轴。 */
+private fun diamondPath(center: Offset, radius: Float): Path = Path().apply {
+    moveTo(center.x, center.y - radius)
+    lineTo(center.x + radius, center.y)
+    lineTo(center.x, center.y + radius)
+    lineTo(center.x - radius, center.y)
+    close()
 }
 
 // ── 取色与小工具 ────────────────────────────────────────────
@@ -1082,21 +1581,7 @@ private fun terrainShade(kind: TerrainKind): Color = when (kind) {
     TerrainKind.SNOW -> Color(CrossingTokens.textTertiary).copy(alpha = 0.18f)
 }
 
-private fun pieceColor(role: FactionRole): Color = when (role) {
-    FactionRole.OWN -> Color(CrossingTokens.brandGold)
-    FactionRole.ENEMY -> Color(CrossingTokens.stoneBlue)
-    FactionRole.ALLY -> Color(CrossingTokens.brandCopper)
-    FactionRole.NEUTRAL -> Color(CrossingTokens.textTertiary)
-}
-
-private fun routeColor(role: FactionRole): Color = when (role) {
-    FactionRole.OWN -> Color(CrossingTokens.brandGold)
-    FactionRole.ENEMY -> Color(CrossingTokens.stoneBlue)
-    FactionRole.ALLY -> Color(CrossingTokens.brandCopper)
-    FactionRole.NEUTRAL -> Color(CrossingTokens.textTertiary)
-}
-
-private fun geoToOffset(geo: Geo, projection: GeoProjection, size: androidx.compose.ui.geometry.Size): Offset {
+private fun geoToOffset(geo: Geo, projection: GeoProjection, size: Size): Offset {
     // NaN 哨兵：盲区占位坐标禁止进投影——toInt 会把 NaN 钳到 cell(0,0) 左上角。
     // 调用方须先用 isBlindCorps / reportLat 判 NaN；此处再兜一层，返回离屏哨兵，不画到角落。
     if (geo.lat.isNaN() || geo.lng.isNaN()) return Offset(-10_000f, -10_000f)
@@ -1186,7 +1671,7 @@ internal object IntentGestureMap {
             channel = IntentGestureChannel.DRAG_DIAL,
             hitZone = "罗盘·左上",
             chipLabel = "夺隘",
-            rationale = "夺隘是斜向上抢占制高点关隘，归入西北象限。",
+            rationale = "夺隘是斜向上抢占制高点关隘，归入西北象限，朝敌最弱方向脱出。",
             semantics = "令该军向西北方向抢占关隘",
         ),
         Intent.HOLD to IntentGestureSpec(
@@ -1284,7 +1769,7 @@ internal fun resolveGesture(
         return GestureResult.Pick(intent)
     }
     val distance = hypot(input.dx, input.dy)
-    // 先判长按（静止且够久）；位移一旦超出取消半径即作废长按，避免按住后微调被误判成长按。
+    // 先判长按（静止且够久）：位移一旦超出取消半径即作废长按，避免按住后微调被误判成长按。
     if (input.elapsedMs >= thresholds.longPressMs && distance <= thresholds.longPressCancelPx) {
         return GestureResult.OpenPalette
     }
@@ -1330,36 +1815,16 @@ private val DIAL_OCTANTS = listOf(
     DialOctant(315f, Intent.SEIZE),
 )
 
-private fun Intent.label(): String = when (this) {
-    Intent.FIGHT -> "应战"
-    Intent.ROUT -> "溃逃"
-    Intent.BREAKOUT -> "突围"
-    Intent.AMBUSH -> "设伏"
-    Intent.RETREAT -> "撤退"
-    Intent.SUPPORT -> "支援"
-    Intent.ADVANCE -> "进军"
-    Intent.FLANK -> "包抄"
-    Intent.SEIZE -> "夺隘"
-    Intent.RAPID -> "急行军"
-    Intent.CONTINUE -> "续进"
-    Intent.HOLD -> "据守"
+/** 反馈提示类别中文短标：仅用于只读条复述事实，不映射颜色 / 音色。 */
+private fun FeedbackCues.CueKind.cueLabel(): String = when (this) {
+    FeedbackCues.CueKind.STRENGTH_LOSS -> "兵力损失"
+    FeedbackCues.CueKind.MORALE_DROP -> "士气下降"
+    FeedbackCues.CueKind.ROUTED -> "溃散"
+    FeedbackCues.CueKind.SURRENDERED -> "投降"
+    FeedbackCues.CueKind.CORPS_LOST_IN_ORDER -> "缺编"
+    FeedbackCues.CueKind.CORPS_APPEARED -> "归建"
+    FeedbackCues.CueKind.CONTACT_EXPOSED -> "暴露接敌"
 }
-
-private fun io.legado.app.ui.map.crossing.model.Morale.label(): String = when (this) {
-    io.legado.app.ui.map.crossing.model.Morale.HIGH -> "高昂"
-    io.legado.app.ui.map.crossing.model.Morale.STEADY -> "平稳"
-    io.legado.app.ui.map.crossing.model.Morale.WAVERING -> "动摇"
-    io.legado.app.ui.map.crossing.model.Morale.BROKEN -> "溃散"
-}
-
-private fun io.legado.app.ui.map.crossing.model.BattleStatus.label(): String = when (this) {
-    io.legado.app.ui.map.crossing.model.BattleStatus.ONGOING -> "进行中"
-    io.legado.app.ui.map.crossing.model.BattleStatus.VICTORY -> "胜"
-    io.legado.app.ui.map.crossing.model.BattleStatus.DEFEAT -> "败"
-    io.legado.app.ui.map.crossing.model.BattleStatus.DRAW -> "平"
-}
-
-private fun Double.round1(): Double = (this * 10).toInt() / 10.0
 
 // ── B14 推演节拍：纯 JVM 计算，表驱动单测覆盖 ──────────────────
 
@@ -1393,7 +1858,7 @@ internal const val BATCH_BEAT_FLOOR_MS: Long = 180L
 /** 超过起点后每回合的压缩斜率（0~1）：50 回合后节拍按比例向地板收拢，固定帧率节奏不堆积。 */
 internal const val LONG_CAMPAIGN_COMPRESS: Double = 0.012
 
-/** 战斗关键词：命中即按战斗档节拍（遭遇/伤亡/溃散/失守等结算）。 */
+/** 战斗关键词：命中即按战斗档节拍（遭遇/伤亡/溃散/投降/被俘/覆没/失守/殉国/破城/崩溃/火攻/兵败/解散/脱离水阵）。 */
 private val COMBAT_KEYWORDS = listOf(
     "遭遇", "伏击", "折损", "伤亡", "溃散", "投降", "被俘", "覆没",
     "失守", "殉国", "破城", "崩溃", "火攻", "兵败", "解散", "脱离水阵",
@@ -1402,7 +1867,7 @@ private val COMBAT_KEYWORDS = listOf(
 /** 脚本事件关键词：事件「」前缀或士气/补给/兵力变动类结算。 */
 private val EVENT_KEYWORDS = listOf("事件「", "士气变为", "补给断绝", "兵力变动", "未生效")
 
-/** 行军/转向关键词：位移、改变意图、目标点更新。 */
+/** 行军/转向关键词：位移、改变意图、目标点更新、意图调整、设伏。 */
 private val MARCH_KEYWORDS = listOf("转入", "包抄", "追击", "渡河", "目标点更新", "意图调整", "设伏")
 
 /** 事件文案 → 节拍档位纯函数；空事件列表返回 [BeatKind.QUIET]。节拍只读条目文案，归属字段不参与档位。 */

@@ -245,13 +245,12 @@ object ArtifactSimilarity {
             )
         }
 
-        val strong = ranked.filter { it.scores.total >= STRONG_THRESHOLD }
-        return if (strong.isNotEmpty()) {
-            SimilarityResult.Recommended(strong.take(limit), scores = weights)
+        val strongHit = ranked.any { it.scores.total >= STRONG_THRESHOLD }
+        return if (strongHit) {
+            SimilarityResult.Recommended(ranked.take(limit), scores = weights)
         } else {
-            val weak = ranked.filter { it.scores.total > SCORE_EPSILON }
             SimilarityResult.WeakRecommended(
-                items = weak.take(limit),
+                items = ranked.take(limit),
                 reason = "无候选达到强推荐阈值 $STRONG_THRESHOLD，按剩余弱信号放宽返回，不返空",
             )
         }
@@ -363,7 +362,7 @@ object ArtifactSimilarity {
         val cChars = candidateName.toSet()
         val union = tChars.union(cChars).size
         if (union == 0) return 0.0 to emptyList()
-        val shared = targetName.filter { it in cChars }.distinct()
+        val shared = targetName.filter { it in cChars }.map { it.toString() }.distinct()
         val jaccard = tChars.intersect(cChars).size.toDouble() / union
         return jaccard to shared
     }

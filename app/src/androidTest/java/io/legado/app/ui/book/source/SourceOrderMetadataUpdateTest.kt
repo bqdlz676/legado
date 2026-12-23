@@ -1,18 +1,13 @@
 package io.legado.app.ui.book.source
 
 import android.os.SystemClock
-import android.widget.CompoundButton
-import androidx.appcompat.widget.SearchView
 import androidx.lifecycle.ViewModelProvider
-import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import io.legado.app.R
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.RssSource
 import io.legado.app.ui.rss.source.manage.RssSourceActivity
-import io.legado.app.ui.rss.source.manage.RssSourceAdapter
 import io.legado.app.ui.rss.source.manage.RssSourceViewModel
 import io.legado.app.utils.GSON
 import org.junit.Assert.assertEquals
@@ -47,7 +42,8 @@ class SourceOrderMetadataUpdateTest {
                 scenario.onActivity { activity ->
                     ViewModelProvider(activity)[RssSourceViewModel::class.java]
                         .move(stale[0].sourceUrl, stale[2].sourceUrl, true)
-                    activity.findViewById<SearchView>(R.id.search_view).setQuery("group:$group", false)
+                    // 旧 SearchView.setQuery("group:…", false) 等价入口：宿主搜索钩子触发分组过滤。
+                    activity.submitQuery("group:$group")
                 }
                 waitUntil("RSS move committed") {
                     appDb.rssSourceDao.all.map { it.sourceUrl } == expectedOrder
@@ -68,25 +64,25 @@ class SourceOrderMetadataUpdateTest {
                 waitUntil("RSS switch row") {
                     var ready = false
                     scenario.onActivity { activity ->
-                        val recycler = activity.findViewById<RecyclerView>(R.id.recycler_view)
-                        val adapter = recycler.adapter as RssSourceAdapter
-                        val position = adapter.getItems().indexOfFirst { it.sourceUrl == stale[0].sourceUrl }
-                        ready = adapter.getItems().map { it.sourceUrl } == listOf(stale[1].sourceUrl, stale[2].sourceUrl, stale[0].sourceUrl)
-                            && recycler.findViewHolderForAdapterPosition(position) != null
+                        val snapshot = activity.sourcesSnapshot()
+                        ready = snapshot.map { it.sourceUrl } ==
+                            listOf(stale[1].sourceUrl, stale[2].sourceUrl, stale[0].sourceUrl) &&
+                            snapshot.any { it.sourceUrl == stale[0].sourceUrl }
                     }
                     ready
                 }
                 scenario.onActivity { activity ->
-                    val recycler = activity.findViewById<RecyclerView>(R.id.recycler_view)
-                    val adapter = recycler.adapter as RssSourceAdapter
-                    val position = adapter.getItems().indexOfFirst { it.sourceUrl == stale[0].sourceUrl }
-                    val row = checkNotNull(recycler.findViewHolderForAdapterPosition(position)).itemView
-                    // Force the real switch listener to receive the pre-move snapshot in this UI turn.
-                    adapter.setItem(position, stale[0])
-                    val switch = row.findViewById<CompoundButton>(R.id.swt_enabled)
-                    assertFalse(switch.isChecked)
-                    switch.performClick()
-                    assertTrue(switch.isChecked)
+                    val target = checkNotNull(
+                        activity.sourcesSnapshot().firstOrNull { it.sourceUrl == stale[0].sourceUrl }
+                    )
+                    // 旧行开关 performClick：等价宿主启停钩子；前置停用态来自当前快照。
+                    assertFalse(target.enabled)
+                    activity.setSourceEnabled(stale[0].sourceUrl, true)
+                    assertTrue(
+                        checkNotNull(
+                            activity.sourcesSnapshot().firstOrNull { it.sourceUrl == stale[0].sourceUrl }
+                        ).enabled
+                    )
                 }
                 waitUntil("RSS switch enabled") { appDb.rssSourceDao.getByKey(stale[0].sourceUrl)?.enabled == true }
                 assertState(setOf(stale[0].sourceUrl))

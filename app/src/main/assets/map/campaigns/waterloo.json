@@ -6,10 +6,10 @@
  "terrainFocus": {
   "radius": 40,
   "center": [
-   4.4,
-   50.68
+   4.3991,
+   50.71469
   ],
-  "centerName": "滑铁卢（今比利时滑铁卢）"
+  "centerName": "滑铁卢（今比利时 Waterloo）"
  },
  "duration": 16,
  "victory": {
@@ -205,7 +205,7 @@
  ],
  "_notes": [
   "兵员数字近代史料诸说不一，strength 置 null；本条 sources 为汇编层，confidence 标 low，待古典/战时档案复核。",
-  "坐标为公开地理事实概位，待世界地名层复核。"
+  "坐标校位：center 取自 geonames 世界快照 geonames-20261202/BE.txt「Waterloo」（PPL）条目坐标；本点为今地同名聚落概位，非古战场遗址实测，confidence 不升档。"
  ],
  "dir": "world"
 }

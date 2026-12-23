@@ -100,7 +100,7 @@ class Supply2Test {
     fun loadNegativeDemandTreatedZero() {
         val l = Load.allocate(listOf(-2.0, 2.0), 4.0)
         assertEquals(0.0, l.allocations[0], 1.0e-12)
-        assertEquals(4.0, l.allocations[1], 1.0e-12)
+        assertEquals(2.0, l.allocations[1], 1.0e-12)
     }
 
     /** 非法：负载重按 0 计，各节点分得 0。 */

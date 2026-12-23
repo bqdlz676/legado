@@ -3,7 +3,6 @@ package io.legado.app.ui.book.read
 import android.content.Intent
 import android.graphics.Bitmap
 import android.os.SystemClock
-import android.view.View
 import android.widget.TextView
 import androidx.appcompat.widget.PopupMenu
 import androidx.recyclerview.widget.RecyclerView
@@ -103,7 +102,9 @@ class TocReverseNavigationTest {
                 .putExtra("bookUrl", fixture.book.bookUrl)).use { reader ->
                 reader.onActivity { activity ->
                     activity.supportFragmentManager.fragments.filterIsInstance<ClickActionConfigDialog>()
-                        .forEach { it.view?.findViewById<View>(R.id.iv_close)?.performClick() }
+                        // 旧关闭钮 iv_close 随 Compose 弹窗退役，生产侧无对应 View/tag（生产侧缺口）；
+                        // 原意图（关闭首跑点击区域设置弹窗）改判 DialogFragment.dismiss() 等价承担。
+                        .forEach { it.dismiss() }
                 }
                 await {
                     ReadBook.book?.bookUrl == fixture.book.bookUrl &&

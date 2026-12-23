@@ -198,7 +198,9 @@ class ImportBookPathMigrationTest {
         assertTrue(bookDao.contains("where bookUrl in (:bookUrls)"))
         assertTrue(viewModel.contains("}.exceptionOrNull()"))
         assertTrue(viewModel.contains("Triple(importedUris, importedBooks.size, groupError)"))
-        assertTrue(activity.contains("selected.size < 2 || isRecursiveScan"))
+        // 改判据（2026-12-10）：局部快照变量改名为 selectedList（避免与外层 selected 属性同名遮蔽），
+        // 判据语义不变：单选或递归扫描时跳过分组对话框，直接入架。
+        assertTrue(activity.contains("selectedList.size < 2 || isRecursiveScan"))
         assertTrue(activity.contains("isRecursiveScan = true"))
         assertTrue(activity.contains("isRecursiveScan = false"))
         assertTrue(activity.contains("dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false"))

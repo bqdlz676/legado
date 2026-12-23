@@ -418,7 +418,7 @@ class LayoutPipelineDirectorTest {
             ),
         )
         assertEquals(LayoutReflowAdjudicator.stagesFor(plan.level), plan.reflowStages)
-        assertEquals(3, plan.scopePageIndex ?: -1)
+        assertNull(plan.scopePageIndex)
     }
 
     @Test

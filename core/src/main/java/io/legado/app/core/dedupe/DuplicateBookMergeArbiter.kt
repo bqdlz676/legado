@@ -285,15 +285,17 @@ object DuplicateBookMergeArbiter {
     ): DuplicateBookCandidate {
         val comparator = when (preference) {
             RetainPreference.EARLIEST_PROGRESS ->
-                compareByDescending<DuplicateBookCandidate> { it.progress }
+                compareBy<DuplicateBookCandidate> { it.progress }
             RetainPreference.LATEST_READ ->
-                compareByDescending<DuplicateBookCandidate> { it.lastReadTime }
+                compareBy<DuplicateBookCandidate> { it.lastReadTime }
             RetainPreference.LARGEST_FILE ->
-                compareByDescending<DuplicateBookCandidate> { it.wordCount }
+                compareBy<DuplicateBookCandidate> { it.wordCount }
         }.let { base ->
-            base.thenByDescending { it.lastReadTime }
-                .thenByDescending { it.wordCount }
-                .thenBy { it.id }
+            // maxWith 取比较序最大者：进度 / 最近阅读 / 字数均取较大值；
+            // 平手按 id 字典序保留较小 id，maxWith 下兜底须反向序收口。
+            base.thenBy { it.lastReadTime }
+                .thenBy { it.wordCount }
+                .thenByDescending { it.id }
         }
         return books.maxWith(comparator)
     }

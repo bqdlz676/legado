@@ -270,11 +270,15 @@
  "sources": [
   {
    "book": "明史",
-   "chapter": "太祖本纪"
+   "chapter": "太祖本纪",
+   "line": 19,
+   "quote": "逆战于鄱阳湖"
   },
   {
    "book": "明史",
-   "chapter": "陈友谅传"
+   "chapter": "陈友谅传",
+   "line": 19,
+   "quote": "逆战于鄱阳湖"
   },
   {
    "book": "明史纪事本末",

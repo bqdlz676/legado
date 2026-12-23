@@ -1,7 +1,7 @@
 {
   "schema": "artifact-seed/v1",
   "category": "wine",
-  "count": 4,
+  "count": 8,
   "entries": [
     {
       "id": "wine-dukang",
@@ -15,7 +15,9 @@
       ],
       "source": "曹操《短歌行》；《北山酒经》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "wine-xinfeng"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -31,7 +33,9 @@
       ],
       "source": "王维《少年行》；《齐民要术》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "wine-dukang"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -47,7 +51,9 @@
       ],
       "source": "《荆楚岁时记》；《北山酒经》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "wine-juhua"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -62,6 +68,79 @@
         "菊酒"
       ],
       "source": "《西京杂记》；《齐民要术》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "wine-tusu"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "wine-lanling",
+      "name": "兰陵酒",
+      "type": "wine",
+      "headline": "兰陵 · 名酒",
+      "body": "李白《客中行》：「兰陵美酒郁金香，玉碗盛来琥珀光。」",
+      "detail": "兰陵在今山东兰陵（旧峄县）一带，唐时以美酒著称；李白诗咏其色如琥珀，酿法见于后世酒谱。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "兰陵美酒"
+      ],
+      "source": "李白《客中行》；地方志乘",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "wine-jiannan"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "wine-jiannan",
+      "name": "剑南烧春",
+      "type": "wine",
+      "headline": "剑南烧春 · 名酒",
+      "body": "唐李肇《唐国史补》列天下名酒，剑南之烧春在其目。",
+      "detail": "剑南烧春为唐代剑南道名酒，「烧春」指经火烧蒸馏工序的春酒；《唐国史补》记唐时名酒十余种，此其一。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "烧春"
+      ],
+      "source": "李肇《唐国史补》；《北山酒经》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "wine-lanling"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "wine-putao",
+      "name": "葡萄酒",
+      "type": "wine",
+      "headline": "葡萄酒 · 名酒",
+      "body": "王翰《凉州词》：「葡萄美酒夜光杯，欲饮琵琶马上催。」",
+      "detail": "葡萄酒自西域传入，《史记·大宛列传》记宛人以蒲陶为酒、富人藏酒至万余石；汉唐间为珍品。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "蒲陶酒"
+      ],
+      "source": "《史记·大宛列传》；王翰《凉州词》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "wine-jiannan"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "wine-songlao",
+      "name": "松醪酒",
+      "type": "wine",
+      "headline": "松醪 · 名酒",
+      "body": "苏轼《中山松醪赋》记以松膏酿酒，味甘而余烈。",
+      "detail": "松醪酒以松脂松节入酿，唐时已有其名；苏轼贬定州作《中山松醪赋》，遂为文人所重。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "松醪春",
+        "中山松醪"
+      ],
+      "source": "苏轼《中山松醪赋》；《北山酒经》",
       "relatedPlaceId": null,
       "relatedArtifactIds": [],
       "longitude": null,

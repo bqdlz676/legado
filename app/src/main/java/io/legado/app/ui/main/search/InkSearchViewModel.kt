@@ -4,20 +4,26 @@ import android.app.Application
 import androidx.lifecycle.viewModelScope
 import io.legado.app.base.BaseViewModel
 import io.legado.app.constant.AppLog
+import io.legado.app.core.host.searchblank.BlankScenario
 import io.legado.app.data.appDb
+import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.SearchBook
 import io.legado.app.data.entities.SearchKeyword
+import io.legado.app.help.SystemClockPort
 import io.legado.app.help.config.AppConfig
 import io.legado.app.model.webBook.SearchModel
 import io.legado.app.ui.book.search.SearchScope
 import io.legado.app.utils.NetworkUtils
 import io.legado.app.utils.toastOnUi
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicLong
 
@@ -26,6 +32,12 @@ import java.util.concurrent.atomic.AtomicLong
  *
  * 职责：把 Legado 既有远程书源检索栈 [SearchModel] 与本地书架 / 历史关键词仓储接到
  * 纯 UI 状态 [SearchUiState] 上；本类只做编排与字段搬运，排版 / 高亮 / 动效归 Compose 层。
+ *
+ * 测速与换源（X20 接线）：
+ * - 每源实测耗时：以本轮检索发起为零点，记录各源首个结果到达的墙钟耗时（[speedboard]）；
+ * - 结果排序：本地条目前置，远程条目按实测速度升序（[SearchSpeedOrder]）；
+ * - 自动选源：换源半屏默认落「最快且章节最全」的推荐源（[SourcePicker]），用户可点选更换；
+ * - 2 秒分级：独立软窗口定时器（[softWindow]），窗内先显、窗后到达的源继续跑并追加进同一列表。
  *
  * 边界兜底（不空白、不崩溃）：
  * - 离线：仍检索本地书架，回填离线态缓存，可重试；
@@ -54,6 +66,44 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
 
     /** 翻页编排：闸门 / 去抖账 / 调用决策的纯 JVM 协作者，与单测共用同一实现。 */
     private val pagingOrchestrator = SearchPagingOrchestrator(commandGate)
+
+    /** 本轮书源实测测速榜：首结果耗时 + 快 / 迟达档位。 */
+    private val speedboard = SourceSpeedboard()
+
+    /** 2 秒分级软窗口：独立定时器收口，只分级不取消在途源。 */
+    private val softWindow = SearchSoftWindow()
+
+    /** 软窗口定时器句柄；新一轮检索 / 清理时取消旧定时器。 */
+    private var softWindowJob: Job? = null
+
+    /**
+     * 远程书目累积（bookUrl → 实体）：模型层按书源多批回调，壳层累积全量副本，
+     * 供速度排序与换源半屏归集；新一轮检索清空。本地书架条目不进此表。
+     */
+    private val accumulatedRemote = LinkedHashMap<String, SearchBook>()
+
+    /**
+     * 待回填换源半屏的书目键（书名::作者）与基线已藏书卷。
+     *
+     * 书架条目打开半屏时，本轮累积远程书目可能还没有该书副本：先以基线当前源撑起半屏，
+     * 同时静默按书名回源检索；后续批次 [onSearchSuccess] 到达后按此键重建半屏补候选源。
+     * 用户手动关闭半屏时一并清空，避免旧书的候选继续往已关闭的半屏里灌。
+     */
+    private var pendingCompareKey: String? = null
+    private var pendingCompareBaseline: Book? = null
+
+    /**
+     * 搜索域 core 桥（并行规则观测，可见行为仍走归约器 / 匹配器既有口径）。
+     * 桥为纯 JVM 薄封装；状态与统计经只读访问器回读，不回写归约态。
+     */
+    internal val inputBridge = SearchInputBridge(SystemClockPort)
+    internal val resultBridge = SearchResultBridge()
+    internal val suggestBridge = SearchSuggestBridge()
+    internal val hintBridge = SearchHintBridge()
+    internal val blankBridge = SearchBlankBridge(SystemClockPort)
+
+    /** 当前换源半屏状态；null = 半屏关闭。供宿主组合层只读观测。 */
+    val compareSheet: SourceCompareSheetState? get() = _uiState.value.compareSheet
 
     /**
      * 入口接线：Intent 透传的初始关键词 / 搜索范围在此落位；重复进入（onNewIntent 语义）
@@ -98,7 +148,30 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
     // ─────────────────────────── 事件入口 ───────────────────────────
 
     fun dispatch(intent: SearchIntent) {
+        wireCoreBridge(intent)
         _uiState.update { SearchReducer.reduce(it, intent) }
+    }
+
+    /**
+     * core 桥并行观测：事件单向流进对应桥，不改写归约态 / 可见列表；
+     * 桥内统计与四态经只读访问器回读。
+     */
+    private fun wireCoreBridge(intent: SearchIntent) {
+        when (intent) {
+            is SearchIntent.QueryChange -> {
+                inputBridge.type(intent.text, false)
+                hintBridge.input(intent.text)
+                suggestBridge.input(intent.text)
+            }
+            is SearchIntent.PickHistory -> inputBridge.commit(intent.key)
+            is SearchIntent.Submit -> inputBridge.submit()
+            is SearchIntent.ClearQuery -> inputBridge.clear()
+            is SearchIntent.ResultsReady -> resultBridge.dataReady(intent.results, emptyMap())
+            is SearchIntent.Offline -> blankBridge.report(BlankScenario.Offline)
+            is SearchIntent.Failure -> blankBridge.report(BlankScenario.NoResult)
+            is SearchIntent.Retry -> blankBridge.retry()
+            else -> Unit
+        }
     }
 
     /** 提交检索（回车 / 点词条）；空词不检索、不写历史。 */
@@ -106,6 +179,19 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
         dispatch(SearchIntent.Submit)
         val key = capQuery(SearchMatcher.normalize(_uiState.value.query))
         if (key.isNotEmpty()) runSearch(key)
+    }
+
+    /**
+     * 输入停顿后的自动检索（切片-13「输入时下方渐显结果列表」）。
+     *
+     * 为什么与 [submit] 分开：自动检索每停顿一次就可能跑一遍，若照 [submit] 一并写历史，
+     * 历史面板会被「史」「史记」这类打字中间态塞满，把真正的查询冲掉。自动检索不落历史，
+     * 历史仍只记显式提交（回车 / 点词条 / 跨页改道带词）。
+     */
+    fun submitTyping() {
+        dispatch(SearchIntent.Submit)
+        val key = capQuery(SearchMatcher.normalize(_uiState.value.query))
+        if (key.isNotEmpty()) runSearch(key, recordHistory = false)
     }
 
     /** 点选历史词条：回填关键词并直接检索。 */
@@ -198,12 +284,103 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
 
     override fun onCleared() {
         super.onCleared()
+        softWindowJob?.cancel()
         commandGate.invalidate { searchModel?.close() }
+    }
+
+    // ─────────────────────────── 换源半屏入口 ───────────────────────────
+
+    /**
+     * 打开某本书的换源半屏：从本轮累积远程书目按「书名::作者」归集候选源，
+     * 测速耗时取 [speedboard] 本轮实测；推荐源由 [SourcePicker] 按最快且章节最全落定。
+     * 组内无副本且无基线书卷时直接返回，不造空壳半屏。
+     */
+    fun openCompare(bookKey: String) {
+        presentCompare(bookKey, baseline = null)
+    }
+
+    /**
+     * 书架条目打开换源半屏（X22 宿主接线）。
+     *
+     * - [baseline] 为书架已藏的当前书卷：其当前源作为基线条目兜底进半屏，半屏至少能看到
+     *   书卷现在挂在哪个源上；远程检索回源后同源条目随归集结果覆盖基线。
+     * - 本轮累积书目里还没有该书副本时，静默按书名回源检索（不打开搜索浮层、不抢输入焦点、
+     *   不写搜索历史）；结果到达后 [onSearchSuccess] 按 [pendingCompareKey] 重建半屏补候选。
+     *
+     * @param name 书名（原文透传，归一化在归集器内做）
+     * @param author 作者
+     * @param baseline 书架已藏书卷；本地书 / 无基线时传 null
+     */
+    fun openCompareForShelfBook(name: String, author: String, baseline: Book?) {
+        val key = SourceCompareBuilder.bookKey(name, author)
+        pendingCompareKey = key
+        pendingCompareBaseline = baseline
+        presentCompare(key, baseline)
+        val hasGroup = accumulatedRemote.values.any {
+            SourceCompareBuilder.bookKey(it.name, it.author) == key
+        }
+        if (!hasGroup && NetworkUtils.isAvailable()) {
+            ensureSearchRuntime()
+            runSearch(name, recordHistory = false)
+        }
+    }
+
+    /**
+     * 按待回填键重建并打开半屏；远程副本 + 基线书卷归集后挂上逐源未响应清单。
+     * 归集不出任何条目（无远程副本且无基线）时不落 CompareOpen，避免空挂半屏。
+     */
+    private fun presentCompare(targetKey: String, baseline: Book?) {
+        val built = SourceCompareBuilder.build(
+            accumulatedRemote.values.toList(),
+            speedboard,
+            targetKey,
+            baseline,
+        ) ?: return
+        val state = built.copy(failedSources = collectFailureEntries())
+        dispatch(SearchIntent.CompareOpen(state))
+    }
+
+    /**
+     * 逐源未响应清单：本轮启用书源中测速榜无首结果记录的源。
+     *
+     * 作用域读取失败（DAO 异常 / 作用域未初始化）回落空清单，不把异常抛到 UI；
+     * 空清单时半屏不渲染未响应分区。
+     */
+    private fun collectFailureEntries(): List<SourceFailureEntry> {
+        val candidates = runCatching {
+            searchScope.getBookSourceParts().map { it.bookSourceUrl to it.bookSourceName }
+        }.getOrDefault(emptyList())
+        return SourceFailureList.diff(speedboard.arrivedKeys(), candidates)
+    }
+
+    /**
+     * 静默检索前确保检索运行时就位：作用域 / 检索模型未建时按 attach 同一口径初始化。
+     * 不订阅历史热门双路流（半屏场景不需要），不重建已有模型。
+     */
+    private fun ensureSearchRuntime() {
+        if (!this::searchScope.isInitialized) {
+            searchScope = SearchScope(AppConfig.searchScope)
+        }
+        if (searchModel == null) {
+            searchModel = SearchModel(viewModelScope, searchModelCallback)
+        }
+    }
+
+    /** 半屏点选某源：选中键随动；真正回源打开由宿主按选中键接既有读书链路。 */
+    fun pickCompareSource(entry: SourceCompareEntry) {
+        dispatch(SearchIntent.ComparePick(entry.sourceKey))
+    }
+
+    /** 关闭换源半屏；同时清掉待回填键，后续检索批次不再往已关闭的半屏灌候选。 */
+    fun dismissCompare() {
+        pendingCompareKey = null
+        pendingCompareBaseline = null
+        dispatch(SearchIntent.CompareDismiss)
     }
 
     // ─────────────────────────── 检索编排 ───────────────────────────
 
-    private fun runSearch(key: String) {
+    private fun runSearch(key: String, recordHistory: Boolean = true) {
         val command = commandGate.next()
         execute {
             // 闸门比对在协程体内完成：编排体含挂起的本地书架检索 [queryLocal]，
@@ -216,6 +393,22 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
             // 新检索作废在途翻页命令（commandGate.next 已递增序号），清翻页去抖账（D1-R2）。
             pagingOrchestrator.onNewSearch()
 
+            // 新一轮检索：清旧测速榜 / 累积副本 / 旧半屏，起软窗口零点（定时器仅在线检索时启动）。
+            resetRound()
+
+            // 用户显式提交新检索（写历史路径）：旧书的半屏待回填一并作废，
+            // 避免新结果批次到达后把已切走的旧半屏重新顶开；静默换源检索（recordHistory=false）保留待回填键。
+            if (recordHistory) {
+                pendingCompareKey = null
+                pendingCompareBaseline = null
+            }
+
+            // 历史词落盘与联网状态解耦：离线检索同样写库，否则离线搜过的词重开浮层 / 重启后丢失
+            // （验收口径：历史落盘重启不丢）。这里只写关键词表，不碰书源 / 本地书架；
+            // 无可用书源、本地空库或入库异常时 saveSearchKey 内部按“已存在则累加用法、否则新插”兜底，不抛崩。
+            // 自动检索（[submitTyping]）不写历史：打字中间态不进最近列表。
+            if (recordHistory) saveSearchKey(key)
+
             if (!NetworkUtils.isAvailable()) {
                 // 离线兜底：本地书架照搜，结果作离线缓存展示，不阻断入口。
                 val local = queryLocal(key)
@@ -224,9 +417,23 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
                 return@execute
             }
 
-            saveSearchKey(key)
+            // 独立软窗口定时器：到点只收口分级标记，不取消在途源；旧定时器先作废。
+            softWindowJob?.cancel()
+            softWindowJob = viewModelScope.launch {
+                delay(SearchTokens.SEARCH_SOFT_WINDOW_MS)
+                softWindow.close()
+            }
             searchModel?.search(searchID, key)
         }
+    }
+
+    /** 新一轮检索收口：测速榜 / 累积副本复位；软窗口定时器在在线检索分支单独挂。 */
+    private fun resetRound() {
+        val now = System.currentTimeMillis()
+        speedboard.markStart(now)
+        softWindow.markStart(now)
+        accumulatedRemote.clear()
+        softWindowJob?.cancel()
     }
 
     private val searchModelCallback = object : SearchModel.CallBack {
@@ -243,17 +450,39 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
         }
 
         override fun onSearchSuccess(searchBooks: List<SearchBook>) {
-            val remote = searchBooks.map { it.toSearchItem() }
             execute {
+                val now = System.currentTimeMillis()
+                // 首结果测速：按主源键 + 副本归并出的全部源键归集；首到耗时为准，迟达档标记。
+                val late = softWindow.isClosed()
+                searchBooks.forEach { book ->
+                    val primary = book.origin.ifBlank { book.originName }
+                    if (primary.isNotBlank()) {
+                        speedboard.recordArrival(primary, book.originName, now, late)
+                    }
+                    book.origins.forEach { origin ->
+                        speedboard.recordArrival(origin, book.originName, now, late)
+                    }
+                }
+                // 累积远程副本（按 bookUrl 去重，后到覆盖）；供速度排序与换源半屏归集。
+                searchBooks.forEach { accumulatedRemote[it.bookUrl] = it }
+
                 if (_uiState.value.paging is SearchPagingState.LoadingMore) {
                     // 翻页回填：多批 onSearchSuccess 都落在在途态（归约器保留在途到 Finish），
                     // 按 id / 同名同作者轻量去重后追加；本地书架前置与排序合并归 D5。
+                    val remote = accumulatedRemote.values.map { it.toSearchItem() }
                     dispatch(SearchIntent.LoadMoreAppend(remote, hasMore = _uiState.value.hasMore))
-                } else {
-                    val local = queryLocal(searchKey)
-                    val merged = SearchMerger.merge(local, remote)
-                    dispatch(SearchIntent.ResultsReady(merged))
+                    // 翻页分支不收口半屏；仍按待回填键刷新一次候选与未响应清单。
+                    pendingCompareKey?.let { presentCompare(it, pendingCompareBaseline) }
+                    return@execute
                 }
+
+                val local = queryLocal(searchKey)
+                val remoteItems = accumulatedRemote.values.map { it.toSearchItem() }
+                val merged = SearchMerger.merge(local, remoteItems)
+                dispatch(SearchIntent.ResultsReady(orderForDisplay(merged)))
+                // 书架条目打开半屏后的静默检索：结果意图会先收口旧半屏，这里在其后按待回填键
+                // 重建半屏补候选源与未响应清单；半屏已被用户手动关闭时 pending 键已清，不再回灌。
+                pendingCompareKey?.let { presentCompare(it, pendingCompareBaseline) }
             }
         }
 
@@ -266,6 +495,8 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
             // 首屏空态收口。
             if (isEmpty && _uiState.value.loadState is SearchLoadState.Loading) {
                 dispatch(SearchIntent.ResultsReady(emptyList()))
+                // 空结果同样在收口意图之后把基线半屏重新撑起，避免静默检索空回把面板关掉。
+                pendingCompareKey?.let { presentCompare(it, pendingCompareBaseline) }
             }
         }
 
@@ -276,8 +507,21 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
                 dispatch(SearchIntent.LoadMoreFailure(exception?.localizedMessage ?: ""))
             } else {
                 dispatch(SearchIntent.Failure(exception?.localizedMessage ?: ""))
+                // 静默换源检索失败：失败意图会收口半屏，这里按基线书卷把半屏重新撑起，
+                // 不让一次源超时把已打开的换源面板一并关掉（基线条目兜底，不留空白态）。
+                pendingCompareKey?.let { presentCompare(it, pendingCompareBaseline) }
             }
         }
+    }
+
+    /**
+     * 展示排序：本地书架条目前置；远程条目按实测速度升序，未回源沉底，同速保原顺位。
+     * 本地条目 origin 为空，不参与远程速度排序。
+     */
+    private fun orderForDisplay(items: List<SearchResultItem>): List<SearchResultItem> {
+        val local = items.filter { it.origin.isBlank() }
+        val remote = items.filter { it.origin.isNotBlank() }
+        return local + SearchSpeedOrder.sortRemote(remote, speedboard)
     }
 
     /** 本地书架按书名 / 作者模糊匹配；仓储异常回落空列表。 */
@@ -315,17 +559,28 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
                     it.lastUseTime = System.currentTimeMillis()
                     appDb.searchKeywordDao.update(it)
                 } ?: appDb.searchKeywordDao.insert(SearchKeyword(key, 1))
+                // 写过之后立刻按上限修剪：放在同一次 IO 里收口，避免「表已超限但要等下次启动才清」。
+                trimHistory()
             }.onFailure { AppLog.put("保存搜索关键词失败\n${it.localizedMessage}", it) }
         }
     }
 
-    /** 查询截断：归一化后超长只取前 [SearchTokens.QUERY_MAX_LEN] 个字符，空串原样回落。 */
-    private fun capQuery(normalized: String): String =
-        if (normalized.length > SearchTokens.QUERY_MAX_LEN) {
-            normalized.substring(0, SearchTokens.QUERY_MAX_LEN)
-        } else {
-            normalized
-        }
+    /**
+     * 搜索历史修剪到 [SearchHistoryLimit.MAX] 条（淘汰最久未用的词）。
+     *
+     * 为什么在 VM 层做而不是改 DAO：`data/dao/` 不归本线；这里用 DAO 已有 `all` + `delete(vararg)`，
+     * 淘汰算法是纯函数 [SearchHistoryLimit.overflow] 可单测。失败只记日志：历史清理失败不阻断检索本身。
+     */
+    private fun trimHistory() {
+        val all = appDb.searchKeywordDao.all
+        val overflow = SearchHistoryLimit.overflow(all.map { SearchHistoryEntry(it.word, it.lastUseTime) })
+        if (overflow.isEmpty()) return
+        val doomed = all.filter { it.word in overflow }
+        if (doomed.isNotEmpty()) appDb.searchKeywordDao.delete(*doomed.toTypedArray())
+    }
+
+    /** 查询截断：归一到 [SearchQueryCap] 单源（超长取前缀，空串原样回落），不在本类另写一份阈值。 */
+    private fun capQuery(normalized: String): String = SearchQueryCap.cap(normalized)
 }
 
 /**

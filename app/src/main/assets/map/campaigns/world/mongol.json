@@ -1,0 +1,112 @@
+{
+ "id": "mongol_west",
+ "title": "蒙古西征",
+ "era": "1219—1242",
+ "context": "蒙古军自漠北出师，破花剌子模，循南俄草原西进，越伏尔加、下基辅，兵锋抵波兰列格尼卡，震动东欧。",
+ "rounds": 30,
+ "dailyLi": 80,
+ "sides": [
+  { "id": "mongol", "name": "蒙古", "role": "OWN" },
+  { "id": "rus", "name": "罗斯诸部", "role": "ENEMY" }
+ ],
+ "route": [
+  {
+   "name": "哈拉和林遗址",
+   "lat": 47.1925,
+   "lng": 102.8333,
+   "confidence": "outline",
+   "basis": "蒙古国前杭爱省遗址；城址概位"
+  },
+  {
+   "name": "撒马尔罕",
+   "lat": 39.6542,
+   "lng": 66.9759,
+   "confidence": "high",
+   "basis": "中亚名城；花剌子模核心节点"
+  },
+  {
+   "name": "伏尔加河中游（保加尔古城遗址）",
+   "lat": 54.9560,
+   "lng": 49.0500,
+   "confidence": "outline",
+   "basis": "鞑靼斯坦境内；南俄草原通道概位"
+  },
+  {
+   "name": "基辅",
+   "lat": 50.4501,
+   "lng": 30.5234,
+   "confidence": "high",
+   "basis": "乌克兰首都；罗斯诸部节点"
+  },
+  {
+   "name": "列格尼卡（莱格尼察）",
+   "lat": 51.6333,
+   "lng": 15.6167,
+   "confidence": "high",
+   "basis": "波兰西南部城市；战役地点取城郊概位"
+  }
+ ],
+ "armies": [
+  {
+   "id": "mongol_main",
+   "name": "蒙古主力骑队",
+   "side": "mongol",
+   "strength": 5,
+   "type": "elite",
+   "lat": 47.1925,
+   "lng": 102.8333
+  },
+  {
+   "id": "mongol_千户",
+   "name": "千户辅兵",
+   "side": "mongol",
+   "strength": 3,
+   "type": "regular",
+   "lat": 39.6542,
+   "lng": 66.9759
+  },
+  {
+   "id": "han_crossbow",
+   "name": "汉地弓弩队",
+   "side": "mongol",
+   "strength": 2,
+   "type": "auxiliary",
+   "lat": 39.6542,
+   "lng": 66.9759
+  },
+  {
+   "id": "rus_koalition",
+   "name": "基辅罗斯联军",
+   "side": "rus",
+   "strength": 3,
+   "type": "regular",
+   "lat": 50.4501,
+   "lng": 30.5234
+  },
+  {
+   "id": "polish_order",
+   "name": "波兰条顿联军",
+   "side": "rus",
+   "strength": 2,
+   "type": "regular",
+   "lat": 51.6333,
+   "lng": 15.6167
+  },
+  {
+   "id": "bulgar_garrison",
+   "name": "保加尔守军",
+   "side": "rus",
+   "strength": 1,
+   "type": "regular",
+   "lat": 54.9560,
+   "lng": 49.0500
+  }
+ ],
+ "victory": { "side": "mongol" },
+ "disclaimer": null,
+ "counterfactual": false,
+ "_notes": [
+  "坐标来自公开地理事实，概位非测绘；outline 条目为遗址 / 草原通道概位，非古迹复原坐标。",
+  "兵力为推演相对值，非史实兵力记录。"
+ ]
+}

@@ -159,5 +159,6 @@
   "双方兵力原文未载整数，strength 全部置 null；phases 为叙事脉络分段，非精确纪年。",
   "面状/域外概位：坐标取史书记载方位与现代同名地貌质心或表内锚点（center_evidence.tsv，method areal-centroid/ancient-anchor，confidence low），待 CHGIS 遗址点与域外地名层复核。",
   "多点并列：取《明史》首克之沈阳为锚；另一处辽阳（今辽阳市 123.33000,41.24806）并列存考。"
- ]
+ ],
+ "dir": "cn"
 }

@@ -56,6 +56,7 @@ object PlaceProvider : BubbleProvider {
         }
 
         // 闸后无默认命中（未锚定 / 区间内全 low 或参考层）：不猜图层，D3 条目兜底，候选照收。
+        val reason = resolved?.reason
         val entries = runCatching {
             when {
                 year != null -> PlaceDict.find(name, year)
@@ -67,7 +68,13 @@ object PlaceProvider : BubbleProvider {
 
         val defaultEntry = PlaceDict.defaultOf(entries) ?: entries.first()
         val others = entries.filter { it.placeId != defaultEntry.placeId }
-        return legacyContent(defaultEntry, others)
+        // 原因分流兜底文案：锚定全出区间提示「候选参照」，未锚定明示「年代未定」，不空白态。
+        val anchorNote = when (reason) {
+            ChronoPlaces.PlaceMissReason.ANCHORED_NONE_HIT -> "当前年代未命中同名地，以下为候选参照，可切换"
+            ChronoPlaces.PlaceMissReason.UNANCHORED -> "年代未定，候选按可信度排序"
+            else -> null
+        }
+        return legacyContent(defaultEntry, others, anchorNote)
     }
 
     private fun seedContent(
@@ -91,8 +98,11 @@ object PlaceProvider : BubbleProvider {
 
         val detail = buildString {
             append(spanLabel(seed)).append("　").append(tierLabel(seed.tier))
+            // Tier2 考证坐标必须标出处（谭图 / CHGIS 图幅记录号），不把考证点说成实测点
+            if (seed.tier == 2 && seed.source.isNotBlank()) append("\n考证出处：").append(seed.source)
             if (seed.note.isNotBlank()) append("\n").append(seed.note)
             if (seed.tier >= 3 && seed.isPoint) append("\n坐标由文献推定，只作定位参考")
+            if (!anchored) append("\n年代未定，候选按可信度排序，可切换")
             if (others.isNotEmpty()) append("\n另有同名 ").append(others.size).append(" 处，可切换")
         }
 
@@ -113,16 +123,24 @@ object PlaceProvider : BubbleProvider {
         )
     }
 
-    private fun legacyContent(entry: PlaceEntry, others: List<PlaceEntry>): BubbleContent {
+    private fun legacyContent(
+        entry: PlaceEntry,
+        others: List<PlaceEntry>,
+        anchorNote: String? = null,
+    ): BubbleContent {
         val detail = buildString {
-            if (entry.note.isNotBlank()) append(entry.note)
+            if (anchorNote != null) append(anchorNote)
+            if (entry.note.isNotBlank()) {
+                if (isNotEmpty()) append("\n")
+                append(entry.note)
+            }
             if (entry.superior != null && entry.superior.isNotBlank()) {
                 if (isNotEmpty()) append("\n")
                 append("上级政区：").append(entry.superior)
             }
             if (entry.geo?.regionLabel != null) {
                 if (isNotEmpty()) append("\n")
-                append("今地：").append(entry.geo!!.regionLabel)
+                append("今地：").append(entry.geo.regionLabel)
             }
             if (isEmpty()) append(if (entry.kind.code == 'A') "古政区" else "古城邑")
         }

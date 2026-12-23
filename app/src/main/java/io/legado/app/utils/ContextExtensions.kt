@@ -37,6 +37,7 @@ import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import io.legado.app.R
+import io.legado.app.constant.AppLog
 import io.legado.app.constant.AppConst
 import io.legado.app.data.entities.Book
 import io.legado.app.help.IntentHelp
@@ -153,10 +154,24 @@ inline fun <reified T : BroadcastReceiver> Context.broadcastPendingIntent(
 }
 
 fun Context.startForegroundServiceCompat(intent: Intent) {
-    try {
-        startService(intent)
-    } catch (error: IllegalStateException) {
-        ContextCompat.startForegroundService(this, intent)
+    // 后台拉起 FGS 被系统策略拒绝（ForegroundServiceStartNotAllowedException）时，
+    // 兜底分支自身也可能再抛同一异常；此处统一 runCatching 收口并留痕，
+    // 避免拒绝异常沿朗读/缓存/联网校验链路外泄到界面层。
+    runCatching {
+        try {
+            startService(intent)
+        } catch (error: IllegalStateException) {
+            ContextCompat.startForegroundService(this, intent)
+        }
+    }.onFailure { error ->
+        AppLog.put(
+            if (error.isForegroundServiceStartDenied()) {
+                "前台服务被后台策略拒绝：${intent.component}"
+            } else {
+                "前台服务启动失败：${intent.component}"
+            },
+            error
+        )
     }
 }
 
@@ -395,8 +410,14 @@ fun Context.openFileUri(uri: Uri, type: String? = null) {
         //7.0版本以上
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    val uri = if (uri.isContentScheme()) uri
-    else FileProvider.getUriForFile(this, AppConst.authority, File(uri.path!!))
+    val uri = if (uri.isContentScheme()) uri else {
+        // 非 content 的 Uri 可能没有 path（残缺 scheme-only Uri）；取不到路径则跳过，不强解包
+        val path = uri.path ?: run {
+            AppLog.putDebug("打开文件 Uri 缺少路径，跳过: $uri")
+            return
+        }
+        FileProvider.getUriForFile(this, AppConst.authority, File(path))
+    }
     intent.setDataAndType(uri, type ?: IntentType.from(uri))
     try {
         startActivity(intent)
@@ -429,7 +450,7 @@ val Context.channel: String
             val appInfo = pm.getApplicationInfo(packageName, PackageManager.GET_META_DATA)
             return appInfo.metaData.getString("channel") ?: ""
         } catch (e: Exception) {
-            e.printOnDebug()
+            AppLog.putDebug("Manifest channel 元数据读取失败，回退空串\n${e.localizedMessage}", e)
         }
         return ""
     }

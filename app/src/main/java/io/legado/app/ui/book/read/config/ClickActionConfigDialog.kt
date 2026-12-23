@@ -2,26 +2,37 @@ package io.legado.app.ui.book.read.config
 
 import android.content.DialogInterface
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.fragment.app.DialogFragment
 import io.legado.app.R
-import io.legado.app.base.BaseDialogFragment
 import io.legado.app.constant.PreferKey
-import io.legado.app.databinding.DialogClickActionConfigBinding
 import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.dialogs.selector
 import io.legado.app.ui.book.read.ReadBookActivity
+import io.legado.app.ui.components.dialog.ActionCellUi
+import io.legado.app.ui.components.dialog.ClickActionConfigDialog
+import io.legado.app.ui.components.dialog.ClickActionState
 import io.legado.app.utils.applyNavigationBarPadding
 import io.legado.app.utils.getCompatColor
 import io.legado.app.utils.putPrefInt
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 
 /**
- * 点击区域设置
+ * 点击区域设置弹窗（旧 `dialog_click_action_config.xml` / `DialogClickActionConfigBinding`
+ * 链已替换为 Compose [ClickActionConfigDialog]）。
+ *
+ * 对外口径保留：九宫格区域与动作偏好一一对应；点格仍拉起旧 [selector] 动作选择器（15 项），
+ * 选定后回写对应 `clickAction*` 偏好；[ReadBookActivity.bottomDialog] 计数增减、
+ * 销毁时 [AppConfig.detectClickArea] 调用时机不变。
  */
-class ClickActionConfigDialog : BaseDialogFragment(R.layout.dialog_click_action_config) {
-    private val binding by viewBinding(DialogClickActionConfigBinding::bind)
+class ClickActionConfigDialog : DialogFragment() {
+
     private val actions by lazy {
         linkedMapOf(
             Pair(-1, getString(R.string.non_action)),
@@ -38,7 +49,27 @@ class ClickActionConfigDialog : BaseDialogFragment(R.layout.dialog_click_action_
             Pair(10, getString(R.string.chapter_list)),
             Pair(11, getString(R.string.search_content)),
             Pair(12, getString(R.string.sync_book_progress_t)),
-            Pair(13, getString(R.string.read_aloud_pause_resume))
+            Pair(13, getString(R.string.read_aloud_pause_resume)),
+        )
+    }
+
+    private data class Region(
+        val key: String,
+        val prefKey: String,
+        val current: () -> Int,
+    )
+
+    private val regions by lazy {
+        listOf(
+            Region("TL", PreferKey.clickActionTL) { AppConfig.clickActionTL },
+            Region("TC", PreferKey.clickActionTC) { AppConfig.clickActionTC },
+            Region("TR", PreferKey.clickActionTR) { AppConfig.clickActionTR },
+            Region("ML", PreferKey.clickActionML) { AppConfig.clickActionML },
+            Region("MC", PreferKey.clickActionMC) { AppConfig.clickActionMC },
+            Region("MR", PreferKey.clickActionMR) { AppConfig.clickActionMR },
+            Region("BL", PreferKey.clickActionBL) { AppConfig.clickActionBL },
+            Region("BC", PreferKey.clickActionBC) { AppConfig.clickActionBC },
+            Region("BR", PreferKey.clickActionBR) { AppConfig.clickActionBR },
         )
     }
 
@@ -55,98 +86,55 @@ class ClickActionConfigDialog : BaseDialogFragment(R.layout.dialog_click_action_
         (activity as ReadBookActivity).bottomDialog--
     }
 
-    override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
-        (activity as ReadBookActivity).bottomDialog++
-        view.setBackgroundColor(getCompatColor(R.color.translucent))
-        binding.rootView.applyNavigationBarPadding(withInitialPadding = true)
-        initData()
-        initViewEvent()
-    }
-
-    private fun initData() = binding.run {
-        tvTopLeft.text = actions[AppConfig.clickActionTL]
-        tvTopCenter.text = actions[AppConfig.clickActionTC]
-        tvTopRight.text = actions[AppConfig.clickActionTR]
-        tvMiddleLeft.text = actions[AppConfig.clickActionML]
-        tvMiddleCenter.text = actions[AppConfig.clickActionMC]
-        tvMiddleRight.text = actions[AppConfig.clickActionMR]
-        tvBottomLeft.text = actions[AppConfig.clickActionBL]
-        tvBottomCenter.text = actions[AppConfig.clickActionBC]
-        tvBottomRight.text = actions[AppConfig.clickActionBR]
-    }
-
-    private fun initViewEvent() {
-        binding.ivClose.setOnClickListener {
-            dismissAllowingStateLoss()
-        }
-        binding.tvTopLeft.setOnClickListener {
-            selectAction { action ->
-                putPrefInt(PreferKey.clickActionTL, action)
-                (it as? TextView)?.text = actions[action]
-            }
-        }
-        binding.tvTopCenter.setOnClickListener {
-            selectAction { action ->
-                putPrefInt(PreferKey.clickActionTC, action)
-                (it as? TextView)?.text = actions[action]
-            }
-        }
-        binding.tvTopRight.setOnClickListener {
-            selectAction { action ->
-                putPrefInt(PreferKey.clickActionTR, action)
-                (it as? TextView)?.text = actions[action]
-            }
-        }
-        binding.tvMiddleLeft.setOnClickListener {
-            selectAction { action ->
-                putPrefInt(PreferKey.clickActionML, action)
-                (it as? TextView)?.text = actions[action]
-            }
-        }
-        binding.tvMiddleCenter.setOnClickListener {
-            selectAction { action ->
-                putPrefInt(PreferKey.clickActionMC, action)
-                (it as? TextView)?.text = actions[action]
-            }
-        }
-        binding.tvMiddleRight.setOnClickListener {
-            selectAction { action ->
-                putPrefInt(PreferKey.clickActionMR, action)
-                (it as? TextView)?.text = actions[action]
-            }
-        }
-        binding.tvBottomLeft.setOnClickListener {
-            selectAction { action ->
-                putPrefInt(PreferKey.clickActionBL, action)
-                (it as? TextView)?.text = actions[action]
-            }
-        }
-        binding.tvBottomCenter.setOnClickListener {
-            selectAction { action ->
-                putPrefInt(PreferKey.clickActionBC, action)
-                (it as? TextView)?.text = actions[action]
-            }
-        }
-        binding.tvBottomRight.setOnClickListener {
-            selectAction { action ->
-                putPrefInt(PreferKey.clickActionBR, action)
-                (it as? TextView)?.text = actions[action]
-            }
-        }
-    }
-
-    private fun selectAction(success: (action: Int) -> Unit) {
-        context?.selector(
-            getString(R.string.select_action),
-            actions.values.toList()
-        ) { _, index ->
-            success.invoke(actions.keys.toList()[index])
-        }
-    }
-
     override fun onDestroy() {
         super.onDestroy()
         AppConfig.detectClickArea()
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        // 旧链路：bottomDialog 自增前若已 >0（已有弹窗压栈），直接关闭本弹窗。
+        val readBookActivity = activity as ReadBookActivity
+        val previousDialogCount = readBookActivity.bottomDialog++
+        if (previousDialogCount > 0) {
+            dismiss()
+            return ComposeView(requireContext())
+        }
+        val view = ComposeView(requireContext()).apply {
+            setBackgroundColor(getCompatColor(R.color.translucent))
+            applyNavigationBarPadding(withInitialPadding = true)
+            setContent {
+                var tick by remember { mutableIntStateOf(0) }
+                val cells = remember(tick) {
+                    regions.map { region ->
+                        ActionCellUi(
+                            regionKey = region.key,
+                            label = actions[region.current()] ?: actions[-1].orEmpty(),
+                        )
+                    }
+                }
+
+                ClickActionConfigDialog(
+                    state = ClickActionState(title = getString(R.string.click_regional_config), cells = cells),
+                    onCellClick = { regionKey ->
+                        val region = regions.first { it.key == regionKey }
+                        requireContext().selector(
+                            getString(R.string.select_action),
+                            actions.values.toList()
+                        ) { _, index ->
+                            val action = actions.keys.toList()[index]
+                            requireContext().putPrefInt(region.prefKey, action)
+                            tick++
+                        }
+                    },
+                    onClose = { dismissAllowingStateLoss() },
+                )
+            }
+        }
+        return view
     }
 
 }

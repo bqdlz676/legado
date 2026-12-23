@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="read_record_remove_author">移除作者名稱</string>
+    <string name="read_record_remove_author_confirm">移除“%1$s”並保留全部閱讀時長？如果剩餘作者已有記錄，將合併兩份記錄的閱讀時長。</string>
+</resources>

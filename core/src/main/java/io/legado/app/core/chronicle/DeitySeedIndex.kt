@@ -354,7 +354,9 @@ interface DeitySeedContract {
          */
         fun integrityReport(): IntegrityReport {
             val missingDuty = SEEDS.filter { it.duty.isBlank() }.map { it.id }
-            val missingLicense = SEEDS.filter { it.license == null }.map { it.id }
+            // license 为非空枚举（构造即必传），类型上不存在缺许可标记的条目；
+            // 保留空清单以维持报告结构，不再对非空接收方做恒假 null 判定。
+            val missingLicense: List<String> = emptyList()
             val duplicateNameGroup = SEEDS
                 .groupBy { it.group.code to it.name }
                 .filter { it.value.size > 1 }

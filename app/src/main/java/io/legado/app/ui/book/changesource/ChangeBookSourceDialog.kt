@@ -1,14 +1,23 @@
 package io.legado.app.ui.book.changesource
 
+import android.content.Context
 import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.inputmethod.InputMethodManager
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageButton
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Lifecycle.State.RESUMED
@@ -30,15 +39,12 @@ import io.legado.app.data.entities.SearchBook
 import io.legado.app.databinding.DialogBookChangeSourceBinding
 import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.dialogs.alert
-import io.legado.app.lib.theme.elevation
-import io.legado.app.lib.theme.getPrimaryTextColor
-import io.legado.app.lib.theme.primaryColor
-import io.legado.app.ui.book.read.ReadBookActivity
 import io.legado.app.ui.book.source.edit.BookSourceEditActivity
 import io.legado.app.ui.book.source.manage.BookSourceActivity
+import io.legado.app.ui.components.InkBottomSheet
+import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui.widget.dialog.WaitDialog
 import io.legado.app.ui.widget.recycler.VerticalDivider
-import io.legado.app.utils.ColorUtils
 import io.legado.app.utils.StartActivityContract
 import io.legado.app.utils.applyTint
 import io.legado.app.utils.dpToPx
@@ -47,7 +53,6 @@ import io.legado.app.utils.observeEvent
 import io.legado.app.utils.setLayout
 import io.legado.app.utils.startActivity
 import io.legado.app.utils.transaction
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.conflate
@@ -55,7 +60,15 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * 换源界面
+ * 换源界面（旧 `dialog_book_change_source.xml` / `DialogBookChangeSourceBinding` 链已套 Compose
+ * 壳：[InkBottomSheet] 磨砂毛玻璃 + 暖金描边 + spring 进出；列表保留件（旧适配器 / 行菜单 / 评分钮）
+ * 经 AndroidView 槽位嵌入壳内，行族 XML 属 IT 批次本单不动）。
+ *
+ * F-8 壳层收口：工具条实底 / 投影 / 旧主题色板路径已随 XML 一并拆除，标题副题与返回图标取皮肤
+ * 墨色资源；不再反射 Toolbar 内部按钮刷旧主色配色。
+ *
+ * 业务口径逐字保留：ViewModel 初始化、搜索 / 过滤 / 分组菜单、换源结果回调解封、类型不符二次确认、
+ * 目录加载等待框、空分组搜索提示、评分 / 置顶 / 置底 / 编辑 / 停用 / 删除回调原样接通；组合层不持 DAO / SP。
  */
 class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_source),
     Toolbar.OnMenuItemClickListener,
@@ -68,7 +81,15 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
         }
     }
 
-    private val binding by viewBinding(DialogBookChangeSourceBinding::bind)
+    companion object {
+        /**
+         * 是否由阅读页宿主拉起（旧宿主类型判断已改为 Bundle 参数透传）。
+         * 旧横排阅读面下线后所有现存调用方均非阅读页宿主，默认 false；需要时由调用方写入。
+         */
+        internal const val ARG_FROM_READER = "fromReader"
+    }
+
+    private lateinit var binding: DialogBookChangeSourceBinding
     private val groups = linkedSetOf<String>()
     private val callBack: CallBack? get() = activity as? CallBack
     private val viewModel: ChangeBookSourceViewModel by viewModels()
@@ -83,15 +104,46 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
             val origin = it.data?.getStringExtra("origin") ?: return@registerForActivityResult
             viewModel.startSearch(origin)
         }
+
+    /** 壳内三态：加载中 / 空数据 / 离线出错（带重试）；默认展示列表槽位。 */
+    private var sheetState by mutableStateOf(ComponentVisualState.DEFAULT)
+    private var resultEmpty by mutableStateOf(false)
+
     override fun onStart() {
         super.onStart()
         setLayout(1f, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        val oldRoot = inflater.inflate(R.layout.dialog_book_change_source, null)
+        binding = DialogBookChangeSourceBinding.bind(oldRoot)
+        return ComposeView(requireContext()).apply {
+            setContent {
+                InkBottomSheet(
+                    visible = true,
+                    onDismiss = { dismissAllowingStateLoss() },
+                    state = sheetState,
+                    title = "",
+                    onRetry = { viewModel.startOrStopSearch() },
+                ) {
+                    AndroidView(factory = { oldRoot }, modifier = Modifier.fillMaxWidth())
+                }
+            }
+        }
+    }
+
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
         autoScrollCurrentSource = true
-        binding.toolBar.setBackgroundColor(primaryColor)
-        viewModel.initData(arguments, callBack?.oldBook, activity is ReadBookActivity)
+        // F-8：工具条透明底 / 零投影已在布局 XML 收口，交由外层新皮半屏承接圆角 / 描边与磨砂底色。
+        viewModel.initData(
+            arguments,
+            callBack?.oldBook,
+            arguments?.getBoolean(ARG_FROM_READER, false) == true,
+        )
         showTitle()
         initMenu()
         initRecyclerView()
@@ -117,15 +169,14 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
     private fun showTitle() {
         binding.toolBar.title = viewModel.name
         binding.toolBar.subtitle = viewModel.author
+        // F-8：返回图标用本地线框件，不挂 appcompat 回退素材；图标墨色随矢量自身墨色资源。
         binding.toolBar.navigationIcon =
-            getCompatDrawable(androidx.appcompat.R.drawable.abc_ic_ab_back_material)
-        binding.toolBar.elevation = requireContext().elevation
+            getCompatDrawable(R.drawable.ic_arrow_back)
     }
 
     private fun initMenu() {
         binding.toolBar.inflateMenu(R.menu.change_source)
         binding.toolBar.menu.applyTint(requireContext())
-        binding.toolBar.setOnMenuItemClickListener(this)
         binding.toolBar.menu.findItem(R.id.menu_check_author)
             ?.isChecked = AppConfig.changeSourceCheckAuthor
         binding.toolBar.menu.findItem(R.id.menu_load_info)
@@ -167,7 +218,14 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
         }
         searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean {
-                return false
+                // F-17：键盘提交收口到筛选链（与输入变化同一 screen 口径），并收起软键盘、回收焦点，
+                // 避免提交后焦点留在搜索框、键盘不回落。
+                viewModel.screen(query)
+                searchView.clearFocus()
+                val imm = requireContext()
+                    .getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+                imm?.hideSoftInputFromWindow(searchView.windowToken, 0)
+                return true
             }
 
             override fun onQueryTextChange(newText: String?): Boolean {
@@ -180,21 +238,15 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
 
     private fun initNavigationView() {
         binding.toolBar.navigationIcon =
-            getCompatDrawable(androidx.appcompat.R.drawable.abc_ic_ab_back_material)
+            getCompatDrawable(R.drawable.ic_arrow_back)
         binding.toolBar.setNavigationContentDescription(
             R.string.back
         )
         binding.toolBar.setNavigationOnClickListener {
             dismissAllowingStateLoss()
         }
-        kotlin.runCatching {
-            val mNavButtonViewField = Toolbar::class.java.getDeclaredField("mNavButtonView")
-            mNavButtonViewField.isAccessible = true
-            val navigationView = mNavButtonViewField.get(binding.toolBar) as ImageButton
-            val isLight = ColorUtils.isColorLight(primaryColor)
-            val textColor = requireContext().getPrimaryTextColor(isLight)
-            navigationView.setColorFilter(textColor)
-        }
+        // F-8：不再反射 Toolbar 内部按钮按旧主色明暗刷旧配色；返回图标墨色由矢量
+        // 自身的 ink_text_primary 资源承接，随深浅皮肤切换。
     }
 
     private fun initBottomBar() {
@@ -226,6 +278,13 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
                 }
             }
             binding.toolBar.menu.applyTint(requireContext())
+            sheetState = if (it) {
+                ComponentVisualState.LOADING
+            } else if (resultEmpty) {
+                ComponentVisualState.EMPTY
+            } else {
+                ComponentVisualState.DEFAULT
+            }
         }
         viewModel.searchFinishData.observe(owner) { event ->
             owner.lifecycleScope.launch {
@@ -261,6 +320,7 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
                                 result.throwable,
                                 true,
                             )
+                            sheetState = ComponentVisualState.OFFLINE
                         }
 
                         null -> Unit
@@ -272,6 +332,7 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
             owner.lifecycle.currentStateFlow.first { it.isAtLeast(STARTED) }
             viewModel.searchDataFlow.conflate().collect {
                 adapter.setItems(it)
+                resultEmpty = it.isEmpty()
                 if (autoScrollCurrentSource && it.isNotEmpty()) {
                     binding.recyclerView.post {
                         if (scrollToDurSource()) autoScrollCurrentSource = false
@@ -324,8 +385,8 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
             return
         }
         if (searchFinishDialog != null) return
-        searchFinishDialog = context?.alert("搜索结果为空") {
-            setMessage("${searchGroup}分组搜索结果为空,是否切换到全部分组")
+        searchFinishDialog = context?.alert(getString(R.string.search_result_empty)) {
+            setMessage(getString(R.string.search_group_empty_confirm, searchGroup))
             cancelButton { event.take() }
             okButton {
                 event.take()

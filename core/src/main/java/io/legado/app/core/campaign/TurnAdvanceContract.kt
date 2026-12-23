@@ -297,7 +297,7 @@ interface TurnAdvanceContract {
                 return "缺目标达成标志，无法判定目标达成终局"
             }
             if (snapshot.stalemateTurns == null) {
-                return "缺连续僵持回合计数，无法判定僵持终局"
+                return "缺僵持回合数（连续无进展计数），无法判定僵持终局"
             }
             if (snapshot.stalemateTurns < 0) {
                 return "僵持回合数为负（${snapshot.stalemateTurns}），快照数据异常"

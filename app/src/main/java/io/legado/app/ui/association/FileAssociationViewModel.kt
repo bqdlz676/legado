@@ -1,5 +1,7 @@
 package io.legado.app.ui.association
 
+import io.legado.app.utils.UserErrorFormatter
+
 import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.MutableLiveData
@@ -95,9 +97,9 @@ class FileAssociationViewModel(application: Application, private val savedState:
             }
         }.onError {
             it.printOnDebug()
-            val msg = "无法打开文件\n${it.localizedMessage}"
+            val msg = context.getString(R.string.error_read_file)
             errorLive.postValue(msg)
-            AppLog.put(msg, it)
+            AppLog.put("无法打开文件\n${it.localizedMessage}", it)
         }
     }
 
@@ -191,7 +193,7 @@ class FileAssociationViewModel(application: Application, private val savedState:
                 context.toastOnUi(context.getString(toastRes))
             }
         }.onError {
-            errorLive.value = it.localizedMessage ?: context.getString(R.string.wrong_format)
+            errorLive.value = UserErrorFormatter.message(context, it, context.getString(R.string.wrong_format))
             AppLog.put("导入分享数据失败\n${it.localizedMessage}", it)
         }.onFinally {
             importingData.value = false
@@ -333,7 +335,7 @@ class FileAssociationViewModel(application: Application, private val savedState:
 
     fun importBook(uri: Uri) {
         execute { LocalBook.importFile(uri) }.onSuccess { openBookLiveData.value = it }
-            .onError { errorLive.value = it.localizedMessage }
+            .onError { errorLive.value = UserErrorFormatter.message(context, it) }
     }
 
     fun importLocalBooks(directory: Uri) {
@@ -367,14 +369,14 @@ class FileAssociationViewModel(application: Application, private val savedState:
             if (openSingleLocalBook) openBookLiveData.value = books.single()
             else importedLocalBooks.value = true
         }.onError {
-            errorLive.value = it.localizedMessage ?: context.getString(R.string.wrong_format)
+            errorLive.value = UserErrorFormatter.message(context, it, context.getString(R.string.wrong_format))
             AppLog.put("导入分享书籍失败\n${it.localizedMessage}", it)
         }.onFinally { importingLocalBooks.value = false }
     }
 
     private fun reportSharedImportError(error: Throwable) {
         error.printOnDebug()
-        errorLive.postValue(error.localizedMessage ?: context.getString(R.string.wrong_format))
+        errorLive.postValue(UserErrorFormatter.message(context, error, context.getString(R.string.wrong_format)))
         AppLog.put("尝试导入分享内容失败\n${error.localizedMessage}", error)
     }
 

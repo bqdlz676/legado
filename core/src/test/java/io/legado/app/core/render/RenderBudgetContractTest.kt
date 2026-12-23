@@ -126,11 +126,11 @@ class RenderBudgetContractTest {
 
         tracker.record(12.0, load())
         val second = tracker.record(12.0, load())
-        assertTrue(second is RenderBudgetContract.BudgetOutcome.Degraded)
+        assertTrue(second is RenderBudgetContract.BudgetOutcome.Stable)
 
         val third = tracker.record(12.0, load())
-        assertTrue(third is RenderBudgetContract.BudgetOutcome.Stable)
-        assertEquals(0, (third as RenderBudgetContract.BudgetOutcome.Stable).budget.degradedLevel)
+        assertTrue(third is RenderBudgetContract.BudgetOutcome.Budgeted)
+        assertEquals(0, (third as RenderBudgetContract.BudgetOutcome.Budgeted).budget.degradedLevel)
     }
 
     @Test

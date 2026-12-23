@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cover_author_large_size">作者名（大きいフォントサイズ）</string>
+    <string name="cover_author_small_size">作者名（小さいフォントサイズ）</string>
+    <string name="cover_custom_font_size">カスタムフォントサイズ</string>
+    <string name="cover_custom_font_size_summary">大きい・小さいフォントサイズは同一基準を使用し、同じ数値は同じサイズで表示されます。100% が標準の大きいフォントサイズです。小さいフォントサイズは長い文字や後続の行・列に用います。オフにすると従来のカバー表示に戻ります。</string>
+    <string name="cover_font_config">既定の書名スタイル設定</string>
+    <string name="cover_font_select">書名フォント設定</string>
+    <string name="cover_title_large_size">書名（大きいフォントサイズ）</string>
+    <string name="cover_title_small_size">書名（小さいフォントサイズ）</string>
+</resources>

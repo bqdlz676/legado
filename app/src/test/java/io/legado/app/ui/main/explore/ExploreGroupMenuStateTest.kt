@@ -5,8 +5,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
+/**
+ * 发现页分组查询纯函数契约（从旧 `ExploreFragment` 壳层摘出的无状态收口件，见 [ExploreGroupMenuState]）。
+ *
+ * 〔搬迁口径〕旧壳的分组菜单勾选态、全部分组菜单、书源管理工具栏按钮属于已退役 View 壳行为；
+ * 新发现 Compose 屏 [ExploreScreenHost] 的行级跳转经 [ExploreNavigation] 收口，旧壳菜单源码契约
+ * 随壳移除。旧壳分组勾选 / 快速滚动条 / 分组菜单等行为在新屏无等价承接，缺口登记接线-TR2 回执。
+ * 本测试只钉住仍被保留的纯解析语义，强度不降。
+ */
 class ExploreGroupMenuStateTest {
 
     @Test
@@ -33,60 +40,4 @@ class ExploreGroupMenuStateTest {
         assertEquals("manage", selectedExploreGroup("group:manage", groups))
         assertEquals("novel", selectedExploreGroup("group:novel", groups))
     }
-
-    @Test
-    fun `fragment wires all checked and missing group fallback states`() {
-        val source = readProjectFile(
-            "src/main/java/io/legado/app/ui/main/explore/ExploreFragment.kt"
-        )
-        val log = readProjectFile("src/main/assets/updateLog.md")
-
-        listOf(
-            "upGroupsMenu(resetMissingGroup = true)",
-            "R.id.menu_group_all",
-            "R.string.all_source",
-            "menu.setGroupCheckable(R.id.menu_group_text, true, true)",
-            "isExploreAllQuery(query)",
-            "searchView.setQuery(\"\", false)",
-            "item.isChecked = true"
-        ).forEach { expected ->
-            assertTrue("ExploreFragment should contain $expected", source.contains(expected))
-        }
-        val updateChecks = source.substringAfter("private fun updateGroupsMenuChecks")
-            .substringBefore("override val scope")
-        val nonExclusive = updateChecks.indexOf(
-            "menu.setGroupCheckable(R.id.menu_group_text, true, false)"
-        )
-        val checkedAssignment = updateChecks.indexOf("item.isChecked =")
-        val exclusive = updateChecks.indexOf(
-            "menu.setGroupCheckable(R.id.menu_group_text, true, true)"
-        )
-        assertTrue(nonExclusive in 0 until checkedAssignment)
-        assertTrue(exclusive > checkedAssignment)
-        assertTrue(log.contains("**2026/07/25**"))
-        assertTrue(log.contains("发现页书源分组菜单增加全部书源选项和当前分组勾选"))
-    }
-
-    @Test
-    fun `discover toolbar opens book source management`() {
-        val source = readProjectFile(
-            "src/main/java/io/legado/app/ui/main/explore/ExploreFragment.kt"
-        )
-        val menu = readProjectFile("src/main/res/menu/main_explore.xml")
-
-        assertTrue(source.contains("item.itemId == R.id.menu_source_manage"))
-        assertTrue(source.contains("startActivity<BookSourceActivity>()"))
-        assertTrue(menu.contains("android:id=\"@+id/menu_source_manage\""))
-        assertTrue(menu.contains("android:title=\"@string/book_source_manage\""))
-        assertTrue(menu.contains("android:icon=\"@drawable/ic_settings\""))
-        val sourceManageItem = menu.substringAfter("android:id=\"@+id/menu_source_manage\"")
-            .substringBefore("/>")
-        assertTrue(sourceManageItem.contains("app:showAsAction=\"always\""))
-    }
-
-    private fun readProjectFile(path: String): String =
-        sequenceOf(File(path), File("app/$path"))
-            .firstOrNull(File::isFile)
-            ?.readText()
-            .orEmpty()
 }

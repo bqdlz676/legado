@@ -270,7 +270,9 @@ class StarFieldLodPlannerTest {
         }
         val first = asPlanned(plan(stars, budget = 5_000))
         val second = asPlanned(plan(stars, budget = 5_000))
-        assertTrue(first.selected.size <= 5_000)
+        // 亮星档（T1–T3）保底不限量；保底亮星数仍超预算时本件不砍亮星，改由 budgetExceeded
+        // 留痕交上层降级（KDoc「budgetExceeded」口径），入选数可高于预算。
+        assertTrue(first.budgetExceeded)
         assertEquals(first.selected.map { it.id }, second.selected.map { it.id })
         assertEquals(total, first.selected.size + first.droppedCount)
     }

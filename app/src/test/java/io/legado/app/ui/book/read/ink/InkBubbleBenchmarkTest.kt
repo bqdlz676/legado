@@ -1,10 +1,13 @@
 package io.legado.app.ui.book.read.ink
+import org.junit.experimental.categories.Category
+import io.legado.app.SlowBenchTest
 
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.bubble.BubbleContent
 import io.legado.app.help.bubble.BubbleKind
 import io.legado.app.help.chrono.ContextAnchor
+import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -22,6 +25,7 @@ import org.junit.Test
  *  - Compose 重组、真实绘制、触摸派发与首帧可见仍需荣耀 WIN 真机复测，
  *    未在本机验证的部分不计入通过结论。
  */
+@Category(SlowBenchTest::class)
 class InkBubbleBenchmarkTest {
 
     private companion object {
@@ -51,6 +55,11 @@ class InkBubbleBenchmarkTest {
             ),
             source = "CHGIS 对齐种子",
         )
+    }
+
+    @After
+    fun tearDown() {
+        ContextAnchor.reset()
     }
 
     /** 单次 UI 装配纯路径：候选循环一步 + 动作路由 + 时间轴模型构建。 */

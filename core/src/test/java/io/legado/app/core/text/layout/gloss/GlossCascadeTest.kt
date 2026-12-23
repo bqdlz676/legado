@@ -38,8 +38,9 @@ class GlossCascadeTest {
         val floor = level(3).resolveSize(baseSizePx = 12)
         val above = level(2).resolveSize(baseSizePx = 16)
 
-        assertEquals(9, floor.sizePx)
-        assertTrue(floor.clamped)
+        // 12×0.9²=9.72 四舍五入 10，未跌破下限 9，不标 clamped。
+        assertEquals(10, floor.sizePx)
+        assertFalse(floor.clamped)
         assertEquals(14, above.sizePx)
         assertFalse(above.clamped)
     }
@@ -178,7 +179,7 @@ class GlossCascadeTest {
         assertEquals(4, stats.continuedCount)
         assertEquals(2, stats.orphanSplitCount)
         assertEquals(16, stats.bodyAllowancePx)
-        assertEquals(2, stats.clampedCount)
+        assertEquals(1, stats.clampedCount)
     }
 
     // 附：空输入统计全零，不抛空指针

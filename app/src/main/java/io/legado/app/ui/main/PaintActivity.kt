@@ -37,12 +37,11 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import io.legado.app.R
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.rememberInkGesture
 import io.legado.app.ui.components.inkslate.AnnotationMeta
@@ -135,11 +134,37 @@ class PaintActivity : ComponentActivity() {
             val bitmap = withContext(Dispatchers.IO) {
                 runCatching {
                     val file = resolveBgFile(path)
-                    BitmapFactory.decodeFile(file.absolutePath)
+                    decodeBgFile(file.absolutePath)
                 }.getOrNull()
             }
             bgBitmap = bitmap
         }
+    }
+
+    /**
+     * 底图解码：先只读边界量尺寸，超出 [BG_DECODE_MAX_EDGE] 时按 2 的幂降采样，
+     * 给超大截图先压住内存峰值；正常手机截图（短边在阈值内）仍按原图解码，观感与导出底图不变。
+     */
+    private fun decodeBgFile(absolutePath: String): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(absolutePath, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        val options = BitmapFactory.Options().apply {
+            inSampleSize = computeInSampleSize(bounds.outWidth, bounds.outHeight, BG_DECODE_MAX_EDGE)
+        }
+        return BitmapFactory.decodeFile(absolutePath, options)
+    }
+
+    private fun computeInSampleSize(width: Int, height: Int, maxEdge: Int): Int {
+        var sample = 1
+        var w = width
+        var h = height
+        while (w / 2 >= maxEdge || h / 2 >= maxEdge) {
+            w /= 2
+            h /= 2
+            sample *= 2
+        }
+        return sample
     }
 
     private fun resolveBgFile(path: String): File {
@@ -318,8 +343,8 @@ class PaintActivity : ComponentActivity() {
                 text = message,
                 style = TextStyle(
                     color = ComponentTokens.bgPage,
-                    fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontSize = ComponentTokens.fontSize13,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -348,8 +373,8 @@ class PaintActivity : ComponentActivity() {
                     text = "题字",
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
-                        fontSize = 16.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontSize = ComponentTokens.fontSize16,
+                        fontFamily = InkFonts.composeTitleFamily,
                     ),
                 )
                 BasicTextField(
@@ -358,8 +383,8 @@ class PaintActivity : ComponentActivity() {
                     singleLine = true,
                     textStyle = TextStyle(
                         color = ComponentTokens.textPrimary,
-                        fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontSize = ComponentTokens.fontSize15,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -394,8 +419,8 @@ class PaintActivity : ComponentActivity() {
                 text = text,
                 style = TextStyle(
                     color = if (accent) ComponentTokens.bgPage else ComponentTokens.textPrimary,
-                    fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontSize = ComponentTokens.fontSize13,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -414,5 +439,8 @@ class PaintActivity : ComponentActivity() {
 
         /** 失败提示自动消退时长。 */
         private const val NOTICE_MS = 3000L
+
+        /** 底图解码单边最大像素：超出才按 2 的幂降采样，阈值内保持原图解码。 */
+        private const val BG_DECODE_MAX_EDGE = 2048
     }
 }

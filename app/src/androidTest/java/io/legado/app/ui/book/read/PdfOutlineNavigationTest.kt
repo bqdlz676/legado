@@ -4,6 +4,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.os.SystemClock
 import android.view.View
+import android.view.ViewGroup
 import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.SearchView
 import androidx.recyclerview.widget.RecyclerView
@@ -32,6 +33,7 @@ import io.legado.app.model.localBook.PdfFile
 import io.legado.app.ui.book.manga.ReadMangaActivity
 import io.legado.app.ui.book.manga.entities.MangaPage
 import io.legado.app.ui.book.manga.recyclerview.MangaAdapter
+import io.legado.app.ui.book.manga.recyclerview.WebtoonRecyclerView
 import io.legado.app.ui.book.read.page.entities.column.ImageColumn
 import io.legado.app.ui.book.read.config.ClickActionConfigDialog
 import io.legado.app.ui.book.toc.ChapterListFragment
@@ -136,7 +138,9 @@ class PdfOutlineNavigationTest {
             waitUntil { ReadBook.book?.bookUrl == book.bookUrl && ReadBook.curTextChapter?.pages?.isNotEmpty() == true }
             reader.onActivity { activity ->
                 activity.supportFragmentManager.fragments.filterIsInstance<ClickActionConfigDialog>()
-                    .forEach { it.view?.findViewById<View>(R.id.iv_close)?.performClick() }
+                    // 旧关闭钮 iv_close 随 Compose 弹窗退役，生产侧无对应 View/tag（生产侧缺口）；
+                    // 原意图（关闭首跑点击区域设置弹窗）改判 DialogFragment.dismiss() 等价承担。
+                    .forEach { it.dismiss() }
             }
             reader.onActivity { it.openChapterList() }
             waitUntil { outlineRows()?.contains("目标十三页") == true }
@@ -157,10 +161,10 @@ class PdfOutlineNavigationTest {
             waitUntil {
                 var ready = false
                 mangaScenario.onActivity { activity ->
-                    val recycler = activity.findViewById<RecyclerView>(R.id.recycler_view)
+                    val recycler = mangaRecycler(activity)
                     val adapter = recycler.adapter as? MangaAdapter
                     ready = ReadManga.book?.bookUrl == book.bookUrl &&
-                        activity.findViewById<View>(R.id.fl_loading).visibility != View.VISIBLE &&
+                        !mangaLoadingVisible(activity) &&
                         recycler.isLaidOut && !recycler.hasPendingAdapterUpdates() &&
                         (0 until recycler.childCount).any { index ->
                             val child = recycler.getChildAt(index)
@@ -180,7 +184,7 @@ class PdfOutlineNavigationTest {
             waitUntil {
                 var targetVisible = false
                 mangaScenario.onActivity { activity ->
-                    val recycler = activity.findViewById<RecyclerView>(R.id.recycler_view)
+                    val recycler = mangaRecycler(activity)
                     val adapter = recycler.adapter as MangaAdapter
                     targetVisible = (0 until recycler.childCount).any { index ->
                         val position = recycler.getChildAdapterPosition(recycler.getChildAt(index))
@@ -231,12 +235,12 @@ class PdfOutlineNavigationTest {
     private fun recordMangaFailure(scenario: ActivityScenario<ReadMangaActivity>) {
         val state = StringBuilder()
         scenario.onActivity { activity ->
-            val recycler = activity.findViewById<RecyclerView>(R.id.recycler_view)
+            val recycler = mangaRecycler(activity)
             val adapter = recycler.adapter as? MangaAdapter
             state.appendLine("chapter=${ReadManga.durChapterIndex}, position=${ReadManga.durChapterPos}")
             state.appendLine("chapters=${listOf(ReadManga.prevMangaChapter, ReadManga.curMangaChapter,
                 ReadManga.nextMangaChapter).map { it?.chapter?.index }}")
-            state.appendLine("loading=${activity.findViewById<View>(R.id.fl_loading).visibility}, " +
+            state.appendLine("loading=${mangaLoadingVisible(activity)}, " +
                 "size=${recycler.width}x${recycler.height}, laidOut=${recycler.isLaidOut}, " +
                 "pendingUpdates=${recycler.hasPendingAdapterUpdates()}")
             state.appendLine("items=${adapter?.getItems()}")
@@ -290,6 +294,31 @@ class PdfOutlineNavigationTest {
             rows = (outlineRecycler()?.adapter as? PdfOutlineAdapter)?.getItems()?.map { it.node.title }
         }
         return rows
+    }
+
+    // Compose 壳把 WebtoonRecyclerView 经 AndroidView 包裹，旧 recycler_view / fl_loading id 已随
+    // activity_manga.xml 删除；按具体类型在 decorView 树内定位，加载态读宿主私有 loadingVisible 字段。
+    private fun mangaRecycler(activity: ReadMangaActivity): WebtoonRecyclerView =
+        activity.window.decorView.findViewByType(WebtoonRecyclerView::class.java)
+            ?: error("WebtoonRecyclerView 未出现在漫画壳视图树")
+
+    private fun mangaLoadingVisible(activity: ReadMangaActivity): Boolean {
+        val field = ReadMangaActivity::class.java.getDeclaredField("loadingVisible")
+        field.isAccessible = true
+        return field.get(activity) as Boolean
+    }
+
+    private fun <T : View> View.findViewByType(type: Class<T>): T? {
+        if (type.isInstance(this)) {
+            @Suppress("UNCHECKED_CAST")
+            return this as T
+        }
+        if (this is ViewGroup) {
+            for (index in 0 until childCount) {
+                getChildAt(index).findViewByType(type)?.let { return it }
+            }
+        }
+        return null
     }
 
     private fun waitUntil(condition: () -> Boolean) {

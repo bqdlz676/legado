@@ -30,7 +30,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from world_common import (  # noqa: E402
-    offline_geo_index, load_world_place_txt, load_en_gloss,
+    offline_geo_index, load_world_place_txt,
     find_book_line, norm_key, fmt5,
     SRC_GEONAMES, SRC_CLASSIC, SRC_COMMON, ANCIENT_DIR,
 )

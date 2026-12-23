@@ -74,6 +74,9 @@ INDEX_ROOTS = ['app/src', 'screenshot/src', 'data_scripts', 'docs', 'modules', '
 # 为什么安全：纯只读，单次门禁运行内文件内容不变；落点行比对规则一字未改，只是去掉重复 open/read。
 _TARGET_LINES_CACHE: dict[str, list | None] = {}
 
+# 判不了项登记：文档/轨迹读不到属证据面缺失，交主流程按 UNKNOWN rc=2 收口，不静默当无命中。
+_UNKNOWN: list[str] = []
+
 
 def _read_lines_cached(target: str) -> list | None:
     if target not in _TARGET_LINES_CACHE:
@@ -190,7 +193,8 @@ def scan_doc(rel: str, root: str, base_index: dict, exempt_set: set) -> tuple[li
     try:
         with open(full, encoding='utf-8', errors='replace') as fh:
             lines = fh.readlines()
-    except OSError:
+    except OSError as exc:
+        _UNKNOWN.append(f"{rel} 文档读不到：{type(exc).__name__}: {exc}")
         return findings, 0
     last_path: str | None = None
     for lineno, line in enumerate(lines, 1):
@@ -278,6 +282,7 @@ def main(root: str = ROOT, allow_rel: str = ALLOW_REL, baseline_rel: str = BASEL
     验收代理只能靠肉眼过滤（V-667 实测：81 条 NEW 全属他批，自己 0 条）。这里给一个
     「域内视图」，末行显式标 DOMAIN，防止被误当成全仓门禁结论（门禁仍跑无参全量）。
     """
+    _UNKNOWN.clear()
     entries, malformed = load_allow(root, allow_rel)
     exempt_set = {(doc, anchor) for doc, anchor, _reason, _ticket in entries}
     docs = collect_docs(root)
@@ -363,6 +368,10 @@ def main(root: str = ROOT, allow_rel: str = ALLOW_REL, baseline_rel: str = BASEL
 
     # 未冻结的死锚点若全部落在基线内即 PASS；同时把「基线可收紧多少」明说出来，
     # 不给「存量永久合法」的错觉——修掉的老账应当用 --baseline-update 收下来。
+    if _UNKNOWN:
+        print('LINE-ANCHORS: UNKNOWN（%d 份文档读不到，未能完成锚点核对：%s）'
+              % (len(_UNKNOWN), '；'.join(_UNKNOWN)))
+        return 2
     print('LINE-ANCHORS: PASS（扫描 %d 份，锚点 %d 条；新增 0 / 基线存量 %d 条；SUSPECT %d 条仅提示）%s'
           % (len(docs), total_anchors, len(fail_keys), suspect, scope_tag))
     if fixed_keys and not paths:

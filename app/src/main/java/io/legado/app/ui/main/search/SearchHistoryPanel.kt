@@ -20,9 +20,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
+import io.legado.app.ui.components.ComponentTokens
 
 /**
  * 落文 · 搜索历史 / 热门面板（空闲态展示）
@@ -52,7 +53,7 @@ fun SearchHistoryPanel(
                 text = SearchTokens.HINT_GUIDE,
                 style = TextStyle(
                     color = SearchTokens.TEXT_TERTIARY,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 13.sp,
                 ),
             )
@@ -68,7 +69,8 @@ fun SearchHistoryPanel(
     ) {
         if (history.isNotEmpty()) {
             HistorySection(
-                history = history,
+                // 读侧按上限截断：迁移遗留的超大历史表不一次铺开，只展示最近 N 条；清理交给下次写入 trimHistory。N-076
+                history = history.take(SearchHistoryLimit.MAX),
                 onPick = onPick,
                 onRemove = onRemove,
                 onClear = onClearHistory,
@@ -103,7 +105,7 @@ private fun HistorySection(
                     text = SearchTokens.CLEAR_HISTORY_LABEL,
                     style = TextStyle(
                         color = SearchTokens.TEXT_TERTIARY,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                         fontSize = 12.sp,
                     ),
                 )
@@ -156,7 +158,7 @@ private fun SectionTitle(text: String) {
         text = text,
         style = TextStyle(
             color = SearchTokens.TEXT_SECONDARY,
-            fontFamily = FontFamily.Serif,
+            fontFamily = InkFonts.composeTitleFamily,
             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
             fontSize = 14.sp,
             letterSpacing = 0.06.sp,
@@ -168,8 +170,8 @@ private fun SectionTitle(text: String) {
 private fun HistoryChip(text: String, onClick: () -> Unit, onRemove: () -> Unit) {
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(SearchTokens.BG_SURFACE, RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(SearchTokens.BG_SURFACE, RoundedCornerShape(ComponentTokens.cardRadius))
             .searchInkClickable(enabled = true, onClick = onClick)
             .padding(horizontal = SearchTokens.CHIP_PADDING_H, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -178,7 +180,7 @@ private fun HistoryChip(text: String, onClick: () -> Unit, onRemove: () -> Unit)
             text = text,
             style = TextStyle(
                 color = SearchTokens.TEXT_PRIMARY,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 13.sp,
             ),
         )
@@ -198,8 +200,8 @@ private fun HistoryChip(text: String, onClick: () -> Unit, onRemove: () -> Unit)
 private fun HotChip(text: String, dotColor: Color, onClick: () -> Unit) {
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(SearchTokens.BG_SURFACE, RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(SearchTokens.BG_SURFACE, RoundedCornerShape(ComponentTokens.cardRadius))
             .searchInkClickable(enabled = true, onClick = onClick)
             .padding(horizontal = SearchTokens.CHIP_PADDING_H, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -212,7 +214,7 @@ private fun HotChip(text: String, dotColor: Color, onClick: () -> Unit) {
             text = text,
             style = TextStyle(
                 color = SearchTokens.TEXT_SECONDARY,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 13.sp,
             ),
         )

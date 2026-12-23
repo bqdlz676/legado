@@ -76,8 +76,8 @@ object Overflow {
         val shrink = Shrink.shrink(note, box)
         val cpl = shrink.charsPerLine
 
-        // 侧边当前方案放得下：注文完整落位。
-        if (shrink.status == ShrinkStatus.OK && cpl >= 1) {
+        // 侧边当前方案放得下：注文完整落位。FOOTNOTE 策略页边不留，直接进脚注裁决。
+        if (mode != OverflowMode.FOOTNOTE && shrink.status == ShrinkStatus.OK && cpl >= 1) {
             val requiredLines = ceil(text.length / cpl.toFloat()).toInt()
             if (requiredLines <= note.availableLines) {
                 return OverflowResult(text, Placement.FITS, mode, reflowed = false)

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_source_manage_title">Gerenciar fontes</string>
+    <string name="debug_help_mine">Minhas</string>
+    <string name="debug_placeholder_content">--https://www.zhaishuyuan.com/chapter/30394/20940996</string>
+    <string name="debug_placeholder_info">https://m.qidian.com/book/1015609210</string>
+    <string name="debug_placeholder_toc">++https://www.zhaishuyuan.com/read/30394</string>
+    <string name="js_lib">jsLib</string>
+    <string name="source_add_group_title">Adicionar ao grupo</string>
+    <string name="source_filter_all">Tudo</string>
+    <string name="source_group_name_hint">Nome de grupo</string>
+    <string name="debug_empty_log">Sem log de depuração por ora; insira uma palavra-chave ou escolha um exemplo acima para depurar</string>
+    <string name="debug_help_content">Depurar página de conteúdo &gt;&gt; insira a URL da página de conteúdo, por exemplo:</string>
+    <string name="debug_help_explore">Depurar descoberta &gt;&gt; insira a URL da descoberta, por exemplo:</string>
+    <string name="debug_help_info">Depurar página de detalhes &gt;&gt; insira a URL da página de detalhes, por exemplo:</string>
+    <string name="debug_help_search">Depurar busca &gt;&gt; insira a palavra-chave, por exemplo:</string>
+    <string name="debug_help_system">Sistema</string>
+    <string name="debug_help_toc">Depurar página de catálogo &gt;&gt; insira a URL da página de catálogo, por exemplo:</string>
+    <string name="debug_pick_explore">Escolher descoberta</string>
+    <string name="source_check_busy">O canal de depuração da fonte está ocupado; tente novamente mais tarde</string>
+    <string name="source_check_keyword_hint">Palavra-chave de busca</string>
+    <string name="source_check_select_first">Marque primeiro as fontes a verificar</string>
+    <string name="source_check_start_failed">Não foi possível iniciar a verificação da fonte</string>
+    <string name="source_copied">Copiado</string>
+    <string name="source_copy_path">Caminho de cópia</string>
+    <string name="source_debug_title">Depuração de fonte</string>
+    <string name="source_edit_title">Editar fonte</string>
+    <string name="source_empty_all">Ainda não há fontes; toque no botão abaixo para adicionar</string>
+    <string name="source_empty_filter">Nenhuma fonte correspondente</string>
+    <string name="source_exit_confirm">Alterações não salvas antes de sair</string>
+    <string name="source_export_title">Exportação concluída</string>
+    <string name="source_field_error">Campo incorreto; verifique antes de salvar</string>
+    <string name="source_js_tutorial">Tutorial JS</string>
+    <string name="source_more">Mais</string>
+    <string name="source_online_import_hint">Endereço da fonte (http/https)</string>
+    <string name="source_passphrase_copied">Senha copiada</string>
+    <string name="source_passphrase_unsuitable">Este endereço não é adequado para compartilhamento por senha</string>
+    <string name="source_regex_tutorial">Tutorial de expressões regulares</string>
+    <string name="source_remove_group_title">Remover do grupo</string>
+    <string name="source_selection_count">%1$d itens selecionados</string>
+    <string name="source_share_passphrase">Compartilhar por senha</string>
+    <string name="sure_rename">Renomear</string>
+</resources>

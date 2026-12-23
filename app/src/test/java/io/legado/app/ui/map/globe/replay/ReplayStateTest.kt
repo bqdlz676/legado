@@ -97,4 +97,30 @@ class ReplayStateTest {
         assertEquals(15, rounds["viking_sea"])
         assertEquals(10, rounds["columbus_atlantic"])
     }
+
+    @Test
+    fun `未播放时回合与路线进度不推进`() {
+        val state = ReplayState()
+        state.select("viking_sea")
+        state.update(5.0)
+        assertEquals(0.0, state.turn, 1e-9)
+        assertEquals(0.0, state.routeProgress(), 1e-9)
+    }
+
+    @Test
+    fun `播完路线进度归一为 1`() {
+        val state = ReplayState()
+        state.select("columbus_atlantic")
+        state.play()
+        state.update(100.0, turnsPerSec = 1.0)
+        assertEquals(1.0, state.routeProgress(), 1e-9)
+    }
+
+    @Test
+    fun `阶段标签随回合切换到对应阶段`() {
+        val state = ReplayState()
+        state.select("hannibal_alps")
+        state.seek(12.0)
+        assertEquals("翻越阿尔卑斯", state.currentPhase()?.label)
+    }
 }

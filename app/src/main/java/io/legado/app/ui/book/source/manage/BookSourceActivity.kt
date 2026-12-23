@@ -18,6 +18,7 @@ import io.legado.app.data.entities.BookSourcePart
 import io.legado.app.help.DirectLinkUpload
 import io.legado.app.help.SourceSharePassphrase
 import io.legado.app.help.config.LocalConfig
+import io.legado.app.help.source.SourcePackageBootstrap
 import io.legado.app.model.CheckSource
 import io.legado.app.model.Debug
 import io.legado.app.ui.association.ImportBookSourceDialog
@@ -80,6 +81,8 @@ class BookSourceActivity : FragmentActivity(), SourceManageActions {
             SourceManageScreen(state = state, vm = vm, actions = this@BookSourceActivity)
         }
         observeCheckBus()
+        // 零操作壳：进入书源入口即自动装配远端包（首开拉取 / 定期增量校核），失败由 bootstrap 逐级兜底，不白屏、不留空态。
+        lifecycleScope.launch { SourcePackageBootstrap.ensureBootstrap() }
         if (!LocalConfig.bookSourcesHelpVersionIsLast) {
             showHelpMd("SourceMBookHelp")
         }

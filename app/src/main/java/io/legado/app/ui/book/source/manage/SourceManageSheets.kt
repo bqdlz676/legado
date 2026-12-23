@@ -23,57 +23,59 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
 import io.legado.app.data.entities.BookSourcePart
 import io.legado.app.model.CheckSource
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.source.SourceSheetExitHost
 import io.legado.app.ui.book.source.rememberSourceSheetExitController
-import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.InkHalfSheet
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
- * 落文 · 书源管理全部半屏 Sheet（替代旧 PopupMenu / AlertDialog / GroupManageDialog）。
+ * 落文 · 书源管理全部半屏 Sheet（ink 皮肤体系；替代旧 PopupMenu / AlertDialog / GroupManageDialog）。
  *
- * 每个 Sheet 对应旧页一处菜单或弹窗；开关状态回读 [SourceManageUiState]，动作交 VM / Actions。
+ * 每个 Sheet 对应旧页一处菜单或弹窗；开关状态回读 [SourceManageUiState]，动作交 [callbacks] / [actions]。
+ * 颜色一律取皮肤色板，不内联 hex。
  */
 @Composable
 fun ManageSheets(
     state: SourceManageUiState,
-    vm: SourceManageViewModel,
+    callbacks: SourceManageCallbacks,
     actions: SourceManageActions,
 ) {
     when (val sheet = state.sheet) {
         ManageSheet.None -> Unit
-        ManageSheet.MainOptions -> MainOptionsSheet(state, vm, actions)
-        ManageSheet.SortOptions -> SortSheet(state, vm)
-        ManageSheet.GroupFilters -> GroupFiltersSheet(state, vm)
-        ManageSheet.GroupManage -> GroupManageSheet(state, vm)
+        ManageSheet.MainOptions -> MainOptionsSheet(state, callbacks, actions)
+        ManageSheet.SortOptions -> SortSheet(state, callbacks)
+        ManageSheet.GroupFilters -> GroupFiltersSheet(state, callbacks)
+        ManageSheet.GroupManage -> GroupManageSheet(state, callbacks)
         ManageSheet.ImportMenu -> Unit // 导入入口已并入主选项 Sheet
-        ManageSheet.OnlineImport -> OnlineImportSheet(vm, actions)
-        ManageSheet.CheckSource -> CheckSourceSheet(vm, actions)
-        is ManageSheet.ItemActions -> ItemActionsSheet(sheet.sourceUrl, state, vm, actions)
-        is ManageSheet.SelectionActions -> SelectionActionsSheet(sheet.selection, vm, actions)
+        ManageSheet.OnlineImport -> OnlineImportSheet(callbacks, actions)
+        ManageSheet.CheckSource -> CheckSourceSheet(callbacks, actions)
+        is ManageSheet.ItemActions -> ItemActionsSheet(sheet.sourceUrl, state, callbacks, actions)
+        is ManageSheet.SelectionActions -> SelectionActionsSheet(sheet.selection, callbacks, actions)
         is ManageSheet.AddToGroup -> GroupInputSheet(
             title = stringResource(R.string.source_add_group_title),
             groups = state.groups,
-            confirm = { name -> vm.selectionAddToGroups(sheet.selection, name) },
-            onDismiss = vm::closeSheet,
+            confirm = { name -> callbacks.onAddToGroups(sheet.selection, name) },
+            onDismiss = callbacks::onCloseSheet,
         )
         is ManageSheet.RemoveFromGroup -> GroupInputSheet(
             title = stringResource(R.string.source_remove_group_title),
             groups = state.groups,
-            confirm = { name -> vm.selectionRemoveFromGroups(sheet.selection, name) },
-            onDismiss = vm::closeSheet,
+            confirm = { name -> callbacks.onRemoveFromGroups(sheet.selection, name) },
+            onDismiss = callbacks::onCloseSheet,
         )
-        is ManageSheet.ExportResult -> ExportResultSheet(sheet, actions, vm::closeSheet)
+        is ManageSheet.ExportResult -> ExportResultSheet(sheet, actions, callbacks::onCloseSheet)
     }
 }
 
@@ -82,12 +84,12 @@ fun ManageSheets(
 @Composable
 private fun MainOptionsSheet(
     state: SourceManageUiState,
-    vm: SourceManageViewModel,
+    callbacks: SourceManageCallbacks,
     actions: SourceManageActions,
 ) {
     val exit = rememberSourceSheetExitController()
     LaunchedEffect(Unit) { if (exit.canOpen) exit.open() }
-    SourceSheetExitHost(controller = exit, onFinished = vm::closeSheet) {
+    SourceSheetExitHost(controller = exit, onFinished = callbacks::onCloseSheet) {
         InkHalfSheet(visible = exit.visible, onDismiss = { exit.beginExit() }, title = stringResource(R.string.book_source_manage_title), content = {
             Column {
                 SheetRow(label = stringResource(R.string.add_book_source), onClick = actions::onAddSource)
@@ -95,41 +97,41 @@ private fun MainOptionsSheet(
                 SheetRow(label = stringResource(R.string.import_local), onClick = actions::onImportLocal)
                 // 同屏导航切换：关闭本层后直接打开下一级 Sheet，沿用旧直摘口径（config N3 先例）。
                 SheetRow(label = stringResource(R.string.import_on_line), onClick = {
-                    vm.closeSheet()
-                    vm.openSheet(ManageSheet.OnlineImport)
+                    callbacks.onCloseSheet()
+                    callbacks.onOpenSheet(ManageSheet.OnlineImport)
                 })
                 SheetRow(label = stringResource(R.string.import_by_qr_code), onClick = actions::onImportQr)
                 SheetRow(label = stringResource(R.string.group_manage), onClick = {
-                    vm.closeSheet()
-                    vm.openSheet(ManageSheet.GroupManage)
+                    callbacks.onCloseSheet()
+                    callbacks.onOpenSheet(ManageSheet.GroupManage)
                 })
                 SheetRow(label = stringResource(R.string.sort), onClick = {
-                    vm.closeSheet()
-                    vm.openSheet(ManageSheet.SortOptions)
+                    callbacks.onCloseSheet()
+                    callbacks.onOpenSheet(ManageSheet.SortOptions)
                 })
                 SheetRow(label = stringResource(R.string.menu_action_group), onClick = {
-                    vm.closeSheet()
-                    vm.openSheet(ManageSheet.GroupFilters)
+                    callbacks.onCloseSheet()
+                    callbacks.onOpenSheet(ManageSheet.GroupFilters)
                 })
                 SheetToggle(
                     label = stringResource(R.string.group_sources_by_domain),
                     checked = state.groupByDomain,
-                    onToggle = vm::toggleGroupByDomain,
+                    onToggle = callbacks::onToggleGroupByDomain,
                 )
                 SheetToggle(
                     label = stringResource(R.string.show_source_check_status),
                     checked = state.showCheckStatus,
-                    onToggle = vm::toggleShowCheckStatus,
+                    onToggle = callbacks::onToggleShowCheckStatus,
                 )
                 SheetToggle(
                     label = stringResource(R.string.show_source_bookshelf_count),
                     checked = state.showBookshelfCount,
-                    onToggle = vm::toggleShowBookshelfCount,
+                    onToggle = callbacks::onToggleShowBookshelfCount,
                 )
                 SheetToggle(
                     label = stringResource(R.string.block_source_navigation),
                     checked = state.blockSourceNavigation,
-                    onToggle = { vm.toggleBlockSourceNavigation() },
+                    onToggle = { callbacks.onToggleBlockSourceNavigation() },
                 )
                 SheetRow(label = stringResource(R.string.help), onClick = actions::onHelp)
             }
@@ -140,7 +142,7 @@ private fun MainOptionsSheet(
 // ───────────────────────────── 排序 ─────────────────────────────
 
 @Composable
-private fun SortSheet(state: SourceManageUiState, vm: SourceManageViewModel) {
+private fun SortSheet(state: SourceManageUiState, callbacks: SourceManageCallbacks) {
     val exit = rememberSourceSheetExitController()
     LaunchedEffect(Unit) { if (exit.canOpen) exit.open() }
     val options = listOf(
@@ -152,20 +154,20 @@ private fun SortSheet(state: SourceManageUiState, vm: SourceManageViewModel) {
         BookSourceSort.Respond to stringResource(R.string.sort_by_respondTime),
         BookSourceSort.Enable to stringResource(R.string.is_enabled),
     )
-    SourceSheetExitHost(controller = exit, onFinished = vm::closeSheet) {
+    SourceSheetExitHost(controller = exit, onFinished = callbacks::onCloseSheet) {
         InkHalfSheet(visible = exit.visible, onDismiss = { exit.beginExit() }, title = stringResource(R.string.sort), content = {
             Column {
                 options.forEach { (sort, label) ->
                     SheetRow(
                         label = label,
                         checked = state.sort == sort,
-                        onClick = { vm.setSort(sort); exit.beginExit() },
+                        onClick = { callbacks.onSetSort(sort); exit.beginExit() },
                     )
                 }
                 SheetToggle(
                     label = stringResource(R.string.sort_desc),
                     checked = !state.ascending,
-                    onToggle = { vm.toggleAscending() },
+                    onToggle = { callbacks.onToggleAscending() },
                 )
             }
         })
@@ -175,10 +177,10 @@ private fun SortSheet(state: SourceManageUiState, vm: SourceManageViewModel) {
 // ───────────────────────────── 分组筛选 ─────────────────────────────
 
 @Composable
-private fun GroupFiltersSheet(state: SourceManageUiState, vm: SourceManageViewModel) {
+private fun GroupFiltersSheet(state: SourceManageUiState, callbacks: SourceManageCallbacks) {
     val exit = rememberSourceSheetExitController()
     LaunchedEffect(Unit) { if (exit.canOpen) exit.open() }
-    SourceSheetExitHost(controller = exit, onFinished = vm::closeSheet) {
+    SourceSheetExitHost(controller = exit, onFinished = callbacks::onCloseSheet) {
         InkHalfSheet(visible = exit.visible, onDismiss = { exit.beginExit() }, title = stringResource(R.string.menu_action_group), content = {
             Column {
                 val presets = listOf(
@@ -193,14 +195,14 @@ private fun GroupFiltersSheet(state: SourceManageUiState, vm: SourceManageViewMo
                     SheetRow(
                         label = label,
                         checked = state.preset == preset,
-                        onClick = { vm.selectPreset(preset); exit.beginExit() },
+                        onClick = { callbacks.onSelectPreset(preset, null); exit.beginExit() },
                     )
                 }
                 state.groups.forEach { group ->
                     SheetRow(
                         label = group,
                         checked = state.preset == SourcePreset.GROUP && state.groupName == group,
-                        onClick = { vm.selectPreset(SourcePreset.GROUP, group); exit.beginExit() },
+                        onClick = { callbacks.onSelectPreset(SourcePreset.GROUP, group); exit.beginExit() },
                     )
                 }
             }
@@ -211,13 +213,14 @@ private fun GroupFiltersSheet(state: SourceManageUiState, vm: SourceManageViewMo
 // ───────────────────────────── 分组管理 ─────────────────────────────
 
 @Composable
-private fun GroupManageSheet(state: SourceManageUiState, vm: SourceManageViewModel) {
+private fun GroupManageSheet(state: SourceManageUiState, callbacks: SourceManageCallbacks) {
     var renaming by remember { mutableStateOf<String?>(null) }
     var renameText by remember { mutableStateOf("") }
     var newGroup by remember { mutableStateOf("") }
     val exit = rememberSourceSheetExitController()
+    val palette = LocalSkin.current.palette
     LaunchedEffect(Unit) { if (exit.canOpen) exit.open() }
-    SourceSheetExitHost(controller = exit, onFinished = vm::closeSheet) {
+    SourceSheetExitHost(controller = exit, onFinished = callbacks::onCloseSheet) {
         InkHalfSheet(visible = exit.visible, onDismiss = { exit.beginExit() }, title = stringResource(R.string.group_manage), content = {
         Column {
             if (state.groups.isEmpty()) {
@@ -225,8 +228,8 @@ private fun GroupManageSheet(state: SourceManageUiState, vm: SourceManageViewMod
                     androidx.compose.foundation.text.BasicText(
                         text = stringResource(R.string.source_empty_filter),
                         style = TextStyle(
-                            color = ComponentTokens.textTertiary,
-                            fontFamily = FontFamily.Serif,
+                            color = Color(palette.textTertiary),
+                            fontFamily = InkFonts.composeFamily,
                             fontSize = 13.sp,
                         ),
                     )
@@ -248,18 +251,18 @@ private fun GroupManageSheet(state: SourceManageUiState, vm: SourceManageViewMod
                     ) {
                         androidx.compose.foundation.text.BasicText(
                             text = stringResource(R.string.group_edit),
-                            style = TextStyle(color = ComponentTokens.textSecondary, fontFamily = FontFamily.Serif, fontSize = 13.sp),
+                            style = TextStyle(color = Color(palette.textSecondary), fontFamily = InkFonts.composeFamily, fontSize = 13.sp),
                         )
                     }
                     Box(
                         Modifier
                             .size(48.dp)
-                            .clickable { vm.deleteGroup(group) },
+                            .clickable { callbacks.onDeleteGroup(group) },
                         contentAlignment = Alignment.Center,
                     ) {
                         androidx.compose.foundation.text.BasicText(
                             text = stringResource(R.string.delete),
-                            style = TextStyle(color = ComponentTokens.textAccent, fontFamily = FontFamily.Serif, fontSize = 13.sp),
+                            style = TextStyle(color = Color(palette.warn), fontFamily = InkFonts.composeFamily, fontSize = 13.sp),
                         )
                     }
                 }
@@ -274,7 +277,7 @@ private fun GroupManageSheet(state: SourceManageUiState, vm: SourceManageViewMod
                         modifier = Modifier.weight(1f),
                         enabled = renameText.isNotBlank(),
                         onClick = {
-                            vm.renameGroup(renaming!!, renameText.trim())
+                            callbacks.onRenameGroup(renaming!!, renameText.trim())
                             renaming = null
                             renameText = ""
                         },
@@ -297,7 +300,7 @@ private fun GroupManageSheet(state: SourceManageUiState, vm: SourceManageViewMod
                 text = stringResource(R.string.add_group),
                 onClick = {
                     if (newGroup.isNotBlank()) {
-                        vm.addGroup(newGroup.trim())
+                        callbacks.onAddGroup(newGroup.trim())
                         newGroup = ""
                     }
                 },
@@ -310,12 +313,13 @@ private fun GroupManageSheet(state: SourceManageUiState, vm: SourceManageViewMod
 // ───────────────────────────── 在线导入 ─────────────────────────────
 
 @Composable
-private fun OnlineImportSheet(vm: SourceManageViewModel, actions: SourceManageActions) {
+private fun OnlineImportSheet(callbacks: SourceManageCallbacks, actions: SourceManageActions) {
     var url by remember { mutableStateOf("") }
-    val history = vm.cachedImportUrls()
+    val history = callbacks.cachedImportUrls()
     val exit = rememberSourceSheetExitController()
+    val palette = LocalSkin.current.palette
     LaunchedEffect(Unit) { if (exit.canOpen) exit.open() }
-    SourceSheetExitHost(controller = exit, onFinished = vm::closeSheet) {
+    SourceSheetExitHost(controller = exit, onFinished = callbacks::onCloseSheet) {
         InkHalfSheet(visible = exit.visible, onDismiss = { exit.beginExit() }, title = stringResource(R.string.import_on_line), content = {
         Column {
             SheetTextField(value = url, onValueChange = { url = it }, hint = stringResource(R.string.source_online_import_hint))
@@ -326,12 +330,12 @@ private fun OnlineImportSheet(vm: SourceManageViewModel, actions: SourceManageAc
                         SheetRow(label = item, onClick = { url = item })
                     }
                     Box(
-                        Modifier.size(48.dp).clickable { vm.removeCachedImportUrl(item) },
+                        Modifier.size(48.dp).clickable { callbacks.onRemoveCachedImportUrl(item) },
                         contentAlignment = Alignment.Center,
                     ) {
                         androidx.compose.foundation.text.BasicText(
                             text = "×",
-                            style = TextStyle(color = ComponentTokens.textAccent, fontFamily = FontFamily.Serif),
+                            style = TextStyle(color = Color(palette.warn), fontFamily = InkFonts.composeFamily),
                         )
                     }
                 }
@@ -342,7 +346,7 @@ private fun OnlineImportSheet(vm: SourceManageViewModel, actions: SourceManageAc
                 onClick = {
                     val target = url.trim()
                     if (target.isNotBlank()) {
-                        vm.rememberImportUrl(target)
+                        callbacks.onRememberImportUrl(target)
                         actions.onImportOnline(target)
                         exit.beginExit()
                     }
@@ -356,11 +360,11 @@ private fun OnlineImportSheet(vm: SourceManageViewModel, actions: SourceManageAc
 // ───────────────────────────── 校验 ─────────────────────────────
 
 @Composable
-private fun CheckSourceSheet(vm: SourceManageViewModel, actions: SourceManageActions) {
+private fun CheckSourceSheet(callbacks: SourceManageCallbacks, actions: SourceManageActions) {
     var keyword by remember { mutableStateOf(CheckSource.keyword) }
     val exit = rememberSourceSheetExitController()
     LaunchedEffect(Unit) { if (exit.canOpen) exit.open() }
-    SourceSheetExitHost(controller = exit, onFinished = vm::closeSheet) {
+    SourceSheetExitHost(controller = exit, onFinished = callbacks::onCloseSheet) {
         InkHalfSheet(visible = exit.visible, onDismiss = { exit.beginExit() }, title = stringResource(R.string.check_select_source), content = {
         Column {
             SheetTextField(
@@ -395,24 +399,24 @@ private fun CheckSourceSheet(vm: SourceManageViewModel, actions: SourceManageAct
 private fun ItemActionsSheet(
     sourceUrl: String,
     state: SourceManageUiState,
-    vm: SourceManageViewModel,
+    callbacks: SourceManageCallbacks,
     actions: SourceManageActions,
 ) {
     val source = state.items.firstOrNull { it.bookSourceUrl == sourceUrl } ?: return
     val exit = rememberSourceSheetExitController()
     LaunchedEffect(Unit) { if (exit.canOpen) exit.open() }
-    SourceSheetExitHost(controller = exit, onFinished = vm::closeSheet) {
+    SourceSheetExitHost(controller = exit, onFinished = callbacks::onCloseSheet) {
         InkHalfSheet(visible = exit.visible, onDismiss = { exit.beginExit() }, title = source.bookSourceName, content = {
         Column {
             SheetRow(
                 label = stringResource(R.string.to_top),
                 enabled = state.canDrag,
-                onClick = { vm.topSource(listOf(source)); exit.beginExit() },
+                onClick = { callbacks.onTopSource(listOf(source)); exit.beginExit() },
             )
             SheetRow(
                 label = stringResource(R.string.to_bottom),
                 enabled = state.canDrag,
-                onClick = { vm.bottomSource(listOf(source)); exit.beginExit() },
+                onClick = { callbacks.onBottomSource(listOf(source)); exit.beginExit() },
             )
             SheetRow(
                 label = stringResource(R.string.login),
@@ -429,14 +433,14 @@ private fun ItemActionsSheet(
                 },
                 enabled = source.hasExploreUrl,
                 onClick = {
-                    vm.enableExplore(!source.enabledExplore, source)
+                    callbacks.onToggleExplore(!source.enabledExplore, source)
                     exit.beginExit()
                 },
             )
             SheetRow(
                 label = stringResource(R.string.delete),
                 danger = true,
-                onClick = { vm.delete(listOf(source)); exit.beginExit() },
+                onClick = { callbacks.onDeleteSource(source); exit.beginExit() },
             )
         }
         })
@@ -448,36 +452,36 @@ private fun ItemActionsSheet(
 @Composable
 private fun SelectionActionsSheet(
     selection: List<BookSourcePart>,
-    vm: SourceManageViewModel,
+    callbacks: SourceManageCallbacks,
     actions: SourceManageActions,
 ) {
     val exit = rememberSourceSheetExitController()
     LaunchedEffect(Unit) { if (exit.canOpen) exit.open() }
-    SourceSheetExitHost(controller = exit, onFinished = vm::closeSheet) {
+    SourceSheetExitHost(controller = exit, onFinished = callbacks::onCloseSheet) {
         InkHalfSheet(visible = exit.visible, onDismiss = { exit.beginExit() }, title = stringResource(R.string.source_selection_count, selection.size), content = {
         Column {
-            SheetRow(label = stringResource(R.string.enable_selection), onClick = { vm.enableSelection(); exit.beginExit() })
-            SheetRow(label = stringResource(R.string.disable_selection), onClick = { vm.disableSelection(); exit.beginExit() })
-            SheetRow(label = stringResource(R.string.revert_selection), onClick = { vm.revertSelection(); exit.beginExit() })
-            SheetRow(label = stringResource(R.string.enable_explore), onClick = { vm.enableSelectExplore(); exit.beginExit() })
-            SheetRow(label = stringResource(R.string.disable_explore), onClick = { vm.disableSelectExplore(); exit.beginExit() })
+            SheetRow(label = stringResource(R.string.enable_selection), onClick = { callbacks.onEnableSelection(); exit.beginExit() })
+            SheetRow(label = stringResource(R.string.disable_selection), onClick = { callbacks.onDisableSelection(); exit.beginExit() })
+            SheetRow(label = stringResource(R.string.revert_selection), onClick = { callbacks.onRevertSelection(); exit.beginExit() })
+            SheetRow(label = stringResource(R.string.enable_explore), onClick = { callbacks.onEnableSelectExplore(); exit.beginExit() })
+            SheetRow(label = stringResource(R.string.disable_explore), onClick = { callbacks.onDisableSelectExplore(); exit.beginExit() })
             // 同屏导航切换：打开下一级分组 Sheet，沿用旧直摘口径（config N3 先例）。
             SheetRow(
                 label = stringResource(R.string.add_group),
-                onClick = { vm.openSheet(ManageSheet.AddToGroup(selection)) },
+                onClick = { callbacks.onOpenSheet(ManageSheet.AddToGroup(selection)) },
             )
             SheetRow(
                 label = stringResource(R.string.remove_group),
-                onClick = { vm.openSheet(ManageSheet.RemoveFromGroup(selection)) },
+                onClick = { callbacks.onOpenSheet(ManageSheet.RemoveFromGroup(selection)) },
             )
-            SheetRow(label = stringResource(R.string.selection_to_top), onClick = { vm.topSource(selection); exit.beginExit() })
-            SheetRow(label = stringResource(R.string.selection_to_bottom), onClick = { vm.bottomSource(selection); exit.beginExit() })
+            SheetRow(label = stringResource(R.string.selection_to_top), onClick = { callbacks.onTopSource(selection); exit.beginExit() })
+            SheetRow(label = stringResource(R.string.selection_to_bottom), onClick = { callbacks.onBottomSource(selection); exit.beginExit() })
             SheetRow(label = stringResource(R.string.export_selection), onClick = { actions.onExport(selection); exit.beginExit() })
             SheetRow(label = stringResource(R.string.share_selected_source), onClick = { actions.onShare(selection); exit.beginExit() })
             SheetRow(label = stringResource(R.string.check_select_source), onClick = {
-                vm.openSheet(ManageSheet.CheckSource)
+                callbacks.onOpenSheet(ManageSheet.CheckSource)
             })
-            SheetRow(label = stringResource(R.string.check_selected_interval), onClick = { vm.selectCheckedInterval(); exit.beginExit() })
+            SheetRow(label = stringResource(R.string.check_selected_interval), onClick = { callbacks.onSelectCheckedInterval(); exit.beginExit() })
         }
         })
     }
@@ -528,24 +532,25 @@ private fun ExportResultSheet(
     onDismiss: () -> Unit,
 ) {
     val exit = rememberSourceSheetExitController()
+    val palette = LocalSkin.current.palette
     LaunchedEffect(Unit) { if (exit.canOpen) exit.open() }
     SourceSheetExitHost(controller = exit, onFinished = onDismiss) {
         InkHalfSheet(visible = exit.visible, onDismiss = { exit.beginExit() }, title = stringResource(R.string.source_export_title), content = {
         Column {
             androidx.compose.foundation.text.BasicText(
                 text = sheet.fileName,
-                style = TextStyle(color = ComponentTokens.textPrimary, fontFamily = FontFamily.Serif, fontSize = 15.sp),
+                style = TextStyle(color = Color(palette.textPrimary), fontFamily = InkFonts.composeTitleFamily, fontSize = 15.sp),
             )
             Spacer(Modifier.height(6.dp))
             androidx.compose.foundation.text.BasicText(
                 text = sheet.uriText,
-                style = TextStyle(color = ComponentTokens.textSecondary, fontFamily = FontFamily.Serif, fontSize = 12.sp),
+                style = TextStyle(color = Color(palette.textSecondary), fontFamily = InkFonts.composeFamily, fontSize = 12.sp),
             )
             if (sheet.summary.isNotBlank()) {
                 Spacer(Modifier.height(6.dp))
                 androidx.compose.foundation.text.BasicText(
                     text = sheet.summary,
-                    style = TextStyle(color = ComponentTokens.textTertiary, fontFamily = FontFamily.Serif, fontSize = 12.sp),
+                    style = TextStyle(color = Color(palette.textTertiary), fontFamily = InkFonts.composeFamily, fontSize = 12.sp),
                 )
             }
             Spacer(Modifier.height(12.dp))
@@ -580,11 +585,12 @@ private fun SheetRow(
     enabled: Boolean = true,
     danger: Boolean = false,
 ) {
+    val palette = LocalSkin.current.palette
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .heightInMin48()
-            .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
+            .clip(RoundedCornerShape(20.dp))
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 12.dp),
     ) {
@@ -593,11 +599,11 @@ private fun SheetRow(
                 text = label,
                 style = TextStyle(
                     color = when {
-                        !enabled -> ComponentTokens.textTertiary
-                        danger -> ComponentTokens.textAccent
-                        else -> ComponentTokens.textPrimary
+                        !enabled -> Color(palette.textTertiary)
+                        danger -> Color(palette.warn)
+                        else -> Color(palette.textPrimary)
                     },
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontSize = 15.sp,
                 ),
                 modifier = Modifier.weight(1f),
@@ -605,7 +611,7 @@ private fun SheetRow(
             if (checked) {
                 androidx.compose.foundation.text.BasicText(
                     text = "✓",
-                    style = TextStyle(color = ComponentTokens.brandGold, fontFamily = FontFamily.Serif),
+                    style = TextStyle(color = Color(palette.gold1), fontFamily = InkFonts.composeFamily),
                 )
             }
         }
@@ -619,25 +625,26 @@ private fun SheetToggle(label: String, checked: Boolean, onToggle: () -> Unit) {
 
 @Composable
 private fun SheetTextField(value: String, onValueChange: (String) -> Unit, hint: String) {
+    val palette = LocalSkin.current.palette
     Box(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(ComponentTokens.bgSurface)
+            .background(Color(palette.paperRaised))
             .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
             singleLine = true,
-            cursorBrush = SolidColor(ComponentTokens.textAccent),
-            textStyle = TextStyle(color = ComponentTokens.textPrimary, fontFamily = FontFamily.Serif, fontSize = 15.sp),
+            cursorBrush = SolidColor(Color(palette.accent)),
+            textStyle = TextStyle(color = Color(palette.textPrimary), fontFamily = InkFonts.composeFamily, fontSize = 15.sp),
             modifier = Modifier.fillMaxWidth(),
             decorationBox = { inner ->
                 if (value.isEmpty()) {
                     androidx.compose.foundation.text.BasicText(
                         text = hint,
-                        style = TextStyle(color = ComponentTokens.textTertiary, fontFamily = FontFamily.Serif, fontSize = 15.sp),
+                        style = TextStyle(color = Color(palette.textTertiary), fontFamily = InkFonts.composeFamily, fontSize = 15.sp),
                     )
                 }
                 inner()

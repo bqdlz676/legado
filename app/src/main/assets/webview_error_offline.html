@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>网络不可用</title>
+  <style>
+    /* 内置离线错误页（NAV-WEBVIEW-01）：纯静态内联样式，不引外部资源、不挂 JS bridge。
+       纸面 #F7F1E6，朱砂线索性点缀；断网也能显示，不白屏。 */
+    html, body { margin: 0; padding: 0; background: #F7F1E6; color: #3A3126; }
+    .wrap { max-width: 480px; margin: 0 auto; padding: 48px 24px; text-align: center; }
+    .mark { width: 40px; height: 40px; margin: 0 auto 20px; border-radius: 50%;
+      border: 1.5px solid #B4452F; }
+    h1 { font-size: 18px; font-weight: 600; margin: 0 0 12px; }
+    p { font-size: 14px; line-height: 1.7; margin: 0 0 8px; color: #6B5D4A; }
+    .hint { margin-top: 20px; font-size: 13px; color: #8B6914; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="mark"></div>
+    <h1>当前网络不可用</h1>
+    <p>检查网络连接后点击重试；已缓存的内容仍可离线查看。</p>
+    <p class="hint">也可返回后更换书源再试。</p>
+  </div>
+</body>
+</html>

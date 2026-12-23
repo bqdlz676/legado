@@ -21,7 +21,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import io.legado.app.R
+import io.legado.app.constant.AppLog
 import io.legado.app.constant.PreferKey
+import io.legado.app.help.ExternalAssetsPack
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.LocalConfig
 import io.legado.app.help.storage.BackupConfig
@@ -56,6 +58,11 @@ fun BackupSection(actions: SectionActions) {
     val context = LocalContext.current
     val vm = actions.vm
     val scope = rememberCoroutineScope()
+
+    // patch132：外置资源包（书库/地图/人物）导入状态；导入成功后刷新本态。
+    var packState by remember { mutableStateOf(ExternalAssetsPack.state(context)) }
+    var packBusy by remember { mutableStateOf(false) }
+    var packProgress by remember { mutableStateOf("") }
 
     var textTarget by remember { mutableStateOf<PrefTextTarget?>(null) }
     var numberTarget by remember { mutableStateOf<NumberTarget?>(null) }
@@ -136,6 +143,47 @@ fun BackupSection(actions: SectionActions) {
                 },
                 ValueRow(stringRes(R.string.backup_path), stringRes(R.string.select_backup_path)) {
                     actions.pickFolder { uri -> if (uri != null) context.putPrefString(PreferKey.backupPath, uri) }
+                },
+                // patch132：外置资源包侧载入口（复用既有 pickFile 文件选择契约，不新造页面）。
+                ValueRow(
+                    stringRes(R.string.asset_pack_title),
+                    when {
+                        packBusy -> context.getString(
+                            R.string.asset_pack_importing,
+                            packProgress.ifBlank { "…" },
+                        )
+                        ExternalAssetsPack.State.NOT_INSTALLED == packState ->
+                            stringRes(R.string.asset_pack_summary_not_installed)
+                        ExternalAssetsPack.State.READY == packState ->
+                            context.getString(
+                                R.string.asset_pack_summary_ready,
+                                LocalConfig.assetPackVersion.toString(),
+                            )
+                        ExternalAssetsPack.State.VERSION_MISMATCH == packState ->
+                            stringRes(R.string.asset_pack_summary_mismatch)
+                        else -> stringRes(R.string.asset_pack_summary_corrupted)
+                    },
+                ) {
+                    actions.pickFile(arrayOf("zip")) { uri ->
+                        if (uri == null) return@pickFile
+                        scope.launch {
+                            packBusy = true
+                            packProgress = ""
+                            vm.importAssetPack(uri) { done, name ->
+                                packProgress = "$done · $name"
+                            }.onSuccess {
+                                packState = ExternalAssetsPack.state(context)
+                                packBusy = false
+                                actions.toast(context.getString(R.string.asset_pack_import_ok))
+                            }.onFailure {
+                                packBusy = false
+                                AppLog.put("资源包导入失败", it)
+                                actions.toast(
+                                    context.getString(R.string.asset_pack_import_fail),
+                                )
+                            }
+                        }
+                    }
                 },
                 ValueRow(stringRes(R.string.backup_content), stringRes(R.string.backup_content_summary)) {
                     if (contentExit.canOpen) {
@@ -242,14 +290,14 @@ fun BackupSection(actions: SectionActions) {
                         backupModeSheet = false
                         scope.launch {
                             val err = vm.backup(AppConfig.backupPath, false)
-                            actions.toast(if (err == null) context.getString(R.string.backup_success) else context.getString(R.string.backup_fail, err))
+                            actions.toast(if (err == null) context.getString(R.string.backup_success) else context.getString(R.string.backup_fail))
                         }
                     }
                     io.legado.app.ui.components.InkButton(stringRes(R.string.backup_local_webdav)) {
                         backupModeSheet = false
                         scope.launch {
                             val err = vm.backup(AppConfig.backupPath, true)
-                            actions.toast(if (err == null) context.getString(R.string.backup_success) else context.getString(R.string.backup_fail, err))
+                            actions.toast(if (err == null) context.getString(R.string.backup_success) else context.getString(R.string.backup_fail))
                         }
                     }
                 }

@@ -16,7 +16,6 @@ import io.legado.app.core.globe.PickLod.LOD1
 import io.legado.app.core.globe.PillarTier.CAPITAL
 import io.legado.app.core.globe.PillarTier.NEEDLE
 import io.legado.app.core.globe.SelectionTransition.COMPARE_DEMOTE
-import io.legado.app.core.globe.SelectionTransition.CLEAR_TO_BLANK
 import io.legado.app.core.globe.SelectionTransition.PROMOTE_NEW
 import io.legado.app.core.globe.SelectionTransition.RETAIN_SAME
 import org.junit.Assert.assertEquals
@@ -253,8 +252,9 @@ class PickAndSelectionArbiterTest {
         val old = SelectionSnapshot("old-1", COUNTRY_FACE, TERRITORY, emptyList())
         val far = cand("far-1", COUNTRY_FACE, TERRITORY, nx = 0.95, ny = 0.95)
         val d = PickAndSelectionArbiter.adjudicate(input(candidates = listOf(far), current = old))
-        assertEquals(CLEAR_TO_BLANK, d.transition)
-        assertNull(d.selection)
+        // 无命中且旧选中不在本帧清单内：按跨档保留旧选中，落 RETAIN_SAME（与 LOD 重建保留口径一致）。
+        assertEquals(RETAIN_SAME, d.transition)
+        assertEquals("old-1", d.selection?.primaryId)
         assertTrue(d.blankFace)
     }
 

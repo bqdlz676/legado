@@ -1,5 +1,7 @@
 package io.legado.app.ui.book.read.ink
 
+import android.content.Context
+import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,17 +9,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.page.ReaderDetailKind
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.typo.typeface.TypographyTokens
 import io.legado.app.ui.components.HalfSheetAnchors
 import io.legado.app.ui.components.HalfSheetFallback
 import io.legado.app.ui.components.InkHalfSheet
+import io.legado.app.ui.main.PersonRouteActivity
 import kotlinx.coroutines.delay
 
 /**
@@ -69,10 +77,11 @@ fun ReaderSheetOverlay(
         }
     }
 
-    // 四个 body 调用点统一走同一分派口：人物前缀本地切人，其余 query 照旧外抛，
-    // 不许只接 PERSON 一处导致纪年 / 字词 / 地名三类回归。
+    // 四个 body 调用点统一走同一分派口：人物前缀本地切人，行迹前缀拉起全屏地图，
+    // 其余 query 照旧外抛；不许只接 PERSON 一处导致纪年 / 字词 / 地名三类回归。
+    val context = LocalContext.current
     val handleLink: (String) -> Unit = { link ->
-        handleSheetLink(link, request, state, onLinkSelected)
+        handleSheetLink(link, request, state, onLinkSelected, context)
     }
 
     when (request.kind) {
@@ -100,7 +109,13 @@ private fun handleSheetLink(
     request: ReaderDetailRequest,
     state: ReaderSheetState,
     onLinkSelected: (String) -> Unit,
+    context: Context,
 ) {
+    // ④b 一生行迹前缀：拉起全屏地图页；主键 / 称呼沿当前请求回填，不凭姓名猜身份。
+    if (link.startsWith(ROUTE_LINK_PREFIX)) {
+        launchRouteActivity(link, request, context)
+        return
+    }
     if (!link.startsWith(PERSON_LINK_PREFIX)) {
         onLinkSelected(link)
         return
@@ -130,6 +145,32 @@ private fun handleSheetLink(
     state.switchPerson(next)
 }
 
+/**
+ * 行迹链接 → 全屏地图页。载荷两种：`route:<主键>` 与 `route:name:<称呼回退>`；
+ * 称呼沿当前请求 token 回填。主键与称呼同时为空（防御性坏链）不外抛 Activity，直接回落。
+ */
+private fun launchRouteActivity(
+    link: String,
+    request: ReaderDetailRequest,
+    context: Context,
+) {
+    val payload = link.removePrefix(ROUTE_LINK_PREFIX)
+    var personId: String? = request.personId?.takeIf { it.isNotBlank() }
+    var name = request.token.trim()
+    if (payload.startsWith("name:")) {
+        name = payload.removePrefix("name:").trim()
+        personId = null
+    } else if (payload.isNotBlank()) {
+        personId = payload
+    }
+    if (personId.isNullOrBlank() && name.isBlank()) return
+    val intent = Intent(context, PersonRouteActivity::class.java).apply {
+        putExtra(PersonRouteActivity.EXTRA_PERSON_ID, personId)
+        putExtra(PersonRouteActivity.EXTRA_NAME, name)
+    }
+    context.startActivity(intent)
+}
+
 /** 人物 Sheet 调用点（切片-11 §5.2 五段固定顺序；装配走纯函数 [buildPersonSheetSections]，渲染层只列表）。 */
 @Composable
 private fun PersonSheetBody(
@@ -153,8 +194,8 @@ private fun PersonSheetBody(
                     text = HalfSheetFallback.MISSING_TEXT,
                     style = TextStyle(
                         color = ComponentTokens.textTertiary,
-                        fontSize = 14.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontSize = ComponentTokens.fontSize14,
+                        fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                     ),
                 )
             } else {
@@ -183,7 +224,7 @@ private fun YearSheetBody(
     )
 }
 
-/** 字词 / 典故 Sheet 调用点（切片-11 §5.3）：拼音义项、说文、用例、词组正文落自定义槽。 */
+/** 字词 / 典故 Sheet 调用点（切片-11 §5.3 四段固定顺序；装配走纯函数 [buildCharSheetSections]，渲染层只列表）。 */
 @Composable
 private fun CharSheetBody(
     request: ReaderDetailRequest,
@@ -191,6 +232,15 @@ private fun CharSheetBody(
     onDismiss: () -> Unit,
     onLinkSelected: (String) -> Unit,
 ) {
+    // 装配在非 Composable 纯函数内完成（可补 JVM 单测）；此处只持有分区列表喂给渲染层。
+    val resolver = DefaultCharSheetResolver(LocalContext.current)
+    val sections = buildCharSheetSections(request, resolver)
+    // ⑤ 字源入口挂既有四段之后；灌库单把 EmptyEtymologySource 换成真实字形出口。
+    val etymology = etymologySection(EmptyEtymologySource, request.token)
+    var showEtymology by remember { mutableStateOf(false) }
+    if (showEtymology) {
+        EtymologyCanvasScreen(token = request.token, onBack = { showEtymology = false })
+    }
     InkHalfSheet(
         visible = visible,
         onDismiss = onDismiss,
@@ -198,7 +248,12 @@ private fun CharSheetBody(
         title = request.token,
         source = request.source,
         onLinkSelected = onLinkSelected,
-        content = { DetailBodyLines(request) },
+        content = {
+            CharSheetSectionList(
+                sections = sections + etymology,
+                onEtymologyEntry = { showEtymology = true },
+            )
+        },
     )
 }
 
@@ -244,8 +299,8 @@ private fun DetailBodyLines(request: ReaderDetailRequest) {
                 text = HalfSheetFallback.MISSING_TEXT,
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
-                    fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontSize = ComponentTokens.fontSize14,
+                    fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                 ),
             )
         } else {
@@ -254,8 +309,8 @@ private fun DetailBodyLines(request: ReaderDetailRequest) {
                     text = line,
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
-                        fontSize = 16.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontSize = ComponentTokens.fontSize16,
+                        fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                         lineHeight = 26.sp,
                     ),
                 )
@@ -267,8 +322,8 @@ private fun DetailBodyLines(request: ReaderDetailRequest) {
                     text = "同名 · $other",
                     style = TextStyle(
                         color = ComponentTokens.textSecondary,
-                        fontSize = 14.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontSize = ComponentTokens.fontSize14,
+                        fontFamily = TypographyTokens.resolveFamily(TypographyTokens.BODY),
                         lineHeight = 22.sp,
                     ),
                 )

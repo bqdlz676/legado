@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cover_author_large_size">作者大字號</string>
+    <string name="cover_author_small_size">作者小字號</string>
+    <string name="cover_custom_font_size">自定義字號</string>
+    <string name="cover_custom_font_size_summary">大、小字號使用同一標準，相同數值顯示為相同大小，100% 為標準大字號。小字號用於較長文字或後續行列；關閉後恢復原有封面樣式。</string>
+    <string name="cover_font_config">默認書名樣式設置</string>
+    <string name="cover_font_select">書名字體設置</string>
+    <string name="cover_title_large_size">書名大字號</string>
+    <string name="cover_title_small_size">書名小字號</string>
+</resources>

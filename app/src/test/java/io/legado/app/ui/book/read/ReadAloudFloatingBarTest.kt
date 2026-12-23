@@ -1,5 +1,6 @@
 package io.legado.app.ui.book.read
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -25,10 +26,11 @@ class ReadAloudFloatingBarTest {
 
     @Test
     fun `floating actions and host include remain wired`() {
-        val layout = projectFile("src/main/res/layout/view_read_aloud_float_bar.xml").readText().lines()
-            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
-        val host = projectFile("src/main/res/layout/activity_book_read.xml").readText().lines()
+        // 旧 `view_read_aloud_float_bar.xml` / `activity_book_read.xml` 布局已退役；浮条 Compose 承接件为
+        // [ReadAloudControls]，宿主在 [ReadBookActivity] 装配。条目：回到朗读位置 / 从此处朗读。
+        val controls = projectFile(
+            "src/main/java/io/legado/app/ui/book/read/ReadAloudControls.kt"
+        ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
         val activity = projectFile(
@@ -36,17 +38,19 @@ class ReadAloudFloatingBarTest {
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-
-        assertTrue(layout.contains("@+id/ll_back_to_speech"))
-        assertTrue(layout.contains("@+id/ll_read_from_here"))
-        assertTrue(layout.contains("android:layout_width=\"match_parent\""))
-        assertTrue(layout.contains("android:maxLines=\"2\""))
-        assertTrue(host.contains("@layout/view_read_aloud_float_bar"))
-        assertTrue(activity.contains("backToSpeakingPosition()"))
-        assertTrue(activity.contains("ReadBook.readAloud()"))
-        val controls = projectFile("src/main/java/io/legado/app/ui/book/read/ReadAloudControls.kt").readText().lines()
+        val controller = projectFile(
+            "src/main/java/io/legado/app/ui/book/read/ReadAloudController.kt"
+        ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
+        val host = activity + "\n" + controller
+
+        assertTrue(controls.contains("::onBackToSpeech"))
+        assertTrue(controls.contains("::onReadFromHere"))
+        // 旧：宿主布局 include 浮条；新：控制器装配 ReadAloudControls 浮条主机位，Activity 留出口委托。
+        assertTrue(host.contains("ReadAloudControls(aloudFloatBarHost)"))
+        assertTrue(activity.contains("onAloudBarReadFromHere"))
+        assertTrue(host.contains("ReadBook.readAloud()"))
         assertTrue(controls.contains("ReadAloudBarVisibility.shouldShow"))
     }
 

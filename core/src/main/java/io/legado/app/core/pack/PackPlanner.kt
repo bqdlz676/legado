@@ -63,6 +63,13 @@ class PackPlanner(
 
         for (spec in manifest.specs) {
             if (spec.packId in installed) continue
+            // 废弃片不参与规划：已登记 deprecated 的片既不下也不自动带上，避免旧片回流。
+            if (!spec.usable) {
+                deferred[spec.packId] = "已废弃片：${spec.deprecationReason ?: "清单标记 deprecated"}"
+                continue
+            }
+            // 已作为依赖被上层自动带上并入下载集：不再走未选中闸，避免重复记 deferred。
+            if (spec.packId in addedDeps) continue
 
             if (!selection.isChosen(spec.packId)) {
                 deferred[spec.packId] = "未选中：用户未显式选择该片"

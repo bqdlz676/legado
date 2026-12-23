@@ -9,30 +9,36 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import io.legado.app.ui.font.InkFontLoader
 import io.legado.app.ui.main.MainActivity
+import io.legado.app.ui.main.splash.X40SplashScene
+import io.legado.app.ui.perf.AppStartupTrace
 
 /**
  * 落文 · 启动动画宿主（ui/welcome 独占）。
  *
- * 旧版 View 三件套（墨晕 / 金线 / 竖线书名）全部废弃，本页由 [SplashScene] 纯 Compose 自绘。
- * 整段编排固定 2800ms，结束后进入书架；不做跳过按钮、不放进度条 / 转圈 / 版本号 / Logo，
- * 不检测网络、不播放声音（启动动画原文「不做的」）。
+ * 本页由 [X40SplashScene] 纯 Compose 自绘切片-01 固定 2.8s 时间线：墨滴坠落 → 炸裂回聚成
+ * 竖排「落 / 文」→ 金粉爆 → 远山雾气 → 暖金线收束金点 → 落款淡出；任意点击 / 滑动可立即
+ * 打断直进主界面。不放进度条 / 转圈 / 版本号 / Logo，不检测网络、不播放声音（启动动画原文「不做的」）。
  *
  * 导航说明：最后阅读直达分支（旧版 lastReadBook → ReadBookActivity）属共享入口接线，
  * 留主控 merge 时接回；本类只负责动画收口后落 [MainActivity]——B2 Compose 主壳宿主，
- * 默认书架槽（2.8s 编排结束必进书架，不等待后台初始化）。
+ * 默认书架槽（动画收口必进书架，不等待后台初始化）。
  */
 open class WelcomeActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 启动分段打点开启：与书架首帧配对，对账「首帧 → 书架可见」是否落在 2.8s 红线内；
+        // 打点幂等，重复进入只记首次时刻，不另开销。
+        AppStartupTrace.enabled = true
+        AppStartupTrace.mark(AppStartupTrace.Mark.FIRST_ACTIVITY_CREATE)
         // 已在前台被桌面再次拉起：不重播动画，直接收口
         if (intent.flags and Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT != 0) {
             finish()
             return
         }
-        // U9 字体系统挂接点：启动早期预载正文（swap）/ 标题（阻塞）两角色子集。
-        // init 幂等，内部对资产缺失 / 超体积 / 损坏全部兜底回落系统字体，异常不外抛，
-        // 不阻断启动；两枚首屏子集各 ≤ 200KB，解析耗时计入启动→书架 ≤1.8s 红线。
+        // U9 字体系统挂接点：只挂接上下文与资产源；正文（swap）/ 标题（阻塞）两角色子集改后台预载。
+        // init 幂等：主线程取用先落系统兜底字体，后台加载完成后经状态流通知替换；
+        // 缺失 / 超体积 / 损坏落成 Missing / Failed 可观测状态（带 reason），不上抛 UI，不阻断启动。
         runCatching { InkFontLoader.init(this) }
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).apply {
@@ -41,7 +47,7 @@ open class WelcomeActivity : ComponentActivity() {
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
         setContent {
-            SplashScene(onFinish = ::enterMain)
+            X40SplashScene(onFinish = ::enterMain)
         }
     }
 

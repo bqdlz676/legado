@@ -29,11 +29,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -111,7 +111,7 @@ class DictDialog() : DialogFragment() {
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 18.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                     ),
                     modifier = Modifier.weight(1f),
                 )
@@ -146,7 +146,7 @@ class DictDialog() : DialogFragment() {
                                     color = if (active) ComponentTokens.bgPage
                                     else ComponentTokens.textSecondary,
                                     fontSize = 13.sp,
-                                    fontFamily = FontFamily.SansSerif,
+                                    fontFamily = InkFonts.composeSansFamily,
                                 ),
                             )
                         }
@@ -169,7 +169,7 @@ class DictDialog() : DialogFragment() {
                 }
 
                 state.error != null -> InkEmptyState(
-                    message = state.error ?: "释义获取失败",
+                    message = state.error,
                     offline = true,
                     state = ComponentVisualState.OFFLINE,
                     actionLabel = "重试",

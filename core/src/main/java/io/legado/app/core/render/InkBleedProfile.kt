@@ -107,7 +107,7 @@ object InkBleedProfile {
         val speedTerm = 1.0 / (1.0 + input.speed * config.inkSpeedScale)
         val inkAmount = when (input.pressure) {
             null -> speedTerm
-            else -> (input.pressure!! * config.pressureInkWeight +
+            else -> (input.pressure * config.pressureInkWeight +
                 speedTerm * config.speedInkWeight).coerceIn(0.0, 1.0)
         }
 

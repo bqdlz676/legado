@@ -111,9 +111,10 @@ object BookCover {
                 appCtx.getPrefInt(PreferKey.coverAuthorSmallSize, 100).coerceIn(50, 200),
             )
         } else null
-        defaultDrawable = runCatching {
-            BitmapUtils.decodeBitmap(path!!, 600, 900)!!.toDrawable(appCtx.resources)
-        }.getOrDefault(appCtx.resources.getDrawable(R.drawable.image_cover_default, null))
+        defaultDrawable = path?.takeIf { it.isNotBlank() }?.let { p ->
+            runCatching { BitmapUtils.decodeBitmap(p, 600, 900)?.toDrawable(appCtx.resources) }
+                .getOrNull()
+        } ?: appCtx.resources.getDrawable(R.drawable.image_cover_default, null)
     }
 
     /**

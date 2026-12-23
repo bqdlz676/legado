@@ -128,7 +128,7 @@ object GlobeSandboxScaleBridge {
             return ScaleBridgeResult.Unacceptable(UnacceptableReason.CROSS_PATH_OUT_OF_RANGE)
         }
         if (planeOob) {
-            val clampedPlane = request.plane!!.clamped()
+            val clampedPlane = request.plane.clamped()
             val sphere = request.sphere?.let { GeoLatLng(it.lat, GlobeProjection.wrapLng(it.lng)) }
             return ScaleBridgeResult.OutOfRange(
                 reason = OutOfRangeReason.PLANE_OUT_OF_BOUNDS,
@@ -139,7 +139,7 @@ object GlobeSandboxScaleBridge {
             )
         }
         if (sphereOob) {
-            val raw = request.sphere!!
+            val raw = request.sphere
             val clampedLat = raw.lat.coerceIn(-90.0, 90.0)
             val wrappedLng = GlobeProjection.wrapLng(raw.lng)
             val plane = request.plane?.let { sphereToPlane(clampedLat, wrappedLng) }
@@ -157,7 +157,7 @@ object GlobeSandboxScaleBridge {
         val fromPlane = request.plane?.let { planeToSphere(it.x, it.y) }
         val fromSphere = request.sphere?.let { GeoLatLng(it.lat, GlobeProjection.wrapLng(it.lng)) }
         val paired = fromPlane != null && fromSphere != null
-        val residual = if (paired) residualDeg(fromPlane!!, fromSphere!!) else Double.NaN
+        val residual = if (paired) residualDeg(fromPlane, fromSphere) else Double.NaN
         val converged = paired && residual <= RESIDUAL_TOL_DEG
         val center = fromSphere ?: fromPlane!!
 
@@ -247,11 +247,11 @@ object GlobeSandboxScaleBridge {
         if (zoom >= boundaryNear + b) return 1.0
         if (zoom < boundaryFar + b) {
             val t = ((zoom - (boundaryFar - b)) / (2.0 * b)).coerceIn(0.0, 1.0)
-            return smoothstep(t)
+            return 0.5 * smoothstep(t)
         }
         if (zoom > boundaryNear - b) {
             val t = ((zoom - (boundaryNear - b)) / (2.0 * b)).coerceIn(0.0, 1.0)
-            return smoothstep(t)
+            return 0.5 + 0.5 * smoothstep(t)
         }
         return 0.5
     }

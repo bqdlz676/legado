@@ -1,18 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- F-8：旧壳实底 / 投影 / 旧主题色板已拆除；根面与工具条透明，交由外层 InkBottomSheet
+     磨砂绢帛底 + 暖金描边承接圆角与底色。文字 / 图标取皮肤墨色资源（skin_text_*，随深浅皮肤切换）。 -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/background">
+    android:layout_height="match_parent">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/tool_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/background_menu"
-        android:elevation="5dp"
-        android:theme="?attr/actionBarStyle"
+        android:background="@android:color/transparent"
+        android:elevation="0dp"
+        android:subtitleTextColor="@color/skin_text_secondary"
+        android:titleTextColor="@color/skin_text_primary"
         app:contentInsetStartWithNavigation="0dp"
         app:contentInsetEndWithActions="16dp"
         app:displayHomeAsUp="false"
@@ -39,7 +41,7 @@
         android:id="@+id/ll_bottom_bar"
         android:layout_width="match_parent"
         android:layout_height="36dp"
-        android:background="@color/background"
+        android:background="@android:color/transparent"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingLeft="10dp"
@@ -57,7 +59,7 @@
             android:paddingLeft="10dp"
             android:paddingRight="10dp"
             android:singleLine="true"
-            android:textColor="@color/primaryText"
+            android:textColor="@color/skin_text_primary"
             android:textSize="12sp" />
 
         <androidx.appcompat.widget.AppCompatImageView
@@ -68,7 +70,7 @@
             android:contentDescription="@string/go_to_top"
             android:src="@drawable/ic_arrow_drop_up"
             android:tooltipText="@string/go_to_top"
-            app:tint="@color/primaryText"
+            app:tint="@color/skin_text_secondary"
             tools:ignore="UnusedAttribute" />
 
         <androidx.appcompat.widget.AppCompatImageView
@@ -79,7 +81,7 @@
             android:contentDescription="@string/go_to_bottom"
             android:src="@drawable/ic_arrow_drop_down"
             android:tooltipText="@string/go_to_bottom"
-            app:tint="@color/primaryText"
+            app:tint="@color/skin_text_secondary"
             tools:ignore="UnusedAttribute" />
     </LinearLayout>
 

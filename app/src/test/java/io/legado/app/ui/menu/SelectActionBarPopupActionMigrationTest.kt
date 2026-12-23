@@ -62,17 +62,17 @@ class SelectActionBarPopupActionMigrationTest {
         // 书源批量动作落点为 SourceManageSheets.SelectionActionsSheet，词典规则落点为 DictRuleScreen 选择条。
         val sourceSheet = readProjectFile(SOURCE_SHEETS)
         listOf(
-            "vm.enableSelection()",
-            "vm.disableSelection()",
-            "vm.enableSelectExplore()",
-            "vm.disableSelectExplore()",
-            "vm.openSheet(ManageSheet.AddToGroup(selection))",
-            "vm.openSheet(ManageSheet.RemoveFromGroup(selection))",
-            "vm.topSource(selection)",
-            "vm.bottomSource(selection)",
+            "callbacks.onEnableSelection()",
+            "callbacks.onDisableSelection()",
+            "callbacks.onEnableSelectExplore()",
+            "callbacks.onDisableSelectExplore()",
+            "callbacks.onOpenSheet(ManageSheet.AddToGroup(selection))",
+            "callbacks.onOpenSheet(ManageSheet.RemoveFromGroup(selection))",
+            "callbacks.onTopSource(selection)",
+            "callbacks.onBottomSource(selection)",
             "actions.onExport(selection)",
             "actions.onShare(selection)",
-            "vm.selectCheckedInterval()"
+            "callbacks.onSelectCheckedInterval()"
         ).forEach { expected ->
             assertTrue("selection sheet missing $expected", sourceSheet.contains(expected))
         }

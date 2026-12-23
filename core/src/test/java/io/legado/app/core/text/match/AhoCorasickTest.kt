@@ -27,7 +27,7 @@ class AhoCorasickTest {
         val hits = engine.match("ahishers").toList()
         val byId = hits.associateBy { it.termId }
 
-        assertEquals(AhoCorasick.Hit(1, 3, 2), byId[2])  // his
+        assertEquals(AhoCorasick.Hit(1, 4, 2), byId[2])  // his
         assertEquals(AhoCorasick.Hit(3, 6, 1), byId[1])  // she
         assertEquals(AhoCorasick.Hit(4, 6, 0), byId[0])  // he
         assertEquals(AhoCorasick.Hit(4, 8, 3), byId[3])  // hers

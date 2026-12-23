@@ -26,6 +26,7 @@ import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import com.script.ScriptException
 import io.legado.app.R
+import io.legado.app.audio.net.NetTierParams
 import io.legado.app.constant.AppLog
 import io.legado.app.constant.AppPattern
 import io.legado.app.constant.EventBus
@@ -70,6 +71,7 @@ import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 
@@ -183,7 +185,7 @@ class HttpReadAloudService : BaseReadAloudService(),
             .setCache(cache)
     }
     private val loadErrorHandlingPolicy by lazy {
-        CustomLoadErrorHandlingPolicy()
+        CustomLoadErrorHandlingPolicy { readAloudNetParams() }
     }
     private var speechRate: Int = AppConfig.speechRatePlay + 5
     private var downloadTask: Coroutine<*>? = null
@@ -198,6 +200,14 @@ class HttpReadAloudService : BaseReadAloudService(),
     private var pendingParagraphPrefetch: ParagraphAudioRequest? = null
     private var paragraphPrefetchJob: Job? = null
     private var paragraphLookaheadJob: Job? = null
+    // 静音素材清单：本会话内由静音资源写出的文件名单，清理时按清单标记识别，不再靠字节数硬判。
+    private val silentSoundNames = ConcurrentHashMap.newKeySet<String>()
+    // 静音资源实际字节数：从资源读取作为尺寸兜底参照，资源替换后参照值随之更新，不再写死魔数。
+    private val silentSoundByteCount: Long by lazy {
+        runCatching {
+            resources.openRawResource(R.raw.silent_sound).use { it.available().toLong() }
+        }.getOrDefault(2160L)
+    }
 
     private data class ParagraphAudioRequest(
         val chapter: TextChapter,
@@ -268,6 +278,7 @@ class HttpReadAloudService : BaseReadAloudService(),
         exoPlayer.stop()
         exoPlayer.clearMediaItems()
         playIndexJob?.cancel()
+        resetSentenceSnapshot()
     }
 
     private fun updateNextPos() {
@@ -275,7 +286,8 @@ class HttpReadAloudService : BaseReadAloudService(),
             paragraphFinished(nowSpeak)
             return
         }
-        readAloudNumber += contentList[nowSpeak].length + 1 - paragraphStartPos
+        val current = contentList.getOrNull(nowSpeak) ?: return
+        readAloudNumber += current.length + 1 - paragraphStartPos
         paragraphStartPos = 0
         if (nowSpeak < contentList.lastIndex) {
             nowSpeak++
@@ -409,6 +421,9 @@ class HttpReadAloudService : BaseReadAloudService(),
         .setCacheWriteDataSinkFactory(cacheDataSinkFactory)
         .setUpstreamDataSourceFactory(DataSource.Factory {
             InputStreamDataSource {
+                // 边界说明：Exo 的 DataSource.open 是同步 API，取流请求无法下沉到入队前协程；
+                // 此处保留 runBlocking 作为无法下沉的唯一边界，会话失效与取消在 getSpeakStream 内
+                // 经 ensureSessionActive / checkParagraphRequest 抛出，不阻塞失效会话。
                 runBlocking {
                     checkParagraphRequest(request)
                     getSpeakStream(
@@ -521,7 +536,8 @@ class HttpReadAloudService : BaseReadAloudService(),
                     if (index < nowSpeak) return@forEachIndexed
                     var text = content
                     if (paragraphStartPos > 0 && index == nowSpeak) {
-                        text = text.substring(paragraphStartPos)
+                        // 偏移陈旧时可能越过段尾，先夹取再截，越界按 0 起读。
+                        text = text.substring(paragraphStartPos.coerceIn(0, text.length))
                     }
                     val fileName = md5SpeakFileName(text)
                     val speakText = text.replace(AppPattern.notReadAloudRegex, "")
@@ -591,6 +607,10 @@ class HttpReadAloudService : BaseReadAloudService(),
                     } else {
                         createSilentSound(fileName)
                     }
+                }.onFailure {
+                    // 预取音频失败原来被整段吞掉；协程取消照常上抛，其余异常补留痕，本条预取跳过。
+                    if (it is CancellationException) throw it
+                    AppLog.put("下一章语音预取失败: $fileName", it)
                 }
             }
         }
@@ -622,7 +642,7 @@ class HttpReadAloudService : BaseReadAloudService(),
                         if (index < nowSpeak) return@forEachIndexed
                         var text = content
                         if (paragraphStartPos > 0 && index == nowSpeak) {
-                            text = text.substring(paragraphStartPos)
+                            text = text.substring(paragraphStartPos.coerceIn(0, text.length))
                         }
                         val speakText = text.replace(AppPattern.notReadAloudRegex, "")
                         if (speakText.isEmpty()) {
@@ -701,6 +721,8 @@ class HttpReadAloudService : BaseReadAloudService(),
                     null
                 } else {
                     kotlin.runCatching {
+                        // 边界说明：同步 DataSource 接口内无法下沉协程，runBlocking 保留在此唯一边界；
+                        // 会话失效在 getSpeakStream 内经 ensureSessionActive 抛出。
                         runBlocking {
                             getSpeakStream(httpTts, speakText, sessionId)
                         }
@@ -879,6 +901,7 @@ class HttpReadAloudService : BaseReadAloudService(),
         resources.openRawResource(R.raw.silent_sound).use { input ->
             HttpTtsFileCache.write(getSpeakFileAsMd5(fileName), input) { }
         }
+        silentSoundNames.add(fileName)
     }
 
     private fun hasSpeakFile(name: String): Boolean {
@@ -932,7 +955,9 @@ class HttpReadAloudService : BaseReadAloudService(),
     private fun removeCacheFile() {
         val titleMd5 = MD5Utils.md5Encode16(textChapter?.title ?: "")
         FileUtils.listDirsAndFiles(ttsFolderPath)?.forEach {
-            val isSilentSound = it.length() == 2160L
+            // 先按本会话静音清单标记识别；清单外的旧文件再用资源实际尺寸兜底，避免资源替换后误判。
+            val isSilentSound = silentSoundNames.contains(it.name.removeSuffix(".mp3")) ||
+                it.length() == silentSoundByteCount
             if ((!it.name.startsWith(titleMd5)
                         && System.currentTimeMillis() - it.lastModified() > 600000)
                 || isSilentSound
@@ -978,13 +1003,13 @@ class HttpReadAloudService : BaseReadAloudService(),
             if (exoPlayer.duration <= 0) {
                 return@launch
             }
-            val speakTextLength = contentList[nowSpeak].length
+            val speakTextLength = contentList.getOrNull(nowSpeak)?.length ?: return@launch
             if (speakTextLength <= 0) {
                 return@launch
             }
             val sleep = exoPlayer.duration / speakTextLength
             val start = speakTextLength * exoPlayer.currentPosition / exoPlayer.duration
-            for (i in start..contentList[nowSpeak].length) {
+            for (i in start..speakTextLength) {
                 if (pageIndex + 1 < textChapter.pageSize
                     && readAloudNumber + i > textChapter.getReadLength(pageIndex + 1)
                 ) {
@@ -1108,7 +1133,7 @@ class HttpReadAloudService : BaseReadAloudService(),
             return
         }
         val mediaItem = exoPlayer.currentMediaItem ?: return
-        val filePath = mediaItem.localConfiguration!!.uri.path!!
+        val filePath = mediaItem.localConfiguration?.uri?.path ?: return
         File(filePath).delete()
     }
 
@@ -1187,9 +1212,16 @@ class HttpReadAloudService : BaseReadAloudService(),
         return httpTtsMediaSessionId(mediaItem.mediaId)?.let(::isSessionActive) == true
     }
 
-    class CustomLoadErrorHandlingPolicy : DefaultLoadErrorHandlingPolicy(0) {
+    /**
+     * 重试 / 延迟口径收口到弱网调度桥：档位允许重试时取桥件延迟，否则不重试。
+     * 分档判断不写在本策略内，统一由 [readAloudNetParams] 经调度桥取数。
+     */
+    class CustomLoadErrorHandlingPolicy(
+        private val netParams: () -> NetTierParams,
+    ) : DefaultLoadErrorHandlingPolicy(0) {
         override fun getRetryDelayMsFor(loadErrorInfo: LoadErrorHandlingPolicy.LoadErrorInfo): Long {
-            return C.TIME_UNSET
+            val params = netParams()
+            return if (params.retries > 0) params.latencyMs.toLong() else C.TIME_UNSET
         }
     }
 

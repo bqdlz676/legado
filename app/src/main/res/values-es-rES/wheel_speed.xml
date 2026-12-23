@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mouse_wheel_scroll_speed">Velocidad de desplazamiento de rueda/perilla (%)</string>
+    <string name="mouse_wheel_scroll_speed_summary">100 % es la velocidad predeterminada; afecta solo al modo de desplazamiento; en modo de paginación se pasa una página por vez.</string>
+</resources>

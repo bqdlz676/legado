@@ -213,11 +213,15 @@
  "sources": [
   {
    "book": "左传",
-   "chapter": "僖公二十八年"
+   "chapter": "僖公二十八年",
+   "line": 1140,
+   "quote": "战于城濮"
   },
   {
    "book": "史记",
-   "chapter": "晋世家"
+   "chapter": "晋世家",
+   "line": 418,
+   "quote": "败楚於城濮"
   }
  ],
  "_notes": [

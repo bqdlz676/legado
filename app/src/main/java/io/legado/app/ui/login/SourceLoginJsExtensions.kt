@@ -5,8 +5,8 @@ import androidx.lifecycle.lifecycleScope
 import io.legado.app.R
 import io.legado.app.data.entities.BaseSource
 import io.legado.app.data.entities.HttpTTS
+import io.legado.app.help.JsExtensions
 import io.legado.app.model.ReadAloud
-import io.legado.app.ui.rss.read.RssJsExtensions
 import io.legado.app.ui.widget.dialog.BottomWebViewDialog
 import io.legado.app.utils.FileUtils
 import io.legado.app.utils.sendToClip
@@ -21,9 +21,16 @@ import java.lang.ref.WeakReference
 class SourceLoginJsExtensions(
     activity: AppCompatActivity?,
     source: BaseSource?,
-    bookType: Int = 0,
+    private val bookType: Int = 0,
     callback: Callback? = null
-) : RssJsExtensions(activity, source, bookType) {
+) : JsExtensions {
+    // ── 最小实现：源 / 活动弱引用（原经 RssJsExtensions 基类提供，剥离继承后本地补齐） ──
+    private val sourceRef: WeakReference<BaseSource?> = WeakReference(source)
+    private val activityRef: WeakReference<AppCompatActivity?> = WeakReference(activity)
+
+    override fun getSource(): BaseSource? = sourceRef.get()
+    override fun getTag(): String? = getSource()?.getTag()
+
     internal var customButtonKey: String? = null
     private val callbackRef: WeakReference<Callback> = WeakReference(callback)
     interface Callback {

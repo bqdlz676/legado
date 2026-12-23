@@ -33,3 +33,18 @@ dependencies {
     // 仅 JVM 单测依赖；main 侧不引入任何平台/AndroidX 库。
     testImplementation(libs.junit)
 }
+
+// 为什么把 APK 预算三源的两件外部文件挂进 Test 任务输入：
+// PackageBudgetTripleSourceGuardTest 在运行时沿仓库根直读 data_scripts/check-apk-budget.py
+// 与 data_scripts/apk-budget-baseline.json，做三源字节数全等核对；Gradle 测试任务的构建缓存
+// 指纹默认只覆盖源码与类路径，不含这两个脚本/JSON，缓存键因此漏掉外部直读文件。
+// 旧链路曾回放 dc787b04 时代（稀疏树尚未检出两件）缓存的 skipped XML，:core:testDebugUnitTest
+// 以 FROM-CACHE 命中，aggregate 判 skipped=1 红。把两件显式声明为输入后，缓存键纳入其指纹：
+// 文件任一改动即失效重跑，旧 skipped 缓存不再被回放。作用域仅 :core，不改测试与 workflow。
+tasks.withType(Test).configureEach {
+    inputs.files(
+        rootProject.file('data_scripts/check-apk-budget.py'),
+        rootProject.file('data_scripts/apk-budget-baseline.json'),
+    ).withPropertyName('packageBudgetTripleSources')
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}

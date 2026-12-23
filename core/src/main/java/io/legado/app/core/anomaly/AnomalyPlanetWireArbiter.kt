@@ -448,7 +448,7 @@ interface AnomalyPlanetWireArbiterContract {
         /** 是否进入降级保收束：低端机 / 预算超限 / 阶梯 L2 及更严。 */
         private fun downgradeTrimmed(planet: PlanetSnapshot): Boolean =
             planet.lowEndDevice || planet.budgetOverrun ||
-                (planet.ladder != null && planet.ladder!!.ordinal >= TRIM_CLIMAX_FROM_LADDER)
+                (planet.ladder != null && planet.ladder.ordinal >= TRIM_CLIMAX_FROM_LADDER)
 
         // ── 三段计划 ──
 

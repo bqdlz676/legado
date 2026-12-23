@@ -60,7 +60,9 @@ class ColophonStatsTest {
         assertEquals(1, snap.truncated)
         assertEquals(1, snap.collapsed)
         assertEquals(1, snap.sealOutOfBounds)
-        assertEquals(1, snap.charCount)
-        assertEquals(1, snap.columns)
+        // 尺寸只由落款块回执回写：anchor 回执不写字数 / 列数；末次块为 pageH16 两列截断件，
+        // 单柱容量 1、双列容量 2，落格 2 字、2 列。
+        assertEquals(2, snap.charCount)
+        assertEquals(2, snap.columns)
     }
 }

@@ -94,39 +94,30 @@ class ChangeBookSourceAdapter(
                 }
             }
             val score = callBack.getBookScore(item)
-            if (score > 0) {
-                binding.ivBad.gone()
-                binding.ivGood.visible()
-                DrawableCompat.setTint(
-                    binding.ivGood.drawable,
-                    appCtx.getCompatColor(R.color.md_red_A200)
-                )
-                DrawableCompat.setTint(
-                    binding.ivBad.drawable,
-                    appCtx.getCompatColor(R.color.md_blue_100)
-                )
-            } else if (score < 0) {
-                binding.ivGood.gone()
-                binding.ivBad.visible()
-                DrawableCompat.setTint(
-                    binding.ivGood.drawable,
-                    appCtx.getCompatColor(R.color.md_red_100)
-                )
-                DrawableCompat.setTint(
-                    binding.ivBad.drawable,
-                    appCtx.getCompatColor(R.color.md_blue_A200)
-                )
-            } else {
-                binding.ivGood.visible()
-                binding.ivBad.visible()
-                DrawableCompat.setTint(
-                    binding.ivGood.drawable,
-                    appCtx.getCompatColor(R.color.md_red_100)
-                )
-                DrawableCompat.setTint(
-                    binding.ivBad.drawable,
-                    appCtx.getCompatColor(R.color.md_blue_100)
-                )
+            // F-9：赞 / 踩双色不再写死 md_red / md_blue Material 色板；正向取皮肤主色，
+            // 负向取朱砂警示档（R.color.accent），未激活一侧统一三级弱化灰，与新皮同源口径。
+            val activeGood = context.accentColor
+            val activeBad = appCtx.getCompatColor(R.color.accent)
+            val dimmed = appCtx.getCompatColor(R.color.secondaryText)
+            when {
+                score > 0 -> {
+                    binding.ivBad.gone()
+                    binding.ivGood.visible()
+                    DrawableCompat.setTint(binding.ivGood.drawable, activeGood)
+                    DrawableCompat.setTint(binding.ivBad.drawable, dimmed)
+                }
+                score < 0 -> {
+                    binding.ivGood.gone()
+                    binding.ivBad.visible()
+                    DrawableCompat.setTint(binding.ivGood.drawable, dimmed)
+                    DrawableCompat.setTint(binding.ivBad.drawable, activeBad)
+                }
+                else -> {
+                    binding.ivGood.visible()
+                    binding.ivBad.visible()
+                    DrawableCompat.setTint(binding.ivGood.drawable, dimmed)
+                    DrawableCompat.setTint(binding.ivBad.drawable, dimmed)
+                }
             }
 
             if (AppConfig.changeSourceLoadWordCount && !item.chapterWordCountText.isNullOrBlank()) {
@@ -146,9 +137,10 @@ class ChangeBookSourceAdapter(
     override fun registerListener(holder: ItemViewHolder, binding: ItemChangeSourceBinding) {
         binding.ivGood.setOnClickListener {
             if (binding.ivBad.isVisible) {
+                // F-9：点赞激活取皮肤主色；对侧踩置三级弱化灰，与 convert 口径一致。
                 DrawableCompat.setTint(
                     binding.ivGood.drawable,
-                    appCtx.getCompatColor(R.color.md_red_A200)
+                    context.accentColor
                 )
                 binding.ivBad.gone()
                 getItem(holder.layoutPosition)?.let {
@@ -157,7 +149,7 @@ class ChangeBookSourceAdapter(
             } else {
                 DrawableCompat.setTint(
                     binding.ivGood.drawable,
-                    appCtx.getCompatColor(R.color.md_red_100)
+                    appCtx.getCompatColor(R.color.secondaryText)
                 )
                 binding.ivBad.visible()
                 getItem(holder.layoutPosition)?.let {
@@ -167,9 +159,10 @@ class ChangeBookSourceAdapter(
         }
         binding.ivBad.setOnClickListener {
             if (binding.ivGood.isVisible) {
+                // F-9：点踩激活取朱砂警示档；对侧赞置三级弱化灰。
                 DrawableCompat.setTint(
                     binding.ivBad.drawable,
-                    appCtx.getCompatColor(R.color.md_blue_A200)
+                    appCtx.getCompatColor(R.color.accent)
                 )
                 binding.ivGood.gone()
                 getItem(holder.layoutPosition)?.let {
@@ -178,7 +171,7 @@ class ChangeBookSourceAdapter(
             } else {
                 DrawableCompat.setTint(
                     binding.ivBad.drawable,
-                    appCtx.getCompatColor(R.color.md_blue_100)
+                    appCtx.getCompatColor(R.color.secondaryText)
                 )
                 binding.ivGood.visible()
                 getItem(holder.layoutPosition)?.let {

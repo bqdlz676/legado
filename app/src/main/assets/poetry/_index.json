@@ -1,5 +1,5 @@
 {
-  "catalogBooks": 1126,
+  "catalogBooks": 8784,
   "columns": {
     "index": [
       "id",
@@ -38,34 +38,34 @@
   },
   "files": {
     "_unresolved.tsv": {
-      "bytes": 1183888,
-      "rows": 7633,
-      "sha256": "c6269d2180f86b3e48c2790312ba2425fd75ad71bef7eb06d9aeb6d6eee3b1ec"
+      "bytes": 3629568,
+      "rows": 20000,
+      "sha256": "c52036051d6c723ae0a9c695ccf64b407d66f6e1b83ef1befb955c09a7e07936"
     },
     "poetry_ci.tsv": {
-      "bytes": 2180954,
-      "rows": 19749,
-      "sha256": "2893e7d1920eeef7787635127f17e2956ed248111bd22a0755ca8e2ac0122406"
+      "bytes": 2232095,
+      "rows": 19856,
+      "sha256": "2db6468a3b5c4b91a606ffed45646b9e14ca8bc7fa459a77b925f127842b59ad"
     },
     "poetry_index.tsv": {
-      "bytes": 7972488,
-      "rows": 76747,
-      "sha256": "ea393ece7354a8e70b9595c6498132a9331f503f830dcc81349b8c84496447c5"
+      "bytes": 9607589,
+      "rows": 91859,
+      "sha256": "5b1b266c9673e3c86bf6e469e194d9a09e029122b77f5b814bd352d6d0ddad69"
     },
     "poetry_other.tsv": {
-      "bytes": 1672,
-      "rows": 12,
-      "sha256": "8f33e14147b4c0e0bf1316dff62320dd8436e990306aeac5b9688617ab51582e"
+      "bytes": 28605,
+      "rows": 216,
+      "sha256": "ad4166e4d05fb3fdb5c18b5d03c9ba8649f8fb99c123fd70a6a1f5954330c8bf"
     },
     "poetry_qu.tsv": {
-      "bytes": 332,
-      "rows": 2,
-      "sha256": "237150bef9f0e8474d6c84a7e1aea1cd16ae0b43375074fe81122f1a23108535"
+      "bytes": 36628,
+      "rows": 253,
+      "sha256": "0c4c917548987ce2212027acc8c6ca6bf4f64ca47c020160ce542b15e4f41a55"
     },
     "poetry_shi.tsv": {
-      "bytes": 7282796,
-      "rows": 56984,
-      "sha256": "66ae47f30bbcecaabe7dfddb8d6eb5c9e558afb308fa61f4a1a0cf7d5361f48d"
+      "bytes": 9076603,
+      "rows": 71534,
+      "sha256": "bf02bf992d22ead2868f4478af466de97174d07727e0a45e12493a4cc59a01e4"
     }
   },
   "form": "flat",
@@ -76,23 +76,24 @@
   "shardThresholdBytes": 52428800,
   "totals": {
     "byGenre": {
-      "曲": 2,
-      "词": 19749,
-      "诗": 56984,
-      "赋": 12
+      "曲": 253,
+      "词": 19856,
+      "诗": 71534,
+      "赋": 216
     },
     "bySrc": {
-      "C": 131,
-      "P": 76616
+      "C": 184,
+      "P": 91552,
+      "R": 123
     },
-    "entries": 76747,
-    "unresolved": 7633,
+    "entries": 91859,
+    "unresolved": 20000,
     "unresolvedByReason": {
-      "作者缺失": 487,
-      "同名同题歧义": 993,
-      "正文边界不明": 556,
-      "词牌缺失": 5425,
-      "题行不可判": 172
+      "作者缺失": 15652,
+      "同名同题歧义": 1164,
+      "正文边界不明": 1653,
+      "词牌缺失": 1375,
+      "题行不可判": 156
     }
   }
 }

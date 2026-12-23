@@ -14,15 +14,14 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 
 /**
  * 搜索结果卡（切片-25「六、搜索结果卡」逐字落地）。
@@ -118,7 +117,7 @@ fun SearchResultCard(
                             color = CardTokens.ink,
                             // 14sp：规格书名主标题字号；适用：行内最高一级标题。
                             fontSize = 14.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeTitleFamily,
                         ),
                     )
                     // 在线源小标签：仅 isOnline 渲染；适用：在线源结果追加在本地之后时的来源区分。
@@ -134,7 +133,7 @@ fun SearchResultCard(
                             color = CardTokens.stoneBlue,
                             // 10sp：规格作者·年份次级标注字号；适用：作者与朝代年份行。
                             fontSize = 10.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
                     BasicText(
@@ -143,7 +142,7 @@ fun SearchResultCard(
                             color = CardTokens.cloudGray,
                             // 10sp：规格字数·进度辅助标注字号；适用：字数与阅读进度行。
                             fontSize = 10.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                     )
                 }
@@ -155,7 +154,7 @@ fun SearchResultCard(
                     color = CardTokens.stoneBlue,
                     // 8sp：规格来源标签字号，卡片内最低一级注记；适用：行尾来源注记。
                     fontSize = 8.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }
@@ -186,7 +185,7 @@ private fun OnlineSourceTag() {
             style = TextStyle(
                 color = CardTokens.warmGold,
                 fontSize = 8.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
             ),
         )
     }
@@ -194,8 +193,7 @@ private fun OnlineSourceTag() {
 
 /**
  * 命中词朱砂高亮：忽略大小写匹配，保留原文大小写；无命中 / 空词时原样返回。
- * 为什么字面量朱砂色：验收判据 2 允许该卡类原文指定的朱砂色在组件内落字面量，
- * 与 [CardTokens.cinnabar] 同口径（#C23B2E），不得另改明度或色相；适用：书名 / 作者命中片段。
+ * 朱砂取单源 TEXT_ACCENT（[CardTokens.cinnabar]），不另改明度或色相；适用：书名 / 作者命中片段。
  */
 private fun highlightMatch(text: String, query: String): AnnotatedString {
     val key = query.trim()
@@ -205,7 +203,7 @@ private fun highlightMatch(text: String, query: String): AnnotatedString {
     val end = start + key.length
     return buildAnnotatedString {
         append(text.substring(0, start))
-        withStyle(SpanStyle(color = Color(0xFFC23B2E))) {
+        withStyle(SpanStyle(color = CardTokens.cinnabar)) {
             append(text.substring(start, end))
         }
         append(text.substring(end))

@@ -7,6 +7,7 @@ import io.legado.app.ui.map.crossing.model.Cell
 import io.legado.app.ui.map.crossing.model.EventAttribution
 import io.legado.app.ui.map.crossing.model.Geo
 import io.legado.app.ui.map.crossing.model.Intent
+import io.legado.app.ui.map.crossing.model.Relation
 import io.legado.app.ui.map.crossing.terrain.HeightRaster
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -738,6 +739,281 @@ class CampaignControllerTest {
         assertTrue("贴边目睹两支敌军均标记观测", enemyViews.all { it.observed })
     }
 
+    @Test
+    fun `P1-7 胜利进度投影与直算一致，只读访问器不改内部状态`() {
+        val controller = CampaignController.demo()
+        controller.step()
+
+        // 快照前留底：据点两表与盟友集合，调访问器前后必须逐键相同。
+        val holdBefore = controller.captureHoldView
+        val holdersBefore = controller.pointHoldersView
+        val alliesBefore = controller.alliedSideIdsView
+
+        val projection = controller.victoryProgressNow()
+
+        // 直算：用同一入参池手搓 VictoryProgress.project，逐字段对账。
+        val direct = VictoryProgress.project(
+            def = controller.definition.victory,
+            corps = controller.corps,
+            turn = controller.turn,
+            duration = controller.definition.duration,
+            captureHoldTurns = holdBefore,
+            pointHolders = holdersBefore,
+            alliedSideIds = alliesBefore,
+            snapshot = controller.snapshot(),
+        )
+        assertEquals(direct.status, projection.status)
+        assertEquals(direct.winnerSide, projection.winnerSide)
+        assertEquals(direct.turn, projection.turn)
+        assertEquals(direct.duration, projection.duration)
+        assertEquals(direct.overallPercent, projection.overallPercent)
+        assertEquals(direct.conditions.size, projection.conditions.size)
+        direct.conditions.zip(projection.conditions).forEach { (d, p) ->
+            assertEquals(d.type, p.type)
+            assertEquals(d.met, p.met)
+            assertEquals(d.percent, p.percent)
+            assertEquals(d.detail, p.detail)
+            assertEquals(d.children?.size, p.children?.size)
+        }
+
+        // 不改写内部状态：调后关键表与留底逐键一致。
+        assertEquals(holdBefore, controller.captureHoldView)
+        assertEquals(holdersBefore, controller.pointHoldersView)
+        assertEquals(alliesBefore, controller.alliedSideIdsView)
+    }
+
+    @Test
+    fun `P1-7 据点只读视图为拷贝，外部改动不污染控制器内部表`() {
+        val controller = CampaignController.demo()
+        controller.step()
+        val holdView = controller.captureHoldView
+        val holderView = controller.pointHoldersView
+
+        (holdView as MutableMap<String, Int>)["spoof-key"] = 99
+        (holderView as MutableMap<String, String>)["spoof-key"] = "spoof-side"
+
+        assertFalse("回写拷贝表不得进入内部据守计数", controller.captureHoldView.containsKey("spoof-key"))
+        assertFalse("回写拷贝表不得进入内部归属表", controller.pointHoldersView.containsKey("spoof-key"))
+        // 内部表原有键值不被外部改动波及。
+        controller.captureHoldView.forEach { (k, v) -> assertEquals(v, holdView[k] ?: v) }
+    }
+
+    @Test
+    fun `P1-7 盟友只读集合为拷贝，外部强转回写不污染内部盟友表`() {
+        val controller = CampaignController.load(ALLIED_JSON, null)
+        val alliesView = controller.alliedSideIdsView
+        val original = alliesView.toSet()
+
+        // 模拟外部强转为可变集合回写伪造 sideId；拷贝隔离下内部盟友表不得被波及。
+        (alliesView as MutableSet<String>).add("spoof-side")
+
+        val reread = controller.alliedSideIdsView
+        assertFalse("回写拷贝集合不得进入内部盟友表", reread.contains("spoof-side"))
+        assertEquals("内部盟友表原有盟友不得被外部改动波及", original, reread)
+        assertEquals("二次读取仍为独立只读快照", original, controller.alliedSideIdsView)
+    }
+
+    // ── P2-11 子单 B：外交命令控制器入口 ──────────────────────────
+
+    @Test
+    fun `P2-11B 缔盟命令转 ALLIED，盟友不再进敌军集且不互耗`() {
+        val controller = CampaignController.load(DIPLO_NEUTRAL_JSON, null)
+        val a1 = controller.corps.first { it.id == "a1" }
+        val b1 = controller.corps.first { it.id == "b1" }
+
+        // 初始中立对：按既有语义互为交战方，b1 落在 a1 敌军集内。
+        assertTrue("中立对初始进入敌军集", controller.filterEnemiesOf(a1).any { it.id == "b1" })
+
+        val outcome = controller.issueDiplomacyCommand(
+            DiplomacySystem.DiplomacyCommand.FormAlliance("a", "b"),
+        )
+
+        assertTrue("缔盟应发生关系转移", outcome.changed)
+        assertTrue(outcome.state.isAllied("a", "b"))
+        assertTrue(outcome.state.isAllied("b", "a"))
+        assertEquals(DiplomacySystem.DiplomacyEvent.FORM_ALLIANCE, outcome.events.single().kind)
+        assertFalse("盟友之间不得结算伤害", outcome.state.shouldSettleDamage("a", "b"))
+        assertFalse("盟友之间不得结算伤害", outcome.state.shouldSettleDamage("b", "a"))
+
+        // 命令后敌友划分反映新关系：b1 转入盟友集，c1 仍是敌军。
+        assertEquals(listOf("c1"), controller.filterEnemiesOf(a1).map { it.id })
+        assertEquals(listOf("b1"), controller.filterAlliesOf(a1).map { it.id })
+        assertTrue(controller.diplomacyAlliesView.contains("b"))
+        // 对称视角：b1 视角下 a1 为盟友，c1 为敌。
+        assertEquals(listOf("c1"), controller.filterEnemiesOf(b1).map { it.id })
+        assertEquals(listOf("a1"), controller.filterAlliesOf(b1).map { it.id })
+    }
+
+    @Test
+    fun `P2-11B 背盟命令转 HOSTILE，前盟友重新进入敌军集`() {
+        val controller = CampaignController.load(DIPLO_ALLIED_JSON, null)
+        val a1 = controller.corps.first { it.id == "a1" }
+        val b1 = controller.corps.first { it.id == "b1" }
+
+        assertFalse("初始盟约方不在敌军集", controller.filterEnemiesOf(a1).any { it.id == "b1" })
+
+        val outcome = controller.issueDiplomacyCommand(
+            DiplomacySystem.DiplomacyCommand.BreakAlliance("a", "b"),
+        )
+
+        assertTrue("背盟应发生关系转移", outcome.changed)
+        assertTrue(outcome.state.isHostile("a", "b"))
+        assertFalse(outcome.state.isAllied("a", "b"))
+        assertEquals(DiplomacySystem.DiplomacyEvent.BREAK_ALLIANCE, outcome.events.single().kind)
+        assertTrue("敌对关系进入伤害结算", outcome.state.shouldSettleDamage("a", "b"))
+        assertTrue("敌对关系进入伤害结算", outcome.state.shouldSettleDamage("b", "a"))
+
+        assertTrue("背盟后前盟友重回敌军集", controller.filterEnemiesOf(a1).any { it.id == "b1" })
+        assertFalse(controller.filterAlliesOf(a1).any { it.id == "b1" })
+    }
+
+    @Test
+    fun `P2-11B 重复缔盟与非盟约背盟被拒绝，状态不变`() {
+        val controller = CampaignController.load(DIPLO_ALLIED_JSON, null)
+
+        val repeat = controller.issueDiplomacyCommand(
+            DiplomacySystem.DiplomacyCommand.FormAlliance("a", "b"),
+        )
+        assertFalse("重复缔盟为空操作", repeat.changed)
+        assertTrue(repeat.state.isAllied("a", "b"))
+        assertEquals(DiplomacySystem.DiplomacyEvent.REJECTED, repeat.events.single().kind)
+
+        val bogusBreak = controller.issueDiplomacyCommand(
+            DiplomacySystem.DiplomacyCommand.BreakAlliance("a", "c"),
+        )
+        assertFalse("对非盟约关系背盟为空操作", bogusBreak.changed)
+        assertEquals(Relation.NEUTRAL, bogusBreak.state.relationBetween("a", "c"))
+        assertEquals(DiplomacySystem.DiplomacyEvent.REJECTED, bogusBreak.events.single().kind)
+    }
+
+    @Test
+    fun `P2-11B 空侧同方未知阵营拒绝不抛，状态不变`() {
+        val controller = CampaignController.load(DIPLO_NEUTRAL_JSON, null)
+
+        val blank = controller.issueDiplomacyCommand(
+            DiplomacySystem.DiplomacyCommand.FormAlliance("", "b"),
+        )
+        assertFalse(blank.changed)
+        assertEquals(DiplomacySystem.DiplomacyEvent.REJECTED, blank.events.single().kind)
+
+        val self = controller.issueDiplomacyCommand(
+            DiplomacySystem.DiplomacyCommand.BreakAlliance("a", "a"),
+        )
+        assertFalse(self.changed)
+        assertEquals(DiplomacySystem.DiplomacyEvent.REJECTED, self.events.single().kind)
+
+        val ghost = controller.issueDiplomacyCommand(
+            DiplomacySystem.DiplomacyCommand.FormAlliance("ghost", "phantom"),
+        )
+        assertFalse("未知阵营命令不得改写状态", ghost.changed)
+        assertEquals(DiplomacySystem.DiplomacyEvent.REJECTED, ghost.events.single().kind)
+    }
+
+    @Test
+    fun `P2-11B 命令可读条目进既有事件日志通道`() {
+        val controller = CampaignController.load(DIPLO_NEUTRAL_JSON, null)
+
+        controller.issueDiplomacyCommand(
+            DiplomacySystem.DiplomacyCommand.FormAlliance("a", "b"),
+        )
+        val formTexts = controller.snapshot().events.map { it.text }
+        assertTrue("缔盟条目须入事件日志", formTexts.any { it.contains("a") && it.contains("b") && it.contains("ALLIED") })
+
+        controller.issueDiplomacyCommand(
+            DiplomacySystem.DiplomacyCommand.BreakAlliance("a", "c"),
+        )
+        val rejectedTexts = controller.snapshot().events.map { it.text }
+        assertTrue("拒绝路径须记外交告警条目", rejectedTexts.any { it.contains("外交告警") })
+    }
+
+    @Test
+    fun `P2-11B 无外交定义回归钉，敌军集与改前静态空盟友表等价`() {
+        val controller = CampaignController.load(DIPLO_NONE_JSON, null)
+        val a1 = controller.corps.first { it.id == "a1" }
+        val b1 = controller.corps.first { it.id == "b1" }
+
+        assertEquals("无外交定义时异阵营互为交战方", listOf("b1"), controller.filterEnemiesOf(a1).map { it.id })
+        assertTrue("无外交定义时盟友集为空", controller.filterAlliesOf(a1).isEmpty())
+        assertTrue(controller.alliedSideIdsView.isEmpty())
+        assertTrue(controller.diplomacyAlliesView.isEmpty())
+        // 反向视角等价。
+        assertEquals(listOf("a1"), controller.filterEnemiesOf(b1).map { it.id })
+    }
+
+    @Test
+    fun `P1-7 终局投影档位与胜者透传快照，不另反推`() {
+        val controller = CampaignController.demo()
+        controller.runToEnd()
+        val snapshot = controller.snapshot()
+        val projection = controller.victoryProgressNow()
+        assertEquals(snapshot.status, projection.status)
+        assertEquals(snapshot.winnerSide, projection.winnerSide)
+        assertEquals(snapshot.turn, projection.turn)
+        assertEquals(projection.finished, snapshot.status != BattleStatus.ONGOING)
+    }
+
+    @Test
+    fun `P3-19 预算报告与核算器直算同值，计数与超限标签逐字段对账`() {
+        val controller = CampaignController.demo()
+        controller.step()
+        controller.step()
+
+        val report = controller.budgetReportNow()
+        val direct = CrossingBudget.analyze(controller.snapshot())
+
+        assertEquals(direct.turn, report.turn)
+        assertEquals(direct.corpsCount, report.corpsCount)
+        assertEquals(direct.eventCount, report.eventCount)
+        assertEquals(direct.routeEntryCount, report.routeEntryCount)
+        assertEquals(direct.routePointCount, report.routePointCount)
+        assertEquals(direct.categories.size, report.categories.size)
+        direct.categories.zip(report.categories).forEach { (d, r) ->
+            assertEquals(d.label, r.label)
+            assertEquals(d.counted, r.counted)
+            assertEquals(d.limit, r.limit)
+            assertEquals(d.over, r.over)
+        }
+        assertEquals(direct.overAny, report.overAny)
+        assertEquals(direct.overLabels, report.overLabels)
+        assertEquals(direct.overCorps, report.overCorps)
+        assertEquals(direct.overRoutes, report.overRoutes)
+        assertEquals(direct.overEvents, report.overEvents)
+    }
+
+    @Test
+    fun `P3-19 预算上报只读不写，调用前后快照与回合状态一致`() {
+        val controller = CampaignController.demo()
+        controller.step()
+
+        val snapshotBefore = controller.snapshot()
+        val turnBefore = controller.turn
+        val daysBefore = controller.elapsedDays
+
+        val report = controller.budgetReportNow()
+
+        // 派生读数不回写内部状态：快照逐字段相等，回合 / 天数不前进。
+        assertEquals(snapshotBefore, controller.snapshot())
+        assertEquals(turnBefore, controller.turn)
+        assertEquals(daysBefore, controller.elapsedDays)
+        // 报告计数随本回合快照派生，回合号与快照一致。
+        assertEquals(snapshotBefore.turn, report.turn)
+    }
+
+    @Test
+    fun `P3-19 预算报告多次读取口径稳定，超限判定与核算器一致`() {
+        val controller = CampaignController.demo()
+        controller.step()
+
+        val first = controller.budgetReportNow()
+        val second = controller.budgetReportNow()
+        val direct = CrossingBudget.analyze(controller.snapshot())
+
+        assertEquals(first.overAny, second.overAny)
+        assertEquals(first.overLabels, second.overLabels)
+        assertEquals(direct.overAny, second.overAny)
+        assertEquals(direct.overLabels, second.overLabels)
+    }
+
     /** 平场栅格：全域同高程，通视恒真、无水面 / 关隘，供半径用例确定性布位。 */
     private fun flatPlainRaster(): HeightRaster =
         HeightRaster.create(
@@ -941,6 +1217,71 @@ class CampaignControllerTest {
     { "id": "b1", "name": "乙", "side": "b", "initialPos": [0.02, 0.02],
       "strength": 8, "type": "regular", "morale": "steady", "intent": "hold" },
     { "id": "b2", "name": "丙", "side": "b", "initialPos": [0.02, 0.02],
+      "strength": 8, "type": "regular", "morale": "steady", "intent": "hold" }
+  ]
+}
+"""
+
+        /** P2-11B 中立三角：三侧均登记但关系中立，初始互为交战方，供缔盟 / 拒绝命令用例播种。 */
+        const val DIPLO_NEUTRAL_JSON: String = """
+{
+  "id": "p2-11b-neutral",
+  "terrainFocus": { "center": [0.0, 0.0], "radius": 50 },
+  "duration": 10,
+  "victory": { "type": "annihilate", "target": "c1", "side": "a" },
+  "sides": [ { "id": "a" }, { "id": "b" }, { "id": "c" } ],
+  "diplomacy": [
+    { "a": "a", "b": "b", "relation": "neutral" },
+    { "a": "a", "b": "c", "relation": "neutral" },
+    { "a": "b", "b": "c", "relation": "neutral" }
+  ],
+  "armies": [
+    { "id": "a1", "name": "甲", "side": "a", "initialPos": [0.01, 0.01],
+      "strength": 8, "type": "regular", "morale": "steady", "intent": "hold" },
+    { "id": "b1", "name": "乙", "side": "b", "initialPos": [0.02, 0.02],
+      "strength": 8, "type": "regular", "morale": "steady", "intent": "hold" },
+    { "id": "c1", "name": "丙", "side": "c", "initialPos": [0.40, 0.40],
+      "strength": 8, "type": "regular", "morale": "steady", "intent": "hold" }
+  ]
+}
+"""
+
+        /** P2-11B 初始盟约：a-b 已结盟，a-c / b-c 中立，供背盟 / 重复缔盟用例播种。 */
+        const val DIPLO_ALLIED_JSON: String = """
+{
+  "id": "p2-11b-allied",
+  "terrainFocus": { "center": [0.0, 0.0], "radius": 50 },
+  "duration": 10,
+  "victory": { "type": "annihilate", "target": "c1", "side": "a" },
+  "sides": [ { "id": "a" }, { "id": "b" }, { "id": "c" } ],
+  "diplomacy": [
+    { "a": "a", "b": "b", "relation": "allied" },
+    { "a": "a", "b": "c", "relation": "neutral" },
+    { "a": "b", "b": "c", "relation": "neutral" }
+  ],
+  "armies": [
+    { "id": "a1", "name": "甲", "side": "a", "initialPos": [0.01, 0.01],
+      "strength": 8, "type": "regular", "morale": "steady", "intent": "hold" },
+    { "id": "b1", "name": "乙", "side": "b", "initialPos": [0.02, 0.02],
+      "strength": 8, "type": "regular", "morale": "steady", "intent": "hold" },
+    { "id": "c1", "name": "丙", "side": "c", "initialPos": [0.40, 0.40],
+      "strength": 8, "type": "regular", "morale": "steady", "intent": "hold" }
+  ]
+}
+"""
+
+        /** P2-11B 无外交定义回归钉：JSON 缺 diplomacy 键，播种空关系表，口径等同改前静态空盟友表。 */
+        const val DIPLO_NONE_JSON: String = """
+{
+  "id": "p2-11b-none",
+  "terrainFocus": { "center": [0.0, 0.0], "radius": 50 },
+  "duration": 10,
+  "victory": { "type": "annihilate", "target": "b1", "side": "a" },
+  "sides": [ { "id": "a" }, { "id": "b" } ],
+  "armies": [
+    { "id": "a1", "name": "甲", "side": "a", "initialPos": [0.01, 0.01],
+      "strength": 8, "type": "regular", "morale": "steady", "intent": "hold" },
+    { "id": "b1", "name": "乙", "side": "b", "initialPos": [0.40, 0.40],
       "strength": 8, "type": "regular", "morale": "steady", "intent": "hold" }
   ]
 }

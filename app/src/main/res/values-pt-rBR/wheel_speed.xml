@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mouse_wheel_scroll_speed">Velocidade de rolagem da roda do mouse / botão de rotação (%)</string>
+    <string name="mouse_wheel_scroll_speed_summary">100 % é a velocidade padrão; afeta apenas o modo de rolagem; o modo de paginação ainda vira uma página por vez.</string>
+</resources>

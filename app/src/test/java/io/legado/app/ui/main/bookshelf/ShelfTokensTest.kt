@@ -48,15 +48,21 @@ class ShelfTokensTest {
 
     @Test
     fun `卡片几何对齐切片-10 原文`() {
-        // 竖排书名 22sp 墨色加粗；作者云灰 11sp；按下前倾 5°。
-        assertEquals(22f, ShelfTokens.TITLE_SP, 0f)
-        assertEquals(11f, ShelfTokens.AUTHOR_SP, 0f)
+        // 书名 / 作者 / 进度字号真值源在 components 层 ShelfParams（书名按列数切档 bookTitleSp），
+        // 本对象不留第二份 sp 字面量；这里只守卫书架域几何。
         assertEquals(5f, ShelfTokens.TILT_DEG, 0f)
         // 暖金微光溢出半径 12px、底部溢出 4dp。
         assertEquals(12f, ShelfTokens.GLOW_RADIUS_DP, 0f)
         assertEquals(4f, ShelfTokens.GLOW_OVERFLOW_DP, 0f)
         // 朱砂进度竖线 2dp（切片-25:19「右侧朱砂进度竖线 2dp」）；阅读页 1dp 属正文细线，不同域不复用。
         assertEquals(2f, ShelfTokens.VLINE_WIDTH_DP, 0f)
+    }
+
+    @Test
+    fun `失败态分级造型尺寸就位`() {
+        // 裁定 §二.5：整页级失败卡 320dp 宽；局部级失败提示块 96dp 高。
+        assertEquals(320f, ShelfTokens.FAILURE_PAGE_CARD_WIDTH_DP, 0f)
+        assertEquals(96f, ShelfTokens.FAILURE_LOCAL_HINT_HEIGHT_DP, 0f)
     }
 
     @Test
@@ -68,7 +74,7 @@ class ShelfTokensTest {
     }
 
     @Test
-    fun `按下泛色收口 8%`() {
+    fun `按下泛色收口 8pct`() {
         assertEquals(0.08f, ShelfTokens.PRESS_ALPHA, 1e-6f)
     }
 }

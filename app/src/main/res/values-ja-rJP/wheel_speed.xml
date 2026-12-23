@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mouse_wheel_scroll_speed">ホイール／ダイヤルのスクロール速度（%）</string>
+    <string name="mouse_wheel_scroll_speed_summary">100% が既定速度です。スクロールモードのみに影響し、ページめくりモードでは1ページずつめくります</string>
+</resources>

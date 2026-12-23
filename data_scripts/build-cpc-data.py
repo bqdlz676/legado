@@ -10,6 +10,8 @@
     1. --update：以内置只读种子（逐条带来源与置信度）对 topics/cpc/ 下既有产物做确定性
        扩容（长征节点 / 根据地条目 / 党史事件 / 四渡推演字段），回填派生字段，重算逐条
        sha256/条数，写出 topic_cpc_manifest.json。
+       解耦口径：种子只重建长征节点骨架（id/日期/地名/坐标/事件/branch/source/confidence）；
+       人工按出处补齐的 troops / troopsNote 等字段按节点 id 从既有产物合并保留，重跑不得剥回 null。
     2. --check：只校验 + 比对磁盘清单，不一致即退出码 1；不写任何文件、不联网。
 
 适用:
@@ -33,6 +35,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import math
@@ -58,12 +61,15 @@ DATA_FILES = [
 
 # 扩容门禁（任务书硬要求）。
 MIN_EVENTS = 420
-MIN_EVENTS_PER_YEAR = 3
+MIN_EVENTS_PER_YEAR = 3        # 第一卷史门禁区 1921—1949 逐年下限
+MIN_EVENTS_PER_YEAR_NEW = 1    # 补录区 1950—2021 逐年下限：至少 1 条可锚事件
 MIN_LM_NODES = 80
 MIN_BASE_AREAS = 24
-EVENT_YEAR_LO, EVENT_YEAR_HI = 1921, 1949
-# 规格口径（D19 备案 :721「百年双线时间轴 1921-2021」）：现行产物只载第一卷史
-# 1921—1949；1950—2021 为规格缺口年，逐条登记进 _unresolved/cpc.tsv，不凭印象补主表。
+EVENT_YEAR_LO, EVENT_YEAR_HI = 1921, 1949   # 门禁/第一卷史区间（缺年统计口径）
+EVENT_GATE_HI = 1949
+# 规格口径（D19 备案 :721「百年双线时间轴 1921-2021」）：第一卷史 1921—1949 为门禁区；
+# 1950—2021 补录区只收党内正式文献/权威正本可锚条目，三锚（时间/出处/原文片段）齐才入主表，
+# 缺锚条目登记进 _unresolved/cpc.tsv，不凭印象补主表。
 EVENT_SPEC_LO, EVENT_SPEC_HI = 1921, 2021
 
 # 中国境内粗略包围盒（任务书给定；只做粗筛，不替代精确地理校验）。
@@ -74,7 +80,7 @@ LAT_MIN, LAT_MAX = 18.0, 54.0
 LM_MAX_HOP_KM = 800.0
 
 YEAR_RANGES = {
-    "events": (1921, 1949),
+    "events": (EVENT_SPEC_LO, EVENT_SPEC_HI),
     "base_areas": (1927, 1949),
     "long_march": (1934, 1937),
 }
@@ -85,6 +91,14 @@ LICENSE_NOTE = "公开出版物引用 + 公版信息 + CC0 事实层；逐条出
 SRC_HISTORY = "《中国共产党历史》第一卷（中共党史出版社，公开出版物）；今址经纬度为公开地理事实"
 SRC_LONGMARCH = "《中国工农红军长征史料丛书》（公开出版物）；公开党史报道（标注来源）；今址经纬度为公开地理事实"
 SRC_ATLAS = "《中国共产党历史》第一卷（中共党史出版社，公开出版物）；谭其骧《中国历史地图集》民国卷（公开历史地图集，方位参照）；今址经纬度为公开地理事实"
+
+# 1950—2021 补录区种子：离线复核自本地百年大事记快照（S7），三锚齐才入主表；
+# 缺锚/弱锚条目登记进 events_unresolved.tsv，不凭印象补主表。
+SEED_EVENTS_TSV = os.path.join(REPO_ROOT, "data_scripts", "fixtures", "cpc_events_1950plus_seed.tsv")
+BACKLOG_EVENTS_TSV = os.path.join(REPO_ROOT, "data_scripts", "fixtures", "cpc_events_1950plus_backlog.tsv")
+SRC_S7 = ("《中国共产党一百年大事记（1921年7月－2021年6月）》，中共中央党史和文献研究院编，"
+          "人民网·党史学习教育官方网站转载，URL: http://dangshi.people.com.cn/n1/2021/0628/c436975-32141929.html ，"
+          "抓取于2026-12-05；原文：“{frag}”")
 
 CHISHUI_DISCLAIMER_PHASE = (
     "推演非史实：渡口名、起止日期、军团番号为《中国工农红军长征史料丛书》及公开大事记明载；"
@@ -104,6 +118,44 @@ def _load_json(name: str):
     path = os.path.join(CPC_DIR, name)
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def _load_seed_events() -> list[dict]:
+    """读 1950+ 补录区离线复核种子 TSV；文件缺失返回空表（幂等、可离线）。"""
+    rows: list[dict] = []
+    if not os.path.exists(SEED_EVENTS_TSV):
+        return rows
+    with open(SEED_EVENTS_TSV, "r", encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            if not str(r.get("title", "")).strip():
+                continue
+            day = str(r.get("day", "")).strip()
+            rows.append({
+                "year": int(r["year"]),
+                "month": int(r["month"]),
+                "day": int(day) if day else None,
+                "place": str(r.get("place", "")).strip(),
+                "lat": float(r["lat"]) if str(r.get("lat", "")).strip() else None,
+                "lng": float(r["lng"]) if str(r.get("lng", "")).strip() else None,
+                "title": str(r["title"]).strip(),
+                "summary": str(r.get("summary", "")).strip(),
+                "detail": str(r.get("detail", "")).strip(),
+            })
+    return rows
+
+
+def _load_backlog_rows() -> list[list[str]]:
+    """读 1950+ 未解候选 TSV（五列），供 events_unresolved.tsv 幂等追加。"""
+    rows: list[list[str]] = []
+    if not os.path.exists(BACKLOG_EVENTS_TSV):
+        return rows
+    with open(BACKLOG_EVENTS_TSV, "r", encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            rows.append([
+                str(r["title"]).strip(), str(r["year"]).strip(), str(r["month"]).strip(),
+                str(r["reason"]).strip(), str(r["fallback"]).strip(),
+            ])
+    return rows
 
 
 def _dump_json(doc) -> bytes:
@@ -174,7 +226,24 @@ def _guess_kind(title: str) -> str:
     if any(k in t for k in ("根据地", "边区", "苏区", "根据地创建", "纵队成立", "军区成立",
                             "割据", "游击战争", "游击区")):
         return "根据地创建"
+    # 外交条约（1950 后补录区）：既有革命史标题零命中这些词，前置不产生回归。
+    if any(k in t for k in ("条约", "协议", "公报", "建交", "论坛", "峰会", "公约",
+                            "联合声明", "会晤", "组织成立", "正常化", "交接仪式",
+                            "联合国", "世贸组织", "代表权", "共识", "会谈", "倡议", "安排")):
+        return "外交条约"
     if any(k in t for k in ("成立", "创办", "发表", "颁布", "推行", "改革", "政策", "制度", "整编", "改编", "选举")):
+        return "政策制度"
+    # 建设工程（1950 后补录区）：置于政策制度之后，避免抢判既有“铁路工会/铁路工人罢工”条目。
+    if any(k in t for k in ("铁路", "公路", "大桥", "卫星", "电站", "工厂", "机场", "货轮",
+                            "计算机", "对撞机", "望远镜", "核电站", "水电站", "工程", "通车",
+                            "投产", "首飞", "交付", "竣工", "发射", "管道", "高速", "港口",
+                            "桥梁", "空间站", "探测器", "机组", "钢厂", "制造厂", "汽车",
+                            "考察站", "船队", "大坝", "油田", "通信", "频道", "原子弹", "氢弹",
+                            "导弹", "核试验", "水稻", "胰岛素", "航天", "科考站", "动车组",
+                            "火箭", "爆炸成功", "试验成功", "升空", "飞行")):
+        return "建设工程"
+    if any(k in t for k in ("法", "条例", "纲要", "决议", "规定", "议程", "计划", "战略",
+                            "章程", "公开信", "安排", "制度")):
         return "政策制度"
     return "其他"
 
@@ -1036,30 +1105,49 @@ def _ring_radius_km(ring: list[list[float]]) -> int:
 # 1936 会师段属红二、四方面军 track；与红一方面军 track 不做相邻间距硬连（跨军别）。
 LM_BRANCH_SECOND_FOURTH = {"甘孜", "岷县", "会宁会师", "将台堡", "三大主力会师"}
 
+# 人工补齐字段白名单（种子骨架与人工回源数据解耦）。
+# 适用条件：troops / troopsNote 由人工按公开出处逐条回源填写——明载兵力/建制，或留空封闭
+# 备注「未查到可靠出处」；内置种子不掌握这些值，--update 重建骨架时按节点 id 原样合并保留，
+# 缺省不回填、不剥回 null。manual / troopsSource 为预留人工标记位（节点上一旦出现即一并保留），
+# 当前资产尚未写入，脚本自身不生成这两个标记。
+LM_MANUAL_FIELDS = ("troops", "troopsNote", "manual", "troopsSource")
+
 
 def _build_long_march(doc: dict) -> dict:
-    """回填/重建长征节点数组；既有 segments 展示层原样保留（D17 壳契约）。"""
+    """回填/重建长征节点骨架；人工补齐字段按节点 id 保留（D17 segments 展示层原样保留）。"""
+    prior_by_id = {
+        n.get("id"): n for n in doc.get("nodes", []) if isinstance(n, dict) and n.get("id")
+    }
     nodes = []
     for i, (date, place, lon, lat, event, conf) in enumerate(LM_NODES, start=1):
+        nid = f"lm-{i:03d}"
         branch = "second-fourth" if place in LM_BRANCH_SECOND_FOURTH else "central"
-        nodes.append({
-            "id": f"lm-{i:03d}",
+        skeleton = {
+            "id": nid,
             "date": date,
             "place": place,
             "lon": lon,
             "lat": lat,
             "event": event,
-            "troops": None,  # 各节点部队番号/兵力公开出版物未逐条明载，留 null 待核
+            "troops": None,  # 明载兵力/建制走人工补齐；种子不填估算值
             "branch": branch,
             "source": SRC_LONGMARCH,
             "confidence": conf,
-        })
+        }
+        prior = prior_by_id.get(nid)
+        if prior:
+            # 解耦：种子只写骨架字段；白名单内的人工字段按 id 合并保留，种子不覆盖。
+            for field in LM_MANUAL_FIELDS:
+                if field in prior:
+                    skeleton[field] = prior[field]
+        nodes.append(skeleton)
     doc["nodes"] = nodes
-    doc["note"] = (
+    # 顶层 note 属人工说明文案：既有产物已带 note 时原样保留，种子只在缺省时补默认值。
+    doc.setdefault("note", (
         "中央红军（红一方面军）长征行军节点 1934-10 瑞金出发至 1935-10 到陕北，"
         "含 1936 会宁会师；地点为今地名概位，日期取公开大事记口径；兵力无明载写 null。"
         "segments 为 D17 壳展示层 17 段箭头数据，nodes 为本轮扩容的可连线节点。"
-    )
+    ))
     return doc
 
 
@@ -1137,6 +1225,32 @@ def _build_events(doc: dict) -> dict:
             "kind": kind,
             "detail": detail,
             "area_ref": area_ref,
+        })
+        seen.add(key)
+    # 1950—2021 补录区：离线复核种子（S7 大事记），三锚齐后确定性入库；按 title+year 去重。
+    for row in _load_seed_events():
+        key = _event_key(row["title"], row["year"])
+        if key in seen:
+            continue
+        max_id += 1
+        frag = row["detail"] or row["summary"]
+        events.append({
+            "id": f"ev-{max_id:03d}",
+            "title": row["title"],
+            "year": row["year"],
+            "month": row["month"],
+            "day": row["day"],
+            "place": row["place"],
+            "lat": row["lat"],
+            "lng": row["lng"],
+            "summary": row["summary"],
+            "source": SRC_S7.format(frag=frag),
+            "confidence": "high" if row["day"] else "medium",
+            "date": _date_iso(row["year"], row["month"], row["day"]),
+            "lon": row["lng"],
+            "kind": _guess_kind(row["title"]),
+            "detail": row["detail"] or row["summary"],
+            "area_ref": None,
         })
         seen.add(key)
     doc["events"] = events
@@ -1298,9 +1412,13 @@ def _check_events(doc, errs, area_ids):
         year_count[e["year"]] = year_count.get(e["year"], 0) + 1
     if len(events) < MIN_EVENTS:
         errs.append(f"events 总条数 {len(events)} 低于下限 {MIN_EVENTS}")
-    for y in range(EVENT_YEAR_LO, EVENT_YEAR_HI + 1):
+    # 第一卷史门禁区 1921—1949 逐年 ≥3；补录区 1950—2021 逐年 ≥1（至少一条可锚事件）。
+    for y in range(EVENT_YEAR_LO, EVENT_GATE_HI + 1):
         if year_count.get(y, 0) < MIN_EVENTS_PER_YEAR:
             errs.append(f"events {y} 年仅 {year_count.get(y, 0)} 条，低于逐年下限 {MIN_EVENTS_PER_YEAR}")
+    for y in range(EVENT_GATE_HI + 1, EVENT_SPEC_HI + 1):
+        if year_count.get(y, 0) < MIN_EVENTS_PER_YEAR_NEW:
+            errs.append(f"events {y} 年仅 {year_count.get(y, 0)} 条，低于补录区逐年下限 {MIN_EVENTS_PER_YEAR_NEW}")
     stats = {"yearCount": year_count, "anchors": anchor_ok}
     return events, stats
 
@@ -1509,6 +1627,9 @@ def main() -> int:
         _append_tsv("long_march_unresolved.tsv",
                     ["segIndex", "起讫角色", "地名", "本地名表反查", "原因", "兜底口径"],
                     LM_UNRESOLVED_NEW)
+        _append_tsv("events_unresolved.tsv",
+                    ["title", "year", "month", "reason", "fallback"],
+                    _load_backlog_rows())
 
     docs, errs, counts = _scan_data()
     built = _build_manifest(docs, counts)

@@ -13,12 +13,16 @@ import io.legado.app.data.entities.BookChapter
 import io.legado.app.data.entities.BookSource
 import io.legado.app.data.entities.getFolderName
 import io.legado.app.data.entities.isEpub
+import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.config.AppConfig
+import io.legado.app.model.ContentGate
 import io.legado.app.model.analyzeRule.AnalyzeUrl
+import io.legado.app.model.contentgate.ImageByteProbe
 import io.legado.app.model.localBook.EpubFile
 import io.legado.app.model.localBook.LocalBook
 import io.legado.app.utils.ArchiveUtils
 import io.legado.app.utils.FileUtils
+import io.legado.app.utils.GSON
 import io.legado.app.utils.ImageUtils
 import io.legado.app.utils.MD5Utils
 import io.legado.app.utils.NetworkUtils
@@ -33,6 +37,7 @@ import io.legado.app.utils.getFile
 import io.legado.app.utils.isContentScheme
 import io.legado.app.utils.onEachParallel
 import io.legado.app.utils.postEvent
+import io.legado.app.utils.sanitizeBookFileName
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
@@ -178,7 +183,7 @@ object BookHelp {
             cleanupSnapshot.imageBooks.forEach(::clearComicCache)
             cleanupSnapshot.books.forEach {
                 bookFolderNames.add(it.getFolderName())
-                if (it.isEpub) originNames.add(it.originName)
+                if (it.isEpub) originNames.add(it.originName.sanitizeBookFileName("book.epub"))
             }
             downloadDir.getFile(cacheFolderName)
                 .listFiles()?.forEach { bookFile ->
@@ -250,6 +255,20 @@ object BookHelp {
                 return false
             }
             val fileName = bookChapter.getFileName()
+            // 统一净化闸门：正文 / 音视频地址落缓存前先过闸；Drop 不入库，Review 入库并标记待复核。
+            val gateKind = when {
+                book.isVideo || book.isAudio -> ContentGate.Kind.MEDIA_URL
+                else -> ContentGate.Kind.CHAPTER_TEXT
+            }
+            val gateCtx = ContentGate.Context.of(book, bookChapter, gateKind)
+            val gateVerdict = when (gateKind) {
+                ContentGate.Kind.MEDIA_URL -> ContentGate.siftMediaUrl(gateCtx, content)
+                else -> ContentGate.siftText(gateCtx, content)
+            }
+            if (gateVerdict is ContentGate.Verdict.Drop) {
+                ContentGate.recordInterception(gateVerdict.evidence)
+                return false
+            }
             val saved = contentSaveFence.writeIfCurrent(
                 token.key,
                 token.version,
@@ -268,7 +287,10 @@ object BookHelp {
                 }
             }
             if (saved) {
-                //saveImages(bookSource, book, bookChapter, content)
+                if (gateVerdict is ContentGate.Verdict.Review) {
+                    ContentGate.recordInterception(gateVerdict.evidence)
+                    markReviewPending(bookChapter, gateVerdict)
+                }
                 postEvent(EventBus.SAVE_CONTENT, Pair(book, bookChapter))
             }
             saved
@@ -277,6 +299,22 @@ object BookHelp {
             AppLog.put("保存正文失败 ${book.name} ${bookChapter.title}", e)
             false
         }
+    }
+
+    /** Review 待复核标记：写入章节 variable 侧车（不新增 Room 字段），供复核槽读取。 */
+    private fun markReviewPending(chapter: BookChapter, verdict: ContentGate.Verdict.Review) {
+        val evidence = verdict.evidence
+        val payload = GSON.toJson(
+            mapOf(
+                "reason" to verdict.reason,
+                "ruleId" to evidence.ruleId,
+                "ruleName" to evidence.ruleName,
+                "url" to evidence.sourceUrl,
+                "at" to evidence.capturedAt,
+            )
+        )
+        chapter.putVariable("gateReview", payload)
+        appDb.bookChapterDao.update(chapter)
     }
 
     fun saveText(
@@ -454,13 +492,14 @@ object BookHelp {
         fileName: String,
         content: String,
     ) {
-        //保存文本
-        FileUtils.createFileIfNotExist(
+        //保存文本：原子落盘（临时件 + rename 覆盖），写盘中断不留半截目标件。
+        val target = FileUtils.createFileIfNotExist(
             downloadDir,
             cacheFolderName,
             folderName,
             fileName,
-        ).writeText(content)
+        )
+        FileUtils.atomicWriteText(target, content)
         // A fresh download or a manual edit replaces the reversed cache.
         File(downloadDir.getFile(cacheFolderName, folderName, fileName).path + ".reversed").delete()
         if (book.isOnLineTxt && AppConfig.tocCountWords) {
@@ -512,16 +551,53 @@ object BookHelp {
             if (isImageExist(book, src)) {
                 return
             }
-            fetchImage(bookSource, book, src)?.let {
-                if (!checkImage(it)) {
+            // 统一净化闸门：图片 URL / 字节落盘前先过闸；Drop 不落盘，Review 落盘并留痕待复核。
+            val imageChapter = chapter ?: BookChapter()
+            val imageCtx = ContentGate.Context.of(book, imageChapter, ContentGate.Kind.IMAGE_URL)
+            val imageVerdict = ContentGate.siftImageUrl(imageCtx, src)
+            if (imageVerdict is ContentGate.Verdict.Drop) {
+                ContentGate.recordInterception(imageVerdict.evidence)
+                return
+            }
+            if (imageVerdict is ContentGate.Verdict.Review) {
+                ContentGate.recordInterception(imageVerdict.evidence)
+            }
+            fetchImage(bookSource, book, src)?.let { fetched ->
+                // 字节级校验（R56）：传输层非零 + 声明长度一致；落盘层非零 + 五类图片魔数。
+                // 校验不过不落坏图，构造 Review 留痕待复核；整条链路不加阻塞重试。
+                val transport = ImageByteProbe.inspectTransport(fetched.raw, fetched.declaredLength)
+                val payload = ImageByteProbe.inspectPayload(fetched.decoded)
+                val legacyOk = checkImage(fetched.decoded)
+                // 魔数未命中但既有解码器仍能识别（如 SVG 既有口径），不误杀；空字节 / 长度不一致一律拦。
+                val badReason = when {
+                    !transport.ok -> transport.reason
+                    !payload.ok && !legacyOk -> payload.reason
+                    else -> null
+                }
+                if (badReason != null) {
+                    val evidence = ContentGate.buildEvidence(
+                        kind = ContentGate.Kind.IMAGE_URL,
+                        sourceUrl = src,
+                        excerpt = "图片字节校验未通过：$badReason",
+                        ruleId = "IM_BAD_IMAGE_BYTES",
+                        ruleName = "坏图/空图字节校验",
+                    )
+                    // 字节校验不过构造 Review 结论并入复核台账：坏图不落盘，留痕待人工复核。
+                    // 适用条件：仅在传输层 / 落盘层探针判定失败时入账；链路不加重试，不循环回源重取。
+                    val reviewVerdict = ContentGate.Verdict.Review(badReason, evidence)
+                    ContentGate.recordInterception(evidence)
+                    ContentGate.enqueueReview(imageCtx, reviewVerdict)
+                    AppLog.put("${book.name} ${chapter?.title} 图片 $src 字节校验未通过：$badReason")
+                    return@let
+                }
+                if (!legacyOk) {
                     // 如果部分图片失效，每次进入正文都会花很长时间再次获取图片数据
                     // 所以无论如何都要将数据写入到文件里
-                    // throw NoStackTraceException("数据异常")
                     AppLog.put("${book.name} ${chapter?.title} 图片 $src 下载错误 数据异常")
                 }
                 synchronized(this) {
                     if ((imageVersions[imagePath] ?: 0L) == version) {
-                        writeImage(book, src, it)
+                        writeImage(book, src, fetched.decoded)
                     }
                 }
             }
@@ -549,11 +625,35 @@ object BookHelp {
         getImage(book, src).createFileIfNotExist().writeBytes(bytes)
     }
 
-    internal suspend fun fetchImage(bookSource: BookSource?, book: Book, src: String): ByteArray? {
-        val bytes = AnalyzeUrl(src, source = bookSource, coroutineContext = currentCoroutineContext())
-            .getByteArrayAwait()
-        return runScriptWithContext { ImageUtils.decode(src, bytes, isCover = false, bookSource, book) }
+    internal suspend fun fetchImage(bookSource: BookSource?, book: Book, src: String): FetchedImage? {
+        val analyze = AnalyzeUrl(src, source = bookSource, coroutineContext = currentCoroutineContext())
+        val raw: ByteArray
+        val declaredLength: Long?
+        if (src.startsWith("data:", true)) {
+            // data: 内联图无响应头，走既有字节通道；声明长度留空，传输层跳过长度比对。
+            raw = analyze.getByteArrayAwait()
+            declaredLength = null
+        } else {
+            val response = analyze.getResponseAwait()
+            try {
+                val body = response.body ?: throw NoStackTraceException("响应体为空")
+                raw = body.bytes()
+                declaredLength = response.header("Content-Length")?.toLongOrNull()
+            } finally {
+                response.close()
+            }
+        }
+        val decoded = runScriptWithContext { ImageUtils.decode(src, raw, isCover = false, bookSource, book) }
+        if (decoded == null) return null
+        return FetchedImage(raw = raw, declaredLength = declaredLength, decoded = decoded)
     }
+
+    /** 一次图片拉取的产物：原始字节、响应声明长度（可能缺失）、解密 / 解码后待落盘字节。 */
+    internal data class FetchedImage(
+        val raw: ByteArray,
+        val declaredLength: Long?,
+        val decoded: ByteArray,
+    )
 
     @Synchronized
     fun delImage(book: Book, src: String) {
@@ -578,15 +678,26 @@ object BookHelp {
         val uri = book.getLocalUri()
         if (uri.isContentScheme()) {
             FileUtils.createFolderIfNotExist(downloadDir, cacheEpubFolderName)
-            val path = FileUtils.getPath(downloadDir, cacheEpubFolderName, book.originName)
-            val file = File(path)
+            // originName 不可信：先净化段名再拼缓存路径，保留 .epub 后缀。
+            val safeName = book.originName.sanitizeBookFileName("book.epub")
+            val epubDir = downloadDir.getFile(cacheEpubFolderName)
+            val file = File(epubDir, safeName)
             val doc = DocumentFile.fromSingleUri(appCtx, uri)
                 ?: throw IOException("文件不存在")
             if (!file.exists() || doc.lastModified() > book.latestChapterTime) {
-                LocalBook.getBookInputStream(book).use { inputStream ->
-                    FileOutputStream(file).use { outputStream ->
-                        inputStream.copyTo(outputStream)
+                // 先写 AtomicFile 备份件，校验非零后再激活；失败回滚旧副本，避免半截缓存被当有效 epub 复用。
+                val atomicFile = AtomicFile(file)
+                val targetOut = atomicFile.startWrite()
+                try {
+                    LocalBook.getBookInputStream(book).use { inputStream ->
+                        inputStream.copyTo(targetOut)
                     }
+                    targetOut.flush()
+                    check(file.length() > 0) { "epub 缓存副本为空: $safeName" }
+                    atomicFile.finishWrite(targetOut)
+                } catch (error: Throwable) {
+                    atomicFile.failWrite(targetOut)
+                    throw error
                 }
             }
             return ZipFile(file)
@@ -606,7 +717,8 @@ object BookHelp {
         return if (uri.isContentScheme()) {
             appCtx.contentResolver.openFileDescriptor(uri, "r")
         } else {
-            ParcelFileDescriptor.open(File(uri.path!!), ParcelFileDescriptor.MODE_READ_ONLY)
+            val localPath = uri.path ?: return null
+            ParcelFileDescriptor.open(File(localPath), ParcelFileDescriptor.MODE_READ_ONLY)
         }
     }
 
@@ -715,8 +827,11 @@ object BookHelp {
         )
         val token = contentSaveToken(book, bookChapter)
         if (file.exists()) {
-            val string = file.readText()
-            if (string.isEmpty()) {
+            // 空文件或读取/解码失败（半截缓存、编码损坏）视为缓存缺失：删件后回源重取，
+            // 不把残缺文本交给排版与朗读；完整性口径不新增字段、不做长度/哈希硬校验。
+            val string = runCatching { file.readText() }.getOrNull()
+            if (string.isNullOrEmpty()) {
+                runCatching { file.delete() }
                 return@exclusive null
             }
             if (book.isEpub) {

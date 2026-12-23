@@ -60,8 +60,9 @@ class NumberingStatsTest {
         val report = NumberingAudit.audit(entries, listOf(Ref(Kind.TABLE, 1, 9)))
         val stats = NumberingStats.summarize(emptyList(), assignment, report)
 
-        assertEquals(1, stats.gapCount)
-        assertEquals(1, stats.missingTotal)
+        // 图组 {1,3} 缺 2；表组 {2} 按 1..max 口径缺 1，两组各一缺号。
+        assertEquals(2, stats.gapCount)
+        assertEquals(2, stats.missingTotal)
         assertEquals(1, stats.duplicateCount)
         assertEquals(0, stats.outOfOrderCount)
         assertEquals(1, stats.danglingRefCount)

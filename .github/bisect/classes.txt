@@ -1,0 +1,16 @@
+io.legado.app.core.battleformation.StanceJudgeTest
+io.legado.app.core.compute.ProgressNormalizeContractTest
+io.legado.app.core.globe.horizon2.Horizon2Test
+io.legado.app.core.host.gazettebanner.GazetteBannerHostTest
+io.legado.app.core.host.inkmalachite2.Inkmalachite2HostTest
+io.legado.app.core.host.lockverify.LockverifyHostTest
+io.legado.app.core.host.readingcolophon.ReadingcolophonHostTest
+io.legado.app.core.host.readingtimer.ReadingTimerHostTest
+io.legado.app.core.host.shelfcorona.ShelfcoronaHostTest
+io.legado.app.core.host.shelftholus.ShelftholusHostTest
+io.legado.app.core.inkburst.EmitTest
+io.legado.app.core.readingmap.hotcell.HotCellTest
+io.legado.app.core.skin.palette.SkinPaletteBuildTest
+io.legado.app.core.text.layout.bookear.LeafMarkTest
+io.legado.app.core.text.layout.motion.MotionKernelTest
+io.legado.app.core.text.layout.titleblock.CenterTest

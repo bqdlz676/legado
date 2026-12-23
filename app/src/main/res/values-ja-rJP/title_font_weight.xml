@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_font_weight">タイトルの字重</string>
+    <string name="title_font_weight_follow">本文に追従（従来のタイトル表示）</string>
+</resources>

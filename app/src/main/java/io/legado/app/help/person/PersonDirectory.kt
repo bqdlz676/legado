@@ -248,7 +248,7 @@ internal object PersonDirectory {
         if (year != null) {
             // 1. 生卒区间直接覆盖该年
             pool.firstOrNull {
-                it.birthYear != null && it.deathYear != null && year in it.birthYear!!..it.deathYear!!
+                it.birthYear != null && it.deathYear != null && year in it.birthYear..it.deathYear
             }?.let { return it }
             // 2. 年代中点最近者
             val withMid = pool.mapNotNull { p ->

@@ -1,7 +1,7 @@
 {
   "schema": "artifact-seed/v1",
   "category": "landscape",
-  "count": 4,
+  "count": 22,
   "entries": [
     {
       "id": "landscape-taishan",
@@ -16,7 +16,9 @@
       ],
       "source": "《史记·封禅书》；《尔雅·释山》；《禹贡》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "landscape-songshan"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -50,7 +52,9 @@
       ],
       "source": "《禹贡》；《尔雅·释水》；《水经注》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "landscape-pengli"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -66,7 +70,325 @@
       ],
       "source": "《尔雅·释地》；《水经注》；《方舆纪要》",
       "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "landscape-taihu"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "landscape-donghai",
+      "name": "东海",
+      "type": "sea",
+      "headline": "东海 · 四海之一",
+      "body": "《山海经·海内东经》：「东海之内，北海之隅，有国名曰朝鲜。」",
+      "detail": "东海为中国东方海域的古称，与南海、西海、北海并称四海；古籍多以东海指日出之方的大水。坐标待测绘，暂缺不猜。种子释义为公版古籍辑录合成口径。",
+      "aliases": [],
+      "source": "《山海经·海内东经》；《尔雅·释地》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "landscape-yanggu"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "landscape-lushanpubu",
+      "name": "庐山瀑布",
+      "type": "waterfall",
+      "headline": "庐山瀑布 · 名瀑",
+      "body": "李白《望庐山瀑布》：「飞流直下三千尺，疑是银河落九天。」",
+      "detail": "庐山在江西九江，香炉峰瀑布为名瀑之首；唐人题咏最盛，后世列为山水胜景。坐标待测绘，暂缺不猜。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "香炉峰瀑布"
+      ],
+      "source": "《望庐山瀑布》（李白）",
+      "relatedPlaceId": null,
       "relatedArtifactIds": [],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "landscape-qingchengshan",
+      "name": "青城山",
+      "type": "cave",
+      "headline": "青城山 · 第五洞天",
+      "body": "《云笈七签》卷二十七：「第五青城山洞，周回二千里，名曰宝仙九室之天。」",
+      "detail": "青城山在四川都江堰，道教十大洞天之第五洞天；洞天福地为道教对名山的品第体系，非地理洞穴。坐标待测绘，暂缺不猜。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "宝仙九室之天"
+      ],
+      "source": "《云笈七签·十大洞天》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "landscape-yanggu",
+      "name": "旸谷",
+      "type": "boundary",
+      "headline": "旸谷 · 东极",
+      "body": "《尚书·尧典》：「分命羲仲，宅嵎夷，曰旸谷。」",
+      "detail": "旸谷为传说中日出之处，古籍以之标东方之极，与幽都（北）、昧谷（西）、明都（南）并称四极。坐标待测绘，暂缺不猜。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "汤谷"
+      ],
+      "source": "《尚书·尧典》；《山海经·海外东经》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "landscape-huashan",
+      "name": "华山",
+      "type": "mountain",
+      "headline": "华山 · 五岳西岳",
+      "body": "《尔雅·释山》：「华山为西岳。」",
+      "detail": "华山在陕西华阴，五岳西岳，以险著称；《史记·封禅书》载秦以来祭西岳于华山下。山川坐标归 landscape 域。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "西岳",
+        "太华山"
+      ],
+      "source": "《尔雅·释山》；《史记·封禅书》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "landscape-taishan"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "landscape-hengshan",
+      "name": "衡山",
+      "type": "mountain",
+      "headline": "衡山 · 五岳南岳",
+      "body": "《尔雅·释山》：「江南，衡。」今南岳为湖南衡山。",
+      "detail": "衡山在湖南衡阳，五岳南岳；汉武时曾以安徽天柱山（霍山）为南岳，隋以后定祀衡山，此为沿革要点。山川坐标归 landscape 域。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "南岳"
+      ],
+      "source": "《尔雅·释山》；《史记·封禅书》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "landscape-huashan"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "landscape-hengshanbei",
+      "name": "恒山",
+      "type": "mountain",
+      "headline": "恒山 · 五岳北岳",
+      "body": "《尔雅·释山》：「恒山为北岳。」",
+      "detail": "恒山在山西浑源，五岳北岳；明清以前北岳祭祀多在河北曲阳（大茂山），清顺治后移祀浑源，沿革见方志。山川坐标归 landscape 域。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "北岳",
+        "太恒山"
+      ],
+      "source": "《尔雅·释山》；《水经注》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "landscape-hengshan"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "landscape-songshan",
+      "name": "嵩山",
+      "type": "mountain",
+      "headline": "嵩山 · 五岳中岳",
+      "body": "《尔雅·释山》：「嵩高为中岳。」",
+      "detail": "嵩山在河南登封，五岳中岳，由太室、少室二山组成；少林寺、中岳庙在其麓。山川坐标归 landscape 域。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "中岳",
+        "嵩高",
+        "外方"
+      ],
+      "source": "《尔雅·释山》；《水经注》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "landscape-hengshanbei"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "landscape-huaishui",
+      "name": "淮水",
+      "type": "river",
+      "headline": "淮水 · 四渎",
+      "body": "《禹贡》：「导淮自桐柏，东会于泗、沂，东入于海。」",
+      "detail": "淮水为四渎之一，源出桐柏山；宋以后黄河夺淮，下游水道大变，今入江海分流。山川坐标归 landscape 域。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "淮河",
+        "淮"
+      ],
+      "source": "《禹贡》；《尔雅·释水》；《水经注》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "landscape-huanghe"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "landscape-jishui",
+      "name": "济水",
+      "type": "river",
+      "headline": "济水 · 四渎",
+      "body": "《禹贡》：「导沇水，东流为济，入于河。」",
+      "detail": "济水为四渎之一，古穿黄河而南溢为荥泽；后世河道为黄河所夺，今仅存小清河一线之名。山川坐标归 landscape 域。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "济",
+        "沇水"
+      ],
+      "source": "《禹贡》；《尔雅·释水》；《水经注》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "landscape-huaishui"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "landscape-taihu",
+      "name": "太湖",
+      "type": "lake",
+      "headline": "太湖 · 十薮具区",
+      "body": "《禹贡》：「震泽厎定。」《尔雅·释地》十薮有「吴越之间有具区」。",
+      "detail": "太湖古称震泽、具区，跨今江浙；《禹贡》记其底定，为三江五湖之最著者。山川坐标归 landscape 域。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "震泽",
+        "具区"
+      ],
+      "source": "《禹贡》；《尔雅·释地》；《水经注》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "landscape-dongting"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "landscape-pengli",
+      "name": "彭蠡",
+      "type": "lake",
+      "headline": "彭蠡 · 十薮",
+      "body": "《禹贡》：「彭蠡既猪，阳鸟攸居。」即今鄱阳湖。",
+      "detail": "彭蠡为古泽名，今鄱阳湖；《禹贡》记其既潴，为候鸟所居，汉唐以下渐南扩成今形。山川坐标归 landscape 域。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "鄱阳湖",
+        "彭泽"
+      ],
+      "source": "《禹贡》；《汉书·地理志》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "landscape-taihu"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "landscape-meigu",
+      "name": "昧谷",
+      "type": "boundary",
+      "headline": "昧谷 · 西极",
+      "body": "《尚书·尧典》：「分命和仲，宅西，曰昧谷。」",
+      "detail": "昧谷为传说中日没之处，古籍以之标西方之极，与旸谷（东）、幽都（北）、明都（南）并称四极。坐标待测绘，暂缺不猜。种子释义为公版古籍辑录合成口径。",
+      "aliases": [],
+      "source": "《尚书·尧典》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "landscape-yanggu"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "landscape-youdou",
+      "name": "幽都",
+      "type": "boundary",
+      "headline": "幽都 · 北极",
+      "body": "《尚书·尧典》：「申命和叔，宅朔方，曰幽都。」",
+      "detail": "幽都为传说中北方幽暗之域，古籍以之标北方之极，与旸谷（东）、昧谷（西）、明都（南）并称四极。坐标待测绘，暂缺不猜。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "朔方"
+      ],
+      "source": "《尚书·尧典》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "landscape-meigu"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "landscape-mingdu",
+      "name": "明都",
+      "type": "boundary",
+      "headline": "明都 · 南极",
+      "body": "《尚书·尧典》：「申命羲叔，宅南交，曰明都。」",
+      "detail": "明都为传说中南方明正之地，古籍以之标南方之极，与旸谷（东）、昧谷（西）、幽都（北）并称四极。坐标待测绘，暂缺不猜。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "南交"
+      ],
+      "source": "《尚书·尧典》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "landscape-youdou"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "landscape-mengzhu",
+      "name": "孟诸",
+      "type": "lake",
+      "headline": "孟诸 · 十薮",
+      "body": "《尔雅·释地》：「宋有孟诸。」",
+      "detail": "孟诸为古泽薮名，在宋地，《尔雅·释地》列为十薮之一；古泽后世淤废，名称仅见于古籍记载。坐标待测绘，暂缺不猜。种子释义为公版古籍辑录合成口径。",
+      "aliases": [],
+      "source": "《尔雅·释地》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "landscape-taihu"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "landscape-putian",
+      "name": "圃田",
+      "type": "lake",
+      "headline": "圃田 · 十薮",
+      "body": "《尔雅·释地》：「郑有圃田。」",
+      "detail": "圃田为古泽薮名，在郑地，《尔雅·释地》列为十薮之一；后世河道淤废，泽名见存于方志记载。坐标待测绘，暂缺不猜。种子释义为公版古籍辑录合成口径。",
+      "aliases": [],
+      "source": "《尔雅·释地》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "landscape-mengzhu"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "landscape-daye",
+      "name": "大野",
+      "type": "lake",
+      "headline": "大野 · 十薮",
+      "body": "《尔雅·释地》：「鲁有大野。」",
+      "detail": "大野为古泽薮名，在鲁地，《尔雅·释地》列为十薮之一；后世淤废，古迹在今鲁西南一带，泽名见存于方志。坐标待测绘，暂缺不猜。种子释义为公版古籍辑录合成口径。",
+      "aliases": [],
+      "source": "《尔雅·释地》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "landscape-putian"
+      ],
       "longitude": null,
       "latitude": null
     }

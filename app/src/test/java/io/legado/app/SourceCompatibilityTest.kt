@@ -221,7 +221,8 @@ class SourceCompatibilityTest {
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-        assertTrue(source.contains("if (httpTTS.shouldOpenLoginOnSelection())"))
+        // 壳层把 HttpTTS 包进 SpeakEngineEntry（httpTts 可空），onSelect 非空分支内调扩展；锚点校验有登录能力的条目选中即开登录。
+        assertTrue(source.contains("if (entry.httpTts.shouldOpenLoginOnSelection())"))
         assertFalse(source.contains("&& httpTTS.getLoginInfo().isNullOrBlank()"))
     }
 

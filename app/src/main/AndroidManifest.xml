@@ -12,13 +12,19 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.DOWNLOAD_WITHOUT_NOTIFICATION" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- 语音搜索：SpeechRecognizer 麦克风采音；未授予时识别链路按拒绝走内核降级文本，不弹框、不循环申请。 -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission
         android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <!-- maxSdkVersion=32：API33+ 系统不再授予 READ_EXTERNAL_STORAGE，媒体细分读取走 SAF/MediaStore；
+         旧版外部存储读权限声明上界，避免高版本触发多余权限审核与运行时弹窗。 -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
     <!-- maxSdkVersion=28：分享卡导出只需旧版外部存储写权限；API29+ 走 MediaStore/SAF，声明上界避免
          新系统上触发"多余高危权限"审核与运行时弹窗（卡片判据 7 宿主侧闭环）。 -->
     <uses-permission
@@ -31,99 +37,20 @@
 
     <application
         android:name=".App"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="落文"
         android:networkSecurityConfig="@xml/network_security_config"
-        android:requestLegacyExternalStorage="true"
         android:supportsRtl="true"
         android:theme="@style/AppTheme.Light"
-        tools:ignore="AllowBackup,GoogleAppIndexingWarning,UnusedAttribute">
+        tools:ignore="GoogleAppIndexingWarning,UnusedAttribute">
         <!-- 主入口 -->
         <activity
             android:name=".ui.welcome.WelcomeActivity"
             android:exported="true"
-            android:theme="@style/AppTheme.Welcome">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-        <!-- 图标1 -->
-        <activity
-            android:name=".ui.welcome.Launcher1"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/launcher1"
-            android:theme="@style/AppTheme.Welcome">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-        <!-- 图标2 -->
-        <activity
-            android:name=".ui.welcome.Launcher2"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/launcher2"
-            android:theme="@style/AppTheme.Welcome">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-        <!-- 图标3 -->
-        <activity
-            android:name=".ui.welcome.Launcher3"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/launcher3"
-            android:theme="@style/AppTheme.Welcome">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-        <!-- 图标4 -->
-        <activity
-            android:name=".ui.welcome.Launcher4"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/launcher4"
-            android:theme="@style/AppTheme.Welcome">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-        <!-- 图标5 -->
-        <activity
-            android:name=".ui.welcome.Launcher5"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/launcher5"
-            android:theme="@style/AppTheme.Welcome">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-        <!-- 图标6 -->
-        <activity
-            android:name=".ui.welcome.Launcher6"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/launcher6"
             android:theme="@style/AppTheme.Welcome">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -139,12 +66,32 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize" />
+        <!-- 首启三步速览：由 MainActivity 首启入口按偏好判定跳转，不对外导出 -->
+        <activity
+            android:name=".ui.onboarding.OnboardingActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="引导"
+            android:theme="@style/AppTheme.Light" />
+        <!-- 首次启动隐私同意页：MainActivity 首启闸拦截，仅内部显式 Intent 拉起 -->
+        <activity
+            android:name=".ui.onboarding.PrivacyConsentActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="隐私协议"
+            android:theme="@style/AppTheme.Light" />
         <!-- 人物详情：singleTop 栈顶复用，自指跳转不再逐层叠加回退栈（Q-795 N3） -->
         <activity
             android:name=".ui.main.PersonDetailActivity"
             android:exported="false"
             android:label="人物详情"
             android:launchMode="singleTop"
+            android:theme="@style/AppTheme.Light" />
+        <!-- 人物一生行迹地图：由人物 Sheet「一生行迹」行拉起，不对外导出 -->
+        <activity
+            android:name=".ui.main.PersonRouteActivity"
+            android:exported="false"
+            android:label="一生行迹"
             android:theme="@style/AppTheme.Light" />
 
         <!-- 人物关系图 -->
@@ -154,16 +101,121 @@
             android:exported="false"
             android:label="人物关系图"
             android:theme="@style/AppTheme.Light" />
+        <!-- D18 马克思研究工具：发现页「马克思」卡片三 Tab 宿主。 -->
+        <activity
+            android:name=".ui.tool.marx.MarxActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="马克思研究工具"
+            android:theme="@style/AppTheme.Light" />
+        <!-- 相对论实验室：高度滑杆 + 狭义/广义双曲线 + 双钟并排（R2 交接单第二节第 4 条）。 -->
+        <activity
+            android:name=".ui.tool.relativity.RelativityLabActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="相对论实验室"
+            android:theme="@style/AppTheme.Light" />
+        <!-- D19 党史研究工具：发现页「党史」标签三 Tab 宿主；目录级进入，无 extra。 -->
+        <activity
+            android:name=".ui.tool.cpc.CpcActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="党史专题"
+            android:theme="@style/AppTheme.Light" />
         <!-- 字典详情 -->
         <activity
             android:name=".ui.main.PlaceMapActivity"
             android:exported="false" />
+        <!-- 馆藏分类浏览宿主（字典 / 地名 / 典故；extra libraryMode 选定模式；X71） -->
+        <activity
+            android:name=".ui.main.library.LibraryIndexActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="馆藏"
+            android:theme="@style/AppTheme.Light" />
+        <!-- 典故名录页（发现页「典故」入口宿主；D4 词表只读，页内检索 + 详情半屏） -->
+        <activity
+            android:name=".ui.main.library.AllusionIndexActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="典故名录"
+            android:theme="@style/AppTheme.Light" />
+        <!-- 名物名录 / 名物详情 Sheet 宿主（发现页「名物」入口；带 artifactId 即直达详情） -->
+        <activity
+            android:name=".ui.main.library.ArtifactDetailActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="名物"
+            android:theme="@style/AppTheme.Light" />
+        <!-- 星图天象（自绘投影；星表缺失回落种子散点，不空白不崩） -->
+        <activity
+            android:name="io.legado.app.ui.map.astro.SkyActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="星图"
+            android:theme="@style/AppTheme.Light" />
+        <!-- 战役回放（长平之战导演驱动，Compose 自绘） -->
+        <activity
+            android:name="io.legado.app.ui.map.replay.ReplayActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="战役回放"
+            android:theme="@style/AppTheme.Light" />
+        <!-- 生字本复习列表（单词级复习闭环：待复习字 + 字义说文用例半屏 Sheet） -->
+        <activity
+            android:name="io.legado.app.ui.notebook.NotebookReviewActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="生字本复习"
+            android:theme="@style/AppTheme.Light" />
+        <!-- 相对论卫星 · 第一人称天球（az/el 落位，罗盘/陀螺仪对齐，缺件触屏拖动兜底） -->
+        <activity
+            android:name="io.legado.app.ui.map.relativity.RelativitySkyActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="天球观测"
+            android:theme="@style/AppTheme.Light" />
         <!-- 3D 地球仪（Compose 自绘宿主，接 GlobeController 门面） -->
         <activity
             android:name="io.legado.app.ui.map.globe.host.GlobeActivity"
             android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
             android:exported="false"
             android:label="舆图地球仪"
+            android:theme="@style/AppTheme.Light" />
+        <!-- 舆图单壳五槽宿主（球面 / 平面 / 沙盘 / 星空 / 穿越 同壳切换；契约 211 D17；extra 见 MapShellActivity 伴生键） -->
+        <activity
+            android:name="io.legado.app.ui.map.MapShellActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="舆图"
+            android:theme="@style/AppTheme.Light" />
+        <!-- 星图天象与战役对照面板共享宿主（星等外观 / 战损推演 / 战功榜；按 inspect_target extra 选面板） -->
+        <activity
+            android:name="io.legado.app.ui.map.inspect.AstroInspectHostActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="星图天象对照"
+            android:theme="@style/AppTheme.Light" />
+        <!-- 天象 / 谶兆编年查阅器共享宿主（编年事件 / 谶兆异象；按 chronicle_target extra 选面板） -->
+        <activity
+            android:name="io.legado.app.ui.map.chronicle.ChronicleHostActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="天象编年查阅"
+            android:theme="@style/AppTheme.Light" />
+        <!-- 地图投影 / 巡游路径查看器共享宿主（投影换算 / 巡游路径；按 projroute_target extra 选面板） -->
+        <activity
+            android:name="io.legado.app.ui.map.projroute.ProjRouteHostActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="投影巡游查看"
+            android:theme="@style/AppTheme.Light" />
+        <!-- 装帧规格展览（core 皮肤装饰几何 Host 只读对照面板） -->
+        <activity
+            android:name="io.legado.app.ui.skin.spec.SpecBookHostActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="装帧规格"
             android:theme="@style/AppTheme.Light" />
         <activity
             android:name=".ui.main.BattleActivity"
@@ -180,12 +232,6 @@
             android:label="墨板画板"
             android:theme="@style/AppTheme.Light"
             android:windowSoftInputMode="adjustResize" />
-        <!-- 阅读界面（Legacy 横排通道，降级备选保留） -->
-        <activity
-            android:name=".ui.book.read.ReadBookActivity"
-            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"
-            android:exported="false"
-            android:launchMode="singleTask" />
 
         <!-- 落文竖排阅读壳（灵魂闭环入口）；S-Pen 远程动作关联目标，翻页键处理待新壳接入 -->
         <activity
@@ -208,6 +254,44 @@
             android:name=".ui.book.read.ink.InkTimelineActivity"
             android:configChanges="locale|keyboardHidden|orientation|screenSize"
             android:exported="false"
+            android:theme="@style/AppTheme.Light" />
+
+        <!-- 阅读留痕统计页（书架页眉入口拉起） -->
+        <activity
+            android:name=".ui.book.read.stats.ReadStatsActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize"
+            android:exported="false"
+            android:theme="@style/AppTheme.Light" />
+
+        <!-- 数据馆（数据包管理页；OPEN_DATA_STORE 事件订阅后拉起，可定向定位片） -->
+        <activity
+            android:name=".ui.main.DataStoreActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize"
+            android:exported="false"
+            android:label="数据馆"
+            android:theme="@style/AppTheme.Light" />
+        <!-- 每日一句半屏 Sheet：通知 PendingIntent 显式 Intent 拉起，不导出 -->
+        <activity
+            android:name="io.legado.app.ui2.dailyquote.DailyQuoteActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize"
+            android:exported="false"
+            android:label="每日一句"
+            android:theme="@style/AppTheme.Light" />
+
+        <!-- 纪年 / 日课页（ui/main/chrono 宿主；接收公元年 + 星象日级快照，回跳星象） -->
+        <activity
+            android:name=".ui.main.chrono.ChronoActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize"
+            android:exported="false"
+            android:label="纪年"
+            android:theme="@style/AppTheme.Light" />
+
+        <!-- 存储与缓存（六类真实占用统计 / 单项清理 / 清空全部；设置页数据管理面板拉起） -->
+        <activity
+            android:name=".ui.main.storage.StorageActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize"
+            android:exported="false"
+            android:label="存储与缓存"
             android:theme="@style/AppTheme.Light" />
 
         <!-- 阅读漫画界面 -->
@@ -296,6 +380,11 @@
         <!-- 关于界面 -->
         <activity
             android:name=".ui.about.AboutInkActivity"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppTheme.Light" />
+        <!-- 数据来源出处汇总 -->
+        <activity
+            android:name=".ui.credits.DataCreditsActivity"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.Light" />
         <!-- 书源管理 -->
@@ -390,6 +479,10 @@
         <activity
             android:name=".ui.book.bookmark.AllBookmarkActivity"
             android:launchMode="singleTop" />
+        <!-- 书摘统一管理（书签 + 划线） -->
+        <activity
+            android:name=".ui.main.marks.MarksActivity"
+            android:launchMode="singleTop" />
         <!-- 缓存界面 -->
         <activity
             android:name=".ui.book.cache.CacheActivity"
@@ -408,6 +501,12 @@
         <!-- 阅读记录 -->
         <activity
             android:name=".ui.about.ReadRecordActivity"
+            android:configChanges="orientation|screenSize"
+            android:hardwareAccelerated="true" />
+        <!-- 年度阅读年报 -->
+        <activity
+            android:name=".ui.annual.AnnualReportActivity"
+            android:exported="false"
             android:configChanges="orientation|screenSize"
             android:hardwareAccelerated="true" />
         <!-- 字典管理 -->
@@ -660,6 +759,43 @@
             </intent-filter>
         </receiver>
 
+        <!-- 桌面小组件：诗句 2×1（壳先行，数据走 WidgetProviderRegistry 空实现兜底） -->
+        <receiver
+            android:name=".help.widget.WidgetPoem2x1Provider"
+            android:exported="true"
+            android:label="@string/widget_poem_label">
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_poem_2x1_info" />
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+        </receiver>
+        <!-- 桌面小组件：进度 4×1（书名 + 朱砂竖线 + 章名） -->
+        <receiver
+            android:name=".help.widget.WidgetProgress4x1Provider"
+            android:exported="true"
+            android:label="@string/widget_progress_label">
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_progress_4x1_info" />
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+        </receiver>
+        <!-- 桌面小组件：进度 4×3（4×1 口径 + 最近 5 个生字） -->
+        <receiver
+            android:name=".help.widget.WidgetProgress4x3Provider"
+            android:exported="true"
+            android:label="@string/widget_progress_large_label">
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_progress_4x3_info" />
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileProvider"
@@ -673,6 +809,16 @@
         <meta-data
             android:name="channel"
             android:value="${APP_CHANNEL_VALUE}" />
+        <!-- 安全台：内部显式 Intent 拉起，不导出；R16 新增仅此一条 Activity 注册 -->
+        <activity
+            android:name=".ui.security.SecurityConsoleActivity"
+            android:exported="false"
+            android:label="安全台"
+            android:theme="@style/AppTheme.Light" />
+        <!-- 阅读页 legacy 通道：仅内部显式 Intent 拉起，不导出（Q-241 导出契约） -->
+        <activity
+            android:name=".ui.book.read.ReadBookActivity"
+            android:exported="false" />
     </application>
 
     <queries>

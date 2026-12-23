@@ -72,10 +72,15 @@ object FontRegistry {
                 role, assetName, IOException("asset unreadable: $assetPath"),
             )
 
-        val handle = runCatching { loader.load(role, assetPath, bytes) }
-            .getOrNull()
+        // 句柄构造失败（损坏 / 非字体格式 / 解析异常）：降级结果必须保留原始异常作 cause，
+        // 不得吞掉换一个新异常——reason 取原始 message，回源排查要能拿到堆栈与根因。
+        val loadResult = runCatching { loader.load(role, assetPath, bytes) }
+        val handle = loadResult.getOrNull()
             ?: return FontLoadResult.LoadFailed(
-                role, assetName, IllegalStateException("font handle construction returned null"),
+                role,
+                assetName,
+                loadResult.exceptionOrNull()
+                    ?: IllegalStateException("font handle construction returned null"),
             )
 
         return FontLoadResult.Loaded(role, handle, assetName, size)

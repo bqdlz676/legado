@@ -1,7 +1,11 @@
 package io.legado.app.ui.config.b3
 
 import io.legado.app.constant.PreferKey
+import io.legado.app.ui.card.CardTextFit
+import io.legado.app.ui.config.backuptool.BackupToolRoute
 import io.legado.app.ui.config.configPreferenceMatches
+import io.legado.app.ui.config.diag.DiagnosticPanelRoute
+import io.legado.app.ui.config.readercore.ReaderCorePanelRoute
 
 /**
  * B3 设置页 · 行模型（纯 JVM，零 Android / Compose 依赖，便于单测断言结构）。
@@ -30,18 +34,68 @@ data class B3SwitchRow(
     val def: Boolean = false,
     val keywords: List<String> = emptyList(),
     val onChange: ((Boolean) -> Unit)? = null,
+    /**
+     * 开启前是否需要二次确认（B-9 高风险开关）：true 时翻到开启先弹确认层，
+     * 确认后才落盘；关闭不拦截。仅安全敏感开关（如信任所有证书）置 true。
+     */
+    val confirmEnable: Boolean = false,
 ) : B3Row
 
 /**
  * 取值 / 导航行：右侧展示 [summary] 当前值，点击触发 [onClick]。
  *
  * @param danger 危险动作标识；点击先经确认弹层二次拦截，确认后才执行（R18）。
+ * @param statusDot 成功状态点；true 时行内值前渲染一枚既有 token 色圆点（云同步成功口径）。
  */
 data class B3ValueRow(
     val title: String,
     val summary: String? = null,
     val keywords: List<String> = emptyList(),
     val danger: Boolean = false,
+    /** 成功态圆点；缺省 false，既有取值行零视觉变化（仅测试连接成功行置 true）。 */
+    val statusDot: Boolean = false,
+    val onClick: () -> Unit,
+) : B3Row
+
+/**
+ * 阅读核心面板导航行：点击打开 [ReaderCorePanelRoute] 对应的 core Host 面板。
+ *
+ * @param route 面板路由（稳定 id / 标题 / 摘要 / 别名由枚举持有）；注册点断言与面板分发共用。
+ * @param onClick 打开面板回调；由设置页宿主挂起 [io.legado.app.ui.config.readercore.ReaderCorePanelHost]。
+ */
+data class B3PanelRow(
+    val route: ReaderCorePanelRoute,
+    val title: String,
+    val summary: String? = null,
+    val keywords: List<String> = emptyList(),
+    val onClick: () -> Unit,
+) : B3Row
+
+/**
+ * 备份与导入工具面板导航行：点击打开 [BackupToolRoute] 对应的 core Host 面板。
+ *
+ * @param route 面板路由（稳定 id / 标题 / 摘要 / 别名由枚举持有）；注册点断言与面板分发共用。
+ * @param onClick 打开面板回调；由设置页宿主挂起 [io.legado.app.ui.config.backuptool.BackupToolPanelHost]。
+ */
+data class B3BackupToolRow(
+    val route: BackupToolRoute,
+    val title: String,
+    val summary: String? = null,
+    val keywords: List<String> = emptyList(),
+    val onClick: () -> Unit,
+) : B3Row
+
+/**
+ * 诊断面板导航行：点击打开 [DiagnosticPanelRoute] 对应的 core Host 只读诊断面板。
+ *
+ * @param route 面板路由（稳定 id / 标题 / 摘要 / 别名由枚举持有）；注册点断言与面板分发共用。
+ * @param onClick 打开面板回调；由设置页宿主挂起 [io.legado.app.ui.config.diag.DiagnosticPanelHost]。
+ */
+data class B3DiagPanelRow(
+    val route: DiagnosticPanelRoute,
+    val title: String,
+    val summary: String? = null,
+    val keywords: List<String> = emptyList(),
     val onClick: () -> Unit,
 ) : B3Row
 
@@ -49,6 +103,19 @@ data class B3ValueRow(
 data class B3InfoRow(
     val title: String,
     val summary: String? = null,
+    val keywords: List<String> = emptyList(),
+) : B3Row
+
+/**
+ * 阅读字体预览行：紧随「阅读字体」单选行，按当前档位即时预览一段《左传》竖排文字。
+ *
+ * @param presetValue 归一化后的落盘值（[b3NormalizeFontPreset] 结果）；预览字体与下载提示据此判定。
+ * @param label 当前档位展示文案；未下载档预览回落内置宋体并附首次下载提示。
+ * @param keywords 搜索别名：字体 / 预览 / 左传等兜底命中。
+ */
+data class B3FontPreviewRow(
+    val presetValue: String,
+    val label: String,
     val keywords: List<String> = emptyList(),
 ) : B3Row
 
@@ -65,7 +132,11 @@ data class B3SettingGroup(
 fun B3Row.matchesB3Query(query: String): Boolean = when (this) {
     is B3SwitchRow -> configPreferenceMatches(query, title, summary, keywords)
     is B3ValueRow -> configPreferenceMatches(query, title, summary, keywords)
+    is B3PanelRow -> configPreferenceMatches(query, title, summary, keywords)
+    is B3BackupToolRow -> configPreferenceMatches(query, title, summary, keywords)
+    is B3DiagPanelRow -> configPreferenceMatches(query, title, summary, keywords)
     is B3InfoRow -> configPreferenceMatches(query, title, summary, keywords)
+    is B3FontPreviewRow -> configPreferenceMatches(query, label, B3_PREVIEW_EXCERPT, keywords)
 }
 
 /**
@@ -128,14 +199,16 @@ const val B3_PRESS_MOTION: String = "PRESS"
 // ────────────────────────────────────────────────────────────────────────────
 
 /**
- * 音效反馈行口径描述。[readOnly] = 本行只能装配为只读说明行；后续接入 D27 同源读取位时，
- * 不得在本页预埋第二份本地布尔（R7：设置→阅读→底栏三态双向同步，状态源唯一）。
+ * 音效反馈行口径描述。[readOnly] = 本行是否只能装配为只读说明行；D27 `InkSoundPool`
+ * 三态同源状态位（modeStore / currentMode / cycleMode）落地后，本行升级为可点三态行，
+ * 点击经音量三态桥循环切态，状态源仍唯一落在 `InkSoundPool`，页面不自存第二份布尔
+ * （R7：设置→阅读→底栏三态双向同步）。
  */
 data class B3SoundMirrorRow(val readOnly: Boolean, val keywords: List<String>)
 
 /** 音效镜像行静态描述；keywords 与装配行别名一致，供搜索兜底命中与单测谓词复用。 */
 val b3SoundMirrorRow: B3SoundMirrorRow = B3SoundMirrorRow(
-    readOnly = true,
+    readOnly = false,
     keywords = listOf("sound", "音效", "声音", "InkSoundPool"),
 )
 
@@ -153,17 +226,53 @@ fun b3WebDavTestSummary(ok: Boolean?): String? = when (ok) {
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-// R11 阅读字体档位：已存值回落口径（落盘键位取值依据见返工报告 §R11）。
+// R11 / 切片-03 §5 阅读字体三档：落盘值归一、文案映射、内置与按需下载口径。
 // ────────────────────────────────────────────────────────────────────────────
 
-/**
- * R11 字体档位回落：已存值命中条目则原样返回；未知名 / 空串 / null 回落 [fallback]。
- * 坏值防御：SP 被写成档位之外的字符串时不崩、不落错档。
- */
-fun b3FontEntryFor(stored: String?, entries: List<String>, fallback: String): String {
-    if (stored.isNullOrBlank()) return fallback
-    return entries.firstOrNull { it == stored } ?: fallback
+/** 字体预览样文出处：《左传·隐公元年·郑伯克段于鄢》（公版原文）。 */
+const val B3_PREVIEW_SOURCE = "《左传·郑伯克段于鄢》"
+
+/** 字体预览样文片段：公版原文，竖排逐字渲染；不混入注音 / 批注。 */
+const val B3_PREVIEW_EXCERPT =
+    "初，郑武公娶于申，曰武姜。生庄公及共叔段。庄公寤生，惊姜氏，遂恶之。"
+
+/** 预览样文竖分列：按码点切 [charsPerColumn] 字一列；列序即自右向左的阅读次序。纯函数可单测。 */
+fun b3PreviewColumns(charsPerColumn: Int = 10): List<String> {
+    val units = CardTextFit.units(B3_PREVIEW_EXCERPT)
+    return units.chunked(charsPerColumn).map { it.joinToString("") }
 }
+
+/**
+ * 内置档判定：仅 Noto Serif SC 随 APK 内置；霞鹜文楷、志安瘦金体不在 APK 自带，
+ * 首次选择时下载并缓存本地（下载 / 缓存位在宿主桥接层预留，本单不联网取字库）。
+ */
+fun b3FontPresetBuiltIn(value: String): Boolean = value == b3FontValues.first()
+
+/**
+ * 已存档位归一化：命中新落盘值原样返回；空串 / null / 旧占位文案 / 旧字体文件路径 /
+ * 未知名一律回落默认内置档。坏值防御：SP 被写成档位之外的字符串时不崩、不落错档。
+ *
+ * 边界：旧 fontFolder 曾存外部字体文件路径；本函数不做路径回读（正文 typeface 回读缺口
+ * 归后续阅读排版批次，本单不捆绑），旧路径统一归一到默认档。
+ */
+fun b3NormalizeFontPreset(stored: String?): String {
+    if (stored.isNullOrBlank()) return b3FontValues.first()
+    return b3FontValues.firstOrNull { it == stored.trim() } ?: b3FontValues.first()
+}
+
+/** 落盘值 → 展示文案；未知名经归一化回落默认档文案。 */
+fun b3FontLabelFor(value: String): String {
+    val normalized = b3NormalizeFontPreset(value)
+    val index = b3FontValues.indexOf(normalized)
+    return b3FontEntries[index]
+}
+
+/**
+ * 未下载档位的提示文案；内置档返回 null（不提示下载）。
+ * 口径：按需下载档首次选择时下载，下载完缓存本地；APK 不自带三款字体。
+ */
+fun b3FontDownloadHint(value: String): String? =
+    if (b3FontPresetBuiltIn(value)) null else "首次选择时下载，下载后缓存本地"
 
 // ────────────────────────────────────────────────────────────────────────────
 // R13 备份内容清单与冲突合并口径（原文-03:11-15 / :22）。
@@ -205,14 +314,23 @@ fun b3PickLaterTimestamp(localTs: Long, backupTs: Long): Long =
 
 /**
  * 墨水屏单项描述。[key] 为既有偏好键；[landed] = 本页已有对应开关行。
- * 关粒子 / 关 3D 无既有偏好键，待地图 / 沙盘批次落键位后补开关行。
  */
 data class B3EInkOption(val title: String, val key: String?, val landed: Boolean)
 
-/** R14 四项口径，顺序与规格切片-05:39 一致。 */
+/**
+ * R14 四项口径，顺序与规格切片-05:39 一致。四键相互独立，任意组合允许出现，不绑定「墨水屏模式」主开关。
+ *
+ * 键与消费方：
+ *  - 关动画：[PreferKey.noAnimScrollPage]，阅读翻页动效门禁；
+ *  - 关粒子：[PreferKey.noParticle]，墨爆画布 / 金粒层 / 关系图尘粒 / 地球仪航线粒子订阅 NoParticleRuntimeState 实时态，
+ *    B3 设置桥落盘口同步刷新该流（见 B3SettingHost 的 SwitchToggle 分支）；
+ *  - 关 3D：[PreferKey.no3D]，地球仪 / 沙盘 / 地图订阅 No3DRuntimeState 实时态，
+ *    B3 设置桥落盘口同步刷新该流（见 B3SettingHost 的 SwitchToggle 分支）；
+ *  - 黑白灰配色：[PreferKey.enableMangaGray]，灰度配色门禁。
+ */
 val b3EInkOptions: List<B3EInkOption> = listOf(
     B3EInkOption("关动画", PreferKey.noAnimScrollPage, true),
-    B3EInkOption("关粒子", null, false),
-    B3EInkOption("关 3D", null, false),
+    B3EInkOption("关粒子", PreferKey.noParticle, true),
+    B3EInkOption("关 3D", PreferKey.no3D, true),
     B3EInkOption("黑白灰配色", PreferKey.enableMangaGray, true),
 )

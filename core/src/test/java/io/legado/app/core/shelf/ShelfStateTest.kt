@@ -10,10 +10,10 @@ import org.junit.Test
  * 书架状态快照单测（纯 JVM，只用 org.junit，不引 Android / ui / Room 类型）。
  *
  * 对账口径（逐字回源 `core/src/main/java/io/legado/app/core/shelf/ShelfState.kt`）：
- * - `:90` `initial()` 首帧加载态工厂；
- * - `:106` `emptyGuided(orderKey, groupMode)` 空书架降级工厂；
- * - `:12` `ShelfLifecycle` 七态；`:53` `ShelfGuidance` 三态；`:40` `ShelfAnchor` 锚点；
- *   `:78` `ShelfState` 不可变 data class。
+ * - `:87` `initial()` 首帧加载态工厂；
+ * - `:103` `emptyGuided(orderKey, groupMode)` 空书架降级工厂；
+ * - `:12` `ShelfLifecycle` 六态；`:50` `ShelfGuidance` 三态；`:39` `ShelfAnchor` 锚点；
+ *   `:75` `ShelfState` 不可变 data class。
  *
  * 注意：加入 / 移除 / 重复加入 / 选中翻转等迁移动作不在本件上，归 [ShelfReducer] 纯函数，
  * 已由 `ShelfReducerTest` 覆盖；本件只测工厂字段值、枚举齐全性与快照结构相等性 / 不变性。
@@ -66,12 +66,12 @@ class ShelfStateTest {
     }
 
     @Test
-    fun `生命周期枚举七态逐一名录齐全`() {
-        // 红点：七态中任一被改名 / 删除 / 合并，entries 集合读不到对应常量，本用例红。
+    fun `生命周期枚举六态逐一名录齐全`() {
+        // 红点：六态中任一被改名 / 删除 / 合并，entries 集合读不到对应常量，本用例红。
         val names = ShelfLifecycle.entries.map { it.name }.toSet()
-        assertEquals(7, ShelfLifecycle.entries.size)
+        assertEquals(6, ShelfLifecycle.entries.size)
         assertEquals(
-            setOf("CONTENT", "INIT_LOADING", "REFRESHING", "EMPTY", "ERROR", "DISABLED", "OFFLINE"),
+            setOf("CONTENT", "INIT_LOADING", "EMPTY", "ERROR", "DISABLED", "OFFLINE"),
             names,
         )
     }

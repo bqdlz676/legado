@@ -74,6 +74,9 @@ class ArtifactBubbleProvider(
      * 动作原样透传，不再做类型收敛；`OpenArtifact` 名物详情 Sheet 消费方尚未接线，
      * 该动作随气泡保留进旧链，chip 置灰由 [InkActionDispatcher] 路由返 null 判定，
      * 适配层不丢弃动作（详情跳转归后续 UI 接线单，登记另单）。
+     *
+     * §2 Missing 兜底入口两标志位（allowWebSearch / allowNotebook）两侧同名字段同口径，
+     * 原样透传，不在桥接层落默认 false 把 true 吃掉；正常命中两侧恒 false，缺省口径一致。
      */
     internal fun toLegacy(content: io.legado.app.help.bubble.contract.BubbleContent): BubbleContent {
         return BubbleContent(
@@ -86,6 +89,8 @@ class ArtifactBubbleProvider(
             actions = content.actions,
             candidates = content.candidates.map { BubbleCandidate(query = it, display = it) },
             source = content.source,
+            allowWebSearch = content.allowWebSearch,
+            allowNotebook = content.allowNotebook,
         )
     }
 

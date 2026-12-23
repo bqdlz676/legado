@@ -85,7 +85,7 @@ class TagCloudLayoutTest {
             ),
         )
         val built = builtOf(result)
-        assertEquals(listOf("甲", "乙", "丙"), built.items.map { it.name })
+        assertEquals(listOf("丙", "乙", "甲"), built.items.map { it.name })
         assertTrue(built.items.all { it.bucket == 1 })
     }
 

@@ -174,10 +174,10 @@ class FloatLayoutTest {
         val reserve = FloatReserveOps.declare(deferred, lines(), keepTop = 1, keepBottom = 1)
 
         assertTrue(reserve.keepWithNext)
-        assertEquals(1, reserve.topReserve.size)
-        assertEquals(0, reserve.topReserve[0].ordinal)
+        // 图落在页首锚点行：图前无相邻行可绑（越界跳过不补造），图后首行 ordinal=1。
+        assertEquals(0, reserve.topReserve.size)
         assertEquals(1, reserve.bottomReserve.size)
-        assertEquals(2, reserve.bottomReserve[0].ordinal)
+        assertEquals(1, reserve.bottomReserve[0].ordinal)
     }
 
     @Test
@@ -201,8 +201,9 @@ class FloatLayoutTest {
         val tall = box(FloatAlign.LEFT, 30f, 210f)
         val result = FloatLayout.place(tall, lines(), metrics)
 
-        assertFalse(result.placed)
-        assertTrue(result.deferred)
-        assertEquals(11, result.consumedRows)
+        // 超高先钳到版心高 200：占 10 行，首行底沿贴齐版心高，落版不顺延。
+        assertTrue(result.placed)
+        assertFalse(result.deferred)
+        assertEquals(10, result.consumedRows)
     }
 }

@@ -27,7 +27,6 @@ import io.legado.app.help.book.removeType
 import io.legado.app.help.book.simulatedTotalChapterNum
 import io.legado.app.help.book.update
 import io.legado.app.help.config.AppConfig
-import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.model.ImageProvider
 import io.legado.app.model.CacheBook
@@ -240,8 +239,7 @@ class ReadBookViewModel(application: Application) : BaseViewModel(application) {
         if (book.isLocal) {
             kotlin.runCatching {
                 LocalBook.getChapterList(book).let {
-                    appDb.bookChapterDao.delByBook(book.bookUrl)
-                    appDb.bookChapterDao.insert(*it.toTypedArray())
+                    appDb.bookChapterDao.replaceChapters(book.bookUrl, it)
                     book.update()
                     ReadBook.onChapterListUpdated(book)
                 }
@@ -270,8 +268,7 @@ class ReadBookViewModel(application: Application) : BaseViewModel(application) {
                             appDb.bookDao.replace(oldBook, book)
                             BookHelp.updateCacheFolder(oldBook, book)
                         }
-                        appDb.bookChapterDao.delByBook(oldBook.bookUrl)
-                        appDb.bookChapterDao.insert(*cList.toTypedArray())
+                        appDb.bookChapterDao.replaceChapters(oldBook.bookUrl, cList)
                         ReadBook.onChapterListUpdated(book)
                         return true
                     }.onFailure {
@@ -678,10 +675,12 @@ class ReadBookViewModel(application: Application) : BaseViewModel(application) {
             FileInputStream(image).use { input ->
                 if (uri.isContentScheme()) {
                     DocumentFile.fromTreeUri(context, uri)?.let { doc ->
-                        val imageDoc = DocumentUtils.createFileIfNotExist(doc, image.name)!!
-                        context.contentResolver.openOutputStream(imageDoc.uri)!!.use { output ->
-                            input.copyTo(output)
-                        }
+                        // 目录树失效取不到文件 / 流被回收取不到流时走失败回执，不取空断言抛 NPE
+                        val imageDoc = DocumentUtils.createFileIfNotExist(doc, image.name)
+                            ?: throw NoStackTraceException("保存图片失败：无法创建目标文件")
+                        val output = context.contentResolver.openOutputStream(imageDoc.uri)
+                            ?: throw NoStackTraceException("保存图片失败：输出流不可用")
+                        output.use { out -> input.copyTo(out) }
                     }
                 } else {
                     val dir = File(uri.path ?: uri.toString())

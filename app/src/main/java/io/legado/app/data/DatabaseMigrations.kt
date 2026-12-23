@@ -25,7 +25,75 @@ object DatabaseMigrations {
             migration_39_40, migration_40_41, migration_41_42, migration_42_43,
             migration_100_101, migration_104_105, migration_105_106, migration_106_107,
             migration_107_108, migration_108_109, migration_109_110, migration_112_113,
+            migration_114_115,
         )
+    }
+
+    private val migration_114_115 = object : Migration(114, 115) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            // X112 逐日阅读时长明细：纯增量建表，不 DROP / 不重建既有表，历史阅读记录原样保留。
+            db.execSQL("""CREATE TABLE IF NOT EXISTS read_daily_records (
+                dayKey TEXT NOT NULL,
+                bookUrl TEXT NOT NULL,
+                bookName TEXT NOT NULL DEFAULT '',
+                author TEXT NOT NULL DEFAULT '',
+                readTime INTEGER NOT NULL DEFAULT 0,
+                charsRead INTEGER NOT NULL DEFAULT 0,
+                pages INTEGER NOT NULL DEFAULT 0,
+                sessionCount INTEGER NOT NULL DEFAULT 0,
+                lastSessionEnd INTEGER NOT NULL DEFAULT 0,
+                updatedAt INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY(dayKey, bookUrl)
+            )""")
+            db.execSQL("CREATE INDEX IF NOT EXISTS index_read_daily_records_dayKey ON read_daily_records(dayKey)")
+            // 星空天象层六张表（规格 §四 第 10~13 条）：列名/类型/主键/外键/索引与各实体 @Entity 逐字对齐；
+            // IF NOT EXISTS 保证幂等，升级库与新装库 schema 一致。建表顺序遵循外键依赖：star → asterism → 其余。
+            db.execSQL("""CREATE TABLE IF NOT EXISTS `star` (
+                `id` INTEGER NOT NULL, `tychoId` TEXT, `raDeg` REAL NOT NULL, `decDeg` REAL NOT NULL,
+                `magVt` REAL NOT NULL, `bayer` TEXT, `flamsteed` TEXT, `hip` INTEGER, `hd` INTEGER,
+                `colorBv` REAL, `spectralType` TEXT, `distanceLy` REAL, `constellation` TEXT NOT NULL,
+                PRIMARY KEY(`id`))""")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_star_raDeg` ON `star` (`raDeg`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_star_decDeg` ON `star` (`decDeg`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_star_magVt` ON `star` (`magVt`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_star_constellation` ON `star` (`constellation`)")
+
+            db.execSQL("""CREATE TABLE IF NOT EXISTS `asterism` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `code` TEXT NOT NULL,
+                `name` TEXT NOT NULL, `parentGroup` TEXT, `source` TEXT)""")
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_asterism_code` ON `asterism` (`code`)")
+
+            db.execSQL("""CREATE TABLE IF NOT EXISTS `star_name` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `starId` INTEGER NOT NULL,
+                `name` TEXT NOT NULL, `lang` TEXT NOT NULL, `source` TEXT, `isPrimary` INTEGER NOT NULL,
+                FOREIGN KEY(`starId`) REFERENCES `star`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )""")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_star_name_starId` ON `star_name` (`starId`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_star_name_lang` ON `star_name` (`lang`)")
+
+            db.execSQL("""CREATE TABLE IF NOT EXISTS `asterism_member` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `asterismId` INTEGER NOT NULL,
+                `starId` INTEGER NOT NULL, `memberIndex` TEXT, `linkToNext` INTEGER NOT NULL,
+                FOREIGN KEY(`asterismId`) REFERENCES `asterism`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE ,
+                FOREIGN KEY(`starId`) REFERENCES `star`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )""")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_asterism_member_asterismId` ON `asterism_member` (`asterismId`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_asterism_member_starId` ON `asterism_member` (`starId`)")
+
+            db.execSQL("""CREATE TABLE IF NOT EXISTS `constellation_line` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `fromStarId` INTEGER NOT NULL,
+                `toStarId` INTEGER NOT NULL, `constellationId` TEXT NOT NULL, `style` TEXT NOT NULL,
+                FOREIGN KEY(`fromStarId`) REFERENCES `star`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE ,
+                FOREIGN KEY(`toStarId`) REFERENCES `star`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )""")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_constellation_line_constellationId` ON `constellation_line` (`constellationId`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_constellation_line_fromStarId` ON `constellation_line` (`fromStarId`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_constellation_line_toStarId` ON `constellation_line` (`toStarId`)")
+
+            db.execSQL("""CREATE TABLE IF NOT EXISTS `field_allocation` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `asterismId` INTEGER NOT NULL,
+                `regionName` TEXT NOT NULL, `stateName` TEXT, `source` TEXT, `isVariant` INTEGER NOT NULL,
+                FOREIGN KEY(`asterismId`) REFERENCES `asterism`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )""")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_field_allocation_asterismId` ON `field_allocation` (`asterismId`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_field_allocation_regionName` ON `field_allocation` (`regionName`)")
+        }
     }
 
     private val migration_112_113 = object : Migration(112, 113) {

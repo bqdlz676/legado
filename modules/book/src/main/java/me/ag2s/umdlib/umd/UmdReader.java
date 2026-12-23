@@ -39,20 +39,17 @@ public class UmdReader {
         short num1 = -1;
         byte ch = reader.readByte();
         while (ch == 35) {
-            //int num2=reader.readByte();
             short segType = reader.readShortLe();
             byte segFlag = reader.readByte();
             short len = (short) (reader.readUint8() - 5);
 
             System.out.println("块标识:" + segType);
-            //short length1 = reader.readByte();
             readSection(segType, segFlag, len, reader, umdHeader);
 
             if ((int) segType == 241 || (int) segType == 10) {
                 segType = num1;
             }
             for (ch = reader.readByte(); ch == 36; ch = reader.readByte()) {
-                //int num3 = reader.readByte();
                 System.out.println(ch);
                 int additionalCheckNumber = reader.readIntLe();
                 int length2 = (reader.readIntLe() - 9);
@@ -69,18 +66,14 @@ public class UmdReader {
     private void readAdditionalSection(short segType, int additionalCheckNumber, int length, StreamReader reader) throws Exception {
         switch (segType) {
             case 14:
-                //this._TotalImageList.Add((object) Image.FromStream((Stream) new MemoryStream(reader.ReadBytes((int) length))));
                 break;
             case 15:
-                //this._TotalImageList.Add((object) Image.FromStream((Stream) new MemoryStream(reader.ReadBytes((int) length))));
                 break;
             case 129:
                 reader.readBytes(length);
                 break;
             case 130:
-                //byte[] covers = reader.readBytes(length);
                 book.setCover(new UmdCover(reader.readBytes(length)));
-                //this._Book.Cover = BitmapImage.FromStream((Stream) new MemoryStream(reader.ReadBytes((int) length)));
                 break;
             case 131:
                 System.out.println(length / 4);
@@ -90,7 +83,6 @@ public class UmdReader {
                 }
                 break;
             case 132:
-                //System.out.println(length/4);
                 System.out.println(_AdditionalCheckNumber);
                 System.out.println(additionalCheckNumber);
                 if (this._AdditionalCheckNumber != additionalCheckNumber) {
@@ -102,7 +94,6 @@ public class UmdReader {
                     for (int i = 0; i < book.getNum(); i++) {
                         short len = reader.readUint8();
                         byte[] title = reader.readBytes(len);
-                        //System.out.println(UmdUtils.unicodeBytesToString(title));
                         book.getChapters().addTitle(title);
                     }
                 }
@@ -110,10 +101,6 @@ public class UmdReader {
 
                 break;
             default:
-                    /*Console.WriteLine("未知内容");
-                    Console.WriteLine("Seg Type = " + (object) segType);
-                    Console.WriteLine("Seg Len = " + (object) length);
-                    Console.WriteLine("content = " + (object) reader.ReadBytes((int) length));*/
                 break;
         }
     }
@@ -200,7 +187,6 @@ public class UmdReader {
             case 240://CDS KEY
                 break;
             case 241://许可证(LICENCE KEY)
-                //System.out.println("整个文件长度" + length);
                 System.out.println("许可证(LICENCE KEY):" + reader.readHex(16));
                 break;
             default:

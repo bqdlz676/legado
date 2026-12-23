@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_book_save_path">Caminho de salvamento da importação local</string>
+    <string name="shared_local_books_copied">Copiados e adicionados à estante %1$d livros, falhas %2$d. O arquivo original foi preservado.</string>
+    <string name="shared_local_books_mixed_types">Os arquivos a importar contêm dados de tipos diferentes; importe por tipo separadamente.</string>
+    <string name="shared_local_books_private">Caminho padrão do app</string>
+    <string name="shared_local_books_storage">Os livros serão copiados para o diretório escolhido. Também é possível usar o diretório privado do app; o arquivo original permanece inalterado.</string>
+</resources>

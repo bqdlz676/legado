@@ -33,12 +33,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -168,7 +168,7 @@ class FilePickerDialog : DialogFragment() {
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 17.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                     ),
                     modifier = Modifier.weight(1f),
                 )
@@ -186,7 +186,7 @@ class FilePickerDialog : DialogFragment() {
                 }
 
                 state.error != null -> InkEmptyState(
-                    message = state.error ?: "目录读取失败",
+                    message = state.error,
                     offline = true,
                     state = ComponentVisualState.OFFLINE,
                     actionLabel = "重试",
@@ -225,9 +225,10 @@ class FilePickerDialog : DialogFragment() {
                                         else -> "▤"
                                     },
                                     style = TextStyle(
-                                        color = ComponentTokens.brandGold,
+                                        // R78：浅底目录箭头图标走加深金变体（纸面 5.42），主品牌金纸面仅 2.01 不达图标 3.0。
+                                        color = ComponentTokens.brandGoldDeep,
                                         fontSize = 15.sp,
-                                        fontFamily = FontFamily.Serif,
+                                        fontFamily = InkFonts.composeFamily,
                                     ),
                                     modifier = Modifier.width(24.dp),
                                 )
@@ -236,7 +237,7 @@ class FilePickerDialog : DialogFragment() {
                                     style = TextStyle(
                                         color = ComponentTokens.textPrimary,
                                         fontSize = 15.sp,
-                                        fontFamily = FontFamily.Serif,
+                                        fontFamily = InkFonts.composeFamily,
                                     ),
                                 )
                             }

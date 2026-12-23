@@ -158,84 +158,10 @@ class SearchModel(private val scope: CoroutineScope, private val callBack: CallB
 
     private suspend fun mergeItems(newDataS: List<SearchBook>, precision: Boolean, key: String) {
         if (newDataS.isNotEmpty()) {
-            val copyData = ArrayList(searchBooks)
-            val equalData = arrayListOf<SearchBook>()
-            val containsData = arrayListOf<SearchBook>()
-            val tagsData = arrayListOf<SearchBook>()
-            val otherData = arrayListOf<SearchBook>()
-            copyData.forEach {
-                currentCoroutineContext().ensureActive()
-                if (it.name == key || it.author == key) {
-                    equalData.add(it)
-                } else if (it.kind?.contains(key) == true) {
-                    tagsData.add(it)
-                } else if (it.name.contains(key) || it.author.contains(key)) {
-                    containsData.add(it)
-                } else {
-                    otherData.add(it)
-                }
-            }
-            newDataS.forEach { nBook ->
-                currentCoroutineContext().ensureActive()
-                if (nBook.name == key || nBook.author == key) {
-                    var hasSame = false
-                    equalData.forEach { pBook ->
-                        currentCoroutineContext().ensureActive()
-                        if (pBook.name == nBook.name && pBook.author == nBook.author) {
-                            pBook.addOrigin(nBook.origin)
-                            hasSame = true
-                        }
-                    }
-                    if (!hasSame) {
-                        equalData.add(nBook)
-                    }
-                } else if (nBook.kind?.contains(key) == true) {
-                    var hasSame = false
-                    tagsData.forEach { pBook ->
-                        currentCoroutineContext().ensureActive()
-                        if (pBook.name == nBook.name && pBook.author == nBook.author) {
-                            pBook.addOrigin(nBook.origin)
-                            hasSame = true
-                        }
-                    }
-                    if (!hasSame) {
-                        tagsData.add(nBook)
-                    }
-                } else if (nBook.name.contains(key) || nBook.author.contains(key)) {
-                    var hasSame = false
-                    containsData.forEach { pBook ->
-                        currentCoroutineContext().ensureActive()
-                        if (pBook.name == nBook.name && pBook.author == nBook.author) {
-                            pBook.addOrigin(nBook.origin)
-                            hasSame = true
-                        }
-                    }
-                    if (!hasSame) {
-                        containsData.add(nBook)
-                    }
-                } else if (!precision) {
-                    var hasSame = false
-                    otherData.forEach { pBook ->
-                        currentCoroutineContext().ensureActive()
-                        if (pBook.name == nBook.name && pBook.author == nBook.author) {
-                            pBook.addOrigin(nBook.origin)
-                            hasSame = true
-                        }
-                    }
-                    if (!hasSame) {
-                        otherData.add(nBook)
-                    }
-                }
-            }
             currentCoroutineContext().ensureActive()
-            equalData.sortByDescending { it.origins.size }
-            equalData.addAll(tagsData.sortedByDescending { it.origins.size })
-            equalData.addAll(containsData.sortedByDescending { it.origins.size })
-            if (!precision) {
-                equalData.addAll(otherData)
-            }
+            // 归并口径（分桶 / 去重键 / 排序 / 精度取舍）与既有实现等价；哈希索引只换内层线性比对。
+            searchBooks = ArrayList(mergeSearchBooks(searchBooks, newDataS, precision, key))
             currentCoroutineContext().ensureActive()
-            searchBooks = equalData
         }
     }
 
@@ -273,6 +199,74 @@ class SearchModel(private val scope: CoroutineScope, private val callBack: CallB
     }
 
 }
+
+/**
+ * 搜索结果归并（纯 JVM 可测）：分桶 / 去重 / 排序口径与既有双重归并等价。
+ *
+ * 口径：
+ *  - 分桶顺序：书名或作者全等 → 标签含键 → 书名或作者含键 → 其余；
+ *  - 去重只在同桶内按「书名 + 作者」匹配，跨桶同名不合并（沿用旧行为）；
+ *  - 命中已有条目时把新条目来源并入既有条目，新条目不入表；未命中追加到桶尾；
+ *  - 精确模式（precision）下「其余」桶的新条目直接丢弃；
+ *  - 前三个桶按来源数降序，其余桶保持入序；拼接顺序 equal → tags → contains → other。
+ */
+internal fun mergeSearchBooks(
+    existing: List<SearchBook>,
+    incoming: List<SearchBook>,
+    precision: Boolean,
+    key: String,
+): List<SearchBook> {
+    val equalData = ArrayList<SearchBook>()
+    val tagsData = ArrayList<SearchBook>()
+    val containsData = ArrayList<SearchBook>()
+    val otherData = ArrayList<SearchBook>()
+    val equalIndex = HashMap<String, SearchBook>()
+    val tagsIndex = HashMap<String, SearchBook>()
+    val containsIndex = HashMap<String, SearchBook>()
+    val otherIndex = HashMap<String, SearchBook>()
+
+    fun bucketOf(book: SearchBook, dropOther: Boolean): Pair<ArrayList<SearchBook>, HashMap<String, SearchBook>>? = when {
+        book.name == key || book.author == key -> equalData to equalIndex
+        book.kind?.contains(key) == true -> tagsData to tagsIndex
+        book.name.contains(key) || book.author.contains(key) -> containsData to containsIndex
+        else -> if (dropOther) null else otherData to otherIndex
+    }
+
+    existing.forEach { book ->
+        // 既有条目始终入桶（不做 other 丢弃）：保留为既有条目自身的合并落点；
+        // 但精确模式下 other 桶整体不并入返回结果（出口处 if (!precision) 统一过滤）。
+        val (bucket, index) = bucketOf(book, dropOther = false) ?: return@forEach
+        bucket.add(book)
+        // 既有重复只记首条为合并落点；后续同名不覆盖索引，避免新来源并到后出现有条目。
+        index.putIfAbsent(bookDedupKey(book), book)
+    }
+    incoming.forEach { book ->
+        val (bucket, index) = bucketOf(book, dropOther = precision) ?: return@forEach
+        val dedupKey = bookDedupKey(book)
+        val hit = index[dedupKey]
+        if (hit == null) {
+            bucket.add(book)
+            index[dedupKey] = book
+        } else {
+            hit.addOrigin(book.origin)
+        }
+    }
+
+    equalData.sortByDescending { it.origins.size }
+    val result = ArrayList<SearchBook>(
+        equalData.size + tagsData.size + containsData.size + otherData.size,
+    )
+    result.addAll(equalData)
+    result.addAll(tagsData.sortedByDescending { it.origins.size })
+    result.addAll(containsData.sortedByDescending { it.origins.size })
+    if (!precision) {
+        result.addAll(otherData)
+    }
+    return result
+}
+
+/** 去重键：书名 / 作者内可能出现普通分隔符，用不可见控制符拼接避免键碰撞。 */
+private fun bookDedupKey(book: SearchBook): String = book.name + '\u0000' + book.author
 
 internal class SearchPageOwner {
     private var owner: Job? = null

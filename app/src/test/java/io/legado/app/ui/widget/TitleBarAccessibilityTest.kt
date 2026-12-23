@@ -32,12 +32,12 @@ class TitleBarAccessibilityTest {
         assertFalse(changeSourceNavigation.contains("abc_action_bar_up_description"))
 
         val reviewDetail = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReviewDetailDialog.kt"
+            "src/main/java/io/legado/app/ui/book/read/ReviewDetailSheet.kt"
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
         assertTrue(
-            reviewDetail.contains("setNavigationContentDescription(R.string.close)")
+            reviewDetail.contains("contentDescription = context.getString(R.string.close)")
         )
     }
 

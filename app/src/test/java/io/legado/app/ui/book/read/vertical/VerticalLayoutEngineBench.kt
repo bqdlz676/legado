@@ -1,4 +1,6 @@
 package io.legado.app.ui.book.read.vertical
+import org.junit.experimental.categories.Category
+import io.legado.app.SlowBenchTest
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -14,6 +16,7 @@ import org.junit.Test
  * 这里用 [HeavyMeasureMetrics] 模拟同等量级的逐字计算，使冷/热路径差异贴近真机，
  * 而不是用“返回常量”的伪测量把冷路径成本压没、导致 ×3 失真。
  */
+@Category(SlowBenchTest::class)
 class VerticalLayoutEngineBench {
 
     private companion object {

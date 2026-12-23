@@ -34,7 +34,14 @@ data class BookHighlight(
     var chapterName: String = "",
     var bookText: String = "",
     var style: String = "",
-    var note: String = ""
+    var note: String = "",
+    /**
+     * D20 ⑤ 顶层色列 ARGB（问题清单.md:154 第五项 / 路线-D20 §3.5）：
+     * 便于书详情页「标记汇总」按色过滤；0 = 跟随 [style] 内颜色，双通道以顶层列为准、
+     * style 内回填归一。style JSON 内部结构不动；旧记录读默认 0，不删旧数据。
+     */
+    @ColumnInfo(defaultValue = "0")
+    var color: Int = 0,
 ) : Parcelable {
 
     @IgnoredOnParcel
@@ -47,6 +54,9 @@ data class BookHighlight(
         return (GSON.fromJsonObject<HighlightStyle>(style).getOrNull() ?: HighlightStyle()).normalized()
             .also { styleCache = style to it }
     }
+
+    /** 顶层色列非零时取顶层色，否则回落样式内颜色（双通道以顶层列为准）。 */
+    fun resolvedColor(styleColor: Int): Int = if (color != 0) color else styleColor
 
     fun applyStyle(s: HighlightStyle) {
         val normalized = s.normalized()

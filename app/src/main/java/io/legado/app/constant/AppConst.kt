@@ -23,6 +23,9 @@ object AppConst {
     const val channelIdDownload = "channel_download"
     const val channelIdReadAloud = "channel_read_aloud"
     const val channelIdWeb = "channel_web"
+    const val channelIdNotebook = "channel_notebook_review"
+    const val channelIdDailyQuote = "channel_daily_quote"
+    const val channelIdAnnualReport = "channel_annual_report"
 
     const val UA_NAME = "User-Agent"
 
@@ -65,7 +68,7 @@ object AppConst {
         @Suppress("DEPRECATION")
         appCtx.packageManager.getPackageInfo(appCtx.packageName, PackageManager.GET_ACTIVITIES)
             ?.let {
-                appInfo.versionName = it.versionName!!
+                appInfo.versionName = it.versionName ?: ""
                 appInfo.appVariant = when {
                     it.packageName.contains("releaseA") -> AppVariant.BETA_RELEASEA
                     isBeta -> AppVariant.BETA_RELEASE

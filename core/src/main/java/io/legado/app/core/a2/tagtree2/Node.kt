@@ -83,8 +83,13 @@ object NodeLinker {
 
         for ((id, rec) in byId) {
             if (rec.name.isBlank()) invalidIds.add(id)
+            // 父标识指向不存在的记录（悬空父链）时按根处理，与 KDoc 口径 2 对齐：
+            // 若把悬空 id 原样写进 parentOf，子节点会挂到永不进 roots 的幽灵键下而整体失踪。
+            val parentKnown = rec.parentId != null && byId.containsKey(rec.parentId)
             if (reachesSelf(id, byId)) {
                 cyclicIds.add(id)
+                parentOf[id] = null
+            } else if (!parentKnown) {
                 parentOf[id] = null
             } else {
                 parentOf[id] = rec.parentId

@@ -202,7 +202,13 @@ class AssemblerTest {
 
         assertTrue(report.ok)
         assertEquals(AssemblyStage.declaredOrder, report.skipped)
-        assertEquals(AssemblyStats.Empty, AssemblyStats.from(report))
+        val stats = AssemblyStats.from(report)
+        assertEquals(0, stats.stageCount)
+        assertEquals(AssemblyStage.declaredOrder.size, stats.skippedCount)
+        assertEquals(0, stats.failedCount)
+        assertEquals(0, stats.totalLines)
+        assertEquals(0, stats.totalPages)
+        assertEquals(0, stats.totalIssues)
     }
 
     /** ⑫ 阶段自报跳过的下游阶段如实不执行，记入 skipped，其余后续阶段照常继续。 */

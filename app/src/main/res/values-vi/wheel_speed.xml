@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mouse_wheel_scroll_speed">Tốc độ cuộn con lăn/ núm xoay (%)</string>
+    <string name="mouse_wheel_scroll_speed_summary">100% là tốc độ mặc định, chỉ ảnh hưởng chế độ cuộn; chế độ lật trang vẫn lật một trang mỗi lần.</string>
+</resources>

@@ -1,6 +1,6 @@
 package io.legado.app.ui.main.explore
 
-import android.os.Build
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -11,23 +11,28 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.painterResource
+import io.legado.app.ui.card.TopicIcons
+import io.legado.app.ui.card.TopicSlot
+import io.legado.app.ui.components.frostGlass
+import io.legado.app.ui.book.read.ink.InkFonts
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -46,8 +51,8 @@ private val CardRadius = RoundedCornerShape(14.dp)
 private val ClassicCardRadius = RoundedCornerShape(12.dp)
 
 /** 标题宋体（契约：标题 思源宋体 SemiBold；字体子集由字体模块落地，此处用 Serif 兜底） */
-private val TitleFont = FontFamily.Serif
-private val BodyFont = FontFamily.Serif
+private val TitleFont = InkFonts.composeTitleFamily
+private val BodyFont = InkFonts.composeFamily
 
 /** 卡片底色按交互态切换：默认微黄面；悬浮叠暖金微光；按压叠朱砂 8%；禁用压透明 */
 private fun cardSurface(interaction: InkCardInteraction): Brush = when {
@@ -82,7 +87,8 @@ private fun InkText(
     letterSpacing: TextUnit = TextUnit.Unspecified,
     textAlign: TextAlign? = null,
     lineHeight: TextUnit = TextUnit.Unspecified,
-    maxLines: Int = Int.MAX_VALUE
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Ellipsis,
 ) {
     BasicText(
         text = text,
@@ -94,9 +100,10 @@ private fun InkText(
             color = color,
             letterSpacing = letterSpacing,
             textAlign = textAlign ?: TextAlign.Start,
-            lineHeight = lineHeight
+            lineHeight = lineHeight,
         ),
-        maxLines = maxLines
+        maxLines = maxLines,
+        overflow = overflow,
     )
 }
 
@@ -147,7 +154,8 @@ fun BattleFeaturedCard(
                 fontSize = 16.sp,
                 color = InkExploreTokens.TextPrimary,
                 fontFamily = TitleFont,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
             )
             Spacer(Modifier.height(7.dp))
             InkText(
@@ -163,7 +171,8 @@ fun BattleFeaturedCard(
                     .joinToString(" · ")
                     .ifBlank { "战场题注待补" },
                 fontSize = 11.sp,
-                color = InkExploreTokens.TextSecondary
+                color = InkExploreTokens.TextSecondary,
+                maxLines = 1,
             )
             Spacer(Modifier.height(10.dp))
             ProgressRow(progress = battle.progress, notStartedLabel = "未推演")
@@ -258,21 +267,11 @@ fun ClassicGridCard(
     }
 }
 
-/** API 31+ 层模糊磨砂（Compose [BlurEffect]）；旧版 / 低端机不挂模糊层，由 frostBrush 半透明渐变兜底。 */
-private fun Modifier.frostBlur(enabled: Boolean): Modifier = this.then(
-    if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        Modifier.graphicsLayer {
-            val radius = 18.dp.toPx()
-            renderEffect = BlurEffect(
-                radiusX = radius,
-                radiusY = radius,
-                edgeTreatment = TileMode.Clamp,
-            )
-        }
-    } else {
-        Modifier
-    },
-)
+/**
+ * 磨砂毛玻璃收口到公共件 [frostGlass]：API 31+ 层模糊（RenderEffect/BlurEffect，12dp 统一档），
+ * 叠绢帛半透底 + 暖金描边；旧版 / 低端机不挂模糊层，半透绢帛保底，不用半透明纯色冒充磨砂。
+ * 半径真值与 API 判断都在 `ui/components/FrostGlass.kt`，本文件不再自拍半径。
+ */
 
 /** 竖排：逐字换行；超 6 字取前五字加省略号 */
 private fun verticalize(title: String): String {
@@ -302,42 +301,36 @@ fun TopicBannerCard(
 ) {
     val interaction = rememberInkCardInteraction(disabled = !enabled)
     val reveal = rememberRevealState(index)
-    val frostBrush = if (lowSpec) {
-        Brush.linearGradient(
-            listOf(
-                InkExploreTokens.BgSurface.copy(alpha = 0.92f),
-                InkExploreTokens.BgPage.copy(alpha = 0.92f)
-            )
-        )
-    } else {
-        Brush.linearGradient(
-            listOf(
-                InkExploreTokens.BgSurface.copy(alpha = 0.72f),
-                InkExploreTokens.BgPage.copy(alpha = 0.62f),
-                InkExploreTokens.BrandGold.copy(alpha = 0.08f)
-            )
-        )
-    }
     Box(
         modifier = modifier
             .revealLayer(reveal)
-            .clip(CardRadius)
-            .frostBlur(enabled = !lowSpec)
-            .background(frostBrush)
+            .frostGlass(CardRadius, enabled = !lowSpec)
             .border(1.dp, cardBorder(interaction), CardRadius)
             .tiltLayer(interaction, baseTilt = 0f)
             .inkClickable(interaction, onClick)
             .alpha(if (interaction.disabled) 0.45f else 1f)
     ) {
         Column(Modifier.padding(InkExploreTokens.BannerPadding)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                // 典故专题入口图标（切片-24 CAT_ALLUSION：毛笔 + 墨迹）前置，主字墨色；
+                // 图标 contentDescription 置 null，标题文字承担读屏语义。
+                Image(
+                    painter = painterResource(TopicIcons.iconFor(TopicSlot.ALLUSION)),
+                    colorFilter = ColorFilter.tint(InkExploreTokens.TextPrimary),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
                 InkText(
                     text = topic.title.ifBlank { "未命名专题" },
                     fontSize = 14.sp,
                     color = InkExploreTokens.TextPrimary,
                     fontFamily = TitleFont,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
                 )
                 CountChip(topic.allusionCount)
             }
@@ -346,7 +339,8 @@ fun TopicBannerCard(
                 text = topic.preview.take(4).joinToString(" / ").ifEmpty { "典故整理中" },
                 fontSize = 10.5.sp,
                 letterSpacing = 0.04.sp,
-                color = InkExploreTokens.TextTertiary
+                color = InkExploreTokens.TextTertiary,
+                maxLines = 1,
             )
         }
     }
@@ -450,64 +444,4 @@ private fun SkeletonBar(
             .clip(RoundedCornerShape(4.dp))
             .background(InkExploreTokens.ColorDivider)
     )
-}
-
-/**
- * 空数据 / 离线 / 错误兜底态：朱砂短竖 + 引导语 + 可选动作按钮。
- * 任何分区拿不到数据都走这里，不留空白、不崩溃。
- */
-@Composable
-fun ExploreEmptyState(
-    title: String,
-    hint: String,
-    modifier: Modifier = Modifier,
-    actionLabel: String? = null,
-    onAction: (() -> Unit)? = null
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(28.dp, 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Box(
-            Modifier
-                .width(3.dp)
-                .height(20.dp)
-                .background(InkExploreTokens.TextAccent)
-        )
-        Spacer(Modifier.height(12.dp))
-        InkText(
-            text = title,
-            fontSize = 15.sp,
-            color = InkExploreTokens.TextSecondary,
-            fontFamily = TitleFont,
-            fontWeight = FontWeight.SemiBold
-        )
-        Spacer(Modifier.height(6.dp))
-        InkText(
-            text = hint,
-            fontSize = 11.sp,
-            textAlign = TextAlign.Center,
-            color = InkExploreTokens.TextTertiary
-        )
-        if (actionLabel != null && onAction != null) {
-            Spacer(Modifier.height(14.dp))
-            val interaction = rememberInkCardInteraction()
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
-                    .border(1.dp, InkExploreTokens.BrandGold, RoundedCornerShape(10.dp))
-                    .inkClickable(interaction, onAction)
-                    .padding(16.dp, 8.dp)
-            ) {
-                InkText(
-                    text = actionLabel,
-                    fontSize = 12.sp,
-                    color = InkExploreTokens.BrandCopper
-                )
-            }
-        }
-    }
 }

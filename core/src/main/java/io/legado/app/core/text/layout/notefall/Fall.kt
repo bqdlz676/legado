@@ -119,13 +119,11 @@ class Fall(private val need: Need = Need()) {
         }
 
         val rejected = mutableListOf<RejectedTier>()
-        val skipped = mutableListOf<Tier>()
+        // 规格禁掉的档先全部记入 skipped：即便更早的可争取档接住，禁档仍须留痕。
+        val skipped = skippable.filter { !spec.allowed(it) }.toMutableList()
 
         for (tier in skippable) {
-            if (!spec.allowed(tier)) {
-                skipped += tier
-                continue
-            }
+            if (!spec.allowed(tier)) continue
             val fit = fits(tier, need, capacity)
             if (fit.fits) {
                 return FallResult(

@@ -19,21 +19,26 @@ class CanvasRecorderImpl : BaseCanvasRecorder() {
         if (width <= 0 || height <= 0) {
             return
         }
+        // 位图池未命中可能返回 null：先按可空接住，未命中时新建位图兜底，避免 NPE。
         if (bitmap == null) {
-            bitmap = bitmapPool.get(width, height, Bitmap.Config.ARGB_8888)
+            val pooled: Bitmap? = bitmapPool.get(width, height, Bitmap.Config.ARGB_8888)
+            bitmap = pooled ?: Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         }
-        if (bitmap!!.width != width || bitmap!!.height != height) {
-            if (bitmap!!.isMutable && canReconfigure(width, height)) {
-                bitmap!!.reconfigure(width, height, Bitmap.Config.ARGB_8888)
+        val reused = bitmap!!
+        if (reused.width != width || reused.height != height) {
+            if (reused.isMutable && canReconfigure(width, height)) {
+                reused.reconfigure(width, height, Bitmap.Config.ARGB_8888)
             } else {
-                bitmapPool.put(bitmap!!)
-                bitmap = bitmapPool.get(width, height, Bitmap.Config.ARGB_8888)
+                bitmapPool.put(reused)
+                val pooled: Bitmap? = bitmapPool.get(width, height, Bitmap.Config.ARGB_8888)
+                bitmap = pooled ?: Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             }
         }
     }
 
     private fun canReconfigure(width: Int, height: Int): Boolean {
-        return bitmap!!.allocationByteCount >= width * height * 4
+        val bmp = bitmap ?: return false
+        return bmp.allocationByteCount >= width * height * 4
     }
 
     override fun beginRecording(width: Int, height: Int): Canvas {

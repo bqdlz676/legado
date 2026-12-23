@@ -19,6 +19,7 @@
 """
 import argparse
 import os
+import re
 import sys
 import time
 
@@ -171,6 +172,9 @@ def cmd_check(domains, quiet=False):
         table = read_overlay(d)
         miss = chg = 0
         for (key, field), (value, source, snap) in table.items():
+            # 非 c<列号> 字段（如 anchor 行号锚点）属索引/锚点层，不是产物单元格，不参与列对账。
+            if not re.fullmatch(r"c\d+", field):
+                continue
             row = index.get(key)
             idx = int(field[1:])
             if row is None:
@@ -204,6 +208,8 @@ def cmd_repair(domains):
             continue
         by_key = {}
         for (key, field), (value, _s, _d) in table.items():
+            if not re.fullmatch(r"c\d+", field):
+                continue  # 锚点层字段不回写产物列
             by_key.setdefault(key, {})[int(field[1:])] = value
         out = []
         with open(path, encoding="utf-8") as f:

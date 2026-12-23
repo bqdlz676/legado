@@ -23,6 +23,7 @@ import io.legado.app.model.analyzeRule.AnalyzeUrl
 import io.legado.app.utils.HtmlFormatter
 import io.legado.app.utils.NetworkUtils
 import io.legado.app.utils.mapAsync
+import java.net.URL
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.flow
 import org.apache.commons.text.StringEscapeUtils
@@ -36,6 +37,25 @@ import kotlinx.coroutines.currentCoroutineContext
  * 获取正文
  */
 object BookContent {
+
+    // 正文串联最大页数：防环仅靠 URL 精确去重，规则/JS 产物换参（时间戳、签名、随机段）会使去重失效；超限停止串联，已抓页照常保留。
+    private const val MAX_CONTENT_PAGES = 300
+
+    /**
+     * 分页去重键：先解析为绝对 URL，再归一化 scheme/host 大小写与默认端口；
+     * 查询段原样保留，避免把携带分页参数的真实下一页误判成重复页。
+     * 解析失败回退原始绝对串，去重口径不弱于改前。
+     */
+    private fun pageUrlKey(baseUrl: String, url: String): String {
+        val absolute = NetworkUtils.getAbsoluteURL(baseUrl, url)
+        return runCatching {
+            val parsed = URL(absolute)
+            val port = if (parsed.port == -1) "" else ":${parsed.port}"
+            val query = if (parsed.query.isNullOrEmpty()) "" else "?${parsed.query}"
+            val ref = if (parsed.ref.isNullOrEmpty()) "" else "#${parsed.ref}"
+            "${parsed.protocol.lowercase()}://${parsed.host.lowercase()}$port${parsed.path}$query$ref"
+        }.getOrDefault(absolute)
+    }
 
     @Throws(Exception::class)
     suspend fun analyzeContent(
@@ -60,7 +80,7 @@ object BookContent {
             nextChapterUrl
         }
         val contentList = arrayListOf<String>()
-        val nextUrlList = arrayListOf(redirectUrl)
+        val nextUrlList = arrayListOf(pageUrlKey(redirectUrl, redirectUrl))
         val contentRule = bookSource.getContentRule()
         val analyzeRule = AnalyzeRule(book, bookSource)
         analyzeRule.setContent(body, baseUrl)
@@ -76,12 +96,17 @@ object BookContent {
         if (contentData.second.size == 1) {
             val webJs = contentRule.webJs
             var nextUrl = contentData.second[0]
-            while (nextUrl.isNotEmpty() && !nextUrlList.contains(nextUrl)) {
+            var nextUrlKey = pageUrlKey(redirectUrl, nextUrl)
+            while (nextUrl.isNotEmpty() && !nextUrlList.contains(nextUrlKey)) {
+                if (contentList.size >= MAX_CONTENT_PAGES) {
+                    Debug.log(bookSource.bookSourceUrl, "◇正文分页超过上限 $MAX_CONTENT_PAGES 页，停止串联")
+                    break
+                }
                 if (!mNextChapterUrl.isNullOrEmpty()
                     && NetworkUtils.getAbsoluteURL(redirectUrl, nextUrl)
                     == NetworkUtils.getAbsoluteURL(redirectUrl, mNextChapterUrl)
                 ) break
-                nextUrlList.add(nextUrl)
+                nextUrlList.add(nextUrlKey)
                 currentCoroutineContext().ensureActive()
                 val analyzeUrl = AnalyzeUrl(
                     mUrl = nextUrl,
@@ -98,6 +123,7 @@ object BookContent {
                     )
                     nextUrl =
                         if (contentData.second.isNotEmpty()) contentData.second[0] else ""
+                    nextUrlKey = pageUrlKey(redirectUrl, nextUrl)
                     contentList.add(contentData.first)
                     Debug.log(bookSource.bookSourceUrl, "第${contentList.size}页完成")
                 }
@@ -118,7 +144,7 @@ object BookContent {
                 )
                 val res = analyzeUrl.getStrResponseAwait() //控制并发访问
                 analyzeContent(
-                    book, urlStr, res.url, res.body!!, contentRule,
+                    book, urlStr, res.url, res.body ?: "", contentRule,
                     bookChapter, bookSource, mNextChapterUrl,
                     getNextPageUrl = false,
                     printLog = false

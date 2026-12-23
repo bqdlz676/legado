@@ -26,5 +26,23 @@ object ShellRestorePolicy {
      *
      * @param tab 待校验槽位（可空）；恢复态 / 偏好映射产出非法值时走本回落
      */
-    fun sanitizeTab(tab: ShellTab?): ShellTab = tab ?: ShellTab.BOOKSHELF
+    fun sanitizeTab(tab: ShellTab?): ShellTab = sanitizeTab(tab, ShellTab.defaultOrder)
+
+    /**
+     * 槽位合法性兜底（C3）：null / 非法映射回落书架；再对照可见槽位集合钳制。
+     *
+     * @param tab 待校验槽位（可空）
+     * @param visible 当前可见槽位集合；空集合时回落书架，保证兜底非空
+     */
+    fun sanitizeTab(tab: ShellTab?, visible: List<ShellTab>): ShellTab =
+        clampToVisible(tab ?: ShellTab.BOOKSHELF, visible)
+
+    /**
+     * 把槽位钳到可见集合：槽位被偏好隐藏时落到首个可见槽；可见集为空时回落书架兜底。
+     * 冷启动偏好槽 ⊄ 可见集合（如默认发现但发现页被关）时，避免选中底栏没有对应 chip 的槽位。
+     */
+    fun clampToVisible(tab: ShellTab, visible: List<ShellTab>): ShellTab {
+        if (visible.isEmpty()) return ShellTab.BOOKSHELF
+        return visible.firstOrNull { it == tab } ?: visible.first()
+    }
 }

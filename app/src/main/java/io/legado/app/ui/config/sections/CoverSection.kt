@@ -1,16 +1,23 @@
 package io.legado.app.ui.config.sections
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import io.legado.app.R
 import io.legado.app.constant.PreferKey
 import io.legado.app.model.BookCover
 import io.legado.app.ui.config.ConfigTag
+import io.legado.app.ui.config.coverrule.CoverRuleSheet
 import io.legado.app.ui.config.settings.SettingGroup
 import io.legado.app.ui.config.settings.SettingList
 import io.legado.app.ui.config.settings.SectionActions
+import io.legado.app.ui.config.settings.SheetExitHost
 import io.legado.app.ui.config.settings.SwitchRow
 import io.legado.app.ui.config.settings.ValueRow
+import io.legado.app.ui.config.settings.rememberSheetExitController
 import io.legado.app.utils.getPrefString
 import io.legado.app.utils.putPrefString
 
@@ -23,6 +30,10 @@ import io.legado.app.utils.putPrefString
 @Composable
 fun CoverSection(actions: SectionActions) {
     val context = LocalContext.current
+
+    // 封面规则弹层槽位：两段式离场控制器，与其它分区弹层同口径（离场段拒收重复打开）。
+    var coverRuleOpen by remember { mutableStateOf(false) }
+    val coverRuleExit = rememberSheetExitController()
 
     fun pickCover(key: String) {
         actions.pickImage { uri ->
@@ -39,7 +50,11 @@ fun CoverSection(actions: SectionActions) {
             listOf(
                 SwitchRow(PreferKey.loadCoverOnlyWifi, stringRes(R.string.only_wifi), stringRes(R.string.only_wifi_summary), false),
                 ValueRow(stringRes(R.string.cover_rule), stringRes(R.string.cover_rule_summary)) {
-                    actions.showDialog(io.legado.app.ui.config.CoverRuleConfigDialog::class.java)
+                    // 入口改落新设置面内页弹层；旧壳 CoverRuleConfigDialog 类保留供旧调用链，不在本分区再拉起。
+                    if (coverRuleExit.canOpen) {
+                        coverRuleOpen = true
+                        coverRuleExit.open()
+                    }
                 },
                 SwitchRow(PreferKey.useDefaultCover, stringRes(R.string.use_default_cover), stringRes(R.string.use_default_cover_s), false) {
                     BookCover.upDefaultCover()
@@ -89,6 +104,15 @@ fun CoverSection(actions: SectionActions) {
     )
 
     SettingList(groups)
+
+    if (coverRuleOpen) {
+        SheetExitHost(coverRuleExit, onFinished = { coverRuleOpen = false }) {
+            CoverRuleSheet(
+                visible = coverRuleExit.visible,
+                onDismiss = { coverRuleExit.beginExit() },
+            )
+        }
+    }
 }
 
 @Composable

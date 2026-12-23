@@ -1,5 +1,7 @@
 package io.legado.app.ui.association
 
+import io.legado.app.utils.UserErrorFormatter
+
 import android.app.Application
 import androidx.core.net.toUri
 import androidx.lifecycle.MutableLiveData
@@ -11,6 +13,7 @@ import io.legado.app.data.appDb
 import io.legado.app.data.entities.HttpTTS
 import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.http.decompressed
+import io.legado.app.help.security.SourceImportGuard
 import io.legado.app.help.http.newCallResponseBody
 import io.legado.app.help.http.okHttpClient
 import io.legado.app.help.http.text
@@ -69,7 +72,7 @@ class ImportHttpTtsViewModel(app: Application) : BaseViewModel(app) {
         execute {
             importSourceAwait(text.trim())
         }.onError {
-            errorLiveData.postValue("ImportError:${it.localizedMessage}")
+            errorLiveData.postValue(UserErrorFormatter.message(context, it))
             AppLog.put("ImportError:${it.localizedMessage}", it)
         }.onSuccess {
             comparisonSource()
@@ -77,6 +80,7 @@ class ImportHttpTtsViewModel(app: Application) : BaseViewModel(app) {
     }
 
     private suspend fun importSourceAwait(text: String) {
+        SourceImportGuard.auditText(text, "httpTts")
         when {
             text.isJsonObject() -> {
                 HttpTTS.fromJson(text).getOrThrow().let {

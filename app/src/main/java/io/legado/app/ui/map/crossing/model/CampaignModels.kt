@@ -16,7 +16,7 @@ data class Geo(val lat: Double, val lng: Double) {
         fun fromLngLat(arr: List<Double?>?): Geo {
             val lng = arr?.getOrNull(0) ?: 0.0
             val lat = arr?.getOrNull(1) ?: 0.0
-            return Geo(lat = lat ?: 0.0, lng = lng ?: 0.0)
+            return Geo(lat = lat, lng = lng)
         }
     }
 }
@@ -94,6 +94,10 @@ data class EventDef(
     val value: String?,
     val targetPos: Geo?,
     val reason: String,
+    // 06 出处字段：全可空带默认值，追加在尾部，旧定义文件 / 旧档回档兼容；reason 既有非空口径不动。
+    val source: String? = null,
+    val confidence: String? = null,
+    val quote: String? = null,
 )
 
 /** 山脊（归一化 0..1 坐标，procedural 地形用）。 */
@@ -255,6 +259,23 @@ data class CorpsView(
      * 未观测敌军随决策信息一并掩码为 false，不下发真实暴露姿态；缺省 false 保证旧构造点不破。
      */
     val exposed: Boolean = false,
+    /**
+     * 剩余补给等级 0..5（口径同 [Corps.supply]，解析层钳制 0..5）；null = 未探明。
+     * 补给属敌方后勤机密：未观测敌军随意图 / 路线一并掩码为 null，不以 0 冒充断粮或满补，
+     * 避免从缺省值反推敌方后勤；缺省 null 保证旧构造点不破。
+     */
+    val supply: Int? = null,
+    /**
+     * 断粮连续回合数（口径同 [Corps.supplyCutTurns]，>3 疲劳加速）；null = 未探明，
+     * 掩码条件与 [supply] 同源；缺省 null 保证旧构造点不破。
+     */
+    val supplyCutTurns: Int? = null,
+    /**
+     * 本回合是否据制高点（口径同 [Corps.highGround]，位置派生地形姿态）。
+     * 未观测敌军位置本身已掩码，高地标志随位置一并掩码为 false，不下发真实据高状态；
+     * 缺省 false 保证旧构造点不破。
+     */
+    val highGround: Boolean = false,
 )
 
 /**
@@ -266,6 +287,30 @@ data class EventEntry(
     val text: String,
 )
 
+/**
+ * 单条决策转折点台账条目（M4）：记录一次玩家手动覆盖意图。
+ *
+ * 口径拆分：控制器台账持有运行态原值；[TurnSnapshot] 投影时按既有情报掩码闸门处理未观测敌军
+ * （意图 / 目标点置 null，名称 / id 保留），与 [CorpsView] 掩码口径同源，不另建可见性判断。
+ *
+ * @param turn 入账回合号；与快照回合区间一致，分支回滚随存档归位
+ * @param corpsId 被下令军队 id；与 [CorpsView.id] 同源
+ * @param corpsName 被下令军队名称；未观测敌军投影时保留名称存在性线索（同 [CorpsView] 口径）
+ * @param fromIntent 覆盖前在阵意图；未观测敌军投影掩码为 null
+ * @param toIntent 玩家新意图；未观测敌军投影掩码为 null
+ * @param targetLat 覆盖时目标点纬度；null = 无目标点；未观测敌军随目标一并掩码
+ * @param targetLng 覆盖目标点经度
+ */
+data class PivotEntry(
+    val turn: Int,
+    val corpsId: String,
+    val corpsName: String,
+    val fromIntent: Intent?,
+    val toIntent: Intent?,
+    val targetLat: Double? = null,
+    val targetLng: Double? = null,
+)
+
 /** 一回合的推演快照（回放 / 分支对比消费）。 */
 data class TurnSnapshot(
     val turn: Int,
@@ -274,6 +319,8 @@ data class TurnSnapshot(
     val winnerSide: String?,
     val corps: List<CorpsView>,
     val events: List<EventEntry>,
+    /** 本回合时间轴上的决策转折点（M4）；未观测敌军条目按情报掩码投影。空表 = 本回合无玩家覆盖。 */
+    val pivots: List<PivotEntry> = emptyList(),
 )
 
 /** 分支存档：手动改意图后可存一条状态线，之后与历史线对比（§五 分支保存）。 */
@@ -291,6 +338,11 @@ data class BranchSnapshot(
      *  残留到恢复后的面板；默认空表兼容旧构造点（旧五参构造不传本字段可直接编译）。
      *  B8R6：条目为结构化 [EventEntry]，归属与文案并存；往返一致性按条目整体相等比对。 */
     val eventLog: List<EventEntry> = emptyList(),
+    /**
+     * 决策转折点台账（M4）：随分支存档回滚到存档时刻；被丢弃时间线的转折不得残留到恢复后的台账。
+     * 默认空表兼容旧构造点（旧七参构造不传本字段可直接编译）。
+     */
+    val pivots: List<PivotEntry> = emptyList(),
 )
 
 // ── B10 分支并列对比：逐回合差异（纯 JVM，不依赖 Compose） ─────────────────────

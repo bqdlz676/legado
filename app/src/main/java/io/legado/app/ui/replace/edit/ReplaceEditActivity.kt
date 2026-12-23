@@ -10,7 +10,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.fragment.app.FragmentActivity
 import io.legado.app.ui.code.CodeEditActivity
 import io.legado.app.ui.code.CodeTextTransfer
-import io.legado.app.utils.toastOnUi
 
 /**
  * 落文 · 替换规则编辑宿主（Compose 自绘壳）。

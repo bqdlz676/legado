@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "gate": "PixelVerify",
+  "deviceConfig": "DeviceConfig.NEXUS_5",
+  "deviceNominal": "1080×1920 px，445dpi（XXHIGH，竖屏）；标称值取自上游 Paparazzi DeviceConfig.kt，PNG 终值以 CI 帧 IHDR 为准",
+  "recordTask": "./gradlew :screenshot:recordPaparazziDebug --tests <pixel-baseline.json 内 4 帧>",
+  "verifyTask": "./gradlew :screenshot:verifyPaparazziDebug --tests <pixel-baseline.json 内 4 帧>",
+  "goldenDir": "screenshot/src/test/snapshots/images",
+  "currentRenderDir": "screenshot/build/outputs/pixel-current",
+  "externalVerifier": "data_scripts/pixel_baseline_verify.py",
+  "thresholds": {
+    "channelTolerance": 8,
+    "channelToleranceNote": "R/G/B/A 单通道绝对差 ≤ 8/255 视为相等（≈3.1% 通道量程）；容差内的抗锯齿边缘 / 子像素栅格漂移不计为差异",
+    "maxChangedPixelRatio": 0.01,
+    "maxChangedPixelRatioNote": "超容差像素占整帧像素数比例上限 1.0%；超出即 FAIL",
+    "gridCols": 4,
+    "gridRows": 6,
+    "regionWarnRatio": 0.005,
+    "regionWarnRatioNote": "网格单元（约 270×320）内变化占比超过 0.5% 即在失败信息中点名为热区（行列号 + 单元占比）"
+  },
+  "thresholdRationale": {
+    "channelTolerance": "8/255：sRGB 中灰调人眼恰可察觉差（JND）约 5–10/255；取 8 既能吞掉 layoutlib 跨轮次抗锯齿边缘与字体栅格噪声，又不掩盖整段色块/文字位移（那种差异单通道差常在 30 以上）。Paparazzi 内置 OffByTwo 已硬编码 ≤2/255 相似线，外置 8 是其上的第二道宽松兜底，不是放开比对。",
+    "maxChangedPixelRatio": "1.0%：1080×1920 整帧约 207 万像素；一行 20px 高的正文文字占比约 1.0–1.5%，1% 阈值可拦住整行文案/卡片位移或整块配色漂移，同时把抗锯齿 fringe 与零星噪点挡在门外。",
+    "grid": "4×6 网格：纵向 6 行对齐页眉/正文/页脚的阅读版式分层，横向 4 列定位左中右区块；热区点名到 (行,列) 即可回源到具体组件槽位。"
+  },
+  "frames": [
+    {
+      "domain": "bookshelf",
+      "testClass": "BookshelfSnapshotTest",
+      "method": "bookshelfContent",
+      "frameName": "io.legado.app.ci.screenshot_BookshelfSnapshotTest_bookshelfContent.png",
+      "goldenPath": "screenshot/src/test/snapshots/images/io.legado.app.ci.screenshot_BookshelfSnapshotTest_bookshelfContent.png",
+      "status": "rerecorded-2026-12-15",
+      "width": 562,
+      "height": 1000,
+      "sha256": "e40380da0442f75f194056e7a62029d0d771f6da718f1eb4585fa9afbab7cd9e",
+      "bytes": 56423,
+      "bootstrappedFrom": "workflow_dispatch run 49581957501 (pixel-current artifact)"
+    },
+    {
+      "domain": "bookshelf",
+      "testClass": "BookshelfSnapshotTest",
+      "method": "bookshelfEmpty",
+      "frameName": "io.legado.app.ci.screenshot_BookshelfSnapshotTest_bookshelfEmpty.png",
+      "goldenPath": "screenshot/src/test/snapshots/images/io.legado.app.ci.screenshot_BookshelfSnapshotTest_bookshelfEmpty.png",
+      "status": "rerecorded-2026-12-15",
+      "width": 562,
+      "height": 1000,
+      "sha256": "57adc67f6fbcc742ecf08c4a49497ebbd3679d1d42ba0c9925df90851f6df94d",
+      "bytes": 67651,
+      "bootstrappedFrom": "workflow_dispatch run 49581957501 (pixel-current artifact)"
+    },
+    {
+      "domain": "reader",
+      "testClass": "ReaderSnapshotPartA",
+      "method": "readerBodyPage",
+      "frameName": "io.legado.app.ci.screenshot_ReaderSnapshotPartA_readerBodyPage.png",
+      "goldenPath": "screenshot/src/test/snapshots/images/io.legado.app.ci.screenshot_ReaderSnapshotPartA_readerBodyPage.png",
+      "status": "bootstrapped-2026-12-14",
+      "width": 562,
+      "height": 1000,
+      "sha256": "dd88fdc905bc2bcf440f1582f799d23eeb0d72779baffa094c7aebb9962a6d7b",
+      "bytes": 91080,
+      "bootstrappedFrom": "workflow_dispatch run 49303058736 (pixel-current artifact)"
+    },
+    {
+      "domain": "reader",
+      "testClass": "ReaderSnapshotPartA",
+      "method": "readerCatalog",
+      "frameName": "io.legado.app.ci.screenshot_ReaderSnapshotPartA_readerCatalog.png",
+      "goldenPath": "screenshot/src/test/snapshots/images/io.legado.app.ci.screenshot_ReaderSnapshotPartA_readerCatalog.png",
+      "status": "bootstrapped-2026-12-14",
+      "width": 562,
+      "height": 1000,
+      "sha256": "c4468fa12fc9c32909ecb8d060b8c96f1bdc9678a251de77436e994fd88cac14",
+      "bytes": 32868,
+      "bootstrappedFrom": "workflow_dispatch run 49303058736 (pixel-current artifact)"
+    }
+  ]
+}

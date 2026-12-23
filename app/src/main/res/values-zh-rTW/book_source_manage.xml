@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_source_manage_title">書源管理</string>
+    <string name="debug_empty_log">暫無調試日誌，輸入關鍵字或選擇上方示例開始調試</string>
+    <string name="debug_help_content">調試正文頁&gt;&gt;輸入正文頁URL，如：</string>
+    <string name="debug_help_explore">調試發現&gt;&gt;輸入發現URL，如：</string>
+    <string name="debug_help_info">調試詳情頁&gt;&gt;輸入詳情頁URL，如：</string>
+    <string name="debug_help_mine">我的</string>
+    <string name="debug_help_search">調試搜索&gt;&gt;輸入關鍵字，如：</string>
+    <string name="debug_help_system">系統</string>
+    <string name="debug_help_toc">調試目錄頁&gt;&gt;輸入目錄頁URL，如：</string>
+    <string name="debug_pick_explore">選擇發現</string>
+    <string name="debug_placeholder_content">--https://www.zhaishuyuan.com/chapter/30394/20940996</string>
+    <string name="debug_placeholder_info">https://m.qidian.com/book/1015609210</string>
+    <string name="debug_placeholder_toc">++https://www.zhaishuyuan.com/read/30394</string>
+    <string name="js_lib">jsLib</string>
+    <string name="source_add_group_title">加入分組</string>
+    <string name="source_check_busy">書源調試通道佔用中，請稍後重試</string>
+    <string name="source_check_keyword_hint">搜索關鍵詞</string>
+    <string name="source_check_select_first">請先勾選要校驗的書源</string>
+    <string name="source_check_start_failed">無法啟動書源檢驗</string>
+    <string name="source_copied">已複製</string>
+    <string name="source_copy_path">複製路徑</string>
+    <string name="source_debug_title">書源調試</string>
+    <string name="source_edit_title">書源編輯</string>
+    <string name="source_empty_all">還沒有書源，點擊下方按鈕添加</string>
+    <string name="source_empty_filter">沒有匹配的書源</string>
+    <string name="source_exit_confirm">退出前未保存修改</string>
+    <string name="source_export_title">導出完成</string>
+    <string name="source_field_error">字段有誤，請檢查後再保存</string>
+    <string name="source_filter_all">全部</string>
+    <string name="source_group_name_hint">分組名稱</string>
+    <string name="source_js_tutorial">js教程</string>
+    <string name="source_more">更多</string>
+    <string name="source_online_import_hint">書源地址（http/https）</string>
+    <string name="source_passphrase_copied">口令已複製</string>
+    <string name="source_passphrase_unsuitable">該地址不適合口令分享</string>
+    <string name="source_regex_tutorial">正則教程</string>
+    <string name="source_remove_group_title">移出分組</string>
+    <string name="source_selection_count">已選 %1$d 項</string>
+    <string name="source_share_passphrase">口令分享</string>
+    <string name="sure_rename">重命名</string>
+</resources>

@@ -41,6 +41,12 @@ class RhinoContext(factory: ContextFactory) : Context(factory) {
     var coroutineContext: CoroutineContext? = null
     var allowScriptRun = false
     var recursiveCount = 0
+
+    /** R15 脚本墙钟预算（毫秒）；0 表示未设预算。 */
+    var scriptBudgetMillis: Long = 0L
+
+    /** R15 截止时刻（System.nanoTime 基准）；0 表示不校验。 */
+    var scriptDeadlineNanos: Long = 0L
     private var compatibilityScope: VarScope? = null
     private var compatibilityScopeSpecified = false
 
@@ -335,12 +341,17 @@ class RhinoContext(factory: ContextFactory) : Context(factory) {
         }
     }
 
-    @Throws(RhinoInterruptError::class)
+    @Throws(RhinoInterruptError::class, RhinoScriptTimeoutError::class)
     fun ensureActive() {
         try {
             coroutineContext?.ensureActive()
         } catch (e: CancellationException) {
             throw RhinoInterruptError(e)
+        }
+        // R15 墙钟截止：指令观察器每 instructionObserverThreshold 条指令回调一次，
+        // 死循环 / 超长计算在此被中断；有活跃 Job 的协程取消仍走上面的 ensureActive。
+        if (scriptDeadlineNanos > 0 && System.nanoTime() >= scriptDeadlineNanos) {
+            throw RhinoScriptTimeoutError(scriptBudgetMillis)
         }
     }
 

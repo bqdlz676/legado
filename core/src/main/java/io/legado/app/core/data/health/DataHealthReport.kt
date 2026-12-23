@@ -16,8 +16,8 @@ import io.legado.app.core.data.DataDomain
  * @param path 代表性路径（同因合并组的首条明细）；timeout 级落域名 wire 文案。
  * @param level 问题分级，取值见 [Issue.LEVEL_*]。
  * @param reason 降级 / 异常原因文案，回源 resolver 的 degradeReason。
- * @param count 同因合并后的条目总数；超过 [DataHealthProbe.MAX_SAMPLES_PER_ISSUE] 时与 samples 长度不一致。
- * @param samples 保留的明细路径（最多 20 条，升序去重）；超出部分回源由接线层再拉全量。
+ * @param count 同因合并后的条目总数；与 samples 长度一致（明细不再按上限截断）。
+ * @param samples 保留的明细路径（全量升序去重）；接线层可直接展开全量清单。
  */
 data class Issue(
     val path: String,
@@ -82,7 +82,7 @@ data class Summary(
  *
  * @param generatedAtUtc 生成时刻（UTC 文案）；幂等比对时唯一允许不同的字段。
  * @param domains 逐域结论，顺序与入参域表一致。
- * @param issues 归并后的问题清单；同因合并计数，明细截断到上限。
+ * @param issues 归并后的问题清单；同因合并计数，明细保留全量去重路径。
  * @param summary 全库三类计数与总数对账。
  */
 data class DataHealthReport(

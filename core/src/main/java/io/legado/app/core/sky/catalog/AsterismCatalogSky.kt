@@ -75,10 +75,12 @@ class AsterismCatalogSky private constructor(
         for (asterism in delegate.asterisms()) {
             for (memberEntry in delegate.membersOf(asterism.code)) {
                 val starId = memberEntry.starId.trim()
-                reverse.getOrPut(starId) { mutableListOf() } += asterism.code
                 if (sky.byId(memberEntry.starId) == null) {
+                    // 坏 starId 只进跳过留痕，不进星点反查表（未解析成员无对应星点）。
                     skipped += starId
                     skipOccurrences++
+                } else {
+                    reverse.getOrPut(starId) { mutableListOf() } += asterism.code
                 }
             }
         }

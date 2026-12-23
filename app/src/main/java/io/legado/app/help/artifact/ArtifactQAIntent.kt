@@ -215,7 +215,7 @@ object ArtifactQAIntent {
             is QualifierOutcome.Conflict -> return QAResult.InsufficientData(qualifierOutcome.reason)
             is QualifierOutcome.Ok -> Unit
         }
-        val qualifiers = (qualifierOutcome as QualifierOutcome.Ok).qualifiers
+        val qualifiers = qualifierOutcome.qualifiers
 
         // 问法归类：按六类词表逐类扫描；未命中任何一类不猜邻近措辞，落需澄清并列出全量候选。
         val matchedTypes = QAIntentType.entries.filter { type ->

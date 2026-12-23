@@ -60,7 +60,7 @@ object CoPresenceProvider : BubbleProvider {
             )
             is CoPresenceResult.EmptyRoster -> insufficientContent(
                 token,
-                "本章未识别到其他可辨人物，同场名单为空。",
+                "本章可辨人物为零，同场名单为空。",
             )
             is CoPresenceResult.UnknownPerson -> null
         }
@@ -141,8 +141,17 @@ object CoPresenceProvider : BubbleProvider {
                 Action.OpenPerson(person.name, person.personId),
                 Action.OpenRelation(person.name),
             ),
-            candidates = emptyList(),
+            // 同场他人进候选：主键随档案透传，查不到档案的条目保留裸称呼（personId=null），
+            // 不编身份、不伪造主键；点选切换优先按主键定位，主键空才退回按名检索。
+            candidates = others.map { other ->
+                BubbleCandidate(
+                    query = other.query,
+                    display = other.display,
+                    personId = other.personId,
+                )
+            },
             source = person.source.label,
+            coPresence = others,
         )
     }
 
@@ -159,11 +168,18 @@ object CoPresenceProvider : BubbleProvider {
             token = candidates.firstOrNull()?.name.orEmpty(),
             phonetic = null,
             headline = "同名 ${candidates.size} 人，无法按当前锚点消歧",
-            body = lines.joinToString("\n"),
+            body = "同名 ${candidates.size} 人\n" + lines.joinToString("\n"),
             detail = "同名条目：\n" + lines.joinToString("\n"),
             actions = emptyList(),
-            candidates = candidates.map {
-                BubbleCandidate(query = it.name, display = it.name)
+            candidates = candidates.map { other ->
+                val decor = listOfNotNull(other.dynasty, other.identity)
+                    .filter { it.isNotBlank() }
+                    .joinToString("·")
+                BubbleCandidate(
+                    query = other.name,
+                    display = if (decor.isBlank()) other.name else "${other.name}（$decor）",
+                    personId = other.personId,
+                )
             },
             source = "人名档案同名分组",
         )

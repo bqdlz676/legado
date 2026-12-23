@@ -177,14 +177,14 @@ class ShelfOverlayBodyBehaviorTest {
                 )
             }
 
-        // 登记构件族：既有搜索栈面板 / 列表 / 加载 / 兜底正文 + 浮层本地兜底壳
-        // （与 BookshelfScreen 浮层 when 分支一一对应）。
+        // 登记构件族：既有搜索栈面板 / 列表 / 加载 / 兜底正文 + 四档正文内兜底壳
+        // （与搜索页 SearchPageScreen 四档分支一一对应）。
         val expectedSymbols = setOf(
             "SearchHistoryPanel",
             "SearchLoadingDots",
             "SearchResultList",
             "SearchFallbackBody",
-            "OverlayFallbackWithCache",
+            "SearchPageFallbackWithCache",
         )
         val registered = registry.values.flatten().toSet()
         assertEquals(expectedSymbols, registered)

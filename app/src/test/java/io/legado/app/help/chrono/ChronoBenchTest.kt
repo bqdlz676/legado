@@ -1,4 +1,6 @@
 package io.legado.app.help.chrono
+import org.junit.experimental.categories.Category
+import io.legado.app.SlowBenchTest
 
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -8,6 +10,7 @@ import org.junit.Test
  * 纪年/推演内核 bench：单次换算与候选推演红线 ≤8ms（任务规格）。
  * 数字打到测试日志；阈值取宽松 8ms，真机上还会再压一轮。
  */
+@Category(SlowBenchTest::class)
 class ChronoBenchTest {
 
     @Before

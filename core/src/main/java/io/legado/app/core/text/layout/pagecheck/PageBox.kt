@@ -19,7 +19,7 @@ data class PageBox(
 ) {
 
     /** 任一尺寸 ≤0：脏输入，该页跳过体检，不参与打分。 */
-    val invalid: Boolean
+    private val dirty: Boolean
         get() = pageW <= 0f || pageH <= 0f || contentW <= 0f || contentH <= 0f
 
     /**
@@ -27,5 +27,9 @@ data class PageBox(
      * 脏输入优先归 [invalid]，不再重复标 oversize，避免一页挂两个互相打架的口径。
      */
     val oversize: Boolean
-        get() = !invalid && (contentW > pageW || contentH > pageH)
+        get() = !dirty && (contentW > pageW || contentH > pageH)
+
+    /** 脏输入或版心超纸面均归无效；超纸面另由 [oversize] 留痕。 */
+    val invalid: Boolean
+        get() = dirty || oversize
 }

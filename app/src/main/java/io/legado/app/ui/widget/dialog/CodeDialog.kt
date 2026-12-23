@@ -4,13 +4,22 @@ import android.app.Activity.RESULT_OK
 import android.content.Intent
 import android.os.Bundle
 import android.text.method.KeyListener
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.SeekBar
+import android.widget.MultiAutoCompleteTextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.SearchView
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.core.widget.doAfterTextChanged
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.viewinterop.AndroidView
 import io.legado.app.R
 import io.legado.app.base.BaseDialogFragment
 import io.legado.app.databinding.DialogCodeViewBinding
@@ -19,6 +28,8 @@ import io.legado.app.help.findTextRanges
 import io.legado.app.lib.theme.primaryColor
 import io.legado.app.ui.code.CodeEditActivity
 import io.legado.app.ui.code.CodeTextTransfer
+import io.legado.app.ui.components.InkBottomSheet
+import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui.widget.code.EditSafety
 import io.legado.app.ui.widget.code.addJsPattern
 import io.legado.app.ui.widget.code.addJsonPattern
@@ -30,7 +41,6 @@ import io.legado.app.utils.gone
 import io.legado.app.utils.setLayout
 import io.legado.app.utils.toastOnUi
 import io.legado.app.utils.visible
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 
 internal fun resolveCodeDialogOriginal(
     showingAlternate: Boolean,
@@ -67,7 +77,7 @@ class CodeDialog() : BaseDialogFragment(R.layout.dialog_code_view) {
         }
     }
 
-    val binding by viewBinding(DialogCodeViewBinding::bind)
+    private lateinit var binding: DialogCodeViewBinding
     private var editKeyListener: KeyListener? = null
     private var originalCode = ""
     private var alternateCode: String? = null
@@ -113,13 +123,37 @@ class CodeDialog() : BaseDialogFragment(R.layout.dialog_code_view) {
                     }
             }
         } catch (error: Exception) {
-            toastOnUi(error.localizedMessage)
+            toastOnUi(error.localizedMessage ?: error.javaClass.simpleName)
         } finally {
             CodeTextTransfer.delete(context, editorTextPath)
             CodeTextTransfer.delete(context, outputPath)
             editorTextPath = null
             editorPending = false
             updateEditorAction()
+        }
+    }
+
+    /** 壳内三态：代码文本 / 只读态由参数回显，无异步列表，常态 DEFAULT。 */
+    private var sheetState by mutableStateOf(ComponentVisualState.DEFAULT)
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        val oldRoot = inflater.inflate(R.layout.dialog_code_view, null)
+        binding = DialogCodeViewBinding.bind(oldRoot)
+        return ComposeView(requireContext()).apply {
+            setContent {
+                InkBottomSheet(
+                    visible = true,
+                    onDismiss = { dismissAllowingStateLoss() },
+                    state = sheetState,
+                    title = "",
+                ) {
+                    AndroidView(factory = { oldRoot }, modifier = Modifier.fillMaxWidth())
+                }
+            }
         }
     }
 
@@ -310,7 +344,7 @@ class CodeDialog() : BaseDialogFragment(R.layout.dialog_code_view) {
             editorTextPath = null
             editorPending = false
             updateEditorAction()
-            toastOnUi(error.localizedMessage)
+            toastOnUi(error.localizedMessage ?: error.javaClass.simpleName)
         }
     }
 
@@ -438,6 +472,43 @@ class CodeDialog() : BaseDialogFragment(R.layout.dialog_code_view) {
             binding.codeView.text?.toString().orEmpty(),
         )
     }
+
+    /** 只读查询：指定菜单项当前是否可用。供测试/外部按公开契约取态，不暴露内部 binding。 */
+    fun isMenuItemEnabled(menuId: Int): Boolean {
+        if (view == null) return false
+        return binding.toolBar.menu.findItem(menuId)?.isEnabled == true
+    }
+
+    /** 只读查询：指定菜单项当前是否可见。 */
+    fun isMenuItemVisible(menuId: Int): Boolean {
+        if (view == null) return false
+        return binding.toolBar.menu.findItem(menuId)?.isVisible == true
+    }
+
+    /** 只读查询：源码替换预览复选框当前是否勾选。 */
+    fun isReplacementPreviewChecked(): Boolean {
+        if (view == null) return false
+        return binding.cbSourceReplacementPreview.isChecked
+    }
+
+    /** 只读查询：编辑器当前回显的原始文本（未经交替态解析，等价于 codeView.text）。 */
+    fun currentDisplayedCode(): String =
+        if (view == null) originalCode else binding.codeView.text?.toString().orEmpty()
+
+    /** 写入：把源码文本填入编辑器；与 currentDisplayedCode 对称，供测试/外部契约使用，不暴露内部 binding。 */
+    fun setCodeText(text: String) {
+        if (view == null) return
+        binding.codeView.setText(text)
+    }
+
+    /** 写入：勾选/取消「替换预览」复选框；状态切换经原有监听器回到 showAlternate，与 isReplacementPreviewChecked 对称。 */
+    fun setReplacementPreviewChecked(checked: Boolean) {
+        if (view == null) return
+        binding.cbSourceReplacementPreview.isChecked = checked
+    }
+
+    /** 只读句柄：测试侧要挂 tokenizer / 读编辑器状态时按公开契约取控件；返回上转型，不暴露 binding。 */
+    fun codeView(): MultiAutoCompleteTextView = binding.codeView
 
     private fun callback(): Callback? =
         (parentFragment as? Callback) ?: (activity as? Callback)

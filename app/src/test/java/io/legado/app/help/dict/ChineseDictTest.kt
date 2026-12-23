@@ -216,7 +216,7 @@ class ChineseDictTest {
             val hit = ChineseDict.wordAt(text, pad)
             assertNotNull("词目 $word 应命中", hit)
             requireNotNull(hit)
-            assertEquals(word, hit!!.word)
+            assertEquals(word, hit.word)
             assertTrue("词长须在 2~5 之间", hit.end - hit.start in 2..5)
             assertTrue(hit.meaning.isNotBlank())
             assertTrue(hit.source.isNotBlank())
@@ -323,6 +323,14 @@ class ChineseDictTest {
                 assertTrue("${entry.char} 用例须带《出处》：$example", example.startsWith("《"))
             }
         }
+    }
+
+    // ---------- 性能预算红线（切片-04 §30 / 切片-08 §80：词典 ≤15MB）----------
+
+    @Test
+    fun `词典总内存上限常量对齐 15MB 红线`() {
+        // 切片-04 §30：字典加载内存 ≤15MB（4 表总和）；切片-08 §80：词典内存 ≤15MB。
+        assertEquals(15L * 1024 * 1024, ChineseDict.DICT_TOTAL_LIMIT_BYTES)
     }
 
     private fun Char.isHan(): Boolean =

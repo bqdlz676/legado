@@ -32,7 +32,8 @@ class DominantHueTest {
         val outcome = DominantHue.dominant(listOf(red, blue), buckets = 0)
         assertTrue(outcome.clamped)
         assertFalse(outcome.empty)
-        assertEquals(2, outcome.members)
+        // 红、蓝分属不同桶，主色桶成员数为 1（members 指命中桶成员，非样本总数）。
+        assertEquals(1, outcome.members)
     }
 
     /** ⑥主色取权重最大桶的平均色：三个红压一个蓝，平均色偏红而非蓝。 */

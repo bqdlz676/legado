@@ -327,13 +327,17 @@ object EffectiveReadingAttributor {
     /** 应用当前事件到状态机；动作类事件顺带把前台拉回可见、刷新最近操作时刻。 */
     private fun applyEvent(event: ReadingSessionEvent, state: MachineState): MachineState = when (event.kind) {
         ReadingEventKind.FOREGROUND -> state.copy(foreground = true)
-        ReadingEventKind.BACKGROUND -> state.copy(foreground = false)
-        ReadingEventKind.SCREEN_OFF -> state.copy(screenOn = false)
+        // 退后台 / 熄屏 / 退出阅读：清空最近操作时刻与跳读标记，避免陈旧 active 时刻
+        // 跨过后台 / 熄屏段泄漏到重入后的首个间隙，把不可计时段误判为有效。
+        ReadingEventKind.BACKGROUND -> state.copy(foreground = false, lastActiveAt = null, inJump = false)
+        ReadingEventKind.SCREEN_OFF -> state.copy(screenOn = false, lastActiveAt = null, inJump = false)
         ReadingEventKind.SCREEN_ON -> state.copy(screenOn = true)
         ReadingEventKind.PAGE_TURN -> state.copy(foreground = true, screenOn = true, lastActiveAt = event.atMs, inJump = false)
         ReadingEventKind.SCROLL -> state.copy(foreground = true, screenOn = true, lastActiveAt = event.atMs, inJump = false)
         ReadingEventKind.CHAPTER_JUMP -> state.copy(foreground = true, screenOn = true, inJump = true)
-        ReadingEventKind.EXIT_READING -> state.copy(foreground = false, screenOn = false)
+        ReadingEventKind.EXIT_READING -> state.copy(
+            foreground = false, screenOn = false, lastActiveAt = null, inJump = false,
+        )
     }
 
     /**

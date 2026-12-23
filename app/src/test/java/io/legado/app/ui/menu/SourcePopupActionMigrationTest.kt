@@ -147,13 +147,14 @@ class SourcePopupActionMigrationTest {
         val sheet = readProjectFile(SOURCE_SHEETS)
         assertActions(
             SOURCE_SHEETS,
-            "vm.topSource(listOf(source))",
-            "vm.bottomSource(listOf(source))",
+            "callbacks.onTopSource(listOf(source))",
+            "callbacks.onBottomSource(listOf(source))",
             "actions.onLogin(source)",
             "actions.onSearch(source)",
             "actions.onDebug(source)",
-            "vm.enableExplore(!source.enabledExplore, source)",
-            "vm.delete(listOf(source))"
+            "callbacks.onToggleExplore(!source.enabledExplore, source)",
+            // 删除已收口到接缝回调（壳内再转 vm.delete），不再在 Sheet 里直调 VM。
+            "callbacks.onDeleteSource(source)"
         )
     }
 

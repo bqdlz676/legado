@@ -96,7 +96,7 @@ class LocalBookReaderLifecycleTest {
         )
         assertInvalidationBeforeOutput(
             localBookSource,
-            "withParserCacheInvalidated(doc.uri, fileName)",
+            "withParserCacheInvalidated(doc.uri, safeFileName)",
             "appCtx.contentResolver.openOutputStream(doc.uri)"
         )
         assertInvalidationBeforeOutput(

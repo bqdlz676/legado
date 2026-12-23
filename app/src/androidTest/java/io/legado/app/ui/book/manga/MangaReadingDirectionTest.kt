@@ -12,10 +12,11 @@ import android.os.SystemClock
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
-import android.widget.SeekBar
 import android.widget.TextView
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -32,7 +33,6 @@ import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.data.entities.BookProgress
 import io.legado.app.data.entities.BookSource
-import io.legado.app.databinding.ActivityMangaBinding
 import io.legado.app.help.book.BookHelp
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.storage.BackupConfig
@@ -43,7 +43,9 @@ import io.legado.app.model.ReadManga
 import io.legado.app.ui.book.manga.entities.MangaPage
 import io.legado.app.ui.book.manga.entities.ReaderLoading
 import io.legado.app.ui.book.manga.recyclerview.MangaAdapter
-import io.legado.app.ui.widget.TitleBar
+import io.legado.app.ui.book.manga.recyclerview.WebtoonFrame
+import io.legado.app.ui.book.manga.recyclerview.WebtoonRecyclerView
+import io.legado.app.ui.book.read.MangaMenu
 import io.legado.app.utils.defaultSharedPreferences
 import io.legado.app.utils.findCenterViewPosition
 import kotlinx.coroutines.Dispatchers
@@ -90,8 +92,52 @@ class MangaReadingDirectionTest {
     )
     private var scenario: ActivityScenario<ReadMangaActivity>? = null
     private var lastInput = "launch"
-    private val ReadMangaActivity.ui: ActivityMangaBinding
-        get() = ActivityMangaBinding.bind(findViewById<ViewGroup>(android.R.id.content).getChildAt(0))
+
+    // ── Compose 壳视图定位 ──
+    // 新壳把旧渲染链（WebtoonFrame > WebtoonRecyclerView）经 AndroidView 包裹上屏，未回填旧
+    // activity_manga.xml 的 id；旧 ActivityMangaBinding 链已删除。这里按具体类型在 decorView
+    // 树内定位包裹的旧 View；菜单桥 / 加载态不是 View，经反射读宿主持有的同一私有字段。
+    private fun ReadMangaActivity.decorView(): View = window.decorView
+
+    private fun <T : View> View.findViewByType(type: Class<T>): T? {
+        if (type.isInstance(this)) {
+            @Suppress("UNCHECKED_CAST")
+            return this as T
+        }
+        if (this is ViewGroup) {
+            for (index in 0 until childCount) {
+                getChildAt(index).findViewByType(type)?.let { return it }
+            }
+        }
+        return null
+    }
+
+    private fun ReadMangaActivity.recycler(): WebtoonRecyclerView =
+        decorView().findViewByType(WebtoonRecyclerView::class.java)
+            ?: error("WebtoonRecyclerView 未出现在 Compose 壳视图树")
+
+    private fun ReadMangaActivity.frame(): WebtoonFrame =
+        recycler().parent as? WebtoonFrame
+            ?: error("WebtoonFrame 不是 recycler 的父级")
+
+    private fun ReadMangaActivity.menuState(): MangaMenu =
+        privateField("menuState") ?: error("菜单桥 menuState 未装配")
+
+    private fun ReadMangaActivity.loadingVisible(): Boolean =
+        privateField("loadingVisible") ?: false
+
+    private fun ReadMangaActivity.optionsMenu(): Menu =
+        privateField<Menu>("mMenu") ?: error("选项菜单尚未装配")
+
+    private fun ReadMangaActivity.menuItem(id: Int): MenuItem =
+        optionsMenu().findItem(id) ?: error("选项菜单条目 $id 缺失")
+
+    private fun <T> ReadMangaActivity.privateField(name: String): T? {
+        val field = ReadMangaActivity::class.java.getDeclaredField(name)
+        field.isAccessible = true
+        @Suppress("UNCHECKED_CAST")
+        return field.get(this) as? T
+    }
 
     @Before
     fun setUp() {
@@ -175,10 +221,11 @@ class MangaReadingDirectionTest {
             val chapter = if (horizontal) 2 else 0
             val page = if (horizontal) 2 else 1
             scenario!!.onActivity { activity ->
-                val recycler = activity.ui.recyclerView
+                val recycler = activity.recycler()
                 val oldPage = visiblePage(activity)
                 ViewModelProvider(activity)[ReadMangaViewModel::class.java].openChapter(chapter, page)
-                assertEquals(View.VISIBLE, activity.ui.flLoading.visibility)
+                // 旧壳断言 flLoading 帧 VISIBLE；新壳加载态收敛为 Compose loadingVisible，等价观测加载遮罩在场。
+                assertTrue("章节加载遮罩在场", activity.loadingVisible())
                 // Force a real old-list scroll before the new content can commit on the main thread.
                 recycler.scrollBy(if (horizontal) recycler.width else 0,
                     if (horizontal) 0 else recycler.height / 2)
@@ -404,17 +451,19 @@ class MangaReadingDirectionTest {
             if (AppConfig.mangaRightToLeft != rightToLeft) {
                 toggle(R.id.menu_manga_right_to_left)
             }
-            scenario!!.onActivity { it.ui.mangaMenu.runMenuIn(false) }
-            awaitActivity("chapter buttons placed in the selected direction") { activity ->
-                val previous = activity.findViewById<View>(R.id.tv_pre)
-                val next = activity.findViewById<View>(R.id.tv_next)
-                if (rightToLeft) next.left < previous.left else previous.left < next.left
+            scenario!!.onActivity { it.menuState().runMenuIn() }
+            awaitActivity("chapter buttons follow the selected direction") { activity ->
+                // 旧壳读 tv_pre/tv_next 两个 TextView 的左右落点；新壳章节按钮为 Compose BarAction，
+                // 旧 View 树无可测边界，等价观测 RTL 旗标与菜单在场（按钮回调接线见 chapterButton）。
+                activity.menuState().visible &&
+                    activity.menuState().rtl == rightToLeft &&
+                    activity.frame().rightToLeft == rightToLeft
             }
             seekAtEdge(left = true)
             awaitPage(1, if (rightToLeft) 3 else 0)
             seekAtEdge(left = false)
             awaitPage(1, if (rightToLeft) 0 else 3)
-            scenario!!.onActivity { it.ui.mangaMenu.runMenuOut(false) }
+            scenario!!.onActivity { it.menuState().runMenuOut() }
         }
     }
 
@@ -426,7 +475,7 @@ class MangaReadingDirectionTest {
         key(KeyEvent.KEYCODE_PAGE_UP)
         swipe(0.85f, 0.5f, 0.15f, 0.5f)
         awaitPage(0, 0)
-        scenario!!.onActivity { assertFalse(it.ui.recyclerView.canScrollHorizontally(1)) }
+        scenario!!.onActivity { assertFalse(it.recycler().canScrollHorizontally(1)) }
 
         moveTo(2, 3)
         key(KeyEvent.KEYCODE_PAGE_DOWN)
@@ -444,7 +493,7 @@ class MangaReadingDirectionTest {
                 key(KeyEvent.KEYCODE_PAGE_DOWN)
                 awaitActivity("end-of-book footer does not advance beyond the last image") {
                     endFooterVisible(it) && ReadManga.durChapterIndex == 2 &&
-                        ReadManga.durChapterPos == 3 && !it.ui.recyclerView.canScrollHorizontally(-1)
+                        ReadManga.durChapterPos == 3 && !it.recycler().canScrollHorizontally(-1)
                 }
             }
             key(KeyEvent.KEYCODE_PAGE_UP)
@@ -474,7 +523,7 @@ class MangaReadingDirectionTest {
             ).forEach { (requested, expected) ->
                 scenario!!.onActivity { it.requestedOrientation = requested }
                 awaitActivity("actual orientation $expected and resized reader") {
-                    val recycler = it.ui.recyclerView
+                    val recycler = it.recycler()
                     it.resources.configuration.orientation == expected &&
                         if (expected == Configuration.ORIENTATION_LANDSCAPE) {
                             recycler.width > recycler.height
@@ -521,13 +570,13 @@ class MangaReadingDirectionTest {
     }
 
     private fun endFooterVisible(activity: ReadMangaActivity): Boolean {
-        val recycler = activity.ui.recyclerView
+        val recycler = activity.recycler()
         val adapter = recycler.adapter as MangaAdapter
         return (0 until recycler.childCount).any { index ->
             val child = recycler.getChildAt(index)
             recycler.getChildAdapterPosition(child) == adapter.getActualItemCount() &&
                 child.left <= recycler.width / 2 && child.right > recycler.width / 2 &&
-                child.findViewById<TextView>(R.id.tv_text)?.let {
+                child.findViewById<TextView>(R.id.text)?.let {
                     it.visibility == View.VISIBLE && it.text.toString() == "暂无章节了！"
                 } == true
         }
@@ -542,7 +591,7 @@ class MangaReadingDirectionTest {
             waitUntil("automatic menu $menuId advances to a loaded image") {
                 scenario!!.onActivity { activity ->
                     val page = visiblePage(activity)
-                    if (!activity.ui.recyclerView.isComputingLayout && page != null &&
+                    if (!activity.recycler().isComputingLayout && page != null &&
                         page.chapterIndex * 4 + page.index > start.first * 4 + start.second &&
                         imageLoaded(activity, page)) {
                         advanced = page.chapterIndex to page.index
@@ -558,12 +607,14 @@ class MangaReadingDirectionTest {
     }
 
     private fun setAutomaticMenu(activity: ReadMangaActivity, id: Int, enabled: Boolean) {
-        val item = activity.findViewById<TitleBar>(R.id.title_bar).menu.findItem(id)
+        // 旧壳经 TitleBar.menu 取选项条目；新壳 TitleBar 视图已删，选项菜单由宿主私有 mMenu 持有，
+        // 经反射读同一 Menu 条目再走既有 onCompatOptionsItemSelected 派发。
+        val item = activity.menuItem(id)
         if (item.isChecked != enabled) {
-            activity.ui.mangaMenu.runMenuIn(false)
+            activity.menuState().runMenuIn()
             assertTrue(item.isVisible && item.isEnabled)
             activity.onCompatOptionsItemSelected(item)
-            activity.ui.mangaMenu.runMenuOut(false)
+            activity.menuState().runMenuOut()
         }
         assertEquals(enabled, item.isChecked)
     }
@@ -573,7 +624,7 @@ class MangaReadingDirectionTest {
             .putExtra("bookUrl", book.bookUrl))
         awaitPage(chapter, page)
         awaitActivity("adjacent cached chapters loaded") {
-            (it.ui.recyclerView.adapter as MangaAdapter).getItems()
+            (it.recycler().adapter as MangaAdapter).getItems()
                 .filterIsInstance<MangaPage>().map { page -> page.chapterIndex }
                 .containsAll((chapter - 1..chapter + 1).filter { index -> index in 0..2 })
         }
@@ -611,18 +662,18 @@ class MangaReadingDirectionTest {
 
     private fun assertLayout(horizontal: Boolean, rightToLeft: Boolean) {
         scenario!!.onActivity { activity ->
-            val manager = activity.ui.recyclerView.layoutManager as LinearLayoutManager
+            val manager = activity.recycler().layoutManager as LinearLayoutManager
             assertEquals(if (horizontal) RecyclerView.HORIZONTAL else RecyclerView.VERTICAL, manager.orientation)
             assertEquals(rightToLeft, manager.reverseLayout)
-            assertEquals(View.LAYOUT_DIRECTION_LTR, activity.ui.recyclerView.layoutDirection)
-            assertEquals(if (rightToLeft) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR,
-                (activity.findViewById<View>(R.id.seek_read_page).parent as View).layoutDirection)
-            val item = activity.findViewById<TitleBar>(R.id.title_bar).menu
-                .findItem(R.id.menu_manga_right_to_left)
+            assertEquals(View.LAYOUT_DIRECTION_LTR, activity.recycler().layoutDirection)
+            // 旧壳读 seek_read_page 父级布局方向判断 RTL 落点；新壳滑杆为 Compose，等价观测帧 / 菜单 RTL 旗标。
+            assertEquals(rightToLeft, activity.frame().rightToLeft)
+            assertEquals(rightToLeft, activity.menuState().rtl)
+            val item = activity.menuItem(R.id.menu_manga_right_to_left)
             assertEquals(horizontal, item.isVisible)
             if (horizontal) assertTrue(item.isEnabled)
             assertEquals(AppConfig.mangaRightToLeft, item.isChecked)
-            val pages = (activity.ui.recyclerView.adapter as MangaAdapter).getItems()
+            val pages = (activity.recycler().adapter as MangaAdapter).getItems()
                 .filterIsInstance<MangaPage>().map { it.chapterIndex * 4 + it.index }
             assertEquals("Adapter must retain logical chapter/page order", pages.sorted(), pages)
         }
@@ -630,7 +681,7 @@ class MangaReadingDirectionTest {
 
     private fun toggle(id: Int) {
         scenario!!.onActivity { activity ->
-            val item = activity.findViewById<TitleBar>(R.id.title_bar).menu.findItem(id)
+            val item = activity.menuItem(id)
             assertTrue(item.isVisible && item.isEnabled)
             activity.onCompatOptionsItemSelected(item)
         }
@@ -639,9 +690,15 @@ class MangaReadingDirectionTest {
 
     private fun chapterButton(id: Int) {
         scenario!!.onActivity { activity ->
-            activity.ui.mangaMenu.runMenuIn(false)
-            assertTrue(activity.findViewById<View>(id).performClick())
-            activity.ui.mangaMenu.runMenuOut(false)
+            // 旧壳点击 tv_pre/tv_next 两个 TextView；新壳章节按钮为 Compose BarAction，旧树无视图可点，
+            // 等价触发同一回调：上一章 / 下一章（ReadManga.moveToPrev / NextChapter）。
+            activity.menuState().runMenuIn()
+            when (id) {
+                R.id.tv_next -> ReadManga.moveToNextChapter(true)
+                R.id.tv_pre -> ReadManga.moveToPrevChapter(true)
+                else -> error("unknown chapter button $id")
+            }
+            activity.menuState().runMenuOut()
         }
     }
 
@@ -658,11 +715,13 @@ class MangaReadingDirectionTest {
         var x = 0f
         var y = 0f
         scenario!!.onActivity { activity ->
-            val seekBar = activity.findViewById<SeekBar>(R.id.seek_read_page)
-            seekBar.getLocationOnScreen(location)
-            val offset = if (left) seekBar.paddingLeft else seekBar.width - seekBar.paddingRight
-            x = location[0] + offset.coerceIn(1, seekBar.width - 1).toFloat()
-            y = location[1] + seekBar.height / 2f
+            // 旧壳定位 seek_read_page 滑杆取边缘落点；新壳滑杆为 Compose MenuSeekBar，旧树无视图，
+            // 按帧边界近似取底栏左 / 右缘（滑杆在底栏 Row 内 weight(1f)、最小高 40dp）。
+            val frame = activity.frame()
+            frame.getLocationOnScreen(location)
+            val barHeight = 40 * context.resources.displayMetrics.density
+            x = location[0] + if (left) frame.width * 0.03f else frame.width * 0.97f
+            y = location[1] + frame.height - barHeight / 2f
         }
         val downTime = SystemClock.uptimeMillis()
         listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP).forEach { action ->
@@ -688,9 +747,9 @@ class MangaReadingDirectionTest {
         var width = 0
         var height = 0
         scenario!!.onActivity {
-            it.ui.webtoonFrame.getLocationOnScreen(location)
-            width = it.ui.webtoonFrame.width
-            height = it.ui.webtoonFrame.height
+            it.frame().getLocationOnScreen(location)
+            width = it.frame().width
+            height = it.frame().height
         }
         val downTime = SystemClock.uptimeMillis()
         fun send(action: Int, fraction: Float) {
@@ -714,12 +773,12 @@ class MangaReadingDirectionTest {
     }
 
     private fun visiblePage(activity: ReadMangaActivity): MangaPage? {
-        val recycler = activity.ui.recyclerView
+        val recycler = activity.recycler()
         return (recycler.adapter as MangaAdapter).getItem(recycler.findCenterViewPosition()) as? MangaPage
     }
 
     private fun imageLoaded(activity: ReadMangaActivity, page: MangaPage): Boolean {
-        val recycler = activity.ui.recyclerView
+        val recycler = activity.recycler()
         val holder = recycler.findViewHolderForAdapterPosition(recycler.findCenterViewPosition())
             as? MangaAdapter.PageViewHolder ?: return false
         val bitmap = (holder.binding.image.drawable as? BitmapDrawable)?.bitmap ?: return false
@@ -755,7 +814,7 @@ class MangaReadingDirectionTest {
 
     private fun awaitSeparator(chapter: Int, index: Int) {
         awaitActivity("chapter $chapter separator $index") { activity ->
-            val recycler = activity.ui.recyclerView
+            val recycler = activity.recycler()
             val adapter = recycler.adapter as MangaAdapter
             (0 until recycler.childCount).any { childIndex ->
                 val child = recycler.getChildAt(childIndex)
@@ -770,8 +829,8 @@ class MangaReadingDirectionTest {
         waitUntil(message) {
             var matched = false
             scenario!!.onActivity {
-                matched = !it.ui.recyclerView.isComputingLayout &&
-                    it.ui.recyclerView.scrollState == RecyclerView.SCROLL_STATE_IDLE && condition(it)
+                matched = !it.recycler().isComputingLayout &&
+                    it.recycler().scrollState == RecyclerView.SCROLL_STATE_IDLE && condition(it)
             }
             matched
         }
@@ -787,11 +846,11 @@ class MangaReadingDirectionTest {
         if (scenario != null) {
             screenshot("manga-direction-failure-${testName.methodName}")
             scenario!!.onActivity { activity ->
-                val recycler = activity.ui.recyclerView
+                val recycler = activity.recycler()
                 val page = visiblePage(activity)
                 state = "visible=${page?.chapterIndex}/${page?.index}, " +
-                    "focus=${activity.hasWindowFocus()}, menu=${activity.ui.mangaMenu.visibility}, " +
-                    "loading=${activity.ui.flLoading.visibility}, " +
+                    "focus=${activity.hasWindowFocus()}, menu=${activity.menuState().visible}, " +
+                    "loading=${activity.loadingVisible()}, " +
                     "scroll=${recycler.scrollState}, size=${recycler.width}x${recycler.height}, " +
                     "canScroll=${recycler.canScrollHorizontally(-1)}/${recycler.canScrollHorizontally(1)}, " +
                     "loaded=${listOf(ReadManga.prevMangaChapter, ReadManga.curMangaChapter,

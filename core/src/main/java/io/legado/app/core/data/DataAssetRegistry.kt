@@ -36,6 +36,9 @@ enum class DataDomain(val wire: String, val consumer: String) {
     /** 星表索引与星官归属。 */
     ASTRO("天文", "core/sky 星表索引；二十八宿 / 星官归属"),
 
+    /** 天象异象出处史源索引（外部补源表，与内置 REGISTRY 兜底并存）。 */
+    ANOMALY("异象", "core/anomaly/AnomalySourceIndex 史源索引；异象出处双向检索"),
+
     /** 年代锚换算。 */
     ERA("纪年", "core/chronicle 纪年换算；ContextAnchorResolver 年代锚"),
 
@@ -267,6 +270,17 @@ object DataAssetRegistry {
             optionalFields = listOf("role"),
             fallback = "成员关联缺失时星官不标星成员，仅保留星官名层。",
             minVersion = CONTRACT_VERSION,
+        ),
+        // ---- 异象：天象异象史源表（外部补源，C-20 与内置 REGISTRY 兜底并存）----
+        AssetContract(
+            domain = DataDomain.ANOMALY,
+            assetName = "anomaly/sources.tsv",
+            format = AssetFormat.TSV,
+            requiredFields = listOf("anomalyId", "bookName", "sectionName", "lineNo", "quote", "sourceResolved"),
+            optionalFields = listOf("fallbackReason"),
+            fallback = "史源表未随包注入时 AnomalySourceIndex 空转，只出内置兜底 / 待补条目；不弹空白史源卡、不造出处锚点。",
+            minVersion = CONTRACT_VERSION,
+            minRows = 34,
         ),
         // ---- 纪年：年代锚换算 ----
         AssetContract(

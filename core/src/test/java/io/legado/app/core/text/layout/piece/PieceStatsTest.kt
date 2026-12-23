@@ -42,12 +42,15 @@ class PieceStatsTest {
         assertEquals(1, snapshot.assumedCount)
         assertEquals(1, snapshot.untitledCount)
         assertEquals(0, snapshot.clampedCount)
-        assertEquals(2, snapshot.inlineCount)
-        assertEquals(4, snapshot.freshPageCount)
+        // 接排：4 行序一 / 6 行跋一 / 2 行书札，均 ≤8 行且当前页未满 → 3 条接排；
+        // 另页起：12 行识语、非法篇、12 行杂篇 → 3 条。
+        assertEquals(3, snapshot.inlineCount)
+        assertEquals(3, snapshot.freshPageCount)
         assertEquals(1, snapshot.centeredCount)
         assertEquals(2, snapshot.signatureBlocksCount)
-        assertEquals(0, snapshot.tooLongCount)
-        assertEquals(3, snapshot.noSignatureCount)
+        // 非法篇居中裁决落 TOO_LONG 留痕；无落款：序一 / 识语 / 非法篇 / 杂篇 → 4 条。
+        assertEquals(1, snapshot.tooLongCount)
+        assertEquals(4, snapshot.noSignatureCount)
         assertEquals(0, snapshot.tooWideCount)
         assertEquals(12, snapshot.maxLineCount)
         assertEquals(7.2, snapshot.avgLineCount, 0.0)

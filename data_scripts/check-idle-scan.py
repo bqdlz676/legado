@@ -97,6 +97,10 @@ def session_agent_dirs() -> list[str]:
     return [best]
 
 
+# 判不了项登记：轨迹在枚举后被删等竞态读不到，交主流程按 UNKNOWN 收口，不静默当空轨迹。
+_UNKNOWN: list[str] = []
+
+
 def read_trajectory(path: pathlib.Path) -> list[dict]:
     rows: list[dict] = []
     try:
@@ -109,8 +113,8 @@ def read_trajectory(path: pathlib.Path) -> list[dict]:
                     rows.append(json.loads(line))
                 except json.JSONDecodeError:
                     continue
-    except FileNotFoundError:
-        pass
+    except FileNotFoundError as exc:
+        _UNKNOWN.append(f"{path.name} 轨迹读不到：{type(exc).__name__}: {exc}")
     return rows
 
 
@@ -299,6 +303,7 @@ def main() -> int:
     if args.selftest:
         return selftest()
     root = pathlib.Path(args.root).resolve() if args.root else ROOT
+    _UNKNOWN.clear()
     agents_root = session_agent_dirs()[0] if session_agent_dirs() else None
     code, seg, misses, promises = run(root, agents_root=agents_root)
     print('== 空转盘点门（G-01）==')
@@ -312,6 +317,10 @@ def main() -> int:
     if code == 3:
         print('IDLE-SCAN: UNVERIFIED（本轮无可检轨迹/报告，未验证不算通过）')
         return 3
+    if code == 0 and _UNKNOWN:
+        print('IDLE-SCAN: UNKNOWN（判不了项：%s；证据面缺失，不冒充 PASS）'
+              % '；'.join(_UNKNOWN))
+        return 2
     print('IDLE-SCAN: PASS' if code == 0 else 'IDLE-SCAN: FAIL')
     return code
 

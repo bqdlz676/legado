@@ -140,6 +140,12 @@ enum class FontRole(
         /** 正文首屏子集常用字数：2500 字（切片-14 / 切片-08）。 */
         const val BODY_SUBSET_COMMON_CHARS: Int = 2500
 
+        /**
+         * 首屏字体渲染预算（毫秒）：切片-08:52「首屏渲染 <400ms」。上界锚 400L（口径为严格小于）；
+         * 常量已立，消费点待接线（后续单）。
+         */
+        const val FIRST_FRAME_FONT_RENDER_MS: Long = 400L
+
         /** 数字极小子集体积红线：20KB。 */
         const val NUMBER_SUBSET_BUDGET_BYTES: Long = 20L * 1024
 

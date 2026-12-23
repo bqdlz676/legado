@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string-array name="book_metadata_sync_options">
+        <item>@string/book_metadata_sync_always</item>
+        <item>@string/book_metadata_sync_never</item>
+        <item>@string/book_metadata_sync_ask</item>
+    </string-array>
+    <string-array name="book_metadata_sync_values">
+        <item>always</item>
+        <item>never</item>
+        <item>ask</item>
+    </string-array>
+    <string-array name="book_sort">
+		<item>@string/text_default</item>
+		<item>@string/bookshelf_px_0</item>
+		<item>@string/bookshelf_px_1</item>
+		<item>@string/bookshelf_px_2</item>
+		<item>@string/bookshelf_px_3</item>
+		<item>@string/bookshelf_px_4</item>
+		<item>@string/bookshelf_px_5</item>
+	</string-array>
+    <string-array name="default_home_page_value">
+		<item>bookshelf</item>
+		<item>explore</item>
+		<item>rss</item>
+		<item>my</item>
+	</string-array>
+    <string-array name="highlight_action_trigger_title">
+        <item>@string/highlight_action_trigger_click</item>
+        <item>@string/highlight_action_trigger_double_tap</item>
+        <item>@string/highlight_action_trigger_long_press</item>
+        <item>@string/highlight_action_trigger_off</item>
+    </string-array>
+    <string-array name="icon_names" tools:ignore="Typos">
+		<item>iconMain</item>
+		<item>icon1</item>
+		<item>icon2</item>
+		<item>icon3</item>
+		<item>icon4</item>
+		<item>icon5</item>
+		<item>icon6</item>
+	</string-array>
+    <string-array name="indent">
+		<item>@string/indent_0</item>
+		<item>@string/indent_1</item>
+		<item>@string/indent_2</item>
+		<item>@string/indent_3</item>
+		<item>@string/indent_4</item>
+	</string-array>
+    <string-array name="progress_bar_behavior_title">
+		<item>@string/adjust_chapter_page</item>
+		<item>@string/adjust_chapter_index</item>
+	</string-array>
+    <string-array name="punctuation_compress_title">
+		<item>@string/punctuation_compress_none</item>
+		<item>@string/punctuation_compress_line_end</item>
+		<item>@string/punctuation_compress_adjacent</item>
+		<item>@string/punctuation_compress_adjacent_line_end</item>
+		<item>@string/punctuation_compress_all</item>
+	</string-array>
+    <string-array name="screen_direction_title">
+		<item>@string/screen_unspecified</item>
+		<item>@string/screen_portrait</item>
+		<item>@string/screen_landscape</item>
+		<item>@string/screen_sensor</item>
+		<item>@string/screen_portrait_reversed</item>
+        <item>@string/screen_landscape_reversed</item>
+	</string-array>
+    <string-array name="server_type">
+		<item>WEBDAV</item>
+	</string-array>
+    <string-array name="chinese_mode">
+        <item>オフ</item>
+        <item>繁体字から簡体字へ</item>
+        <item>簡体字から繁体字へ</item>
+    </string-array>
+    <string-array name="click_image_way_title">
+        <item>既定の動作</item>
+        <item>画像をプレビュー</item>
+        <item>旧バージョン互換</item>
+        <item>タップを無効</item>
+        <item>ダブルタップで有効</item>
+    </string-array>
+    <string-array name="double_page_title">
+        <item>全体単ページ</item>
+        <item>全体見開き</item>
+        <item>横画面見開き</item>
+        <item>タブレット・横画面見開き</item>
+    </string-array>
+    <string-array name="read_tip">
+        <item>なし</item>
+        <item>書名</item>
+        <item>タイトル</item>
+        <item>時刻</item>
+        <item>バッテリー</item>
+        <item>バッテリー%</item>
+        <item>ページ数</item>
+        <item>進捗(%)</item>
+        <item>進捗(xx/yyy)</item>
+        <item>ページ数と進捗</item>
+        <item>時刻とバッテリー</item>
+        <item>時刻とバッテリー%</item>
+    </string-array>
+    <string-array name="rule_type">
+        <item>書籍ソース</item>
+        <item>購読ソース</item>
+        <item>置換ルール</item>
+    </string-array>
+    <string-array name="screen_time_out">
+        <item>既定</item>
+        <item>1分</item>
+        <item>5分</item>
+        <item>10分</item>
+        <item>常時点灯</item>
+    </string-array>
+    <string-array name="system_typefaces">
+        <item>システム既定フォント</item>
+        <item>システム明朝体</item>
+        <item>システム等幅フォント</item>
+    </string-array>
+    <string-array name="text_font_weight">
+        <item>通常</item>
+        <item>太字</item>
+        <item>細字</item>
+    </string-array>
+    <string-array name="tip_color">
+        <item>コンテンツに追従</item>
+        <item>カスタム</item>
+    </string-array>
+</resources>

@@ -49,10 +49,20 @@ internal const val UNDERLINE_MODE_DOUBLE_DASHED = 6
 internal const val DEFAULT_UNDERLINE_WIDTH = 1f
 internal const val MIN_UNDERLINE_WIDTH = 0f
 internal const val MAX_UNDERLINE_WIDTH = 10f
+
+/** A-1：翻页动画时长档夹取区间（ms）；下限防过快失帧，上限防拖沓。 */
+internal const val PAGE_ANIM_SPEED_MIN: Int = 150
+internal const val PAGE_ANIM_SPEED_MAX: Int = 600
 internal const val DEFAULT_UNDERLINE_DISTANCE = 4f
 internal const val MIN_UNDERLINE_DISTANCE = 0f
 internal const val MAX_UNDERLINE_DISTANCE = 30f
 private const val UNDERLINE_CONFIG_VERSION = 1
+
+/** 竖排阅读开关持久化键（SharedPreferences 字面量键；不挂 PreferKey 既有键族，避免老键族串味）。 */
+private const val PREF_VERTICAL_ENABLED = "readVerticalEnabled"
+
+/** 正文是否被用户显式改过字号的持久化键（SharedPreferences 字面量键；与竖排开关同键族，独立布尔，避免并入 Config JSON 后受备份口径影响）。 */
+private const val PREF_TEXT_SIZE_EXPLICIT_SET = "readTextSizeExplicitSet"
 
 internal fun underlineConfigReferencesChanged(
     previous: List<ReadBookConfig.Config>,
@@ -314,12 +324,10 @@ object ReadBookConfig {
     internal fun saveNow() {
         normalizeUnderlineConfig()
         GSON.toJson(configList).let {
-            FileUtils.delete(configFilePath)
-            FileUtils.createFileIfNotExist(configFilePath).writeText(it)
+            FileUtils.atomicWriteText(File(configFilePath), it)
         }
         GSON.toJson(shareConfig).let {
-            FileUtils.delete(shareConfigFilePath)
-            FileUtils.createFileIfNotExist(shareConfigFilePath).writeText(it)
+            FileUtils.atomicWriteText(File(shareConfigFilePath), it)
         }
     }
 
@@ -452,6 +460,29 @@ object ReadBookConfig {
     var hideNavigationBar = appCtx.getPrefBoolean(PreferKey.hideNavigationBar)
     var useZhLayout = appCtx.getPrefBoolean(PreferKey.useZhLayout)
 
+    /**
+     * 竖排阅读开关（X6 接线）：默认 false —— 横排为主路径。
+     * true 时阅读壳正文走竖排支线；竖排支线不可用时安全回退既有渲染路径，
+     * 并在阅读设置面给出可理解提示，不白屏、不错位。读写经 [PREF_VERTICAL_ENABLED] 落 SharedPreferences。
+     */
+    var verticalEnabled: Boolean
+        get() = appCtx.getPrefBoolean(PREF_VERTICAL_ENABLED, false)
+        set(value) {
+            appCtx.putPrefBoolean(PREF_VERTICAL_ENABLED, value)
+        }
+
+    /**
+     * 正文是否被用户在阅读面显式改过字号（默认 false）。
+     * 仅由用户字号滑杆 / 排版面板回调置 true；应用首次初始化、备份导入、预设布局回填与程序迁移均不置位。
+     * 消费口径：true 一律保留用户字号；false 时再按数值是否等于 legacy 基线判定，兼容旧安装已自定义用户。
+     * 读写经 [PREF_TEXT_SIZE_EXPLICIT_SET] 落 SharedPreferences，不并入 Config JSON 备份体。
+     */
+    var textSizeExplicitlySet: Boolean
+        get() = appCtx.getPrefBoolean(PREF_TEXT_SIZE_EXPLICIT_SET, false)
+        set(value) {
+            appCtx.putPrefBoolean(PREF_TEXT_SIZE_EXPLICIT_SET, value)
+        }
+
     val config get() = if (shareLayout) shareConfig else durConfig
 
     var bgAlpha: Int
@@ -464,6 +495,13 @@ object ReadBookConfig {
         get() = config.curPageAnim()
         set(@PageAnim.Anim value) {
             config.setCurPageAnim(value)
+        }
+
+    /** A-1：翻页动画时长档（ms）；默认对齐旧基线 300，夹取 150..600 防拖沓 / 防过快。 */
+    var pageAnimSpeed: Int
+        get() = config.pageAnimSpeed
+        set(value) {
+            config.pageAnimSpeed = value.coerceIn(PAGE_ANIM_SPEED_MIN, PAGE_ANIM_SPEED_MAX)
         }
 
     var textFont: String
@@ -924,6 +962,8 @@ object ReadBookConfig {
         private var textAccentColorEInk: String = "#000000",
         private var pageAnim: Int = 0,//翻页动画
         private var pageAnimEInk: Int = 4,
+        // A-1：翻页动画时长档（ms）；新档缺省 300，旧配置反序列化回落默认值，不破坏既有备份。
+        var pageAnimSpeed: Int = 300,
         var textFont: String = "",//字体
         var titleFont: String = "",//标题字体, 空值跟随正文字体
         var titleBold: Int = -1,//标题字重 -1:保持原有随正文变化的效果, 0:正常, 1:粗体, 2:细体
@@ -1264,6 +1304,7 @@ object ReadBookConfig {
             "textAccentColorIntEInk" to textAccentColorIntEInk,
             "pageAnim" to pageAnim,
             "pageAnimEInk" to pageAnimEInk,
+            "pageAnimSpeed" to pageAnimSpeed,
             "textFont" to textFont,
             "titleFont" to titleFont,
             "titleBold" to titleBold,

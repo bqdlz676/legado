@@ -1,0 +1,119 @@
+{
+ "id": "alexander_east",
+ "title": "亚历山大东征",
+ "era": "前334—前326",
+ "context": "马其顿亚历山大三世自佩拉出师，渡赫勒斯滂，横扫叙利亚走廊、两河流域与中亚，直至印度河畔，十年间打通欧亚大陆西段。",
+ "rounds": 30,
+ "dailyLi": 50,
+ "sides": [
+  { "id": "macedon", "name": "马其顿", "role": "OWN" },
+  { "id": "persia", "name": "波斯", "role": "ENEMY" }
+ ],
+ "route": [
+  {
+   "name": "佩拉（马其顿古都）",
+   "lat": 40.8025,
+   "lng": 22.5563,
+   "confidence": "high",
+   "basis": "希腊北部古都遗址"
+  },
+  {
+   "name": "赫勒斯滂（达达尼尔海峡）",
+   "lat": 40.0566,
+   "lng": 26.2381,
+   "confidence": "high",
+   "basis": "土耳其恰纳卡莱海峡；东征渡海入口"
+  },
+  {
+   "name": "大马士革",
+   "lat": 33.5138,
+   "lng": 36.2765,
+   "confidence": "high",
+   "basis": "叙利亚古城；叙利亚走廊节点"
+  },
+  {
+   "name": "巴比伦遗址（希拉近郊）",
+   "lat": 32.5406,
+   "lng": 44.4249,
+   "confidence": "outline",
+   "basis": "伊拉克巴比伦遗址；城址范围概位"
+  },
+  {
+   "name": "撒马尔罕",
+   "lat": 39.6542,
+   "lng": 66.9759,
+   "confidence": "high",
+   "basis": "乌兹别克斯坦古城；粟特枢纽"
+  },
+  {
+   "name": "印度河 / 海达斯佩斯河畔（杰赫勒姆一带）",
+   "lat": 32.9333,
+   "lng": 73.7333,
+   "confidence": "outline",
+   "basis": "巴基斯坦境内；古战场具体河段概位"
+  }
+ ],
+ "armies": [
+  {
+   "id": "companion_cavalry",
+   "name": "伙伴骑兵",
+   "side": "macedon",
+   "strength": 5,
+   "type": "elite",
+   "lat": 40.8025,
+   "lng": 22.5563
+  },
+  {
+   "id": "macedon_phalanx",
+   "name": "马其顿步兵方阵",
+   "side": "macedon",
+   "strength": 4,
+   "type": "regular",
+   "lat": 40.8025,
+   "lng": 22.5563
+  },
+  {
+   "id": "league_infantry",
+   "name": "希腊盟军步兵",
+   "side": "macedon",
+   "strength": 2,
+   "type": "auxiliary",
+   "lat": 40.0566,
+   "lng": 26.2381
+  },
+  {
+   "id": "persian_guard",
+   "name": "波斯近卫骑兵",
+   "side": "persia",
+   "strength": 3,
+   "type": "regular",
+   "lat": 32.5406,
+   "lng": 44.4249
+  },
+  {
+   "id": "persian_satrap",
+   "name": "波斯行省步兵",
+   "side": "persia",
+   "strength": 2,
+   "type": "regular",
+   "lat": 33.5138,
+   "lng": 36.2765
+  },
+  {
+   "id": "bactrian_cavalry",
+   "name": "巴克特里亚骑兵",
+   "side": "persia",
+   "strength": 2,
+   "type": "regular",
+   "lat": 39.6542,
+   "lng": 66.9759
+  }
+ ],
+ "victory": { "side": "macedon" },
+ "disclaimer": null,
+ "counterfactual": false,
+ "_notes": [
+  "坐标来自公开地理事实，概位非测绘；outline 条目为古遗址 / 河段概位，非古迹复原坐标。",
+  "兵力为推演相对值，非史实兵力记录。"
+ ]
+}

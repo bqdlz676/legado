@@ -14,7 +14,6 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import io.legado.app.R
-import io.legado.app.data.entities.TxtTocRule
 import io.legado.app.ui.widget.dialog.CodeDialog
 import io.legado.app.utils.GSON
 import io.legado.app.utils.showDialogFragment

@@ -39,12 +39,14 @@ class Issue1046ReadTitleAdditionTest {
         val readMenu = source("app/src/main/java/io/legado/app/ui/book/read/ReadMenu.kt")
 
         assertTrue(moreConfig.contains("PreferKey.showReadTitleChapterNameOnly"))
-        assertTrue(readMenu.contains("tvChapterUrl.alpha = if (chapterNameOnly && hasChapterUrl) 0f else 1f"))
-        assertTrue(readMenu.contains("titleBarAddition.doOnLayout"))
-        assertTrue(readMenu.contains("tvChapterName.translationY"))
-        assertTrue(readMenu.contains("R.id.tv_source_action, ConstraintSet.BOTTOM"))
-        assertTrue(readMenu.contains("val bottomTarget = if (tvChapterUrl.isGone)"))
-        assertTrue(readMenu.contains("tvChapterName.setOnClickListener(chapterViewClickListener)"))
+        // 旧壳 tvChapterUrl.alpha / ConstraintSet / doOnLayout 布局口径已迁 Compose：
+        // 开关收起章节 URL 按钮，章节名点击与书源动作仍在顶栏行保留（锚点为新 ReadMenu.kt 实际字面量）。
+        assertTrue(readMenu.contains("if (!chapterNameOnly) {"))
+        assertTrue(readMenu.contains("verticalAlignment = Alignment.CenterVertically"))
+        assertTrue(readMenu.contains("text = chapterTitle"))
+        assertTrue(readMenu.contains("chapterUrlText?.let { url ->"))
+        assertTrue(readMenu.contains("InkIconButton(onClick = { onClickChapterUrl() })"))
+        assertTrue(readMenu.contains("onClick = { onClickSourceAction() }"))
     }
 
     @Test

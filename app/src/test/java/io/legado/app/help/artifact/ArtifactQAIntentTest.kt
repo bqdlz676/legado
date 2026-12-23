@@ -4,7 +4,6 @@ import io.legado.app.help.artifact.ArtifactQAIntent.QAResult
 import io.legado.app.help.artifact.ArtifactQAIntent.QAIntent
 import io.legado.app.help.artifact.ArtifactQAIntent.QAIntentType
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertInstanceOf
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,6 +18,16 @@ import org.junit.Test
  * UI 均不在本测试范围，既有文件一律未改。
  */
 class ArtifactQAIntentTest {
+
+    /**
+     * JUnit 4.13.2 的 [org.junit.Assert] 未提供 assertInstanceOf；本私有封装保持「类型断言 + 回传实例」
+     * 语义，等价 JUnit5 `Assertions.assertInstanceOf`；调用点签名与原写法一致。
+     */
+    private fun <T> assertInstanceOf(expected: Class<T>, actual: Any?): T {
+        org.junit.Assert.assertTrue(expected.isInstance(actual))
+        @Suppress("UNCHECKED_CAST")
+        return actual as T
+    }
 
     /** 名物快照夹具：剑 / 戟为对比双实体，璧为未提及占位。 */
     private val artifacts = listOf("剑", "戟", "璧")

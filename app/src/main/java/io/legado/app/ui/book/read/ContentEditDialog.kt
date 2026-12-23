@@ -6,16 +6,24 @@ import android.os.Bundle
 import android.text.NoCopySpan
 import android.text.Spanned
 import android.text.style.BackgroundColorSpan
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.inputmethod.EditorInfo
 import android.widget.SeekBar
 import androidx.appcompat.app.AlertDialog
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.core.widget.doOnTextChanged
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.MutableLiveData
@@ -35,6 +43,8 @@ import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.theme.primaryColor
 import io.legado.app.model.ReadBook
 import io.legado.app.model.webBook.WebBook
+import io.legado.app.ui.components.InkBottomSheet
+import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.utils.ColorUtils
 import io.legado.app.utils.applyTint
 import io.legado.app.utils.hideSoftInput
@@ -43,7 +53,6 @@ import io.legado.app.utils.putPrefBoolean
 import io.legado.app.utils.sendToClip
 import io.legado.app.utils.setLayout
 import io.legado.app.utils.showSoftInput
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 import kotlinx.coroutines.Dispatchers.Default
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.Dispatchers.Main
@@ -152,7 +161,7 @@ class ContentEditDialog : BaseDialogFragment(R.layout.dialog_content_edit) {
         }
     }
 
-    val binding by viewBinding(DialogContentEditBinding::bind)
+    internal lateinit var binding: DialogContentEditBinding
     val viewModel by viewModels<ContentEditViewModel>()
     private var editTitleDialog: AlertDialog? = null
     private var searchJob: Job? = null
@@ -173,6 +182,30 @@ class ContentEditDialog : BaseDialogFragment(R.layout.dialog_content_edit) {
             chapterIndex = arguments?.getInt(ARG_CHAPTER_INDEX) ?: 0,
             chapterPos = arguments?.getInt(ARG_CHAPTER_POS) ?: 0,
         )
+    }
+
+    /** 壳内三态：章节加载中 LOADING；正文为空 EMPTY；常态 DEFAULT；失败走既有 toast 兜底。 */
+    private var sheetState by mutableStateOf(ComponentVisualState.DEFAULT)
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        val oldRoot = inflater.inflate(R.layout.dialog_content_edit, null)
+        binding = DialogContentEditBinding.bind(oldRoot)
+        return ComposeView(requireContext()).apply {
+            setContent {
+                InkBottomSheet(
+                    visible = true,
+                    onDismiss = { dismissAllowingStateLoss() },
+                    state = sheetState,
+                    title = "",
+                ) {
+                    AndroidView(factory = { oldRoot }, modifier = Modifier.fillMaxWidth())
+                }
+            }
+        }
     }
 
     override fun onStart() {
@@ -214,14 +247,17 @@ class ContentEditDialog : BaseDialogFragment(R.layout.dialog_content_edit) {
             }
         }
         viewModel.loadStateLiveData.observe(owner) {
-            if (it) {
+            sheetState = if (it) {
                 binding.rlLoading.visible()
+                ComponentVisualState.LOADING
             } else {
                 binding.rlLoading.gone()
+                ComponentVisualState.DEFAULT
             }
         }
         viewModel.contentLiveData.observe(owner) { content ->
             if (!renderDraft(content) || editingDraft) return@observe
+            sheetState = if (content.isNullOrBlank()) ComponentVisualState.EMPTY else ComponentVisualState.DEFAULT
             scheduleSearch(scrollToMatch = false)
             contentView.post {
                 if (!owner.lifecycle.currentState.isAtLeast(Lifecycle.State.CREATED)) {

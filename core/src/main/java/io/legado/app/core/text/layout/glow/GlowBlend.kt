@@ -31,9 +31,6 @@ data class GlowContribution(
  */
 object GlowBlend {
 
-    /** falloff 安全区间下限：再小外层权重瞬间归零，塔只剩紧光一层。 */
-    private const val FALLOFF_MIN: Double = 0.1
-
     /** falloff 安全区间上限：再大各级权重拉平，远近光晕分不出层。 */
     private const val FALLOFF_MAX: Double = 0.9
 

@@ -1,4 +1,6 @@
 package io.legado.app.ui.book.read.ink
+import org.junit.experimental.categories.Category
+import io.legado.app.SlowBenchTest
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,6 +17,7 @@ import kotlin.math.sin
  * 注意：这是纯计算路径的预算基线；Compose 重组 / 真实绘制 / 触摸派发 / 内存峰值
  * 仍需真机复测，未在本机跑过的项在交付说明中标「未验证」。
  */
+@Category(SlowBenchTest::class)
 class InkPerfBenchmarkTest {
 
     @Test

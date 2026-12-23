@@ -1,46 +1,164 @@
-name: Build & verify APKs
+name: Build & verify debug APK
 description: >-
-  出包与实证断言：assembleDebug/assembleRelease → 列产物 → 从 APK 二进制读 versionCode
-  与 .versioncode 比对 → 上传 debug/release 产物。分片模式与 baseline 模式共用此 composite，
-  避免出包步骤在两个 job 里各抄一份导致漂移。
+  【debug-only 复合动作】只跑 assembleDebug：预检 → 编 debug → 就地体检（in-place forensics）
+  → 上传 debug 产物 → 列产物 → 从 APK 二进制读 versionCode 与 .versioncode 比对。
+  release 段已拆到独立 composite build-apks-release 与独立 job（build-release），
+  本动作不再包含任何 release 构建/上传步骤，release 失败不会回流污染 debug 交付。
 runs:
   using: composite
   steps:
+    # 预检快照：Gradle 启动前先落一份环境/资源证据。上一轮卡死（run 48104372834）整段 60 分钟
+    # 没有任何可读日志，job 被超时杀掉后日志 blob 未固化（BlobNotFound），无法定位卡在哪个阶段。
+    # 本步在调用 gradlew 之前执行，即使后续 Gradle 静默挂起，也能从本步产物判断是环境/资源问题
+    # 还是 Gradle 内部阶段问题。不使用 continue-on-error：预检失败即如实红。
+    - name: Build environment snapshot (pre-flight)
+      run: |
+        set -euo pipefail
+        echo "## Build env snapshot"
+        echo "HEAD=$(git rev-parse HEAD 2>/dev/null || echo unknown)"
+        echo "JAVA_HOME=${JAVA_HOME:-}"
+        java -version 2>&1 | head -3
+        echo "ANDROID_HOME=${ANDROID_HOME:-}"
+        ls -d "${ANDROID_HOME}"/build-tools/*/ 2>/dev/null || true
+        free -h || true
+        df -h . || true
+        echo "--- gradle wrapper version ---"
+        ./gradlew --version 2>&1 | head -20
+      shell: bash
+
     - name: Build debug APK
-      run: ./gradlew assembleDebug --no-daemon --stacktrace
+      # pipefail + tee：Gradle 失败码必须如实向上传播，不能被 tee 吞成 0；--console=plain
+      # 关闭进度条刷新，避免进度条把日志缓冲住、长时间不落行；--build-cache 与 verify 车道对齐。
+      run: |
+        set -euo pipefail
+        # 2026-12-09 patch80：与前两轮"KSP 后冻结 50 分钟"取证对齐——
+        # 1) 打开 --info：确认卡住的是 :app:compileAppDebugKotlin 本身还是它在等锁/等缓存；
+        # 2) Kotlin daemon 堆显式收敛到 3g 并限 workers，避免与 Gradle 侧抢内存；
+        # 3) --offline=false 保持联网解析不变。
+        # 2026-12-09 第四轮实证（run 48145540095，KSP1 开关无效）：宿主机 15Gi 内存被两个 JVM
+        # 吃满（11Gi used、swap 1.4Gi），Gradle daemon 到 jcmd attach 都 10.5s 无响应，GC 线程
+        # 各烧 21s CPU —— 是内存/并行度导致的抖动停滞，不是死锁。verify 车道编同一份源码只要
+        # 7 分钟，差别在包车道还要并排编 :screenshot/:core/:modules 并做 dex。
+        # 处置：串行化并行编译（--max-workers=2 + 关 org.gradle.parallel），并把 Kotlin daemon
+        # 恢复默认 5g（上一轮压到 3g 后停滞点反而前移到 KSP 任务内部）。
+        # 2026-12-13 dex OOM 止血（实证 run 49115927118 / job 151087180020）：debug 段沿用
+        # gradle.properties 的 -Xmx2g，:app:dexBuilderAppDebug 直接 java.lang.OutOfMemoryError:
+        # GC overhead limit exceeded（R8 在 2g 堆上对整包做 dex 时堆被打满）。release 复合动作
+        # 早已用 6g 独堆躲开同一坑，debug 此前是「2g 刚好够用的边界」，多头并行度一波动就翻车。
+        # 处置：命令行显式抬到 4g（与 release 同口径只改堆、不改并行度/不降任务），
+        # --max-workers=2 与 parallel=false 原样保留；runner 16Gi，Kotlin daemon 5g + 本 build 4g 仍有余量。
+        ./gradlew :app:assembleDebug --no-daemon --build-cache --console=plain --stacktrace \
+          -Dorg.gradle.jvmargs="-XX:+UseParallelGC -Xmx4g -XX:MaxMetaspaceSize=1g" \
+          --max-workers=2 -Dorg.gradle.parallel=false --info \
+          2>&1 | tee gradle-assemble-debug.log
       shell: bash
 
-    - name: Build release APK
-      run: ./gradlew assembleRelease --no-daemon --stacktrace
+    # 2026-12-09 patch115 就地体检 + 体积诊断：debug 出包成功后、上传前，在 runner 本地把产物
+    # 元数据打全。目的是"不下载 2.8GB 也能验收 APK"：debug 包全量打包 assets 后实测
+    # 2,883,175,153 字节（2.88GB），从 artifact 拉回本地验收代价过高；本步只把 size / sha256 /
+    # badging / 条目统计与 TOP10 条目直接 echo 进 job 日志，runner 上秒级完成，且不落 artifact，
+    # 避免产物体积再涨。
+    # 体积事实：app/src/main/assets 5,995,226,877 字节（5.7GB，本仓库 6.3GB 几乎全是 assets）
+    # → debug APK 2,883,175,153 字节（2.88GB）。本步只出诊断数据，不做裁剪（分 ABI / 剔除
+    # 超大资产是后续 patch 的事）。
+    - name: Inspect debug APK (in-place forensics)
+      run: |
+        set -euo pipefail
+        echo "## Inspect debug APK (in-place forensics; log-only, no artifact)"
+        mapfile -t APKS < <(find app/build/outputs/apk -path "*/debug/*.apk" -type f | sort)
+        if [ "${#APKS[@]}" -eq 0 ]; then
+          echo "::warning::no debug APK matched app/build/outputs/apk/**/debug/*.apk"
+        fi
+        # aapt2 取法与 "Assert APK versionCode matches .versioncode" 步骤一致：
+        # 按版本号取最新一份 build-tools 下的 aapt2。
+        AAPT="$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
+        for apk in "${APKS[@]}"; do
+          echo "=== $apk ==="
+          ls -l "$apk"
+          sha256sum "$apk"
+          echo "--- badging (package / versionCode / versionName / sdkVersion / targetSdkVersion) ---"
+          "$AAPT" dump badging "$apk" 2>/dev/null | grep -E "^(package|sdkVersion|targetSdkVersion):" || true
+          echo "--- unzip listing ---"
+          unzip -l "$apk" | tee /tmp/apk-inspect.lst
+          TOTAL="$(tail -1 /tmp/apk-inspect.lst | awk '{print $2}')"
+          DEX="$(grep -cE '\.dex$' /tmp/apk-inspect.lst || true)"
+          ASSETS="$(grep -cE ' assets/' /tmp/apk-inspect.lst || true)"
+          echo "summary: entries=$TOTAL dex=$DEX assets_entries=$ASSETS"
+          echo "--- TOP 10 entries by size ---"
+          # SIGPIPE 防护（2026-12-09 patch124）：sort 输出先落临时文件再 head，避免 head 提前
+          # 关管道让 sort 吃 SIGPIPE(141)、在 pipefail 下把本取证步误判红。本步是 log-only
+          # 诊断，不放宽任何判据；版本号断言在独立的 Assert 步。
+          awk 'NR>3 && $1 ~ /^[0-9]+$/ && $4 != "" {print $1" "$4}' /tmp/apk-inspect.lst | sort -rn > /tmp/apk-top10.txt
+          head -10 /tmp/apk-top10.txt
+        done
+        echo "## Source assets volume diagnosis (>200MB files TOP 10)"
+        du -sh app/src/main/assets 2>/dev/null || true
+        find app/src/main/assets -type f -size +200M -printf '%s %p\n' 2>/dev/null | sort -rn > /tmp/big-assets.txt
+        head -10 /tmp/big-assets.txt
       shell: bash
 
-    - name: List APK outputs
-      run: find app/build/outputs/apk -name "*.apk" -type f
+    # 2026-12-09 R6 实证（run 48178953122）：debug 段已打通，`BUILD SUCCESSFUL in 12m49s`
+    # （154 任务，app 链路 ksp→compile→dex→package→assemble 全走完，versionCode 38000 正确）。
+    # debug 一成功就落 artifact；方案 A 下 release 是另一个 job，本动作内不存在 release 失败回灌路径。
+    - name: Upload debug APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: luowen-debug-apk
+        path: app/build/outputs/apk/**/debug/*.apk
+        if-no-files-found: error
+
+    - name: List debug APK outputs
+      run: find app/build/outputs/apk -path '*/debug/*' -name "*.apk" -type f
       shell: bash
 
     # 实证断言：直接从产出的 APK 二进制里读 versionCode，与 .versioncode 比对；
     # 光看 gradle 读文件不算验证，只有包里的号对上，才证明"能覆盖安装"这条路真的通了。
-    - name: Assert APK versionCode matches .versioncode
+    # 本动作只断言 debug 产物；release 产物的同口径断言在 build-apks-release 复合动作内。
+    - name: Assert debug APK versionCode matches .versioncode
       run: |
         VC="$(tr -d '[:space:]' < .versioncode)"
         AAPT="$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
-        for apk in $(find app/build/outputs/apk -name "*.apk" -type f); do
+        for apk in $(find app/build/outputs/apk -path '*/debug/*' -name "*.apk" -type f); do
           GOT="$("$AAPT" dump badging "$apk" 2>/dev/null | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" | head -1)"
           echo "$apk -> versionCode=$GOT (期望 $VC)"
           [ "$GOT" = "$VC" ] || { echo "::error::$apk versionCode=$GOT 与 .versioncode=$VC 不一致"; exit 1; }
         done
       shell: bash
 
-    - name: Upload debug APK
-      uses: actions/upload-artifact@v4
-      with:
-        name: legado-debug-apk
-        path: app/build/outputs/apk/**/debug/*.apk
-        if-no-files-found: error
+    # 2026-12-09 patch73 快照：出包段被超时/cancelled 杀掉时，failure() 不触发，日志 artifact 整段丢失
+    # （run 48120479200 实证：零 artifact、无法判断卡在哪个 Gradle 阶段）。先在失败/取消时回捞
+    # Gradle/Kotlin daemon 线程栈，再统一 always() 上传，不掩盖 APK 构建失败（APK 上传仍 error-gated）。
+    - name: Capture Gradle/Kotlin daemon stacks on failure
+      if: failure() || cancelled()
+      run: |
+        set +e
+        echo "## JVM daemons (jps -l)" > gradle-daemon-threads.txt
+        JPS="${JAVA_HOME}/bin/jps"; [ -x "$JPS" ] || JPS="$(command -v jps)"
+        JSTACK="${JAVA_HOME}/bin/jstack"; [ -x "$JSTACK" ] || JSTACK="$(command -v jstack)"
+        "$JPS" -l 2>/dev/null >> gradle-daemon-threads.txt
+        # 2026-12-09 patch80：旧写法 "$("$JPS" -q)" 把多行 PID 当成一个词，jstack 收不到合法
+        # PID，两轮栈文件都是空的（248 字节）。改为 mapfile 按行读取，并补 jcmd Thread.print 兜底。
+        mapfile -t PIDS < <("$JPS" -q 2>/dev/null | tr -d '\r')
+        for pid in "${PIDS[@]}"; do
+          [ -n "$pid" ] || continue
+          echo "----- stack pid=$pid -----" >> gradle-daemon-threads.txt
+          "$JSTACK" "$pid" >> gradle-daemon-threads.txt 2>&1 || true
+          if ! grep -q "Full thread dump" <(tail -80 gradle-daemon-threads.txt); then
+            "${JAVA_HOME}/bin/jcmd" "$pid" Thread.print >> gradle-daemon-threads.txt 2>&1 || true
+          fi
+        done
+        free -h >> gradle-daemon-threads.txt 2>&1 || true
+      shell: bash
 
-    - name: Upload release APK
+    # 回捞 Gradle 日志与 daemon 栈：always() 覆盖 success / failure / cancelled / 超时，
+    # 保证下一轮能定位挂起阶段；APK 产物上传仍保持 if-no-files-found: error，不用日志步掩盖构建失败。
+    - name: Upload Gradle build logs and daemon stacks
+      if: always()
       uses: actions/upload-artifact@v4
       with:
-        name: legado-release-apk
-        path: app/build/outputs/apk/**/release/*.apk
-        if-no-files-found: error
+        name: apk-build-gradle-logs
+        path: |
+          gradle-assemble-debug.log
+          gradle-assemble-release.log
+          gradle-daemon-threads.txt
+        if-no-files-found: warn

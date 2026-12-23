@@ -10,6 +10,7 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import io.legado.app.constant.AppLog
 import splitties.init.appCtx
 import java.io.File
 
@@ -48,11 +49,11 @@ fun Context.getSharedPreferences(
             }
         }
     } catch (e: NoSuchFieldException) {
-        e.printOnDebug()
+        AppLog.putDebug("反射 mPreferencesDir 字段失败，返回 null\n${e.localizedMessage}", e)
     } catch (e: IllegalArgumentException) {
-        e.printOnDebug()
+        AppLog.putDebug("反射取值/设值非法参数，返回 null\n${e.localizedMessage}", e)
     } catch (e: IllegalAccessException) {
-        e.printOnDebug()
+        AppLog.putDebug("反射访问受限，返回 null\n${e.localizedMessage}", e)
     }
     return null
 }

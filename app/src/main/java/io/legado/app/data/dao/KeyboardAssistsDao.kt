@@ -34,4 +34,11 @@ interface KeyboardAssistsDao {
     @Query("delete from keyboardAssists")
     suspend fun deleteAll()
 
+    // 键盘辅助整体替换：清空与插入包在同一事务内，插入失败不会留下整表清空的状态。
+    @Transaction
+    suspend fun replaceAll(items: List<KeyboardAssist>) {
+        deleteAll()
+        insert(*items.toTypedArray())
+    }
+
 }

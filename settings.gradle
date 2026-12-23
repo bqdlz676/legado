@@ -1,10 +1,15 @@
 pluginManagement {
     buildscript {
         repositories {
-            mavenCentral()
+            // 2026-12-11 出包线 patch234（合并了 bc-1210 上 2026-12-10 的 aliyun 镜像改动，见 dependencyResolutionManagement）：
+            // 那个改动只覆盖"模块依赖"，**没有**覆盖 pluginManagement 的 classpath，所以 r8 仍从 Maven Central 取。
+            // 实测：r8-9.1.29.pom 在 Google r8-releases = 200，在 Maven Central = 429/404；
+            // 而 Gradle 遇 429 直接中断、不换仓库 → 任何没命中缓存的新提交都会整包失败。
+            // 故此处单独把 r8-releases 提到 mavenCentral 前（mavenCentral 保留兜其它 buildscript 依赖）。
             maven {
                 url = uri("https://storage.googleapis.com/r8-releases/raw")
             }
+            mavenCentral()
         }
         dependencies {
             // Kotlin 2.4 metadata requires R8 9.1.29 or newer.
@@ -40,6 +45,11 @@ dependencyResolutionManagement {
                 includeModule("org.htmlunit", "htmlunit-core-js")
             }
         }
+        // 官方源优先（2026-12-15 改序）：原先 aliyun 置顶，aliyun 一 502 就被 Gradle 判「仓库已禁用」，
+        // 整条 appDebugCompileClasspath 解析随之失败——实测 wip/zr-icons2、zr-icons3、zr-fb2、zr-night2、zr-layers
+        // 五支分支连跑多轮全红在 `Could not GET ...aliyun... 502`，代码一行没错。Central 放首位后，
+        // aliyun 只作 429 兜底：它挂了也只是 fallback 少一条，不会把整个解析带崩。
+        mavenCentral()
         //原仓库
         google {
             content {
@@ -54,7 +64,10 @@ dependencyResolutionManagement {
                 includeGroupByRegex("com\\.github.*")
             }
         }
-        mavenCentral()
+        // 兜底：Central 429 / 限流时改走国内代理（顺序已在上面说明，别再置顶）。
+        maven {
+            url = uri("https://maven.aliyun.com/repository/public")
+        }
 
         //镜像仓库,无法连接源仓库自行启用镜像仓库,不要提交修改
         //maven { url "https://maven-central-asia.storage-download.googleapis.com/maven2/" }
@@ -63,7 +76,7 @@ dependencyResolutionManagement {
         //maven { url 'https://repo.huaweicloud.com/repository/maven/' }
     }
 }
-rootProject.name = 'legado'
+rootProject.name = 'luowen'
 
 include ':app'
 // 功能内核骨架（2026-11-30）：零平台 import 的纯 JVM 功能包，外部使用者一行依赖接入。

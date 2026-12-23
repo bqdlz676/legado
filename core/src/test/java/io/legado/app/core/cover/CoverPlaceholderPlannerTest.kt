@@ -127,7 +127,7 @@ class CoverPlaceholderPlannerTest {
     /** 三十字超长书名：占位只取前 2 字，不溢出第三字。 */
     @Test
     fun overlongTitleIsCappedAtTwoGlyphs() {
-        val longTitle = "床前明月光疑是地上霜举头望明月低头思故乡春晓不觉眠"
+        val longTitle = "床前明月光疑是地上霜举头望明月低头思故乡春晓不觉眠处处闻啼鸟"
         assertTrue(longTitle.length >= 30)
         val result = decided(plan(longTitle))
         assertEquals(2, result.glyph.codePointCount(0, result.glyph.length))

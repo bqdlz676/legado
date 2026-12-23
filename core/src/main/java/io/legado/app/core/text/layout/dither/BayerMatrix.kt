@@ -37,7 +37,7 @@ object BayerMatrix {
 
         // 递推：B(k+1) = [[4B, 4B+2], [4B+3, 4B+1]]，元素随阶数整体乘 4 抬高位。
         var current: List<List<Int>> = listOf(listOf(0))
-        repeat(eff - 1) {
+        repeat(eff) {
             val k = current.size
             val next = List(k * 2) { IntArray(k * 2) }
             for (y in 0 until k) {

@@ -342,8 +342,8 @@ interface CampaignModeArbiter {
             }
 
             val polar = a.coord is GeoCoord.LatLng && b.coord is GeoCoord.LatLng &&
-                (kotlin.math.abs((a.coord as GeoCoord.LatLng).latDeg) > POLAR_LAT_DEG ||
-                    kotlin.math.abs((b.coord as GeoCoord.LatLng).latDeg) > POLAR_LAT_DEG)
+                (kotlin.math.abs(a.coord.latDeg) > POLAR_LAT_DEG ||
+                    kotlin.math.abs(b.coord.latDeg) > POLAR_LAT_DEG)
             if (polar) {
                 return SegmentClass.Resolved(
                     RouteSegment(

@@ -56,12 +56,12 @@ class FrostedBlurSpecTest {
 
     @Test
     fun `radius converts dp to pixel by density and shrinks on buffer`() {
-        // dp→px：18.0dp × 密度 2.0 = 36.0px；1/2 降采样后缓冲层等效半径 18.0px。
-        val resolved = requireSpecified(plan(radiusDp = 18.0, density = 2.0))
-        assertEquals("全分辨率半径像素", 36.0, resolved.spec.radiusPx, 1e-9)
-        assertEquals("缓冲层等效半径像素", 18.0, resolved.spec.shrunkenRadiusPx, 1e-9)
+        // dp→px：10.0dp × 密度 2.0 = 20.0px（≤ 可分离上界 24px，落全量口径）；1/2 降采样后缓冲层等效半径 10.0px。
+        val resolved = requireSpecified(plan(radiusDp = 10.0, density = 2.0))
+        assertEquals("全分辨率半径像素", 20.0, resolved.spec.radiusPx, 1e-9)
+        assertEquals("缓冲层等效半径像素", 10.0, resolved.spec.shrunkenRadiusPx, 1e-9)
         assertEquals("换算函数与快照口径一致",
-            36.0, FrostedBlurSpecContract.Contract.toPx(18.0, 2.0), 1e-9)
+            20.0, FrostedBlurSpecContract.Contract.toPx(10.0, 2.0), 1e-9)
     }
 
     @Test

@@ -33,11 +33,12 @@ private fun BookSource.getExploreKindsKey(): String {
 }
 
 private fun BookSourcePart.getExploreKindsKey(): String {
-    return getBookSource()!!.getExploreKindsKey()
+    // 源可能已从库中删除导致回查为空；空时用自身 url 兜底出稳定 key，不做强取崩溃。
+    return getBookSource()?.getExploreKindsKey() ?: MD5Utils.md5Encode(bookSourceUrl)
 }
 
 suspend fun BookSourcePart.exploreKinds(): List<ExploreKind> {
-    return getBookSource()!!.exploreKinds()
+    return getBookSource()?.exploreKinds() ?: emptyList()
 }
 
 suspend fun BookSource.exploreKinds(): List<ExploreKind> {

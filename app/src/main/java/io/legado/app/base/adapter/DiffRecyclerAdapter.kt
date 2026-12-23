@@ -13,10 +13,13 @@ import splitties.views.onLongClick
 
 /**
  * Created by Invincible on 2017/12/15.
+ *
+ * 过渡口径：界面皮全量重写后，列表统一迁往 LazyColumn；本基类与 [ComposeViewHolder]
+ * 随最后一个旧列表退役删除，不长期保留双轨。Compose 行通道见 [getItemKind] / [composeContent]。
  */
 @Suppress("unused", "MemberVisibilityCanBePrivate")
 abstract class DiffRecyclerAdapter<ITEM, VB : ViewBinding>(protected val context: Context) :
-    RecyclerView.Adapter<ItemViewHolder>() {
+    RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     val inflater: LayoutInflater = LayoutInflater.from(context)
 
@@ -36,8 +39,8 @@ abstract class DiffRecyclerAdapter<ITEM, VB : ViewBinding>(protected val context
         }
     }
 
-    private var itemClickListener: ((holder: ItemViewHolder, item: ITEM) -> Unit)? = null
-    private var itemLongClickListener: ((holder: ItemViewHolder, item: ITEM) -> Boolean)? = null
+    private var itemClickListener: ((holder: RecyclerView.ViewHolder, item: ITEM) -> Unit)? = null
+    private var itemLongClickListener: ((holder: RecyclerView.ViewHolder, item: ITEM) -> Boolean)? = null
 
     private var layoutManager: RecyclerView.LayoutManager? = null
     private var layoutState: Parcelable? = null
@@ -49,11 +52,11 @@ abstract class DiffRecyclerAdapter<ITEM, VB : ViewBinding>(protected val context
 
     open val keepScrollPosition = false
 
-    fun setOnItemClickListener(listener: (holder: ItemViewHolder, item: ITEM) -> Unit) {
+    fun setOnItemClickListener(listener: (holder: RecyclerView.ViewHolder, item: ITEM) -> Unit) {
         itemClickListener = listener
     }
 
-    fun setOnItemLongClickListener(listener: (holder: ItemViewHolder, item: ITEM) -> Boolean) {
+    fun setOnItemLongClickListener(listener: (holder: RecyclerView.ViewHolder, item: ITEM) -> Boolean) {
         itemLongClickListener = listener
     }
 
@@ -114,17 +117,30 @@ abstract class DiffRecyclerAdapter<ITEM, VB : ViewBinding>(protected val context
 
     final override fun getItemCount() = getItems().size
 
+    /**
+     * 声明该 item 的行载体。默认 [ItemKind.BINDING]，保持旧适配器行为不变；
+     * 纯 Compose 列表子类覆写为 [ItemKind.COMPOSE]。
+     */
+    protected open fun getItemKind(item: ITEM, position: Int): ItemKind = ItemKind.BINDING
+
     final override fun getItemViewType(position: Int): Int {
-        return 0
+        val item = getItem(position) ?: return VIEW_TYPE_BINDING
+        return when (getItemKind(item, position)) {
+            ItemKind.BINDING -> VIEW_TYPE_BINDING
+            ItemKind.COMPOSE -> VIEW_TYPE_COMPOSE
+        }
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ItemViewHolder {
-        return ItemViewHolder(getViewBinding(parent))
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        return when (viewType) {
+            VIEW_TYPE_COMPOSE -> ComposeViewHolder(parent)
+            else -> ItemViewHolder(getViewBinding(parent))
+        }
     }
 
     protected abstract fun getViewBinding(parent: ViewGroup): VB
 
-    final override fun onBindViewHolder(holder: ItemViewHolder, position: Int) {}
+    final override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {}
 
     open fun onCurrentListChanged() {
         //可继承
@@ -132,18 +148,22 @@ abstract class DiffRecyclerAdapter<ITEM, VB : ViewBinding>(protected val context
 
     @Suppress("UNCHECKED_CAST")
     final override fun onBindViewHolder(
-        holder: ItemViewHolder,
+        holder: RecyclerView.ViewHolder,
         position: Int,
         payloads: MutableList<Any>
     ) {
-        registerListener(holder, (holder.binding as VB))
-        registerItemListener(holder)
-        getItem(holder.layoutPosition)?.let {
-            convert(holder, holder.binding, it, payloads)
+        val item = getItem(holder.layoutPosition) ?: return
+        when (holder) {
+            is ComposeViewHolder -> composeContent(holder, item)
+            is ItemViewHolder -> {
+                registerListener(holder, holder.binding as VB)
+                registerItemListener(holder)
+                convert(holder, holder.binding, item, payloads)
+            }
         }
     }
 
-    private fun registerItemListener(holder: ItemViewHolder) {
+    private fun registerItemListener(holder: RecyclerView.ViewHolder) {
         if (itemClickListener != null) {
             holder.itemView.setOnClickListener {
                 getItem(holder.layoutPosition)?.let {
@@ -161,9 +181,15 @@ abstract class DiffRecyclerAdapter<ITEM, VB : ViewBinding>(protected val context
         }
     }
 
-    override fun onViewAttachedToWindow(holder: ItemViewHolder) {
+    override fun onViewAttachedToWindow(holder: RecyclerView.ViewHolder) {
         super.onViewAttachedToWindow(holder)
         addAnimation(holder)
+    }
+
+    override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
+        super.onViewRecycled(holder)
+        // Compose 通道回收时释放组合，打断 Composition 对 item 闭包的引用；旧通道不受影响。
+        if (holder is ComposeViewHolder) holder.release()
     }
 
     override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
@@ -179,7 +205,7 @@ abstract class DiffRecyclerAdapter<ITEM, VB : ViewBinding>(protected val context
         }
     }
 
-    private fun addAnimation(holder: ItemViewHolder) {
+    private fun addAnimation(holder: RecyclerView.ViewHolder) {
         itemAnimation?.let {
             if (it.itemAnimEnabled) {
                 if (!it.itemAnimFirstOnly || holder.layoutPosition > it.itemAnimStartPosition) {
@@ -190,7 +216,7 @@ abstract class DiffRecyclerAdapter<ITEM, VB : ViewBinding>(protected val context
         }
     }
 
-    protected open fun startAnimation(holder: ItemViewHolder, item: ItemAnimation) {
+    protected open fun startAnimation(holder: RecyclerView.ViewHolder, item: ItemAnimation) {
         item.itemAnimation?.let {
             for (anim in it.getAnimators(holder.itemView)) {
                 anim.setDuration(item.itemAnimDuration).start()
@@ -215,4 +241,23 @@ abstract class DiffRecyclerAdapter<ITEM, VB : ViewBinding>(protected val context
      */
     abstract fun registerListener(holder: ItemViewHolder, binding: VB)
 
+    /**
+     * [ItemKind.COMPOSE] 通道的行内容；BINDING 通道不调用。子类覆写：
+     * 经 [ComposeViewHolder.setContent] 注入该行组合。默认空实现，未覆写时不崩。
+     */
+    protected open fun composeContent(holder: ComposeViewHolder, item: ITEM) {
+        // 覆写方提供组合内容
+    }
+
+    companion object {
+        private const val VIEW_TYPE_BINDING = 0
+        private const val VIEW_TYPE_COMPOSE = 1
+    }
+}
+
+/**
+ * 行载体形态：VIEW_BINDING 旧通道 / COMPOSE 组合新通道。
+ */
+enum class ItemKind {
+    BINDING, COMPOSE
 }

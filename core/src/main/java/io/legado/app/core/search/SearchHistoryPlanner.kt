@@ -117,7 +117,7 @@ object SearchHistoryPlanner {
         val cutoffMillis = nowMillis - retentionDays * DAY_MILLIS
         for (entry in merged) {
             when {
-                entry.lastUsedAtMillis < cutoffMillis -> eliminated += entry.eliminated(
+                retentionDays == 0 || entry.lastUsedAtMillis < cutoffMillis -> eliminated += entry.eliminated(
                     reason = EliminationReason.OUTDATED,
                     detail = "最后使用时刻 ${entry.lastUsedAtMillis} 早于保留截止 $cutoffMillis" +
                         "（保留 ${retentionDays} 天）",
@@ -308,16 +308,14 @@ object SearchHistoryPlanner {
                     )
                 }
                 else -> {
-                    merged += seed
-                    current = MergedEntry(
-                        query = click.query,
-                        normalizedKey = key,
+                    // 窗口外再次点击：计新一次使用，频次 +1，并入同一条候选，不另起条目。
+                    current = seed.copy(
                         frequency = seed.frequency + 1,
-                        firstSeenMillis = seed.firstSeenMillis,
                         lastUsedAtMillis = click.timestampMillis,
-                        hitCount = click.hitCount,
-                        openedResult = click.openedResult,
+                        hitCount = maxOf(seed.hitCount, click.hitCount),
+                        openedResult = seed.openedResult || click.openedResult,
                         sourcePage = click.sourcePage,
+                        query = click.query,
                     )
                 }
             }

@@ -4,12 +4,13 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
-import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.ColorUtils
-import io.legado.app.ui.components.ComponentPalette
+import io.legado.app.ui2.skin.spec.SkinRegistry
 
 /**
  * 人物「出场节奏」密度条：把出场记录按章节归一位置分桶，横向画一组暖金柱，一眼看出人物在全书哪一段活跃。
@@ -38,14 +39,14 @@ class AppearanceRhythmBar @JvmOverloads constructor(
     private val d = resources.displayMetrics.density
 
     // 底槽：低透明暖灰圆角条，压住墨底但不抢暖金柱的视觉权重。
-    // 取设计令牌 COLOR_DIVIDER（半透墨），不写裸十六进制：DesignTokenGuardTest 禁 ui 层内联色值。
+    // 普通 View 取不到 CompositionLocal，回落默认皮肤色板 [SkinRegistry.default]；槽位 strokeHairline（半透墨），不复制色值常量。
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ComponentPalette.COLOR_DIVIDER.toInt()
+        color = Color(SkinRegistry.default.palette.strokeHairline).toArgb()
     }
 
-    // 柱色两端由令牌算出：底沉取 BRAND_COPPER、顶亮由 BRAND_GOLD 向白提亮，避免内联 hex 触发令牌守护。
-    private val barBottom = ComponentPalette.BRAND_COPPER.toInt()
-    private val barTop = ColorUtils.blendARGB(ComponentPalette.BRAND_GOLD.toInt(), android.graphics.Color.WHITE, 0.3f)
+    // 柱色两端由色板槽算出：底沉取 gold3（铜金）、顶亮由 gold1（暖金）向白提亮，避免内联 hex。
+    private val barBottom = Color(SkinRegistry.default.palette.gold3).toArgb()
+    private val barTop = ColorUtils.blendARGB(Color(SkinRegistry.default.palette.gold1).toArgb(), android.graphics.Color.WHITE, 0.3f)
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
     /**

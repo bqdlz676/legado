@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_source_manage_title">Gestionar fuentes</string>
+    <string name="debug_help_mine">Mío</string>
+    <string name="debug_placeholder_content">--https://www.zhaishuyuan.com/chapter/30394/20940996</string>
+    <string name="debug_placeholder_info">https://m.qidian.com/book/1015609210</string>
+    <string name="debug_placeholder_toc">++https://www.zhaishuyuan.com/read/30394</string>
+    <string name="js_lib">jsLib</string>
+    <string name="source_add_group_title">Add to Group</string>
+    <string name="source_filter_all">Todo</string>
+    <string name="source_group_name_hint">Nombre del grupo</string>
+    <string name="debug_empty_log">Sin registros de depuración por ahora; introduzca una palabra clave o elija un ejemplo de arriba para depurar</string>
+    <string name="debug_help_content">Página de texto principal de depuración &gt;&gt; introduzca la URL de la página de texto principal, p. ej.:</string>
+    <string name="debug_help_explore">Descubrimiento de depuración &gt;&gt; introduzca la URL de descubrimiento, p. ej.:</string>
+    <string name="debug_help_info">Página de detalle de depuración &gt;&gt; introduzca la URL de la página de detalle, p. ej.:</string>
+    <string name="debug_help_search">Búsqueda de depuración &gt;&gt; introduzca una palabra clave, p. ej.:</string>
+    <string name="debug_help_system">Sistema</string>
+    <string name="debug_help_toc">Página de catálogo de depuración &gt;&gt; introduzca la URL de la página de catálogo, p. ej.:</string>
+    <string name="debug_pick_explore">Elegir descubrimiento</string>
+    <string name="source_check_busy">Canal de depuración de fuentes ocupado; inténtelo de nuevo más tarde</string>
+    <string name="source_check_keyword_hint">Palabra clave de búsqueda</string>
+    <string name="source_check_select_first">Marque primero las fuentes que desea verificar</string>
+    <string name="source_check_start_failed">No se pudo iniciar la verificación de fuentes</string>
+    <string name="source_copied">Copiado</string>
+    <string name="source_copy_path">Ruta de copia</string>
+    <string name="source_debug_title">Depuración de fuentes</string>
+    <string name="source_edit_title">Edición de fuente</string>
+    <string name="source_empty_all">Aún no hay fuentes de libros; pulse el botón inferior para añadir</string>
+    <string name="source_empty_filter">No hay fuentes coincidentes</string>
+    <string name="source_exit_confirm">Cambios sin guardar antes de salir</string>
+    <string name="source_export_title">Exportación completada</string>
+    <string name="source_field_error">Campo incorrecto; revise antes de guardar</string>
+    <string name="source_js_tutorial">Tutorial de JS</string>
+    <string name="source_more">Más</string>
+    <string name="source_online_import_hint">Dirección de fuente de libros (http/https)</string>
+    <string name="source_passphrase_copied">Contraseña de acceso copiada</string>
+    <string name="source_passphrase_unsuitable">Esta dirección no es apta para compartir con contraseña</string>
+    <string name="source_regex_tutorial">Tutorial de expresiones regulares</string>
+    <string name="source_remove_group_title">Salir del grupo</string>
+    <string name="source_selection_count">%1$d elementos seleccionados</string>
+    <string name="source_share_passphrase">Compartir con contraseña de acceso</string>
+    <string name="sure_rename">Renombrar</string>
+</resources>

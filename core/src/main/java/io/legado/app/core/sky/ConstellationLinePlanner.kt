@@ -361,10 +361,10 @@ object ConstellationLinePlanner {
         else if (dy < -EPS) t = min(t, (-halfDec - inA.offsetDecDeg) / dy)
         t = t.coerceIn(0.0, 1.0)
         val sx = if (inA.screenX != null && outB.screenX != null) {
-            inA.screenX!! + t * (outB.screenX!! - inA.screenX!!)
+            inA.screenX + t * (outB.screenX - inA.screenX)
         } else null
         val sy = if (inA.screenY != null && outB.screenY != null) {
-            inA.screenY!! + t * (outB.screenY!! - inA.screenY!!)
+            inA.screenY + t * (outB.screenY - inA.screenY)
         } else null
         return Anchor(inA.refId, inA.offsetRaDeg + t * dx, inA.offsetDecDeg + t * dy, sx, sy)
     }

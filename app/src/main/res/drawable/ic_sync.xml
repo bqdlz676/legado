@@ -4,30 +4,30 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-  <!-- 上弧：左→右，越过环顶；圆心 (12,12) r=6.5，端点 (5.5,12)→(18.5,12)，sweep=0 走顶部 -->
+  <!-- 上弧：从左 (7.5,9.5) 到右 (16.5,9.5)，拱顶向上，两端尖 -->
   <path
-      android:pathData="M5.5,12 A6.5,6.5 0 0 0 18.5,12"
+      android:pathData="M7.5,9.5 A4.5,4.5 0 0 1 16.5,9.5"
       android:strokeWidth="1.5"
       android:strokeColor="#8B6914"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
-  <!-- 下弧：右→左，绕过环底；端点 (18.5,12)→(5.5,12)，sweep=1 走底部 -->
+  <!-- 上弧右端箭头尖：翼 (14.2,8.2)→尖 (16.5,9.5)→翼 (14.8,10.9) -->
   <path
-      android:pathData="M18.5,12 A6.5,6.5 0 0 1 5.5,12"
+      android:pathData="M14.2,8.2 L16.5,9.5 L14.8,10.9"
       android:strokeWidth="1.5"
       android:strokeColor="#8B6914"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
-  <!-- 右箭头尖 (18.5,12)，两翼回至 (15.5,9.8)、(15.5,14.2) -->
+  <!-- 下弧：从右 (16.5,14.5) 到左 (7.5,14.5)，弧底向下，两端尖 -->
   <path
-      android:pathData="M18.5,12 L15.5,9.8 M18.5,12 L15.5,14.2"
+      android:pathData="M16.5,14.5 A4.5,4.5 0 0 1 7.5,14.5"
       android:strokeWidth="1.5"
       android:strokeColor="#8B6914"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
-  <!-- 左箭头尖 (5.5,12)，两翼回至 (8.5,9.8)、(8.5,14.2) -->
+  <!-- 下弧左端箭头尖：翼 (9.8,13.2)→尖 (7.5,14.5)→翼 (9.2,15.9) -->
   <path
-      android:pathData="M5.5,12 L8.5,9.8 M5.5,12 L8.5,14.2"
+      android:pathData="M9.8,13.2 L7.5,14.5 L9.2,15.9"
       android:strokeWidth="1.5"
       android:strokeColor="#8B6914"
       android:strokeLineCap="round"

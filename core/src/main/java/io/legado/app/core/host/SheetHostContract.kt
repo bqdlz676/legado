@@ -123,10 +123,6 @@ interface SheetHostContract {
 // Kotlin 规则：`object X : Interface` 不继承接口内嵌套类型名，裸用 HostState / HostAction /
 // ReduceResult / Contract 一律 Unresolved（与 ReadingHost.kt 同一根因，CI 实红于 46392879867）。
 // 故取文件级别名：对外契约名一字不改（测试仍以 SheetHostContract.HostState 全限定引用）。
-private typealias SheetState = SheetHostContract.HostState
-private typealias SheetAction = SheetHostContract.HostAction
-private typealias SheetReduce = SheetHostContract.ReduceResult
-private typealias SheetConst = SheetHostContract.Contract
 
 object SheetHostReducer : SheetHostContract {
 

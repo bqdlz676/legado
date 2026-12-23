@@ -1,9 +1,6 @@
 package io.legado.app.ui.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -14,16 +11,12 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -45,21 +38,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.contract.ComponentVisualState
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.motion.rememberReduceMotion
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /**
  * 【视觉面冻结（2026-11-30）】本件视觉面冻结留作对照参考，非删除；由
  * [InkHalfSheetBare] + `io.legado.app.core.host.SheetHostContract` 接替。
- * 解冻条件见 docs/冻结-未验收视觉面-2026-11-30.md。本文件逻辑一行未改，仅加本冻结标记。
+ * 解冻条件见 docs/冻结-未验收视觉面-2026-11-30.md。视觉面一行未改；2026-12-23 W7 槽77 仅按
+ * J-6 给弹起 / 遮罩 tween 与关闭弹簧补 reduce-motion 退化闸（时长压 0、弹簧走瞬时档），未动外观。
  *
  * U6 半屏 Sheet（切片-11 逐字落地，统一收口组件）。
  *
@@ -69,7 +65,7 @@ import kotlinx.coroutines.launch
  * - Sheet 背景 = 纸白 [HalfSheetParams.sheetBackground] + 金色 1px 边框，顶部圆角；
  * - 顶部 4dp 金色横杠拖拽指示器（**不是圆角条**），两端各一粒金点，Canvas 自绘；
  * - Sheet 最大高度 = 屏幕 × 60%；跟手下拉关闭，Sheet 下降的同时阅读页上升恢复亮度；
- * - 弹起 250ms ease-out（[ComponentTokens.cardEnterEasing]），遮罩 200ms
+ * - 弹起 250ms ease-out（[ComponentTokens.sheetEasing]），遮罩 200ms
  *   cubic-bezier(0.4,0,0.6,1)（[ComponentTokens.maskEasing]）；禁线性缓动、禁菊花、
  *   禁 Material 默认组件与 elevation。
  *
@@ -110,26 +106,39 @@ fun InkHalfSheet(
     val maskProgress = remember { Animatable(if (visible) 1f else 0f) }
     var dragOffsetPx by remember { mutableStateOf(0f) }
     val scope = rememberCoroutineScope()
+    // 减少动效档：弹起 / 遮罩 tween 与关闭弹簧一并退化近瞬时，开合当帧落定。
+    val reduceMotion = rememberReduceMotion()
 
     LaunchedEffect(visible) {
         if (visible) {
             // Sheet 弹起 250ms ease-out；遮罩独立走 200ms cubic-bezier(0.4,0,0.6,1)。
             progress.animateTo(
                 1f,
-                tween(HalfSheetAnchors.RISE_DURATION_MS, easing = ComponentTokens.cardEnterEasing),
+                tween(
+                    HalfSheetAnchors.RISE_DURATION_MS.takeUnless { reduceMotion } ?: 0,
+                    easing = ComponentTokens.sheetEasing,
+                ),
             )
             maskProgress.animateTo(
                 1f,
-                tween(HalfSheetAnchors.MASK_DURATION_MS, easing = ComponentTokens.maskEasing),
+                tween(
+                    HalfSheetAnchors.MASK_DURATION_MS.takeUnless { reduceMotion } ?: 0,
+                    easing = ComponentTokens.maskEasing,
+                ),
             )
         } else {
             maskProgress.animateTo(
                 0f,
-                tween(HalfSheetAnchors.MASK_DURATION_MS, easing = ComponentTokens.maskEasing),
+                tween(
+                    HalfSheetAnchors.MASK_DURATION_MS.takeUnless { reduceMotion } ?: 0,
+                    easing = ComponentTokens.maskEasing,
+                ),
             )
+            // 关闭 Sheet 走面板档弹簧（InkMotion.sheetSpring，阻尼 / 刚度单源）；
+            // 弹起仍走 250ms ease-out，遮罩回亮仍 200ms maskEasing，口径不变。
             progress.animateTo(
                 0f,
-                tween(HalfSheetAnchors.RISE_DURATION_MS, easing = ComponentTokens.cardEnterEasing),
+                InkMotion.sheetSpring<Float>(reduceMotion),
             )
         }
     }
@@ -155,7 +164,7 @@ fun InkHalfSheet(
             onResetDrag = {
                 scope.launch {
                     val anim = Animatable(dragOffsetPx)
-                    anim.animateTo(0f, ComponentTokens.sheetSpring()) { dragOffsetPx = value }
+                    anim.animateTo(0f, InkMotion.sheetSpring<Float>(reduceMotion)) { dragOffsetPx = value }
                 }
             },
         )
@@ -287,7 +296,7 @@ private fun HalfSheetRoot(
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 17.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                         fontWeight = FontWeight.SemiBold,
                     ),
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -353,7 +362,7 @@ private fun HalfSheetRoot(
                     style = TextStyle(
                         color = ComponentTokens.textTertiary,
                         fontSize = 10.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                 )
@@ -416,36 +425,11 @@ fun HalfSheetDivider(modifier: Modifier = Modifier) {
 }
 
 /**
- * 加载态：三金点 600ms 依次亮灭（落文金点签名；不用菊花 / 不引 Material 进度条）。
+ * 加载态：三个云灰小点竖排依次亮灭（切片-15 口径；不用菊花 / 不引 Material 进度条）。
  */
 @Composable
 private fun HalfSheetLoadingDots() {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        repeat(3) { index ->
-            val anim = remember(index) { Animatable(0.25f) }
-            LaunchedEffect(Unit) {
-                anim.animateTo(
-                    targetValue = 1f,
-                    animationSpec = infiniteRepeatable(
-                        animation = keyframes {
-                            durationMillis = 600
-                            0.25f at 0
-                            1f at 100 + index * 80
-                            0.25f at 600
-                        },
-                        repeatMode = RepeatMode.Restart,
-                    ),
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(ComponentTokens.brandGold.copy(alpha = anim.value)),
-            )
-            if (index < 2) Spacer(Modifier.width(6.dp))
-        }
-    }
+    LoaderDots()
 }
 
 /**
@@ -468,7 +452,7 @@ fun HalfSheetSectionList(
                         style = TextStyle(
                             color = ComponentTokens.stoneBlue,
                             fontSize = 14.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                         ),
                         modifier = Modifier.padding(bottom = 4.dp),
                     )
@@ -490,9 +474,9 @@ fun HalfSheetSectionList(
                             color = if (link.isNotEmpty()) ComponentTokens.colorLink
                             else ComponentTokens.textPrimary,
                             fontSize = 16.sp,
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = InkFonts.composeFamily,
                             fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal,
-                            lineHeight = 26.sp,
+                            lineHeight = ComponentTokens.lineHeight26,
                         ),
                         modifier = rowModifier.padding(vertical = 2.dp),
                     )

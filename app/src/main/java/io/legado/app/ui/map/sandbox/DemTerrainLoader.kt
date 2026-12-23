@@ -9,9 +9,9 @@ import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import io.legado.app.help.ExternalAssetResolver
 import splitties.init.appCtx
 
 /**
@@ -43,22 +43,10 @@ object DemTerrainLoader {
 
     /**
      * 结构化后台作用域：SupervisorJob 可取消，解码不挂 UI 生命周期；
-     * 禁 GlobalScope / 裸 Thread（路线 §六）。取消后由 [cancelPendingDecodes] 重建，
-     * 避免作用域作废导致后续 `load` 无法再启动解码。
+     * 禁 GlobalScope / 裸 Thread（路线 §六）。单飞 + 一次性解码，屏幕离场不取消属有意预热。
      */
     @Volatile
     private var scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-
-    /**
-     * 对外取消入口：取消当前在飞的后台解码并重建作用域（进程退出 / 地图域销毁挂接用）。
-     * 被取消的解码协程抛 [CancellationException]，缓存层原样上抛、不记成失败 Flat；
-     * 重建后后续 `load` 仍可正常解码。当前单飞 + 一次性解码，屏幕离场不取消属有意预热，
-     * 暂无生产调用点，登记为生命周期收口 seam（同 `decodeOverride` 豁免口径）。
-     */
-    fun cancelPendingDecodes() {
-        scope.coroutineContext[Job]?.cancel()
-        scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    }
 
     @Volatile
     private var callbacksRegistered = false
@@ -80,14 +68,16 @@ object DemTerrainLoader {
         return TerrainElevation.Flat
     }
 
-    /** 后台解码块：assets 开流 → ARGB_8888 解码 → 取 R 通道灰度 → 交核心校验。 */
+    /** 后台解码块：外置包优先、assets 兜底开流 → ARGB_8888 解码 → 取 R 通道灰度 → 交核心校验。 */
     private fun decodeBlocking(context: Context): TerrainElevation {
+        val input = ExternalAssetResolver.open(context, ASSET_PATH)
+            ?: return fallback("资产缺失（资源包未导入）：$ASSET_PATH")
         return try {
-            context.assets.open(ASSET_PATH).use { input ->
+            input.use { stream ->
                 val options = BitmapFactory.Options().apply {
                     inPreferredConfig = Bitmap.Config.ARGB_8888
                 }
-                val bitmap = BitmapFactory.decodeStream(input, null, options)
+                val bitmap = BitmapFactory.decodeStream(stream, null, options)
                     ?: return fallback("decodeStream 返回 null（资产缺失或损坏）")
                 val width = bitmap.width
                 val height = bitmap.height
@@ -118,13 +108,19 @@ object DemTerrainLoader {
         if (callbacksRegistered) return
         synchronized(this) {
             if (callbacksRegistered) return
-            appCtx.registerComponentCallbacks(object : ComponentCallbacks2 {
+            // 为什么兜 runCatching：截图帧 / 纯 JVM 单测没有 Application 进程，splitties appCtx
+            // 未初始化，访问其 getter 会在 getProcessName() 处抛 NPE；该订阅只负责低内存清缓存，
+            // 缺宿主时跳过注册即可，不阻塞 DEM 装载与首帧渲染。真机 Application 初始化后 appCtx
+            // 恒可得，进程级回调照常注册生效（口径对照 audio/SfxModePrefStore 的 appCtx 兜底）。
+            val host = runCatching { appCtx }.getOrNull() ?: return
+            host.registerComponentCallbacks(object : ComponentCallbacks2 {
                 override fun onTrimMemory(level: Int) {
                     if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) {
                         DemTerrainCache.clear()
                     }
                 }
 
+                @Suppress("DEPRECATION")
                 override fun onLowMemory() {
                     DemTerrainCache.clear()
                 }

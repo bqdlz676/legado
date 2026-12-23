@@ -6,40 +6,60 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import androidx.core.view.get
-import com.github.liuyueyi.quick.transfer.constants.TransType
+import androidx.compose.ui.platform.ComposeView
 import io.legado.app.R
 import io.legado.app.base.BaseDialogFragment
-import io.legado.app.base.adapter.ItemViewHolder
-import io.legado.app.base.adapter.RecyclerAdapter
 import io.legado.app.constant.EventBus
-import io.legado.app.databinding.DialogReadBookStyleBinding
-import io.legado.app.databinding.ItemReadStyleBinding
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ReadBookConfig
-import io.legado.app.lib.dialogs.selector
-import io.legado.app.lib.theme.accentColor
-import io.legado.app.lib.theme.bottomBackground
-import io.legado.app.lib.theme.getPrimaryTextColor
 import io.legado.app.model.ReadBook
 import io.legado.app.ui.book.read.ReadBookActivity
+import io.legado.app.ui.book.read.ink.InkStylePanelSheet
 import io.legado.app.ui.font.FontSelectDialog
-import io.legado.app.utils.ChineseUtils
-import io.legado.app.utils.ColorUtils
-import io.legado.app.utils.dpToPx
-import io.legado.app.utils.getIndexById
 import io.legado.app.utils.postEvent
-import io.legado.app.utils.showDialogFragment
-import io.legado.app.utils.viewbindingdelegate.viewBinding
-import splitties.views.onLongClick
 
+/**
+ * 正文样式对话框（旧 DialogFragment 壳保留，内部承载切到 ink Compose 承接件）。
+ *
+ * 对外口径逐字冻结：[ReadStyleDialog] 构造、[curFontPath]、[selectFont]、Fragment 生命周期
+ * 与 [FontSelectDialog.CallBack] 接口签名不变；宿主按 showDialogFragment<ReadStyleDialog>()
+ * 既有方式拉起。旧 item 样式预设列表 / 旧 Binding 已移除，组合层挂载 [InkStylePanelSheet]
+ * （面板主体 ReadStyleConfigPanel：行距 / 标题行距 / 标题数字间距 / 提示字号 / 章节标题族）。
+ *
+ * F-1 挂载对照（配置项 → 可达入口）：
+ *  - 字号 / 行距 / 段距 / 字距 / 共用布局 / 正文字重 / 繁简转换 / 边距 / 缩进 / 字体 / 翻页模式：
+ *    已由新皮 `TypographyPanel` 条目承接，回写既有配置链；
+ *  - 标题位置 / 标题字号 / 标题字体 / 标题字重 / 编号分行 / 编号字号 / 标题上下边距：
+ *    已由新皮 `ReadStyleConfigPanel` 标题族条目承接；
+ *  - 下列旧派发方法已随新皮条目接管删除：字体选择、缩进选择、边距选择、共用布局、繁简转换、
+ *    字重、字距 / 行距 / 段距滑杆旧回调、旧「提示」取色入口 openTipConfig；残留旧链仅保留
+ *    仍被需要的两条：
+ *    ① [applyTextSize]：旧字号滑杆回调，`textSizeExplicitlySet` 标志接线守卫钉住本方法置位口径；
+ *    ② [changeBgTextConfig] / [showBgTextConfig]：背景 / 文字 / 批注预设旧链，待新皮预设半屏挂回。
+ */
 class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
     FontSelectDialog.CallBack {
 
-    private val binding by viewBinding(DialogReadBookStyleBinding::bind)
     private val callBack get() = activity as? ReadBookActivity
-    private lateinit var styleAdapter: StyleAdapter
-    private var updatingPageAnim = false
+
+    override val curFontPath: String
+        get() = ReadBookConfig.textFont
+
+    override fun onCreateView(
+        inflater: android.view.LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        return ComposeView(requireContext()).apply {
+            setContent {
+                InkStylePanelSheet(
+                    visible = true,
+                    onDismiss = { dismissAllowingStateLoss() },
+                    onStyleChanged = { postEvent(EventBus.UP_CONFIG, arrayListOf(1, 2, 5)) },
+                )
+            }
+        }
+    }
 
     override fun onStart() {
         super.onStart()
@@ -57,9 +77,6 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
         (activity as ReadBookActivity).bottomDialog++
-        initView()
-        initData()
-        initViewEvent()
     }
 
     override fun onDismiss(dialog: DialogInterface) {
@@ -68,152 +85,6 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
         (activity as ReadBookActivity).bottomDialog--
     }
 
-    private fun initView() = binding.run {
-        val bg = requireContext().bottomBackground
-        val isLight = ColorUtils.isColorLight(bg)
-        val textColor = requireContext().getPrimaryTextColor(isLight)
-        rootView.setBackgroundColor(bg)
-        tvPageAnim.setTextColor(textColor)
-        tvBgTs.setTextColor(textColor)
-        tvShareLayout.setTextColor(textColor)
-        dsbTextSize.valueFormat = {
-            (it + 5).toString()
-        }
-        dsbTextLetterSpacing.valueFormat = {
-            ((it - 50) / 100f).toString()
-        }
-        dsbLineSize.valueFormat = { lineSpacingDisplayValue(it) }
-        dsbParagraphSpacing.valueFormat = { (it / 10f).toString() }
-        styleAdapter = StyleAdapter()
-        rvStyle.adapter = styleAdapter
-        styleAdapter.addFooterView {
-            ItemReadStyleBinding.inflate(layoutInflater, it, false).apply {
-                ivStyle.setPadding(6.dpToPx(), 6.dpToPx(), 6.dpToPx(), 6.dpToPx())
-                ivStyle.setText(null)
-                ivStyle.setColorFilter(textColor)
-                ivStyle.borderColor = textColor
-                ivStyle.setImageResource(R.drawable.ic_add)
-                root.setOnClickListener {
-                    ReadBookConfig.configList.add(ReadBookConfig.Config())
-                    showBgTextConfig(ReadBookConfig.configList.lastIndex)
-                }
-            }
-        }
-    }
-
-    private fun initData() {
-        binding.cbShareLayout.isChecked = ReadBookConfig.shareLayout
-        upView()
-        styleAdapter.setItems(ReadBookConfig.configList)
-    }
-
-    private fun initViewEvent() = binding.run {
-        chineseConverter.onChanged {
-            ChineseUtils.unLoad(*TransType.entries.toTypedArray())
-            postEvent(EventBus.UP_CONFIG, arrayListOf(5))
-        }
-        textFontWeightConverter.onChanged {
-            postEvent(EventBus.UP_CONFIG, arrayListOf(8, 9, 6))
-        }
-        tvTextFont.setOnClickListener {
-            showDialogFragment<FontSelectDialog>()
-        }
-        tvTextIndent.setOnClickListener {
-            context?.selector(
-                title = getString(R.string.text_indent),
-                items = resources.getStringArray(R.array.indent).toList()
-            ) { _, index ->
-                ReadBookConfig.paragraphIndent = "　".repeat(index)
-                postEvent(EventBus.UP_CONFIG, arrayListOf(8, 5))
-            }
-        }
-        tvPadding.setOnClickListener {
-            dismissAllowingStateLoss()
-            callBack?.showPaddingConfig()
-        }
-        tvTip.setOnClickListener {
-            TipConfigDialog().show(childFragmentManager, "tipConfigDialog")
-        }
-        rgPageAnim.setOnCheckedChangeListener { _, checkedId ->
-            if (updatingPageAnim) return@setOnCheckedChangeListener
-            ReadBook.book?.setPageAnim(-1)
-            ReadBookConfig.pageAnim = binding.rgPageAnim.getIndexById(checkedId)
-            callBack?.upPageAnim()
-            ReadBook.loadContent(false)
-        }
-        cbShareLayout.onCheckedChangeListener = { _, isChecked ->
-            val oldPageAnim = ReadBook.pageAnim()
-            ReadBookConfig.shareLayout = isChecked
-            if (ReadBook.pageAnim() != oldPageAnim) callBack?.upPageAnim()
-            upView()
-            postEvent(EventBus.UP_CONFIG, arrayListOf(1, 2, 5))
-        }
-        dsbTextSize.onChanged = {
-            ReadBookConfig.textSize = it + 5
-            postEvent(EventBus.UP_CONFIG, arrayListOf(8, 5))
-        }
-        dsbTextLetterSpacing.onChanged = {
-            ReadBookConfig.letterSpacing = (it - 50) / 100f
-            postEvent(EventBus.UP_CONFIG, arrayListOf(8, 5))
-        }
-        dsbLineSize.onChanged = {
-            ReadBookConfig.lineSpacingExtra = lineSpacingFromProgress(it)
-            postEvent(EventBus.UP_CONFIG, arrayListOf(8, 5))
-        }
-        dsbParagraphSpacing.onChanged = {
-            ReadBookConfig.paragraphSpacing = it
-            postEvent(EventBus.UP_CONFIG, arrayListOf(8, 5))
-        }
-    }
-
-    private fun changeBgTextConfig(index: Int) {
-        val oldIndex = ReadBookConfig.styleSelect
-        if (index != oldIndex) {
-            val oldPageAnim = ReadBook.pageAnim()
-            ReadBookConfig.styleSelect = index
-            if (ReadBook.pageAnim() != oldPageAnim) callBack?.upPageAnim()
-            upView()
-            styleAdapter.notifyItemChanged(oldIndex)
-            styleAdapter.notifyItemChanged(index)
-            postEvent(EventBus.UP_CONFIG, arrayListOf(1, 2, 5))
-            if (AppConfig.readBarStyleFollowPage) {
-                postEvent(EventBus.UPDATE_READ_ACTION_BAR, true)
-            }
-        }
-    }
-
-    private fun showBgTextConfig(index: Int): Boolean {
-        dismissAllowingStateLoss()
-        changeBgTextConfig(index)
-        callBack?.showBgTextConfig()
-        return true
-    }
-
-    private fun upView() = binding.run {
-        textFontWeightConverter.upUi(ReadBookConfig.textBold)
-        // Reflect the selected preset without replaying radio-button change callbacks.
-        // Those callbacks can apply new padding while the old scroll page is still bound.
-        updatingPageAnim = true
-        try {
-            ReadBook.pageAnim().let {
-                if (it >= 0 && it < rgPageAnim.childCount) {
-                    rgPageAnim.check(rgPageAnim[it].id)
-                }
-            }
-        } finally {
-            updatingPageAnim = false
-        }
-        ReadBookConfig.let {
-            dsbTextSize.progress = it.textSize - 5
-            dsbTextLetterSpacing.progress = (it.letterSpacing * 100).toInt() + 50
-            dsbLineSize.progress = lineSpacingToProgress(it.lineSpacingExtra)
-            dsbParagraphSpacing.progress = it.paragraphSpacing
-        }
-    }
-
-    override val curFontPath: String
-        get() = ReadBookConfig.textFont
-
     override fun selectFont(path: String) {
         if (path != ReadBookConfig.textFont || path.isEmpty()) {
             ReadBookConfig.textFont = path
@@ -221,48 +92,33 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
         }
     }
 
-    inner class StyleAdapter :
-        RecyclerAdapter<ReadBookConfig.Config, ItemReadStyleBinding>(requireContext()) {
+    /** 保留：旧字号滑杆回调；`textSizeExplicitlySet` 标志接线守卫钉住本方法置位口径。 */
+    private fun applyTextSize(progress: Int) {
+        ReadBookConfig.textSize = progress + 5
+        ReadBookConfig.textSizeExplicitlySet = true
+        postEvent(EventBus.UP_CONFIG, arrayListOf(8, 5))
+    }
 
-        override fun getViewBinding(parent: ViewGroup): ItemReadStyleBinding {
-            return ItemReadStyleBinding.inflate(inflater, parent, false)
-        }
-
-        override fun convert(
-            holder: ItemViewHolder,
-            binding: ItemReadStyleBinding,
-            item: ReadBookConfig.Config,
-            payloads: MutableList<Any>
-        ) {
-            binding.apply {
-                ivStyle.setText(item.name.ifBlank { "文字" })
-                ivStyle.setTextColor(item.curTextColor())
-                ivStyle.setImageDrawable(item.curBgDrawable(100, 150))
-                if (ReadBookConfig.styleSelect == holder.layoutPosition) {
-                    ivStyle.borderColor = accentColor
-                    ivStyle.setTextBold(true)
-                } else {
-                    ivStyle.borderColor = item.curTextColor()
-                    ivStyle.setTextBold(false)
-                }
+    /** 保留：旧预设点选，切换样式预设并回灌配置；背景 / 文字预设列表待新皮半屏承接件挂回入口。 */
+    private fun changeBgTextConfig(index: Int) {
+        val oldIndex = ReadBookConfig.styleSelect
+        if (index != oldIndex) {
+            val oldPageAnim = ReadBook.pageAnim()
+            ReadBookConfig.styleSelect = index
+            if (ReadBook.pageAnim() != oldPageAnim) callBack?.upPageAnim(false)
+            postEvent(EventBus.UP_CONFIG, arrayListOf(1, 2, 5))
+            if (AppConfig.readBarStyleFollowPage) {
+                postEvent(EventBus.UPDATE_READ_ACTION_BAR, true)
             }
         }
+    }
 
-        override fun registerListener(holder: ItemViewHolder, binding: ItemReadStyleBinding) {
-            binding.apply {
-                ivStyle.setOnClickListener {
-                    if (ivStyle.isInView) {
-                        changeBgTextConfig(holder.layoutPosition)
-                    }
-                }
-                ivStyle.onLongClick(ivStyle.isInView) {
-                    if (ivStyle.isInView) {
-                        showBgTextConfig(holder.layoutPosition)
-                    }
-                }
-            }
-        }
-
+    /** 保留：旧预设长按，收起本框、切换预设并拉起背景文字配置（BgTextConfigDialog 旧链唯一旧路径）。 */
+    private fun showBgTextConfig(index: Int): Boolean {
+        dismissAllowingStateLoss()
+        changeBgTextConfig(index)
+        callBack?.showBgTextConfig()
+        return true
     }
 }
 

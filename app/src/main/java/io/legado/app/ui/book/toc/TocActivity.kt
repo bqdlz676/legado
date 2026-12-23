@@ -7,6 +7,8 @@ import android.view.Menu
 import android.view.MenuItem
 import androidx.activity.viewModels
 import androidx.appcompat.widget.SearchView
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentPagerAdapter
@@ -20,8 +22,6 @@ import io.legado.app.help.book.isEpub
 import io.legado.app.help.book.isPdf
 import io.legado.app.help.book.isLocalTxt
 import io.legado.app.help.config.AppConfig
-import io.legado.app.lib.theme.accentColor
-import io.legado.app.lib.theme.primaryTextColor
 import io.legado.app.model.ReadBook
 import io.legado.app.ui.about.AppLogDialog
 import io.legado.app.ui.book.read.HighlightNoteDialog
@@ -30,6 +30,7 @@ import io.legado.app.ui.book.toc.rule.TxtTocRuleDialog
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.ui.sheet.HalfSheetExitDurations
 import io.legado.app.ui.widget.dialog.WaitDialog
+import io.legado.app.ui2.skin.spec.SkinRegistry
 import io.legado.app.utils.applyTint
 import io.legado.app.utils.buildMainHandler
 import io.legado.app.utils.gone
@@ -76,10 +77,12 @@ class TocActivity : VMBaseActivity<ActivityChapterListBinding, TocViewModel>(),
     }
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
+        // 旧 View 页运行期读不到 CompositionLocal：回落默认皮肤（绢帛墨金）色板静态档，普通方法不读 LocalSkin.current。
+        val palette = SkinRegistry.default.palette
         registerNoteEntryGateMirror()
         tabLayout = binding.titleBar.findViewById(R.id.tab_layout)
         tabLayout.isTabIndicatorFullWidth = false
-        tabLayout.setSelectedTabIndicatorColor(accentColor)
+        tabLayout.setSelectedTabIndicatorColor(Color(palette.accent).toArgb())
         binding.viewPager.adapter = TabFragmentPageAdapter()
         tabLayout.setupWithViewPager(binding.viewPager)
         tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
@@ -157,7 +160,8 @@ class TocActivity : VMBaseActivity<ActivityChapterListBinding, TocViewModel>(),
         this.menu = menu
         val search = menu.findItem(R.id.menu_search)
         searchView = (search.actionView as SearchView).apply {
-            applyTint(primaryTextColor)
+            // 搜索图标/文字着色取默认皮肤 textPrimary 静态档（旧 View 读不到 CompositionLocal）。
+            applyTint(Color(SkinRegistry.default.palette.textPrimary).toArgb())
             maxWidth = resources.displayMetrics.widthPixels
             onActionViewCollapsed()
             setOnCloseListener {

@@ -88,7 +88,7 @@ class InkTokensTest {
     }
 
     @Test
-    fun `掀角背面墨透 15% 与静置暂停口径`() {
+    fun `掀角背面墨透 15pct 与静置暂停口径`() {
         assertEquals(0.15f, InkTokens.BACK_TRANSMISSION_ALPHA, 1e-6f)
         // 静置 3 秒后氛围粒子自动暂停（切片-03）。
         assertEquals(3000L, InkTokens.PARTICLE_IDLE_PAUSE_MS)

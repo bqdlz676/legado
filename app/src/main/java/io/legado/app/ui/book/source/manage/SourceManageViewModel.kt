@@ -9,6 +9,7 @@ import io.legado.app.data.entities.toBookSource
 import io.legado.app.help.SourceSharePassphrase
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.source.SourceHelp
+import io.legado.app.receiver.NetworkChangedListener
 import io.legado.app.ui.components.ToastKind
 import io.legado.app.ui.components.ToastMessage
 import io.legado.app.utils.ACache
@@ -26,6 +27,7 @@ import io.legado.app.utils.toastOnUi
 import io.legado.app.utils.writeToOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -61,18 +63,37 @@ class SourceManageViewModel(application: Application) : BaseViewModel(applicatio
     private val hostMap = HashMap<String, String>()
     private val importRecordKey = "bookSourceRecordKey"
 
+    // 各流收集协程句柄：流被 catch 收口后即终止，retry 重建订阅前先 cancel 旧句柄，避免双份收集
+    private var sourcesJob: Job? = null
+    private var groupsJob: Job? = null
+    private var countsJob: Job? = null
+
+    // 网络真源复用仓内既有 [NetworkChangedListener]：在线与否一律回读 [NetworkUtils.isAvailable]
+    // 单源，不在 VM 自造全局网络状态；回调只刷新 offline 标记，列表仍走本地库流兜底缓存。
+    private val networkChangedListener by lazy { NetworkChangedListener(context) }
+
     init {
-        // 偏好回填（旧页启动时读取的两个开关）
+        // 偏好回填（旧页启动时读取的两个开关）；offline 取网络单源初值，断网 / 恢复由监听回调刷新。
         _uiState.update {
             it.copy(
                 showCheckStatus = AppConfig.showSourceCheckStatus,
                 showBookshelfCount = AppConfig.showSourceBookshelfCount,
                 blockSourceNavigation = AppConfig.blockSourceNavigation,
+                offline = !NetworkUtils.isAvailable(),
             )
         }
+        networkChangedListener.onNetworkChanged = {
+            _uiState.update { it.copy(offline = !NetworkUtils.isAvailable()) }
+        }
+        networkChangedListener.register()
         bindGroups()
         bindBookshelfCounts()
         bindSources()
+    }
+
+    override fun onCleared() {
+        networkChangedListener.unRegister()
+        super.onCleared()
     }
 
     // ───────────────────────────── 数据流 ─────────────────────────────
@@ -90,12 +111,19 @@ class SourceManageViewModel(application: Application) : BaseViewModel(applicatio
             val filtered = sources.filter { stateFilter.isEmpty() || it.checkStatus == stateFilter }
             sortSources(filtered, sort, ascending, groupByDomain)
         }.flowOn(Dispatchers.IO)
-            .catch { AppLogPut("书源列表刷新出错", it) }
+            .catch { error ->
+                AppLogPut("书源列表刷新出错", error)
+                // 流异常被 catch 收口后 onEach 不再执行：复位 loading 并上发错误态，错误空态与重试入口才可达
+                _uiState.update { state ->
+                    state.copy(loading = false, error = error.localizedMessage ?: "书源列表加载失败")
+                }
+            }
             .conflate()
             .onEach { items ->
                 _uiState.update { it.copy(items = items, loading = false, error = null) }
             }
             .launchIn(viewModelScope)
+            .also { sourcesJob = it }
     }
 
     private fun sourceFlow() = combine(
@@ -118,7 +146,13 @@ class SourceManageViewModel(application: Application) : BaseViewModel(applicatio
             SourcePreset.GROUP -> appDb.bookSourceDao.flowGroupSearch(groupName ?: "")
         }
     }.flowOn(Dispatchers.IO)
-        .catch { AppLogPut("书源查询出错", it) }
+        .catch { error ->
+            AppLogPut("书源查询出错", error)
+            // 查询流与列表流同口径：异常后复位 loading 并上发错误态，避免首屏永久转圈
+            _uiState.update { state ->
+                state.copy(loading = false, error = error.localizedMessage ?: "书源查询失败")
+            }
+        }
         .conflate()
         .flatMapLatest { it }
 
@@ -127,7 +161,11 @@ class SourceManageViewModel(application: Application) : BaseViewModel(applicatio
             .flowOn(Dispatchers.IO)
             .conflate()
             .distinctUntilChanged()
-            .catch { AppLogPut("分组刷新出错", it) }
+            .catch { error ->
+                AppLogPut("分组刷新出错", error)
+                // 分组流独立降级空组，不污染列表主态；空组由 UI 隐藏组筛选项
+                _uiState.update { state -> state.copy(groups = emptyList()) }
+            }
             .onEach { groups ->
                 _uiState.update { state ->
                     // 分组被删空后，旧筛选分组若已不存在则回落全部
@@ -139,6 +177,7 @@ class SourceManageViewModel(application: Application) : BaseViewModel(applicatio
                 }
             }
             .launchIn(viewModelScope)
+            .also { groupsJob = it }
     }
 
     private fun bindBookshelfCounts() {
@@ -146,9 +185,14 @@ class SourceManageViewModel(application: Application) : BaseViewModel(applicatio
             .map { origins -> origins.groupingBy { it }.eachCount() }
             .distinctUntilChanged()
             .flowOn(Dispatchers.IO)
-            .catch { AppLogPut("书架引用数刷新出错", it) }
+            .catch { error ->
+                AppLogPut("书架引用数刷新出错", error)
+                // 引用数流独立降级空 Map，不拖垮列表主态
+                _uiState.update { state -> state.copy(bookshelfCounts = emptyMap()) }
+            }
             .onEach { counts -> _uiState.update { it.copy(bookshelfCounts = counts) } }
             .launchIn(viewModelScope)
+            .also { countsJob = it }
     }
 
     private fun sortSources(
@@ -443,6 +487,17 @@ class SourceManageViewModel(application: Application) : BaseViewModel(applicatio
 
     fun setCheckMessage(message: String?) {
         _uiState.update { it.copy(checkMessage = message) }
+    }
+
+    /** 失败重试：清掉错误 / 加载残留标记；流被 catch 收口后已终止，cancel 旧句柄并重建三条订阅，不留空白态。 */
+    fun retry() {
+        _uiState.update { it.copy(loading = false, error = null) }
+        sourcesJob?.cancel()
+        groupsJob?.cancel()
+        countsJob?.cancel()
+        bindSources()
+        bindGroups()
+        bindBookshelfCounts()
     }
 
     // ───────────────────────────── Toast ─────────────────────────────

@@ -112,11 +112,39 @@ object InkActionDispatcher {
     /**
      * 分发动作（冻结集成签名）。接通则拉起目标页并返回 true；未接通返回 false，
      * 调用方不应再做兜底跳转。拉起失败（目标页缺失 / 进程受限等极端情况）不崩，回 false。
+     *
+     * 选中即回写共享锚点：纪年动作确认年代（用户主动确认，最高优先级）；人物 / 地名 /
+     * 关系中心把实体主键与展示名登记进 [ContextAnchor]，供地图选层、关系图立心、
+     * 同名消歧续接。写入发生在拉起目标页之前：动作一经点选即代表用户确认，
+     * 不因目标页拉起失败而丢锚点。
      */
     fun dispatch(action: Action, context: Context, anchor: ContextAnchor): Boolean {
         val route = route(action, anchor) ?: return false
+        applyAnchor(action, anchor)
         val intent = buildIntent(context, route)
         return runCatching { context.startActivity(intent) }.isSuccess
+    }
+
+    /** 动作 → 共享锚点回写（纯总线状态，不碰 Context / 目标页）。 */
+    private fun applyAnchor(action: Action, anchor: ContextAnchor) = when (action) {
+        // 纪年确认：公元年（负 = 公元前）写入最高优先级年代锚点；当前所属国保留不覆盖。
+        is Action.OpenTimeline -> anchor.setYear(action.year)
+        // 人物：登记主键（可空，仅按名检索时为空）与本名。
+        is Action.OpenPerson -> anchor.selectEntity(
+            kind = "person",
+            id = action.personId.orEmpty(),
+            name = action.name,
+        )
+        // 关系中心：以姓名立心，无档案主键。
+        is Action.OpenRelation -> anchor.selectEntity(kind = "relation", id = "", name = action.name)
+        // 地名：主键取 placeId，展示名缺省回退主键。
+        is Action.OpenMap -> anchor.selectEntity(
+            kind = "place",
+            id = action.placeId,
+            name = action.placeName?.takeIf { it.isNotBlank() } ?: action.placeId,
+        )
+        // 名物详情消费方尚未接线，不写锚点。
+        is Action.OpenArtifact -> Unit
     }
 
     /** 路由 → Intent 装配（单独拆出便于静态走查与单测核对 extra 键）。 */

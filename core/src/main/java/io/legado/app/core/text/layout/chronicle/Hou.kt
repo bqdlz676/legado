@@ -1,5 +1,7 @@
 package io.legado.app.core.text.layout.chronicle
 
+import io.legado.app.core.chronicle.Hou72Facade
+
 /**
  * 一候（七十二候之一）。
  *
@@ -27,32 +29,27 @@ data class HouMatch(val hou: Hou?, val invalid: Boolean)
 /** 每候五日；一节气三候共十五日。 */
 private const val HOU_DAYS = 5
 
-/** 七十二候名表，序位与 [Terms] 对齐：立春起逐节气、初候 / 次候 / 末候。 */
-private val HOU_NAMES: List<List<String>> = listOf(
-    listOf("东风解冻", "蛰虫始振", "鱼陟负冰"),
-    listOf("獭祭鱼", "候雁北", "草木萌动"),
-    listOf("桃始华", "仓庚鸣", "鹰化为鸠"),
-    listOf("玄鸟至", "雷乃发声", "始电"),
-    listOf("桐始华", "田鼠化为鴽", "虹始见"),
-    listOf("萍始生", "鸣鸠拂其羽", "戴胜降于桑"),
-    listOf("蝼蝈鸣", "蚯蚓出", "王瓜生"),
-    listOf("苦菜秀", "靡草死", "麦秋至"),
-    listOf("螳螂生", "鵙始鸣", "反舌无声"),
-    listOf("鹿角解", "蜩始鸣", "半夏生"),
-    listOf("温风至", "蟋蟀居壁", "鹰始鸷"),
-    listOf("腐草为萤", "土润溽暑", "大雨时行"),
-    listOf("凉风至", "白露生", "寒蝉鸣"),
-    listOf("鹰乃祭鸟", "天地始肃", "禾乃登"),
-    listOf("鸿雁来", "玄鸟归", "群鸟养羞"),
-    listOf("雷始收声", "蛰虫坯户", "水始涸"),
-    listOf("鸿雁来宾", "雀入大水为蛤", "菊有黄华"),
-    listOf("豺乃祭兽", "草木黄落", "蛰虫咸俯"),
-    listOf("水始冰", "地始冻", "雉入大水为蜃"),
-    listOf("虹藏不见", "天气上升地气下降", "闭塞而成冬"),
-    listOf("鹖鴠不鸣", "虎始交", "荔挺出"),
-    listOf("蚯蚓结", "麋角解", "水泉动"),
-    listOf("雁北乡", "鹊始巢", "雉始雊"),
-    listOf("鸡始乳", "征鸟厉疾", "水泽腹坚"),
+/**
+ * 候名单一来源投影：类加载时一次性取 [Hou72Facade] 静态表（底层即
+ * `SolarTermPhenologyContract.Contract.PHENOLOGY` 常量表），热路径只读既有 List 下标，
+ * 不每次新建集合；位次与 [Terms] 对齐：立春起逐节气、初候 / 次候 / 末候。
+ */
+private val BASE: List<Hou72Facade.TermHou> = Hou72Facade.allTerms()
+
+/**
+ * 异体字 / 异文保留登记：本层现行候名与 PHENOLOGY 单一来源表有两处不同，此处显式保留
+ * Hou.kt 旧版原字，不随上游归一。
+ *
+ * 为什么不动字：排版层候名是已外露到视觉稿与旧版文案的文本，没有规格依据不做文案改写；
+ * 异文归一（击 / 挚 / 鸷、生 / 降）留待物候表裁决另单。本层只登记差异、不改写既有输出。
+ *
+ * 键：(节气序位 0–23, 候位 0–2)；值：本层保留的候名原文。
+ */
+private val VARIANT_OVERRIDE: Map<Pair<Int, Int>, String> = mapOf(
+    // 小暑三候：PHENOLOGY 作「鹰始挚」，《月令七十二候集解》作「鹰始击」，本层旧版作「鹰始鸷」。
+    (10 to 2) to "鹰始鸷",
+    // 立秋二候：PHENOLOGY 作「白露降」，本层旧版作「白露生」。
+    (12 to 1) to "白露生",
 )
 
 /**
@@ -67,11 +64,13 @@ fun resolveLabel(name: String?, houIndex: Int): Pair<String, Boolean> {
 
 /**
  * 取指定节气内的一候；节气序位或候位越界判 [HouMatch.invalid]，不抛异常。
+ * 候名先取单一来源投影，命中 [VARIANT_OVERRIDE] 的两处异文保留本层旧版原字。
  */
 fun houOf(termIndex: Int, houIndex: Int): HouMatch {
-    if (termIndex < 0 || termIndex >= HOU_NAMES.size) return HouMatch(hou = null, invalid = true)
+    if (termIndex < 0 || termIndex >= BASE.size) return HouMatch(hou = null, invalid = true)
     if (houIndex < 0 || houIndex >= 3) return HouMatch(hou = null, invalid = true)
-    val rawName = HOU_NAMES[termIndex][houIndex]
+    val baseName = BASE[termIndex].houNames[houIndex]
+    val rawName = VARIANT_OVERRIDE[termIndex to houIndex] ?: baseName
     val (label, unnamed) = resolveLabel(rawName, houIndex)
     val start = houIndex * HOU_DAYS
     return HouMatch(

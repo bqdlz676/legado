@@ -212,7 +212,8 @@ class BookPlateLayoutTest {
         assertTrue(result is BookPlateLayoutResult.Wrapped)
         val wrapped = result as BookPlateLayoutResult.Wrapped
         assertEquals(2, wrapped.lines.size)
-        assertEquals("三国演义嘉靖本", wrapped.lines[0].text)
+        // 横签内宽 6 格，每行按字身预算切 6 字；上行「三国演义嘉靖」，下行「本会评注全本」。
+        assertEquals("三国演义嘉靖", wrapped.lines[0].text)
         assertEquals(WrapReason.TITLE_WRAPPED_TWO_ROWS, wrapped.reason)
     }
 

@@ -28,6 +28,8 @@ data class PieceVisual(
     val groundHeight: Double,
     /** 是否断粮（supply 0）：断粮棋子压暗、顶光缩短；消费 ArmyPiece.supply 的视觉后果位。 */
     val supplyStarved: Boolean,
+    /** 溃散已持续毫秒；null 表示未溃散。渲染层按此推进碎片飘散距离与淡出。 */
+    val routElapsedMs: Long? = null,
 ) {
 
     val isRout: Boolean get() = routShards != null
@@ -122,6 +124,7 @@ data class PieceVisual(
                 color = color,
                 groundHeight = ReplayGround.heightAt(elevation, piece.lat, piece.lng),
                 supplyStarved = starved,
+                routElapsedMs = routElapsedMs,
             )
         }
 

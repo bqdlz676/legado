@@ -24,9 +24,6 @@ class SearchPagingOrchestratorTest {
     private val page1 = listOf(
         SearchResultItem(id = "1", title = "春秋左传", author = "左丘明"),
     )
-    private val page2 = listOf(
-        SearchResultItem(id = "2", title = "史记", snippet = "春秋时期"),
-    )
 
     private fun contentState(hasMore: Boolean = true) = SearchUiState(
         query = "左传",

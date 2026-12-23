@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- D25 批B 画板工具栏 · 重做：撤销水平翻转；弧线从 x=16 y=16 向上弯到 x=8 y=6；箭头尖在 8,6 画三角 -->
+<!-- D22 画板工具栏 · 重做：撤销水平翻转，弧线 16,16 弯到 8,6 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
   <path
-      android:strokeColor="#8B6914"
+      android:strokeColor="@color/ink_brand_copper"
       android:strokeWidth="1.5"
       android:strokeLineCap="round"
       android:strokeLineJoin="round"
-      android:pathData="M16,16 C16,9 13,6 8,6" />
+      android:pathData="M16,16 C15,10 12,7 8,6" />
   <path
-      android:strokeColor="#8B6914"
+      android:strokeColor="@color/ink_brand_copper"
       android:strokeWidth="1.5"
       android:strokeLineCap="round"
       android:strokeLineJoin="round"
-      android:pathData="M8,6 L11.1,7.4 L9.7,4.4 Z" />
+      android:pathData="M10.6,6.2 L8,6 L9.1,8.7 Z" />
 </vector>

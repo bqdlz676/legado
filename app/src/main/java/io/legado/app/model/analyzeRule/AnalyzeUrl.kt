@@ -63,6 +63,7 @@ import okhttp3.Response
 import okhttp3.Request
 import okhttp3.ResponseBody.Companion.toResponseBody
 import java.io.ByteArrayInputStream
+import java.io.FilterInputStream
 import java.io.InputStream
 import java.net.URLEncoder
 import java.nio.charset.Charset
@@ -669,11 +670,6 @@ class AnalyzeUrl(
         )
     }
 
-    private fun extractHostFromUrl(url: String): String? {
-        return AppPattern.domainRegex.find(url)?.groupValues?.getOrNull(1)
-    }
-
-
     fun getResponse(): Response {
         return runBlocking(coroutineContext) {
             getResponseAwait()
@@ -700,7 +696,14 @@ class AnalyzeUrl(
         getByteArrayIfDataUri()?.let {
             return it
         }
-        return getResponseAwait().body.bytes()
+        val response = getResponseAwait()
+        val body = response.body
+        try {
+            return body.bytes()
+        } finally {
+            // 读完体后显式归还连接，不依赖「读体后连接自动归还」的实现细节。
+            response.close()
+        }
     }
 
     fun getByteArray(): ByteArray {
@@ -716,7 +719,19 @@ class AnalyzeUrl(
         getByteArrayIfDataUri()?.let {
             return ByteArrayInputStream(it)
         }
-        return getResponseAwait().body.byteStream()
+        val response = getResponseAwait()
+        val body = response.body
+        val stream = body.byteStream()
+        // 流关闭链上挂回 Response：调用方只关流即可同时释放响应与连接，口径不依赖 OkHttp 实现细节。
+        return object : FilterInputStream(stream) {
+            override fun close() {
+                try {
+                    super.close()
+                } finally {
+                    response.close()
+                }
+            }
+        }
     }
 
     fun getInputStream(): InputStream {
@@ -731,7 +746,7 @@ class AnalyzeUrl(
     suspend fun upload(fileName: String, file: Any, contentType: String): StrResponse {
         return getClient().newCallStrResponse(retry) {
             url(urlNoQuery)
-            val bodyMap = GSON.fromJsonObject<HashMap<String, Any>>(body).getOrNull()!!
+            val bodyMap = GSON.fromJsonObject<HashMap<String, Any>>(body).getOrNull() ?: hashMapOf()
             bodyMap.forEach { entry ->
                 if (entry.value.toString() == "fileRequest") {
                     bodyMap[entry.key] = mapOf(
@@ -751,14 +766,7 @@ class AnalyzeUrl(
      */
     private fun setCookie() {
         val cookie = kotlin.run {
-            /* 每次调用getXX cookieJar已经保存过了
-            if (enabledCookieJar) {
-                val key = "${domain}_cookieJar"
-                CacheManager.getFromMemory(key)?.let {
-                    return@run it
-                }
-            }
-            */
+            // 每次调用 getXX 时 cookieJar 已保存过，这里直接取数据库 cookie（原注释分支已清理）
             CookieStore.getCookie(domain)
         }
         if (cookie.isNotEmpty()) {
@@ -770,22 +778,6 @@ class AnalyzeUrl(
             headerMap[CookieManager.cookieJarHeader] = "1"
         } else {
             headerMap.remove(CookieManager.cookieJarHeader)
-        }
-    }
-
-    /**
-     * 保存cookieJar中的cookie在访问结束时就保存,不等到下次访问
-     */
-    private fun saveCookie() {
-        //书源启用保存cookie时 添加内存中的cookie到数据库
-        if (enabledCookieJar) {
-            val key = "${domain}_cookieJar"
-            CacheManager.getFromMemory(key)?.let {
-                if (it is String) {
-                    CookieStore.replaceCookie(domain, it)
-                    CacheManager.deleteMemory(key)
-                }
-            }
         }
     }
 
@@ -908,7 +900,8 @@ class AnalyzeUrl(
         }
 
         fun setRetry(value: String?) {
-            retry = if (value.isNullOrEmpty()) null else value.toIntOrNull()
+            // 重试次数上界钳制 0..5：损坏/异常源写入超大数值不得放大重试循环；空值按 null 走默认 0 次。
+            retry = if (value.isNullOrEmpty()) null else value.toIntOrNull()?.coerceIn(0, 5)
         }
 
         fun getRetry(): Int {

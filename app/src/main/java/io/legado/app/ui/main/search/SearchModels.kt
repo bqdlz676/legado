@@ -30,6 +30,12 @@ enum class SearchField {
  * @param author 作者；无作者留空，条目按空兜底不渲染副行
  * @param snippet 正文命中片段；无片段留空
  * @param field 命中主字段，用于排序与副文提示
+ * @param origin 回源书源键（书源 URL）；本地书架条目留空，速度排序 / 换源半屏按此归集
+ * @param originName 回源书源显示名；留空时半屏回落书源键尾段
+ * @param chapterCount 章节数（源目录章节字数口径，-1 = 源未给）；半屏章节数列取此值
+ * @param latestChapter 最新章节标题；无则 null
+ * @param updateTime 书目最后更新时间（ms 时间戳）；0 = 源未给
+ * @param completeness 结果完整度分值（0..3）：有最新章节 / 章节字数 / 总字数各计 1
  */
 data class SearchResultItem(
     val id: String,
@@ -37,6 +43,12 @@ data class SearchResultItem(
     val author: String = "",
     val snippet: String = "",
     val field: SearchField = SearchField.BOOK_TITLE,
+    val origin: String = "",
+    val originName: String = "",
+    val chapterCount: Int = -1,
+    val latestChapter: String? = null,
+    val updateTime: Long = 0L,
+    val completeness: Int = 0,
 )
 
 /**
@@ -51,7 +63,7 @@ data class MatchSegment(
 /**
  * 搜索页整体加载态（七态 + 离线兜底）。
  *
- * 默认 / 悬浮 / 按压 / 禁用 / 加载 / 空状态 / 离线：按压悬浮在条目手势层处理；
+ * 默认 / 悬浮 / 按压 / 禁用 / 加载 / 空 / 错 / 离线：按压悬浮在条目手势层处理；
  * 这里管整页的空闲、加载、内容、空、错、离线。
  */
 sealed interface SearchLoadState {
@@ -110,6 +122,7 @@ sealed interface SearchPagingState {
  * @param lastResults 上一次成功结果；离线 / 失败时作为缓存兜底保留，不丢失
  * @param hasMore 远端是否还有下一页；false 后到底不再请求
  * @param paging 加载更多分页态（空闲 / 在途 / 失败可重试 / 收口）
+ * @param compareSheet 换源半屏状态；null = 半屏关闭。书目维度的多源对比，独立于整页加载态
  */
 data class SearchUiState(
     val query: String = "",
@@ -121,6 +134,7 @@ data class SearchUiState(
     val lastResults: List<SearchResultItem> = emptyList(),
     val hasMore: Boolean = true,
     val paging: SearchPagingState = SearchPagingState.Idle,
+    val compareSheet: SourceCompareSheetState? = null,
 ) {
     /** 当前应展示在列表区的结果：Content 取本次结果，离线 / 失败取缓存，其余为空。 */
     val visibleResults: List<SearchResultItem>

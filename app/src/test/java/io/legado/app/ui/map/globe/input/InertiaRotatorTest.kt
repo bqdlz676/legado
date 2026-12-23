@@ -104,4 +104,39 @@ class InertiaRotatorTest {
         assertEquals(30.0, rotator.yawDeg, 1e-6)
         assertFalse(rotator.isCoasting)
     }
+
+    @Test
+    fun `拖动量按灵敏度折算：偏航 dx×灵敏度，俯仰 -dy×灵敏度`() {
+        val rotator = InertiaRotator()
+        rotator.onDragStart()
+        rotator.onDrag(100.0, 40.0)
+        assertEquals(100.0 * rotator.dragSensitivity, rotator.yawDeg, 1e-9)
+        assertEquals(-40.0 * rotator.dragSensitivity, rotator.pitchDeg, 1e-9)
+    }
+
+    @Test
+    fun `拖动期间 update 不叠加惯性衰减，姿态保持拖动值`() {
+        val rotator = InertiaRotator()
+        rotator.onDragStart()
+        rotator.onDrag(50.0, 0.0)
+        val yaw = rotator.yawDeg
+        rotator.update(0.1)
+        assertEquals(yaw, rotator.yawDeg, 1e-9)
+    }
+
+    @Test
+    fun `松手惯性在 3 秒内必然停稳`() {
+        val rotator = InertiaRotator()
+        rotator.onDragStart()
+        rotator.onDrag(120.0, 0.0)
+        rotator.onDragEnd()
+        assertTrue(rotator.isCoasting)
+        var t = 0.0
+        while (t < 3.0 && rotator.isCoasting) {
+            rotator.update(0.1)
+            t += 0.1
+        }
+        assertTrue("惯性应在 3 秒内停稳，实际耗时 ${t}s", t <= 3.0)
+        assertFalse(rotator.isCoasting)
+    }
 }

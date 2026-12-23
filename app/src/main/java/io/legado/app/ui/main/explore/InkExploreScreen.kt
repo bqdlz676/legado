@@ -1,256 +1,160 @@
 package io.legado.app.ui.main.explore
 
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.Color
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.rememberSpringEnter
+import io.legado.app.ui.components.springEnter
+import io.legado.app.ui2.emptystate.EmptyStateVariants
+import io.legado.app.ui2.emptystate.EmptyVariant
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
- * 落文 · 发现页入口（可复用 Composable）
+ * 落文 · 发现页（D21 手卷）
  *
- * 主控 merge 时：在 Fragment/Activity 里用 ComposeView 挂本函数，把 ViewModel 映射成
- * [ExploreLoadState] 传入；点击回调接回原有页面（沙盘 / 搜索 / 典故 Sheet）。
+ * 形态口径来自 `docs/落文-模块契约索引.md:216`：「纯横向手卷（无限右划）：今日一瞥/战役沙盘/
+ * 典籍/专题/最近更新 + 地图/世界/马克思/党史/名物/战役标签卡片；骨架屏灰块 + 暖金斜向光带
+ * 1.5s 扫过，数据到错开 60ms 淡入」。故本屏**只有横轴**：整页纵向滚动已移除，每一「列」是一个
+ * 区，列内卡片纵向排列，列与列之间靠右划推进。
  *
- * 整页不引 MaterialTheme：纸白底、自绘标题、token 上色；状态切换走 PageMs 平滑过渡。
+ * 为什么骨架与错开淡入写在本屏而不是卡片里：规格管的是整页节奏（1500ms 扫过 / 60ms 错开），
+ * 卡片只管自己五态的静态外观；节奏放页面层，才不会每张卡各跑一套时间轴。
  *
  * @param state    整页加载态（加载 / 内容 / 空 / 错误 / 离线）
- * @param lowSpec  低端机兜底：毛玻璃退化为半透明纯色（内存 <4GB 或核数 <4 时由外部判定传入）
+ * @param lowSpec  低端机兜底：光带与错开淡入整体停用（只砍动效，不砍内容）
  */
 @Composable
 fun InkExploreScreen(
     state: ExploreLoadState,
     modifier: Modifier = Modifier,
     lowSpec: Boolean = false,
+    reduceMotion: Boolean = false,
     onBattleClick: (BattleFeatured) -> Unit = {},
     onClassicClick: (ClassicBook) -> Unit = {},
     onTopicClick: (AllusionTopic) -> Unit = {},
     onRetry: () -> Unit = {},
-    onSearchClick: (() -> Unit)? = null
+    onSearchClick: (() -> Unit)? = null,
+    onTagClick: (ExploreTag) -> Unit = {},
+    onOpenBook: (String) -> Unit = {},
+    onOpenGroup: () -> Unit = {},
+    onOpenLibrary: (ContentLibraryEntry) -> Unit = {},
+    heroDrafts: List<io.legado.app.ui.main.discover.HeroCardDraft> = emptyList(),
+    onHeroClick: (io.legado.app.ui.card.HeroKind) -> Unit = {},
+    /** 生字本待复习数：null 表示数据源未接线（渲染空态卡），>=0 渲染真实计数，不伪造。 */
+    notebookCount: Int? = null,
+    /** 最近更新条目：空列表表示无源，页面渲染空态卡而不是隐藏整列。 */
+    updates: List<UpdateItemSource> = emptyList(),
+    /** 生字本入口点击：挂点未接线时传 null，卡片仍有按压态但不做事。 */
+    onNotebookClick: (() -> Unit)? = null,
 ) {
+    val palette = LocalSkin.current.palette
+    // 页面入场弹簧：复用仓内既有 rememberSpringEnter 先例（与我的 / 搜索页同口径），
+    // 透明度 + 微缩放 + 上浮位移全由弹簧进度派生，不另造动效体系。
+    val enter = rememberSpringEnter(visible = true)
+    // 手卷的滑动位置提到页面层持有：`ContentRoll` 只在 Content 分支里存在，状态切换
+    // （Loading↔Content、Error→Content）时它会离开组合，`rememberLazyListState` 跟着丢，
+    // 用户滑到第 6 列「最近更新」再点一次重试，就被送回第 1 列——这不是"重新加载"的证据，
+    // 是"我刚才看到的东西没了"的错觉。放这一层，位置跨状态存活。
+    val rollState = rememberLazyListState()
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(InkExploreTokens.BgPage)
+            .background(Color(palette.paperBase))
+            .springEnter(enter),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-        ) {
-            HeaderBar(onSearchClick)
-            Crossfade(
-                targetState = state,
-                animationSpec = tween(
-                    durationMillis = InkExploreTokens.PageMs.toInt(),
-                    easing = InkExploreTokens.PageTurn
-                ),
-                label = "exploreStateCrossfade"
-            ) { target ->
-                when (target) {
-                    ExploreLoadState.Loading -> LoadingBody()
+        // 过渡按「相位」而不是按 state 实例做目标是关键：state 是 data class 风格的 Content，
+        // 每次刷新成功都是一个新实例，若直接把 state 当 crossfade 目标，内容→内容的刷新也会播 350ms 淡入，
+        // 而 fade 期间**新旧两棵子树同时存在**——两条 LazyRow 共用一个 rollState 会互相覆盖测量结果，
+        // 表现是滑到一半自己弹回或跳到别的列。按相位切，同相位永不进 crossfade，任一时刻只有一条手卷。
+        Crossfade(
+            targetState = state.phase(),
+            // 相位切换走 spring 物理：面板/进出档收口到 InkMotion.sheetSpring（0.72 阻尼 / 320 刚度，与原 panelSpring 同值），不用固定时长补间。
+            animationSpec = InkMotion.sheetSpring(reduceMotion),
+            label = "exploreStateCrossfade"
+        ) { phase ->
+            when (phase) {
+                ExplorePhase.Loading -> LoadingRoll(lowSpec, reduceMotion)
 
-                    is ExploreLoadState.Content -> {
-                        if (target.battles.isEmpty() &&
-                            target.classics.isEmpty() &&
-                            target.topics.isEmpty()
-                        ) {
-                            FullEmptyBody(onRetry)
-                        } else {
-                            ContentBody(
-                                state = target,
-                                lowSpec = lowSpec,
-                                onBattleClick = onBattleClick,
-                                onClassicClick = onClassicClick,
-                                onTopicClick = onTopicClick
-                            )
-                        }
+                ExplorePhase.Content -> {
+                    // 过渡尾巴上旧相位已经过期：给一帧纸面，不给崩溃。
+                    val content = state as? ExploreLoadState.Content
+                    if (content == null) {
+                        Box(Modifier.fillMaxSize().background(Color(palette.paperBase)))
+                    } else if (content.battles.isEmpty() &&
+                        content.classics.isEmpty() &&
+                        content.topics.isEmpty()
+                    ) {
+                        EmptyStateVariants(EmptyVariant.FirstRun, onAction = onRetry)
+                    } else {
+                        ContentRoll(
+                            state = content,
+                            listState = rollState,
+                            lowSpec = lowSpec,
+                            onBattleClick = onBattleClick,
+                            onClassicClick = onClassicClick,
+                            onTopicClick = onTopicClick,
+                            onSearchClick = onSearchClick,
+                            onTagClick = onTagClick,
+                            onOpenBook = onOpenBook,
+                            onOpenGroup = onOpenGroup,
+                            onOpenLibrary = onOpenLibrary,
+                            heroDrafts = heroDrafts,
+                            onHeroClick = onHeroClick,
+                            notebookCount = notebookCount,
+                            updates = updates,
+                            onNotebookClick = onNotebookClick,
+                        )
                     }
-
-                    ExploreLoadState.Empty -> FullEmptyBody(onRetry)
-
-                    is ExploreLoadState.Error -> ExploreEmptyState(
-                        title = "加载失败",
-                        hint = target.message.ifEmpty { "数据暂时取不到，可重试一次" },
-                        actionLabel = "重试",
-                        onAction = onRetry
-                    )
-
-                    ExploreLoadState.Offline -> ExploreEmptyState(
-                        title = "网络断开",
-                        hint = "已为你保留本地典藏，联网后更新专题与典故",
-                        actionLabel = "重试",
-                        onAction = onRetry
-                    )
                 }
-            }
-            Spacer(Modifier.height(28.dp))
-        }
-    }
-}
 
-/** 页首：朱砂短竖 + 「发 现」宋体标题，右侧检索入口（可选） */
-@Composable
-private fun HeaderBar(onSearchClick: (() -> Unit)?) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = InkExploreTokens.PagePadding, vertical = 18.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            Modifier
-                .width(3.dp)
-                .height(22.dp)
-                .background(InkExploreTokens.TextAccent)
-        )
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            BasicText(
-                text = "发 现",
-                style = androidx.compose.ui.text.TextStyle(
-                    fontFamily = FontFamily.Serif,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 22.sp,
-                    color = InkExploreTokens.TextPrimary
+                ExplorePhase.Empty -> EmptyStateVariants(
+                    EmptyVariant.FirstRun,
+                    onAction = onRetry,
                 )
-            )
-            Spacer(Modifier.height(3.dp))
-            BasicText(
-                text = "策展 · 战役 / 典籍 / 典故",
-                style = androidx.compose.ui.text.TextStyle(
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 10.sp,
-                    letterSpacing = 0.12.sp,
-                    color = InkExploreTokens.TextTertiary
+
+                ExplorePhase.Error -> EmptyStateVariants(
+                    variant = EmptyVariant.Unavailable,
+                    description = (state as? ExploreLoadState.Error)?.message?.ifEmpty { "数据暂时取不到，可重试一次" }
+                        ?: "数据暂时取不到，可重试一次",
+                    onAction = onRetry,
                 )
-            )
-        }
-        if (onSearchClick != null) {
-            val interaction = rememberInkCardInteraction()
-            Box(
-                modifier = Modifier
-                    .inkClickable(interaction, onSearchClick)
-                    .padding(8.dp, 4.dp)
-            ) {
-                BasicText(
-                    text = "检索 →",
-                    style = androidx.compose.ui.text.TextStyle(
-                        fontFamily = FontFamily.Serif,
-                        fontSize = 12.sp,
-                        color = InkExploreTokens.BrandCopper
-                    )
+
+                ExplorePhase.Offline -> EmptyStateVariants(
+                    variant = EmptyVariant.Unavailable,
+                    description = "已为你保留本地典藏，联网后更新专题与典故",
+                    onAction = onRetry,
                 )
             }
         }
     }
 }
 
-@Composable
-private fun ContentBody(
-    state: ExploreLoadState.Content,
-    lowSpec: Boolean,
-    onBattleClick: (BattleFeatured) -> Unit,
-    onClassicClick: (ClassicBook) -> Unit,
-    onTopicClick: (AllusionTopic) -> Unit
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        BattleSection(battles = state.battles, onBattleClick = onBattleClick)
-        ClassicSection(classics = state.classics, onClassicClick = onClassicClick)
-        TopicSection(
-            topics = state.topics,
-            lowSpec = lowSpec,
-            onTopicClick = onTopicClick
-        )
-    }
+/**
+ * 手卷相位：crossfade 的过渡单位。
+ *
+ * 为什么需要它：`ExploreLoadState.Content` 每刷新一次就是新实例，直接拿 state 当 crossfade 目标，
+ * 一次成功刷新也会播 350ms 淡入；而 fade 期间新旧两棵子树并存，两条 `LazyRow` 共用一个
+ * `LazyListState` 会互相覆盖测量结果。按相位切，同相位内换数据只重组、不淡入，也不会有第二条手卷。
+ */
+private enum class ExplorePhase { Loading, Content, Empty, Error, Offline }
+
+private fun ExploreLoadState.phase(): ExplorePhase = when (this) {
+    ExploreLoadState.Loading -> ExplorePhase.Loading
+    is ExploreLoadState.Content -> ExplorePhase.Content
+    ExploreLoadState.Empty -> ExplorePhase.Empty
+    is ExploreLoadState.Error -> ExplorePhase.Error
+    ExploreLoadState.Offline -> ExplorePhase.Offline
 }
 
-/** 加载骨架：三套卡片各出占位，节奏与正式栅格一致 */
-@Composable
-private fun LoadingBody() {
-    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        Column {
-            SectionHeaderSkeleton()
-            Spacer(Modifier.height(12.dp))
-            LazyRow(
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                    horizontal = InkExploreTokens.PagePadding
-                ),
-                horizontalArrangement = Arrangement.spacedBy(InkExploreTokens.CardGap)
-            ) {
-                items(3) {
-                    BattleSkeletonCard(modifier = Modifier.width(262.dp))
-                }
-            }
-        }
-        Column {
-            SectionHeaderSkeleton()
-            Spacer(Modifier.height(12.dp))
-            Row(
-                modifier = Modifier.padding(horizontal = InkExploreTokens.PagePadding),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                repeat(3) {
-                    ClassicSkeletonCard(modifier = Modifier.weight(1f).height(112.dp))
-                }
-            }
-        }
-        Column(
-            modifier = Modifier.padding(horizontal = InkExploreTokens.PagePadding),
-            verticalArrangement = Arrangement.spacedBy(InkExploreTokens.CardGap)
-        ) {
-            repeat(2) { TopicSkeletonCard(modifier = Modifier.fillMaxWidth()) }
-        }
-    }
-}
-
-@Composable
-private fun SectionHeaderSkeleton() {
-    Row(
-        modifier = Modifier.padding(horizontal = InkExploreTokens.PagePadding),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            Modifier
-                .width(3.dp)
-                .height(16.dp)
-                .background(InkExploreTokens.ColorDivider)
-        )
-        Spacer(Modifier.width(10.dp))
-        Box(
-            Modifier
-                .width(72.dp)
-                .height(15.dp)
-                .background(InkExploreTokens.ColorDivider)
-        )
-    }
-}
-
-@Composable
-private fun FullEmptyBody(onRetry: () -> Unit) {
-    ExploreEmptyState(
-        title = "发现页暂无内容",
-        hint = "典籍与典故正在汇编，稍后再来翻看",
-        actionLabel = "刷新",
-        onAction = onRetry
-    )
-}
+/** 手卷标签卡种类（D21 六卡）；用枚举而非字符串，避免调用方拼错变成死键。 */
+enum class ExploreTag { Map, World, Marx, Cpc, Artifact, Battle }

@@ -13,8 +13,8 @@ import kotlin.math.abs
 class PaletteDeriveTest {
 
     private companion object {
-        /** 浮点比对余量。 */
-        const val EPS: Double = 1e-6
+        /** HSL 明度经 8-bit RGB 回读存在量化误差，按一个通道步长放宽比对。 */
+        const val QUANT_LIGHTNESS_EPS: Double = 1.0 / 255.0
     }
 
     /** 取两色相在色环上的最短夹角（度）。 */
@@ -30,8 +30,8 @@ class PaletteDeriveTest {
         val light = PaletteDerive.derive(base, PaletteDerive.Style.LIGHT)
         val dark = PaletteDerive.derive(base, PaletteDerive.Style.DARK)
         assertTrue(Argb.lightnessOf(light.paper) > Argb.lightnessOf(dark.paper))
-        assertTrue(abs(Argb.lightnessOf(light.paper) - 0.94) < EPS)
-        assertTrue(abs(Argb.lightnessOf(dark.paper) - 0.10) < EPS)
+        assertTrue(abs(Argb.lightnessOf(light.paper) - 0.94) < QUANT_LIGHTNESS_EPS)
+        assertTrue(abs(Argb.lightnessOf(dark.paper) - 0.10) < QUANT_LIGHTNESS_EPS)
     }
 
     /** ⑧派生态相绕开原色相区间：点缀取互补色相，与原色最短夹角大于避让宽。 */

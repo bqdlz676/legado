@@ -221,7 +221,9 @@ class FieldAllocationTest {
         // 红点：输出随入参遍历序漂移，宿序断言会红。夹具先保证 28 宿与州集合闭合。
         val closed = Contract.MANSION_IDS.filter { it != "jing" && it != "gui" }
             .map { entry(it, "yanzhou") } + listOf(entry("gui", "yongzhou"), entry("jing", "yongzhou"))
-        val result = Contract.lookupRegion("yongzhou", table = closed, regions = Contract.REGIONS)
+        // 夹具只挂载 yanzhou / yongzhou 两州：州表登记须与链接闭合，其余州不登记避免孤儿州自检判非法。
+        val closedRegions = listOf(region("yanzhou"), region("yongzhou"))
+        val result = Contract.lookupRegion("yongzhou", table = closed, regions = closedRegions)
             as AllocationResult.FromRegion
         assertEquals(listOf("jing", "gui"), result.highlight.mansionIds)
     }

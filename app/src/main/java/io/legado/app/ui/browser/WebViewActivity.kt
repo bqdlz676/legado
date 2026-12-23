@@ -9,15 +9,22 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
 import android.webkit.ConsoleMessage
 import android.webkit.CookieManager
 import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.addCallback
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.size
 import androidx.lifecycle.lifecycleScope
@@ -32,9 +39,13 @@ import io.legado.app.help.source.SourceVerificationHelp
 import io.legado.app.lib.dialogs.SelectItem
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.dialogs.selector
-import io.legado.app.lib.theme.accentColor
 import io.legado.app.ui.association.OnLineImportActivity
 import io.legado.app.ui.file.HandleFileContract
+import io.legado.app.ui2.skin.spec.SkinRegistry
+import io.legado.app.ui2.toolpage.ToolPageChrome
+import io.legado.app.core.webview.WebViewErrorAsset
+import io.legado.app.ui2.toolpage.ToolPageState
+import io.legado.app.ui2.toolpage.attachToolPageShell
 import io.legado.app.utils.ACache
 import io.legado.app.utils.gone
 import io.legado.app.utils.invisible
@@ -58,7 +69,9 @@ import io.legado.app.help.http.CookieManager as AppCookieManager
 import androidx.core.net.toUri
 import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.webView.PooledWebView
+import io.legado.app.help.webView.WebProfile
 import io.legado.app.help.webView.WebViewPool
+import io.legado.app.help.webView.WebViewSecurityBaseline
 import io.legado.app.help.webView.WebViewPool.BLANK_HTML
 import io.legado.app.help.webView.WebViewPool.DATA_HTML
 import io.legado.app.help.webView.toWebViewRequestConfig
@@ -97,6 +110,11 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
     private var pendingWebOrientation: Int? = null
     private var wasScreenOff = false
     private var needClearHistory = true
+
+    // 壳编排状态：正文 currentWebView 仍是旧 View，这里只驱动顶栏与三档浮层。
+    private var pageTitle by mutableStateOf("")
+    private var pageState by mutableStateOf(ToolPageState.Loading)
+    private var pageMessage by mutableStateOf("")
     private val saveImage = registerForActivityResult(HandleFileContract()) {
         it.uri?.let { uri ->
             ACache.get().put(imagePathKey, uri.toString())
@@ -143,6 +161,20 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
         }
         binding.titleBar.title = intent.getStringExtra("title") ?: getString(R.string.loading)
         binding.titleBar.subtitle = intent.getStringExtra("sourceName")
+        pageTitle = binding.titleBar.title?.toString().orEmpty()
+        // 旧标题栏由壳顶栏取代，隐藏避免双栏；正文 currentWebView 原样保留在 webViewContainer。
+        binding.titleBar.gone()
+        // 纸底防白闪：本轮唯一允许的画面色改动；JS 桥 / 证书 / 白名单 / UA 链路一律不动。
+        binding.root.setBackgroundColor(Color(SkinRegistry.default.palette.paperBase).toArgb())
+        (binding.root as ViewGroup).attachToolPageShell {
+            ToolPageChrome(
+                title = pageTitle,
+                onBack = { onBackPressedDispatcher.onBackPressed() },
+                state = pageState,
+                message = pageMessage,
+                onRetry = { refresh() },
+            )
+        }
         viewModel.initData(intent) {
             val url = viewModel.baseUrl
             val headerMap = viewModel.headerMap
@@ -156,8 +188,10 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
                     viewModel.source?.let {
                         val webJsExtensions = WebJsExtensions(it, this, currentWebView)
                         currentWebView.addJavascriptInterface(webJsExtensions, nameJava)
+                        WebViewSecurityBaseline.auditBridge("WebViewActivity", nameJava)
                     }
                     currentWebView.addJavascriptInterface(WebCacheManager, nameCache)
+                    WebViewSecurityBaseline.auditBridge("WebViewActivity", nameCache)
                 }
                 currentWebView.loadDataWithBaseURL(url, html, "text/html", "utf-8", url)
             }
@@ -278,10 +312,15 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun initWebView(url: String, userAgent: String) {
-        binding.progressBar.fontColor = accentColor
+        // 旧 View 页运行期读不到 CompositionLocal：进度条着色回落默认皮肤 accent 静态档。
+        binding.progressBar.fontColor = Color(SkinRegistry.default.palette.accent).toArgb()
         currentWebView.webChromeClient = CustomWebChromeClient()
+        // R15 安全基线：远程书源剖面收口 file/content 跨域、混合内容与第三方 Cookie。
+        WebViewSecurityBaseline.apply(currentWebView.settings, WebProfile.RemoteSource, "WebViewActivity")
+        WebViewSecurityBaseline.applyCookiePolicy(currentWebView, "WebViewActivity")
         // 添加 JavaScript 接口
         currentWebView.addJavascriptInterface(JSInterface(this), nameBasic)
+        WebViewSecurityBaseline.auditBridge("WebViewActivity", nameBasic)
         currentWebView.webViewClient = CustomWebViewClient()
         currentWebView.settings.apply {
             useWideViewPort = true
@@ -538,6 +577,7 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
         override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
             hideCustomView()
             pendingWebOrientation = null
+            pageState = ToolPageState.Loading
             if (needClearHistory) {
                 needClearHistory = false
                 currentWebView.clearHistory() //清除历史
@@ -560,6 +600,15 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
                 } else {
                     binding.titleBar.title = intent.getStringExtra("title")
                 }
+                pageTitle = binding.titleBar.title?.toString().orEmpty()
+                // 失败态粘住不被完成回调覆盖；无正文则显空态，否则收浮层进就绪。
+                if (pageState != ToolPageState.Error) {
+                    pageState = if (view.url.isNullOrBlank()) {
+                        ToolPageState.Empty
+                    } else {
+                        ToolPageState.Ready
+                    }
+                }
                 view.evaluateJavascript("!!window._cf_chl_opt") {
                     if (it == "true") {
                         isCloudflareChallenge = true
@@ -572,19 +621,32 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
             }
         }
 
+        @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION", "KotlinRedundantDiagnosticSuppress")
+        override fun onReceivedError(
+            view: WebView?,
+            request: WebResourceRequest?,
+            error: WebResourceError?
+        ) {
+            // 失败浮层：按内核归类出原因与下一步文案；不改动证书 / 白名单 / UA / JS 桥链路。
+            // description 平台类型为 CharSequence!，归一为 String 再传入形参 String?。
+            val errorModel = WebViewErrorAsset.modelFor(error?.description?.toString(), sslError = false)
+            pageMessage = errorModel.message.ifBlank { getString(R.string.draw) }
+            pageState = ToolPageState.Error
+        }
+
         private fun shouldOverrideUrlLoading(url: Uri): Boolean {
-            return when (url.scheme) {
-                "http", "https" -> false
-                "legado", "yuedu" -> {
+            return when (val decision = WebViewSecurityBaseline.classify(url, "WebViewActivity")) {
+                is WebViewSecurityBaseline.SchemeDecision.Load -> false
+                is WebViewSecurityBaseline.SchemeDecision.InternalImport -> {
                     startActivity<OnLineImportActivity> {
                         data = url
                     }
                     true
                 }
 
-                else -> {
+                is WebViewSecurityBaseline.SchemeDecision.ExternalConfirm -> {
                     binding.root.longSnackbar(R.string.jump_to_another_app, R.string.confirm) {
-                        openUrl(url)
+                        openUrl(decision.uri)
                     }
                     true
                 }
@@ -597,7 +659,16 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
             handler: SslErrorHandler?,
             error: SslError?
         ) {
-            handler?.proceed()
+            WebViewSecurityBaseline.recordSslError("WebViewActivity", view?.url, error)
+            // NAV-WEBVIEW-01：证书校验未通过时停止加载，不再 proceed 放行不安全内容；
+            // 停在内置错误页（重试 / 返回入口由工具页壳承接），口径见 WebViewErrorAsset.shouldProceedOnSslError。
+            if (!WebViewErrorAsset.shouldProceedOnSslError()) {
+                handler?.cancel()
+                pageMessage = WebViewErrorAsset.modelFor(null, sslError = true).message
+                pageState = ToolPageState.Error
+            } else {
+                handler?.proceed()
+            }
         }
 
     }

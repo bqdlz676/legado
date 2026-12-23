@@ -26,6 +26,10 @@ object LineHeight {
         val gapClamped = lineGapPx < 0f
         val keptGap = if (gapClamped) 0f else lineGapPx
 
+        if (items.isEmpty()) {
+            return LineHeightResult(0f, 0f, keptGap, gapClamped, false, false)
+        }
+
         var maxItem = 0f
         var raised = false
         var oversize = false

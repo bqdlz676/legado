@@ -6,10 +6,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 回放导演栈事件派发单测（切片-07 / D2 修复）。
+ * 回放导演栈事件派发单测（切片-07 / D2 修复 / GOTY 单 3）。
  *
- * 把守三条派发口径：断粮清补给不降士气、投降标记溃散、目标缺失 / 未接动作进告警台账
- * 且不抛异常。纯 JVM，时钟固定 0ms，不 sleep、不依赖系统时间。
+ * 把守派发口径：断粮清补给不降士气、投降标记溃散、失守 / 被俘 / 全歼 / 暴露四动作落状态位、
+ * 重复派发不二次结算、目标缺失 / 未接动作进告警台账且不抛异常。
+ * 纯 JVM，时钟固定 0ms，不 sleep、不依赖系统时间。
  */
 class ReplayDispatchTest {
 
@@ -287,11 +288,115 @@ class ReplayDispatchTest {
         assertTrue("复位后台账应为空", director.warnings.isEmpty())
     }
 
-    // ── 真缺字段动作：显式拒绝 + 告警写明理由，棋子状态不变 ──
+    // ── 本批补接：失守 / 被俘 / 全歼 / 暴露四动作落地（GOTY 单 3，审计第五节单 3）──
 
     @Test
-    fun `缺字段动作显式拒绝并写明缺哪个位，棋子状态原样保留`() {
-        val rejected = listOf(
+    fun `defendFall 守方失守出局`() {
+        val director = director(
+            armies = listOf(army("a1")),
+            events = listOf(
+                BattleEvent(turn = 1, targetId = "a1", action = EventAction.DEFEND_FALL, reason = "城破失守"),
+            ),
+        )
+
+        director.seek(1.0)
+        director.update(0)
+
+        val piece = director.armies().first { it.id == "a1" }
+        assertFalse("失守棋子必须出局", piece.alive)
+        assertTrue(piece.isOut)
+        assertEquals("失守保留残余兵力", 10, piece.strength)
+        assertEquals("失守不改士气", Morale.STEADY, piece.morale)
+        assertFalse("失守不得误标被俘", piece.surrendered)
+        assertFalse("失守不得误标暴露", piece.exposed)
+        assertTrue("落地动作不应产生告警", director.warnings.isEmpty())
+    }
+
+    @Test
+    fun `capture 标记被俘且仍在阵`() {
+        val director = director(
+            armies = listOf(army("a1")),
+            events = listOf(
+                BattleEvent(turn = 1, targetId = "a1", action = EventAction.CAPTURE, reason = "兵败被俘"),
+            ),
+        )
+
+        director.seek(1.0)
+        director.update(0)
+
+        val piece = director.armies().first { it.id == "a1" }
+        assertTrue("被俘是被俘收编态，不是阵亡出局", piece.alive)
+        assertTrue(piece.surrendered)
+        assertFalse("被俘不得误标暴露", piece.exposed)
+        assertEquals(10, piece.strength)
+        assertTrue("落地动作不应产生告警", director.warnings.isEmpty())
+    }
+
+    @Test
+    fun `annihilate 全歼出局并清零兵力`() {
+        val director = director(
+            armies = listOf(army("a1")),
+            events = listOf(
+                BattleEvent(turn = 1, targetId = "a1", action = EventAction.ANNIHILATE, reason = "全军覆没"),
+            ),
+        )
+
+        director.seek(1.0)
+        director.update(0)
+
+        val piece = director.armies().first { it.id == "a1" }
+        assertFalse("全歼棋子必须出局", piece.alive)
+        assertTrue(piece.isOut)
+        assertEquals("全歼兵力清零", 0, piece.strength)
+        assertFalse("全歼不得误标被俘", piece.surrendered)
+        assertTrue("落地动作不应产生告警", director.warnings.isEmpty())
+    }
+
+    @Test
+    fun `feignedRetreat 标记暴露且仍在阵`() {
+        val director = director(
+            armies = listOf(army("a1")),
+            events = listOf(
+                BattleEvent(turn = 1, targetId = "a1", action = EventAction.FEIGNED_RETREAT, reason = "佯退诱敌"),
+            ),
+        )
+
+        director.seek(1.0)
+        director.update(0)
+
+        val piece = director.armies().first { it.id == "a1" }
+        assertTrue("佯退是暴露姿态，不是阵亡出局", piece.alive)
+        assertTrue(piece.exposed)
+        assertFalse("佯退不得误标被俘", piece.surrendered)
+        assertTrue("落地动作不应产生告警", director.warnings.isEmpty())
+    }
+
+    @Test
+    fun `四动作重复派发不二次结算`() {
+        // 同一回合把四类动作各派发两遍：导演 appliedEvents 按去重键登记之外，
+        // 分支内对已落状态位再幂等一次；第二遍不得翻转 / 扰动已落状态。
+        val once = listOf(
+            BattleEvent(turn = 1, targetId = "a1", action = EventAction.DEFEND_FALL, reason = "失守重复"),
+            BattleEvent(turn = 1, targetId = "a1", action = EventAction.CAPTURE, reason = "被俘重复"),
+            BattleEvent(turn = 1, targetId = "a1", action = EventAction.ANNIHILATE, reason = "全歼重复"),
+            BattleEvent(turn = 1, targetId = "a1", action = EventAction.FEIGNED_RETREAT, reason = "暴露重复"),
+        )
+        val director = director(armies = listOf(army("a1")), events = once + once)
+
+        director.seek(1.0)
+        director.update(0)
+
+        val piece = director.armies().first { it.id == "a1" }
+        assertTrue(piece.isOut)
+        assertTrue(piece.surrendered)
+        assertTrue(piece.exposed)
+        assertEquals(0, piece.strength)
+        assertTrue("重复派发不得产生二次结算告警", director.warnings.isEmpty())
+    }
+
+    @Test
+    fun `四动作缺目标 id 记告警且不改状态`() {
+        val missing = listOf(
             EventAction.DEFEND_FALL,
             EventAction.CAPTURE,
             EventAction.ANNIHILATE,
@@ -299,8 +404,8 @@ class ReplayDispatchTest {
         )
         val director = director(
             armies = listOf(army("a1")),
-            events = rejected.map {
-                BattleEvent(turn = 1, targetId = "a1", action = it, reason = "缺字段拒绝")
+            events = missing.map {
+                BattleEvent(turn = 1, targetId = "ghost", action = it, reason = "幽灵目标")
             },
         )
 
@@ -308,45 +413,14 @@ class ReplayDispatchTest {
         director.update(0)
 
         val piece = director.armies().first { it.id == "a1" }
-        assertEquals("被拒绝动作不得改动兵力", 10, piece.strength)
-        assertEquals("被拒绝动作不得改动士气", Morale.STEADY, piece.morale)
-        assertEquals("四种缺字段动作各记一条告警", rejected.size, director.warnings.size)
+        assertTrue("缺目标不得改动出局位", piece.alive)
+        assertFalse("缺目标不得标记被俘", piece.surrendered)
+        assertFalse("缺目标不得标记暴露", piece.exposed)
+        assertEquals("缺目标不得改动兵力", 10, piece.strength)
+        assertEquals("缺目标动作各记一条告警", missing.size, director.warnings.size)
         assertTrue(
-            "告警必须写明显式拒绝理由：${director.warnings}",
-            director.warnings.all { it.contains("显式拒绝") },
+            "缺目标告警必须写明目标缺失：${director.warnings}",
+            director.warnings.all { it.contains("目标 ghost 缺失") },
         )
-    }
-
-    @Test
-    fun `缺字段拒绝告警逐条写明 alive surrendered exposed 缺位名`() {
-        // 行为锁：按动作名从告警台账反查对应条目，逐条锁该条目写明的缺位字段名；
-        // 不读源码，只断言可观测的告警文案（台账即调用记录）。
-        val expectedField = mapOf(
-            EventAction.DEFEND_FALL to "alive",
-            EventAction.CAPTURE to "surrendered",
-            EventAction.ANNIHILATE to "alive",
-            EventAction.FEIGNED_RETREAT to "exposed",
-        )
-        val director = director(
-            armies = listOf(army("a1")),
-            events = expectedField.keys.map {
-                BattleEvent(turn = 1, targetId = "a1", action = it, reason = "缺位名锁定")
-            },
-        )
-
-        director.seek(1.0)
-        director.update(0)
-
-        expectedField.forEach { (action, field) ->
-            val warning = director.warnings.single { it.contains(action.name) }
-            assertTrue(
-                "${action} 告警必须写明缺位 $field：$warning",
-                warning.contains(field),
-            )
-            assertTrue(
-                "${action} 告警必须走显式拒绝口径：$warning",
-                warning.contains("显式拒绝"),
-            )
-        }
     }
 }

@@ -25,10 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.viewModelScope
 import io.legado.app.R
 import io.legado.app.base.BaseViewModel
-import io.legado.app.data.appDb
 import io.legado.app.help.config.AppConfig
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
@@ -42,10 +40,8 @@ import io.legado.app.utils.find
 import io.legado.app.utils.getFile
 import io.legado.app.utils.list
 import io.legado.app.utils.showDialogFragment
+import io.legado.app.utils.UserErrorFormatter
 import io.legado.app.utils.toastOnUi
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.FileFilter
 
 /**
@@ -100,7 +96,7 @@ class CrashLogsDialog : DialogFragment() {
 
         fun readFile(fileDoc: FileDoc, success: (String) -> Unit) {
             execute { String(fileDoc.readBytes()) }.onSuccess { success(it) }
-                .onError { context.toastOnUi(it.localizedMessage) }
+                .onError { context.toastOnUi(UserErrorFormatter.message(context, it)) }
         }
 
         fun clearCrashLog() {
@@ -110,7 +106,7 @@ class CrashLogsDialog : DialogFragment() {
                 if (!backupPath.isNullOrEmpty()) {
                     FileDoc.fromUri(Uri.parse(backupPath), true).find("crash")?.delete()
                 }
-            }.onError { context.toastOnUi(it.localizedMessage) }.onFinally { initData() }
+            }.onError { context.toastOnUi(UserErrorFormatter.message(context, it)) }.onFinally { initData() }
         }
     }
 }

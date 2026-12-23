@@ -20,6 +20,11 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import androidx.activity.addCallback
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.annotation.RequiresApi
 import androidx.annotation.Keep
 import androidx.core.view.isGone
@@ -43,15 +48,19 @@ import io.legado.app.constant.PreferKey
 import io.legado.app.databinding.ActivityCodeEditBinding
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ThemeConfig
+import io.legado.app.help.webView.WebProfile
+import io.legado.app.help.webView.WebViewSecurityBaseline
 import io.legado.app.lib.dialogs.SelectItem
 import io.legado.app.lib.dialogs.alert
-import io.legado.app.lib.theme.backgroundColor
-import io.legado.app.lib.theme.getPrimaryTextColor
 import io.legado.app.ui.about.AppLogDialog
 import io.legado.app.ui.code.config.ChangeThemeDialog
 import io.legado.app.ui.code.config.SettingsDialog
 import io.legado.app.ui.widget.code.EditSafety
 import io.legado.app.ui.widget.keyboard.KeyboardToolPop
+import io.legado.app.ui2.skin.spec.SkinRegistry
+import io.legado.app.ui2.toolpage.ToolPageChrome
+import io.legado.app.ui2.toolpage.ToolPageState
+import io.legado.app.ui2.toolpage.attachToolPageShell
 import io.legado.app.utils.ColorUtils
 import io.legado.app.utils.imeHeight
 import io.legado.app.utils.putPrefBoolean
@@ -102,6 +111,12 @@ class CodeEditActivity :
     private var editorReady = false
     private var textActions: CodeTextActions? = null
 
+    // 壳编排状态：正文 editor（旧 CodeEditor）/ safeEditor（旧 WebView）原样保留，这里只驱动顶栏与三档浮层。
+    private var pageTitle by mutableStateOf("")
+    private var pageState by mutableStateOf(ToolPageState.Loading)
+    private var pageMessage by mutableStateOf("")
+    private var currentText: String = ""
+
     private enum class SafeEditorStatus {
         IDLE,
         LOADING,
@@ -124,13 +139,26 @@ class CodeEditActivity :
             if (textActions?.dismiss() != true) finish()
         }
         softKeyboardTool.attachToWindow(window)
+        // 旧标题栏由壳顶栏取代，隐藏避免双栏；正文 editor / safeEditor 原样保留在 editorContainer。
+        binding.titleBar.visibility = View.GONE
+        (binding.root as ViewGroup).attachToolPageShell {
+            ToolPageChrome(
+                title = pageTitle,
+                onBack = { onBackPressedDispatcher.onBackPressed() },
+                state = pageState,
+                message = pageMessage,
+                onRetry = { retryLoadEditor() },
+            )
+        }
         editor.colorScheme = TextMateColorScheme2.create(ThemeRegistry.getInstance()) //先设置颜色,避免一开始的白屏
         viewModel.initData(intent) {
             if (isDestroyed) return@initData
             viewModel.title?.let {
                 binding.titleBar.title = it
+                pageTitle = it
             }
             val text = viewModel.editorDraft?.text ?: viewModel.initialText
+            currentText = text
             viewModel.editorDraft?.let { viewModel.cursorPosition = it.cursorPosition }
             useSafeEditor = EditSafety.requiresSafeEditor(text)
             if (useSafeEditor) {
@@ -139,9 +167,31 @@ class CodeEditActivity :
                 setupCodeEditor(text)
             }
             editorReady = true
+            syncPageState()
             invalidateOptionsMenu()
         }
         initView()
+    }
+
+    /** 由安全编辑状态 / 编辑器就绪信号分类壳档位；编辑器生命周期、光标与输入法一律不动。 */
+    private fun syncPageState() {
+        pageState = when {
+            safeEditorStatus == SafeEditorStatus.FAILED -> ToolPageState.Error
+            safeEditorStatus == SafeEditorStatus.LOADING || !editorReady -> ToolPageState.Loading
+            currentText.isBlank() -> ToolPageState.Empty
+            else -> ToolPageState.Ready
+        }
+        pageMessage = getString(R.string.safe_code_editor_load_failed)
+    }
+
+    /** 失败重试：回灌既有初始化链路重建正文；不新开解码 / 编辑器实例。 */
+    private fun retryLoadEditor() {
+        if (useSafeEditor) {
+            setupSafeEditor(currentText)
+        } else {
+            setupCodeEditor(currentText)
+        }
+        syncPageState()
     }
 
     private fun initView() {
@@ -208,16 +258,11 @@ class CodeEditActivity :
         val webView = getOrCreateSafeEditor()
         webView.apply {
             visibility = View.VISIBLE
-            setBackgroundColor(backgroundColor)
-            settings.apply {
-                javaScriptEnabled = true
-                domStorageEnabled = false
-                allowFileAccess = false
-                allowContentAccess = false
-                javaScriptCanOpenWindowsAutomatically = false
-                setSupportMultipleWindows(false)
-                blockNetworkLoads = true
-            }
+            // 安全编辑 WebView 底色取默认皮肤纸底静态档（旧 View 读不到 CompositionLocal，回落 SkinRegistry.default）。
+            setBackgroundColor(Color(SkinRegistry.default.palette.paperBase).toArgb())
+            // R15 安全基线：LocalEditor 剖面——本地文档，文件 / content / DOM 存储全关。
+            WebViewSecurityBaseline.apply(settings, WebProfile.LocalEditor, "CodeEditActivity")
+            settings.blockNetworkLoads = true
             // This WebView only loads our network-disabled, locally generated editor document.
             addJavascriptInterface(object {
                 @Keep
@@ -241,6 +286,7 @@ class CodeEditActivity :
                     }
                 }
             }, "EditorDraft")
+            WebViewSecurityBaseline.auditBridge("CodeEditActivity", "EditorDraft")
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String?) {
                     if (safeEditor !== view) return
@@ -248,6 +294,7 @@ class CodeEditActivity :
                     safeEditorLoadTimeout = null
                     safeEditorStatus = SafeEditorStatus.READY
                     updateSafeEditorActionButtons()
+                    syncPageState()
                     view.requestFocus()
                 }
 
@@ -302,6 +349,7 @@ class CodeEditActivity :
             if (safeEditor === webView && safeEditorStatus == SafeEditorStatus.LOADING) {
                 safeEditorStatus = SafeEditorStatus.FAILED
                 updateSafeEditorActionButtons()
+                syncPageState()
                 toastOnUi(R.string.safe_code_editor_load_failed)
             }
         }.also {
@@ -315,6 +363,7 @@ class CodeEditActivity :
         safeEditorLoadTimeout = null
         safeEditorStatus = SafeEditorStatus.FAILED
         updateSafeEditorActionButtons()
+        syncPageState()
         toastOnUi(R.string.safe_code_editor_load_failed)
     }
 
@@ -327,6 +376,7 @@ class CodeEditActivity :
         safeEditor = null
         webView.destroy()
         updateSafeEditorActionButtons()
+        syncPageState()
         toastOnUi(R.string.safe_code_editor_load_failed)
     }
 
@@ -344,8 +394,9 @@ class CodeEditActivity :
             text.toByteArray(Charsets.UTF_8),
             Base64.NO_WRAP
         )
-        val background = ColorUtils.intToString(backgroundColor)
-        val foreground = ColorUtils.intToString(getPrimaryTextColor(ColorUtils.isColorLight(backgroundColor)))
+        // 安全编辑 HTML 底色 / 字色取默认皮肤静态档：纸底 paperBase、主字 textPrimary（旧 View 读不到 CompositionLocal）。
+        val background = ColorUtils.intToString(Color(SkinRegistry.default.palette.paperBase).toArgb())
+        val foreground = ColorUtils.intToString(Color(SkinRegistry.default.palette.textPrimary).toArgb())
         val readOnly = if (viewModel.writable) "" else " readonly"
         val writable = viewModel.writable
         val wrap = if (AppConfig.editAutoWrap) "soft" else "off"

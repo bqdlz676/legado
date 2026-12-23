@@ -110,6 +110,12 @@ interface RenderBudgetContract {
         /** 默认目标帧率（fps）；调用方可显式覆盖，必须 > 0。 */
         const val DEFAULT_TARGET_FPS: Int = 60
 
+        /**
+         * 滚动场景目标帧率（fps）：切片-08:10「滚动 60fps 不抖动」。值 60，与通用
+         * [DEFAULT_TARGET_FPS] 同源同值，这里只把滚动场景口径锚出来；常量已立，消费点待接线（后续单）。
+         */
+        const val SCROLL_TARGET_FPS: Int = 60
+
         /** 连续慢帧阈值：达到该帧数才降一级，单帧毛刺不动档位。 */
         const val SLOW_STREAK: Int = 3
 
@@ -217,10 +223,12 @@ interface RenderBudgetContract {
                     level, slowStreak, healthyStreak)
             }
 
-            val median = median(samples)
             val budgetMs = 1000.0 / targetFps
-            val slow = median > budgetMs * SLOW_HEADROOM
-            val healthy = median <= budgetMs * RECOVER_HEADROOM
+            // 慢 / 达标判定取本帧（窗口最新一帧）耗时；滑动窗口中位数供上层参考，
+            // 连续慢 / 达标计数按逐帧口径推进，避免旧慢帧滞留窗口把健康帧判成慢帧。
+            val current = samples.last()
+            val slow = current > budgetMs * SLOW_HEADROOM
+            val healthy = current <= budgetMs * RECOVER_HEADROOM
 
             // ⑦ 防抖计数：慢帧推进慢计数并清零达标计数；健康帧反之；中性带两档都保持。
             var nextSlow = slowStreak

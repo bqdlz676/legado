@@ -45,7 +45,18 @@ class GanzhiYearQuery(private val tables: CalendarTables) {
      * 入参支持负整数（公元前）；本函数纯：不读时钟、不抛异常、不联网。
      */
     fun of(year: Int): GanzhiYearResult {
-        // 闸门①：年表未装载。无表可查时不按干支周期反推，显式落缺失。
+        // 闸门①：表内命中优先。年表键即负整数（公元前），命中即带回完整条目，不被区间闸二次拦截。
+        tables.ganzhiYearOf(year)?.let { entry ->
+            return GanzhiYearResult.Resolved(
+                GanzhiYear(
+                    year = year,
+                    ganzhi = entry.ganzhi,
+                    zodiac = entry.zodiac,
+                    eraRef = entry.eraRef,
+                ),
+            )
+        }
+
         val bounds = tables.yearBounds()
             ?: return GanzhiYearResult.Missing("年柱表未装载，无表可查，不按六十周期反推")
 

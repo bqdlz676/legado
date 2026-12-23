@@ -14,7 +14,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -39,6 +38,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import io.legado.app.R
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.motion.rememberReduceMotion
 import java.util.Collections
 
 /**
@@ -79,6 +80,8 @@ fun CardBase(
 ) {
     // 圆角 16dp 全态统一；shape 同时供 clip / shadow / background 复用，避免各处各造一个 Shape。
     val shape = RoundedCornerShape(CardTokens.cardRadius)
+    // 减少动效档：阴影 / 抬升弹簧退化近瞬时档，状态切换当帧落定。
+    val reduceMotion = rememberReduceMotion()
 
     // 状态 → 可视参数映射；颜色切换不做插值（避免两档暖金混出脏色），只对数值量做 spring。
     val target = when (state) {
@@ -118,23 +121,17 @@ fun CardBase(
         )
     }
 
-    // 阴影高度 spring 插值：档位切换时投影大小连续过渡，不出现跳变；刚度 / 阻尼见 token。
+    // 阴影高度弹簧插值：档位切换时投影大小连续过渡，不出现跳变；走近临界阻尼按压档，不留可见过冲。
     val elevation by animateFloatAsState(
         targetValue = target.elevationDp,
-        animationSpec = spring(
-            dampingRatio = CardTokens.cardSpringDamping,
-            stiffness = CardTokens.cardSpringStiffness,
-        ),
+        animationSpec = InkMotion.pressSpring<Float>(reduceMotion),
         label = "cardElevation",
     )
 
-    // 抬升量 spring 插值：Hover 上抬 2dp、其余态回落 0；与阴影同曲线，视觉上是同一次浮起动作。
+    // 抬升量弹簧插值：Hover 上抬 2dp、其余态回落 0；离纸浮起走浮起档，带回一丝上浮惯性。
     val lift by animateFloatAsState(
         targetValue = target.liftDp,
-        animationSpec = spring(
-            dampingRatio = CardTokens.cardSpringDamping,
-            stiffness = CardTokens.cardSpringStiffness,
-        ),
+        animationSpec = InkMotion.liftSpring<Float>(reduceMotion),
         label = "cardLift",
     )
 
@@ -166,8 +163,14 @@ fun CardBase(
             )
             // 悬浮抬升：Y 轴负方向上移 2dp；非 Hover 态 lift 回弹到 0。
             .offset(y = -lift.dp)
-            // 底面：四态纸白，Loading 态换骨架灰；shape 保证底色不越圆角。
-            .background(target.background, shape)
+            // 底面：非骨架态走统一磨砂玻璃（分级半透明 + 可选描边，见 CardGlass）；Loading 态仍铺骨架灰块。
+            .then(
+                if (state == CardState.Loading) {
+                    Modifier.background(target.background, shape)
+                } else {
+                    Modifier.cardGlass(shape = shape)
+                },
+            )
             // 材质层：非骨架态叠 2px 宣纸噪点；骨架态换斜光带，二者互斥不叠加。
             .then(
                 if (state == CardState.Loading) {

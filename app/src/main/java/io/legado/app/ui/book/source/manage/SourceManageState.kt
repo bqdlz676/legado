@@ -61,6 +61,43 @@ sealed interface ManageSheet {
 }
 
 /**
+ * 书源管理空态档位（纯数据，可 JVM 直接断言）。
+ *
+ * 优先级高 → 低：错误 > 离线 > 检索无果 > 空库。
+ * 〔为什么错误压离线〕数据没读到时谈离线 / 空库都是误导；离线只在无错误但断网时兜底缓存。
+ */
+enum class SourceManageEmptySlot {
+    /** 加载 / 刷新失败：展示错误文案 + 重试入口。 */
+    ERROR,
+
+    /** 网络不可用：走 [io.legado.app.ui.components.InkEmptyState] 既有 offline 档兜底。 */
+    OFFLINE,
+
+    /** 有检索词但无命中：展示无果文案。 */
+    QUERY_EMPTY,
+
+    /** 空库：引导添加书源。 */
+    ALL_EMPTY,
+}
+
+/**
+ * 离线轻提示条四态纯判定（JVM 单测直调；不碰网络 / View / Compose）。
+ *
+ * 输入：
+ *  - isOffline: 网络不可用（由 [SourceManageUiState.offline] 单源下发）
+ *  - listNonEmpty: 本地库是否已有书源条目（无数据档）
+ *  - filteredEmpty: 预设 / 检索词 / 校验状态筛选后可见列表被清空
+ *
+ * 四态口径（与空态档位互斥：列表为空时横幅一律让位整页空态）：
+ *  - 有网 + 非空 → 不显示；
+ *  - 离线 + 非空 → 显示（本地缓存可浏览，仅提示不阻断条目手势）；
+ *  - 离线 + 筛选后为空 → 空态优先，横幅让位；
+ *  - 无数据 → 空态，不出横幅。
+ */
+fun shouldShowOfflineBanner(isOffline: Boolean, listNonEmpty: Boolean, filteredEmpty: Boolean): Boolean =
+    isOffline && listNonEmpty && !filteredEmpty
+
+/**
  * 管理页整页状态。
  *
  * @param query 搜索框原文（保留 `group:` 前缀等旧语义）
@@ -120,4 +157,33 @@ data class SourceManageUiState(
     /** 列表是否允许拖拽排序：仅手动排序且未按域名归组（旧 adapter 同款约束）。 */
     val canDrag: Boolean
         get() = sort == BookSourceSort.Default && !groupByDomain
+
+    /**
+     * 空态档位纯推导（优先级：错误 > 离线 > 检索无果 > 空库）。
+     * 判定只读本状态既有字段，不碰网络 / View，便于 JVM 单测逐档断言。
+     */
+    val emptySlot: SourceManageEmptySlot
+        get() = when {
+            error != null -> SourceManageEmptySlot.ERROR
+            offline -> SourceManageEmptySlot.OFFLINE
+            query.isNotBlank() -> SourceManageEmptySlot.QUERY_EMPTY
+            else -> SourceManageEmptySlot.ALL_EMPTY
+        }
+
+    /**
+     * 列表非空时的离线轻提示条可见性：离线 + 已有缓存条目才出。
+     * 〔为什么独立于 emptySlot〕离线空库仍走整页 [SourceManageEmptySlot.OFFLINE] 兜底；
+     * 本条目只覆盖「列表可浏览、仅提示不阻断」的非空档，避免空态页与横幅重复出现。
+     * 判定收口到纯函数 [shouldShowOfflineBanner]，只读既有字段，不碰网络 / View，便于 JVM 单测逐档断言。
+     */
+    val showOfflineBanner: Boolean
+        get() = shouldShowOfflineBanner(
+            isOffline = offline,
+            listNonEmpty = items.isNotEmpty(),
+            filteredEmpty = items.isEmpty() && isFilterActive,
+        )
+
+    /** 当前是否挂着筛选条件（检索词 / 预设分组 / 校验状态）；空列表据此区分「筛选无果」与「空库」。 */
+    private val isFilterActive: Boolean
+        get() = query.isNotBlank() || preset != SourcePreset.ALL || checkStatusFilter != 0 || groupName != null
 }

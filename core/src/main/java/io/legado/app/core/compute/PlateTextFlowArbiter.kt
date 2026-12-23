@@ -1,7 +1,5 @@
 package io.legado.app.core.compute
 
-import kotlin.math.min
-
 /**
  * 图版块与正文混排裁决（PlateTextFlowArbiter，纯 JVM 内核，零平台依赖）。
  *

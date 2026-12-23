@@ -1,0 +1,103 @@
+{
+ "id": "hannibal_alps",
+ "title": "汉尼拔翻越阿尔卑斯",
+ "era": "前218",
+ "context": "前218年，汉尼拔率迦太基军自伊比利亚出征，渡埃布罗河、越比利牛斯与阿尔卑斯山，突入意大利半岛，揭开第二次布匿战争序幕。",
+ "rounds": 20,
+ "dailyLi": 30,
+ "sides": [
+  { "id": "carthage", "name": "迦太基", "role": "OWN" },
+  { "id": "rome", "name": "罗马", "role": "ENEMY" }
+ ],
+ "route": [
+  {
+   "name": "新迦太基（卡塔赫纳）",
+   "lat": 37.6008,
+   "lng": -0.9842,
+   "confidence": "high",
+   "basis": "西班牙卡塔赫纳老城，地中海西岸港口；汉尼拔出征据点"
+  },
+  {
+   "name": "埃布罗河下游（塔拉戈纳一带）",
+   "lat": 41.1190,
+   "lng": 1.2450,
+   "confidence": "outline",
+   "basis": "西班牙东北海岸；渡河具体点位史料未载，取沿岸概位"
+  },
+  {
+   "name": "比利牛斯山口（佩尔蒂什山口）",
+   "lat": 42.4667,
+   "lng": 2.8667,
+   "confidence": "outline",
+   "basis": "西法边界传统通道；翻越隘口取山口概位"
+  },
+  {
+   "name": "阿尔卑斯山口（都灵西北）",
+   "lat": 45.0700,
+   "lng": 7.6900,
+   "confidence": "outline",
+   "basis": "穿越山口学界有小圣伯纳德 / 特拉维萨两说，取山麓概位，不锁单一口径"
+  },
+  {
+   "name": "波河平原（都灵一带）",
+   "lat": 45.0696,
+   "lng": 7.6869,
+   "confidence": "high",
+   "basis": "意大利北部平原；汉尼拔下山入意大利腹地"
+  }
+ ],
+ "armies": [
+  {
+   "id": "hannibal_main",
+   "name": "汉尼拔主力",
+   "side": "carthage",
+   "strength": 5,
+   "type": "elite",
+   "lat": 37.6008,
+   "lng": -0.9842
+  },
+  {
+   "id": "spanish_aux",
+   "name": "西班牙辅助军",
+   "side": "carthage",
+   "strength": 2,
+   "type": "regular",
+   "lat": 41.1190,
+   "lng": 1.2450
+  },
+  {
+   "id": "war_elephants",
+   "name": "战象分队",
+   "side": "carthage",
+   "strength": 1,
+   "type": "support",
+   "lat": 42.4667,
+   "lng": 2.8667
+  },
+  {
+   "id": "roman_consular",
+   "name": "罗马执政官军团",
+   "side": "rome",
+   "strength": 4,
+   "type": "regular",
+   "lat": 45.0696,
+   "lng": 7.6869
+  },
+  {
+   "id": "roman_allies",
+   "name": "罗马同盟军",
+   "side": "rome",
+   "strength": 2,
+   "type": "regular",
+   "lat": 45.0696,
+   "lng": 7.6869
+  }
+ ],
+ "victory": { "side": "carthage" },
+ "disclaimer": null,
+ "counterfactual": false,
+ "_notes": [
+  "坐标来自公开地理事实，概位非测绘；outline 条目为古遗址 / 山口概位，非古迹复原坐标。",
+  "兵力为推演相对值，非史实兵力记录；山口走向存学界异说，资产不锁单一说法。"
+ ]
+}

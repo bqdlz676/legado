@@ -27,12 +27,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -63,9 +63,11 @@ data class ImportRowUi(
 )
 
 /** LiveData → Compose 状态桥：既有 VM 的 LiveData 不动解析/落库逻辑，只在视图侧订阅。 */
+@Suppress("DEPRECATION") // 迁移到 lifecycle-runtime-compose 需新增依赖，本槽不扩依赖，暂留旧入口并收窄抑制范围
 @Composable
 fun <T> rememberLiveDataState(live: LiveData<T>, initial: T): State<T> {
     val owner = LocalLifecycleOwner.current
+    // owner 取不到时回退静态初值，不把可空 owner 传进 observe。
     if (owner == null) return remember { mutableStateOf(initial) }
     return produceState(initialValue = initial, live, owner) {
         val observer = Observer<T> { value = it }
@@ -140,7 +142,7 @@ fun AssociationImportSheet(
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 17.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeTitleFamily,
                 ),
                 modifier = Modifier.weight(1f),
             )
@@ -239,7 +241,7 @@ private fun ImportRow(
                     style = TextStyle(
                         color = ComponentTokens.textPrimary,
                         fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                     ),
                 )
                 BasicText(
@@ -286,7 +288,7 @@ private fun CheckBoxGlyph(checked: Boolean, enabled: Boolean) {
                 style = TextStyle(
                     color = ComponentTokens.bgPage,
                     fontSize = 13.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                 ),
             )
         }

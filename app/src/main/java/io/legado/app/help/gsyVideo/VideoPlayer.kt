@@ -3,6 +3,7 @@ package io.legado.app.help.gsyVideo
 import android.annotation.SuppressLint
 import android.content.Context
 import android.util.AttributeSet
+import android.util.Log
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.Surface
@@ -35,6 +36,10 @@ class VideoPlayer: StandardGSYVideoPlayer {
     constructor(context: Context?, fullFlag: Boolean?) : super(context, fullFlag) //必须的,全屏时依靠这个构建知道获取全屏布局
     constructor(context: Context?) : super(context)
     constructor(context: Context?, attrs: AttributeSet?) : super(context, attrs)
+
+    companion object {
+        private const val TAG = "VideoPlayer"
+    }
 
     private var episodeList: TextView? = null
     private var playbackSpeed: TextView? = null
@@ -82,6 +87,9 @@ class VideoPlayer: StandardGSYVideoPlayer {
     }
 
     fun getLockCurScreen() = mLockCurScreen
+
+    /** 失败态视觉回调：外层空态挂接点；回调只驱动显隐，不重启播放器、不改解码链路。 */
+    var onErrorOverlay: (() -> Unit)? = null
 
     public override fun lockTouchLogic() = super.lockTouchLogic()
 
@@ -134,9 +142,10 @@ class VideoPlayer: StandardGSYVideoPlayer {
 
     private fun setVideoSpeed(speed: Float) {
         setSpeed(speed, true)
-        if (mDanmakuView != null&& !mDanmakuView!!.isPaused) {
-            mDanmakuContext!!.setScrollSpeedFactor(VideoPlay.danmakuSpeed - (speed - 1f) / 6f)
-            mDanmakuView!!.invalidate()
+        if (mDanmakuView != null && mDanmakuView?.isPaused == false) {
+            // 弹幕上下文与视图是两个独立可空属性；任一缺失都不强解包，正常路径两者均在。
+            mDanmakuContext?.setScrollSpeedFactor(VideoPlay.danmakuSpeed - (speed - 1f) / 6f)
+            mDanmakuView?.invalidate()
         }
     }
 
@@ -337,10 +346,10 @@ class VideoPlayer: StandardGSYVideoPlayer {
     private fun resolveDanmakuShow() {
         post {
             if (VideoPlay.danmakuShow) {
-                if (!mDanmakuView!!.isShown) mDanmakuView!!.show()
+                mDanmakuView?.let { if (!it.isShown) it.show() }
                 mToggleDanmaku?.text = "关弹幕"
             } else {
-                if (mDanmakuView!!.isShown) mDanmakuView!!.hide()
+                mDanmakuView?.let { if (it.isShown) it.hide() }
                 mToggleDanmaku?.text = "开弹幕"
             }
         }
@@ -365,7 +374,7 @@ class VideoPlayer: StandardGSYVideoPlayer {
                 }
             }
         } catch (e: IllegalDataException) {
-            e.printStackTrace()
+            Log.e(TAG, "弹幕数据加载失败", e)
         }
         val parser: BaseDanmakuParser = BiliDanmukuParser()
         val dataSource = loader.dataSource
@@ -446,6 +455,8 @@ class VideoPlayer: StandardGSYVideoPlayer {
         super.onError(what, extra)
         VideoPlay.saveRead()
         mSeekOnStart = VideoPlay.durChapterPos.toLong()
+        // 仅通知外层视觉层渲染失败空态；重试由宿主回灌既有 startPlay 链路，解码策略不在此触碰。
+        onErrorOverlay?.invoke()
     }
 
 
@@ -462,7 +473,6 @@ class VideoPlayer: StandardGSYVideoPlayer {
         if (gsyBaseVideoPlayer != null) {
             val gsyVideoPlayer = gsyBaseVideoPlayer as VideoPlayer
             //对弹幕设置偏移记录
-//            gsyVideoPlayer.mDanmakuView = this.mDanmakuView
             gsyVideoPlayer.mDanmakuStartSeekPosition = this.getCurrentPositionWhenPlaying()
             onPrepareDanmaku(gsyVideoPlayer)
         }

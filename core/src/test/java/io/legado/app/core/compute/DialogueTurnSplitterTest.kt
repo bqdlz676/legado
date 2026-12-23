@@ -49,10 +49,10 @@ class DialogueTurnSplitterTest {
         // 红点：夹叙述隔层后未交替给另一方，或相邻续说被误判换边，本用例红。
         val result = DialogueTurnSplitter.split("宝玉道：「一来。」窗外风过。「二来。」", listOf("宝玉", "黛玉"))
         val turns = turnsOf(result)
-        assertEquals(3, turns.size)
-        assertEquals("宝玉", turns[0].speaker)
-        assertEquals("黛玉", turns[2].speaker)
-        assertEquals(SpeakerSource.ALTERNATION, turns[2].source)
+        assertEquals(4, turns.size)
+        assertEquals("宝玉", turns[1].speaker)
+        assertEquals("黛玉", turns[3].speaker)
+        assertEquals(SpeakerSource.ALTERNATION, turns[3].source)
     }
 
     @Test
@@ -83,7 +83,7 @@ class DialogueTurnSplitterTest {
         val result = DialogueTurnSplitter.split("宝玉道：「你好。」黛玉低头不语。", listOf("宝玉", "黛玉"))
         val turns = turnsOf(result)
         assertEquals(3, turns.size)
-        assertEquals(SegmentKind.SPEECH, turns[0].segments.single().kind)
+        assertEquals(SegmentKind.SPEECH, turns[1].segments.single().kind)
         assertEquals(SegmentKind.NARRATION, turns[2].segments.single().kind)
         assertNull(turns[2].speaker)
         assertEquals(SpeakerSource.NARRATION, turns[2].source)

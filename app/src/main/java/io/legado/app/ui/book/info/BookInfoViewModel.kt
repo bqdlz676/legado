@@ -42,6 +42,7 @@ import io.legado.app.model.analyzeRule.AnalyzeUrl
 import io.legado.app.model.localBook.LocalBook
 import io.legado.app.model.webBook.WebBook
 import io.legado.app.model.SourceCallBack
+import io.legado.app.model.bookshelf.BundledBooksImporter
 import io.legado.app.ui.login.SourceLoginJsExtensions
 import io.legado.app.utils.ArchiveUtils
 import io.legado.app.utils.UrlUtil
@@ -290,19 +291,25 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
         isFromBookInfo: Boolean = false,
         oldBook: Book = book.copy(),
     ) {
+        // 内置待装条目：正文未落库，不尝试本地分章（缺文件会抛空目录）；目录留空，补齐入口在详情 / 书架。
+        if (BundledBooksImporter.isPending(book)) {
+            chapterListData.postValue(emptyList())
+            bookData.postValue(book)
+            return
+        }
         if (book.isLocal) {
             execute(scope) {
                 LocalBook.getChapterList(book).let {
                     book.update()
-                    appDb.bookChapterDao.delByBook(book.bookUrl)
-                    appDb.bookChapterDao.insert(*it.toTypedArray())
+                    appDb.bookChapterDao.replaceChapters(book.bookUrl, it)
                     ReadBook.onChapterListUpdated(book)
                     bookData.postValue(book)
                     chapterListData.postValue(it)
                 }
             }.onError {
                 chapterListData.postValue(chapterListData.value.orEmpty())
-                context.toastOnUi("LoadTocError:${it.localizedMessage}")
+                AppLog.put("加载目录失败", it)
+                context.toastOnUi(R.string.error_get_chapter_list)
             }
         } else {
             val bookSource = bookSource ?: let {
@@ -327,8 +334,7 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
                         if (oldBook.bookUrl != book.bookUrl) {
                             BookHelp.updateCacheFolder(oldBook, book)
                         }
-                        appDb.bookChapterDao.delByBook(oldBook.bookUrl)
-                        appDb.bookChapterDao.insert(*it.toTypedArray())
+                        appDb.bookChapterDao.replaceChapters(oldBook.bookUrl, it)
                         ReadBook.onChapterListUpdated(book)
                     }
                     bookData.postValue(book)
@@ -357,7 +363,8 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
             webFiles.clear()
             val fileNameNoExtension = if (book.author.isBlank()) book.name
             else "${book.name} 作者：${book.author}"
-            book.downloadUrls!!.map {
+            // 下载地址缺失时按空清单收口，避免非空断言崩溃；不用 return@execute 破坏 execute 的泛型推断。
+            book.downloadUrls?.map {
                 val analyzeUrl = AnalyzeUrl(
                     it, source = bookSource,
                     coroutineContext = coroutineContext
@@ -372,10 +379,11 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
                         replaceExistingSuffix = urlFileName != null,
                     )
                 )
-            }
+            } ?: emptyList()
         }.onError {
             chapterListData.postValue(emptyList())
-            context.toastOnUi("LoadWebFileError\n${it.localizedMessage}")
+            AppLog.put("获取网页内容失败", it)
+            context.toastOnUi(R.string.error_load_web_file)
         }.onSuccess {
             webFiles.addAll(it)
             book.latestChapterTitle = "已下载"
@@ -387,19 +395,25 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
     /* 导入或者下载在线文件 */
     fun <T> importOrDownloadWebFile(webFile: WebFile, success: ((T) -> Unit)?) {
         bookSource ?: return
+        // 先判空再进 execute：lambda 内 return@execute 会让 execute<T> 推断成 Unit，破坏 onSuccess 的 it 类型。
+        val currentBook = bookData.value
+        if (currentBook == null) {
+            AppLog.put("导入在线文件失败：书籍信息尚未加载")
+            return
+        }
         execute {
             waitDialogData.postValue(true)
             if (webFile.isSupported) {
                 val book = LocalBook.importFileOnLine(
                     webFile.url,
-                    bookData.value!!.getExportFileName(webFile.suffix),
+                    currentBook.getExportFileName(webFile.suffix),
                     bookSource
                 )
                 changeToLocalBook(book)
             } else {
                 LocalBook.saveBookFile(
                     webFile.url,
-                    bookData.value!!.getExportFileName(webFile.suffix),
+                    currentBook.getExportFileName(webFile.suffix),
                     bookSource
                 )
             }
@@ -411,7 +425,7 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
                 is NoBooksDirException -> actionLive.postValue("selectBooksDir")
                 else -> {
                     AppLog.put("ImportWebFileError\n${it.localizedMessage}", it)
-                    context.toastOnUi("ImportWebFileError\n${it.localizedMessage}")
+                    context.toastOnUi(R.string.error_import_web_file)
                     webFiles.remove(webFile)
                 }
             }
@@ -427,7 +441,7 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
             }
         }.onError {
             AppLog.put("getArchiveEntriesName Error:\n${it.localizedMessage}", it)
-            context.toastOnUi("getArchiveEntriesName Error:\n${it.localizedMessage}")
+            context.toastOnUi(R.string.error_archive_read)
         }.onSuccess {
             onSuccess.invoke(it)
         }
@@ -438,20 +452,27 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
         archiveEntryName: String,
         success: ((Book) -> Unit)? = null
     ) {
+        val currentBook = bookData.value
+        if (currentBook == null) {
+            AppLog.put("导入书籍失败：书籍信息尚未加载")
+            return
+        }
         execute {
             val suffix = archiveEntryName.substringAfterLast(".")
-            LocalBook.importArchiveFile(
+            val books = LocalBook.importArchiveFile(
                 archiveFileUri,
-                bookData.value!!.getExportFileName(suffix)
+                currentBook.getExportFileName(suffix)
             ) {
                 it.contains(archiveEntryName)
-            }.first()
+            }
+            // 解包无产出 / 条目名不匹配时空列表不进成功回调，交 onError 给可读失败文案
+            books.firstOrNull() ?: throw NoStackTraceException("归档内未找到所选条目")
         }.onSuccess {
             val book = changeToLocalBook(it)
             success?.invoke(book)
         }.onError {
             AppLog.put("importArchiveBook Error:\n${it.localizedMessage}", it)
-            context.toastOnUi("importArchiveBook Error:\n${it.localizedMessage}")
+            context.toastOnUi(R.string.error_archive_import)
         }
     }
 
@@ -566,7 +587,7 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
     fun getBook(toastNull: Boolean = true): Book? {
         val book = bookData.value
         if (toastNull && book == null) {
-            context.toastOnUi("book is null")
+            context.toastOnUi(R.string.book_info_missing)
         }
         return book
     }
@@ -597,7 +618,8 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
         }.onSuccess {
             context.toastOnUi(R.string.clear_cache_success)
         }.onError {
-            context.toastOnUi("清理缓存出错\n${it.localizedMessage}")
+            AppLog.put("清理缓存出错", it)
+            context.toastOnUi(R.string.cache_clean_error)
         }
     }
 
@@ -632,7 +654,7 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
             }
         }.onError {
             AppLog.put("${source.bookSourceName}: ${it.localizedMessage}", it)
-            context.toastOnUi("$name click error\n${it.localizedMessage}")
+            context.toastOnUi(R.string.error_source_action)
         }
     }
 

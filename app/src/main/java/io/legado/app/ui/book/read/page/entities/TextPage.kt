@@ -1,14 +1,12 @@
 package io.legado.app.ui.book.read.page.entities
 
 import android.graphics.Canvas
-import android.graphics.Paint
 import android.os.Build
 import android.text.Layout
 import android.text.StaticLayout
 import androidx.annotation.Keep
 import androidx.core.graphics.withTranslation
 import io.legado.app.R
-import io.legado.app.help.PaintPool
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.ui.book.read.page.ContentTextView
@@ -22,7 +20,6 @@ import io.legado.app.utils.dpToPx
 import splitties.init.appCtx
 import java.text.DecimalFormat
 import kotlin.math.ceil
-import kotlin.math.max
 import kotlin.math.min
 
 /**
@@ -32,15 +29,24 @@ import kotlin.math.min
 @Suppress("unused", "MemberVisibilityCanBePrivate")
 data class TextPage(
     var index: Int = 0,
-    var text: String = appCtx.getString(R.string.data_loading),
-    var title: String = appCtx.getString(R.string.data_loading),
+    var text: String = "",
+    var title: String = "",
     private val textLines: ArrayList<TextLine> = arrayListOf(),
     var chapterSize: Int = 0,
     var chapterIndex: Int = 0,
     var height: Float = 0f,
     var leftLineSize: Int = 0,
-    var renderHeight: Int = 0
+    var renderHeight: Int = 0,
+    // 注入缝（RD2）：纯数据装配 / 单测可直接给字面量文案；生产省略时回落 appCtx 兜底串。
+    // 仅补构造期文案槽位，分章分页、行高计算、断行等算法函数本体一行未动。
+    private val textFallback: String? = null,
+    private val titleFallback: String? = null,
 ) {
+
+    init {
+        if (text.isEmpty()) text = textFallback ?: appCtx.getString(R.string.data_loading)
+        if (title.isEmpty()) title = titleFallback ?: appCtx.getString(R.string.data_loading)
+    }
 
     companion object {
         val readProgressFormatter = DecimalFormat("0.0%")
@@ -55,6 +61,11 @@ data class TextPage(
     val chapterPosition: Int get() = textLines.first().chapterPosition
     val searchResult = hashSetOf<TextBaseColumn>()
     var isMsgPage: Boolean = false
+    /** 引擎页序号（core Paginator pageIndex，0 起）；-1 表示旧兜底分页、无引擎页序。 */
+    var enginePageIndex: Int = -1
+    /** 本页首 / 末行在章节行序列中的序号（core Paginator firstLineOrdinal / lastLineOrdinal）；-1 为旧兜底。 */
+    var engineFirstSlot: Int = -1
+    var engineLastSlot: Int = -1
     var canvasRecorder = CanvasRecorderFactory.create(true)
     var doublePage = false
     var paddingTop = ChapterProvider.paddingTop
@@ -318,21 +329,6 @@ data class TextPage(
             canvas.withTranslation(0f, relativeOffset) {
                 drawPage(view, this)
             }
-        }
-    }
-
-    private fun drawDebugInfo(canvas: Canvas) {
-        ChapterProvider.run {
-            val paint = PaintPool.obtain()
-            paint.style = Paint.Style.STROKE
-            canvas.drawRect(
-                paddingLeft.toFloat(),
-                0f,
-                (paddingLeft + visibleWidth).toFloat(),
-                height - 1.dpToPx(),
-                paint
-            )
-            PaintPool.recycle(paint)
         }
     }
 

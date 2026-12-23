@@ -6,7 +6,6 @@ import android.net.NetworkCapabilities
 import android.os.Build
 import cn.hutool.core.lang.Validator
 import io.legado.app.constant.AppLog
-import io.legado.app.help.config.AppConfig
 import okhttp3.internal.publicsuffix.PublicSuffixDatabase
 import splitties.systemservices.connectivityManager
 import java.net.InetAddress
@@ -164,7 +163,7 @@ object NetworkUtils {
         try {
             absoluteUrl = URL(baseURL.substringBefore(","))
         } catch (e: Exception) {
-            e.printOnDebug()
+            AppLog.putDebug("base URL 构造非法，走相对 URL 回退\n${e.localizedMessage}", e)
         }
         return getAbsoluteURL(absoluteUrl, relativePath)
     }

@@ -2,8 +2,16 @@ package io.legado.app.ui.highlight.edit
 
 import android.os.Bundle
 import android.graphics.Rect
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
 import com.jaredrummler.android.colorpicker.ColorPickerDialog
 import com.jaredrummler.android.colorpicker.ColorPickerDialogListener
@@ -19,13 +27,14 @@ import io.legado.app.lib.theme.primaryColor
 import io.legado.app.model.ReadBook
 import io.legado.app.ui.book.read.HighlightFillPreviewDrawable
 import io.legado.app.ui.book.read.HighlightStyleDialog
+import io.legado.app.ui.components.InkBottomSheet
+import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.utils.GSON
 import io.legado.app.utils.getCompatColor
 import io.legado.app.utils.dpToPx
 import io.legado.app.utils.setLayout
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.toastOnUi
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -35,12 +44,36 @@ class HighlightRuleEditDialog : BaseDialogFragment(R.layout.dialog_highlight_rul
     HighlightStyleDialog.StyleHost,
     ColorPickerDialogListener {
 
-    private val binding by viewBinding(DialogHighlightRuleEditBinding::bind)
+    private lateinit var binding: DialogHighlightRuleEditBinding
     private var editingStyle = HighlightStyle()
     private var styleDialog: HighlightStyleDialog? = null
     private var rule: HighlightRule? = null
     private var isLoaded = false
     private var isSaving = false
+
+    /** 壳内三态：规则表单回显 / 保存态由既有字段驱动，常态 DEFAULT；加载失败 toast + 关闭。 */
+    private var sheetState by mutableStateOf(ComponentVisualState.DEFAULT)
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        val oldRoot = inflater.inflate(R.layout.dialog_highlight_rule_edit, null)
+        binding = DialogHighlightRuleEditBinding.bind(oldRoot)
+        return ComposeView(requireContext()).apply {
+            setContent {
+                InkBottomSheet(
+                    visible = true,
+                    onDismiss = { dismissAllowingStateLoss() },
+                    state = sheetState,
+                    title = "",
+                ) {
+                    AndroidView(factory = { oldRoot }, modifier = Modifier.fillMaxWidth())
+                }
+            }
+        }
+    }
 
     override fun onStart() {
         super.onStart()

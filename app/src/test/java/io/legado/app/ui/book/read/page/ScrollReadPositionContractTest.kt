@@ -1,5 +1,6 @@
 package io.legado.app.ui.book.read.page
 
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -8,18 +9,25 @@ class ScrollReadPositionContractTest {
 
     @Test
     fun `applying preset updates the reader before reflecting radio selection`() {
+        // R11：旧 RadioGroup（rgPageAnim）接收器随旧布局移除，不留双轨；预设点选逻辑
+        // changeBgTextConfig 作为私有件保留。排序口径：翻页模式刷新 upPageAnim 先于配置
+        // 广播 UP_CONFIG（旧 upView() 程序化回显单选态在 Compose 下由状态派生，无程序化 check）。
         val dialog = source("app/src/main/java/io/legado/app/ui/book/read/config/ReadStyleDialog.kt")
         val change = dialog.substringAfter("private fun changeBgTextConfig(")
             .substringBefore("private fun showBgTextConfig")
-        val apply = change.indexOf("callBack?.upPageAnim()")
+        val apply = change.indexOf("callBack?.upPageAnim(false)")
         assertTrue(apply >= 0)
-        assertTrue(change.indexOf("upView()") > apply)
-        assertTrue(change.contains("if (ReadBook.pageAnim() != oldPageAnim) callBack?.upPageAnim()"))
-        assertTrue(dialog.contains("if (updatingPageAnim) return@setOnCheckedChangeListener"))
-        val update = dialog.substringAfter("private fun upView()")
-        assertTrue(update.indexOf("updatingPageAnim = true") >= 0)
-        assertTrue(update.indexOf("rgPageAnim.check") > update.indexOf("updatingPageAnim = true"))
-        assertTrue(update.indexOf("updatingPageAnim = false") > update.indexOf("rgPageAnim.check"))
+        val broadcast = change.indexOf("postEvent(EventBus.UP_CONFIG, arrayListOf(1, 2, 5))")
+        assertTrue(broadcast > apply)
+        assertTrue(change.contains("if (index != oldIndex)"))
+        assertTrue(
+            change.contains("if (ReadBook.pageAnim() != oldPageAnim) callBack?.upPageAnim(false)")
+        )
+        assertTrue(change.contains("postEvent(EventBus.UPDATE_READ_ACTION_BAR, true)"))
+        // 旧单选回显 / 重入闸双轨已清：壳层不再持有 RadioGroup 程序化 check 或监听回连。
+        assertFalse(dialog.contains("rgPageAnim"))
+        assertFalse(dialog.contains("updatingPageAnim"))
+        assertFalse(dialog.contains("setOnCheckedChangeListener"))
     }
 
     @Test
@@ -27,7 +35,7 @@ class ScrollReadPositionContractTest {
         val activity = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
         val onPostCreate = activity.substringAfter("override fun onPostCreate")
             .substringBefore("override fun onNewIntent")
-        val layout = onPostCreate.indexOf("binding.readView.doOnLayout")
+        val layout = onPostCreate.indexOf("readView.doOnLayout")
         val idle = onPostCreate.indexOf("Looper.myQueue().addIdleHandler")
         val init = onPostCreate.indexOf("viewModel.initData(intent)")
 

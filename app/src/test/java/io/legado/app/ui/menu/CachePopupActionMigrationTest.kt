@@ -5,12 +5,20 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 缓存页动作迁移契约测试（源码级断言，纯 JVM）。
+ *
+ * 口径：旧 AppCompat PopupMenu / options 菜单 / 行动作 View 随 4660aed62 Compose 化退役，
+ * 起停动作改由 [io.legado.app.ui.book.cache.CacheActivity] 的 buildMenuActions() 挂到 CacheScreen 溢出菜单；
+ * 本类只核对新接缝在场、旧控件无残留，业务起停口径（章节范围 / 停止 / 事件回灌）不变。
+ */
 class CachePopupActionMigrationTest {
 
     @Test
     fun `cache long press uses the shared vertical popup action menu`() {
         val source = readProjectFile(CACHE_ACTIVITY)
 
+        // 旧平台弹窗链路无残留：import / 监听 / 构造 / 着色 / 旧菜单 inflate 都不应再出现。
         assertFalse(source.contains("import androidx.appcompat.widget.PopupMenu"))
         assertFalse(source.contains("PopupMenu.OnMenuItemClickListener"))
         assertFalse(source.contains("PopupMenu(this, it)"))
@@ -20,15 +28,14 @@ class CachePopupActionMigrationTest {
             "Legacy cache menu resource should be removed",
             sequenceOf(File(LEGACY_MENU), File("app/$LEGACY_MENU")).any(File::isFile)
         )
-        assertContains(source, "showDownloadMenu(it)")
-        assertContains(source, "popupActionMenu(this)")
+        // 新接缝：两条下载动作在 buildMenuActions() 内按序注册，回调直挂宿主起停函数。
         assertOrdered(
             source,
-            "item(getString(R.string.menu_download_after), \"download_after\")",
-            "item(getString(R.string.menu_download_all), \"download_all\")"
+            "label = getString(R.string.menu_download_after)",
+            "label = getString(R.string.menu_download_all)"
         )
-        assertContains(source, "\"download_after\" -> startDownloadAfterCurrent()")
-        assertContains(source, "\"download_all\" -> startDownloadAll()")
+        assertContains(source, "onClick = ::startDownloadAfterCurrent")
+        assertContains(source, "onClick = ::startDownloadAll")
     }
 
     @Test
@@ -42,56 +49,42 @@ class CachePopupActionMigrationTest {
         val all = section(
             source,
             "private fun startDownloadAll()",
-            "override fun onMenuOpened"
+            "private fun confirmBulkCache()"
         )
 
-        assertContains(source, "R.id.menu_download -> startDownloadAfterCurrent()")
+        // 旧菜单 id 常量不再被引用。
         assertFalse(source.contains("R.id.menu_download_after"))
         assertFalse(source.contains("R.id.menu_download_all"))
-        assertContains(afterCurrent, "sureCacheBook")
-        assertContains(afterCurrent, "adapter.getItems().forEach")
-        assertContains(afterCurrent, "book.durChapterIndex")
-        assertContains(afterCurrent, "book.lastChapterIndex")
-        assertContains(afterCurrent, "CacheBook.stop(this@CacheActivity)")
-        assertContains(all, "sureCacheBook")
-        assertContains(all, "adapter.getItems().forEach")
-        assertTrue(Regex("""book,\s+0,\s+book\.lastChapterIndex""").containsMatchIn(all))
-        assertContains(all, "CacheBook.stop(this@CacheActivity)")
+        // 两档主动作：未在跑则挂起待确认，在跑则停止并回落未跑态。
+        assertContains(afterCurrent, "confirmPendingAll = true")
+        assertContains(afterCurrent, "pendingAll = false")
+        assertContains(afterCurrent, "CacheBook.stop(this)")
+        assertContains(afterCurrent, "cacheRunningState = false")
+        assertContains(all, "confirmPendingAll = true")
+        assertContains(all, "pendingAll = true")
+        assertContains(all, "CacheBook.stop(this)")
+        assertContains(all, "cacheRunningState = false")
+        // 确认档批量起停：全本从第 0 章到末章，当前章之后从 durChapterIndex 到末章。
+        assertTrue(Regex("""book,\s+0,\s+book\.lastChapterIndex""").containsMatchIn(source))
+        assertContains(source, "CacheBook.start(this, book, book.durChapterIndex, book.lastChapterIndex)")
+        assertContains(source, "cacheRunningState = CacheBook.isRun")
     }
 
     @Test
     fun `cache toolbar download state updates the action view accessibility label`() {
         val source = readProjectFile(CACHE_ACTIVITY)
-        val prepare = section(
-            source,
-            "override fun onPrepareOptionsMenu",
-            "private fun showDownloadMenu"
-        )
-        val state = section(
-            source,
-            "private fun updateDownloadMenuState()",
-            "override fun observeLiveBus"
-        )
         val observer = section(
             source,
             "observeEvent<String>(EventBus.UP_DOWNLOAD_STATE)",
             "observeEvent<Pair<Book, BookChapter>>(EventBus.SAVE_CONTENT)"
         )
 
-        assertContains(prepare, "updateDownloadMenuState()")
-        assertContains(observer, "updateDownloadMenuState()")
-        assertOrdered(
-            state,
-            "item.setTitle(R.string.stop)",
-            "item.setIconCompat(R.drawable.ic_stop_black_24dp)",
-            "item.actionView?.contentDescription = item.title"
-        )
-        assertOrdered(
-            state,
-            "item.setTitle(R.string.download_start)",
-            "item.setIconCompat(R.drawable.ic_play_24dp)",
-            "item.actionView?.contentDescription = item.title"
-        )
+        // 旧 options 菜单的 onPrepareOptionsMenu / updateDownloadMenuState / 行动作 contentDescription
+        // 随 Compose 化整体退役，不再有对应控件；存活契约只剩：下载状态事件回灌运行态，
+        // 开始 / 停止标签经 CacheLabels 透传给画面层。
+        assertContains(observer, "cacheRunningState = CacheBook.isRun")
+        assertContains(source, "startLabel = getString(R.string.download_start)")
+        assertContains(source, "stopLabel = getString(R.string.stop)")
     }
 
     private fun section(source: String, start: String, end: String): String {

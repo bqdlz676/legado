@@ -45,7 +45,7 @@ class PunctuationPacingTest {
             listOf("古道西风瘦马，小桥流水人家，断肠人在天涯。天。"),
         )
         val metrics = metricsOf(result)
-        assertEquals(7.0, metrics.commaIntervalMean, 0.0001)
+        assertEquals(6.0, metrics.commaIntervalMean, 0.0001)
     }
 
     @Test

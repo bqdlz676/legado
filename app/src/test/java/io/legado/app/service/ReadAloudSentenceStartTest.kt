@@ -48,15 +48,18 @@ class ReadAloudSentenceStartTest {
 
     @Test
     fun `visible-position intent reaches the shared read aloud service`() {
-        val activity = projectFile("src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
+        val controller = projectFile("src/main/java/io/legado/app/ui/book/read/ReadAloudController.kt")
         val readBook = projectFile("src/main/java/io/legado/app/model/ReadBook.kt")
         val readAloud = projectFile("src/main/java/io/legado/app/model/ReadAloud.kt")
         val service = projectFile("src/main/java/io/legado/app/service/BaseReadAloudService.kt")
         val select = projectFile("src/main/java/io/legado/app/ui/book/read/page/ReadView.kt")
-        val onClick = activity.substringAfter("override fun onClickReadAloud()")
-            .substringBefore("override fun showHelp()")
-        val readFromHere = activity.substringAfter("llReadFromHere.setOnClickListener")
-            .substringBefore("}")
+        // onClickReadAloud 业务体已搬入 ReadAloudController；Activity 仅留公开委托桩。
+        val onClick = controller.substringAfter("fun onClickReadAloud()")
+            .substringBefore("internal fun updateControls")
+        // 旧 llReadFromHere 点击接线已由 Compose 浮条入口 onAloudBarReadFromHere() 承接：
+        // 段落模式回段落顶，否则走无句段回退的裸 readAloud()；不强制 rewindToSentenceStart。
+        val readFromHere = controller.substringAfter("fun onAloudBarReadFromHere()")
+            .substringBefore("private fun attachTtsReaderHost()")
         val rewind = service.substringAfter("if (shouldRewindReadAloudToSentenceStart(")
             .substringBefore("readAloudChapterStart = readAloudNumber")
         val visibleReadCalls = Regex("ReadBook\\.readAloud").findAll(onClick).count()
@@ -73,7 +76,9 @@ class ReadAloudSentenceStartTest {
         assertTrue(readAloud.contains("intent.putExtra(\"rewindToSentenceStart\", rewindToSentenceStart)"))
         assertTrue(rewind.contains("findReadAloudSentenceStart("))
         assertTrue(rewind.contains("readAloudNumber = paragraph.chapterPosition + sentenceStart"))
-        assertTrue(rewind.contains("getParagraphs(readAloudByPage)[nowSpeak].chapterPosition"))
+        // 阅读域修复把句首回退段改为夹取下标后取段（避免 getParagraphNum 返回 -1 时越界），断言随之对齐。
+        assertTrue(rewind.contains("rewindParagraphs.getOrNull(paragraphIndex)"))
+        assertTrue(rewind.contains("clampSpeechIndex("))
         val pagePreparation = service.substringAfter("private fun newReadAloud(")
             .substringBefore("@SuppressLint(\"WakelockTimeout\")")
         val cursorIndex = pagePreparation.indexOf("readAloudChapterStart = readAloudNumber")

@@ -47,8 +47,8 @@ class B18ShelfGateTest {
     // ─────────────────────────── 判据 2：书架闸门布尔 ───────────────────────────
 
     @Test
-    fun `首帧加载与刷新中 闸门硬拦`() {
-        listOf(ShelfState.INIT_LOADING, ShelfState.REFRESHING).forEach { state ->
+    fun `首帧加载 闸门硬拦`() {
+        listOf(ShelfState.INIT_LOADING).forEach { state ->
             val gate = shelfGateOf(state, recoveryEntry = false)
             assertFalse("${state} 必须 enabled=false", gate.enabled)
             assertTrue("${state} 必须挂 loading 硬闸", gate.loading)
@@ -135,13 +135,42 @@ class B18ShelfGateTest {
 
     @Test
     fun `书架按钮渲染点 接墨触闸而非裸手势`() {
-        val screen = File(sourceRoot, "io/legado/app/ui/main/bookshelf/BookshelfScreen.kt").readText().lines()
+        val screen = shelfSourceText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
         assertTrue("ShelfInkButton 必须经 rememberInkGesture 取 gestureModifier",
             screen.contains("rememberInkGesture("))
         assertTrue("ShelfInkButton 必须读 resolveEventsAllowed 闸门布尔",
             screen.contains("resolveEventsAllowed("))
+    }
+
+    @Test
+    fun `离线空架宿主层不再渲染绕闸重复重试按钮`() {
+        // EMPTY-RETRY-GATE：卡内离线重试经 B17 standalone 分闸放行后，宿主不得再挂绕开 OFFLINE
+        // 契约闸的次按钮 ShelfSecondaryTextButton；同屏只保留卡内一枚可点重试。
+        val screen = shelfSourceText()
+        assertFalse("宿主不得残留绕闸次按钮 ShelfSecondaryTextButton",
+            screen.contains("ShelfSecondaryTextButton"))
+    }
+
+    @Test
+    fun `筛选空态宿主层不再挂重复清除筛选按钮`() {
+        // FILTER-EMPTY-DEDUP：卡内「清除筛选」与宿主外挂 ShelfInkButton 同为 onClearShelfFilter
+        // 复位动作，同屏只留卡内一枚经统一墨触闸的出口；宿主层不得再挂重复次按钮。
+        val screen = shelfSourceText()
+        val bodyStart = screen.indexOf("private fun ShelfFilterEmpty(")
+        assertTrue("ShelfFilterEmpty 必须存在", bodyStart >= 0)
+        val bodyEnd = screen.indexOf("@Composable", bodyStart + 1)
+        val body = if (bodyEnd > bodyStart) screen.substring(bodyStart, bodyEnd) else screen.substring(bodyStart)
+        val codeLines = body.lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        assertFalse("ShelfFilterEmpty 宿主层不得再挂重复的 ShelfInkButton 清除筛选",
+            codeLines.contains("ShelfInkButton("))
+        assertTrue("卡内出口键仍须接 onClear 复位链",
+            codeLines.contains("onAction = onClear"))
+        assertTrue("卡内清除筛选文案保留",
+            codeLines.contains("actionLabel = \"清除筛选\""))
     }
 
     // ─────────────────────────── 判据 3：componentStateOf 已删除 ───────────────────────────
@@ -183,7 +212,7 @@ class B18ShelfGateTest {
     }
 
     @Test
-    fun `旧七态到契约单向映射 离线空态档位不串`() {
+    fun `契约六态单向映射 离线空态档位不串`() {
         assertEquals(ComponentVisualState.OFFLINE,
             io.legado.app.ui.components.ComponentVisualState.OFFLINE.toVisualState())
         assertEquals(ComponentVisualState.EMPTY,
@@ -194,6 +223,15 @@ class B18ShelfGateTest {
         val trimmed = line.trim()
         return trimmed.startsWith("*") || trimmed.startsWith("//") || trimmed.startsWith("/*")
     }
+
+    // 书架页已拆为同包多文件（BookshelfScreen.kt + Bookshelf*.kt）：契约回证拼读整包源文本，
+    // 等价于拆分前读单文件，避免标记搬走后误红。
+    private fun shelfSourceText(): String =
+        File(sourceRoot, "io/legado/app/ui/main/bookshelf").listFiles()
+            .orEmpty()
+            .filter { it.isFile && it.name.startsWith("Bookshelf") && it.name.endsWith(".kt") }
+            .sortedBy { it.name }
+            .joinToString("\n") { it.readText() }
 
     private val sourceRoot: File by lazy {
         sequenceOf(File("src/main/java"), File("app/src/main/java"))

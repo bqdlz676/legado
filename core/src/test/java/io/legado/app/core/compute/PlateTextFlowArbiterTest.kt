@@ -255,7 +255,7 @@ class PlateTextFlowArbiterTest {
         assertEquals(12f, seam.lower.rect.widthCells, 1e-6f)
         // 竖排右起：上段贴当前列带右边；下段落新版心右侧。
         assertEquals(0f, seam.upper.rect.xCells, 1e-6f)
-        assertEquals(30f - 12f, seam.lower.rect.xCells, 1e-6f)
+        assertEquals(40f - 12f, seam.lower.rect.xCells, 1e-6f)
     }
 
     /** 分割片段低于最小尺寸：不切薄片，退回整体换页（SPLIT_DISALLOWED 口径）。 */

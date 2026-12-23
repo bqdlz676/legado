@@ -140,6 +140,26 @@ object CommonPrefixProvider {
 }
 
 /**
+ * 唯一命中 → 气泡内容：回指对象挂到 [BubbleContent.prefix]，供半屏 Sheet 回显「指称前缀 + 锁定词条」。
+ * 歧义 / 未命中 / 数据不足分支不进本工厂，仍由上层按 [PrefixResolveResult] 各自兜底。
+ */
+fun matchedContent(result: PrefixResolveResult.Matched): BubbleContent {
+    val entry = result.entry
+    return BubbleContent(
+        kind = entry.kind,
+        token = entry.query,
+        phonetic = null,
+        headline = entry.display,
+        body = "由「${result.prefix.label}」回指：${entry.display}",
+        detail = "指称前缀：${result.prefix.token}（${result.prefix.label}）\n回指词条：${entry.display}",
+        actions = emptyList(),
+        candidates = emptyList(),
+        source = "阅读回看词条链",
+        prefix = entry,
+    )
+}
+
+/**
  * 一条可被前缀回指的历史词条。
  *
  * @param query  裸可查名 / 主键，回传解析链重查用，不带括号装饰

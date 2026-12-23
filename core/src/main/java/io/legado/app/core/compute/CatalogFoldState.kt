@@ -166,7 +166,7 @@ object CatalogFoldState {
         }
         val modeCode = if (state.defaultMode == FoldDefault.AllExpanded) MODE_EXPANDED else MODE_COLLAPSED
         val ids = deviation.filter { it.isNotBlank() }.sorted().joinToString(ID_SEPARATOR)
-        return "$SCHEMA_VERSION$SECTION_SEPARATOR$modeCode$SECTION_SEPARATOR$ids"
+        return "v$SCHEMA_VERSION$SECTION_SEPARATOR$modeCode$SECTION_SEPARATOR$ids"
     }
 
     /**

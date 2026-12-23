@@ -1,11 +1,10 @@
 package io.legado.app.ui.map.globe.astro
 
 import io.legado.app.ui.map.globe.GlobeConfig
+import io.legado.app.ui.map.globe.astro.cosmo.Jieqi
 import io.legado.app.ui.map.globe.geo.Geo
 import io.legado.app.ui.map.globe.math.Vec3
-import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.sin
 
 /**
  * 太阳位置与昼夜光照（纯 JVM）。
@@ -42,11 +41,11 @@ object Sun {
     fun direction(utcMillis: Long): Vec3 {
         val utcSec = utcMillis / 1000.0
         val hourOfDay = ((utcSec % 86400.0) + 86400.0) % 86400.0 / 3600.0
-        val dayOfYear = (((utcSec / 86400.0) % 365.25) + 365.25) % 365.25
 
-        // 太阳赤纬：简化为地轴倾角 × 周年正弦（春秋分≈0，二至±23.5°）
-        val declination = GlobeConfig.AXIAL_TILT_DEG *
-            sin(2.0 * PI * (dayOfYear - 81) / 365.25)
+        // 太阳赤纬：与历算层同一口径（Meeus 太阳黄经 → δ = asin(sin ε·sin λ)，ε = 23.4397°）。
+        // 直射点纬度必须与 CosmoState.declinationDeg 恒等（天文定义：直射点纬度即太阳赤纬）；
+        // 不再用「年积日 × 23.5° 周年正弦」的粗式双轨，两套赤纬会在二至附近差约 0.06°。
+        val declination = Jieqi.declinationDeg(Jieqi.solarLongitudeDeg(utcMillis))
 
         // 太阳直射经度：UTC 12:00 直射 0° 经线，每小时向西 15°
         val subsolarLng = (12.0 - hourOfDay) * 15.0

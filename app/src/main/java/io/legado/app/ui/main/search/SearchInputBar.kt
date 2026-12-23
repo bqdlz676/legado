@@ -11,12 +11,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,10 +31,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.book.read.ink.InkFonts
 
 /**
  * 落文 · 搜索输入框（切片-13）
@@ -47,6 +54,8 @@ fun SearchInputBar(
     onSubmit: () -> Unit,
     onFocusChange: (Boolean) -> Unit,
     onClear: () -> Unit,
+    // 组词态上报（拼音 / 手写候选未上屏）：宿主据此推迟输入即查；默认空实现，旧调用无需改动。
+    onCompositionChange: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val lift by animateDpAsState(
@@ -59,29 +68,48 @@ fun SearchInputBar(
     )
 
     Column(modifier = modifier.fillMaxWidth()) {
+        // 切片-13「居中一个输入框」：框体按 [SearchTokens.INPUT_MAX_WIDTH_RATIO] 收窄并水平居中；
+        // 外层 Column 仍满宽，仅作为居中容器，结果列表宽度不受本框收窄影响。
         Box(
             modifier = Modifier
-                .fillMaxWidth()
+                .align(Alignment.CenterHorizontally)
+                .fillMaxWidth(SearchTokens.INPUT_MAX_WIDTH_RATIO)
                 .height(SearchTokens.INPUT_HEIGHT)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(SearchTokens.r_12))
                 .graphicsLayer { translationY = -lift.toPx() },
         ) {
             InputCanvas(focused = focused, modifier = Modifier.fillMaxSize())
 
             Row(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    // 规格 R-V-1468：输入框内边距 sp_12。
+                    .padding(horizontal = SearchTokens.INPUT_CONTENT_PADDING),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Start,
             ) {
                 // 放大镜由背景 Canvas 绘制在左侧 22dp 处，文本左对齐留出空位。
                 Spacer(Modifier.width(44.dp))
+                // TextFieldValue 只为拿到 composition 区间（判断拼音候选是否上屏）；文本仍以宿主 query 单源为准。
+                var fieldValue by remember {
+                    mutableStateOf(TextFieldValue(query, TextRange(query.length)))
+                }
+                LaunchedEffect(query) {
+                    if (fieldValue.text != query) {
+                        fieldValue = TextFieldValue(query, TextRange(query.length.coerceIn(0, query.length)))
+                    }
+                }
                 BasicTextField(
-                    value = query,
-                    onValueChange = onQueryChange,
+                    value = fieldValue,
+                    onValueChange = { next ->
+                        fieldValue = next
+                        onCompositionChange(next.composition != null)
+                        if (next.text != query) onQueryChange(next.text)
+                    },
                     singleLine = true,
                     textStyle = TextStyle(
                         color = SearchTokens.TEXT_PRIMARY,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeFamily,
                         fontSize = 16.sp,
                     ),
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
@@ -100,21 +128,21 @@ fun SearchInputBar(
                 if (query.isNotBlank()) {
                     ClearAffordance(onClear)
                 }
-                Spacer(Modifier.width(SearchTokens.PAGE_PADDING))
             }
         }
 
         Spacer(Modifier.height(8.dp))
 
-        // 切片-13：输入框下方一行字（云灰 12sp）。
+        // 切片-13：输入框下方一行字（云灰 12sp）；随收窄框同宽居中，避免小字贴左缘与框错位。
         androidx.compose.foundation.text.BasicText(
             text = SearchTokens.HINT_GUIDE,
             style = TextStyle(
                 color = SearchTokens.TEXT_TERTIARY,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeFamily,
                 fontSize = 12.sp,
                 letterSpacing = 0.04.sp,
             ),
+            modifier = Modifier.align(Alignment.CenterHorizontally),
         )
     }
 }
@@ -125,7 +153,7 @@ private fun InputCanvas(focused: Boolean, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        val radius = 12.dp.toPx()
+        val radius = SearchTokens.r_12.toPx()
 
         // 绢帛底面
         drawRoundRect(

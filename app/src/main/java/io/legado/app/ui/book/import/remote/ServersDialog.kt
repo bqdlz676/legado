@@ -29,6 +29,7 @@ import io.legado.app.utils.applyTint
 import io.legado.app.utils.setLayout
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.viewbindingdelegate.viewBinding
+import io.legado.app.utils.gone
 import io.legado.app.utils.visible
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.flow.catch
@@ -90,6 +91,17 @@ class ServersDialog : BaseDialogFragment(R.layout.dialog_recycler_view),
                 AppLog.put("服务器配置界面获取数据失败\n${it.localizedMessage}", it)
             }.flowOn(IO).collect {
                 adapter.setItems(it)
+                // F-14：无服务器时空态引导 + 点击直拉新增服务器对话框；有记录则反向收起空态，
+                // 空态与加载中两态各自独立，不与旋转 loading 混用。
+                val empty = it.isEmpty()
+                binding.llEmpty.visible(empty)
+                binding.recyclerView.gone(empty)
+                if (empty) {
+                    binding.tvMsg.text = getString(R.string.no_server_empty)
+                    binding.tvMsg.setOnClickListener { showDialogFragment(ServerConfigDialog()) }
+                } else {
+                    binding.tvMsg.setOnClickListener(null)
+                }
             }
         }
     }

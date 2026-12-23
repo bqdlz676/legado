@@ -28,7 +28,7 @@ class ScrollLayoutTest {
 
         assertEquals(listOf(1, 2, 3), visible.map { it.ordinal })
         assertTrue(visible.all { it.bottom > viewport.offset && it.top < viewport.bottom })
-        assertTrue(lines.none { it.ordinal == 0 || it.ordinal == 4 })
+        assertTrue(visible.none { it.ordinal == 0 || it.ordinal == 4 })
     }
 
     /** ② 首行与末行边界含端点：视口贴纸带首端含首行，贴纸带末端含末行。 */

@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui.config.configPreferenceMatches
-import io.legado.app.utils.getPrefString
 import io.legado.app.utils.putPrefBoolean
 import io.legado.app.utils.putPrefString
 
@@ -92,7 +91,8 @@ private fun SwitchRowItem(row: SwitchRow) {
 private fun ValueRowItem(row: ValueRow) {
     SettingRowShell(onClick = row.onClick, enabled = row.enabled) {
         RowTitleBlock(row.title, row.summary, danger = row.danger, modifier = Modifier.weight(1f))
-        RowValueText(row.summary, arrow = true)
+        // B-8：右侧只渲染独立取值 [value]；无取值的说明 / 跳转行不挂取值文字与箭头，避免副标题叠印两遍。
+        RowValueText(row.value, arrow = !row.value.isNullOrBlank())
     }
 }
 

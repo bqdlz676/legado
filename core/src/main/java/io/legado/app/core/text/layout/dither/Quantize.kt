@@ -36,7 +36,7 @@ object Quantize {
         if (levels < 2) {
             val fallback = channel.coerceIn(0, 255)
             return QuantizeResult(
-                channel = fallback,
+                channel = fallback.toLong(),
                 levels = levels,
                 strength = strength.coerceIn(0.0, 1.0),
                 ditherAmount = 0.0,
@@ -77,7 +77,7 @@ object Quantize {
         val out = (index * levelStep).roundToInt().coerceIn(0, 255)
 
         return QuantizeResult(
-            channel = out,
+            channel = out.toLong(),
             levels = levels,
             strength = sv,
             ditherAmount = ditherAmount,
@@ -98,7 +98,7 @@ object Quantize {
  * @property clamped 强度或矩阵阈值是否被钳制。
  */
 data class QuantizeResult(
-    val channel: Int,
+    val channel: Long,
     val levels: Int,
     val strength: Double,
     val ditherAmount: Double,

@@ -1,7 +1,6 @@
 package io.legado.app.help.artifact
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertInstanceOf
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -12,6 +11,16 @@ import org.junit.Test
  * 近似阈 ≤0 / 成集不足下限）。W67 卡片排版、W80 导出渲染为只读相邻契约，本测试不改既有文件。
  */
 class ExcerptDigestTest {
+
+    /**
+     * JUnit 4.13.2 的 [org.junit.Assert] 未提供 assertInstanceOf；本私有封装保持「类型断言 + 回传实例」
+     * 语义，等价 JUnit5 `Assertions.assertInstanceOf`；调用点签名与原写法一致。
+     */
+    private fun <T> assertInstanceOf(expected: Class<T>, actual: Any?): T {
+        org.junit.Assert.assertTrue(expected.isInstance(actual))
+        @Suppress("UNCHECKED_CAST")
+        return actual as T
+    }
 
     /** 默认规格：下限 1、上限 50、近似阈 2；边界用例单独覆盖规格参数。 */
     private fun compile(

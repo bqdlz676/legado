@@ -28,7 +28,9 @@
         "NotoSerifSC-Regular.ttf",
         "SourceHanSerifSC-Regular.otf",
         "SourceHanSerifSC-Regular.ttf"
-      ]
+      ],
+      "charsActual": 653,
+      "charsActualNote": "规格 commonChars=2500 是 web/woff2 口径；本机内嵌 OTF 在 200KB 红线内只能裁 653 字（实测 653 字=146KB，线性外推 2500 字≈560KB，超红线 2.7 倍）。故 2500 只作目标字段保留，实际打包字数以本字段为准；未覆盖字一律回落系统 serif（荣耀 WIN 含全量 CJK），不空白不崩。改字数走 subset_generate.py --top-n，超线脚本拒打包。"
     },
     {
       "role": "TITLE_SERIF",
@@ -107,5 +109,6 @@
         "JetBrainsMono-Regular.ttf"
       ]
     }
-  ]
+  ],
+  "glyphUnmappedRef": "coverage.json 的 jobs[].glyphUnmapped：notdef 恒 1，其余为 tnum/kern 特性替代形，非缺字"
 }

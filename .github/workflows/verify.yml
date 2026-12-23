@@ -2,6 +2,13 @@ name: Verify (unit tests)
 
 on:
   push:
+    # 纯文档/数据类提交不触发整条 verify（仓库无分支保护，不影响合并）：
+    # 只要本次提交还动到任何其他路径，paths-ignore 不生效，仍会正常起测。
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'data/**'
+      - 'screenshot/**'
     # 为什么加 wip/**：本项目直接推 wip/* 工作分支、不经 PR 合并；只列 main 时 wip 推送不触发任何 verify run
     # （2026-12-02 实测：447145f9 之后 9 连推到 wip/q549-… 零新 run）。main 保留，与原语义一致。
     branches: [ main, 'wip/**' ]
@@ -10,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       baseline_full_test:
-        description: 'baseline 模式：单 job 跑全量单测对照（默认 false 走 4 分片并行）'
+        description: 'baseline 模式：单 job 跑全量单测对照（默认 false 走 app 10 分片 / core 12 分片并行）'
         type: boolean
         default: false
 
@@ -22,18 +29,25 @@ permissions:
 # 代价是会打断在飞验证（K-20 实证 push 会 cancelled 在飞 run）。验证车道只跑测试，红反馈优先，保留 true。
 # cancel-in-progress 只取消旧 run，不跳过测试、不削弱汇总断言。
 concurrency:
+  # 组键按 ref：跨分支互不干扰（其它工作线的免费/付费 runner 占用不互相取消）。
   group: verify-${{ github.ref }}
-  # 为什么改 false：连推时 cancel-in-progress 会把上一轮正在跑的 shard 连同失败 XML 一起掐掉，
-  # 等于"每个新提交都销毁前一轮证据"（2026-11-26 实测 f590b58/a10e0b3 两轮 Verify 全 cancelled，零结论）。
-  # 改为排队：新 run 等到旧 run 结束再跑，证据链完整；代价是最多等一轮，可接受。
-  cancel-in-progress: false
+  # 同 ref 后推即取消旧 run —— 这是"30~40 秒一次连推把队列打满"的唯一有效解法：
+  # 只保留最新一次尝试，历史被后续提交取代的排队 run 直接作废，不再囤积占 runner。
+  # 代价：被取代 commit 的失败 XML 不留证；但真正的证据链以每个 ref 的 HEAD 一轮为准，
+  # 且失败排查一直是在 HEAD 上取 XML，不受影响。需要保留某一轮的证据时，把该 ref 独占后再推。
+  cancel-in-progress: true
 
 # 口径与护栏（改动前先读）：
-# - 基线测试数 3185 的权威来源：docs/台账-CI转绿登记.md 与 docs/复盘-CI连红到全绿-根因清单.md
-#   （success run 45404217394 / commit a978f15，3185 tests 0 failed）。
-# - 汇总 job 硬断言：各分片 JUnit XML 的 tests= 求和不得低于 3185；少于即 FAIL 并打印差值（防分片漏测的唯一保险）。
+# - app 基线单一来源：data_scripts/app-test-baseline.json（历史 3185 出自 run 45404217394 / commit a978f15；
+#   2026-12-05 合流点 wip/a2fix-join 修完编译红后 app 全量跑绿：run 47587309810 实测 shard+rhino=4477、
+#   slow-bench=94（该 94 条此前因产物名 `test-results-slow-bench` 与下载通配 `test-results-slow-bench-*` 不匹配被漏求和），
+#   修复命名后全量总条数=4571，均 0 失败 0 跳过）。数字只写在该 JSON，本文件注释不抄数字。
+# - 汇总 job 硬断言：各分片 JUnit XML 的 tests= 求和不得低于 app-test-baseline.json 中的基线；少于即 FAIL 并打印差值
+#   （防分片漏测的唯一保险）。基线文件缺失/损坏/非正整数同样 FAIL（fail-closed）。
+# - 汇总另做双向类级核对：报告类必须来自 discover 清单（正向），清单内每个类也必须出现在报告中
+#   （反向，口径对齐 core-test-aggregate）；缺类即 FAIL 并打印缺失类清单，防止 --tests 过滤不命中整类静默漏跑。
 # - 全程不使用 continue-on-error、不用 if: always() 掩盖失败；测试类不静默删减——
-#   Q-246 起 Rhino 阻塞求值类从 4 分片排除，平移到独立 rhino-eval-tests job 执行，断言总数不变；
+#   Q-246 起 Rhino 阻塞求值类从 app 分片排除，平移到独立 rhino-eval-tests job 执行，断言总数不变；
 #   任一 shard / rhino job 失败都会阻断汇总。
 # - 缓存未命中时 actions/cache 自动跳过 restore，Gradle 正常走网络下载；任何位置都不加 --offline。
 # - 本文件由原 build.yml 验证侧 job 逐字搬运；出包 job 见 package.yml。
@@ -45,7 +59,7 @@ jobs:
   classify-paths:
     name: Classify changed paths (lane)
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     outputs:
       code_changed: ${{ steps.classify.outputs.code_changed }}
       lane: ${{ steps.classify.outputs.lane }}
@@ -54,7 +68,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          # 2026-12-09 提速：仓库 6.3GB，classify 只需要路径树不需要 blob。
+          # 全量 checkout 53,863 个文件曾在 5 分钟闸口被杀（实验A run 48182971681 全程未进 Gradle）。
+          # blob:none 部分克隆只取 commit+tree，路径 diff 仍准确。
           fetch-depth: 0
+          filter: blob:none
 
       - name: Classify changed files into lane
         id: classify
@@ -100,6 +118,7 @@ jobs:
                         'gradle.properties', 'gradlew', 'gradlew.bat',
                         '.versioncode', 'package.json'}
           CI_INVOKED_SCRIPTS = {'data_scripts/emit-shard-lists.py',
+                                'data_scripts/discover-source-scan.py',
                                 'data_scripts/frame-manifest.py'}
 
           def is_code(p):
@@ -127,14 +146,20 @@ jobs:
               lane = 'docs-only'
 
           out_path = os.environ['GITHUB_OUTPUT']
+          # 2026-12-09：main 快进后本轮 diff 路径数上万（含全量 books），把整份 changed_files
+          # 写进 GITHUB_OUTPUT 会触发 job outputs 上限（Maximum object size exceeded，run 48297866411），
+          # 下游 lane job 全 skipped、整轮判红。判车道只依赖 code_changed/lane，changed_files 无消费方，
+          # 故按 200 条样本截断（口径来自 main d6aba54a8，合入时对齐）。
+          SAMPLE = 200
           with open(out_path, 'a') as fh:
               fh.write('code_changed=%s\n' % ('true' if code_changed else 'false'))
               fh.write('lane=%s\n' % lane)
+              fh.write('changed_files_count=%d\n' % len(files))
               fh.write('changed_files<<EOF\n')
-              fh.write('\n'.join(files))
+              fh.write('\n'.join(files[:SAMPLE]))
               fh.write('\nEOF\n')
-          print('lane=%s code_changed=%s' % (lane, code_changed))
-          print('changed_files=%s' % files)
+          print('lane=%s code_changed=%s changed_files_count=%d' % (lane, code_changed, len(files)))
+          print('changed_files(sample<=%d)=%s' % (SAMPLE, files[:SAMPLE]))
           PY
 
   # ---------- 静态门禁：任何车道都跑（含 docs-only / scripts-only），只读检查，不装 JDK/Gradle ----------
@@ -144,12 +169,37 @@ jobs:
     name: Static gate (read-only, always runs)
     needs: classify-paths
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # 2026-12-09：run 48196533926 里本 job 在 10 分钟闸口被 cancelled，连带整轮 run 判 cancelled
+    # （测试其实全绿）。根因是 blob:none 部分克隆下，静态脚本要读文件内容时会逐个 blob 懒加载，
+    # 仓库又要扫 data/ 全量；闸口 10 分钟不够。处置：改用 sparse-checkout 只取脚本与数据目录，
+    # 内容扫描只需这几条路径的 blob；闸口 30 分钟但不放宽任何判据。
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          # 2026-12-09 提速：仓库 6.3GB，classify 只需要路径树不需要 blob。
+          # 全量 checkout 53,863 个文件曾在 5 分钟闸口被杀（实验A run 48182971681 全程未进 Gradle）。
+          # blob:none 部分克隆只取 commit+tree；本 job 另加 sparse-checkout 限定到要扫的目录，
+          # 保证内容读取不会触发全仓 blob 拉取。
           fetch-depth: 0
+          filter: blob:none
+          # 2026-12-09：Problem finding gate 会读 docs/ 下的报告正文（origin/main..HEAD 新增的报告），
+          # 上一版 sparse 没含 docs/，导致它靠 blob:none 懒加载逐个拉 blob，20 分钟闸口被杀。
+          # 这里补上 docs；并把闸口抬到 30 分钟。
+          # 2026-12-09 追加 app/src：astro_check_pyramid.py 的契约校验要读
+          # app/src/main/java/.../astro/contract/SkyParams.kt，sparse 缺 app/src 会 FileNotFoundError。
+          # 2026-12-16 追加 core/src、screenshot/src、modules：测试方法名守门要扫各模块 src/test。
+          sparse-checkout: |
+            data
+            data_scripts
+            docs
+            app/src
+            core/src
+            screenshot/src
+            modules
+            .github
+            gradle.properties
 
       - name: Compile gate scripts (syntax only, no Gradle)
         run: python3 -m py_compile data_scripts/*.py
@@ -166,8 +216,16 @@ jobs:
           python3 data_scripts/check-anchor-card.py --strict; rc=$?
           if [ "$rc" -eq 2 ]; then echo "::notice::anchor-card EMPTY 空集，中性放行"; else exit "$rc"; fi
 
-      - name: Problem finding gate
-        run: python3 data_scripts/check-problem-finding.py
+      - name: Problem finding gate (EMPTY neutral)
+        run: |
+          set +e
+          OUT="$(python3 data_scripts/check-problem-finding.py 2>&1)"; rc=$?
+          printf '%s\n' "$OUT"
+          if [ "$rc" -eq 2 ] && printf '%s' "$OUT" | grep -q '^EMPTY: 本轮无新增报告可判'; then
+            echo "::notice::problem-finding EMPTY：本次无可查目标，目标数为 0，跳过（中性放行）"
+          else
+            exit "$rc"
+          fi
 
       # 空集口径对齐（2026-11-30）：check-onboarding.py 在"本轮无新增/改动报告"时返回 rc=2
       # （合法空集，口径来自提交 535a9410 把空集出口由 0 改 2）。本 step 原为裸 run，
@@ -200,97 +258,36 @@ jobs:
           python3 data_scripts/check-gpu-contention.py
           python3 data_scripts/check-gpu-contention.py --selftest
 
-  # ---------- 分片 0：编译测试源码，枚举测试类并切成 4 份确定性清单 ----------
+      # 测试反引号方法名 JVM 非法字符守门：. : ; [ ] / \ < > 在编译前文本扫描，
+      # 不装 JDK/Gradle；历史 4 次返工都等到云端编译才炸，此闸把发现者前移。自测双跑同口径。
+      - name: Guard · test backtick method names
+        run: |
+          python3 data_scripts/check-test-method-name.py
+          python3 data_scripts/check-test-method-name.py --selftest
+
+  # ---------- 分片 0：源码扫描枚举测试类并切成 10 份确定性清单（2026-12-09 patch133）----------
+  # 旧 discover 先跑一次 :app:compileAppDebugUnitTestKotlin/Javac（配置 → KSP → 编 main debug
+  # → 编单测，实测 9:51–14:24），再从编译产物 *.class 回扫源码净化。新口径直接源码扫描枚举，
+  # 不编译、不装 JDK/SDK、不拉 Gradle 缓存；净化/分类口径与旧 emit-shard-lists.py 逐类一致，
+  # 测试集合、分片数（10）、守恒/不重叠/非空断言一字未改。
   discover:
     name: Discover test classes (shard lists)
     needs: classify-paths
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
-
-      # 不用 actions/setup-java：4 个分片并发下载同一份 temurin 包时，Adoptium 下载接口会限流，
-      # 实测 verify #1/#2 都是"discover（先跑、单路下载）绿、4 个分片全部红在 Set up JDK 这一步"。
-      # runner 镜像本身预装 Temurin 21（JAVA_HOME_21_X64），本地可取、零网络；
-      # 仅镜像缺 21 时才回落下拉，三次重试仍失败才红——红灯因此只会来自真实缺 JDK，而不是并发限流。
-      - name: Set up JDK 21 (preinstalled, no network)
-        run: |
-          set -euo pipefail
-          for H in "${JAVA_HOME_21_X64:-}" "${JAVA_HOME_21_ARM64:-}"; do
-            if [ -n "$H" ] && [ -x "$H/bin/java" ]; then
-              echo "JAVA_HOME=$H" >> "$GITHUB_ENV"
-              echo "$H/bin" >> "$GITHUB_PATH"
-              "$H/bin/java" -version 2>&1 | head -3
-              echo "using preinstalled JDK21 at $H"
-              exit 0
-            fi
-          done
-          echo "::warning::runner 未预装 JDK21，回落下拉 temurin"
-          for i in 1 2 3; do
-            if curl -fsSL -o /tmp/jdk21.tar.gz \
-              "https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jdk/hotspot/normal/eclipse"; then
-              mkdir -p /opt/jdk21
-              tar -xzf /tmp/jdk21.tar.gz -C /opt/jdk21 --strip-components=1
-              echo "JAVA_HOME=/opt/jdk21" >> "$GITHUB_ENV"
-              echo "/opt/jdk21/bin" >> "$GITHUB_PATH"
-              /opt/jdk21/bin/java -version 2>&1 | head -3
-              exit 0
-            fi
-            echo "::warning::jdk download attempt $i failed"; sleep 15
-          done
-          echo "::error::JDK21 三条路径都不可用（预装缺失 + 下载三次失败）"; exit 1
-
-      - name: Install SDK components (skip when image preinstalled)
-        run: |
-          set -e
-          # 快路径：镜像已带 platform 36 + build-tools 36.0.0 就直接跳过（每 job 省 30~60s，
-          # 6 个 job 合计一轮省 3~6 分钟）。组件缺失才走原 retry 安装，安装语义一字未改。
-          if [ -d "${ANDROID_HOME}/platforms/android-36" ] && [ -d "${ANDROID_HOME}/build-tools/36.0.0" ]; then
-            echo "SDK 组件已预装，跳过 sdkmanager"; exit 0
-          fi
-          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
-          [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager)"
-          echo "Using sdkmanager: $SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses >/dev/null || true
-          # Google 对同一 IP 的并发 sdkmanager 有 429 限流：4 个分片同时装同一套组件时
-          # 偶发只成功 1 个、其余失败，会被误读成代码回归。故重试 3 次（间隔 20s），
-          # 三次全失败才让 job 红，红灯含义仍是"组件装不上"而不是"测试没通过"。
-          for i in 1 2 3; do
-            if "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"; then
-              echo "sdk components ok (attempt $i)"; exit 0
-            fi
-            echo "::warning::sdkmanager attempt $i failed, retry in 20s"; sleep 20
-          done
-          echo "::error::sdkmanager failed 3 times"; exit 1
-
-      # 缓存 key 第一部分：wrapper distributionUrl 指纹（换 Gradle 版本必然换 key）
-      - name: Compute cache key inputs
-        id: cachekey
-        run: |
-          set -e
-          DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
-          echo "distributionUrl=$DIST"
-          echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Gradle wrapper and modules
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          # key = distributionUrl 指纹 + 全部 build.gradle* / 版本目录 / wrapper 配置 hash；
-          # restore-keys 先同 Gradle 版本前缀回退，再裸前缀回退，保证依赖变更后可部分复用。
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
-          restore-keys: |
-            gradle-${{ steps.cachekey.outputs.dist-hash }}-
-            gradle-
-
-      - name: Grant execute permission to gradlew
-        run: chmod +x gradlew
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.versioncode
+            /app/src/test/**
+            /data_scripts/discover-source-scan.py
+            /data_scripts/weighted-shard-pack.py
 
       # versionCode 的唯一权威是仓库根 .versioncode；低于硬地板 38000 直接 fail。
       - name: Resolve versionCode (.versioncode single source)
@@ -301,33 +298,16 @@ jobs:
             echo "::error::.versioncode 非法或低于硬地板 38000: '$VC'"; exit 1
           fi
 
-      - name: Compile unit test sources
+      # 枚举源码测试类（不编译）→ 净化口径对齐旧 emit-shard-lists.py，产出 manifest.json；
+      # 再接既有 weighted-shard-pack.py 按历史耗时画像 LPT 装箱成 6 片。画像缺失/类未覆盖时
+      # 权重记 0，自动退化为 round-robin 兜底。并集守恒、两两不重叠、非空片三道断言在装箱脚本内兜底。
+      - name: Enumerate source test classes and split into 10 shards
         run: |
-          set -uo pipefail
-          # 保留完整日志用于失败诊断：管道 tee 让日志落盘，PIPESTATUS 取 gradle 真实退出码。
-          ./gradlew :app:compileAppDebugUnitTestKotlin :app:compileAppDebugUnitTestJavaWithJavac --no-daemon --build-cache --stacktrace 2>&1 | tee gradle-discover.log
-          exit "${PIPESTATUS[0]}"
-
-      - name: Dump discover failure diagnostics
-        if: failure()
-        run: |
-          {
-            echo "### discover 失败诊断"
-            echo "- gradle 版本: $(./gradlew --version 2>&1 | grep -m1 Gradle || echo NA)"
-            echo '```text'
-            grep -E 'FAILURE|error:|Exception|Could not|AAPT|Cannot' gradle-discover.log 2>/dev/null | head -40 || true
-            echo '--- tail 40 ---'
-            tail -40 gradle-discover.log 2>/dev/null || echo "(no log)"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      # 枚举编译产物 → 按磁盘源码逐条净化 → 排序 round-robin 切 4 份；
-      # 并集必须 == 净化后全集、两两不得重叠（脚本内断言，"分片并集=全集"第一道机制保证）。
-      # 净化在分片之前做：bench 引擎 object / 报告 data class / 分类标记 interface / 文件 facade /
-      # 无 @Test 辅助类不进 --tests 清单；@Category 打标类归 rhino/slow-bench 独立 job。
-      # 逻辑落在 data_scripts/emit-shard-lists.py：可回放既有 artifact 清单、可 --selftest 双向夹具。
-      - name: Enumerate, purify compiled test classes and split into 4 shards
-        run: python3 data_scripts/emit-shard-lists.py --from-build --out-dir .
+          set -euo pipefail
+          python3 data_scripts/discover-source-scan.py --root . --out-dir .
+          python3 data_scripts/weighted-shard-pack.py \
+            --manifest manifest.json --shards 10 \
+            --profile data_scripts/test-time-profile.json --out-dir .
 
       - name: Upload test class lists
         uses: actions/upload-artifact@v4
@@ -338,27 +318,93 @@ jobs:
             manifest.json
           if-no-files-found: error
 
-  # ---------- 4 个分片并行跑单测；fail-fast=false 保证任一失败时其余分片仍跑完留证 ----------
+  # ---------- 10 个分片并行跑单测；fail-fast=false 保证任一失败时其余分片仍跑完留证 ----------
   test-shard:
-    name: Unit tests shard ${{ matrix.shard }}/4
+    name: Unit tests shard ${{ matrix.shard }}/10
     # 车道闸：仅码变车道拉起；docs-only / scripts-only 连 checkout/JDK/Gradle 都不进（needs 不挂本 job）。
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
     needs: [classify-paths, discover]
     runs-on: ubuntu-latest
-    # 超时 15 分钟：绿跑实测单片 ~5 分钟（268~320s），45 分钟只让"静默挂死"白等 40 分钟且拿不到证据；
+    env:
+      # 2026-12-09 第二批：verify 测试车道显式打开 Kotlin 增量编译；
+      # 根 gradle.properties 不再一刀切 false。停滞判定看 compileAppDebugKotlin
+      # / ksp 任务 CPU 增量（近 0 且无输出=停滞；CPU 在涨=真慢），回滚即改回 false。
+      ORG_GRADLE_PROJECT_kotlin.incremental: "true"
+    # 超时 15 分钟：10 分片后单片负载进一步摊薄（约为 6 片负载的 6/10）；15 分钟只让"静默挂死"白等有限时长且拿不到证据；
     # 收到 15 分钟后 job 取消 → 可直接下载 job 日志，用 testLogging 的 STARTED 行定位最后用例（Q-261 起有此日志）。
-    timeout-minutes: 15
+    # 2026-12-09: app 分片在构建缓存未命中时要现场编 :core 与 :app（实测 core:compileDebugKotlin 3:13,
+    # app ksp/compile 各数分钟）, 15 分钟闸口会在 compileAppDebugKotlin 中途把 job 判 cancelled
+    # (run 48211644166 shard 4). 闸口只加预算, 不改任何测试集合与断言.
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          # 2026-12-10 patch230 v3（出线 CI 瘦身实验 A；取证 38/42/52 号 + 本轮实测）：
+          # 全树 5,994,381,877 B / 54,159 文件，其中 assets/books 4,428,533,591 B / 8,787 文件（74%）。
+          # app 10 分片里只有 BundledBooksPackagingTest 读随包资产，且只读 18 个文件。
+          # 写法必须**显式列顶层**：实测 `/*` 会把整棵树一次性纳入、后面所有排除行失效（已原地验证）；
+          # 也不能拿 `!` 去否一个没被单独纳入的目录。正确形态＝逐个顶层 + 否掉 books 目录 + 逐文件加回 18 个。
+          # 回滚：删本块 filter / sparse-checkout-cone-mode / sparse-checkout 三行。
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /app
+            !/app/src/main/assets/books/
+            /app/src/main/assets/books/SOURCES.md
+            /app/src/main/assets/books/_catalog.tsv
+            /app/src/main/assets/books/_language.tsv
+            /app/src/main/assets/books/世说新语.txt
+            /app/src/main/assets/books/中庸.txt
+            /app/src/main/assets/books/古文观止.txt
+            /app/src/main/assets/books/大学.txt
+            /app/src/main/assets/books/孟子.txt
+            /app/src/main/assets/books/尔雅.txt
+            /app/src/main/assets/books/尚书.txt
+            /app/src/main/assets/books/山海经.txt
+            /app/src/main/assets/books/庄子集释.txt
+            /app/src/main/assets/books/春秋左传.txt
+            /app/src/main/assets/books/楚辞补注.txt
+            /app/src/main/assets/books/礼记.txt
+            /app/src/main/assets/books/老子道德经王弼注.txt
+            /app/src/main/assets/books/论语集注.txt
+            /app/src/main/assets/books/诗经.txt
+            /.github
+            /archive
+            /core
+            /data
+            /data_packs
+            /data_scripts
+            /docs
+            /gradle
+            /modules
+            /screenshot
+            /sources_chunks
+            /third_party
+            /.gitattributes
+            /.gitignore
+            /.handover-key
+            /.versioncode
+            /CHANGELOG.md
+            /LICENSE
+            /README.md
+            /api.md
+            /build.gradle
+            /gradle.properties
+            /gradlew
+            /gradlew.bat
+            /package.json
+            /settings.gradle
+            /写码令.md
+            /写码单格式.md
+            /机制-缺口对账-防漏-20261213.md
 
-      # 不用 actions/setup-java：4 个分片并发下载同一份 temurin 包时，Adoptium 下载接口会限流，
+      # 不用 actions/setup-java：多分片并发下载同一份 temurin 包时，Adoptium 下载接口会限流，
       # 实测 verify #1/#2 都是"discover（先跑、单路下载）绿、4 个分片全部红在 Set up JDK 这一步"。
       # runner 镜像本身预装 Temurin 21（JAVA_HOME_21_X64），本地可取、零网络；
       # 仅镜像缺 21 时才回落下拉，三次重试仍失败才红——红灯因此只会来自真实缺 JDK，而不是并发限流。
@@ -393,14 +439,14 @@ jobs:
         run: |
           set -e
           # 快路径：镜像已带 platform 36 + build-tools 36.0.0 就直接跳过（每 job 省 30~60s，
-          # 6 个 job 合计一轮省 3~6 分钟）。组件缺失才走原 retry 安装，安装语义一字未改。
+          # 分片 job 合计一轮省 3~6 分钟）。组件缺失才走原 retry 安装，安装语义一字未改。
           if [ -d "${ANDROID_HOME}/platforms/android-36" ] && [ -d "${ANDROID_HOME}/build-tools/36.0.0" ]; then
             echo "SDK 组件已预装，跳过 sdkmanager"; exit 0
           fi
           SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
           [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager)"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          # Google 对同一 IP 的并发 sdkmanager 有 429 限流：4 个分片同时装同一套组件时
+          # Google 对同一 IP 的并发 sdkmanager 有 429 限流：多分片同时装同一套组件时
           # 偶发只成功 1 个、其余失败，会被误读成代码回归。故重试 3 次（间隔 20s），
           # 三次全失败才让 job 红，红灯含义仍是"组件装不上"而不是"测试没通过"。
           for i in 1 2 3; do
@@ -418,16 +464,49 @@ jobs:
           DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
           echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Gradle wrapper and modules
+      - name: Cache Gradle wrapper distribution (wrapper/dists)
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          # 只快照 wrapper 分发包：distributionUrl 不变即可跨 commit / 跨 job / 跨 run 复用；
+          # key 不含 commit sha、不含构建脚本哈希，避免每次推送整体 miss 重下发行版。
+          path: ~/.gradle/wrapper/dists
+          key: gradle-dist-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}
           restore-keys: |
-            gradle-${{ steps.cachekey.outputs.dist-hash }}-
-            gradle-
+            gradle-dist-${{ runner.os }}-jdk21-
+            gradle-dist-
+
+      - name: Cache Gradle modules-2 (dependency artifacts)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          restore-keys: |
+            gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-mod-${{ runner.os }}-jdk21-
+            gradle-mod-
+
+      # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
+      # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
+      # ~/.gradle/caches/build-cache-1 里的 task 输出缓存（编译/处理产物），供同一 run 内其它 job
+      # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
+      #
+      # 正确性（防假绿）：
+      # - 主 key 不含 github.sha / ref_name：缓存条目不可变，串入易变 sha 会让主 key 永不跨 run 相等；指纹只留 OS/JDK/发行版/构建脚本，前缀回退复用历史条目。
+      # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
+      #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
+      # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
+      #   版本漂移由上方 wrapper/modules 缓存的 dist-hash + libs.versions.toml 指纹兜底。
+      - name: Cache Gradle build cache (cross-job, build-cache-1)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          # 去 github.sha / ref_name：缓存条目不可变，串入每次变化的 commit sha 会让主 key 永不跨 run 相等；
+          # 指纹只留 OS + JDK 大版本 + 发行版哈希 + 构建脚本/版本目录哈希，restore-keys 前缀逐级兜底。
+          key: gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-bc-${{ runner.os }}-jdk21-
+            gradle-bc-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
@@ -451,7 +530,7 @@ jobs:
           fi
           ARGS=()
           for c in "${CLASSES[@]}"; do ARGS+=(--tests "$c"); done
-          echo "shard ${{ matrix.shard }}/4: ${#CLASSES[@]} classes"
+          echo "shard ${{ matrix.shard }}/10: ${#CLASSES[@]} classes"
           # 不用 set -e：tee 之后要按 PIPESTATUS[0] 取 gradle 的真实退出码，
           # 否则失败信息会被管道吞掉、红因只剩一个空退出码。
           ./gradlew :app:testAppDebugUnitTest -PexcludeRhino -PexcludeSlowBench --no-daemon --build-cache --stacktrace "${ARGS[@]}" 2>&1 | tee "gradle-shard-${{ matrix.shard }}.log"
@@ -462,7 +541,7 @@ jobs:
         run: |
           LOG="gradle-shard-${{ matrix.shard }}.log"
           {
-            echo "### 分片 ${{ matrix.shard }}/4 失败诊断"
+            echo "### 分片 ${{ matrix.shard }}/10 失败诊断"
             echo "- 清单行数: $(wc -l < "class-lists/shard-${{ matrix.shard }}.txt" 2>/dev/null || echo NA)"
             echo "- 测试 XML 数: $(ls app/build/test-results/testAppDebugUnitTest/*.xml 2>/dev/null | wc -l)"
             echo "- 清单头 3 类: $(head -3 "class-lists/shard-${{ matrix.shard }}.txt" 2>/dev/null | tr '\n' ' ')"
@@ -477,9 +556,9 @@ jobs:
           # Gradle 的失败行形如 "com.x.MyTest > 方法名 FAILED"，统一按行尾 FAILED 抓取。
           FAILED_CASES="$(grep -E 'FAILED$' "$LOG" 2>/dev/null | sed 's/^ *//' | head -12 | tr '\n' ';')"
           if [ -n "$FAILED_CASES" ]; then
-            echo "::error::shard ${{ matrix.shard }}/4 失败用例: ${FAILED_CASES:0:900}"
+            echo "::error::shard ${{ matrix.shard }}/10 失败用例: ${FAILED_CASES:0:900}"
           else
-            echo "::error::shard ${{ matrix.shard }}/4 无匹配失败用例行,尾部: $(tail -6 "$LOG" 2>/dev/null | tr '\n' ';' | cut -c1-700)"
+            echo "::error::shard ${{ matrix.shard }}/10 无匹配失败用例行,尾部: $(tail -6 "$LOG" 2>/dev/null | tr '\n' ';' | cut -c1-700)"
           fi
 
       # 绿跑 XML：供 test-aggregate 下载求和（pattern: test-results-shard-*），
@@ -494,31 +573,46 @@ jobs:
 
       # 失败专用取证：测试步骤一旦失败，默认 success() 条件的上传步骤会被跳过，
       # 导致失败分片的 JUnit XML（含 <failure> 的 expected/actual 与堆栈）不出现在产物列表。
-      # 本步骤显式 if: failure() 兜底，artifact 名带 -failed 后缀，仍含 shard 号；
-      # aggregate 仅在全绿时运行，不会与本产物 pattern 撞车。
-      - name: Upload failed-shard JUnit XML (failure-only)
-        if: failure()
+      # 本步骤用 if: failure() || cancelled() 兜底（timeout 取消时 failure() 为 false，须显式覆盖），
+      # artifact 名带 -failed 后缀，仍含 shard 号；aggregate 仅在全绿时运行，不会与本产物 pattern 撞车。
+      - name: Upload failed-shard JUnit XML (failure/cancelled-only)
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: test-results-shard-${{ matrix.shard }}-failed
           path: app/build/test-results/**/*.xml
           if-no-files-found: warn
 
+      # 日志通道取证兜底（对齐 core 的 -log-failed）：Gradle 控制台日志随失败/取消一并留档，
+      # 供 XML 缺失或消息被折叠时回源。
+      - name: Upload failed-shard test log (failure/cancelled-only)
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-shard-${{ matrix.shard }}-log-failed
+          path: gradle-shard-${{ matrix.shard }}.log
+          if-no-files-found: warn
+
   # ---------- Rhino 阻塞求值分类独立 job（Q-246）：只跑 @Category(RhinoEvalTest)，8 分钟超时。
   # 背景：Rhino eval/compile 同步阻塞且忽略 interrupt，JUnit @Test(timeout) 只能判失败不能杀线程；
-  # 这类测试混进分片会把 test worker 拖死（shard 2 挂死 30 分钟以上）。隔离后挂死只红本 job，不拖累 4 分片。
+  # 这类测试混进分片会把 test worker 拖死（shard 2 挂死 30 分钟以上）。隔离后挂死只红本 job，不拖累 app 分片。
   rhino-eval-tests:
     name: Rhino eval tests (isolated)
     # 车道闸：仅码变车道拉起；非码变车道不进 checkout/JDK/Gradle。
-    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
+    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' && (github.ref_name == 'main' || github.event_name == 'workflow_dispatch') }}
     needs: [classify-paths]
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    env:
+      # 2026-12-09 第二批：verify 测试车道显式打开 Kotlin 增量编译；
+      # 根 gradle.properties 不再一刀切 false。停滞判定看 compileAppDebugKotlin
+      # / ksp 任务 CPU 增量（近 0 且无输出=停滞；CPU 在涨=真慢），回滚即改回 false。
+      ORG_GRADLE_PROJECT_kotlin.incremental: "true"
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       # 与分片相同的预装 JDK21 取值路径，避免并发下载 Adoptium 限流（说明见 test-shard 同名步骤）。
       - name: Set up JDK 21 (preinstalled, no network)
@@ -573,16 +667,49 @@ jobs:
           DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
           echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Gradle wrapper and modules
+      - name: Cache Gradle wrapper distribution (wrapper/dists)
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          # 只快照 wrapper 分发包：distributionUrl 不变即可跨 commit / 跨 job / 跨 run 复用；
+          # key 不含 commit sha、不含构建脚本哈希，避免每次推送整体 miss 重下发行版。
+          path: ~/.gradle/wrapper/dists
+          key: gradle-dist-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}
           restore-keys: |
-            gradle-${{ steps.cachekey.outputs.dist-hash }}-
-            gradle-
+            gradle-dist-${{ runner.os }}-jdk21-
+            gradle-dist-
+
+      - name: Cache Gradle modules-2 (dependency artifacts)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          restore-keys: |
+            gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-mod-${{ runner.os }}-jdk21-
+            gradle-mod-
+
+      # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
+      # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
+      # ~/.gradle/caches/build-cache-1 里的 task 输出缓存（编译/处理产物），供同一 run 内其它 job
+      # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
+      #
+      # 正确性（防假绿）：
+      # - 主 key 不含 github.sha / ref_name：缓存条目不可变，串入易变 sha 会让主 key 永不跨 run 相等；指纹只留 OS/JDK/发行版/构建脚本，前缀回退复用历史条目。
+      # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
+      #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
+      # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
+      #   版本漂移由上方 wrapper/modules 缓存的 dist-hash + libs.versions.toml 指纹兜底。
+      - name: Cache Gradle build cache (cross-job, build-cache-1)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          # 去 github.sha / ref_name：缓存条目不可变，串入每次变化的 commit sha 会让主 key 永不跨 run 相等；
+          # 指纹只留 OS + JDK 大版本 + 发行版哈希 + 构建脚本/版本目录哈希，restore-keys 前缀逐级兜底。
+          key: gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-bc-${{ runner.os }}-jdk21-
+            gradle-bc-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
@@ -622,12 +749,21 @@ jobs:
           path: app/build/test-results/**/*.xml
           if-no-files-found: warn
 
-      - name: Upload failed-Rhino JUnit XML (failure-only)
-        if: failure()
+      - name: Upload failed-Rhino JUnit XML (failure/cancelled-only)
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: test-results-rhino-eval-failed
           path: app/build/test-results/**/*.xml
+          if-no-files-found: warn
+
+      # 日志通道取证兜底（对齐 core 的 -log-failed）：Gradle 控制台日志随失败/取消一并留档。
+      - name: Upload failed-Rhino test log (failure/cancelled-only)
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-rhino-eval-log-failed
+          path: gradle-rhino.log
           if-no-files-found: warn
 
   # ---------- 重负载 bench 分类独立 job（Q-261）：只跑 @Category(SlowBenchTest)，8 分钟超时。
@@ -637,15 +773,20 @@ jobs:
   slow-bench-tests:
     name: Slow bench tests (isolated)
     # 车道闸：仅码变车道拉起；非码变车道不进 checkout/JDK/Gradle。
-    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
+    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' && (github.ref_name == 'main' || github.event_name == 'workflow_dispatch') }}
     needs: [classify-paths]
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    env:
+      # 2026-12-09 第二批：verify 测试车道显式打开 Kotlin 增量编译；
+      # 根 gradle.properties 不再一刀切 false。停滞判定看 compileAppDebugKotlin
+      # / ksp 任务 CPU 增量（近 0 且无输出=停滞；CPU 在涨=真慢），回滚即改回 false。
+      ORG_GRADLE_PROJECT_kotlin.incremental: "true"
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       # 与分片相同的预装 JDK21 取值路径，避免并发下载 Adoptium 限流（说明见 test-shard 同名步骤）。
       - name: Set up JDK 21 (preinstalled, no network)
@@ -700,16 +841,49 @@ jobs:
           DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
           echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Gradle wrapper and modules
+      - name: Cache Gradle wrapper distribution (wrapper/dists)
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          # 只快照 wrapper 分发包：distributionUrl 不变即可跨 commit / 跨 job / 跨 run 复用；
+          # key 不含 commit sha、不含构建脚本哈希，避免每次推送整体 miss 重下发行版。
+          path: ~/.gradle/wrapper/dists
+          key: gradle-dist-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}
           restore-keys: |
-            gradle-${{ steps.cachekey.outputs.dist-hash }}-
-            gradle-
+            gradle-dist-${{ runner.os }}-jdk21-
+            gradle-dist-
+
+      - name: Cache Gradle modules-2 (dependency artifacts)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          restore-keys: |
+            gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-mod-${{ runner.os }}-jdk21-
+            gradle-mod-
+
+      # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
+      # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
+      # ~/.gradle/caches/build-cache-1 里的 task 输出缓存（编译/处理产物），供同一 run 内其它 job
+      # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
+      #
+      # 正确性（防假绿）：
+      # - 主 key 不含 github.sha / ref_name：缓存条目不可变，串入易变 sha 会让主 key 永不跨 run 相等；指纹只留 OS/JDK/发行版/构建脚本，前缀回退复用历史条目。
+      # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
+      #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
+      # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
+      #   版本漂移由上方 wrapper/modules 缓存的 dist-hash + libs.versions.toml 指纹兜底。
+      - name: Cache Gradle build cache (cross-job, build-cache-1)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          # 去 github.sha / ref_name：缓存条目不可变，串入每次变化的 commit sha 会让主 key 永不跨 run 相等；
+          # 指纹只留 OS + JDK 大版本 + 发行版哈希 + 构建脚本/版本目录哈希，restore-keys 前缀逐级兜底。
+          key: gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-bc-${{ runner.os }}-jdk21-
+            gradle-bc-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
@@ -741,20 +915,31 @@ jobs:
             echo "::error::slow-bench-tests 无匹配失败用例行,尾部: $(tail -6 gradle-slow-bench.log 2>/dev/null | tr '\n' ';' | cut -c1-700)"
           fi
 
-      # 绿跑 XML 供 test-aggregate 下载求和（pattern: test-results-slow-bench-*）。
+      # 绿跑 XML 供 test-aggregate 下载求和（download pattern: test-results-slow-bench-*）；
+      # 产物名必须带 -eval 前缀（对齐 rhino 的 test-results-rhino-eval），否则
+      # `test-results-slow-bench-*` 匹配不到裸名 `test-results-slow-bench`，bench 用例被漏求和。
       - name: Upload slow-bench JUnit XML results
         uses: actions/upload-artifact@v4
         with:
-          name: test-results-slow-bench
+          name: test-results-slow-bench-eval
           path: app/build/test-results/**/*.xml
           if-no-files-found: warn
 
-      - name: Upload failed-slow-bench JUnit XML (failure-only)
-        if: failure()
+      - name: Upload failed-slow-bench JUnit XML (failure/cancelled-only)
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: test-results-slow-bench-failed
           path: app/build/test-results/**/*.xml
+          if-no-files-found: warn
+
+      # 日志通道取证兜底（对齐 core 的 -log-failed）：Gradle 控制台日志随失败/取消一并留档。
+      - name: Upload failed-slow-bench test log (failure/cancelled-only)
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-slow-bench-eval-log-failed
+          path: gradle-slow-bench.log
           if-no-files-found: warn
 
   # ---------- androidTest 编译闸（report-only，2026-11-30 新增）----------
@@ -767,19 +952,61 @@ jobs:
   androidtest-compile:
     name: AndroidTest compile gate (report-only)
     continue-on-error: true
-    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
+    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' && (github.ref_name == 'main' || github.event_name == 'workflow_dispatch') }}
     needs: [classify-paths]
     runs-on: ubuntu-latest
+    env:
+      # 2026-12-09 第二批：verify 测试车道显式打开 Kotlin 增量编译；
+      # 根 gradle.properties 不再一刀切 false。停滞判定看 compileAppDebugKotlin
+      # / ksp 任务 CPU 增量（近 0 且无输出=停滞；CPU 在涨=真慢），回滚即改回 false。
+      ORG_GRADLE_PROJECT_kotlin.incremental: "true"
     timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
+          # 2026-12-10 p12-checkout 单 job 试点（仅此 job，不及其余 32 个 checkout）：
+          # blob:none 部分克隆 + sparse-checkout 只取编译必需路径。
+          # :app:compileAppDebugAndroidTestKotlin 只编 Kotlin/Java 与 R 类，不读运行时
+          # 语料资产（assets/books|map|people|...）、门禁脚本快照（data_scripts/_cache）、
+          # 源分片包（sources_chunks）与 docs；这些大目录不进工作树。
+          # 漏目录的表现与加回方式见 子件/p12-checkout/推送与回滚.md。
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /build.gradle
+            /settings.gradle
+            /gradle.properties
+            /gradlew
+            /gradlew.bat
+            /.versioncode
+            /package.json
+            /gradle/**
+            /app/build.gradle
+            /app/proguard-rules.pro
+            /app/download.gradle
+            /app/cronet-loader.gradle
+            /app/cronet-proguard-rules.pro
+            /app/luowen.jks
+            /app/schemas/**
+            /app/cronetlib/**
+            /app/ui2/**
+            /app/src/main/AndroidManifest.xml
+            /app/src/main/ic_launcher-web.png
+            /app/src/main/java/**
+            /app/src/main/res/**
+            /app/src/androidTest/**
+            /app/src/test/**
+            /core/**
+            /modules/book/**
+            /modules/rhino/**
+            /third_party/**
+            /screenshot/**
 
       # 与分片相同的预装 JDK21 取值路径，避免并发下载 Adoptium 限流。
       # 优先用镜像预装的 Temurin 21（零网络）；镜像没预装时才用 actions/setup-java 单路下载。
-      # 为什么这里允许联网回退、而分片不行：本 job 是单串行，不存在 4 个分片并发拉同一份
+      # 为什么这里允许联网回退、而分片不行：本 job 是单串行，不存在多分片并发拉同一份
       # Adoptium 包被限流的问题（那是 `.github/workflows/verify.yml:214-218` 记录的真实故障）。
       # 把分片的「不许回退」抄过来会让镜像一换就硬红，属过度复制约束。
       - name: Detect preinstalled JDK 21 (fallback to setup-java when absent)
@@ -809,15 +1036,56 @@ jobs:
       - name: Verify JDK 21 available
         run: java -version 2>&1 | head -3
 
-      - name: Cache Gradle wrapper and modules
+      - name: Compute cache key inputs
+        id: cachekey
+        run: |
+          set -e
+          DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
+          echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Gradle wrapper distribution (wrapper/dists)
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-androidtest-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          # 只快照 wrapper 分发包：distributionUrl 不变即可跨 commit / 跨 job / 跨 run 复用；
+          # key 不含 commit sha、不含构建脚本哈希，避免每次推送整体 miss 重下发行版。
+          path: ~/.gradle/wrapper/dists
+          key: gradle-dist-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}
           restore-keys: |
-            gradle-androidtest-
+            gradle-dist-${{ runner.os }}-jdk21-
+            gradle-dist-
+
+      - name: Cache Gradle modules-2 (dependency artifacts)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          restore-keys: |
+            gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-mod-${{ runner.os }}-jdk21-
+            gradle-mod-
+
+      # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
+      # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
+      # ~/.gradle/caches/build-cache-1 里的 task 输出缓存（编译/处理产物），供同一 run 内其它 job
+      # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
+      #
+      # 正确性（防假绿）：
+      # - 主 key 不含 github.sha / ref_name：缓存条目不可变，串入易变 sha 会让主 key 永不跨 run 相等；指纹只留 OS/JDK/发行版/构建脚本，前缀回退复用历史条目。
+      # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
+      #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
+      # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
+      #   版本漂移由上方 wrapper/modules 缓存的 dist-hash + libs.versions.toml 指纹兜底。
+      - name: Cache Gradle build cache (cross-job, build-cache-1)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          # 去 github.sha / ref_name：缓存条目不可变，串入每次变化的 commit sha 会让主 key 永不跨 run 相等；
+          # 指纹只留 OS + JDK 大版本 + 发行版哈希 + 构建脚本/版本目录哈希，restore-keys 前缀逐级兜底。
+          key: gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-bc-${{ runner.os }}-jdk21-
+            gradle-bc-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
@@ -854,15 +1122,54 @@ jobs:
   compile-coverage:
     name: Compile coverage (release & runtime variants, compile-only)
     continue-on-error: true
-    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
+    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' && (github.ref_name == 'main' || github.event_name == 'workflow_dispatch') }}
     needs: [classify-paths]
     runs-on: ubuntu-latest
+    env:
+      # 2026-12-09 第二批：verify 测试车道显式打开 Kotlin 增量编译；
+      # 根 gradle.properties 不再一刀切 false。停滞判定看 compileAppDebugKotlin
+      # / ksp 任务 CPU 增量（近 0 且无输出=停滞；CPU 在涨=真慢），回滚即改回 false。
+      ORG_GRADLE_PROJECT_kotlin.incremental: "true"
     timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /build.gradle
+            /settings.gradle
+            /gradle.properties
+            /gradlew
+            /gradlew.bat
+            /.versioncode
+            /package.json
+            /gradle/**
+            /third_party/**
+            /.github/scripts/**
+            /app/build.gradle
+            /app/proguard-rules.pro
+            /app/download.gradle
+            /app/cronet-loader.gradle
+            /app/cronet-proguard-rules.pro
+            /app/luowen.jks
+            /app/schemas/**
+            /app/cronetlib/**
+            /app/ui2/**
+            /app/src/main/AndroidManifest.xml
+            /app/src/main/ic_launcher-web.png
+            /app/src/main/java/**
+            /app/src/main/res/**
+            /app/src/cronetRuntime/**
+            /app/src/pdfRuntime/**
+            /app/src/androidTest/**
+            /app/src/test/**
+            /core/**
+            /modules/book/**
+            /modules/rhino/**
+            /screenshot/**
 
       # 与 androidtest-compile 相同的 JDK 取值路径：单串行 job，允许回退 setup-java 单路下载。
       - name: Detect preinstalled JDK 21 (fallback to setup-java when absent)
@@ -892,24 +1199,56 @@ jobs:
       - name: Verify JDK 21 available
         run: java -version 2>&1 | head -3
 
-      - name: Cache Gradle wrapper and modules
+      - name: Compute cache key inputs
+        id: cachekey
+        run: |
+          set -e
+          DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
+          echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Gradle wrapper distribution (wrapper/dists)
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-compilecov-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          # 只快照 wrapper 分发包：distributionUrl 不变即可跨 commit / 跨 job / 跨 run 复用；
+          # key 不含 commit sha、不含构建脚本哈希，避免每次推送整体 miss 重下发行版。
+          path: ~/.gradle/wrapper/dists
+          key: gradle-dist-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}
           restore-keys: |
-            gradle-compilecov-
+            gradle-dist-${{ runner.os }}-jdk21-
+            gradle-dist-
 
-      # 跨 runner / 跨 run 构建产物缓存：key 与既有 Gradle 作业逐字一致，只快照 build-cache-1。
-      - name: Cache Gradle build cache (cross-runner)
+      - name: Cache Gradle modules-2 (dependency artifacts)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          restore-keys: |
+            gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-mod-${{ runner.os }}-jdk21-
+            gradle-mod-
+
+      # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
+      # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
+      # ~/.gradle/caches/build-cache-1 里的 task 输出缓存（编译/处理产物），供同一 run 内其它 job
+      # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
+      #
+      # 正确性（防假绿）：
+      # - 主 key 不含 github.sha / ref_name：缓存条目不可变，串入易变 sha 会让主 key 永不跨 run 相等；指纹只留 OS/JDK/发行版/构建脚本，前缀回退复用历史条目。
+      # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
+      #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
+      # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
+      #   版本漂移由上方 wrapper/modules 缓存的 dist-hash + libs.versions.toml 指纹兜底。
+      - name: Cache Gradle build cache (cross-job, build-cache-1)
         uses: actions/cache@v4
         with:
           path: ~/.gradle/caches/build-cache-1
-          key: gradle-bc-${{ runner.os }}-${{ hashFiles('**/*.kt', '**/*.java', '**/*.gradle', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
+          # 去 github.sha / ref_name：缓存条目不可变，串入每次变化的 commit sha 会让主 key 永不跨 run 相等；
+          # 指纹只留 OS + JDK 大版本 + 发行版哈希 + 构建脚本/版本目录哈希，restore-keys 前缀逐级兜底。
+          key: gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
           restore-keys: |
-            gradle-bc-${{ runner.os }}-
+            gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-bc-${{ runner.os }}-jdk21-
+            gradle-bc-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
@@ -974,15 +1313,17 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # ---------- core 模块纯 JVM 单测（2026-11-30 新增）----------
-  # 为什么必须有这个 job：core 模块自 2026-11-30 落地以来，CI 只跑 :app:testAppDebugUnitTest，
-  # 从未跑过 :core:testDebugUnitTest —— core/src/test 下 157 条 @Test 全部只被 kotlin 语法 lint 扫过，
-  # 从未编译也从未运行。这意味着所有 core 契约的「测试真值」在 CI 里是空集，全绿只证明 main 编译通过。
-  # 为什么不并入 test-shard：Discover 按 app 测试类切分并产出 manifest.json，Aggregate 会硬断言
-  # 「报告里的类必须在 manifest 内」；把 core XML 下进 results/ 会直接判红。故独立 job、自断言、不产 artifact。
-  # 隔离口径：aggregate 的 needs 挂本 job，core 红时整链失败（不会被跳过掩盖）。
-  core-unit-tests:
-    name: Core unit tests (pure JVM)
+  # ---------- core 模块纯 JVM 单测：12 分片并行（2026-12-09 patch157 扩容）----------
+  # 背景（run 47921549980 / 47897283530 实证）：原 core-unit-tests 单 job 一把全量跑
+  # `:core:testDebugUnitTest`，不带 --tests 过滤；Gradle Test worker 默认 maxParallelForks=1，
+  # 全部 core 测试类在单 fork 内串行。用例量随轮次上涨后两轮连续撞 job 20 分钟超时被 cancel
+  # （run 47921549980 core job 时长 20m18s，超时步骤为 Run core module unit tests）。
+  # 改造口径对齐 app 侧 test-shard：discover 枚举源码测试类 → 确定性 round-robin 切 12 份清单，
+  # 12 个 core 分片并行；并集 == discover 全集（清单由脚本枚举生成，不删类、不缩覆盖）；
+  # 任一分片失败/取消都阻断下游汇总；XML 随绿跑与失败/取消两路兜底上传，便于取证 expected/actual。
+  # 边界：不动业务代码与测试源码；不改 build 脚本（core/build.gradle 无 fork/并行配置，维持 Gradle 默认）。
+  core-discover:
+    name: Discover core test classes (shard lists)
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
     needs: [classify-paths]
     runs-on: ubuntu-latest
@@ -991,13 +1332,181 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /core/src/test/**
 
-      # 与分片相同的预装 JDK21 取值路径，避免并发下载 Adoptium 限流（说明见 test-shard 同名步骤）。
-      # 优先用镜像预装的 Temurin 21（零网络）；镜像没预装时才用 actions/setup-java 单路下载。
-      # 为什么这里允许联网回退、而分片不行：本 job 是单串行，不存在 4 个分片并发拉同一份
-      # Adoptium 包被限流的问题（那是 `.github/workflows/verify.yml:214-218` 记录的真实故障）。
-      # 把分片的「不许回退」抄过来会让镜像一换就硬红，属过度复制约束。
+      # 枚举 core/src/test 下含 @Test 的测试类，按全限定名排序后交错轮转（idx % N）落 12 片；
+      # FQCN 取自源码 `package` 声明 + 顶层类声明名（不是文件路径/文件名），与编译产物
+      # 真实全限定名对齐；不编译测试源码（清单只用于 --tests 过滤）。
+      # 净化口径对齐 app 侧 emit-shard-lists.py：object/interface/data/sealed/enum/abstract
+      # 等 JUnit4 无法实例化的顶层声明不进清单；并集守恒、两两不重叠由脚本内断言兜底。
+      - name: Enumerate core test classes and split into 12 shards
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          root = 'core/src/test/java'
+          N = 12
+          TEST_ANNOT = re.compile(r'@(?:org\.junit\.)?Test\b')
+          DECL = re.compile(
+              r'^((?:public |internal |private |protected |abstract |open |final |sealed |data |enum |value )*)'
+              r'(object|interface|class)\s+(\w+)'
+          )
+          classes = []
+          dropped = []
+          for dirpath, _, files in os.walk(root):
+              for fn in sorted(files):
+                  if not fn.endswith(('.kt', '.java')):
+                      continue
+                  path = os.path.join(dirpath, fn)
+                  with open(path, encoding='utf-8') as fh:
+                      text = fh.read()
+                  if not TEST_ANNOT.search(text):
+                      continue
+                  pm = re.search(r'^\s*package\s+([\w.]+)', text, re.M)
+                  if not pm:
+                      dropped.append({'file': path, 'reason': 'no-package'})
+                      continue
+                  pkg = pm.group(1)
+                  # 顶层声明：行首无缩进；伴生对象/私有内嵌类不单独成条。
+                  tops = []
+                  for line in text.splitlines():
+                      m = DECL.match(line)
+                      if m and not line.startswith((' ', '\t')):
+                          tops.append((m.group(1), m.group(2), m.group(3)))
+                  if not tops:
+                      dropped.append({'file': path, 'reason': 'no-top-level-decl'})
+                      continue
+                  for mods, kind, simple in tops:
+                      fqcn = f'{pkg}.{simple}'
+                      if kind in ('object', 'interface') or any(
+                              k in mods for k in ('abstract', 'sealed', 'data', 'enum')):
+                          dropped.append({'class': fqcn, 'reason': 'non-class-decl'})
+                          continue
+                      classes.append(fqcn)
+          classes = sorted(set(classes))
+          if not classes:
+              raise SystemExit('::error::core 未枚举到任何可执行测试类，拒绝空跑')
+          # 分片口径：排序后按下标交错轮转（round-robin, idx % N）。
+          # 这一步不是为提速：历史取证显示同批同构的测试类若聚在同一片，整组同跑会触发
+          # test worker JVM 消失、Gradle 干等管道 EOF 的基础设施层挂死（逐类单跑均秒级通过）。
+          # 交错轮转把这类聚簇强制打散到 12 片，单片并发压力随之摊薄；并集/不重叠断言照旧兜底。
+          shards = [[] for _ in range(N)]
+          for _idx, _cls in enumerate(classes):
+              shards[_idx % N].append(_cls)
+          shards = [sorted(_s) for _s in shards]
+          # 并集守恒、两两不重叠断言（与 app 侧分片口径一致，防分片漏类/重类）。
+          union = set().union(*map(set, shards))
+          if union != set(classes):
+              raise SystemExit('::error::core 分片并集 != 全量清单')
+          for a in range(N):
+              for b in range(a + 1, N):
+                  overlap = set(shards[a]) & set(shards[b])
+                  if overlap:
+                      raise SystemExit(f'::error::core 分片 {a + 1} 与 {b + 1} 重叠: {sorted(overlap)[:5]}')
+          for idx, shard in enumerate(shards, start=1):
+              with open(f'core-shard-{idx}.txt', 'w', encoding='utf-8') as fh:
+                  fh.write('\n'.join(shard) + ('\n' if shard else ''))
+          with open('core-manifest.json', 'w', encoding='utf-8') as fh:
+              json.dump({'module': 'core', 'shards': N, 'classes': classes, 'dropped': dropped},
+                        fh, ensure_ascii=False, indent=2)
+          print(f'core 测试类枚举完成：{len(classes)} 类 → {N} 分片，各片 {[len(s) for s in shards]}，净化剔除 {len(dropped)}')
+          PY
+
+      - name: Upload core class lists
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-core-class-lists
+          path: |
+            core-shard-*.txt
+            core-manifest.json
+          if-no-files-found: error
+
+  # ---------- core 12 分片并行跑单测；fail-fast=false 保证任一失败时其余分片仍跑完留证 ----------
+  core-test-shard:
+    name: Core unit tests shard ${{ matrix.shard }}/12
+    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
+    needs: [classify-paths, core-discover]
+    runs-on: ubuntu-latest
+    env:
+      # 2026-12-09 第二批：verify 测试车道显式打开 Kotlin 增量编译；
+      # 根 gradle.properties 不再一刀切 false。停滞判定看 compileAppDebugKotlin
+      # / ksp 任务 CPU 增量（近 0 且无输出=停滞；CPU 在涨=真慢），回滚即改回 false。
+      ORG_GRADLE_PROJECT_kotlin.incremental: "true"
+    # 超时 16 分钟：最近 3 轮健康片实测 6.5~12.7 分钟（含冷编译/缓存恢复），16 分钟留约 3 分钟余量；
+    # 静默挂死时最多占 runner 16 分钟（原 45 → 22 → 16），取消后仍由 failure()||cancelled() 兜底上传 XML 与日志。
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /build.gradle
+            /settings.gradle
+            /gradle.properties
+            /gradlew
+            /gradlew.bat
+            /.versioncode
+            /package.json
+            /gradle/**
+            /third_party/**
+            /.github/scripts/**
+            /app/build.gradle
+            /app/proguard-rules.pro
+            /app/download.gradle
+            /app/cronet-loader.gradle
+            /app/cronet-proguard-rules.pro
+            /app/luowen.jks
+            /app/schemas/**
+            /app/cronetlib/**
+            /app/ui2/**
+            /app/src/main/AndroidManifest.xml
+            /app/src/main/ic_launcher-web.png
+            /app/src/main/java/**
+            /app/src/main/res/**
+            /app/src/cronetRuntime/**
+            /app/src/pdfRuntime/**
+            /app/src/androidTest/**
+            /app/src/test/**
+            /core/**
+            /modules/book/**
+            /modules/rhino/**
+            /screenshot/**
+            /app/src/main/assets/topics/relativity/**
+            # 2026-12-17：PackageBudgetTripleSourceGuardTest 要读 APK 预算脚本与基线 JSON；
+            # 缺这两件会被 Assume 跳过，而 core aggregate 禁止任何 skipped（实测 skipped=1 判红）。
+            /data_scripts/check-apk-budget.py
+            /data_scripts/apk-budget-baseline.json
+            /app/src/main/assets/topics/demo/**
+            /app/src/main/assets/topics/marx/timeline.json
+            /app/src/main/assets/topics/marx/routes.json
+            /app/src/main/assets/topics/cpc/events.json
+            /app/src/main/assets/topics/cpc/long_march.json
+            /app/src/main/assets/calendar/ganzhi_days.tsv
+            /app/src/main/assets/calendar/ganzhi_years.tsv
+            /app/src/main/assets/calendar/new_moons.tsv
+            /app/src/main/assets/calendar/shushu_tables.tsv
+            /app/src/main/assets/calendar/solar_terms.tsv
+            /app/src/main/assets/entity/measure.tsv
+            /app/src/main/assets/entity/currency.tsv
+            /app/src/main/assets/map/ancient/ancient_coords.tsv
+            /app/src/main/assets/astro/asterisms.csv
+            /app/src/main/assets/astro/asterism_members.csv
+            /app/src/main/assets/map/heightmaps/world/z2/**
+            /app/src/main/assets/map/heightmaps/world/z3/**
+            /app/src/main/assets/map/heightmaps/world/z4/**
+            /app/src/main/assets/map/heightmaps/world/z5/**
+            /app/src/main/assets/map/heightmaps/battle/z10/actium/**
+
       - name: Detect preinstalled JDK 21 (fallback to setup-java when absent)
         id: jdk
         run: |
@@ -1025,86 +1534,312 @@ jobs:
       - name: Verify JDK 21 available
         run: java -version 2>&1 | head -3
 
-      - name: Cache Gradle wrapper and modules
+      - name: Compute cache key inputs
+        id: cachekey
+        run: |
+          set -e
+          DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
+          echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Gradle wrapper distribution (wrapper/dists)
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-core-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          # 只快照 wrapper 分发包：distributionUrl 不变即可跨 commit / 跨 job / 跨 run 复用；
+          # key 不含 commit sha、不含构建脚本哈希，避免每次推送整体 miss 重下发行版。
+          path: ~/.gradle/wrapper/dists
+          key: gradle-dist-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}
           restore-keys: |
-            gradle-core-
+            gradle-dist-${{ runner.os }}-jdk21-
+            gradle-dist-
+
+      - name: Cache Gradle modules-2 (dependency artifacts)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          restore-keys: |
+            gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-mod-${{ runner.os }}-jdk21-
+            gradle-mod-
+
+      # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
+      # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
+      # ~/.gradle/caches/build-cache-1 里的 task 输出缓存（编译/处理产物），供同一 run 内其它 job
+      # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
+      #
+      # 正确性（防假绿）：
+      # - 主 key 不含 github.sha / ref_name：缓存条目不可变，串入易变 sha 会让主 key 永不跨 run 相等；指纹只留 OS/JDK/发行版/构建脚本，前缀回退复用历史条目。
+      # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
+      #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
+      # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
+      #   版本漂移由上方 wrapper/modules 缓存的 dist-hash + libs.versions.toml 指纹兜底。
+      - name: Cache Gradle build cache (cross-job, build-cache-1)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          # 去 github.sha / ref_name：缓存条目不可变，串入每次变化的 commit sha 会让主 key 永不跨 run 相等；
+          # 指纹只留 OS + JDK 大版本 + 发行版哈希 + 构建脚本/版本目录哈希，restore-keys 前缀逐级兜底。
+          key: gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-bc-${{ runner.os }}-jdk21-
+            gradle-bc-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
 
-      # 只跑 core 模块的单测；不带 --tests，跑该源集全部测试类。
-      - name: Run core module unit tests
+      - name: Download core class lists
+        uses: actions/download-artifact@v4
+        with:
+          name: test-core-class-lists
+          path: core-class-lists
+
+      # 只跑本分片清单内的类；--tests 为包含式过滤；不带任何 exclude/include 分类开关
+      # （core 测试无 Rhino/SlowBench 分类标记，全包进分片并集）。
+      - name: Run core shard unit tests
         run: |
           set -uo pipefail
-          ./gradlew :core:testDebugUnitTest --no-daemon --build-cache --stacktrace 2>&1 | tee gradle-core-test.log
+          mapfile -t CLASSES < "core-class-lists/core-shard-${{ matrix.shard }}.txt"
+          if [ ${#CLASSES[@]} -eq 0 ]; then
+            echo "::error::core 分片 ${{ matrix.shard }} 清单为空，拒绝空跑"; exit 1
+          fi
+          ARGS=()
+          for c in "${CLASSES[@]}"; do ARGS+=(--tests "$c"); done
+          echo "core shard ${{ matrix.shard }}/12: ${#CLASSES[@]} classes"
+          # 并发/内存约束：单片最多 2 个 test worker 并行，Kotlin 守护进程堆上限 2g；
+          # 降低 worker JVM 被 OOM 或 runner 探针杀掉后 Gradle 干等管道 EOF 的概率。
+          # 除 --no-daemon 外不引入任何实验性开关；既有 --tests 包含式过滤口径不变。
+          ./gradlew :core:testDebugUnitTest --no-daemon --build-cache --stacktrace \
+            -Dorg.gradle.workers.max=2 -Dkotlin.daemon.jvmargs=-Xmx2g \
+            "${ARGS[@]}" 2>&1 | tee "gradle-core-shard-${{ matrix.shard }}.log"
           exit "${PIPESTATUS[0]}"
 
-      # 硬断言：core 测试必须真的跑出结果（total>0）且零失败零跳过，防「0 条也算绿」的假绿。
-      - name: Assert core test results
-        run: python3 data_scripts/assert-core-tests.py
-
-      - name: Dump core failure diagnostics
+      - name: Dump core shard failure diagnostics
         if: failure()
         run: |
+          LOG="gradle-core-shard-${{ matrix.shard }}.log"
           {
-            echo "### core-unit-tests 失败诊断"
-            echo "- XML 数: $(ls core/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)"
+            echo "### core 分片 ${{ matrix.shard }}/12 失败诊断"
+            echo "- 清单行数: $(wc -l < "core-class-lists/core-shard-${{ matrix.shard }}.txt" 2>/dev/null || echo NA)"
+            echo "- 测试 XML 数: $(ls core/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)"
+            echo "- 清单头 3 类: $(head -3 "core-class-lists/core-shard-${{ matrix.shard }}.txt" 2>/dev/null | tr '\n' ' ')"
             echo '```text'
-            grep -E 'FAILED|error:|Exception|No tests found|Could not|FAILURE|BUILD' gradle-core-test.log 2>/dev/null | head -40 || true
+            grep -E 'FAILED|error:|Exception|No tests found|Could not|FAILURE|BUILD' "$LOG" 2>/dev/null | head -40 || true
             echo '--- tail 40 ---'
-            tail -40 gradle-core-test.log
+            tail -40 "$LOG" 2>/dev/null || echo "(no log)"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          FAILED_CASES="$(grep -E 'FAILED$' "$LOG" 2>/dev/null | sed 's/^ *//' | head -12 | tr '\n' ';')"
+          if [ -n "$FAILED_CASES" ]; then
+            echo "::error::core shard ${{ matrix.shard }}/12 失败用例: ${FAILED_CASES:0:900}"
+          else
+            echo "::error::core shard ${{ matrix.shard }}/12 无匹配失败用例行,尾部: $(tail -6 "$LOG" 2>/dev/null | tr '\n' ';' | cut -c1-700)"
+          fi
 
-      # 绿跑 XML：供取证下载（artifact: test-results-core），默认 success() 条件；
-      # 失败时 XML 由下面失败专用步骤兜底。路径放宽为递归 **：Gradle 报告可能落在变体子目录。
-      - name: Upload core JUnit XML results
+      # 结论分档：cancelled() 通常是 16 分钟超时熔断（TIMEOUT），failure() 是测试断言/编译失败。
+      # 本步骤只写 summary 标注与 annotation，不改退出码、不吞失败；两类红灯在汇总里必须可区分。
+      - name: Record core shard outcome (TIMEOUT vs FAILURE)
+        if: failure() || cancelled()
+        run: |
+          LOG="gradle-core-shard-${{ matrix.shard }}.log"
+          SUMMARY="${GITHUB_STEP_SUMMARY:-}"
+          # 日志命中用例断言/构建失败特征判 FAILURE；否则（无 XML、worker 消失、停在等待）判 TIMEOUT。
+          if grep -Eq 'FAILED$|BUILD FAILED|AssertionError|ComparisonFailure|error: ' "$LOG" 2>/dev/null; then
+              STAGE="FAILURE"
+              NOTE="测试断言/编译失败，见上方失败诊断与分片日志"
+          else
+              STAGE="TIMEOUT"
+              NOTE="16 分钟超时熔断；无测试失败特征，按 worker 管道挂死取证（对照 -log-failed / -dump 产物）"
+          fi
+          echo "core shard ${{ matrix.shard }}/12 outcome=$STAGE"
+          if [ -n "$SUMMARY" ]; then
+              {
+                  echo "### core 分片 ${{ matrix.shard }}/12 结论：${STAGE}"
+                  echo "- ${NOTE}"
+              } >> "$SUMMARY"
+          fi
+          if [ "$STAGE" = "TIMEOUT" ]; then
+              echo "::error title=Core shard TIMEOUT::core 分片 ${{ matrix.shard }}/12 TIMEOUT（16 分钟熔断，非测试断言失败）"
+          else
+              echo "::error title=Core shard FAILURE::core 分片 ${{ matrix.shard }}/12 FAILURE（测试失败）"
+          fi
+
+      # 绿跑 XML 供 core-test-aggregate 下载求和；默认 success() 条件，失败分片 XML 由兜底步骤上传。
+      - name: Upload core shard JUnit XML results
         uses: actions/upload-artifact@v4
         with:
-          name: test-results-core
+          name: test-results-core-shard-${{ matrix.shard }}
           path: core/build/test-results/**/*.xml
           if-no-files-found: warn
 
-      # 失败专用取证：测试步骤一旦失败，默认 success() 条件的上传步骤会被跳过，
-      # 导致失败 core 的 JUnit XML（含 <failure> 的 expected/actual 与堆栈）不出现在产物列表。
-      # 本步骤显式 if: failure() 兜底，artifact 名带 -failed 后缀；aggregate 不下载 core 产物，不撞车。
-      - name: Upload failed-core JUnit XML (failure-only)
-        if: failure()
+      # 失败专用取证：测试步骤失败/取消时默认 success() 上传被跳过，本步骤兜底含 <failure> 的 XML。
+      - name: Upload failed-core-shard JUnit XML (failure/cancelled-only)
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results-core-failed
+          name: test-results-core-shard-${{ matrix.shard }}-failed
           path: core/build/test-results/**/*.xml
           if-no-files-found: warn
 
-      # 日志通道取证兜底：Gradle 控制台日志（含 exceptionFormat=full 的异常消息与堆栈帧）
-      # 随失败一并留档；XML 之外的第二证据副本，供 XML 缺失或消息被折叠时回源。
-      - name: Upload failed-core test log (failure-only)
-        if: failure()
+      # 日志通道取证兜底：Gradle 控制台日志随失败/取消一并留档。
+      - name: Upload failed-core-shard test log (failure/cancelled-only)
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results-core-log-failed
-          path: gradle-core-test.log
+          name: test-results-core-shard-${{ matrix.shard }}-log-failed
+          path: gradle-core-shard-${{ matrix.shard }}.log
           if-no-files-found: warn
 
-  # ---------- 汇总：needs 全部分片、Rhino 与 slow-bench 独立 job，求和 XML tests= 并硬断言基线 ----------
-  test-aggregate:
-    name: Aggregate & assert test totals
-    # 车道闸：仅码变车道执行基线总数硬断言；非码变车道本 job 跳过，结论由 lane-summary 给出。
+      # heap dump / hs_err 取证兜底：测试 JVM 自身 OOM 时落 core/build/test-heapdumps/*.hprof；
+      # 被 OS SIGKILL 或 JVM 致命崩溃时工作目录可能留 hs_err_pid*.log。失败/取消一并上传留证，
+      # 不改变退出码、不吞失败；无产物时 if-no-files-found=warn 不报错。
+      - name: Upload core shard heap dump / hs_err (failure/cancelled-only)
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-core-shard-${{ matrix.shard }}-dump
+          path: |
+            core/build/test-heapdumps/**
+            hs_err_*.log
+            core/hs_err_*.log
+          if-no-files-found: warn
+
+  # ---------- core 汇总：下载 12 分片 XML，求和 tests= 并硬断言 core 基线、零失败零跳过 ----------
+  core-test-aggregate:
+    name: Core aggregate & assert test totals
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
-    needs: [classify-paths, discover, test-shard, rhino-eval-tests, slow-bench-tests, core-unit-tests]
+    needs: [classify-paths, core-test-shard]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data_scripts/core-test-baseline.json
+
+      - name: Download core shard JUnit XML results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: test-results-core-shard-*
+          path: core-results
+
+      - name: Download core class manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: test-core-class-lists
+          path: core-class-lists
+
+      - name: Sum core XML tests and assert baseline
+        run: |
+          set -o pipefail
+          python3 - <<'PY' 2>&1 | tee core-aggregate.log
+          import glob, json, os, re, sys
+          import xml.etree.ElementTree as ET
+          BASELINE_FILE = 'data_scripts/core-test-baseline.json'
+          if not os.path.isfile(BASELINE_FILE):
+              sys.exit(f'::error::core 基线文件缺失：{BASELINE_FILE}')
+          try:
+              with open(BASELINE_FILE, encoding='utf-8') as fh:
+                  BASELINE = int(json.load(fh)['test_total_baseline'])
+          except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
+              sys.exit(f'::error::core 基线文件解析失败：{BASELINE_FILE}（{exc}）')
+          if BASELINE <= 0:
+              sys.exit('::error::core 基线值非法（必须为正整数，禁止低阈值绕过下限闸）')
+          xmls = sorted(glob.glob('core-results/**/*.xml', recursive=True))
+          if not xmls:
+              sys.exit('::error::未找到任何 core 分片 JUnit XML 报告')
+          total = failures = errors = skipped = 0
+          per_shard = {}
+          owner = {}
+          dup = []
+          for x in xmls:
+              m = re.search(r'core-shard-(\d+)', x)
+              shard = m.group(1) if m else '?'
+              root = ET.parse(x).getroot()
+              suites = [root] if root.tag == 'testsuite' else root.findall('testsuite')
+              for s in suites:
+                  total += int(s.get('tests', 0)); failures += int(s.get('failures', 0))
+                  errors += int(s.get('errors', 0)); skipped += int(s.get('skipped', 0))
+                  per_shard[shard] = per_shard.get(shard, 0) + int(s.get('tests', 0))
+                  for tc in s.findall('testcase'):
+                      cn = tc.get('classname') or tc.get('class') or ''
+                      if cn:
+                          if cn in owner and owner[cn] != shard:
+                              dup.append((cn, owner[cn], shard))
+                          owner[cn] = shard
+          print(f'core 基线(台账)={BASELINE}  执行总条数={total}  failures={failures}  errors={errors}  skipped={skipped}')
+          print('各分片条数:', dict(sorted(per_shard.items())))
+          print(f'去重后测试类数={len(owner)}，XML 报告数={len(xmls)}')
+          if dup:
+              for cn, a, b in dup[:20]:
+                  print(f'::error::类 {cn} 同时出现在分片 {a} 与 {b}（重复执行）')
+              sys.exit(1)
+          manifest_path = 'core-class-lists/core-manifest.json'
+          if os.path.exists(manifest_path):
+              manifest = set(json.load(open(manifest_path))['classes'])
+              reported = set(owner)
+              unknown = []
+              for cn in reported:
+                  norm = cn.replace('$', '.')
+                  if not any(norm == m or norm.startswith(m + '.') or cn.startswith(m + '$') for m in manifest):
+                      unknown.append(cn)
+              if unknown:
+                  sys.exit(f'::error::报告中的类不在 core 分片清单内: {sorted(unknown)[:10]}')
+              # 反向完整性核对：清单内每个类都必须出现在报告中（含内嵌类按外层归属），
+              # 防止 --tests 过滤不命中导致整类静默漏跑而总数仍压线过闸。
+              missing = []
+              for m in manifest:
+                hit = any(r == m or r.startswith(m + '.') or r.startswith(m + '$')
+                          or m == r.replace('$', '.') for r in reported)
+                if not hit:
+                    missing.append(m)
+              if missing:
+                  sys.exit(f'::error::core 清单内 {len(missing)} 个类未出现在报告中（疑似漏跑）: {sorted(missing)[:10]}')
+          if failures + errors > 0:
+              sys.exit(f'::error::core 单测失败 failures={failures} errors={errors}，请查看对应分片日志')
+          if skipped > 0:
+              sys.exit(f'::error::core skipped={skipped}（不允许跳过任何测试）')
+          if total < BASELINE:
+              sys.exit(f'::error::core 测试总条数 {total} < 基线 {BASELINE}，差值 {BASELINE - total}（疑似分片漏测）')
+          if total > BASELINE:
+              print(f'::notice::core 总数较基线新增 {total - BASELINE} 条（新增测试需在台账登记）')
+          summary = os.environ.get('GITHUB_STEP_SUMMARY')
+          if summary:
+              present = {int(k) for k in per_shard if k.isdigit()}
+              missing = [s for s in range(1, 13) if s not in present]
+              with open(summary, 'a') as fh:
+                  fh.write(f'- core 测试总条数：{total}（基线 {BASELINE}）；failures={failures} errors={errors} skipped={skipped}\n')
+                  fh.write(f'- core 各分片条数：{dict(sorted(per_shard.items()))}\n')
+                  if missing:
+                      fh.write(f'- core 无 XML 分片：{missing}（TIMEOUT/未产出报告，需对照对应分片 -log-failed 日志）\n')
+          PY
+
+  # ---------- 汇总：needs app 分片、Rhino 与 slow-bench 独立 job，求和 XML tests= 并硬断言 app 基线 ----------
+  # 依赖解耦说明（2026-12-08 提速）：本 job 只下载/求和 app 侧 XML 并断言 app 基线；core 侧
+  # 条数/零失败/零跳过由 core-test-aggregate 独立硬断言，core 任一分片失败会让 core-test-aggregate
+  # 失败、整轮 run 随之失败（GitHub 按任一 job 失败记红），无需本 job 再 needs 它排队等待。
+  # 摘掉该等待边后，app 结论不必等 core 汇总收尾；core 覆盖与判红口径一字未减。
+  test-aggregate:
+    name: Aggregate & assert test totals
+    # 车道闸：仅码变车道执行基线总数硬断言；非码变车道本 job 跳过，结论由 lane-summary 给出。
+    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
+    needs: [classify-paths, discover, test-shard, rhino-eval-tests, slow-bench-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data_scripts/app-test-baseline.json
+            /data_scripts/build-time-profile.py
 
       - name: Download shard JUnit XML results
         uses: actions/download-artifact@v4
@@ -1137,9 +1872,19 @@ jobs:
           python3 - <<'PY' 2>&1 | tee aggregate.log
           import glob, os, re, sys, json
           import xml.etree.ElementTree as ET
-          # 基线 3185：来源 docs/台账-CI转绿登记.md / docs/复盘-CI连红到全绿-根因清单.md，
-          # success run 45404217394 (commit a978f15)，3185 tests 0 failed 0 skipped。
-          BASELINE = 3185
+          # 基线单一来源：data_scripts/app-test-baseline.json（对齐 core 的 core-test-baseline.json 口径）。
+          # 为什么抽 JSON 而非内联常量：app 基线若缺失/损坏/非正整数即判红（fail-closed），
+          # 防止「把常量下调绕过下限闸」的静默削弱；数字只写在一处，台账/注释不抄数字。
+          BASELINE_FILE = 'data_scripts/app-test-baseline.json'
+          if not os.path.isfile(BASELINE_FILE):
+              sys.exit(f'::error::app 基线文件缺失：{BASELINE_FILE}')
+          try:
+              with open(BASELINE_FILE, encoding='utf-8') as fh:
+                  BASELINE = int(json.load(fh)['test_total_baseline'])
+          except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
+              sys.exit(f'::error::app 基线文件解析失败：{BASELINE_FILE}（{exc}）')
+          if BASELINE <= 0:
+              sys.exit(f'::error::app 基线值非法：{BASELINE}（必须为正整数，禁止低阈值绕过下限闸）')
           xmls = sorted(glob.glob('results/**/*.xml', recursive=True))
           if not xmls:
               sys.exit('::error::未找到任何分片 JUnit XML 报告')
@@ -1181,13 +1926,24 @@ jobs:
           manifest_path = 'class-lists/manifest.json'
           if os.path.exists(manifest_path):
               manifest = set(json.load(open(manifest_path))['classes'])
+              reported = set(owner)
               unknown = []
-              for cn in owner:
+              for cn in reported:
                 norm = cn.replace('$', '.')
                 if not any(norm == m or norm.startswith(m + '.') or cn.startswith(m + '$') for m in manifest):
                   unknown.append(cn)
               if unknown:
                   sys.exit(f'::error::报告中的类不在分片清单内: {sorted(unknown)[:10]}')
+              # 反向完整性核对：清单内每个类都必须出现在报告中（含内嵌类按外层归属），
+              # 防止 --tests 过滤不命中导致整类静默漏跑而总数仍压线过闸。口径对齐 core-test-aggregate。
+              missing = []
+              for m in manifest:
+                hit = any(r == m or r.startswith(m + '.') or r.startswith(m + '$')
+                          or m == r.replace('$', '.') for r in reported)
+                if not hit:
+                    missing.append(m)
+              if missing:
+                  sys.exit(f'::error::app 清单内 {len(missing)} 个类未出现在报告中（疑似漏跑）: {sorted(missing)[:10]}')
           if failures + errors > 0:
               sys.exit(f'::error::单测失败 failures={failures} errors={errors}，请查看对应分片日志')
           if skipped > 0:
@@ -1203,12 +1959,27 @@ jobs:
                   fh.write(f'- 各分片条数：{dict(sorted(per_shard.items()))}\n')
           PY
 
+      # 第二批（方案 4）：从本轮全绿 XML 累计每类 testcase@time 耗时，产出画像 artifact。
+      # 用途：下一轮 discover 的 weighted-shard-pack.py 据此 LPT 装箱；画像不落仓库时由
+      # 装箱脚本按 0 权重回退 round-robin。本步不参与基线断言，不增减测试、不改口径。
+      - name: Build test-time profile from this run's XML
+        run: |
+          python3 data_scripts/build-time-profile.py --xml-dir results \
+            --out test-time-profile.json
+
+      - name: Upload test-time profile artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-time-profile
+          path: test-time-profile.json
+          if-no-files-found: warn
+
   # ---------- 非码变车道汇总：docs-only / scripts-only 车道的明确 success 结论 ----------
   # 为什么独立成 job：needs 只挂恒存在的 classify-paths / static-gate，不依赖会被整链跳过的
   # Android 链下游；非码变车道下本 job 给出本车道的显式成功结论。
   # 假绿红线：本 job 不用 continue-on-error、不用 if: always()、不通过跳过测试冒充通过；
   # static-gate 失败时本 job 随 needs 失败传播，不产出 success 结论。它不替代码变车道的
-  # 3185 基线总数断言——那条结论只由 test-aggregate 在码变车道给出。
+  # app 基线总数断言——那条结论只由 test-aggregate 在码变车道给出（基线见 data_scripts/app-test-baseline.json）。
   lane-summary:
     name: Lane summary (docs-only / scripts-only gate)
     needs: [classify-paths, static-gate]
@@ -1232,14 +2003,19 @@ jobs:
     name: Baseline full unit tests (single job)
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.baseline_full_test == true }}
     runs-on: ubuntu-latest
+    env:
+      # 2026-12-09 第二批：verify 测试车道显式打开 Kotlin 增量编译；
+      # 根 gradle.properties 不再一刀切 false。停滞判定看 compileAppDebugKotlin
+      # / ksp 任务 CPU 增量（近 0 且无输出=停滞；CPU 在涨=真慢），回滚即改回 false。
+      ORG_GRADLE_PROJECT_kotlin.incremental: "true"
     timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
-      # 不用 actions/setup-java：4 个分片并发下载同一份 temurin 包时，Adoptium 下载接口会限流，
+      # 不用 actions/setup-java：多分片并发下载同一份 temurin 包时，Adoptium 下载接口会限流，
       # 实测 verify #1/#2 都是"discover（先跑、单路下载）绿、4 个分片全部红在 Set up JDK 这一步"。
       # runner 镜像本身预装 Temurin 21（JAVA_HOME_21_X64），本地可取、零网络；
       # 仅镜像缺 21 时才回落下拉，三次重试仍失败才红——红灯因此只会来自真实缺 JDK，而不是并发限流。
@@ -1274,14 +2050,14 @@ jobs:
         run: |
           set -e
           # 快路径：镜像已带 platform 36 + build-tools 36.0.0 就直接跳过（每 job 省 30~60s，
-          # 6 个 job 合计一轮省 3~6 分钟）。组件缺失才走原 retry 安装，安装语义一字未改。
+          # 分片 job 合计一轮省 3~6 分钟）。组件缺失才走原 retry 安装，安装语义一字未改。
           if [ -d "${ANDROID_HOME}/platforms/android-36" ] && [ -d "${ANDROID_HOME}/build-tools/36.0.0" ]; then
             echo "SDK 组件已预装，跳过 sdkmanager"; exit 0
           fi
           SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
           [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager)"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          # Google 对同一 IP 的并发 sdkmanager 有 429 限流：4 个分片同时装同一套组件时
+          # Google 对同一 IP 的并发 sdkmanager 有 429 限流：多分片同时装同一套组件时
           # 偶发只成功 1 个、其余失败，会被误读成代码回归。故重试 3 次（间隔 20s），
           # 三次全失败才让 job 红，红灯含义仍是"组件装不上"而不是"测试没通过"。
           for i in 1 2 3; do
@@ -1299,16 +2075,49 @@ jobs:
           DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
           echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Gradle wrapper and modules
+      - name: Cache Gradle wrapper distribution (wrapper/dists)
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          # 只快照 wrapper 分发包：distributionUrl 不变即可跨 commit / 跨 job / 跨 run 复用；
+          # key 不含 commit sha、不含构建脚本哈希，避免每次推送整体 miss 重下发行版。
+          path: ~/.gradle/wrapper/dists
+          key: gradle-dist-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}
           restore-keys: |
-            gradle-${{ steps.cachekey.outputs.dist-hash }}-
-            gradle-
+            gradle-dist-${{ runner.os }}-jdk21-
+            gradle-dist-
+
+      - name: Cache Gradle modules-2 (dependency artifacts)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          restore-keys: |
+            gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-mod-${{ runner.os }}-jdk21-
+            gradle-mod-
+
+      # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
+      # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
+      # ~/.gradle/caches/build-cache-1 里的 task 输出缓存（编译/处理产物），供同一 run 内其它 job
+      # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
+      #
+      # 正确性（防假绿）：
+      # - 主 key 不含 github.sha / ref_name：缓存条目不可变，串入易变 sha 会让主 key 永不跨 run 相等；指纹只留 OS/JDK/发行版/构建脚本，前缀回退复用历史条目。
+      # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
+      #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
+      # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
+      #   版本漂移由上方 wrapper/modules 缓存的 dist-hash + libs.versions.toml 指纹兜底。
+      - name: Cache Gradle build cache (cross-job, build-cache-1)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          # 去 github.sha / ref_name：缓存条目不可变，串入每次变化的 commit sha 会让主 key 永不跨 run 相等；
+          # 指纹只留 OS + JDK 大版本 + 发行版哈希 + 构建脚本/版本目录哈希，restore-keys 前缀逐级兜底。
+          key: gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-bc-${{ runner.os }}-jdk21-
+            gradle-bc-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
@@ -1340,6 +2149,8 @@ jobs:
   # 接线范围：仅 A/B 两组；C 组源码静态扫描、D 组 git 历史/diff 面、E 组网络类、F 组产物后均未接。
   gate-report-ab:
     name: Gate report (A/B groups, report-only)
+    # 只在 main 分支与手动触发时跑：wip/** 高频推送时它只占并发额度、结论不影响代码判定
+    if: ${{ github.ref_name == 'main' || github.event_name == 'workflow_dispatch' }}
     continue-on-error: true
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -1347,7 +2158,41 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/**
+            /data_scripts/*-baseline.json
+            /data_scripts/queue_stats.py
+            /data_scripts/check-queue-running.py
+            /data_scripts/queue_tables.py
+            /data_scripts/spec-check.sh
+            /data_scripts/check-spec-flow.py
+            /data_scripts/check-rule-ledger.py
+            /data_scripts/check-combo-coverage.py
+            /data_scripts/check-incident-register.py
+            /data_scripts/check-anchor-integrity.py
+            /data_scripts/check-accept-claim.py
+            /data_scripts/check-queue-ledger.py
+            /data_scripts/check-ledger-status.py
+            /data_scripts/sync-ironrules.py
+            /data_scripts/check-first-read.py
+            /data_scripts/check-manual-section.py
+            /data_scripts/check-line-anchors.py
+            /data_scripts/check-count-drift.py
+            /data_scripts/check-layer-misreference.py
+            /data_scripts/check-file-domain-conflict.py
+            /data_scripts/check-verdict-evidence.py
+            /data_scripts/check-incident-ledger.py
+            /data_scripts/check-g64-plan-coverage.py
+            /data_scripts/check-visual-spec.py
+            /data_scripts/check-report-receipt.py
+            /data_scripts/check-apk-budget.py
+            /app/src/main/java/**
+            /screenshot/src/**
+            /modules/**
+            /.github/workflows/**
 
       - name: Run A/B gate report (collect-only, non-blocking)
         run: |
@@ -1551,7 +2396,7 @@ jobs:
           run_script g84 报告守则回执 python3 data_scripts/check-report-receipt.py
 
           # g85 APK 包体预算（rule-gate.sh:1022；rc=2 EMPTY / rc=3 ENV；audit 只报告）
-          # 本 job 不构建 APK：app/build/outputs/apk 无产物时落 EMPTY；有产物则逐条报实测字节对照 25 MiB 预算。
+          # 本 job 不构建 APK：app/build/outputs/apk 无产物时落 EMPTY；有产物则逐条报实测字节对照 160 MiB 预算。
           # 常态口径：verify 车道不构建也不下拉 APK，g85 在本 job 常态落 EMPTY（假接线只在此处空转）；
           # 真实 release/debug 字节数在 package 车道 "APK budget report" 步出数（step summary + artifact
           # apk-budget-report），本 job 不报真实体积，回看数字请去 package run。

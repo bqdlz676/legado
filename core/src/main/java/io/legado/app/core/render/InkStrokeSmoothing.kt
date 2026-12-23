@@ -114,7 +114,7 @@ object InkStrokeSmoothing {
             if (last == null) { kept.add(p); continue }
             val dist = hypot(p.x - last.x, p.y - last.y)
             val dt = if (last.elapsedSeconds != null && p.elapsedSeconds != null) {
-                p.elapsedSeconds!! - last.elapsedSeconds!!
+                p.elapsedSeconds - last.elapsedSeconds
             } else { null }
             when {
                 dist <= config.zeroLengthEps -> droppedDup++
@@ -302,7 +302,7 @@ object InkStrokeSmoothing {
             val b = points[i + 1]
             val len = hypot(b.x - a.x, b.y - a.y)
             val dt = if (a.elapsedSeconds != null && b.elapsedSeconds != null) {
-                val raw = b.elapsedSeconds!! - a.elapsedSeconds!!
+                val raw = b.elapsedSeconds - a.elapsedSeconds
                 if (raw > 0.0) raw else REFERENCE_DT
             } else { REFERENCE_DT }
             seg.add(len / dt)

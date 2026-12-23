@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 普通态播放器控制器（GSY 表面与触控时序不动，本件只重排视觉）。
+     色值：绢帛底字 ink_bg_page / 暖金 ink_brand_gold / 茶玻遮罩 video_bar_scrim_*；
+     对应 EasternTokens.paper / ComponentTokens.brandGold / EasternTokens.scrim。 -->
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -28,12 +31,30 @@
         android:background="@color/ink_text_primary"
         android:scaleType="fitCenter" />
 
+    <!-- 分辨率标签：展示解码输出真实宽×高，未知尺寸时隐藏；只读展示，不改解码策略。 -->
+    <TextView
+        android:id="@+id/resolution_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_margin="12dp"
+        android:background="@drawable/video_badge_bg"
+        android:paddingStart="10dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="6dp"
+        android:textColor="@color/ink_bg_page"
+        android:textSize="12sp"
+        android:visibility="gone"
+        tools:visibility="gone" />
+
     <LinearLayout
         android:id="@+id/layout_bottom"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
+        android:layout_height="56dp"
         android:layout_alignParentBottom="true"
-        android:background="#99000000"
+        android:background="@drawable/video_bar_scrim_bottom"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:visibility="invisible">
@@ -44,7 +65,8 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:text="00:00"
-            android:textColor="@color/ink_bg_page" />
+            android:textColor="@color/ink_bg_page"
+            android:textSize="12sp" />
 
         <SeekBar
             android:id="@+id/progress"
@@ -65,16 +87,19 @@
             android:id="@+id/total"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="16dp"
+            android:layout_marginEnd="12dp"
             android:text="00:00"
-            android:textColor="@color/ink_bg_page" />
+            android:textColor="@color/ink_bg_page"
+            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/toggle_danmaku"
             android:layout_width="wrap_content"
-            android:layout_height="match_parent"
+            android:layout_height="48dp"
             android:gravity="center"
             android:minEms="2"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
             android:text="关弹幕"
             android:textColor="@color/ink_bg_page"
             android:visibility="gone"
@@ -82,9 +107,9 @@
 
         <ImageView
             android:id="@+id/fullscreen"
-            android:layout_width="wrap_content"
-            android:layout_height="fill_parent"
-            android:padding="16dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
             android:scaleType="center"
             android:src="@drawable/video_enlarge" />
     </LinearLayout>
@@ -139,11 +164,11 @@
         android:layout_centerInParent="true"
         android:layout_marginTop="50dp"
         android:alpha="0"
-        android:background="@drawable/bg_fillet_btn"
+        android:background="@drawable/video_badge_bg"
         android:elevation="4dp"
         android:gravity="center"
         android:padding="12dp"
-        android:textColor="@android:color/white"
+        android:textColor="@color/ink_bg_page"
         android:visibility="invisible" />
 
 </RelativeLayout>

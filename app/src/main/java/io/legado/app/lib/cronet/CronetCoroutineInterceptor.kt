@@ -83,8 +83,19 @@ class CronetCoroutineInterceptor(private val cookieJar: CookieJar) : Interceptor
         suspendCancellableCoroutine<Response> { coroutine ->
 
             val callBack = object : AbsCallBack(request, call, readTimeoutMillis) {
+                // 本回调子类的阻塞等待不参与协程恢复流程：proceedWithCronet 自行 start 请求，
+                // 经 onSuccess / onError 恢复挂起协程，waitForDone 在本类内没有调用方；
+                // 且本拦截器未被任何 OkHttp 客户端装配（现役拦截器为 CronetInterceptor，
+                // 装配点见 help/http/Cronet.kt → HttpHelper.okHttpClient）。
+                // 走到这里说明出现了未预期的调用方，抛带上下文的 IllegalStateException 便于
+                // 追因；不用无 message 的未实现占位——生产环境直抛 NotImplementedError 杀进程且无线索。
                 override fun waitForDone(urlRequest: UrlRequest): Response {
-                    TODO("Not yet implemented")
+                    throw IllegalStateException(
+                        "CronetCoroutineInterceptor.waitForDone is not part of the coroutine-resume " +
+                            "flow: proceedWithCronet starts the request and resumes the coroutine via " +
+                            "onSuccess/onError, and this interceptor is not wired into any OkHttp client " +
+                            "(active transport is CronetInterceptor). Reached the dormant blocking callback unexpectedly."
+                    )
                 }
 
                 override fun onError(error: IOException) {

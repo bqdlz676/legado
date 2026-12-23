@@ -1,8 +1,6 @@
 package io.legado.app.ui.main.chrono
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,6 +28,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawBehind
@@ -40,10 +41,14 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
+import io.legado.app.ui.book.read.ink.InkFonts
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.motion.rememberReduceMotion
 
 /**
  * 落文 · 纪年页毛玻璃底栏 + 升起面板（微交互契约第 3 项）。
@@ -66,32 +71,27 @@ fun ChronoBottomDock(
     val machine = remember { PanelLiftStateMachine(panelHeightPx = panelHeightPx) }
     val progress = remember { Animatable(0f) }
     val overshoot = remember { Animatable(0f) }
+    val reduceMotion = rememberReduceMotion()
 
     LaunchedEffect(machine.phase) {
         when (machine.phase) {
             PanelPhase.RISING -> progress.animateTo(
                 1f,
-                spring(
-                    dampingRatio = ChronoTokens.SPRING_DAMPING,
-                    stiffness = ChronoTokens.SPRING_STIFFNESS,
-                ),
+                InkMotion.sheetSpring<Float>(reduceMotion),
             )
             PanelPhase.FALLING -> {
                 progress.animateTo(
                     0f,
-                    spring(
-                        dampingRatio = ChronoTokens.SPRING_DAMPING,
-                        stiffness = ChronoTokens.SPRING_STIFFNESS,
-                    ),
+                    InkMotion.sheetSpring<Float>(reduceMotion),
                 )
                 machine.onSettled()
                 if (machine.overshootPx > 0f) {
                     overshoot.snapTo(0f)
                     overshoot.animateTo(
                         machine.overshootPx,
-                        spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = 300f),
+                        InkMotion.liftSpring<Float>(reduceMotion),
                     )
-                    overshoot.animateTo(0f, spring(stiffness = 300f))
+                    overshoot.animateTo(0f, InkMotion.liftSpring<Float>(reduceMotion))
                     machine.consumeOvershoot()
                 }
             }
@@ -143,9 +143,10 @@ private fun ChronoGlassBar(
     modifier: Modifier = Modifier,
 ) {
     var pressed by remember { androidx.compose.runtime.mutableStateOf(false) }
+    val reduceMotion = rememberReduceMotion()
     val pressAlpha = androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (pressed) ChronoTokens.PRESS_ALPHA else 0f,
-        animationSpec = spring(stiffness = Spring.StiffnessHigh, visibilityThreshold = 0.01f),
+        animationSpec = InkMotion.pressFadeTween(reduceMotion),
         label = "bar-press",
     )
 
@@ -182,7 +183,7 @@ private fun ChronoGlassBar(
                     ),
                 ),
         )
-        // 朱砂按压泛色 8%，120ms 回落（spring 刚度对齐微交互时长）
+        // 朱砂按压泛色 8%，120ms 微过渡（pressFadeTween，透明度不走弹簧避免一闪一闪）
         Box(
             Modifier
                 .fillMaxSize()
@@ -196,16 +197,16 @@ private fun ChronoGlassBar(
         ) {
             DateIcon(Modifier.size(22.dp))
             BasicText(
-                text = "${state.ganzhi} · 日 ${state.dayGanzhi}",
+                text = stringResource(R.string.chrono_bar_ganzhi, state.ganzhi, state.dayGanzhi),
                 style = TextStyle(
                     color = ChronoTokens.textPrimary,
                     fontSize = 14.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = InkFonts.composeFamily,
                     fontWeight = FontWeight.Medium,
                 ),
             )
             BasicText(
-                text = state.yearLabel.ifEmpty { "年代未载" },
+                text = state.yearLabel.ifEmpty { stringResource(R.string.chrono_era_missing) },
                 style = TextStyle(color = ChronoTokens.textTertiary, fontSize = 11.sp),
             )
         }
@@ -228,7 +229,8 @@ private fun ChronoGlassBar(
 
 @Composable
 private fun DateIcon(modifier: Modifier) {
-    androidx.compose.foundation.Canvas(modifier) {
+    val dateIconDesc = stringResource(R.string.chrono_date_icon_desc)
+    androidx.compose.foundation.Canvas(modifier.semantics { contentDescription = dateIconDesc }) {
         val stroke = ChronoTokens.brandGold
         drawCircle(stroke, radius = size.minDimension * 0.36f, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2f))
         drawLine(
@@ -295,7 +297,7 @@ private fun ChronoGlassPanel(
         // 拖拽指示金杠
         Box(
             Modifier
-                .padding(top = 10.dp)
+                .padding(top = ComponentTokens.space10)
                 .align(Alignment.CenterHorizontally)
                 .size(width = 40.dp, height = 4.dp)
                 .clip(RoundedCornerShape(2.dp))
@@ -303,34 +305,42 @@ private fun ChronoGlassPanel(
         )
 
         BasicText(
-            text = "干支时辰对照 · ${state.dayGanzhi}日",
+            text = stringResource(R.string.chrono_panel_title, state.dayGanzhi),
             style = TextStyle(
                 color = ChronoTokens.textPrimary,
                 fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
+                fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.SemiBold,
             ),
-            modifier = Modifier.padding(start = 22.dp, top = 16.dp, bottom = 10.dp),
+            modifier = Modifier.padding(
+                start = ComponentTokens.space22,
+                top = ComponentTokens.spaceXl,
+                bottom = ComponentTokens.space10,
+            ),
         )
 
         val table = remember(state.dayGanzhi) { ChronoPresenter.shichenTable(state.dayGanzhi) }
         LazyColumn(
-            Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            Modifier.fillMaxSize().padding(
+                horizontal = ComponentTokens.space22,
+                vertical = ComponentTokens.space6,
+            ),
+            verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd),
         ) {
-            items(table) { row ->
+            // 稳定 key 取时辰地支（子…亥唯一）：干支对照刷新重排时行按压态不串位。
+            items(table, key = { row -> row.zhi }) { row ->
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(RoundedCornerShape(ComponentTokens.toastRadius))
                         .background(ChronoTokens.colorDivider)
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                        .padding(horizontal = ComponentTokens.spaceXl, vertical = ComponentTokens.space10),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     BasicText(
-                        "${row.hourGanzhi}${row.zhi}时",
-                        style = TextStyle(color = ChronoTokens.textPrimary, fontSize = 14.sp, fontFamily = FontFamily.Serif),
+                        stringResource(R.string.chrono_hour_suffix, row.hourGanzhi, row.zhi),
+                        style = TextStyle(color = ChronoTokens.textPrimary, fontSize = 14.sp, fontFamily = InkFonts.composeFamily),
                     )
                     BasicText(
                         row.range,
@@ -357,21 +367,22 @@ private fun GlassBackdrop(modifier: Modifier) {
                 modifier = Modifier.fillMaxSize(),
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop,
             )
-            // 亮度压到 0.62：叠一层 38% 深墨
-            Box(Modifier.fillMaxSize().background(ChronoTokens.bgDeep.copy(alpha = 1f - ChronoTokens.BAR_BRIGHTNESS)))
+            // 亮度压到 0.62：叠一层 38% 深墨；墨色取 ComponentTokens 主墨槽，随皮肤切换
+            Box(Modifier.fillMaxSize().background(ComponentTokens.textPrimary.copy(alpha = 1f - ChronoTokens.BAR_BRIGHTNESS)))
         } else {
-            // 占位暗底暖光渐变：沙盘实时源接入前的兜底，机制（模糊/压暗/叠色）一致
+            // 占位兜底渐变（G-9 定稿纸白）：沙盘实时源接入前的兜底，面取 ComponentTokens 表面色，
+            // 古铜只留低透明度暖辉一层；机制（模糊/压暗/叠色）与有快照分支一致。
             Box(
                 Modifier.fillMaxSize().background(
                     Brush.radialGradient(
                         colors = listOf(
-                            ChronoTokens.brandCopper.copy(alpha = 0.35f),
-                            ChronoTokens.bgDeep.copy(alpha = 0.85f),
+                            ChronoTokens.brandCopper.copy(alpha = 0.18f),
+                            ComponentTokens.bgSurface,
                         ),
                     ),
                 ),
             )
-            Box(Modifier.fillMaxSize().background(ChronoTokens.bgDeep.copy(alpha = 1f - ChronoTokens.BAR_BRIGHTNESS)))
+            Box(Modifier.fillMaxSize().background(ComponentTokens.bgSurface.copy(alpha = 1f - ChronoTokens.BAR_BRIGHTNESS)))
         }
     }
 }

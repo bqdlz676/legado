@@ -372,8 +372,8 @@ object SettingsMigrationArbiter {
             ValueKind.INTEGER -> {
                 val number = raw.toLongOrNull()
                     ?: return Conversion.Fail("\"$raw\" 不是合法整数")
-                val below = rule.min != null && number < rule.min!!
-                val above = rule.max != null && number > rule.max!!
+                val below = rule.min != null && number < rule.min
+                val above = rule.max != null && number > rule.max
                 when {
                     below || above -> Conversion.OutOfRange(
                         "整数 $number 越界" +

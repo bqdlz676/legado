@@ -1,6 +1,7 @@
 package io.legado.app.ui.association
 
-import android.annotation.SuppressLint
+import io.legado.app.utils.UserErrorFormatter
+
 import android.app.Application
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -19,13 +20,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
-import io.legado.app.R
 import io.legado.app.base.BaseViewModel
 import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
@@ -35,6 +34,7 @@ import io.legado.app.exception.NoStackTraceException
 import io.legado.app.model.analyzeRule.AnalyzeUrl
 import io.legado.app.model.webBook.WebBook
 import io.legado.app.ui.book.info.BookInfoActivity
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -127,7 +127,7 @@ class AddToBookshelfDialog() : DialogFragment() {
                             style = TextStyle(
                                 color = ComponentTokens.textTertiary,
                                 fontSize = 14.sp,
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = InkFonts.composeFamily,
                             ),
                         )
                     }
@@ -170,19 +170,23 @@ class AddToBookshelfDialog() : DialogFragment() {
                 }
                 appDb.bookSourceDao.hasBookUrlPattern.forEach { source ->
                     try {
-                        val bs = source.getBookSource()!!
-                        if (bookUrl.matches(bs.bookUrlPattern!!.toRegex())) {
+                        // 部件反序列化缺失 / 正则为空时直接跳过，不再用 !! 踩 NPE
+                        val bs = source.getBookSource() ?: return@forEach
+                        val pattern = bs.bookUrlPattern
+                        if (!pattern.isNullOrBlank() && bookUrl.matches(pattern.toRegex())) {
                             getBookInfo(bookUrl, bs)?.let { book ->
                                 return@execute book
                             }
                         }
-                    } catch (_: Exception) {
+                    } catch (e: Exception) {
+                        // 空部件 / 非法正则 / 解析异常留痕：跳过该源继续匹配，避免静默跳过无法排障
+                        AppLog.put("匹配书源 ${source.bookSourceUrl} 失败", e)
                     }
                 }
                 throw NoStackTraceException("未找到匹配书源")
             }.onError {
                 AppLog.put("添加书籍 $bookUrl 出错", it)
-                loadErrorLiveData.postValue(it.localizedMessage)
+                loadErrorLiveData.postValue(UserErrorFormatter.message(context, it))
             }.onSuccess {
                 book = it
                 success.invoke(it)

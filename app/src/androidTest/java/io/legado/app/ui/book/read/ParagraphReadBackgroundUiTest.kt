@@ -10,6 +10,8 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.InsetDrawable
 import android.os.SystemClock
 import android.view.View
+import android.view.ViewGroup
+
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -27,6 +29,7 @@ import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.model.ReadBook
 import io.legado.app.model.localBook.TextFile
 import io.legado.app.ui.book.read.page.ReadView
+
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
 import io.legado.app.ui.book.read.paragraph.ParagraphReadView
 import io.legado.app.utils.defaultSharedPreferences
@@ -38,10 +41,32 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+
 import org.junit.runner.RunWith
 import java.io.File
 
 /** Exercises the real reader lifecycle and background pixels, without a speech service. */
+// ── R27 壳内视图定位：旧 binding.readView / R.id.read_view 已随 Compose 壳退役；
+// 包裹的旧 View 仍是 decorView 树内真实节点，按具体类型回查（口径同 R22t 迁移）。 ──
+private fun ReadBookActivity.decorView(): View = window.decorView
+
+private fun View.findViewByType(type: Class<*>): View? {
+    if (type.isInstance(this)) return this
+    if (this is ViewGroup) {
+        for (i in 0 until childCount) {
+            getChildAt(i).findViewByType(type)?.let { return it }
+        }
+    }
+    return null
+}
+
+private val ReadBookActivity.readerView: ReadView
+    get() = decorView().findViewByType(ReadView::class.java) as ReadView
+
+
+private val ReadBookActivity.paragraphView: ParagraphReadView
+    get() = decorView().findViewByType(ParagraphReadView::class.java) as ParagraphReadView
+
 @RunWith(AndroidJUnit4::class)
 class ParagraphReadBackgroundUiTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -49,7 +74,7 @@ class ParagraphReadBackgroundUiTest {
     private val preferences = context.defaultSharedPreferences
     private val savedPreferences = listOf(PreferKey.paragraphReadMode, PreferKey.themeMode,
         PreferKey.readStyleSelect, PreferKey.shareLayout).associateWith { preferences.all[it] }
-    private val savedEInkMode = AppConfig.isEInkMode
+    private val savedThemeMode = AppConfig.themeMode
     private val savedHelp = LocalConfig.all["readMenuHelpVersion"] as? Int
     private val savedReadHelp = LocalConfig.all["readHelpVersion"] as? Int
     private val savedConfigs = ReadBookConfig.configList.toList()
@@ -69,7 +94,6 @@ class ParagraphReadBackgroundUiTest {
         instrumentation.runOnMainSync {
             preferences.edit().putBoolean(PreferKey.paragraphReadMode, true)
                 .putString(PreferKey.themeMode, "1").commit()
-            AppConfig.isEInkMode = false
             ReadBookConfig.configList.clear()
             repeat(6) {
                 ReadBookConfig.configList += ReadBookConfig.Config(bgStr = INITIAL_BACKGROUND)
@@ -118,7 +142,7 @@ class ParagraphReadBackgroundUiTest {
                     }
                 }
             }.commit()
-            AppConfig.isEInkMode = savedEInkMode
+            AppConfig.themeMode = savedThemeMode
             val size = context.resources.displayMetrics
             ReadBookConfig.upBg(size.widthPixels, size.heightPixels)
             ChapterProvider.upStyle()
@@ -236,8 +260,8 @@ class ParagraphReadBackgroundUiTest {
         }
     }
 
-    private fun paragraph(activity: ReadBookActivity) = activity.findViewById<ParagraphReadView>(R.id.paragraph_read_view)
-    private fun paged(activity: ReadBookActivity) = activity.findViewById<ReadView>(R.id.read_view)
+    private fun paragraph(activity: ReadBookActivity) = activity.paragraphView
+    private fun paged(activity: ReadBookActivity) = activity.readerView
     private fun pageBackground(activity: ReadBookActivity) =
         paged(activity).curPage.findViewById<View>(R.id.vw_root).background
 

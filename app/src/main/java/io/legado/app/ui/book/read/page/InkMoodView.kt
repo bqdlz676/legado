@@ -6,6 +6,9 @@ import android.graphics.Paint
 import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.View
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import io.legado.app.ui2.skin.spec.SkinRegistry
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -35,10 +38,12 @@ class InkMoodView @JvmOverloads constructor(
     private val phase = FloatArray(PARTICLE)
     private val size = FloatArray(PARTICLE)
 
-    private val cInk = 0xFF3D3426.toInt()
-    private val cWater = 0xFF2F5D73.toInt()
-    private val cFire = 0xFFA8471F.toInt()
-    private val cSnow = 0xFF8C9BA5.toInt()
+    // 氛围粒子四色取默认皮肤色板槽：战墨 particleInk / 水青 info / 火烬 warn / 雪灰 textTertiary。
+    // 普通 View 取不到 CompositionLocal，回落 SkinRegistry.default.palette，不在件内复制第二套色值。
+    private val cInk = Color(SkinRegistry.default.palette.particleInk).toArgb()
+    private val cWater = Color(SkinRegistry.default.palette.info).toArgb()
+    private val cFire = Color(SkinRegistry.default.palette.warn).toArgb()
+    private val cSnow = Color(SkinRegistry.default.palette.textTertiary).toArgb()
 
     init {
         isClickable = false

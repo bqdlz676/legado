@@ -7,6 +7,9 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import io.legado.app.ui2.skin.spec.SkinRegistry
 
 /**
  * 落文 · 胶囊开关
@@ -33,11 +36,15 @@ class InkSwitchView @JvmOverloads constructor(
     private var pos = 0f
     private var anim: ValueAnimator? = null
     private val track = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val thumb = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFF7F1E6.toInt() }
+    // 拇指纸白取 paperBase；普通 View 回落默认色板 [SkinRegistry.default]，不复制色值常量。
+    private val thumb = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color(SkinRegistry.default.palette.paperBase).toArgb()
+    }
     private val rect = RectF()
 
-    private val trackOff = 0xFFD9CFBA.toInt()
-    private val trackOn = 0xFFC23B2E.toInt()
+    // 关槽暖灰取 paperRaised，开槽朱砂取 accent；两色经 blend 过渡。
+    private val trackOff = Color(SkinRegistry.default.palette.paperRaised).toArgb()
+    private val trackOn = Color(SkinRegistry.default.palette.accent).toArgb()
 
     /** 首次绑定不发动画，直接落位 */
     fun setInitial(v: Boolean) {

@@ -257,4 +257,83 @@ class CampaignJsonParserTest {
         assertTrue("合法战役不应置降级标志", !def.degraded)
         assertTrue(def.warnings.isEmpty())
     }
+
+    // ── 06 战役事件出处字段：source / confidence / quote 可选键，缺键回落 null，reason 口径不变 ──
+
+    @Test
+    fun `06 事件带出处字段原样读出`() {
+        val json = """
+        {
+          "id": "cite-ok",
+          "events": [
+            {
+              "trigger": { "turn": 1 },
+              "action": "moraleChange",
+              "reason": "士气动摇",
+              "source": "卷三 形势篇",
+              "confidence": "high",
+              "quote": "三军可夺气"
+            }
+          ]
+        }
+        """
+        val def = CampaignJsonParser.parse(json)
+        assertEquals(1, def.events.size)
+        val event = def.events.first()
+        assertEquals("卷三 形势篇", event.source)
+        assertEquals("high", event.confidence)
+        assertEquals("三军可夺气", event.quote)
+        // reason 既有口径不动：原文保留，不被新位覆盖。
+        assertEquals("士气动摇", event.reason)
+    }
+
+    @Test
+    fun `06 事件缺出处键回落 null 不抛`() {
+        val json = """
+        {
+          "id": "cite-missing",
+          "events": [
+            {
+              "trigger": { "turn": 1 },
+              "action": "moraleChange",
+              "reason": "无出处事件"
+            }
+          ]
+        }
+        """
+        val def = CampaignJsonParser.parse(json)
+        assertEquals(1, def.events.size)
+        val event = def.events.first()
+        assertEquals(null, event.source)
+        assertEquals(null, event.confidence)
+        assertEquals(null, event.quote)
+        assertEquals("无出处事件", event.reason)
+    }
+
+    @Test
+    fun `06 出处键数字与布尔按守卫转字符串 对象数组空白回落 null 且 reason 兜底空串不变`() {
+        // source/confidence/quote：对象 / 数组 / 空白错位回落 null；数字 / 布尔按既有守卫转字符串；
+        // 缺 reason 仍走既有 str 兜底空串，不新增必填键。
+        val json = """
+        {
+          "id": "cite-misplaced",
+          "events": [
+            {
+              "trigger": { "turn": 1 },
+              "action": "moraleChange",
+              "source": { "book": "春秋" },
+              "confidence": 7,
+              "quote": true
+            }
+          ]
+        }
+        """
+        val def = CampaignJsonParser.parse(json)
+        assertEquals(1, def.events.size)
+        val event = def.events.first()
+        assertEquals(null, event.source)
+        assertEquals("7", event.confidence)
+        assertEquals("true", event.quote)
+        assertEquals("", event.reason)
+    }
 }

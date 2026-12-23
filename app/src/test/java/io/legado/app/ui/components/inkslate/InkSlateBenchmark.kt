@@ -1,7 +1,6 @@
 package io.legado.app.ui.components.inkslate
 
 import io.legado.app.ui.components.ComponentPalette
-import kotlin.math.roundToLong
 
 /**
  * U7 InkSlate 模型层 bench（JVM 可跑，不依赖 Compose 渲染）。
@@ -125,5 +124,3 @@ fun InkSlateBenchReport.summary(): String = buildString {
     }
 }
 
-@Suppress("unused")
-private fun Long.roundToMs(): Long = (this / 1_000_000.0).roundToLong()

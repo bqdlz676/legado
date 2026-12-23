@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_no_results">Nenhuma fonte correspondente</string>
+    <string name="import_remember_group">Lembrar o grupo anterior</string>
+    <string name="import_select_results">Selecionar todos os resultados atuais (%1$d/%2$d); %3$d itens selecionados no total</string>
+    <string name="import_unselect_results">Cancelar a seleção atual (%1$d/%2$d); %3$d itens selecionados no total</string>
+</resources>

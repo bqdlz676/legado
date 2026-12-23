@@ -10,6 +10,7 @@ import android.os.Environment
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import androidx.core.provider.DocumentsContractCompat
+import io.legado.app.constant.AppLog
 
 import java.io.File
 import java.io.FileInputStream
@@ -44,7 +45,6 @@ object RealPathUtil {
                     Uri.parse("content://downloads/public_downloads"),
                     java.lang.Long.valueOf(id)
                 )
-                //return getDataColumn(context, uri, null, null);
                 return getDataColumn(context, contentUri, null, null)
             } else if (isMediaDocument(uri)) {
                 val docId = DocumentsContract.getDocumentId(uri)
@@ -116,6 +116,8 @@ object RealPathUtil {
         context: Context, uri: Uri?, selection: String?,
         selectionArgs: Array<String>?
     ): String? {
+        // media 分支按类型拼 contentUri，非 image/video/audio 时为 null；直接返回 null 而不是强解包
+        uri ?: return null
         var cursor: Cursor? = null
         val column = "_data"
         val projection = arrayOf(
@@ -123,7 +125,7 @@ object RealPathUtil {
         )
         try {
             cursor =
-                context.contentResolver.query(uri!!, projection, selection, selectionArgs, null)
+                context.contentResolver.query(uri, projection, selection, selectionArgs, null)
             if (cursor != null && cursor.moveToFirst()) {
                 val index = cursor.getColumnIndexOrThrow(column)
                 return cursor.getString(index)
@@ -143,7 +145,7 @@ object RealPathUtil {
                     File(filePath).absolutePath
                 }
             } catch (e: IOException) {
-                e.printStackTrace()
+                AppLog.putDebug("缓存文件回退拷贝失败，返回 null\n${e.localizedMessage}", e)
             }
         } finally {
             cursor?.close()

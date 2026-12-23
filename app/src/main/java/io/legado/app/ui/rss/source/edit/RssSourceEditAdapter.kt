@@ -1,23 +1,27 @@
 package io.legado.app.ui.rss.source.edit
 
 import android.annotation.SuppressLint
-import android.text.Editable
-import android.text.TextWatcher
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import io.legado.app.R
-import io.legado.app.databinding.ItemSourceEditBinding
-import io.legado.app.databinding.ItemSourceEditCheckBoxBinding
+import io.legado.app.base.adapter.ComposeViewHolder
 import io.legado.app.help.config.AppConfig
 import io.legado.app.ui.widget.code.EditSafety
-import io.legado.app.ui.widget.code.addJsPattern
-import io.legado.app.ui.widget.code.addJsonPattern
-import io.legado.app.ui.widget.code.addLegadoPattern
 import io.legado.app.ui.widget.text.EditEntity
 import io.legado.app.utils.isTrue
 
+/**
+ * RSS 源编辑列表适配器（Compose 行件通道）。
+ *
+ * 旧 ViewBinding 行件（`item_source_edit.xml` / `item_source_edit_check_box.xml`）已退役：
+ * 文本行与复选框行分别由 [RssSourceEditFieldRow] / [RssSourceCheckRow] 承接，挂进
+ * [ComposeViewHolder] 的 ComposeView；行内状态由 Compose 侧自管，适配器只做条目派发、
+ * 安全态回放与回调上行。
+ *
+ * 安全态口径原样保留：超长 / 组合字符不进内联编辑器，只落占位预览；不可内联的行聚焦态
+ * 关闭，点按 / 长按走 [onUnsafeTextEdit] 拉起全屏编辑器。
+ */
 class RssSourceEditAdapter(
     private val onUnsafeTextEdit: (EditEntity) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
@@ -38,20 +42,8 @@ class RssSourceEditAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         return when (viewType) {
-            EditEntity.ViewType.checkBox -> {
-                val binding = ItemSourceEditCheckBoxBinding
-                    .inflate(LayoutInflater.from(parent.context), parent, false)
-                CheckBoxViewHolder(binding)
-            }
-
-            else -> {
-                val binding = ItemSourceEditBinding
-                    .inflate(LayoutInflater.from(parent.context), parent, false)
-                binding.editText.addLegadoPattern()
-                binding.editText.addJsonPattern()
-                binding.editText.addJsPattern()
-                EditTextViewHolder(binding)
-            }
+            EditEntity.ViewType.checkBox -> CheckBoxViewHolder(ComposeViewHolder(parent))
+            else -> EditTextViewHolder(ComposeViewHolder(parent))
         }
     }
 
@@ -66,13 +58,14 @@ class RssSourceEditAdapter(
         return editEntities.size
     }
 
-    inner class EditTextViewHolder(val binding: ItemSourceEditBinding) :
-        RecyclerView.ViewHolder(binding.root) {
+    inner class EditTextViewHolder(
+        private val holder: ComposeViewHolder,
+    ) : RecyclerView.ViewHolder(holder.itemView) {
 
         private var isUnsafeText = false
 
         init {
-            binding.editText.addOnAttachStateChangeListener(
+            holder.itemView.addOnAttachStateChangeListener(
                 object : View.OnAttachStateChangeListener {
                     override fun onViewAttachedToWindow(v: View) {
                         applyInteractionState()
@@ -83,7 +76,7 @@ class RssSourceEditAdapter(
             )
         }
 
-        fun bind(editEntity: EditEntity) = binding.run {
+        fun bind(editEntity: EditEntity) {
             val rawText = editEntity.value.orEmpty()
             val presentation = if (EditSafety.isTooLongForInline(rawText)) {
                 EditSafety.Presentation(
@@ -101,91 +94,47 @@ class RssSourceEditAdapter(
             }
             isUnsafeText = !presentation.isInlineEditable
 
-            editText.setTag(R.id.tag, editEntity.key)
-            editText.getTag(R.id.tag2)?.let {
-                if (it is TextWatcher) {
-                    editText.removeTextChangedListener(it)
-                }
-            }
-            editText.setTag(R.id.tag2, null)
-            editText.setOnClickListener(null)
-            editText.setOnLongClickListener(null)
-            editText.onFocusChangeListener = null
-            editText.isEnabled = true
-            editText.isClickable = true
-            editText.isLongClickable = true
-            editText.alpha = 1f
-            editText.contentDescription = null
-            editText.maxLines = if (isUnsafeText) {
+            val maxLines = if (isUnsafeText) {
                 EditSafety.PREVIEW_LINES
             } else {
                 editEntityMaxLine
             }
             applyInteractionState()
-            editText.setText(presentation.text)
-            textInputLayout.hint = editEntity.hint
 
-            if (presentation.isInlineEditable) {
-                val textWatcher = object : TextWatcher {
-                    override fun beforeTextChanged(
-                        s: CharSequence,
-                        start: Int,
-                        count: Int,
-                        after: Int
-                    ) = Unit
-
-                    override fun onTextChanged(
-                        s: CharSequence,
-                        start: Int,
-                        before: Int,
-                        count: Int
-                    ) = Unit
-
-                    override fun afterTextChanged(s: Editable?) {
-                        editEntity.value = s?.toString()
-                    }
-                }
-                editText.addTextChangedListener(textWatcher)
-                editText.setTag(R.id.tag2, textWatcher)
-            } else {
-                editText.contentDescription = presentation.text
-                editText.setOnClickListener {
-                    onUnsafeTextEdit(editEntity)
-                }
-                editText.setOnLongClickListener {
-                    onUnsafeTextEdit(editEntity)
-                    true
-                }
+            val entity = editEntity
+            holder.setContent {
+                RssSourceEditFieldRow(
+                    hint = entity.hint,
+                    text = presentation.text,
+                    editable = !isUnsafeText,
+                    maxLines = maxLines,
+                    contentDescription = presentation.text.takeIf { isUnsafeText },
+                    onTextChange = { entity.value = it },
+                    onOpenFullEditor = { onUnsafeTextEdit(entity) },
+                )
             }
-            editText.clearFocus()
         }
 
-        private fun applyInteractionState() = binding.editText.run {
-            isCursorVisible = false
-            isFocusable = !isUnsafeText
-            isFocusableInTouchMode = !isUnsafeText
-            if (!isUnsafeText) {
-                isCursorVisible = true
-            }
+        private fun applyInteractionState() {
+            itemView.isFocusable = !isUnsafeText
+            itemView.isFocusableInTouchMode = !isUnsafeText
         }
     }
 
-    class CheckBoxViewHolder(val binding: ItemSourceEditCheckBoxBinding) :
-        RecyclerView.ViewHolder(binding.root) {
+    class CheckBoxViewHolder(
+        private val holder: ComposeViewHolder,
+    ) : RecyclerView.ViewHolder(holder.itemView) {
 
-        fun bind(editEntity: EditEntity) = binding.run {
-            checkBox.setOnUserCheckedChangeListener(null)
-            checkBox.isEnabled = true
-            checkBox.isClickable = true
-            checkBox.alpha = 1f
-            checkBox.text = editEntity.hint
-            checkBox.isChecked = editEntity.value.isTrue()
-            checkBox.setOnUserCheckedChangeListener { isChecked ->
-                editEntity.value = isChecked.toString()
+        fun bind(editEntity: EditEntity) {
+            holder.setContent {
+                RssSourceCheckRow(
+                    label = editEntity.hint,
+                    checked = editEntity.value.isTrue(),
+                    onCheckedChange = { checked ->
+                        editEntity.value = checked.toString()
+                    },
+                )
             }
         }
-
     }
-
-
 }

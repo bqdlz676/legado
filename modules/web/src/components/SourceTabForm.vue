@@ -92,10 +92,6 @@ const setFieldValue = (
   source[namespace] ||= {}
   source[namespace][id] = value
 }
-/* 
-修改currentSource的属性 没有直接修改本身
-const { currentSource } = storeToRefs(store);
- */
 </script>
 
 <style lang="scss" scoped>

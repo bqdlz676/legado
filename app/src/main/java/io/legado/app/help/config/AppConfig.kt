@@ -7,6 +7,7 @@ import io.legado.app.BuildConfig
 import io.legado.app.constant.AppConst
 import io.legado.app.constant.PreferKey
 import io.legado.app.data.appDb
+import io.legado.app.help.audio.bgm.BgmSwitch
 import io.legado.app.help.book.ResourceThemeGeneration
 import io.legado.app.utils.GSON
 import io.legado.app.utils.canvasrecorder.CanvasRecorderFactory
@@ -33,6 +34,11 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
     val paragraphReadMode get() = appCtx.getPrefBoolean(PreferKey.paragraphReadMode, false)
     val paragraphReadControls get() = appCtx.getPrefBoolean(PreferKey.paragraphReadControls, true)
     val paragraphReadProgress get() = appCtx.getPrefBoolean(PreferKey.paragraphReadProgress, true)
+
+    /** 界面皮肤 id：空串表示未选过，交由 SkinRegistry 回落默认；只存字符串，避免配置层依赖 ui2。 */
+    var uiSkinId: String
+        get() = appCtx.getPrefString(PreferKey.uiSkinId) ?: ""
+        set(value) = appCtx.putPrefString(PreferKey.uiSkinId, value)
     private const val JS_SOURCE_API_PREFS = "js_source_api_credentials"
     private const val JS_SOURCE_API_TOKEN = "token"
 
@@ -47,34 +53,238 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
     var blockSourceNavigation: Boolean
         get() = appCtx.getPrefBoolean(PreferKey.blockSourceNavigation, false)
         set(value) = appCtx.putPrefBoolean(PreferKey.blockSourceNavigation, value)
-    var useAntiAlias = appCtx.getPrefBoolean(PreferKey.antiAlias)
-    var userAgent: String = getPrefUserAgent()
-    var customHosts = appCtx.getPrefString(PreferKey.customHosts)
-    var editTheme = appCtx.getPrefInt(PreferKey.editTheme, 0)
-    var editThemeDark = appCtx.getPrefInt(PreferKey.editThemeDark, 0)
-    var editTemeAuto = appCtx.getPrefBoolean(PreferKey.editTemeAuto)
-    var isEInkMode = appCtx.getPrefString(PreferKey.themeMode) == "3"
-    var clickActionTL = appCtx.getPrefInt(PreferKey.clickActionTL, 2)
-    var clickActionTC = appCtx.getPrefInt(PreferKey.clickActionTC, 2)
-    var clickActionTR = appCtx.getPrefInt(PreferKey.clickActionTR, 1)
-    var clickActionML = appCtx.getPrefInt(PreferKey.clickActionML, 2)
-    var clickActionMC = appCtx.getPrefInt(PreferKey.clickActionMC, 0)
-    var clickActionMR = appCtx.getPrefInt(PreferKey.clickActionMR, 1)
-    var clickActionBL = appCtx.getPrefInt(PreferKey.clickActionBL, 2)
-    var clickActionBC = appCtx.getPrefInt(PreferKey.clickActionBC, 1)
-    var clickActionBR = appCtx.getPrefInt(PreferKey.clickActionBR, 1)
-    var themeMode = appCtx.getPrefString(PreferKey.themeMode, "0")
-    var useDefaultCover = appCtx.getPrefBoolean(PreferKey.useDefaultCover, false)
-    var optimizeRender = CanvasRecorderFactory.isSupport
-            && appCtx.getPrefBoolean(PreferKey.optimizeRender, false)
-    var recordLog = appCtx.getPrefBoolean(PreferKey.recordLog)
-    var recordHttpLog = appCtx.getPrefBoolean(PreferKey.recordHttpLog)
-    var editFontScale = appCtx.getPrefInt(PreferKey.editFontScale, 16)
-    var editNonPrintable = appCtx.getPrefInt(PreferKey.editNonPrintable, 0)
-    var editAutoWrap = appCtx.getPrefBoolean(PreferKey.editAutoWrap, true)
-    var editAutoComplete = appCtx.getPrefBoolean(PreferKey.editAutoComplete, true)
-    var showBoardLine = appCtx.getPrefInt(PreferKey.showBoardLine, 1).coerceIn(1, 5)
-    var adaptSpecialStyle = appCtx.getPrefBoolean(PreferKey.adaptSpecialStyle, true)
+    // 以下字段由 eager 初始器改为按需懒读：对象首次触碰不再批量读 SP，首读命中默认值语义不变；
+    // 并发首读只初始化一次，set() 同步刷新缓存并回写 SP。委托收口见文件底部 [LazyPref]。
+    private val _useAntiAlias = LazyPref(
+        read = { appCtx.getPrefBoolean(PreferKey.antiAlias, false) },
+        write = { appCtx.putPrefBoolean(PreferKey.antiAlias, it) },
+    )
+    var useAntiAlias: Boolean
+        get() = _useAntiAlias.get()
+        set(value) = _useAntiAlias.set(value)
+
+    private val _userAgent = LazyPref(
+        read = { getPrefUserAgent() },
+        write = { appCtx.putPrefString(PreferKey.userAgent, it) },
+    )
+    var userAgent: String
+        get() = _userAgent.get()
+        set(value) = _userAgent.set(value)
+
+    private val _customHosts = LazyPref(
+        read = { appCtx.getPrefString(PreferKey.customHosts) },
+        write = { appCtx.putPrefString(PreferKey.customHosts, it) },
+    )
+    var customHosts: String?
+        get() = _customHosts.get()
+        set(value) = _customHosts.set(value)
+
+    // 手动检查更新的清单地址：留空表示未配置更新源，检查入口直接提示，不发网络请求。
+    // 直读直写 SP，不走 LazyPref 委托——AppConfigLazyDefaultsContractTest 钉死基线委托计数 26。
+    var updateCheckUrl: String
+        get() = appCtx.getPrefString(PreferKey.updateCheckUrl) ?: ""
+        set(value) = appCtx.putPrefString(PreferKey.updateCheckUrl, value)
+
+    private val _editTheme = LazyPref(
+        read = { appCtx.getPrefInt(PreferKey.editTheme, 0) },
+        write = { appCtx.putPrefInt(PreferKey.editTheme, it) },
+    )
+    var editTheme: Int
+        get() = _editTheme.get()
+        set(value) = _editTheme.set(value)
+
+    private val _editThemeDark = LazyPref(
+        read = { appCtx.getPrefInt(PreferKey.editThemeDark, 0) },
+        write = { appCtx.putPrefInt(PreferKey.editThemeDark, it) },
+    )
+    var editThemeDark: Int
+        get() = _editThemeDark.get()
+        set(value) = _editThemeDark.set(value)
+
+    private val _editTemeAuto = LazyPref(
+        read = { appCtx.getPrefBoolean(PreferKey.editTemeAuto, false) },
+        write = { appCtx.putPrefBoolean(PreferKey.editTemeAuto, it) },
+    )
+    var editTemeAuto: Boolean
+        get() = _editTemeAuto.get()
+        set(value) = _editTemeAuto.set(value)
+
+    // 由 themeMode 派生，无独立持久化键；保持只读派生，不再写内存缓存。
+    val isEInkMode: Boolean
+        get() = appCtx.getPrefString(PreferKey.themeMode) == "3"
+
+    private val _clickActionTL = LazyPref(
+        read = { appCtx.getPrefInt(PreferKey.clickActionTL, 2) },
+        write = { appCtx.putPrefInt(PreferKey.clickActionTL, it) },
+    )
+    var clickActionTL: Int
+        get() = _clickActionTL.get()
+        set(value) = _clickActionTL.set(value)
+
+    private val _clickActionTC = LazyPref(
+        read = { appCtx.getPrefInt(PreferKey.clickActionTC, 2) },
+        write = { appCtx.putPrefInt(PreferKey.clickActionTC, it) },
+    )
+    var clickActionTC: Int
+        get() = _clickActionTC.get()
+        set(value) = _clickActionTC.set(value)
+
+    private val _clickActionTR = LazyPref(
+        read = { appCtx.getPrefInt(PreferKey.clickActionTR, 1) },
+        write = { appCtx.putPrefInt(PreferKey.clickActionTR, it) },
+    )
+    var clickActionTR: Int
+        get() = _clickActionTR.get()
+        set(value) = _clickActionTR.set(value)
+
+    private val _clickActionML = LazyPref(
+        read = { appCtx.getPrefInt(PreferKey.clickActionML, 2) },
+        write = { appCtx.putPrefInt(PreferKey.clickActionML, it) },
+    )
+    var clickActionML: Int
+        get() = _clickActionML.get()
+        set(value) = _clickActionML.set(value)
+
+    private val _clickActionMC = LazyPref(
+        read = { appCtx.getPrefInt(PreferKey.clickActionMC, 0) },
+        write = { appCtx.putPrefInt(PreferKey.clickActionMC, it) },
+    )
+    var clickActionMC: Int
+        get() = _clickActionMC.get()
+        set(value) = _clickActionMC.set(value)
+
+    private val _clickActionMR = LazyPref(
+        read = { appCtx.getPrefInt(PreferKey.clickActionMR, 1) },
+        write = { appCtx.putPrefInt(PreferKey.clickActionMR, it) },
+    )
+    var clickActionMR: Int
+        get() = _clickActionMR.get()
+        set(value) = _clickActionMR.set(value)
+
+    private val _clickActionBL = LazyPref(
+        read = { appCtx.getPrefInt(PreferKey.clickActionBL, 2) },
+        write = { appCtx.putPrefInt(PreferKey.clickActionBL, it) },
+    )
+    var clickActionBL: Int
+        get() = _clickActionBL.get()
+        set(value) = _clickActionBL.set(value)
+
+    private val _clickActionBC = LazyPref(
+        read = { appCtx.getPrefInt(PreferKey.clickActionBC, 1) },
+        write = { appCtx.putPrefInt(PreferKey.clickActionBC, it) },
+    )
+    var clickActionBC: Int
+        get() = _clickActionBC.get()
+        set(value) = _clickActionBC.set(value)
+
+    private val _clickActionBR = LazyPref(
+        read = { appCtx.getPrefInt(PreferKey.clickActionBR, 1) },
+        write = { appCtx.putPrefInt(PreferKey.clickActionBR, it) },
+    )
+    var clickActionBR: Int
+        get() = _clickActionBR.get()
+        set(value) = _clickActionBR.set(value)
+
+    private val _themeMode = LazyPref(
+        // getPrefString 返回 String?；属性口径为非空模式串，缺偏好回落默认 "0"。
+        read = { appCtx.getPrefString(PreferKey.themeMode, "0") ?: "0" },
+        write = { appCtx.putPrefString(PreferKey.themeMode, it) },
+    )
+    var themeMode: String
+        get() = _themeMode.get()
+        set(value) = _themeMode.set(value)
+
+    /**
+     * D26 BGM 三态开关码（0 开 / 1 低 / 2 关）；缺偏好回落 [BgmSwitch.DEFAULT] 码。
+     * 非基线 26 字段，按本类非基线设置（uiSkinId / showSourceCheckStatus 等）同族形态直读直写 SP，
+     * 不进 [LazyPref] 委托——基线委托计数由契约钉死为 26，后加设置不占位。
+     */
+    var bgmSwitch: Int
+        get() = appCtx.getPrefInt(PreferKey.bgmSwitch, BgmSwitch.DEFAULT.code)
+        set(value) = appCtx.putPrefInt(PreferKey.bgmSwitch, value)
+
+    private val _useDefaultCover = LazyPref(
+        read = { appCtx.getPrefBoolean(PreferKey.useDefaultCover, false) },
+        write = { appCtx.putPrefBoolean(PreferKey.useDefaultCover, it) },
+    )
+    var useDefaultCover: Boolean
+        get() = _useDefaultCover.get()
+        set(value) = _useDefaultCover.set(value)
+
+    private val _optimizeRender = LazyPref(
+        read = { CanvasRecorderFactory.isSupport && appCtx.getPrefBoolean(PreferKey.optimizeRender, false) },
+        write = { appCtx.putPrefBoolean(PreferKey.optimizeRender, it) },
+    )
+    var optimizeRender: Boolean
+        get() = _optimizeRender.get()
+        set(value) = _optimizeRender.set(value)
+
+    private val _recordLog = LazyPref(
+        read = { appCtx.getPrefBoolean(PreferKey.recordLog, false) },
+        write = { appCtx.putPrefBoolean(PreferKey.recordLog, it) },
+    )
+    var recordLog: Boolean
+        get() = _recordLog.get()
+        set(value) = _recordLog.set(value)
+
+    private val _recordHttpLog = LazyPref(
+        read = { appCtx.getPrefBoolean(PreferKey.recordHttpLog, false) },
+        write = { appCtx.putPrefBoolean(PreferKey.recordHttpLog, it) },
+    )
+    var recordHttpLog: Boolean
+        get() = _recordHttpLog.get()
+        set(value) = _recordHttpLog.set(value)
+
+    // 宽松证书校验：只读直读偏好，缺省 false；每次取客户端时现读，开关改变后无需重启即生效。
+    val trustAllCerts get() = appCtx.getPrefBoolean(PreferKey.trustAllCerts, false)
+
+    private val _editFontScale = LazyPref(
+        read = { appCtx.getPrefInt(PreferKey.editFontScale, 16) },
+        write = { appCtx.putPrefInt(PreferKey.editFontScale, it) },
+    )
+    var editFontScale: Int
+        get() = _editFontScale.get()
+        set(value) = _editFontScale.set(value)
+
+    private val _editNonPrintable = LazyPref(
+        read = { appCtx.getPrefInt(PreferKey.editNonPrintable, 0) },
+        write = { appCtx.putPrefInt(PreferKey.editNonPrintable, it) },
+    )
+    var editNonPrintable: Int
+        get() = _editNonPrintable.get()
+        set(value) = _editNonPrintable.set(value)
+
+    private val _editAutoWrap = LazyPref(
+        read = { appCtx.getPrefBoolean(PreferKey.editAutoWrap, true) },
+        write = { appCtx.putPrefBoolean(PreferKey.editAutoWrap, it) },
+    )
+    var editAutoWrap: Boolean
+        get() = _editAutoWrap.get()
+        set(value) = _editAutoWrap.set(value)
+
+    private val _editAutoComplete = LazyPref(
+        read = { appCtx.getPrefBoolean(PreferKey.editAutoComplete, true) },
+        write = { appCtx.putPrefBoolean(PreferKey.editAutoComplete, it) },
+    )
+    var editAutoComplete: Boolean
+        get() = _editAutoComplete.get()
+        set(value) = _editAutoComplete.set(value)
+
+    private val _showBoardLine = LazyPref(
+        read = { appCtx.getPrefInt(PreferKey.showBoardLine, 1).coerceIn(1, 5) },
+        write = { appCtx.putPrefInt(PreferKey.showBoardLine, it) },
+    )
+    var showBoardLine: Int
+        get() = _showBoardLine.get()
+        set(value) = _showBoardLine.set(value)
+
+    private val _adaptSpecialStyle = LazyPref(
+        read = { appCtx.getPrefBoolean(PreferKey.adaptSpecialStyle, true) },
+        write = { appCtx.putPrefBoolean(PreferKey.adaptSpecialStyle, it) },
+    )
+    var adaptSpecialStyle: Boolean
+        get() = _adaptSpecialStyle.get()
+        set(value) = _adaptSpecialStyle.set(value)
     var readPaddingLargeControls: Boolean
         get() = appCtx.getPrefBoolean(PreferKey.readPaddingLargeControls, false)
         set(value) = appCtx.putPrefBoolean(PreferKey.readPaddingLargeControls, value)
@@ -89,6 +299,12 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
                 showBoardLine = appCtx.getPrefInt(PreferKey.showBoardLine, 1).coerceIn(1, 5)
             PreferKey.adaptSpecialStyle -> adaptSpecialStyle = appCtx.getPrefBoolean(PreferKey.adaptSpecialStyle, true)
 
+            // 关 3D：任意落盘口（含绕过 setter 的裸偏好写 / 备份恢复）都回填实时态，渲染面跟随。
+            PreferKey.no3D -> No3DRuntimeState.setNo3D(appCtx.getPrefBoolean(PreferKey.no3D, false))
+
+            // 关粒子：任意落盘口（含绕过 setter 的裸偏好写 / 备份恢复）都回填实时态，渲染面跟随。
+            PreferKey.noParticle -> NoParticleRuntimeState.setNoParticle(appCtx.getPrefBoolean(PreferKey.noParticle, false))
+
             PreferKey.dThemeName, PreferKey.dNThemeName,
             PreferKey.cPrimary, PreferKey.cNPrimary, PreferKey.cAccent, PreferKey.cNAccent,
             PreferKey.cBackground, PreferKey.cNBackground, PreferKey.cBBackground, PreferKey.cNBBackground,
@@ -97,8 +313,8 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
             PreferKey.themeMode -> {
                 // Each preference mutation invalidates resources, including A -> B -> A
                 // before queued preference callbacks observe the final value.
-                themeMode = appCtx.getPrefString(PreferKey.themeMode, "0")
-                isEInkMode = themeMode == "3"
+                themeMode = appCtx.getPrefString(PreferKey.themeMode, "0") ?: "0"
+                // isEInkMode 由 themeMode 派生，读取时实时计算，无需在此回填。
                 ResourceThemeGeneration.changed()
             }
 
@@ -450,6 +666,28 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
     val noAnimScrollPage: Boolean
         get() = appCtx.getPrefBoolean(PreferKey.noAnimScrollPage, false)
 
+    /**
+     * R14 关粒子：墨爆 / 粒子层组合期读此值。setter 落盘并同步刷新 [NoParticleRuntimeState] 实时态，
+     * 已打开的渲染面跟随跳过 / 恢复；缺偏好回落 false（默认出粒子）。
+     */
+    var noParticle: Boolean
+        get() = appCtx.getPrefBoolean(PreferKey.noParticle, false)
+        set(value) {
+            appCtx.putPrefBoolean(PreferKey.noParticle, value)
+            NoParticleRuntimeState.setNoParticle(value)
+        }
+
+    /**
+     * R14 关 3D：地球仪 / 沙盘组合期读此值。setter 落盘并同步刷新 [No3DRuntimeState] 实时态，
+     * 已打开的渲染面跟随降级 / 恢复；缺偏好回落 false（默认出 3D）。
+     */
+    var no3D: Boolean
+        get() = appCtx.getPrefBoolean(PreferKey.no3D, false)
+        set(value) {
+            appCtx.putPrefBoolean(PreferKey.no3D, value)
+            No3DRuntimeState.setNo3D(value)
+        }
+
     const val defaultSpeechRate = 5
 
     var ttsSpeechRate: Int
@@ -580,8 +818,27 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
         get() = appCtx.getPrefBoolean(PreferKey.jsSourceApiTokenRequired, true)
 
     var jsSourceApiToken: String?
-        get() = appCtx.getSharedPreferences(JS_SOURCE_API_PREFS, MODE_PRIVATE)
-            .getString(JS_SOURCE_API_TOKEN, null)
+        get() {
+            val dedicated = appCtx.getSharedPreferences(JS_SOURCE_API_PREFS, MODE_PRIVATE)
+            var token = dedicated?.getString(JS_SOURCE_API_TOKEN, null)
+            // 一次性兜底迁移：旧版本设置页把 Token 写在默认 SP 键下；专用 SP 为空时把旧值规范化迁入专用 SP 并清掉默认键。
+            // 迁移幂等：迁入后默认键已移除，后续 getter 不再进入该分支；整段包 runCatching，异常不外抛，避免鉴权链路读 getter 崩溃。
+            if (token == null) {
+                runCatching {
+                    val legacy = appCtx.defaultSharedPreferences
+                        .getString(PreferKey.jsSourceApiToken, null)
+                    val migrated = normalizeJsSourceApiToken(legacy) ?: return@runCatching null
+                    val committed = dedicated?.edit()
+                        ?.apply { putString(JS_SOURCE_API_TOKEN, migrated) }?.commit() ?: false
+                    if (committed) {
+                        appCtx.defaultSharedPreferences.edit()
+                            .remove(PreferKey.jsSourceApiToken).commit()
+                    }
+                    migrated
+                }.getOrNull()?.let { token = it }
+            }
+            return token
+        }
         set(value) {
             val normalizedValue = normalizeJsSourceApiToken(value)
             appCtx.getSharedPreferences(JS_SOURCE_API_PREFS, MODE_PRIVATE)
@@ -841,15 +1098,6 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
     var audioSkipCloseCredits: Int
         get() = appCtx.getPrefInt(PreferKey.audioSkipCloseCredits, 0)
         set(value) = appCtx.putPrefInt(PreferKey.audioSkipCloseCredits, value.coerceAtLeast(0))
-
-    /**
-     * D26 推演 BGM 三态持久化：0=ON 开（默认）/ 1=LOW 低音量 / 2=OFF 关。
-     * 枚举映射在 BGM 控制器层收口（docs/路线-D26-推演BGM.md:125）；
-     * 三态口径见 docs/落文-规格切片/切片-22-推演BGM.md:70。
-     */
-    var bgmSwitch: Int
-        get() = appCtx.getPrefInt(PreferKey.bgmSwitch, 0)
-        set(value) = appCtx.putPrefInt(PreferKey.bgmSwitch, value.coerceIn(0, 2))
 
     var audioCacheTreeUri: String?
         get() = appCtx.getPrefString(PreferKey.audioCacheTreeUri)
@@ -1139,10 +1387,100 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
             appCtx.putPrefBoolean(PreferKey.welcomeShowIconDark, value)
         }
 
+    /**
+     * 首启三步速览已读标记。读失败回落 true（按已读处理），避免偏好损坏时首启循环弹窗；
+     * 写失败静默吞掉，不上抛 UI。与 bgmSwitch 同族直读直写 SP，不占 LazyPref 委托计数。
+     */
+    var onboardingSeen: Boolean
+        get() = runCatching { appCtx.getPrefBoolean(PreferKey.onboardingSeen, false) }
+            .getOrElse { true }
+        set(value) {
+            // 写失败静默吞掉：Result 不上抛 UI，与注释承诺的「写失败静默」一致；setter 必须返回 Unit。
+            runCatching { appCtx.putPrefBoolean(PreferKey.onboardingSeen, value) }
+        }
+
+    /**
+     * 当前隐私政策版本号。政策文案（assets/privacyPolicy.md）实质变更时 +1：已装旧版本用户
+     * 落库版本号低于此值，启动链重新征询同意。md 首行暂无可读版本号，版本以本常数为准。
+     */
+    const val privacyPolicyVersion = 1
+
+    /**
+     * 隐私同意落库版本号；读失败回落 0（未同意）。与 onboardingSeen 兜底方向相反——合规闸
+     * fail-closed：偏好损坏时不视为已同意，避免绕过同意页。
+     */
+    var privacyConsentVersion: Int
+        get() = runCatching { appCtx.getPrefInt(PreferKey.privacyConsentVersion, 0) }
+            .getOrElse { 0 }
+        set(value) {
+            runCatching { appCtx.putPrefInt(PreferKey.privacyConsentVersion, value) }
+        }
+
+    /** 同意时间戳（epoch millis），仅作留痕展示，不参与同意判定；读失败回落 0。 */
+    var privacyAgreedAt: Long
+        get() = runCatching { appCtx.getPrefLong(PreferKey.privacyAgreedAt, 0L) }
+            .getOrElse { 0L }
+        set(value) {
+            runCatching { appCtx.putPrefLong(PreferKey.privacyAgreedAt, value) }
+        }
+
+    /**
+     * 隐私同意闸：落库版本等于当前 [privacyPolicyVersion] 即视为已同意；版本升高或从未同意，
+     * 启动链拦截进同意页。读偏好异常按未同意处理，不抛、不造成死循环。
+     */
+    val privacyConsentAgreed: Boolean
+        get() = runCatching {
+            appCtx.getPrefInt(PreferKey.privacyConsentVersion, 0) == privacyPolicyVersion
+        }.getOrElse { false }
+
+    /** 落库同意版本与时间戳；写失败静默吞掉，UI 不抛异常。 */
+    fun recordPrivacyConsentAgreed() {
+        runCatching {
+            appCtx.putPrefInt(PreferKey.privacyConsentVersion, privacyPolicyVersion)
+            appCtx.putPrefLong(PreferKey.privacyAgreedAt, System.currentTimeMillis())
+        }
+    }
+
     val autoUpdateVariant get() = appCtx.getPrefBoolean("autoUpdateVariant", true)
 }
 
 internal fun normalizeJsSourceApiToken(value: String?): String? {
     return value?.trim()?.takeIf { it.isNotEmpty() }
+}
+
+/**
+ * 按需读取的偏好委托：首次 [get] 才执行 [read] 读 SP，并发首读只初始化一次；
+ * [set] 同步刷新内存缓存并调用 [write] 回写 SP。供 AppConfig 既有 var 字段替换 eager 初始器，
+ * 对外读取默认值语义与原字段保持一致。
+ */
+internal class LazyPref<T>(
+    private val read: () -> T,
+    private val write: (T) -> Unit,
+) {
+    @Volatile
+    private var value: Any? = null
+    private val initialized = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val lock = Any()
+
+    fun get(): T {
+        if (!initialized.get()) {
+            synchronized(lock) {
+                if (!initialized.get()) {
+                    value = read()
+                    initialized.set(true)
+                }
+            }
+        }
+        @Suppress("UNCHECKED_CAST")
+        return value as T
+    }
+
+    fun set(newValue: T) {
+        synchronized(lock) {
+            value = newValue
+            initialized.set(true)
+        }
+        write(newValue)
+    }
 }
 

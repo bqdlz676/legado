@@ -82,7 +82,12 @@ object HighlightBand {
         }
 
         markOverlaps(allSlices)
-        return spans
+        // 叠标结果回写到各 Span 的切片表：对外回执读到的就是带 stacked / 层数的切块。
+        var cursor = 0
+        return spans.map { span ->
+            val updated = span.slices.map { allSlices[cursor++] }
+            span.copy(slices = updated)
+        }
     }
 
     /** 两两比对切块相交；相交双方记 stacked 并累加层数。同一条批注的行切块不互标。 */

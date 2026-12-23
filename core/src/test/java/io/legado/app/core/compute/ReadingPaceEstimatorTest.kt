@@ -74,9 +74,9 @@ class ReadingPaceEstimatorTest {
         val events = listOf(
             ev(0),
             ev(100), // 100ms < 300ms，误触
-            ev(60_000),
-            ev(120_000),
-            ev(180_000),
+            ev(60_100),
+            ev(120_100),
+            ev(180_100),
         )
         val result = ReadingPaceEstimator.estimateSegment(events, remainingChars = 300)
         assertTrue(result is Estimated)

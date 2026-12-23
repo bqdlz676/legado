@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 播放器底部细线进度：轨道绢帛半透，已播段暖金；高度 1.5dp 与旧版一致，只换配色。 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <size android:height="1.5dp" />
+            <solid android:color="@color/card_bg_water" />
+        </shape>
+    </item>
+
+    <item android:id="@android:id/progress">
+        <clip
+            android:clipOrientation="horizontal"
+            android:gravity="left">
+            <shape android:shape="rectangle">
+                <size android:height="1.5dp" />
+                <solid android:color="@color/ink_brand_gold" />
+            </shape>
+        </clip>
+    </item>
+
+</layer-list>

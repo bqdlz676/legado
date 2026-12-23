@@ -5,7 +5,6 @@ import android.os.Build
 import android.webkit.WebSettings
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
-import io.legado.app.help.config.AppConfig
 
 /**
  * 设置是否夜间模式

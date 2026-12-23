@@ -1,7 +1,7 @@
 {
   "schema": "artifact-seed/v1",
   "category": "sword",
-  "count": 4,
+  "count": 8,
   "entries": [
     {
       "id": "sword-longquan",
@@ -15,7 +15,9 @@
       ],
       "source": "《越绝书》；《古今刀剑录》(陶弘景)",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "sword-taie"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -67,7 +69,83 @@
       ],
       "source": "《史记·刺客列传》；《越绝书》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "sword-zhanlu"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "sword-zhanlu",
+      "name": "湛卢",
+      "type": "sword",
+      "headline": "湛卢 · 名剑",
+      "body": "《越绝书·外传记宝剑》载欧冶子所铸五剑，湛卢为其一，后归吴、楚。",
+      "detail": "湛卢为春秋名剑，与纯钧、胜邪、鱼肠、巨阙并举；传说剑成有水光湛然，故名。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "湛卢剑"
+      ],
+      "source": "《越绝书·外传记宝剑》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "sword-yuchang"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "sword-taie",
+      "name": "太阿",
+      "type": "sword",
+      "headline": "太阿 · 名剑",
+      "body": "《战国策·韩策》苏秦称韩卒之剑「龙渊、太阿」皆陆断马牛。",
+      "detail": "太阿（泰阿）为古代名剑，与龙渊并举，言其锋利；后世以「太阿倒持」喻授人以柄。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "泰阿",
+        "太阿剑"
+      ],
+      "source": "《战国策·韩策一》；《史记·苏秦列传》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "sword-longquan"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "sword-juque",
+      "name": "巨阙",
+      "type": "sword",
+      "headline": "巨阙 · 名剑",
+      "body": "《越绝书·外传记宝剑》载欧冶子铸五剑，巨阙「穿铜釜，绝铁粝」。",
+      "detail": "巨阙为春秋名剑，与湛卢、纯钧、胜邪、鱼肠并举；名取「阙」者，言其锋可穿阙。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "巨阙剑"
+      ],
+      "source": "《越绝书·外传记宝剑》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "sword-zhanlu"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "sword-chunjun",
+      "name": "纯钧",
+      "type": "sword",
+      "headline": "纯钧 · 名剑",
+      "body": "《越绝书·外传记宝剑》：「纯钧，……尊承之剑也。」",
+      "detail": "纯钧（淳钧）为欧冶子所铸五剑之一，越王勾践所宝；《越绝书》记薛烛相剑，极言其贵。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "淳钧",
+        "纯钩"
+      ],
+      "source": "《越绝书·外传记宝剑》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "sword-juque"
+      ],
       "longitude": null,
       "latitude": null
     }

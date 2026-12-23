@@ -85,8 +85,8 @@ class TerrariumTileTest {
     fun `elevation applies terrarium formula`() {
         // R=128,G=0,B=0 → 128*256 - 32768 = 0 米。
         assertEquals(0f, TerrariumTiles.elevation(128, 0, 0), 1e-4f)
-        // R=0,G=0,B=0 → -32768 米（深海），公式下界侧。
-        assertEquals(-32768f, TerrariumTiles.elevation(0, 0, 0), 1e-4f)
+        // R=0,G=0,B=0 → 原始公式 -32768，按物理带下夹到 -12000。
+        assertEquals(TerrariumTiles.ELEV_PHYSICAL_MIN, TerrariumTiles.elevation(0, 0, 0), 1e-4f)
     }
 
     @Test

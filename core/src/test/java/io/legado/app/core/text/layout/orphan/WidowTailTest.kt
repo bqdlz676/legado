@@ -48,7 +48,7 @@ class WidowTailTest {
             linesOnNextPage = 1,
             spec,
         )
-        assertEquals(TailStatus.CANNOT_PULL, partial.status)
+        assertEquals(TailStatus.WIDOW, partial.status)
         assertEquals(1, partial.linesToPull)
     }
 

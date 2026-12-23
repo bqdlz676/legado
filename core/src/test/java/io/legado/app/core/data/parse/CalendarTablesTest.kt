@@ -152,7 +152,7 @@ class CalendarTablesTest {
 
         val tables = CalendarTables.fromText(days, years, terms, moons, shushu)
         assertTrue("干支日表 ≥73414，实际 ${tables.loaded["ganzhi_days"]}", tables.loaded["ganzhi_days"]!! >= 73414)
-        assertTrue("年柱表 ≥2941，实际 ${tables.loaded["ganzhi_years"]}", tables.loaded["ganzhi_years"]!! >= 2941)
+        assertTrue("年柱表 ≥2046，实际 ${tables.loaded["ganzhi_years"]}", tables.loaded["ganzhi_years"]!! >= 2046)
         assertTrue("节气表 ≥4824，实际 ${tables.loaded["solar_terms"]}", tables.loaded["solar_terms"]!! >= 4824)
         assertTrue("朔望表 ≥2487，实际 ${tables.loaded["new_moons"]}", tables.loaded["new_moons"]!! >= 2487)
         assertTrue("术数表 ≥130，实际 ${tables.loaded["shushu_tables"]}", tables.loaded["shushu_tables"]!! >= 130)

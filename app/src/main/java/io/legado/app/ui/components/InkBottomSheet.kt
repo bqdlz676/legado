@@ -1,7 +1,6 @@
 package io.legado.app.ui.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.Orientation
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,13 +28,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.core.host.SheetHostContract
+import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.contract.ComponentVisualState
+import io.legado.app.ui2.skin.compose.LocalSkin
 import kotlin.math.abs
 import kotlinx.coroutines.launch
 
@@ -96,6 +97,14 @@ internal sealed interface SheetOfflineAction {
 }
 
 /** 离线分支动作裁决：非空回调接 [SheetOfflineAction.Wired]，null 回落 [SheetOfflineAction.HintOnly]。 */
+/**
+ * 离线动作的两分支（有重试 / 纯提示）。
+ *
+ * 〔现状：判定已由 [SheetSlot.resolve] 接管，本函数保留是为了不删既有断言〕
+ * `SheetOfflineActionTest` 五例仍在测它；渲染侧已改成"读 `SheetSlot.Offline.onAction` 是否为 null"。
+ * 两者表达同一件事，属于过渡期双份——下一轮把测试迁到 [SheetSlot] 后即可删本函数，
+ * 在那之前**不许**新增调用点，否则同一条规矩又会分两处判。
+ */
 internal fun resolveSheetOfflineAction(onRetry: (() -> Unit)?): SheetOfflineAction =
     if (onRetry != null) SheetOfflineAction.Wired(onRetry) else SheetOfflineAction.HintOnly
 
@@ -115,16 +124,13 @@ fun InkBottomSheet(
     val progress = remember { Animatable(if (visible) 1f else 0f) }
     var dragOffsetPx by remember { mutableStateOf(0f) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    // 当前皮肤色板：描边色走皮肤 stroke 槽，随皮肤切换；其余取组件库语义 token。
+    val spec = LocalSkin.current
 
     LaunchedEffect(visible) {
-        if (visible) {
-            progress.animateTo(1f, ComponentTokens.sheetSpring())
-        } else {
-            progress.animateTo(
-                0f,
-                tween(ComponentPalette.DURATION_MASK, easing = ComponentTokens.maskEasing),
-            )
-        }
+        // 升起 / 回落均走 spring 物理（面板弹簧），阻尼刚度可调，不用固定时长遮罩补间。
+        // 旧 EasternTokens.panelSpring() 收口为组件库 sheetSpring（阻尼 0.72 / 刚度 320，弹簧档原值保留）。
+        progress.animateTo(if (visible) 1f else 0f, ComponentTokens.sheetSpring())
     }
 
     if (progress.value == 0f && !visible) return
@@ -141,6 +147,7 @@ fun InkBottomSheet(
             Modifier
                 .fillMaxSize()
                 .background(
+                    // 旧 EasternTokens.scrim 换组件库 bgOverlay（墨 45%）；透明度随升起进度联动，口径逐条保留。
                     ComponentTokens.bgOverlay.copy(alpha = SheetDetent.maskAlpha(progress.value)),
                 )
                 .then(rememberInkGesture(enabled = true, onClick = onDismiss).gestureModifier),
@@ -151,27 +158,22 @@ fun InkBottomSheet(
             maxHeightPx,
         )
         val sheetHeightDp = with(LocalDensity.current) { sheetHeightPx.toDp() }
+        val sheetShape = RoundedCornerShape(
+            topStart = ComponentTokens.sheetRadius,
+            topEnd = ComponentTokens.sheetRadius,
+        )
 
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .height(sheetHeightDp)
-                .clip(
-                    RoundedCornerShape(
-                        topStart = ComponentTokens.sheetRadius,
-                        topEnd = ComponentTokens.sheetRadius,
-                    ),
-                )
-                .background(ComponentTokens.bgSurface.copy(alpha = 0.88f))
-                .border(
-                    1.dp,
-                    ComponentTokens.brandGold.copy(alpha = 0.45f),
-                    RoundedCornerShape(
-                        topStart = ComponentTokens.sheetRadius,
-                        topEnd = ComponentTokens.sheetRadius,
-                    ),
-                )
+                // 磨砂毛玻璃：真实层模糊（API 31+ RenderEffect/BlurEffect，12dp）+ 暖金描边；
+                // 不用半透明纯色冒充磨砂。入场弹簧进度派生上浮位移。
+                .frostGlass(sheetShape)
+                // 旧 EasternTokens.goldStroke 换当前皮肤 strokeHairline 发丝描边；1dp 线宽与 sheetShape 圆角原样保留。
+                .border(1.dp, Color(spec.palette.strokeHairline), sheetShape)
+                .graphicsLayer { translationY = (1f - progress.value) * 120f }
                 .safeDrawingPadding(),
         ) {
             // 金杠拖拽指示器
@@ -185,6 +187,7 @@ fun InkBottomSheet(
                         .width(ComponentTokens.sheetGrabberWidth)
                         .height(ComponentTokens.sheetGrabberHeight)
                         .clip(RoundedCornerShape(50))
+                        // 旧 EasternTokens.gold 换组件库品牌金 brandGold；横杠宽 / 高尺寸档保留。
                         .background(ComponentTokens.brandGold),
                 )
             }
@@ -193,9 +196,10 @@ fun InkBottomSheet(
                 androidx.compose.foundation.text.BasicText(
                     text = title,
                     style = TextStyle(
+                        // 旧 EasternTokens.ink 换组件库主文字 textPrimary；17sp 衬线版式保留。
                         color = ComponentTokens.textPrimary,
                         fontSize = 17.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = InkFonts.composeTitleFamily,
                     ),
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 )
@@ -233,30 +237,33 @@ fun InkBottomSheet(
                     .padding(horizontal = 16.dp)
                     .alpha(state.contentAlpha),
             ) {
-                when (state) {
-                    ComponentVisualState.LOADING -> Column(Modifier.padding(16.dp)) {
+                // B8：判定交给 SheetSlot.resolve（纯函数、可断言），这里只按槽位画。
+                when (val slot = SheetSlot.resolve(state, onRetry)) {
+                    SheetSlot.Loading -> Column(Modifier.padding(16.dp)) {
                         InkLoadingDots()
                     }
-                    ComponentVisualState.EMPTY -> InkEmptyState(message = "暂无相关内容", compact = true)
-                    ComponentVisualState.OFFLINE -> when (
-                        val offlineAction = resolveSheetOfflineAction(onRetry)
-                    ) {
-                        // B19 判据 1/2：宿主重试回调原样接到空态动作入口，点击上溯到宿主发起函数。
-                        is SheetOfflineAction.Wired -> InkEmptyState(
-                            message = "当前离线，展示缓存内容",
-                            compact = true,
-                            offline = true,
-                            onAction = offlineAction.onAction,
-                        )
-                        // B19 判据 3：无可接重试回调，动作标签置空 → 不渲染可点按钮，纯提示兜底。
-                        SheetOfflineAction.HintOnly -> InkEmptyState(
-                            message = "当前离线，展示缓存内容",
-                            compact = true,
-                            offline = true,
-                            actionLabel = "",
-                        )
+                    SheetSlot.Empty -> InkEmptyState(message = "暂无相关内容", compact = true)
+                    is SheetSlot.Offline -> {
+                        val action = slot.onAction
+                        if (action == null) {
+                            // B19 判据 3：无可接重试回调，动作标签置空 → 不渲染可点按钮，纯提示兜底。
+                            InkEmptyState(
+                                message = "当前离线，展示缓存内容",
+                                compact = true,
+                                offline = true,
+                                actionLabel = "",
+                            )
+                        } else {
+                            // B19 判据 1/2：宿主重试回调原样接到空态动作入口，点击上溯到宿主发起函数。
+                            InkEmptyState(
+                                message = "当前离线，展示缓存内容",
+                                compact = true,
+                                offline = true,
+                                onAction = action,
+                            )
+                        }
                     }
-                    else -> content()
+                    SheetSlot.Content -> content()
                 }
             }
         }

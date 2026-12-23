@@ -12,9 +12,9 @@ class AsterismCatalogSkyTest {
 
     private val starsCsv = """
         id,tychoId,raDeg,decDeg,magVt,bayer,flamsteed,hip,hd,colorBv,spectralType,distanceLy,constellation
-        1001,,10.0,20.0,2.00,,,1001,,,,,,Ori
-        1002,,100.0,-30.0,3.00,,,1002,,,,,,Cru
-        1003,,270.0,80.0,1.50,,,1003,,,,,,Umi
+        1001,,10.0,20.0,2.00,,,1001,,,,,Ori
+        1002,,100.0,-30.0,3.00,,,1002,,,,,Cru
+        1003,,270.0,80.0,1.50,,,1003,,,,,Umi
     """.trimIndent()
 
     private val asterismsCsv = """
@@ -113,7 +113,7 @@ class AsterismCatalogSkyTest {
         val emptyStars = StarCatalog.empty()
         val sky = AsterismCatalogSky.fromText(asterismsCsv, membersCsv, emptyStars)
         assertEquals(4, sky.skippedCount)
-        assertEquals(4, sky.starsOf("bei").size + sky.starsOf("nan").size)
+        assertEquals(0, sky.starsOf("bei").size + sky.starsOf("nan").size)
         assertTrue(sky.starsOf("bei").isEmpty())
         assertTrue(sky.starsOf("nan").isEmpty())
     }
