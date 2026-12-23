@@ -2157,4 +2157,5 @@
     <string name="title_size">タイトル文字サイズ</string>
     <string name="title_top_spacing">タイトル上余白</string>
     <string name="upload_url_empty">アップロード URL は空にできません</string>
+    <string name="typography_text_size_note">本文の文字サイズはこのパネルのスライダーに従い、sp 単位でシステムのフォントサイズに合わせて拡大縮小します。より大きい文字はスライダーをドラッグしてください（上限 100）。</string>
 </resources>

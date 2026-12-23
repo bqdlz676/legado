@@ -2153,4 +2153,5 @@
     <string name="title_size">Cỡ chữ tiêu đề</string>
     <string name="title_top_spacing">Khoảng trên tiêu đề</string>
     <string name="upload_url_empty">URL tải lên không được trống</string>
+    <string name="typography_text_size_note">Cỡ chữ nội dung theo thanh trượt trong bảng này và co giãn theo cỡ chữ hệ thống theo đơn vị sp; kéo thanh trượt để chữ lớn hơn (tối đa 100).</string>
 </resources>

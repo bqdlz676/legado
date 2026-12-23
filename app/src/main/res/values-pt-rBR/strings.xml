@@ -2157,4 +2157,5 @@
     <string name="title_size">Tamanho da fonte do título</string>
     <string name="title_top_spacing">Margem superior do título</string>
     <string name="upload_url_empty">A URL de envio não pode ficar vazia</string>
+    <string name="typography_text_size_note">O tamanho do texto segue o controle deste painel e escala com o tamanho da fonte do sistema em sp; arraste o controle para texto maior (máx. 100).</string>
 </resources>
