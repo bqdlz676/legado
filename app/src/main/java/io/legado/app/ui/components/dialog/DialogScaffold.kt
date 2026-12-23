@@ -69,23 +69,31 @@ import io.legado.app.ui2.skin.compose.LocalSkin
  * - 触达区 ≥ 48dp；勾选 / 单选 / 滑块 / 输入框全部为可点实现，读屏语义补 Role.Button / selected。
  */
 
-/** 弹窗面板壳：磨砂绢帛底 + 暖金 1dp 描边，内容槽置于模糊层之上。 */
+/**
+ * 弹窗面板壳：磨砂绢帛底 + 暖金 1dp 描边，内容槽置于模糊层之上。
+ *
+ * @param scrollable 默认 true：限高 560dp 并整体纵向滚动，长表单 / 小屏不裁内容；
+ *   自带整块高度分配（如 WebView 容器用 fillMaxHeight + weight 撑满）的调用方传 false，
+ *   避免滚动容器给子级无限高约束导致 weight 失效。
+ */
 @Composable
 fun DialogPanel(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(ComponentTokens.cardRadius),
+    scrollable: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     // 当前皮肤色板：面板底色 / 描边 / 文字全部从 palette 取，屏内不写裸色值。
     val palette = LocalSkin.current.palette
     // 进场 spring：浮层档位走统一 [InkMotion.sheetSpring]，透明度 / 微缩放 / 上浮位移由 rememberSpringEnter 派生。
     val enter = rememberSpringEnter(visible = true, spec = InkMotion.sheetSpring())
-    // W8：长表单 / 键盘顶起兜底——面板限高并整体可滚，避开导航栏与输入法区域；
-    // 调用方仍可各自套局部滚动，嵌套滚动由 Compose 处理，不裁剪内容。
+    // W8：长表单 / 键盘顶起兜底——默认面板限高并整体可滚，避开导航栏与输入法区域；
+    // 特殊高度分配（WebView）由 scrollable=false 退出滚动，避免无限高约束。
+    val scrollState = rememberScrollState()
     FrostPanel(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(max = 560.dp)
+            .then(if (scrollable) Modifier.heightIn(max = 560.dp) else Modifier)
             .navigationBarsPadding()
             .imePadding()
             .springEnter(enter),
@@ -94,7 +102,7 @@ fun DialogPanel(
         Column(
             Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .then(if (scrollable) Modifier.verticalScroll(scrollState) else Modifier)
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {

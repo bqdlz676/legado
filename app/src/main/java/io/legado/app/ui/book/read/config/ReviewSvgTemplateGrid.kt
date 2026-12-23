@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -23,6 +24,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
+import io.legado.app.R
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.utils.SvgUtils
@@ -77,7 +79,7 @@ fun ReviewSvgTemplateGrid(
                 contentAlignment = Alignment.Center,
             ) {
                 androidx.compose.foundation.text.BasicText(
-                    "No review templates",
+                    stringResource(R.string.bg_text_no_review_templates),
                     style = TextStyle(
                         // 空态三级辅助字：承接旧 ComponentTokens.textTertiary，弱提示不抢正文。
                         color = Color(palette.textTertiary),

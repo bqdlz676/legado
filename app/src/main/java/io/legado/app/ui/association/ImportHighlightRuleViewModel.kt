@@ -1,5 +1,7 @@
 package io.legado.app.ui.association
 
+import io.legado.app.utils.UserErrorFormatter
+
 import android.app.Application
 import androidx.core.net.toUri
 import androidx.lifecycle.MutableLiveData
@@ -180,9 +182,7 @@ class ImportHighlightRuleViewModel(app: Application) : BaseViewModel(app) {
         execute {
             appDb.highlightRuleDao.importRules(selected)
         }.onError {
-            errorLiveData.postValue(
-                it.localizedMessage ?: context.getString(R.string.unknown_error)
-            )
+            errorLiveData.postValue(UserErrorFormatter.message(context, it))
             importingLiveData.postValue(false)
         }.onSuccess {
             ReadBook.upHighlightRules()

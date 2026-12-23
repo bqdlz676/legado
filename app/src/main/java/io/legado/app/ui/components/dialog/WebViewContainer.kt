@@ -13,9 +13,11 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 
@@ -50,6 +52,8 @@ fun WebViewContainer(
             modifier = Modifier
                 .fillMaxWidth(0.94f)
                 .fillMaxHeight(0.9f),
+            // 自带 fillMaxHeight + weight 的 Web 视图区：退出默认限高滚动，避免子级拿到无限高约束。
+            scrollable = false,
         ) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -62,7 +66,7 @@ fun WebViewContainer(
                         ),
                         modifier = Modifier.weight(1f),
                     )
-                    DialogGhostButton("关闭", onClick = onClose)
+                    DialogGhostButton(stringResource(R.string.close), onClick = onClose)
                 }
                 Box(
                     Modifier

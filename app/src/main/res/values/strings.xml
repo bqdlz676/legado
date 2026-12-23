@@ -2201,4 +2201,25 @@
     <string name="selection_handle_start_next">起点后移一个字</string>
     <string name="selection_handle_end_prev">终点前移一个字</string>
     <string name="selection_handle_end_next">终点后移一个字</string>
+    <string name="bg_text_style">样式</string>
+    <string name="bg_text_restore">恢复默认</string>
+    <string name="bg_text_dark_status_icon">深色状态栏图标</string>
+    <string name="bg_text_underline">下划线</string>
+    <string name="bg_text_underline_style">下划线线型</string>
+    <string name="bg_text_body">正文</string>
+    <string name="bg_text_underline_width">下划线粗细</string>
+    <string name="bg_text_underline_distance">下划线间距</string>
+    <string name="bg_text_colors">颜色</string>
+    <string name="bg_text_review_icon">批注图标</string>
+    <string name="bg_text_review_templates">批注模板</string>
+    <string name="bg_text_save_svg">保存为模板</string>
+    <string name="bg_text_import">导入</string>
+    <string name="bg_text_background_alpha">背景透明度</string>
+    <string name="bg_text_no_review_templates">暂无批注模板</string>
+    <string name="daily_quote_title">每日一句</string>
+    <string name="daily_quote_history">历史</string>
+    <string name="daily_quote_today">今日</string>
+    <string name="daily_quote_see_tomorrow">明日 8:00 再见</string>
+    <string name="daily_quote_favorited">已收藏</string>
+    <string name="daily_quote_empty">今日暂无可读句</string>
 </resources>

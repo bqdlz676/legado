@@ -1,5 +1,7 @@
 package io.legado.app.ui.association
 
+import io.legado.app.utils.UserErrorFormatter
+
 import android.app.Application
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -184,7 +186,7 @@ class AddToBookshelfDialog() : DialogFragment() {
                 throw NoStackTraceException("未找到匹配书源")
             }.onError {
                 AppLog.put("添加书籍 $bookUrl 出错", it)
-                loadErrorLiveData.postValue(it.localizedMessage)
+                loadErrorLiveData.postValue(UserErrorFormatter.message(context, it))
             }.onSuccess {
                 book = it
                 success.invoke(it)

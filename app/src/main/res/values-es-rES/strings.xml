@@ -2189,4 +2189,25 @@
     <string name="selection_handle_start_next">Mover el inicio un carácter adelante</string>
     <string name="selection_handle_end_prev">Mover el final un carácter atrás</string>
     <string name="selection_handle_end_next">Mover el final un carácter adelante</string>
+    <string name="bg_text_style">Estilo</string>
+    <string name="bg_text_restore">Restaurar</string>
+    <string name="bg_text_dark_status_icon">Iconos oscuros en la barra de estado</string>
+    <string name="bg_text_underline">Subrayado</string>
+    <string name="bg_text_underline_style">Estilo de subrayado</string>
+    <string name="bg_text_body">Cuerpo</string>
+    <string name="bg_text_underline_width">Grosor del subrayado</string>
+    <string name="bg_text_underline_distance">Distancia del subrayado</string>
+    <string name="bg_text_colors">Colores</string>
+    <string name="bg_text_review_icon">Icono de nota</string>
+    <string name="bg_text_review_templates">Plantillas de nota</string>
+    <string name="bg_text_save_svg">Guardar como plantilla</string>
+    <string name="bg_text_import">Importar</string>
+    <string name="bg_text_background_alpha">Opacidad del fondo</string>
+    <string name="bg_text_no_review_templates">Aún no hay plantillas de nota</string>
+    <string name="daily_quote_title">Frase del día</string>
+    <string name="daily_quote_history">Historial</string>
+    <string name="daily_quote_today">Hoy</string>
+    <string name="daily_quote_see_tomorrow">Nos vemos mañana a las 8:00</string>
+    <string name="daily_quote_favorited">Guardada en favoritos</string>
+    <string name="daily_quote_empty">No hay frase disponible hoy</string>
 </resources>

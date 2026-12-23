@@ -2184,4 +2184,25 @@
     <string name="selection_handle_start_next">Dịch điểm đầu tiến một ký tự</string>
     <string name="selection_handle_end_prev">Dịch điểm cuối lùi một ký tự</string>
     <string name="selection_handle_end_next">Dịch điểm cuối tiến một ký tự</string>
+    <string name="bg_text_style">Kiểu</string>
+    <string name="bg_text_restore">Khôi phục mặc định</string>
+    <string name="bg_text_dark_status_icon">Biểu tượng thanh trạng thái tối</string>
+    <string name="bg_text_underline">Gạch chân</string>
+    <string name="bg_text_underline_style">Kiểu gạch chân</string>
+    <string name="bg_text_body">Nội dung</string>
+    <string name="bg_text_underline_width">Độ dày gạch chân</string>
+    <string name="bg_text_underline_distance">Khoảng cách gạch chân</string>
+    <string name="bg_text_colors">Màu sắc</string>
+    <string name="bg_text_review_icon">Biểu tượng ghi chú</string>
+    <string name="bg_text_review_templates">Mẫu ghi chú</string>
+    <string name="bg_text_save_svg">Lưu làm mẫu</string>
+    <string name="bg_text_import">Nhập</string>
+    <string name="bg_text_background_alpha">Độ mờ nền</string>
+    <string name="bg_text_no_review_templates">Chưa có mẫu ghi chú</string>
+    <string name="daily_quote_title">Câu nói mỗi ngày</string>
+    <string name="daily_quote_history">Lịch sử</string>
+    <string name="daily_quote_today">Hôm nay</string>
+    <string name="daily_quote_see_tomorrow">Hẹn gặp lại lúc 8:00 ngày mai</string>
+    <string name="daily_quote_favorited">Đã yêu thích</string>
+    <string name="daily_quote_empty">Hôm nay chưa có câu nào</string>
 </resources>

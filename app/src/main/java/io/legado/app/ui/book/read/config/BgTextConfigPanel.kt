@@ -12,9 +12,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.dialog.DialogCheckRow
@@ -125,7 +127,7 @@ fun BgTextConfigPanel(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             androidx.compose.foundation.text.BasicText(
-                "Style",
+                stringResource(R.string.bg_text_style),
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
                     fontSize = 16.sp,
@@ -141,23 +143,23 @@ fun BgTextConfigPanel(
                     fontFamily = InkFonts.composeSansFamily,
                 ),
             )
-            EntryButton("Edit", onEditName)
-            EntryButton("Restore", onRestore)
+            EntryButton(stringResource(R.string.edit), onEditName)
+            EntryButton(stringResource(R.string.bg_text_restore), onRestore)
         }
 
         DialogCheckRow(
-            label = "Dark status icon",
+            label = stringResource(R.string.bg_text_dark_status_icon),
             checked = state.darkStatusIcon,
             onCheckedChange = onDarkStatusIcon,
         )
 
-        DialogSectionLabel("Underline")
+        DialogSectionLabel(stringResource(R.string.bg_text_underline))
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             androidx.compose.foundation.text.BasicText(
-                "Underline style",
+                stringResource(R.string.bg_text_underline_style),
                 modifier = Modifier.weight(1f),
                 style = TextStyle(
                     color = ComponentTokens.textPrimary,
@@ -173,22 +175,22 @@ fun BgTextConfigPanel(
         ) {
             EntryButton(state.underlineColorLabel, onPickUnderlineColor, Modifier.weight(1f))
             DialogCheckRow(
-                label = "Body",
+                label = stringResource(R.string.bg_text_body),
                 checked = state.underlineBody,
                 onCheckedChange = onUnderlineBody,
                 modifier = Modifier.weight(1f),
             )
             DialogCheckRow(
-                label = "Title",
+                label = stringResource(R.string.title),
                 checked = state.underlineTitle,
                 onCheckedChange = onUnderlineTitle,
                 modifier = Modifier.weight(1f),
             )
         }
-        DialogSliderRow(title = "Underline width", value = state.underlineWidth, max = 20, onValueChange = onUnderlineWidth)
-        DialogSliderRow(title = "Underline distance", value = state.underlineDistance, max = 60, onValueChange = onUnderlineDistance)
+        DialogSliderRow(title = stringResource(R.string.bg_text_underline_width), value = state.underlineWidth, max = 20, onValueChange = onUnderlineWidth)
+        DialogSliderRow(title = stringResource(R.string.bg_text_underline_distance), value = state.underlineDistance, max = 60, onValueChange = onUnderlineDistance)
 
-        DialogSectionLabel("Colors")
+        DialogSectionLabel(stringResource(R.string.bg_text_colors))
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -198,7 +200,7 @@ fun BgTextConfigPanel(
             EntryButton(state.accentColorLabel, onPickAccentColor, Modifier.weight(1f))
         }
 
-        DialogSectionLabel("Review icon")
+        DialogSectionLabel(stringResource(R.string.bg_text_review_icon))
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -208,7 +210,7 @@ fun BgTextConfigPanel(
             EntryButton(state.reviewColorLabel, onPickReviewColor, Modifier.weight(1f), onLongClickReviewColor)
         }
 
-        DialogSectionLabel("Review templates")
+        DialogSectionLabel(stringResource(R.string.bg_text_review_templates))
         ReviewSvgTemplateGrid(
             templates = state.reviewSvgTemplates,
             onApply = onApplyReviewSvgTemplate,
@@ -218,19 +220,19 @@ fun BgTextConfigPanel(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            EntryButton("Save SVG", onSaveReviewSvgTemplate, Modifier.weight(1f))
+            EntryButton(stringResource(R.string.bg_text_save_svg), onSaveReviewSvgTemplate, Modifier.weight(1f))
         }
 
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            EntryButton("Import", onImport, Modifier.weight(1f))
-            EntryButton("Export", onExport, Modifier.weight(1f))
-            EntryButton("Delete", onDelete, Modifier.weight(1f))
+            EntryButton(stringResource(R.string.bg_text_import), onImport, Modifier.weight(1f))
+            EntryButton(stringResource(R.string.export), onExport, Modifier.weight(1f))
+            EntryButton(stringResource(R.string.delete), onDelete, Modifier.weight(1f))
         }
 
-        DialogSliderRow(title = "Background alpha", value = state.bgAlpha, max = 100, onValueChange = onBgAlpha)
+        DialogSliderRow(title = stringResource(R.string.bg_text_background_alpha), value = state.bgAlpha, max = 100, onValueChange = onBgAlpha)
 
         if (state.bgImages.isNotEmpty()) {
             Row(

@@ -1,5 +1,7 @@
 package io.legado.app.ui.association
 
+import io.legado.app.utils.UserErrorFormatter
+
 import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.MutableLiveData
@@ -183,7 +185,7 @@ class ImportBookSourceViewModel(app: Application) : BaseViewModel(app) {
                 }
             }
         }.onError {
-            errorLiveData.value = "ImportError:${it.localizedMessage}"
+            errorLiveData.value = UserErrorFormatter.message(context, it)
             AppLog.put("ImportError:${it.localizedMessage}", it)
         }.onFinally {
             sourceUpdatePending.value = false
@@ -222,7 +224,7 @@ class ImportBookSourceViewModel(app: Application) : BaseViewModel(app) {
                 }
             }
         }.onError {
-            errorLiveData.postValue("ImportError:${it.localizedMessage}")
+            errorLiveData.postValue(UserErrorFormatter.message(context, it))
             AppLog.put("ImportError:${it.localizedMessage}", it)
         }.onSuccess {
             prepareSourceCandidates()
@@ -241,7 +243,7 @@ class ImportBookSourceViewModel(app: Application) : BaseViewModel(app) {
             applyCandidateSources()
             comparisonSource()
         }.onError {
-            errorLiveData.value = "ImportError:${it.localizedMessage}"
+            errorLiveData.value = UserErrorFormatter.message(context, it)
             AppLog.put("ImportError:${it.localizedMessage}", it)
         }.start()
     }
@@ -333,7 +335,7 @@ class ImportBookSourceViewModel(app: Application) : BaseViewModel(app) {
             successLiveData.value = allSources.size
         }.onError {
             onError()
-            errorLiveData.value = "ImportError:${it.localizedMessage}"
+            errorLiveData.value = UserErrorFormatter.message(context, it)
             AppLog.put("ImportError:${it.localizedMessage}", it)
         }.onFinally {
             finally()
@@ -372,7 +374,7 @@ class ImportBookSourceViewModel(app: Application) : BaseViewModel(app) {
             updateSourceStatus[index] = editedStatus.isUpdate
             successLiveData.value = allSources.size
         }.onError {
-            errorLiveData.value = "ImportError:${it.localizedMessage}"
+            errorLiveData.value = UserErrorFormatter.message(context, it)
             AppLog.put("ImportError:${it.localizedMessage}", it)
         }.onFinally {
             sourceUpdatePending.value = false
@@ -435,7 +437,7 @@ class ImportBookSourceViewModel(app: Application) : BaseViewModel(app) {
                 sourceUpdatePending.value = false
             }
         }.onError {
-            errorLiveData.value = "ImportError:${it.localizedMessage}"
+            errorLiveData.value = UserErrorFormatter.message(context, it)
             AppLog.put("ImportError:${it.localizedMessage}", it)
             restorePreviousState()
             sourceUpdatePending.value = false

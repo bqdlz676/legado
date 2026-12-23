@@ -1,5 +1,7 @@
 package io.legado.app.ui.association
 
+import io.legado.app.utils.UserErrorFormatter
+
 import android.app.Application
 import androidx.core.net.toUri
 import androidx.lifecycle.MutableLiveData
@@ -117,7 +119,7 @@ class ImportRssSourceViewModel(app: Application) : BaseViewModel(app) {
         execute {
             importSourceAwait(text)
         }.onError {
-            errorLiveData.postValue("ImportError:${it.localizedMessage}")
+            errorLiveData.postValue(UserErrorFormatter.message(context, it))
             AppLog.put("ImportError:${it.localizedMessage}", it)
         }.onSuccess {
             prepareSourceCandidates()
@@ -136,7 +138,7 @@ class ImportRssSourceViewModel(app: Application) : BaseViewModel(app) {
             applyCandidateSources()
             comparisonSource()
         }.onError {
-            errorLiveData.value = "ImportError:${it.localizedMessage}"
+            errorLiveData.value = UserErrorFormatter.message(context, it)
             AppLog.put("ImportError:${it.localizedMessage}", it)
         }.start()
     }
@@ -229,7 +231,7 @@ class ImportRssSourceViewModel(app: Application) : BaseViewModel(app) {
             successLiveData.postValue(allSources.size)
         }.onError {
             onError()
-            errorLiveData.value = "ImportError:${it.localizedMessage}"
+            errorLiveData.value = UserErrorFormatter.message(context, it)
             AppLog.put("ImportError:${it.localizedMessage}", it)
         }.onFinally {
             finally()
@@ -300,7 +302,7 @@ class ImportRssSourceViewModel(app: Application) : BaseViewModel(app) {
                 sourceUpdatePending.value = false
             }
         }.onError {
-            errorLiveData.value = "ImportError:${it.localizedMessage}"
+            errorLiveData.value = UserErrorFormatter.message(context, it)
             AppLog.put("ImportError:${it.localizedMessage}", it)
             restorePreviousState()
             sourceUpdatePending.value = false

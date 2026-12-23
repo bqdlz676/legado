@@ -1,5 +1,7 @@
 package io.legado.app.ui.association
 
+import io.legado.app.utils.UserErrorFormatter
+
 import android.app.Application
 import androidx.core.net.toUri
 import androidx.lifecycle.MutableLiveData
@@ -70,7 +72,7 @@ class ImportThemeViewModel(app: Application) : BaseViewModel(app) {
         execute {
             importSourceAwait(text.trim())
         }.onError {
-            errorLiveData.postValue("ImportError:${it.localizedMessage}")
+            errorLiveData.postValue(UserErrorFormatter.message(context, it))
             AppLog.put("ImportError:${it.localizedMessage}", it)
         }.onSuccess {
             comparisonSource()

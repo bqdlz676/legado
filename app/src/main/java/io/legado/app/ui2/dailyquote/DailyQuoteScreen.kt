@@ -27,12 +27,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.R
 import io.legado.app.ui2.skin.compose.LocalSkin
 import java.time.LocalDate
 import java.time.ZoneId
@@ -100,6 +102,10 @@ private fun DailyQuoteTopBar(
     onBack: () -> Unit,
 ) {
     val spec = LocalSkin.current
+    // W8：顶栏 / 按钮 / 空态文案全部收口资源，英文与其余语言环境不再露出中文硬串。
+    val titleText = stringResource(if (showHistory) R.string.daily_quote_history else R.string.daily_quote_title)
+    val historyLabel = stringResource(R.string.daily_quote_history)
+    val todayLabel = stringResource(R.string.daily_quote_today)
     Row(
         Modifier
             .fillMaxWidth()
@@ -109,7 +115,7 @@ private fun DailyQuoteTopBar(
     ) {
         BackButton(onBack = onBack)
         BasicText(
-            text = if (showHistory) "历史" else "每日一句",
+            text = titleText,
             style = TextStyle(
                 color = Color(spec.palette.textPrimary),
                 fontWeight = FontWeight(spec.type.displayWeight),
@@ -118,13 +124,13 @@ private fun DailyQuoteTopBar(
         )
         Box(
             Modifier
-                .semantics { contentDescription = "历史" }
+                .semantics { contentDescription = historyLabel }
                 .clickable(onClick = onHistoryToggle)
                 .padding(12.dp),
             contentAlignment = Alignment.Center,
         ) {
             BasicText(
-                text = if (showHistory) "今日" else "历史",
+                text = if (showHistory) todayLabel else historyLabel,
                 style = TextStyle(color = Color(spec.palette.accent), fontSize = 12.sp),
             )
         }
@@ -178,7 +184,7 @@ private fun QuoteContent(
         FavoriteButton(favorited = favorited, onClick = onToggleFavorite)
         Spacer(Modifier.weight(1f))
         BasicText(
-            text = "明日 8:00 再见",
+            text = stringResource(R.string.daily_quote_see_tomorrow),
             style = TextStyle(color = Color(spec.palette.textTertiary), fontSize = 12.sp),
         )
         Spacer(Modifier.height(16.dp))
@@ -189,19 +195,21 @@ private fun QuoteContent(
 @Composable
 private fun FavoriteButton(favorited: Boolean, onClick: () -> Unit) {
     val spec = LocalSkin.current
+    val favoriteLabel = stringResource(R.string.favorite)
+    val favoritedLabel = stringResource(R.string.daily_quote_favorited)
     val gold = Color(spec.palette.gold1)
     val background = if (favorited) gold else Color.Transparent
     val foreground = if (favorited) Color(spec.palette.paperBase) else gold
     Box(
         Modifier
-            .semantics { contentDescription = "收藏" }
+            .semantics { contentDescription = favoriteLabel }
             .clickable(onClick = onClick)
             .background(background, RoundedCornerShape(10.dp))
             .padding(horizontal = 16.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         BasicText(
-            text = if (favorited) "已收藏" else "收藏",
+            text = if (favorited) favoritedLabel else favoriteLabel,
             style = TextStyle(color = foreground, fontSize = 12.sp),
         )
     }
@@ -266,7 +274,7 @@ private fun EmptyQuote() {
     val spec = LocalSkin.current
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         BasicText(
-            text = "今日暂无可读句",
+            text = stringResource(R.string.daily_quote_empty),
             style = TextStyle(color = Color(spec.palette.textTertiary), fontSize = 12.sp),
         )
     }
@@ -277,10 +285,11 @@ private fun EmptyQuote() {
 private fun BackButton(onBack: () -> Unit) {
     val spec = LocalSkin.current
     val stroke = Color(spec.palette.strokeStrong)
+    val backLabel = stringResource(R.string.back)
     Box(
         Modifier
             .size(28.dp)
-            .semantics { contentDescription = "返回" }
+            .semantics { contentDescription = backLabel }
             .clickable(onClick = onBack),
         contentAlignment = Alignment.Center,
     ) {

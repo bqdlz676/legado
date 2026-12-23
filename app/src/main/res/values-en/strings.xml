@@ -2231,4 +2231,25 @@
     <string name="selection_handle_start_next">Move start forward one character</string>
     <string name="selection_handle_end_prev">Move end back one character</string>
     <string name="selection_handle_end_next">Move end forward one character</string>
+    <string name="bg_text_style">Style</string>
+    <string name="bg_text_restore">Restore defaults</string>
+    <string name="bg_text_dark_status_icon">Dark status bar icons</string>
+    <string name="bg_text_underline">Underline</string>
+    <string name="bg_text_underline_style">Underline style</string>
+    <string name="bg_text_body">Body</string>
+    <string name="bg_text_underline_width">Underline width</string>
+    <string name="bg_text_underline_distance">Underline offset</string>
+    <string name="bg_text_colors">Colors</string>
+    <string name="bg_text_review_icon">Note icon</string>
+    <string name="bg_text_review_templates">Note templates</string>
+    <string name="bg_text_save_svg">Save as template</string>
+    <string name="bg_text_import">Import</string>
+    <string name="bg_text_background_alpha">Background opacity</string>
+    <string name="bg_text_no_review_templates">No note templates yet</string>
+    <string name="daily_quote_title">Daily quote</string>
+    <string name="daily_quote_history">History</string>
+    <string name="daily_quote_today">Today</string>
+    <string name="daily_quote_see_tomorrow">See you tomorrow at 8:00</string>
+    <string name="daily_quote_favorited">Favorited</string>
+    <string name="daily_quote_empty">No quote available today</string>
 </resources>

@@ -2188,4 +2188,25 @@
     <string name="selection_handle_start_next">選択開始を 1 文字進める</string>
     <string name="selection_handle_end_prev">選択終了を 1 文字戻す</string>
     <string name="selection_handle_end_next">選択終了を 1 文字進める</string>
+    <string name="bg_text_style">スタイル</string>
+    <string name="bg_text_restore">既定に戻す</string>
+    <string name="bg_text_dark_status_icon">ダークステータスバーのアイコン</string>
+    <string name="bg_text_underline">下線</string>
+    <string name="bg_text_underline_style">下線の種類</string>
+    <string name="bg_text_body">本文</string>
+    <string name="bg_text_underline_width">下線の太さ</string>
+    <string name="bg_text_underline_distance">下線の位置</string>
+    <string name="bg_text_colors">色</string>
+    <string name="bg_text_review_icon">注釈アイコン</string>
+    <string name="bg_text_review_templates">注釈テンプレート</string>
+    <string name="bg_text_save_svg">テンプレートとして保存</string>
+    <string name="bg_text_import">インポート</string>
+    <string name="bg_text_background_alpha">背景の不透明度</string>
+    <string name="bg_text_no_review_templates">注釈テンプレートはまだありません</string>
+    <string name="daily_quote_title">今日の一句</string>
+    <string name="daily_quote_history">履歴</string>
+    <string name="daily_quote_today">今日</string>
+    <string name="daily_quote_see_tomorrow">明日 8:00 にまた</string>
+    <string name="daily_quote_favorited">お気に入り済み</string>
+    <string name="daily_quote_empty">今日の一句はまだありません</string>
 </resources>
