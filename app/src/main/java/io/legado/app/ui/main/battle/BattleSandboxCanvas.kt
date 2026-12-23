@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.No3DRuntimeState
+import io.legado.app.help.config.NoParticleRuntimeState
 import io.legado.app.core.globe.DisplacementResult
 import io.legado.app.core.globe.FieldBuildResult
 import io.legado.app.core.globe.GlobeVec3
@@ -96,6 +97,8 @@ fun BattleSandboxCanvas(
     val budget = ParticleBudget.forTier(tier)
     // R14 关 3D：订阅实时态，设置页切换后已打开的沙盘当场跟随；初值取持久化偏好。
     val threeDDisabled by No3DRuntimeState.no3DState.collectAsState(initial = AppConfig.no3D)
+    // 关粒子实时订阅：偏好落盘后已组合的墨爆层当场跳过，不待重组合；档位预算口径见 [ParticleBudget]。
+    val noParticle by NoParticleRuntimeState.particleDisabledState.collectAsState(initial = AppConfig.noParticle)
 
     // 皮肤色板组合期读一次：取色束不可变下沉给 DrawScope 私有助手；助手非组合期不能直读 CompositionLocal。
     val palette = LocalSkin.current.palette
@@ -185,14 +188,15 @@ fun BattleSandboxCanvas(
                             density = this,
                         )
                         selectedLabel = hit
-                        if (hit == null) {
+                        // 关粒子偏好下点空地不落墨爆；选中标记反馈不受影响（G-14 预算收敛）。
+                        if (hit == null && !noParticle) {
                             val anchor = model?.let { projAnchor(it, size.width.toFloat(), size.height.toFloat(), offset) }
                             burst.spawn(offset.x.toDouble(), offset.y.toDouble(), budget.perBurst, anchor)
                         }
                     }
                 },
         ) {
-            drawSandbox(model, snapshot, terrain, terrainNotice, burst, skinColors, selectedLabel)
+            drawSandbox(model, snapshot, terrain, terrainNotice, burst, skinColors, selectedLabel, !noParticle)
         }
 
         // 回合切换条：顶置磨砂小条，上一 / 下一回合矢量钮切换当前回合态势；无回合记录时收口为占位文案。
@@ -458,6 +462,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSandbox(
     burst: InkBurstController,
     colors: SandboxSkinColors,
     selectedLabel: String? = null,
+    particlesEnabled: Boolean = true,
 ) {
     drawRect(colors.paperBase)
     val half = ((model?.focusRadiusKm ?: DEFAULT_FOCUS_RADIUS_KM) * 1000.0 / METERS_PER_DEG)
@@ -557,7 +562,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSandbox(
     val placed = TerrainLabelLayer.plan(labels, size.width, size.height, SANDBOX_ZOOM)
     drawLabels(placed, colors)
 
-    drawBurst(burst, terrain?.field, proj, colors)
+    if (particlesEnabled) {
+        drawBurst(burst, terrain?.field, proj, colors)
+    }
 
     val notices = buildList {
         terrainNotice?.let { add(it) }

@@ -1,8 +1,6 @@
 package io.legado.app.ui.main.chrono
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -49,6 +47,8 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.R
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.motion.rememberReduceMotion
 
 /**
  * 落文 · 纪年页毛玻璃底栏 + 升起面板（微交互契约第 3 项）。
@@ -71,32 +71,27 @@ fun ChronoBottomDock(
     val machine = remember { PanelLiftStateMachine(panelHeightPx = panelHeightPx) }
     val progress = remember { Animatable(0f) }
     val overshoot = remember { Animatable(0f) }
+    val reduceMotion = rememberReduceMotion()
 
     LaunchedEffect(machine.phase) {
         when (machine.phase) {
             PanelPhase.RISING -> progress.animateTo(
                 1f,
-                spring(
-                    dampingRatio = ChronoTokens.SPRING_DAMPING,
-                    stiffness = ChronoTokens.SPRING_STIFFNESS,
-                ),
+                InkMotion.sheetSpring<Float>(reduceMotion),
             )
             PanelPhase.FALLING -> {
                 progress.animateTo(
                     0f,
-                    spring(
-                        dampingRatio = ChronoTokens.SPRING_DAMPING,
-                        stiffness = ChronoTokens.SPRING_STIFFNESS,
-                    ),
+                    InkMotion.sheetSpring<Float>(reduceMotion),
                 )
                 machine.onSettled()
                 if (machine.overshootPx > 0f) {
                     overshoot.snapTo(0f)
                     overshoot.animateTo(
                         machine.overshootPx,
-                        spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = 300f),
+                        InkMotion.liftSpring<Float>(reduceMotion),
                     )
-                    overshoot.animateTo(0f, spring(stiffness = 300f))
+                    overshoot.animateTo(0f, InkMotion.liftSpring<Float>(reduceMotion))
                     machine.consumeOvershoot()
                 }
             }
@@ -148,9 +143,10 @@ private fun ChronoGlassBar(
     modifier: Modifier = Modifier,
 ) {
     var pressed by remember { androidx.compose.runtime.mutableStateOf(false) }
+    val reduceMotion = rememberReduceMotion()
     val pressAlpha = androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (pressed) ChronoTokens.PRESS_ALPHA else 0f,
-        animationSpec = spring(stiffness = Spring.StiffnessHigh, visibilityThreshold = 0.01f),
+        animationSpec = InkMotion.pressFadeTween(reduceMotion),
         label = "bar-press",
     )
 
@@ -187,7 +183,7 @@ private fun ChronoGlassBar(
                     ),
                 ),
         )
-        // 朱砂按压泛色 8%，120ms 回落（spring 刚度对齐微交互时长）
+        // 朱砂按压泛色 8%，120ms 微过渡（pressFadeTween，透明度不走弹簧避免一闪一闪）
         Box(
             Modifier
                 .fillMaxSize()

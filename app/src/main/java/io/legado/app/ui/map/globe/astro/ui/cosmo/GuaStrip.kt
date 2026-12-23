@@ -1,6 +1,5 @@
 package io.legado.app.ui.map.globe.astro.ui.cosmo
 
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -24,7 +23,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
-import io.legado.app.ui.card.CardTokens
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.motion.rememberReduceMotion
 import io.legado.app.ui.map.globe.GlobeTokens
 import io.legado.app.ui.map.globe.astro.cosmo.CosmoParams
 import io.legado.app.ui.map.globe.astro.cosmo.CosmoState
@@ -95,13 +95,11 @@ private fun GuaRow(
 ) {
     val interaction = rememberCosmoInteraction()
     val phase = rememberCosmoPhase(enabled = enabled, source = interaction)
+    val reduceMotion = rememberReduceMotion()
     val target = if (active) 1f else CosmoParams.ANCHOR_ALPHA_DORMANT
     val animated by animateFloatAsState(
         targetValue = target,
-        animationSpec = spring(
-            dampingRatio = CardTokens.cardSpringDamping,
-            stiffness = CardTokens.cardSpringStiffness,
-        ),
+        animationSpec = InkMotion.revealSpring<Float>(reduceMotion),
         label = "guaRowHighlight",
     )
     val highlight = if (stripStatic) target else animated

@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -64,7 +63,6 @@ import io.legado.app.ui.components.authorRowHidden
 import io.legado.app.ui.components.bookTitleSp
 import io.legado.app.ui.components.flyInScale
 import io.legado.app.ui.components.motion.InkMotion
-import io.legado.app.ui.motion.contract.springSpecFor
 import io.legado.app.ui2.shelfpage.state.ShelfSpineTokens
 import kotlinx.coroutines.delay
 
@@ -113,7 +111,7 @@ fun ShelfBookCard(
         delay(index.coerceAtMost(10) * ShelfTokens.STAGGER_MS)
         reveal.animateTo(
             targetValue = 1f,
-            animationSpec = InkMotion.revealTween(),
+            animationSpec = InkMotion.revealTween(reduceMotion = reduceMotion),
         )
     }
 
@@ -125,7 +123,7 @@ fun ShelfBookCard(
     val hoverActive = hovered || seedHovered
     val pressAlpha by animateFloatAsState(
         targetValue = if (pressed) ShelfTokens.PRESS_ALPHA else 0f,
-        animationSpec = InkMotion.pressFadeTween(),
+        animationSpec = InkMotion.pressFadeTween(reduceMotion),
         label = "shelf-card-press",
     )
 
@@ -158,35 +156,28 @@ fun ShelfBookCard(
             hoverActive -> ShelfTokens.TILT_DEG
             else -> 0f
         },
-        animationSpec = InkMotion.pressSpring(),
+        animationSpec = InkMotion.pressSpring(reduceMotion),
         label = "shelf-card-tilt-y",
     )
     val tiltX by animateFloatAsState(
         targetValue = if (pressed) -2f else parallax * 2f,
-        animationSpec = InkMotion.pressSpring(),
+        animationSpec = InkMotion.pressSpring(reduceMotion),
         label = "shelf-card-tilt-x",
     )
     // R-V-032 收口：交互缩放只走 [pressScale] 克制档（悬浮 1.02 / 按下 0.97），不做大幅压尺寸；
     // 点进满屏放大仍由 openProgress 驱动，两路倍率在 graphicsLayer 相乘叠加。
 
-    // S-10 滚动速度前倾：归一化倾角 × 最大角度；弹簧参数回 MotionSpec 单源（PANEL 档），
+    // S-10 滚动速度前倾：归一化倾角 × 最大角度；弹簧收口浮入档（InkMotion.revealSpring，与 MotionSpec PANEL 同参数），
     // reduce-motion 下目标恒 0、弹簧走瞬时档。倾角只作用于 graphicsLayer 渲染层，
     // Compose 命中测试仍按布局矩形，点哪本进哪本不跑偏（不另加位移 / 不改手势区）。
-    val scrollMotionSpec = springSpecFor("PANEL", reduceMotion)
     val scrollTiltXDeg by animateFloatAsState(
         targetValue = if (reduceMotion) 0f else scrollTiltX * ShelfTokens.SCROLL_TILT_MAX_DEG,
-        animationSpec = spring(
-            dampingRatio = scrollMotionSpec.dampingRatio,
-            stiffness = scrollMotionSpec.stiffness,
-        ),
+        animationSpec = InkMotion.revealSpring<Float>(reduceMotion),
         label = "shelf-card-scroll-tilt-x",
     )
     val scrollTiltYDeg by animateFloatAsState(
         targetValue = if (reduceMotion) 0f else scrollTiltY * ShelfTokens.SCROLL_TILT_MAX_DEG,
-        animationSpec = spring(
-            dampingRatio = scrollMotionSpec.dampingRatio,
-            stiffness = scrollMotionSpec.stiffness,
-        ),
+        animationSpec = InkMotion.revealSpring<Float>(reduceMotion),
         label = "shelf-card-scroll-tilt-y",
     )
 

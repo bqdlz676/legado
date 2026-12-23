@@ -27,6 +27,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.HapticCue
+import io.legado.app.ui.components.rememberHapticCueDispatcher
 import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
@@ -97,10 +99,15 @@ fun InfoRow(
     onToggle: (() -> Unit)? = null,
     onSwitch: (() -> Unit)? = null,
 ) {
+    // J-7 通用触感：图文行轻击档。
+    val hapticCue = rememberHapticCueDispatcher()
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onRow)
+            .clickable(onClick = {
+                hapticCue(HapticCue.TAP)
+                onRow()
+            })
             // J-11 合并后代：行内信息图不单独播报，整行由标题 / 副标题统一朗读。
             .semantics(mergeDescendants = true) {}
             .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -164,6 +171,7 @@ fun InfoRow(
                                         fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
                                     ),
                                     maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         }
@@ -285,11 +293,16 @@ private fun LeadingIcon(painter: Painter?) {
 
 @Composable
 private fun LeadingSwitch(checked: Boolean, onSwitch: () -> Unit) {
+    // J-7 通用触感：尾部开关勾选档。
+    val hapticCue = rememberHapticCueDispatcher()
     Box(
         modifier = Modifier
             .width(38.dp)
             .height(22.dp)
-            .clickable(onClick = onSwitch)
+            .clickable(onClick = {
+                hapticCue(HapticCue.CHECK)
+                onSwitch()
+            })
             .background(
                 if (checked) ComponentTokens.brandGold else ComponentTokens.bgSurface,
                 androidx.compose.foundation.shape.CircleShape,
@@ -307,6 +320,8 @@ private fun LeadingSwitch(checked: Boolean, onSwitch: () -> Unit) {
 
 @Composable
 private fun ActionSlot(action: InfoAction, label: String?, onClick: () -> Unit) {
+    // J-7 通用触感：尾部动作轻击档。
+    val hapticCue = rememberHapticCueDispatcher()
     when (action) {
         InfoAction.EXPORT, InfoAction.OPEN -> {
             if (!label.isNullOrEmpty()) {
@@ -318,7 +333,10 @@ private fun ActionSlot(action: InfoAction, label: String?, onClick: () -> Unit) 
                         fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
                     ),
                     modifier = Modifier
-                        .clickable(onClick = onClick)
+                        .clickable(onClick = {
+                            hapticCue(HapticCue.TAP)
+                            onClick()
+                        })
                         .padding(horizontal = 8.dp, vertical = 6.dp),
                     maxLines = 1,
                 )
@@ -340,7 +358,10 @@ private fun ActionSlot(action: InfoAction, label: String?, onClick: () -> Unit) 
                 tint = ComponentTokens.textSecondary,
                 modifier = Modifier
                     .size(32.dp)
-                    .clickable(onClick = onClick)
+                    .clickable(onClick = {
+                        hapticCue(HapticCue.TAP)
+                        onClick()
+                    })
                     .padding(6.dp),
             )
         }

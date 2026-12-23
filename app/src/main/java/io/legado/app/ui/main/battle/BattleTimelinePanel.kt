@@ -127,11 +127,12 @@ private fun TurnCard(
             card.stateLabel?.let { BattleNoteLine(it) }
         }
 
-        // 折叠行：逐方兵力前后与折损。
+        // 折叠行：逐方兵力前后落主行；折损落次行，长指标不在一行拼排（G-6 两级拆分）。
         card.sideLines.forEach { line ->
-            BattleBodyLine(
-                "${line.sideName}　兵力 ${fmt1(line.strengthBefore)}→" +
-                    "${fmt1(line.strengthAfter)}　折损 ${fmt1(line.strengthLoss)}",
+            BattleMetricRow(
+                main = "${line.sideName}　兵力 ${fmt1(line.strengthBefore)}→" +
+                    fmt1(line.strengthAfter),
+                sub = "折损 ${fmt1(line.strengthLoss)}",
             )
         }
         card.geoLines.firstOrNull()?.route?.let { route ->

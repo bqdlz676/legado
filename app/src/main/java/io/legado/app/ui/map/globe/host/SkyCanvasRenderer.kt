@@ -59,6 +59,12 @@ object SkyCanvasRenderer {
     private val fieldLayer = FieldAllocationLayer()
     private var layersLoaded = false // 分野 / 成员表只从内置 CSV 装一次，帧循环不重复解析
     private val projected = ProjectedStars()
+    // 亮星名标避让缓冲：候选下标与已落位标签矩形帧间复用，帧内 clear 回填，不在帧内 new 列表 / 数组。
+    private val nameCandidateIdx = ArrayList<Int>()
+    private val nameRectX = ArrayList<Float>()
+    private val nameRectY = ArrayList<Float>()
+    private val nameRectR = ArrayList<Float>()
+    private val nameRectB = ArrayList<Float>()
     // 异象高亮 / 脉冲：星主键 → 投影下标映射跨帧复用，帧内 clear 回填，不在帧内 new HashMap。
     private val anomalyIdIndex = HashMap<Long, Int>()
     private val anomalyRing = Path()
@@ -232,7 +238,7 @@ object SkyCanvasRenderer {
         }
         drawHotZones(canvas, sky, w, density, labelPaint)
         drawSelectedLabel(canvas, density, labelPaint)
-        drawBrightStarNames(canvas, projected, density, labelPaint)
+        drawBrightStarNames(canvas, sky, projected, density, labelPaint)
         drawAnomalyLabel(canvas, sky, density, labelPaint)
         if (sky.mode == SkyViewMode.SKY_EARTH) drawObserverNeedle(canvas, w, h, density)
     }
@@ -335,20 +341,49 @@ object SkyCanvasRenderer {
 
     /**
      * 亮星名标：未选中的亮星按星名入口补小字标注；入口未注入 / 无名字段时只画 sprite 星点，不编名。
-     * 标名数量封顶，避免一屏星名叠成墨块；名字取今名 → 星官名 → 西名首个可读字段。
+     * 星等阈值随 `skyBlend`（缩放档）连续放宽：远观只标最亮星，拉近后纳入次亮星；同屏数量封顶，
+     * 与已落位标签矩形相交则避让跳过，避免一屏星名叠成墨块。低配档（[lowPower]）只留选中星官名，
+     * 不画亮星名。名字取今名 → 星官名 → 西名首个可读字段。
      */
-    private fun drawBrightStarNames(canvas: Canvas, stars: ProjectedStars, density: Float, paint: Paint) {
+    private fun drawBrightStarNames(canvas: Canvas, sky: SkyFrame, stars: ProjectedStars, density: Float, paint: Paint) {
         val provider = nameProvider ?: return
-        if (!showNames) return
+        if (!showNames || lowPower) return
+        val blend01 = if (sky.skyBlend.isFinite()) sky.skyBlend.coerceIn(0f, 1f) else 0f
+        // 阈值：远观 [MAG_NAME_MAG_NEAR] → 拉近 [MAG_NAME_MAG_FAR]；单调放宽，无阈值跳变。
+        val magLimit = MAG_NAME_MAG_NEAR + (MAG_NAME_MAG_FAR - MAG_NAME_MAG_NEAR) * blend01
+        val limit = if (blend01 <= 0.5f) BRIGHT_NAME_LIMIT_NEAR else BRIGHT_NAME_LIMIT_FAR
         paint.textSize = SkyParams.STAR_LABEL_FONT_SP * density
         paint.color = skyArgb(GlobeTokens.textTertiary)
-        var shown = 0
+        nameCandidateIdx.clear()
         for (i in 0 until stars.count) {
-            if (shown >= BRIGHT_NAME_LIMIT) break
-            if (stars.mag[i] > BRIGHT_NAME_MAG_LIMIT) continue
-            val names = provider.nameOf(stars.id[i]) ?: continue
+            if (stars.mag[i] > magLimit) continue
+            if (provider.nameOf(stars.id[i]) == null) continue
+            nameCandidateIdx.add(i)
+        }
+        // 最亮星先落位：亮度升序排，避让优先保最亮星的标签可读。
+        nameCandidateIdx.sortWith { a, b -> stars.mag[a].compareTo(stars.mag[b]) }
+        nameRectX.clear(); nameRectY.clear(); nameRectR.clear(); nameRectB.clear()
+        var shown = 0
+        for (idx in nameCandidateIdx) {
+            if (shown >= limit) break
+            val names = provider.nameOf(stars.id[idx]) ?: continue
             val label = names.zhModern ?: names.zhXingguan ?: names.enIau ?: continue
-            canvas.drawText(label, stars.x[i] + BRIGHT_NAME_DX * density, stars.y[i] - BRIGHT_NAME_DY * density, paint)
+            val left = stars.x[idx] + BRIGHT_NAME_DX * density
+            val baseline = stars.y[idx] - BRIGHT_NAME_DY * density
+            val labelW = paint.measureText(label)
+            val top = baseline - paint.textSize * 0.8f
+            val bottom = baseline + paint.textSize * 0.2f
+            var collide = false
+            for (k in 0 until nameRectX.size) {
+                if (left < nameRectR[k] && left + labelW > nameRectX[k] &&
+                    top < nameRectB[k] && bottom > nameRectY[k]
+                ) {
+                    collide = true; break
+                }
+            }
+            if (collide) continue
+            canvas.drawText(label, left, baseline, paint)
+            nameRectX.add(left); nameRectY.add(top); nameRectR.add(left + labelW); nameRectB.add(bottom)
             shown++
         }
     }
@@ -564,10 +599,14 @@ private const val LINE_PREFIX: String = "行"
 
 // ───────────────────── 亮星名标常量 ─────────────────────
 
-/** 同屏亮星名标上限，避免一屏叠字。 */
-private const val BRIGHT_NAME_LIMIT: Int = 6
-/** 上榜星等上限（数值越小越亮）。 */
-private const val BRIGHT_NAME_MAG_LIMIT: Float = 2.5f
+/** 远观（blend≤0.5）同屏亮星名标上限，避免一屏叠字。 */
+private const val BRIGHT_NAME_LIMIT_NEAR: Int = 6
+/** 拉近（blend>0.5）同屏亮星名标上限；拉近后天区收窄，可容纳更多名标。 */
+private const val BRIGHT_NAME_LIMIT_FAR: Int = 10
+/** 远观上榜星等上限（数值越小越亮）。 */
+private const val MAG_NAME_MAG_NEAR: Float = 2.5f
+/** 拉近后放宽的上榜星等上限。 */
+private const val MAG_NAME_MAG_FAR: Float = 4.5f
 private const val BRIGHT_NAME_DX: Float = 6f
 private const val BRIGHT_NAME_DY: Float = 4f
 /** 确定性哈希 → [0,1)；种子 9173 口径，单测可复现。 */

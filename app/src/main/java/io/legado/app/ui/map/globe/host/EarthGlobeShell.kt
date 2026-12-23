@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.toArgb
 import io.legado.app.ui.map.globe.GlobeConfig
 import io.legado.app.ui.map.globe.GlobeSpecSurface
 import io.legado.app.ui.map.globe.astro.Sun
@@ -28,23 +29,75 @@ import kotlin.math.abs
  */
 internal fun DrawScope.drawDayNightShell(
     proj: GlobeProjection, snapshot: FrameSnapshot, center: Offset, radiusPx: Float, satelliteOn: Boolean,
+    poseKey: Long,
 ) {
     val sunDir = snapshot.sunDir
     val steps = shellGridSteps(snapshot.distanceRatio, snapshot.lod)
     val cell = radiusPx * 2f / steps
+    val cellCount = steps * steps
+    // 静态帧复用：姿态 / 太阳方位 / 卫星门 / 格档任一不变，逐格着色结果整份复用，
+    // 不再每格反投影、历算日照与 fbm 取色；上屏仍逐格 drawRect，画布原语数不变。
+    val signature = dayNightSignature(poseKey, satelliteOn, steps, sunDir)
+    val cache = DayNightCache
+    if (cache.key != signature || cache.colors.size != cellCount) {
+        if (cache.colors.size < cellCount) cache.colors = IntArray(cellCount)
+        var idx = 0
+        val cullRadius = radiusPx + cell * 0.5f
+        val cullR2 = cullRadius * cullRadius
+        for (gy in 0 until steps) {
+            for (gx in 0 until steps) {
+                val px = center.x - radiusPx + cell * (gx + 0.5f)
+                val py = center.y - radiusPx + cell * (gy + 0.5f)
+                // 可见区域剔除：格心落在圆盘外（留半格余量）先记空，省掉反投影与日照采样；
+                // 余量环内仍交 unproject 按真边界判空，剔除口径与原 null 跳过一致。
+                val dx = px - center.x
+                val dy = py - center.y
+                val normal = if (dx * dx + dy * dy <= cullR2) proj.unproject(px, py) else null
+                cache.colors[idx] = if (normal == null) 0 else {
+                    val day = Sun.dayFactor(normal, sunDir)
+                    val bright = Sun.nightBrightness(day)
+                    val side = Sun.terminatorSide(normal, sunDir)
+                    // 卫星层关闭时退回海面深蓝；开启时走程序化 fbm 海陆覆盖（真实卫星纹理插口就位后替换取数）。
+                    val baseRgb = if (satelliteOn) fallbackTerrain.coverRgb(normal) else GlobeSpecSurface.OCEAN_DEEP
+                    shadeTerminator(baseRgb, bright, side, day).toArgb()
+                }
+                idx++
+            }
+        }
+        cache.key = signature
+    }
+    var idx = 0
     for (gy in 0 until steps) {
         for (gx in 0 until steps) {
+            val packed = cache.colors[idx]
+            idx++
+            if (packed == 0) continue
             val px = center.x - radiusPx + cell * (gx + 0.5f)
             val py = center.y - radiusPx + cell * (gy + 0.5f)
-            val normal = proj.unproject(px, py) ?: continue
-            val day = Sun.dayFactor(normal, sunDir)
-            val bright = Sun.nightBrightness(day)
-            val side = Sun.terminatorSide(normal, sunDir)
-            // 卫星层关闭时退回海面深蓝；开启时走程序化 fbm 海陆覆盖（真实卫星纹理插口就位后替换取数）。
-            val baseRgb = if (satelliteOn) fallbackTerrain.coverRgb(normal) else GlobeSpecSurface.OCEAN_DEEP
-            drawRect(color = shadeTerminator(baseRgb, bright, side, day), topLeft = Offset(px - cell / 2f, py - cell / 2f), size = Size(cell * 1.02f, cell * 1.02f))
+            drawRect(
+                color = Color(packed),
+                topLeft = Offset(px - cell / 2f, py - cell / 2f),
+                size = Size(cell * 1.02f, cell * 1.02f),
+            )
         }
     }
+}
+
+/** 栅格着色签名：姿态键 + 卫星门 + 格档 + 太阳方向位模式；任一变化整份缓存失效。 */
+private fun dayNightSignature(poseKey: Long, satelliteOn: Boolean, steps: Int, sunDir: Vec3): Long {
+    var sig = poseKey
+    sig = sig * 31 + satelliteOn.hashCode()
+    sig = sig * 31 + steps
+    sig = sig * 31 + sunDir.x.toRawBits()
+    sig = sig * 31 + sunDir.y.toRawBits()
+    sig = sig * 31 + sunDir.z.toRawBits()
+    return sig
+}
+
+/** 昼夜栅格着色缓存：键为姿态 / 太阳 / 档位签名；色值 0 占位表示格心在圆盘外、不画。 */
+private object DayNightCache {
+    var key: Long = 0L
+    var colors: IntArray = IntArray(0)
 }
 
 /** 球壳栅格每边单元数：距离越近 / LOD 越密，格数越多；与 LOD 档位互为备份，单档失效不退化纯色面。 */

@@ -348,6 +348,22 @@ fun GlobeScreenHost(
             )
         }
 
+        // 长按显隐星名提示：仅星空槽位（长按空白切换名称只在天上观链路生效）；与手势提示同批次自动隐去，
+        // 下移一行避让既有手势提示，不压可点签排。
+        if (showGestureHint && guideKey == MapGuidePrefStore.KEY_SKY) {
+            BasicText(
+                text = stringResource(io.legado.app.R.string.globe_long_press_name_hint),
+                style = TextStyle(
+                    color = Color(GlobeTokens.textTertiary),
+                    fontSize = 12.sp,
+                    fontFamily = InkFonts.composeFamily,
+                ),
+                modifier = Modifier
+                    .align(if (hostedInShell) Alignment.BottomStart else Alignment.TopStart)
+                    .padding(if (hostedInShell) PaddingValues(bottom = 156.dp, start = 16.dp) else PaddingValues(top = 156.dp, start = 16.dp)),
+            )
+        }
+
         // 顶栏签排与状态读数：返回 / 标题 / 星图 / 回放 / 地图 / 国学签 + 降档徽记 / 观测点 / 底图档位。
         GlobeTopBar(
             host = host,
@@ -400,12 +416,14 @@ fun GlobeScreenHost(
 
         // 场景引导浮层：首展由状态机判定；完成 / 跳过落偏好，后续不再自动弹出。
         // 文案随场景键分球面 / 星空两套；浮层不读相机姿态，不与图层开关互相牵连。
+        // 长按显隐星名说明只挂星空槽；组合层取串后传入，不在回调里内联 stringResource。
+        val longPressNameStep = stringResource(io.legado.app.R.string.globe_long_press_name_hint)
         MapGuideOverlay(
             guideKey = guideKey,
             machine = guideMachine,
             title = if (guideKey == MapGuidePrefStore.KEY_SKY) "星空导引" else "舆图导引",
             steps = if (guideKey == MapGuidePrefStore.KEY_SKY) {
-                listOf("点按星名查看星卡与所属星官。", "双指缩放浏览天区，双击切换视角落点。")
+                listOf("点按星名查看星卡与所属星官。", "双指缩放浏览天区，双击切换视角落点。", longPressNameStep)
             } else {
                 listOf("拖动旋转球面，双指缩放远近。", "点按城池查看地名标签与分野州域。")
             },

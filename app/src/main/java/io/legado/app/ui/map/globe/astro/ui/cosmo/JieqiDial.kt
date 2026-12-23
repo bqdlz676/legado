@@ -1,6 +1,5 @@
 package io.legado.app.ui.map.globe.astro.ui.cosmo
 
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -28,7 +27,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
-import io.legado.app.ui.card.CardTokens
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.motion.rememberReduceMotion
 import io.legado.app.ui.map.globe.GlobeTokens
 import io.legado.app.ui.map.globe.astro.cosmo.CosmoParams
 import io.legado.app.ui.map.globe.astro.cosmo.CosmoState
@@ -74,14 +74,12 @@ fun JieqiDial(
     val shownLon = draggedLon ?: state.solarLongitudeDeg
     val snapped = CosmoGeometry.snapToJieqi(shownLon)
     val targetDeg = CosmoGeometry.longitudeToDialDeg(shownLon)
+    val reduceMotion = rememberReduceMotion()
 
-    // 吸附回弹：复用卡片基座同一弹簧（250ms 量级），不另造动效时长档（§4.7.4）。
+    // 松手吸附回弹：拖拽跟随 / 离纸回弹走浮起档（InkMotion.liftSpring），不另造动效时长档（§4.7.4）。
     val animatedDeg by animateFloatAsState(
         targetValue = targetDeg.toFloat(),
-        animationSpec = spring(
-            dampingRatio = CardTokens.cardSpringDamping,
-            stiffness = CardTokens.cardSpringStiffness,
-        ),
+        animationSpec = InkMotion.liftSpring<Float>(reduceMotion),
         label = "jieqiDialPointer",
     )
 

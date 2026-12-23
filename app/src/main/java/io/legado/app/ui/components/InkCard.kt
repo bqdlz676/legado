@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.compat.toVisualState
@@ -51,12 +52,17 @@ fun InkCard(
     content: @Composable (() -> Unit)? = null,
 ) {
     val clickable = onClick != null
+    // J-7 通用触感：卡片轻击档；禁用 / 加载 / 空 / 离线态被手势闸拦下不触发。
+    val hapticCue = rememberHapticCueDispatcher()
     val gesture = rememberInkGesture(
         enabled = enabled && clickable,
         loading = loading,
         empty = empty,
         offline = offline,
-    ) { onClick?.invoke() }
+    ) {
+        hapticCue(HapticCue.TAP)
+        onClick?.invoke()
+    }
     val interaction = gesture.interaction
     val state = interaction.resolve()
 
@@ -117,6 +123,8 @@ fun InkCard(
                             fontFamily = InkFonts.composeTitleFamily,
                             fontWeight = ComponentTokens.weightTitle,
                         ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 if (subtitle.isNotBlank()) {
@@ -127,10 +135,12 @@ fun InkCard(
                             fontSize = ComponentTokens.fontSize13,
                             fontFamily = InkFonts.composeFamily,
                         ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 content?.invoke()
-                if (offline) {
+                InkAnimatedVisibility(visible = offline) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             Modifier
@@ -146,6 +156,8 @@ fun InkCard(
                                 fontSize = ComponentTokens.fontSize12,
                                 fontFamily = InkFonts.composeFamily,
                             ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }

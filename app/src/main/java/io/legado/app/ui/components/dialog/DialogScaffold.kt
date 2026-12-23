@@ -46,7 +46,9 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.ui2.typo.typeface.TypographyTokens
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.FrostPanel
+import io.legado.app.ui.components.HapticCue
 import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.rememberHapticCueDispatcher
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
 import io.legado.app.ui2.skin.compose.LocalSkin
@@ -171,12 +173,17 @@ fun DialogPrimaryButton(
 ) {
     // 取当前皮肤色板：金底取 gold1，禁用底回落三级墨；前景墨色随皮肤。
     val palette = LocalSkin.current.palette
+    // J-7 通用触感：主按钮轻击档；禁用态被 clickable 闸拦下不触发。
+    val hapticCue = rememberHapticCueDispatcher()
     Box(
         modifier = modifier
             .heightIn(min = 40.dp)
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
             .background(if (enabled) Color(palette.gold1) else Color(palette.textTertiary))
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(enabled = enabled, onClick = {
+                hapticCue(HapticCue.TAP)
+                onClick()
+            })
             .semantics { role = Role.Button },
         contentAlignment = Alignment.Center,
     ) {
@@ -205,12 +212,17 @@ fun DialogGhostButton(
 ) {
     // 取当前皮肤色板：发丝描边走 strokeHairline，危险文字走 accent，次文走 textSecondary。
     val palette = LocalSkin.current.palette
+    // J-7 通用触感：幽灵次按钮轻击档；禁用态被 clickable 闸拦下不触发。
+    val hapticCue = rememberHapticCueDispatcher()
     Box(
         modifier = modifier
             .heightIn(min = 40.dp)
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
             .border(ComponentTokens.borderWidth, Color(palette.strokeHairline), RoundedCornerShape(ComponentTokens.buttonRadius))
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(enabled = enabled, onClick = {
+                hapticCue(HapticCue.TAP)
+                onClick()
+            })
             .semantics { role = Role.Button },
         contentAlignment = Alignment.Center,
     ) {
@@ -237,11 +249,16 @@ fun DialogIconButton(
 ) {
     // 取当前皮肤色板：glyph 墨色走 textSecondary。
     val palette = LocalSkin.current.palette
+    // J-7 通用触感：字形按钮轻击档；禁用态被 clickable 闸拦下不触发。
+    val hapticCue = rememberHapticCueDispatcher()
     Box(
         modifier = modifier
             .size(48.dp)
             .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(enabled = enabled, onClick = {
+                hapticCue(HapticCue.TAP)
+                onClick()
+            })
             // H-10：图标按钮挂按钮角色 + 读屏名称，避免只念「按钮」而不知动作。
             .semantics {
                 role = Role.Button
@@ -271,11 +288,16 @@ fun DialogRadioOption(
 ) {
     // 取当前皮肤色板：选中填 gold1，未选绢帛浮起面，描边 strokeHairline，内芯纸白底。
     val palette = LocalSkin.current.palette
+    // J-7 通用触感：单选勾选档；禁用态被 clickable 闸拦下不触发。
+    val hapticCue = rememberHapticCueDispatcher()
     Row(
         modifier = modifier
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(enabled = enabled, onClick = {
+                hapticCue(HapticCue.CHECK)
+                onClick()
+            })
             .semantics {
                 role = Role.RadioButton
                 this.selected = selected
@@ -324,11 +346,16 @@ fun DialogCheckRow(
 ) {
     // 取当前皮肤色板：选中填 gold1，未选绢帛浮起面，描边 strokeHairline，对勾墨色 textPrimary。
     val palette = LocalSkin.current.palette
+    // J-7 通用触感：勾选档；禁用态被 clickable 闸拦下不触发。
+    val hapticCue = rememberHapticCueDispatcher()
     Row(
         modifier = modifier
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
-            .clickable(enabled = enabled) { onCheckedChange(!checked) }
+            .clickable(enabled = enabled) {
+                hapticCue(HapticCue.CHECK)
+                onCheckedChange(!checked)
+            }
             .semantics {
                 role = Role.Checkbox
                 this.selected = checked

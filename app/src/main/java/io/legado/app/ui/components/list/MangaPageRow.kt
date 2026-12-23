@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bumptech.glide.load.resource.bitmap.BitmapTransformation
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.HapticCue
+import io.legado.app.ui.components.rememberHapticCueDispatcher
 import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
@@ -222,6 +224,8 @@ private fun LoadingOverlay(progress: Int) {
 /** 失败覆盖层：可点重试；点击先本地重新请求（nonce 自增），再回调宿主。 */
 @Composable
 private fun RetryOverlay(onClick: () -> Unit) {
+    // J-7 通用触感：重试入口轻击档。
+    val hapticCue = rememberHapticCueDispatcher()
     BasicText(
         text = "重新加载",
         style = TextStyle(
@@ -231,7 +235,10 @@ private fun RetryOverlay(onClick: () -> Unit) {
             textAlign = TextAlign.Center,
         ),
         modifier = Modifier
-            .clickable(onClick = onClick)
+            .clickable(onClick = {
+                hapticCue(HapticCue.TAP)
+                onClick()
+            })
             .padding(12.dp),
     )
 }

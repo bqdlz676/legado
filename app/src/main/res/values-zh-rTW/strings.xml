@@ -2157,4 +2157,8 @@
 <string name="title_size">標題字號</string>
 <string name="title_top_spacing">標題上邊距</string>
 <string name="upload_url_empty">上傳Url不能為空</string>
+
+<string name="globe_long_press_name_hint">長按空白顯隱星名。</string>
+<string name="replay_status_paused">已暫停</string>
+<string name="replay_status_playing">播放中</string>
 </resources>

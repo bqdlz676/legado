@@ -41,6 +41,7 @@ import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.HapticCue
+import io.legado.app.ui.components.InkAnimatedVisibility
 import io.legado.app.ui.components.InkDivider
 import io.legado.app.ui.components.InkDividerVariant
 import io.legado.app.ui.components.rememberHapticCueDispatcher
@@ -174,7 +175,7 @@ private fun ShellTabItem(
                     modifier = Modifier.size(24.dp),
                 )
                 val badgeText = ShellBadgeText.of(badgeCount)
-                if (badgeText.isNotBlank()) {
+                InkAnimatedVisibility(visible = badgeText.isNotBlank()) {
                     BadgeDot(text = badgeText, count = badgeCount)
                 }
             }
@@ -224,11 +225,12 @@ private fun BadgeDot(
     modifier: Modifier = Modifier,
 ) {
     val badgeDesc = stringResource(R.string.shell_badge_unread, count)
-    // F-3 角标几何：宽度随内容撑开（两位及以上左右留白 4dp），字号并回字号阶梯 fontSize11，不裁字。
+    // F-3 角标几何：宽度随内容撑开（两位及以上左右留白 4dp），字号并回字号阶梯 fontSize11，不裁字；
+    // J-12 大字档下高度按 16dp 下限兜底，可随 fontScale 往上长，避免角标文案被固定高度裁掉。
     Box(
         modifier = modifier
             .widthIn(min = 16.dp)
-            .height(16.dp)
+            .heightIn(min = 16.dp)
             .padding(horizontal = if (text.length > 1) 4.dp else 0.dp)
             .clip(RoundedCornerShape(ComponentTokens.pillRadius))
             .background(ComponentTokens.textAccent)
@@ -244,6 +246,8 @@ private fun BadgeDot(
                 fontSize = ComponentTokens.fontSize11,
                 fontFamily = InkFonts.composeSansFamily,
             ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

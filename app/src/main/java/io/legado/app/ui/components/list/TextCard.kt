@@ -20,6 +20,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.HapticCue
+import io.legado.app.ui.components.rememberHapticCueDispatcher
 import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
@@ -43,11 +45,16 @@ fun TextCard(
     accentBar: Color? = null,
     onRow: () -> Unit = {},
 ) {
+    // J-7 通用触感：文本卡轻击档。
+    val hapticCue = rememberHapticCueDispatcher()
     Row(
         modifier = modifier
             .fillMaxWidth()
             .background(ComponentTokens.bgSurface, RoundedCornerShape(ComponentTokens.cardRadius))
-            .clickable(onClick = onRow)
+            .clickable(onClick = {
+                hapticCue(HapticCue.TAP)
+                onRow()
+            })
             .padding(12.dp),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
     ) {

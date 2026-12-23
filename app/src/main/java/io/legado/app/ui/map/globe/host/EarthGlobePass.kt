@@ -53,6 +53,15 @@ internal fun EarthGlobePass(
     val (w, h) = viewport
     val radiusPx = min(w, h) * 0.32f
     val proj = projOf(host, w, h)
+    // 昼夜栅格姿态签名：画幅 / 半径 / 偏航 / 俯仰逐项混入；姿态不动则整份着色缓存复用，
+    // 键为标量哈希不拼字符串（与势力色块缓存同一口径）。
+    val rotator = host.controller.scene.rotator
+    var shellPoseKey = 0x9E3779B9L
+    shellPoseKey = shellPoseKey * 31 + w.toInt()
+    shellPoseKey = shellPoseKey * 31 + h.toInt()
+    shellPoseKey = shellPoseKey * 31 + radiusPx.toInt()
+    shellPoseKey = shellPoseKey * 31 + rotator.yawDeg.toInt()
+    shellPoseKey = shellPoseKey * 31 + rotator.pitchDeg.toInt()
 
     // 绢帛暗底（墨色 token 压底 + 程序化经纬噪点），星空浮在其上。
     with(MapSilkWeave) { drawDarkSilkBase() }
@@ -86,7 +95,7 @@ internal fun EarthGlobePass(
     // 格密随距离档 / LOD 走：远距粗格保帧率，近距密格补细节；底色走程序化 fbm 海陆明暗兜底，
     // 真实 Blue Marble / landcover / 高程 PNG 插口见 [FrameSnapshot] 字段注释。
     // 卫星底图门必须继续吃快照 layerMask：关卫星退回海面深蓝底，开卫星才叠程序化海陆覆盖。
-    drawDayNightShell(proj, snapshot, center, radiusPx, snapshot.layerOn(MapLayer.SATELLITE))
+    drawDayNightShell(proj, snapshot, center, radiusPx, snapshot.layerOn(MapLayer.SATELLITE), shellPoseKey)
 
     // 季节雾幕：按预设 fog.start/end 落两圈贴壳柔晕；体积雾开关压晕透明度，色键映射到牌板色。
     // 软渲染无逐像素深度雾，这里以同心柔圈近似远景雾带；preset 为 null 时不挂雾幕，退回基线观感。
@@ -103,7 +112,6 @@ internal fun EarthGlobePass(
     // 姿态变化才重算。缓存 Path 与瞬态折线路径分属不同实例，避免复用污染。
     if (snapshot.layerOn(MapLayer.POWER)) {
         val powers = snapshot.powerLayer.powers
-        val rotator = host.controller.scene.rotator
         // 姿态签名走标量哈希（id 序列 + 画幅 / 半径 / 偏航 / 俯仰逐项混入），热路径不拼字符串；
         // 浮点位按 int 位模式取整入哈希，姿态未变即整份缓存复用。
         var powerSig = 0x9E3779B9L

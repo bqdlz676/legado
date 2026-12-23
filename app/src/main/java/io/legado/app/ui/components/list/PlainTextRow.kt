@@ -21,6 +21,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.HapticCue
+import io.legado.app.ui.components.rememberHapticCueDispatcher
 import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
@@ -63,6 +65,8 @@ fun PlainTextRow(
     onClick: () -> Unit = {},
     onTrailing: (() -> Unit)? = null,
 ) {
+    // J-7 通用触感：文本行 / 尾部槽位轻击档；空回调被 clickable 闸拦下不触发。
+    val hapticCue = rememberHapticCueDispatcher()
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -71,7 +75,10 @@ fun PlainTextRow(
                     Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                 } else {
                     Modifier
-                        .clickable(onClick = onClick)
+                        .clickable(onClick = {
+                            hapticCue(HapticCue.TAP)
+                            onClick()
+                        })
                         // J-11 合并后代：整行由标题文本统一朗读。
                         .semantics(mergeDescendants = true) {}
                         .padding(horizontal = 16.dp, vertical = 10.dp)
@@ -104,7 +111,10 @@ fun PlainTextRow(
                     colorFilter = ColorFilter.tint(ComponentTokens.textSecondary),
                     modifier = Modifier
                         .size(20.dp)
-                        .clickable(enabled = onTrailing != null) { onTrailing?.invoke() },
+                        .clickable(enabled = onTrailing != null) {
+                            hapticCue(HapticCue.TAP)
+                            onTrailing?.invoke()
+                        },
                 )
             }
         }

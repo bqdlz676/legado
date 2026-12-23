@@ -55,10 +55,12 @@ object InkMotion {
      * 为什么是 tween 不是 spring：朱砂覆盖层透明度 0→8% 是纯数值淡入，没有物理惯性可言；
      * 固定 120ms（[ComponentPalette.DURATION_MICRO]）与全站微交互档对齐，抬起回落同路径。
      * 反馈本身在按下当帧就把目标值置位，动画只负责收尾，不阻塞点击响应。
+     *
+     * @param reduceMotion 系统减少动效档：为真时时长压到 0、泛色当帧落定，不留微过渡。
      */
-    fun pressFadeTween(): TweenSpec<Float> =
+    fun pressFadeTween(reduceMotion: Boolean = false): TweenSpec<Float> =
         tween(
-            durationMillis = ComponentPalette.DURATION_MICRO,
+            durationMillis = if (reduceMotion) 0 else ComponentPalette.DURATION_MICRO,
             easing = ComponentTokens.cardEnterEasing,
         )
 
@@ -107,12 +109,13 @@ object InkMotion {
      * 回收复用都按 350ms 对齐）；弹簧无固定时长，滚动回收时容易出现半程残留。需要物理
      * 惯性的进场场景用 [revealSpring]，列表逐条浮入用本档。
      *
-     * @param delayMillis 顺位错峰延迟（ms）；reduce-motion 下调用方应传 0。
+     * @param delayMillis 顺位错峰延迟（ms）；reduce-motion 下延迟一并取消。
+     * @param reduceMotion 系统减少动效档：为真时时长与延迟压到 0，条目同帧落定。
      */
-    fun revealTween(delayMillis: Int = 0): TweenSpec<Float> =
+    fun revealTween(delayMillis: Int = 0, reduceMotion: Boolean = false): TweenSpec<Float> =
         tween(
-            durationMillis = ComponentPalette.DURATION_PAGE,
-            delayMillis = delayMillis,
+            durationMillis = if (reduceMotion) 0 else ComponentPalette.DURATION_PAGE,
+            delayMillis = if (reduceMotion) 0 else delayMillis,
             easing = ComponentTokens.cardEnterEasing,
         )
 

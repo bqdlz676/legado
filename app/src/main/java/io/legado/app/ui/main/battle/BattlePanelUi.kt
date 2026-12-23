@@ -91,15 +91,24 @@ fun BattleBodyLine(
     )
 }
 
-/** 备注行：次阶墨 12sp，依据 / 出处 / 兜底说明。 */
+/** 备注行：可读三级墨 12sp，依据 / 出处 / 兜底说明。 */
 @Composable
 fun BattleNoteLine(text: String, modifier: Modifier = Modifier) {
-    val palette = LocalSkin.current.palette
     BasicText(
         text = text,
         modifier = modifier,
-        style = TextStyle(color = Color(palette.textSecondary), fontSize = 12.sp),
+        // 12sp 辅助说明切可读三级档：主三级灰褐在纸底 / 绢帛面对比不达 3.0，浅底小字不沿用（G-2）。
+        style = TextStyle(color = ComponentTokens.textTertiaryReadable, fontSize = 12.sp),
     )
+}
+
+/** 两级指标行：主行结论（正文墨）+ 次行依据（可读三级）；长指标不在一行拼排（G-6）。 */
+@Composable
+fun BattleMetricRow(main: String, sub: String?, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        BattleBodyLine(main)
+        if (!sub.isNullOrBlank()) BattleNoteLine(sub)
+    }
 }
 
 /** 概览头块：首行为战役元数据标题，其余行为对阵 / 战报备注。 */

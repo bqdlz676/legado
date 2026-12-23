@@ -130,7 +130,7 @@ object CardTokens {
     /** 斜光带循环周期 1500ms（规格 1.5s 扫过）；适用：infiniteRepeatable 的 tween 时长，禁止 delay 硬切。 */
     const val skeletonBandPeriodMs: Int = 1500
 
-    // ─────────────────────────── 禁用态 / 弹簧 ───────────────────────────
+    // ─────────────────────────── 禁用态 ───────────────────────────
 
     /**
      * 禁用态整体透明度 30%；适用：Disabled 态整卡压淡，表达不可点。
@@ -139,11 +139,8 @@ object CardTokens {
      */
     const val disabledAlpha: Float = ComponentPalette.DISABLED_OPACITY
 
-    /** 基座状态弹簧阻尼比 0.80；适用：阴影 / 抬升在五态间切换的 spring，略欠阻尼，到位留一丝回弹。 */
-    const val cardSpringDamping: Float = 0.80f
-
-    /** 基座状态弹簧刚度 360f；适用：与阻尼比配套，整段切换落在 250ms 量级，不拖泥带水。 */
-    const val cardSpringStiffness: Float = 360f
+    // 五态间切换的弹簧参数已收口到全站具名档 [io.legado.app.ui.components.motion.InkMotion]
+    // （按压 pressSpring / 浮起 liftSpring / 浮入 revealSpring），本对象不再保留第二套阻尼刚度常数。
 
     // ─────────────────────────── 字号阶梯（切片-25 出现的全部 sp） ───────────────────────────
 

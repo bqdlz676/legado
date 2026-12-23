@@ -2164,4 +2164,8 @@
 <string name="title_size">标题字号</string>
 <string name="title_top_spacing">标题上边距</string>
 <string name="upload_url_empty">上传Url不能为空</string>
+
+<string name="globe_long_press_name_hint">长按空白显隐星名。</string>
+<string name="replay_status_paused">已暂停</string>
+<string name="replay_status_playing">播放中</string>
 </resources>

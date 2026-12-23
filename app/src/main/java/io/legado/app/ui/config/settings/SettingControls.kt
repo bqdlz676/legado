@@ -1,8 +1,6 @@
 package io.legado.app.ui.config.settings
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -52,6 +50,8 @@ import io.legado.app.R
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.motion.rememberReduceMotion
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
 import io.legado.app.ui2.skin.compose.LocalSkin
@@ -443,7 +443,7 @@ fun RowValueText(text: String?, arrow: Boolean = true) {
     }
 }
 
-/** 自绘墨触开关：描金轨道 + 纸面滑块，spring 回弹；不用 Material Switch。 */
+/** 自绘墨触开关：描金轨道 + 纸面滑块，近临界阻尼回弹；不用 Material Switch。 */
 @Composable
 fun InkSwitch(
     checked: Boolean,
@@ -454,14 +454,12 @@ fun InkSwitch(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val palette = LocalSkin.current.palette
+    val reduceMotion = rememberReduceMotion()
     val thumbOffset = remember { Animatable(if (checked) 1f else 0f) }
     LaunchedEffect(checked) {
         thumbOffset.animateTo(
             targetValue = if (checked) 1f else 0f,
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessMediumLow,
-            ),
+            animationSpec = InkMotion.pressSpring<Float>(reduceMotion),
         )
     }
     val trackColor = when {

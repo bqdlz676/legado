@@ -46,13 +46,16 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.contract.ComponentVisualState
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.motion.rememberReduceMotion
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /**
  * 【视觉面冻结（2026-11-30）】本件视觉面冻结留作对照参考，非删除；由
  * [InkHalfSheetBare] + `io.legado.app.core.host.SheetHostContract` 接替。
- * 解冻条件见 docs/冻结-未验收视觉面-2026-11-30.md。本文件逻辑一行未改，仅加本冻结标记。
+ * 解冻条件见 docs/冻结-未验收视觉面-2026-11-30.md。视觉面一行未改；2026-12-23 W7 槽77 仅按
+ * J-6 给弹起 / 遮罩 tween 与关闭弹簧补 reduce-motion 退化闸（时长压 0、弹簧走瞬时档），未动外观。
  *
  * U6 半屏 Sheet（切片-11 逐字落地，统一收口组件）。
  *
@@ -103,28 +106,39 @@ fun InkHalfSheet(
     val maskProgress = remember { Animatable(if (visible) 1f else 0f) }
     var dragOffsetPx by remember { mutableStateOf(0f) }
     val scope = rememberCoroutineScope()
+    // 减少动效档：弹起 / 遮罩 tween 与关闭弹簧一并退化近瞬时，开合当帧落定。
+    val reduceMotion = rememberReduceMotion()
 
     LaunchedEffect(visible) {
         if (visible) {
             // Sheet 弹起 250ms ease-out；遮罩独立走 200ms cubic-bezier(0.4,0,0.6,1)。
             progress.animateTo(
                 1f,
-                tween(HalfSheetAnchors.RISE_DURATION_MS, easing = ComponentTokens.sheetEasing),
+                tween(
+                    HalfSheetAnchors.RISE_DURATION_MS.takeUnless { reduceMotion } ?: 0,
+                    easing = ComponentTokens.sheetEasing,
+                ),
             )
             maskProgress.animateTo(
                 1f,
-                tween(HalfSheetAnchors.MASK_DURATION_MS, easing = ComponentTokens.maskEasing),
+                tween(
+                    HalfSheetAnchors.MASK_DURATION_MS.takeUnless { reduceMotion } ?: 0,
+                    easing = ComponentTokens.maskEasing,
+                ),
             )
         } else {
             maskProgress.animateTo(
                 0f,
-                tween(HalfSheetAnchors.MASK_DURATION_MS, easing = ComponentTokens.maskEasing),
+                tween(
+                    HalfSheetAnchors.MASK_DURATION_MS.takeUnless { reduceMotion } ?: 0,
+                    easing = ComponentTokens.maskEasing,
+                ),
             )
-            // 关闭 Sheet 走弹簧档（阻尼 / 刚度单源 [ComponentTokens.sheetSpring]）；
+            // 关闭 Sheet 走面板档弹簧（InkMotion.sheetSpring，阻尼 / 刚度单源）；
             // 弹起仍走 250ms ease-out，遮罩回亮仍 200ms maskEasing，口径不变。
             progress.animateTo(
                 0f,
-                ComponentTokens.sheetSpring(),
+                InkMotion.sheetSpring<Float>(reduceMotion),
             )
         }
     }
@@ -150,7 +164,7 @@ fun InkHalfSheet(
             onResetDrag = {
                 scope.launch {
                     val anim = Animatable(dragOffsetPx)
-                    anim.animateTo(0f, ComponentTokens.sheetSpring()) { dragOffsetPx = value }
+                    anim.animateTo(0f, InkMotion.sheetSpring<Float>(reduceMotion)) { dragOffsetPx = value }
                 }
             },
         )

@@ -2,7 +2,6 @@ package io.legado.app.ui.card
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -42,6 +41,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.motion.rememberReduceMotion
 
 /**
  * 书架页 · 书籍卡片（切片-25「一、书架页 · 书籍卡片」逐字落地）。
@@ -90,6 +91,7 @@ fun BookCard(
     var pressed by remember { mutableStateOf(false) }
     var dismissing by remember { mutableStateOf(false) }
     var dragDx by remember { mutableStateOf(0f) }
+    val reduceMotion = rememberReduceMotion()
 
     // 前倾角度：悬浮 5°、点击加深到 8°；适用：graphicsLayer.rotationX 俯仰，模拟书脊前倾立体感。
     val tiltTarget = when {
@@ -99,10 +101,7 @@ fun BookCard(
     }
     val tilt by animateFloatAsState(
         targetValue = tiltTarget,
-        animationSpec = spring(
-            dampingRatio = CardTokens.cardSpringDamping,
-            stiffness = CardTokens.cardSpringStiffness,
-        ),
+        animationSpec = InkMotion.pressSpring<Float>(reduceMotion),
         label = "bookCardTilt",
     )
 
@@ -121,7 +120,7 @@ fun BookCard(
         else -> CardState.Default
     }
 
-    // 按压 / 入场 spring：复用本卡既有 pressed 态，不另挂第二套手势；节奏沿用基座 token 弹簧。
+    // 按压 / 入场 spring：复用本卡既有 pressed 态，不另挂第二套手势；节奏收口全站具名档（按压 pressSpring / 浮入 revealSpring）。
     val pressScale = cardPressScale(pressed)
     val pressAlpha = cardPressAlpha(pressed)
     val entrance = rememberCardEntrance()

@@ -39,6 +39,14 @@ private var triOrder = IntArray(0)
 private var triDepth = DoubleArray(0)
 private var triTmp = IntArray(0)
 
+// 排序结果跨帧复用：画家算法只随相机姿态或网格变化；姿态 / 网格 / 画幅未变即跳过深度扫面与归并。
+// 与上方标量缓冲同口径：只在主线程绘制循环访问，不跨线程共享。
+private var lastTerrainMesh: SandboxTerrainMesh? = null
+private var lastTerrainPoseKey: Long = 0L
+private var lastTerrainViewportW: Float = 0f
+private var lastTerrainViewportH: Float = 0f
+private var lastTerrainMaxUp: Double = 1.0
+
 /** 瞬态 Path：帧内逐三角 reset 重建，画完即弃；不与任何跨帧缓存路径共用实例。 */
 private val terrainPath = Path()
 
@@ -74,19 +82,32 @@ fun DrawScope.drawSandboxTerrain(mesh: SandboxTerrainMesh, rig: CameraRig) {
     if (triOrder.size < tCount) {
         triOrder = IntArray(tCount); triDepth = DoubleArray(tCount)
     }
-    // 高程归一基准：扫一遍顶点取最高 up，三角按平均 up 落低 / 中 / 高带；网格平平时基准取 1 防除零。
-    var maxUp = 0.0
-    mesh.vertices.forEach { v -> if (v.up > maxUp) maxUp = v.up }
-    if (maxUp <= 0.0) maxUp = 1.0
-    for (k in 0 until tCount) {
-        val i = k * 3
-        val a = mesh.indices[i]
-        val b = mesh.indices[i + 1]
-        val c = mesh.indices[i + 2]
-        triOrder[k] = k
-        triDepth[k] = (projDepth[a] + projDepth[b] + projDepth[c]) / 3.0
+    // 姿态 / 网格 / 画幅未变时复用上一帧三角序与高程基准：投影落点仍逐帧重算（路径坐标需要），
+    // 但深度扫面与归并排序整段跳过；网格由装配层按 SandboxMeshTier 限三角预算，排序量随档收敛。
+    val poseKey = sandboxTerrainPoseKey(rig, size.width, size.height)
+    val poseUnchanged = mesh === lastTerrainMesh && poseKey == lastTerrainPoseKey &&
+        lastTerrainViewportW == size.width && lastTerrainViewportH == size.height
+    if (!poseUnchanged) {
+        // 高程归一基准：扫一遍顶点取最高 up，三角按平均 up 落低 / 中 / 高带；网格平平时基准取 1 防除零。
+        var maxUp = 0.0
+        mesh.vertices.forEach { v -> if (v.up > maxUp) maxUp = v.up }
+        if (maxUp <= 0.0) maxUp = 1.0
+        lastTerrainMaxUp = maxUp
+        for (k in 0 until tCount) {
+            val i = k * 3
+            val a = mesh.indices[i]
+            val b = mesh.indices[i + 1]
+            val c = mesh.indices[i + 2]
+            triOrder[k] = k
+            triDepth[k] = (projDepth[a] + projDepth[b] + projDepth[c]) / 3.0
+        }
+        sortTriOrder(triOrder, tCount, triDepth)
+        lastTerrainMesh = mesh
+        lastTerrainPoseKey = poseKey
+        lastTerrainViewportW = size.width
+        lastTerrainViewportH = size.height
     }
-    sortTriOrder(triOrder, tCount, triDepth)
+    val maxUp = lastTerrainMaxUp
 
     for (k in 0 until tCount) {
         val i = triOrder[k] * 3
@@ -136,6 +157,19 @@ private fun sortTriOrder(order: IntArray, count: Int, depth: DoubleArray) {
         }
         width *= 2
     }
+}
+
+/** 地形姿态签名：偏航 / 倾角 / 距离 / 平移 + 画幅位模式混入；投影输入任一变化即失效排序缓存。 */
+private fun sandboxTerrainPoseKey(rig: CameraRig, w: Float, h: Float): Long {
+    var key = 0x9E3779B9L
+    key = key * 31 + rig.yawDeg.toRawBits()
+    key = key * 31 + rig.tiltDeg.toRawBits()
+    key = key * 31 + rig.distance.toRawBits()
+    key = key * 31 + rig.panEastKm.toRawBits()
+    key = key * 31 + rig.panNorthKm.toRawBits()
+    key = key * 31 + w.toRawBits()
+    key = key * 31 + h.toRawBits()
+    return key
 }
 
 /** 三角面受光：三顶点法线 Lambert 平均 + 环境光；背光面压到环境光底，不翻成受光。 */

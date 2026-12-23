@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -118,6 +119,8 @@ fun ToolTopBar(
                 fontFamily = InkFonts.composeTitleFamily,
                 fontWeight = FontWeight.SemiBold,
             ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
         actions.forEach { action ->
@@ -133,7 +136,15 @@ fun ToolActionButton(
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
 ) {
-    val gesture = rememberInkGesture(enabled = action.enabled, onClick = action.onClick)
+    // J-7 通用触感：文字动作钮轻击档；禁用态被手势闸拦下不触发。
+    val hapticCue = rememberHapticCueDispatcher()
+    val gesture = rememberInkGesture(
+        enabled = action.enabled,
+        onClick = {
+            hapticCue(HapticCue.TAP)
+            action.onClick()
+        },
+    )
     // 形参名 contentDescription 与 SemanticsPropertyReceiver.contentDescription 同名，
     // 语义块内直接赋值会被解析到形参(val) 报 'val cannot be reassigned'；改局部别名并用 this. 指派到接收器。
     val desc = action.description ?: contentDescription
@@ -161,6 +172,8 @@ fun ToolActionButton(
                 fontSize = 14.sp,
                 fontFamily = InkFonts.composeSansFamily,
             ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -217,6 +230,8 @@ fun ToolGlyphButton(
                     fontSize = 20.sp,
                     fontFamily = InkFonts.composeFamily,
                 ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -364,16 +379,30 @@ fun ToolRow(
     onLongClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
+    // J-7 通用触感：行点按 TAP、长按 LONG_PRESS；禁用 / 空回调被手势闸拦下不触发。
+    val hapticCue = rememberHapticCueDispatcher()
     val clickModifier = if (onLongClick != null) {
         Modifier.combinedClickable(
             interactionSource = remember { MutableInteractionSource() },
             indication = null,
             enabled = enabled,
-            onClick = { onClick?.invoke() },
-            onLongClick = onLongClick,
+            onClick = {
+                hapticCue(HapticCue.TAP)
+                onClick?.invoke()
+            },
+            onLongClick = {
+                hapticCue(HapticCue.LONG_PRESS)
+                onLongClick?.invoke()
+            },
         )
     } else {
-        val gesture = rememberInkGesture(enabled = enabled && onClick != null, onClick = onClick ?: {})
+        val gesture = rememberInkGesture(
+            enabled = enabled && onClick != null,
+            onClick = {
+                hapticCue(HapticCue.TAP)
+                onClick?.invoke()
+            },
+        )
         gesture.gestureModifier
     }
     Box(

@@ -15,6 +15,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.HapticCue
+import io.legado.app.ui.components.rememberHapticCueDispatcher
 import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
@@ -38,11 +40,16 @@ fun ChipRow(
     onClick: () -> Unit = {},
     onSubmit: (() -> Unit)? = null,
 ) {
+    // J-7 通用触感：芯片轻击档。
+    val hapticCue = rememberHapticCueDispatcher()
     Box(
         modifier = modifier
             .background(ComponentTokens.bgSurface, RoundedCornerShape(ComponentTokens.buttonRadius))
             .border(1.dp, ComponentTokens.colorDivider, RoundedCornerShape(ComponentTokens.buttonRadius))
-            .clickable(onClick = onClick)
+            .clickable(onClick = {
+                hapticCue(HapticCue.TAP)
+                onClick()
+            })
             .padding(horizontal = 12.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {

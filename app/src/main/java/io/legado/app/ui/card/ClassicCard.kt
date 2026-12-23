@@ -1,7 +1,6 @@
 package io.legado.app.ui.card
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,6 +33,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.motion.rememberReduceMotion
 
 /**
  * 典籍竖卡数据模型。
@@ -70,18 +71,16 @@ fun ClassicCard(
     // 屏幕宽度取当前配置；适用：卡宽 = 屏宽 × 0.28 的分母来源，旋转 / 分屏后随配置重组。
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     val density = LocalDensity.current
+    val reduceMotion = rememberReduceMotion()
 
-    // 悬浮前倾 3°：仅 Hover 态起倾角，其余四态回正；弹簧阻尼 / 刚度沿用基座 token，与阴影抬升同曲线。
+    // 悬浮前倾 3°：仅 Hover 态起倾角，其余四态回正；离纸浮起走浮起档，带回一丝上浮惯性。
     val tilt by animateFloatAsState(
         targetValue = if (state == CardState.Hover) 3f else 0f,
-        animationSpec = spring(
-            dampingRatio = CardTokens.cardSpringDamping,
-            stiffness = CardTokens.cardSpringStiffness,
-        ),
+        animationSpec = InkMotion.liftSpring<Float>(reduceMotion),
         label = "classic-card-tilt",
     )
 
-    // 按压 / 入场 spring：按压态由宿主五态透传（Pressed），不另挂手势；节奏沿用基座 token 弹簧。
+    // 按压 / 入场 spring：按压态由宿主五态透传（Pressed），不另挂手势；节奏收口全站具名档（按压 pressSpring / 浮入 revealSpring）。
     val pressScale = cardPressScale(state == CardState.Pressed)
     val pressAlpha = cardPressAlpha(state == CardState.Pressed)
     val entrance = rememberCardEntrance()

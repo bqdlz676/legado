@@ -3,7 +3,6 @@ package io.legado.app.ui.map.globe.host
 import android.content.Context
 import android.content.Intent
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Row
@@ -27,7 +26,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
-import io.legado.app.ui.card.CardTokens
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.motion.rememberReduceMotion
+import io.legado.app.ui.map.mapOverlayCard
 import io.legado.app.ui.map.MapShellActivity
 import io.legado.app.ui.map.astro.SkyActivity
 import io.legado.app.ui.map.globe.GlobeTokens
@@ -112,8 +113,10 @@ internal fun GlobeTopBar(
             // 同一条链上给读屏名字：BasicText 不会自动报无障碍名，视障用户听到的是一片空白。
             modifier = Modifier
                 // 先占位再给高度下限：padding 写在 pointerInput 之前会把内距排除在可点区外，
-                // 所以横向间距留给 padding，纵向热区交给 heightIn（高度进了可点区）。
+                // 所以横向间距留给 padding，纵向热区交给 heightIn（高度进了可点区）；
+                // 磨砂底 / 发丝描边 / 圆角走舆图共用浮层卡规格。
                 .padding(start = 16.dp)
+                .mapOverlayCard()
                 .heightIn(min = 48.dp)
                 .semantics { contentDescription = "星图" }
                 .pointerInput(Unit) {
@@ -150,8 +153,10 @@ internal fun GlobeTopBar(
             // 同一条链上给读屏名字：BasicText 不会自动报无障碍名，视障用户听到的是一片空白。
             modifier = Modifier
                 // 先占位再给高度下限：padding 写在 pointerInput 之前会把内距排除在可点区外，
-                // 所以横向间距留给 padding，纵向热区交给 heightIn（高度进了可点区）。
+                // 所以横向间距留给 padding，纵向热区交给 heightIn（高度进了可点区）；
+                // 磨砂底 / 发丝描边 / 圆角走舆图共用浮层卡规格。
                 .padding(start = 16.dp)
+                .mapOverlayCard()
                 .heightIn(min = 48.dp)
                 .semantics { contentDescription = "战役回放" }
                 .pointerInput(Unit) {
@@ -182,6 +187,7 @@ internal fun GlobeTopBar(
             ),
             modifier = Modifier
                 .padding(start = 16.dp)
+                .mapOverlayCard()
                 .heightIn(min = 48.dp)
                 .semantics { contentDescription = context.getString(io.legado.app.R.string.globe_reset_pose) }
                 .pointerInput(Unit) {
@@ -201,8 +207,10 @@ internal fun GlobeTopBar(
             // 同一条链上给读屏名字：BasicText 不会自动报无障碍名，视障用户听到的是一片空白。
             modifier = Modifier
                 // 先占位再给高度下限：padding 写在 pointerInput 之前会把内距排除在可点区外，
-                // 所以横向间距留给 padding，纵向热区交给 heightIn（高度进了可点区）。
+                // 所以横向间距留给 padding，纵向热区交给 heightIn（高度进了可点区）；
+                // 磨砂底 / 发丝描边 / 圆角走舆图共用浮层卡规格。
                 .padding(start = 16.dp)
+                .mapOverlayCard()
                 .heightIn(min = 48.dp)
                 .semantics { contentDescription = "舆图" }
                 .pointerInput(Unit) {
@@ -210,15 +218,12 @@ internal fun GlobeTopBar(
                 },
         )
         // N-020 道相入口：顶栏新增一枚国学签（与星图 / 回放 / 地图同排；不动既有签的手势与热区）。
-        // 250ms 弹簧复用卡片基座弹簧参数（CosmoParams.SWITCH_DURATION_MS = DURATION_CARD=250，§4.7.4）；
-        // 再点回地相走 exitCosmo，快照 cosmo 归 null，图元零残留。
+        // 选中态明暗过渡走错峰浮入档（InkMotion.revealSpring）；再点回地相走 exitCosmo，快照 cosmo 归 null，图元零残留。
+        val reduceMotion = rememberReduceMotion()
         val cosmoActive = snapshot.cosmo != null
         val cosmoTabAlpha by animateFloatAsState(
             targetValue = if (cosmoActive) 1f else CosmoParams.ANCHOR_ALPHA_DORMANT,
-            animationSpec = spring(
-                dampingRatio = CardTokens.cardSpringDamping,
-                stiffness = CardTokens.cardSpringStiffness,
-            ),
+            animationSpec = InkMotion.revealSpring<Float>(reduceMotion),
             label = "cosmoTabAlpha",
         )
         BasicText(
@@ -232,8 +237,10 @@ internal fun GlobeTopBar(
             // 否则读屏只会念「国学」，用户不知道自己是在道相里还是在地相里。
             modifier = Modifier
                 // 先占位再给高度下限：padding 写在 pointerInput 之前会把内距排除在可点区外，
-                // 所以横向间距留给 padding，纵向热区交给 heightIn（高度进了可点区）。
+                // 所以横向间距留给 padding，纵向热区交给 heightIn（高度进了可点区）；
+                // 磨砂底 / 发丝描边 / 圆角走舆图共用浮层卡规格。
                 .padding(start = 16.dp)
+                .mapOverlayCard()
                 .heightIn(min = 48.dp)
                 .semantics {
                     contentDescription = if (cosmoActive) "国学·道相已开，点击回地相" else "国学·点击进道相"

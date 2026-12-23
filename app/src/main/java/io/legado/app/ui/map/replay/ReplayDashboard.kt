@@ -30,10 +30,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import io.legado.app.R
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.motion.InkMotion
@@ -49,11 +51,13 @@ import io.legado.app.ui2.skin.compose.LocalSkin
 internal fun DashboardRow(director: ReplayDirector) {
     val palette = LocalSkin.current.palette
     val campaign = director.campaign
+    val playing = director.playing
     Box(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(ComponentTokens.cardRadius))
-            .background(Color(palette.paperRaised))
+            // 暂停态 / 播放态底栏底色可辨：播放取浮起纸底，暂停压表面色（G-8 状态差）。
+            .background(if (playing) Color(palette.paperRaised) else ComponentTokens.bgSurface)
             .padding(ComponentTokens.spaceMd),
     ) {
         Column {
@@ -67,12 +71,24 @@ internal fun DashboardRow(director: ReplayDirector) {
                     ),
                 )
                 Spacer(Modifier.width(ComponentTokens.spaceLg))
-                ProgressLine(director.progress().toFloat())
+                ProgressLine(director.progress().toFloat(), dimmed = !playing)
             }
             Spacer(Modifier.height(ComponentTokens.spaceMd))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // 播放 / 暂停 / 单步：自绘文字按钮，不用 Material 图标与 ripple。
                 PlayPauseButton(director)
+                // 常驻状态文案：暂停 / 播放不只看 icon 切换（G-8）。
+                BasicText(
+                    text = stringResource(
+                        if (playing) R.string.replay_status_playing else R.string.replay_status_paused,
+                    ),
+                    style = TextStyle(
+                        color = if (playing) Color(palette.textSecondary)
+                        else ComponentTokens.textTertiaryReadable,
+                        fontSize = ComponentTokens.fontSize12,
+                        fontFamily = InkFonts.composeFamily,
+                    ),
+                )
                 Spacer(Modifier.width(ComponentTokens.spaceXl))
                 PhaseCopperDots(director)
             }
@@ -81,18 +97,21 @@ internal fun DashboardRow(director: ReplayDirector) {
 }
 
 @Composable
-internal fun ProgressLine(progress: Float) {
+internal fun ProgressLine(progress: Float, dimmed: Boolean = false) {
     val palette = LocalSkin.current.palette
+    // 暂停态进度线 / 圆点压暗一档：与播放态满幅金线拉开状态差（G-8）。
+    val lineAlpha = if (dimmed) 0.45f else 1f
+    val dotAlpha = if (dimmed) 0.45f else 1f
     Canvas(Modifier.fillMaxWidth().height(2.dp)) {
         drawLine(
-            color = Color(palette.gold3),
+            color = Color(palette.gold3).copy(alpha = lineAlpha),
             start = Offset(0f, size.height / 2),
             end = Offset(size.width, size.height / 2),
             strokeWidth = 1f,
         )
         // 朱砂圆点浮在线上方 2dp，不嵌在线上。
         drawCircle(
-            color = Color(palette.warn),
+            color = Color(palette.warn).copy(alpha = dotAlpha),
             radius = 4f,
             center = Offset(
                 size.width * progress.coerceIn(0f, 1f),
@@ -162,7 +181,10 @@ internal fun PlayPauseButton(director: ReplayDirector) {
             painter = painterResource(
                 SimControlIcons.iconFor(if (director.playing) SimControl.PAUSE else SimControl.PLAY)
             ),
-            colorFilter = ColorFilter.tint(Color(palette.gold1)),
+            // 播放态描金，暂停态压次级墨：图标与底色 / 文案一起拉开状态差（G-8）。
+            colorFilter = ColorFilter.tint(
+                if (director.playing) Color(palette.gold1) else Color(palette.textSecondary),
+            ),
             contentDescription = null,
             modifier = Modifier
                 .semantics { contentDescription = if (director.playing) "暂停回放" else "播放回放" }

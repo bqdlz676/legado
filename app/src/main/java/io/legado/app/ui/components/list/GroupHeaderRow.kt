@@ -20,6 +20,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.HapticCue
+import io.legado.app.ui.components.InkAnimatedVisibility
+import io.legado.app.ui.components.rememberHapticCueDispatcher
 import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
@@ -70,6 +73,8 @@ fun GroupHeaderRow(
     onSelect: ((Int) -> Unit)? = null,
     onExpand: (() -> Unit)? = null,
 ) {
+    // J-7 通用触感：分组头展开箭头轻击档；空回调被 clickable 闸拦下不触发。
+    val hapticCue = rememberHapticCueDispatcher()
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -111,6 +116,7 @@ fun GroupHeaderRow(
                                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
                             ),
                             maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                         Spacer(Modifier.size(6.dp))
                     }
@@ -119,13 +125,18 @@ fun GroupHeaderRow(
                         tint = ComponentTokens.textSecondary,
                         modifier = Modifier
                             .size(20.dp)
-                            .clickable(enabled = onExpand != null) { onExpand?.invoke() },
+                            .clickable(enabled = onExpand != null) {
+                                hapticCue(HapticCue.TAP)
+                                onExpand?.invoke()
+                            },
                     )
                 }
             }
         }
 
-        if (control == GroupControl.SPINNER_ARROW && expanded && chips.isNotEmpty()) {
+        InkAnimatedVisibility(
+            visible = control == GroupControl.SPINNER_ARROW && expanded && chips.isNotEmpty(),
+        ) {
             Row(
                 modifier = Modifier.padding(top = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -147,6 +158,7 @@ fun GroupHeaderRow(
                                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
                             ),
                             maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -157,6 +169,8 @@ fun GroupHeaderRow(
 
 @Composable
 private fun ActionText(label: String, onClick: () -> Unit) {
+    // J-7 通用触感：文本动作轻击档。
+    val hapticCue = rememberHapticCueDispatcher()
     BasicText(
         text = label,
         style = TextStyle(
@@ -165,7 +179,10 @@ private fun ActionText(label: String, onClick: () -> Unit) {
             fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
         ),
         modifier = Modifier
-            .clickable(onClick = onClick)
+            .clickable(onClick = {
+                hapticCue(HapticCue.TAP)
+                onClick()
+            })
             .padding(horizontal = 8.dp, vertical = 6.dp),
         maxLines = 1,
     )
@@ -173,10 +190,15 @@ private fun ActionText(label: String, onClick: () -> Unit) {
 
 @Composable
 private fun SwitchSlot(checked: Boolean, onSwitch: (() -> Unit)?) {
+    // J-7 通用触感：显隐开关勾选档；空回调被 clickable 闸拦下不触发。
+    val hapticCue = rememberHapticCueDispatcher()
     Box(
         modifier = Modifier
             .size(width = 38.dp, height = 22.dp)
-            .clickable(enabled = onSwitch != null, onClick = { onSwitch?.invoke() })
+            .clickable(enabled = onSwitch != null, onClick = {
+                hapticCue(HapticCue.CHECK)
+                onSwitch?.invoke()
+            })
             .background(
                 if (checked) ComponentTokens.brandGold else ComponentTokens.bgSurface,
                 androidx.compose.foundation.shape.CircleShape,

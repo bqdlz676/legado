@@ -35,11 +35,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -142,6 +144,18 @@ fun ChronoScreenHost(
     }
     val state = remember(year, rows, dayLink) { ChronoPresenter.build(year, rows, today, dayLink) }
 
+    // 相邻年份对照节点（G-3）：前后各推一年喂时间轴，走 core 同一换算口；公元前 / 表未覆盖 /
+    // 跨纪年回落空行，由节点兜底行承接，不造伪历史数据，越界不崩。
+    val baseYear = year ?: today.year
+    val prevRows = remember(year, retryKey) {
+        runCatching { Chronology.timelineRows(baseYear - 1) }.getOrDefault(emptyList())
+    }
+    val nextRows = remember(year, retryKey) {
+        runCatching { Chronology.timelineRows(baseYear + 1) }.getOrDefault(emptyList())
+    }
+    val prevState = remember(baseYear, prevRows) { ChronoPresenter.build(baseYear - 1, prevRows, today, null) }
+    val nextState = remember(baseYear, nextRows) { ChronoPresenter.build(baseYear + 1, nextRows, today, null) }
+
     // 今夜月相：锚定当日公历，纯推算不联网；同一天两次渲染同值（兜底口径见 [MoonPhaseCard]）。
     val moonSlot = remember(today) { resolveMoonPhase(today) }
 
@@ -157,6 +171,8 @@ fun ChronoScreenHost(
 
     ChronoScreen(
         state = state,
+        prevState = prevState,
+        nextState = nextState,
         onShiftYear = { delta ->
             year = ChronoPresenter.shiftYear(year, delta, today)
         },
@@ -172,6 +188,8 @@ fun ChronoScreenHost(
 @Composable
 fun ChronoScreen(
     state: ChronoViewState,
+    prevState: ChronoViewState? = null,
+    nextState: ChronoViewState? = null,
     onShiftYear: (Int) -> Unit,
     onBackToSky: () -> Unit = {},
     loading: Boolean = false,
@@ -263,7 +281,13 @@ fun ChronoScreen(
                     Spacer(Modifier.height(ComponentTokens.spaceLg))
 
                     ChronoTimeline(
-                        nodes = listOf(ChronoNode(state = state, selected = true)),
+                        nodes = remember(prevState, state, nextState) {
+                            buildList {
+                                prevState?.let { add(ChronoNode(state = it, selected = false)) }
+                                add(ChronoNode(state = state, selected = true))
+                                nextState?.let { add(ChronoNode(state = it, selected = false)) }
+                            }
+                        },
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -336,22 +360,53 @@ private fun HeaderBlock(
         ),
         label = "chrono-ring-alpha",
     )
+    // 环径自适应：随屏宽收口、随字号档（fontScale）微放，钳制 80dp～120dp 兜底极小屏不裁切；
+    // 不写死 120dp（G-16）。
+    val screenWidthDp = LocalConfiguration.current.screenWidthDp
+    val fontScale = LocalDensity.current.fontScale
+    val ringDp = minOf(120.dp, (screenWidthDp.dp - ComponentTokens.spaceLg * 2))
+        .times(fontScale)
+        .coerceIn(80.dp, 120.dp)
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        // 头环：1dp 细线 + 环心微光，整屏唯一一处暖金高光；读屏补动作名之外的图形描述。
+        // 头环：发丝描环 + 三层径向渐变暖辉（外辉 / 中光 / 亮芯），整屏唯一一处暖金高光；
+        // 读屏补动作名之外的图形描述。
         Canvas(
             Modifier
-                .size(120.dp)
+                .size(ringDp)
                 .semantics { contentDescription = ringDesc },
         ) {
+            val center = Offset(size.width / 2f, size.height / 2f)
+            val short = size.minDimension
+            // 外层细描环：发丝金描边，口径沿用旧版。
             drawCircle(
                 Color(palette.strokeHairline),
-                radius = size.minDimension * 0.46f,
+                radius = short * 0.46f,
                 style = Stroke(width = 1f),
             )
-            drawCircle(
-                Color(palette.glowWarm).copy(alpha = breath),
-                radius = size.minDimension * 0.30f * breath,
+            // 外层暖辉：径向渐变由暖金低透淡出到透明，半径贴描环内沿，呼吸带整体 alpha。
+            val halo = Brush.radialGradient(
+                0f to Color(palette.glowWarm).copy(alpha = 0.34f * breath),
+                1f to Color.Transparent,
+                center = center,
+                radius = short * 0.44f,
             )
+            drawCircle(brush = halo, radius = short * 0.44f)
+            // 中层暖金微光：渐变 gold1 淡出，半径随呼吸起伏。
+            val mid = Brush.radialGradient(
+                0f to Color(palette.gold1).copy(alpha = 0.22f * breath),
+                1f to Color.Transparent,
+                center = center,
+                radius = short * 0.30f * breath,
+            )
+            drawCircle(brush = mid, radius = short * 0.30f * breath)
+            // 内层亮芯：小半径高亮，三层叠出辉光层次，不发死。
+            val core = Brush.radialGradient(
+                0f to Color(palette.gold1).copy(alpha = 0.30f * breath),
+                1f to Color.Transparent,
+                center = center,
+                radius = short * 0.16f * breath,
+            )
+            drawCircle(brush = core, radius = short * 0.16f * breath)
         }
         BasicText(
             text = state.ganzhi,

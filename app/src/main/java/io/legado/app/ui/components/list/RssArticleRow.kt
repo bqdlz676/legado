@@ -25,6 +25,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.HapticCue
+import io.legado.app.ui.components.rememberHapticCueDispatcher
 import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
@@ -95,10 +97,15 @@ private fun SideImageArticle(
     modifier: Modifier,
     onRow: () -> Unit,
 ) {
+    // J-7 通用触感：RSS 文章行轻击档。
+    val hapticCue = rememberHapticCueDispatcher()
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onRow)
+            .clickable(onClick = {
+                hapticCue(HapticCue.TAP)
+                onRow()
+            })
             // J-11 合并后代：缩略图不单独播报，整行由标题 / 摘要统一朗读。
             .semantics(mergeDescendants = true) {}
             .padding(16.dp),
@@ -168,6 +175,8 @@ private fun TopImageArticle(
         variant == RssArticleVariant.TOP_IMAGE_SHORT ||
         variant == RssArticleVariant.CARD_TOP_IMAGE
 
+    // J-7 通用触感：上图下文文章行轻击档。
+    val hapticCue = rememberHapticCueDispatcher()
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -176,7 +185,10 @@ private fun TopImageArticle(
                 else androidx.compose.ui.graphics.Color.Transparent,
                 RoundedCornerShape(ComponentTokens.cardRadius),
             )
-            .clickable(onClick = onRow)
+            .clickable(onClick = {
+                hapticCue(HapticCue.TAP)
+                onRow()
+            })
             .padding(horizontal = if (bordered) 4.dp else 12.dp, vertical = 8.dp),
     ) {
         ArticleImage(

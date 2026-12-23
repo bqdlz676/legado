@@ -51,8 +51,10 @@ private fun CasualtyBlock(casualty: BattleOutlookBridge.CasualtyVerdict) {
             else -> "无史实区间"
         }
         val level = row.level?.let { "（$it）" } ?: ""
-        BattleBodyLine(
-            "${row.sideName}　推演损耗 ${fmt1(row.actualLoss)}　$range　${row.verdict}$level",
+        // 两级拆分：主行阵营 + 推演损耗；次行史实区间与判定；依据另起备注行（G-6）。
+        BattleMetricRow(
+            main = "${row.sideName}　推演损耗 ${fmt1(row.actualLoss)}",
+            sub = "$range　${row.verdict}$level",
         )
         BattleNoteLine(row.basis)
     }
@@ -78,9 +80,11 @@ private fun LedgerBlock(ledger: List<BattleOutlookBridge.CaptureEntry>) {
             false -> "未达夺城阈值"
             null -> "待定"
         }
-        BattleBodyLine(
-            "城 ${entry.cityName}　${entry.fromName ?: "无主"} → ${entry.toName ?: "无主"}" +
-                "（第 ${entry.turn} 回合）　连续占领 $held 回合 / 阈值 ${entry.threshold}　$met",
+        // 两级拆分：主行城名 + 易手 + 回合；次行连续占领 / 阈值 / 达标态；依据另起备注行（G-6）。
+        BattleMetricRow(
+            main = "城 ${entry.cityName}　${entry.fromName ?: "无主"} → ${entry.toName ?: "无主"}" +
+                "（第 ${entry.turn} 回合）",
+            sub = "连续占领 $held 回合 / 阈值 ${entry.threshold}　$met",
         )
         BattleNoteLine(entry.basis)
     }

@@ -22,6 +22,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.HapticCue
+import io.legado.app.ui.components.rememberHapticCueDispatcher
 import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
@@ -55,10 +57,15 @@ fun CoverCell(
     variant: CoverCellVariant = CoverCellVariant.COVER_BANNER,
     onRow: () -> Unit = {},
 ) {
+    // J-7 通用触感：封面格轻击档。
+    val hapticCue = rememberHapticCueDispatcher()
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onRow)
+            .clickable(onClick = {
+                hapticCue(HapticCue.TAP)
+                onRow()
+            })
             // J-11 合并后代：封面图不单独播报，整行由标题文本统一朗读。
             .semantics(mergeDescendants = true) {}
             .padding(12.dp),

@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.motion.InkMotion
@@ -62,6 +63,8 @@ fun InkActionButton(
         animationSpec = InkMotion.pressSpring(),
         label = "ink-action-button-press",
     )
+    // J-7 通用触感：动作钮轻击档；禁用态被 clickable 闸拦下不触发。
+    val hapticCue = rememberHapticCueDispatcher()
     Box(
         modifier = modifier
             .heightIn(min = 48.dp)
@@ -71,7 +74,10 @@ fun InkActionButton(
                 interactionSource = interactionSource,
                 indication = null,
                 enabled = enabled,
-                onClick = onClick,
+                onClick = {
+                    hapticCue(HapticCue.TAP)
+                    onClick()
+                },
             )
             .semantics {
                 role = Role.Button
@@ -99,6 +105,8 @@ fun InkActionButton(
                     fontSize = ComponentTokens.fontSize13,
                     fontFamily = InkFonts.composeFamily,
                 ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -122,6 +130,8 @@ fun InkTextLink(
         animationSpec = InkMotion.pressSpring(),
         label = "ink-text-link-press",
     )
+    // J-7 通用触感：文字链接轻击档；禁用态被 clickable 闸拦下不触发。
+    val hapticCue = rememberHapticCueDispatcher()
     Box(
         modifier = modifier
             .heightIn(min = 48.dp)
@@ -130,7 +140,10 @@ fun InkTextLink(
                 interactionSource = interactionSource,
                 indication = null,
                 enabled = enabled,
-                onClick = onClick,
+                onClick = {
+                    hapticCue(HapticCue.TAP)
+                    onClick()
+                },
             )
             .semantics {
                 role = Role.Button
@@ -146,6 +159,8 @@ fun InkTextLink(
                 fontSize = ComponentTokens.fontSize13,
                 fontFamily = InkFonts.composeFamily,
             ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

@@ -23,6 +23,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.HapticCue
+import io.legado.app.ui.components.rememberHapticCueDispatcher
 import io.legado.app.ui2.typo.typeface.TypographyTokens
 
 /**
@@ -116,10 +118,15 @@ private fun ListChapterRow(
     onRow: () -> Unit,
     onExpand: (() -> Unit)?,
 ) {
+    // J-7 通用触感：目录行轻击档；空回调被 clickable 闸拦下不触发。
+    val hapticCue = rememberHapticCueDispatcher()
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onRow)
+            .clickable(onClick = {
+                hapticCue(HapticCue.TAP)
+                onRow()
+            })
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -155,6 +162,7 @@ private fun ListChapterRow(
                                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
                             ),
                             maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     if (!wordCount.isNullOrEmpty()) {
@@ -166,6 +174,7 @@ private fun ListChapterRow(
                                 fontFamily = TypographyTokens.resolveFamily(TypographyTokens.LABEL),
                             ),
                             maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -187,7 +196,10 @@ private fun ListChapterRow(
                 tint = ComponentTokens.textSecondary,
                 modifier = Modifier
                     .size(18.dp)
-                    .clickable(enabled = onExpand != null) { onExpand?.invoke() },
+                    .clickable(enabled = onExpand != null) {
+                        hapticCue(HapticCue.TAP)
+                        onExpand?.invoke()
+                    },
             )
         }
     }
@@ -202,12 +214,17 @@ private fun VideoChip(
     modifier: Modifier,
     onRow: () -> Unit,
 ) {
+    // J-7 通用触感：视频章节卡轻击档。
+    val hapticCue = rememberHapticCueDispatcher()
     Box(
         modifier = modifier
             .width(width)
             .height(height)
             .background(ComponentTokens.bgSurface, RoundedCornerShape(ComponentTokens.bubbleRadius))
-            .clickable(onClick = onRow)
+            .clickable(onClick = {
+                hapticCue(HapticCue.TAP)
+                onRow()
+            })
             .padding(4.dp),
         contentAlignment = Alignment.Center,
     ) {

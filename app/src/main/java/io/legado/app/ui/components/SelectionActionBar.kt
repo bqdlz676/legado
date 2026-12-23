@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
@@ -168,6 +169,8 @@ fun <T> SelectionActionBar(
                     fontFamily = InkFonts.composeTitleFamily,
                     fontWeight = FontWeight.SemiBold,
                 ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.width(ComponentTokens.spaceXs))
             androidx.compose.foundation.text.BasicText(
@@ -177,6 +180,8 @@ fun <T> SelectionActionBar(
                     fontSize = 13.sp,
                     fontFamily = InkFonts.composeSansFamily,
                 ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.weight(1f))
             SelectAllChip(
@@ -206,7 +211,15 @@ fun <T> SelectionActionBar(
 /** 全选 / 取消全选芯片。 */
 @Composable
 private fun SelectAllChip(allSelected: Boolean, onToggle: () -> Unit) {
-    val gesture = rememberInkGesture(enabled = true, onClick = onToggle)
+    // J-7 通用触感：全选 / 取消全选是勾选档；手势闸恒放行。
+    val hapticCue = rememberHapticCueDispatcher()
+    val gesture = rememberInkGesture(
+        enabled = true,
+        onClick = {
+            hapticCue(HapticCue.CHECK)
+            onToggle()
+        },
+    )
     Box(
         modifier = Modifier
             .heightIn(min = 40.dp)
@@ -224,6 +237,8 @@ private fun SelectAllChip(allSelected: Boolean, onToggle: () -> Unit) {
                 fontSize = 13.sp,
                 fontFamily = InkFonts.composeSansFamily,
             ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -231,7 +246,15 @@ private fun SelectAllChip(allSelected: Boolean, onToggle: () -> Unit) {
 /** 反选芯片。 */
 @Composable
 private fun RevertChip(onClick: () -> Unit) {
-    val gesture = rememberInkGesture(enabled = true, onClick = onClick)
+    // J-7 通用触感：反选轻击档；手势闸恒放行。
+    val hapticCue = rememberHapticCueDispatcher()
+    val gesture = rememberInkGesture(
+        enabled = true,
+        onClick = {
+            hapticCue(HapticCue.TAP)
+            onClick()
+        },
+    )
     Box(
         modifier = Modifier
             .heightIn(min = 40.dp)
@@ -249,6 +272,8 @@ private fun RevertChip(onClick: () -> Unit) {
                 fontSize = 13.sp,
                 fontFamily = InkFonts.composeSansFamily,
             ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -256,7 +281,15 @@ private fun RevertChip(onClick: () -> Unit) {
 /** 条体主动作按钮：暖金文字，触达区 ≥ 48dp。 */
 @Composable
 private fun MainActionButton(action: SelectionAction) {
-    val gesture = rememberInkGesture(enabled = action.enabled, onClick = action.onClick)
+    // J-7 通用触感：主动作轻击档；禁用态被手势闸拦下不触发。
+    val hapticCue = rememberHapticCueDispatcher()
+    val gesture = rememberInkGesture(
+        enabled = action.enabled,
+        onClick = {
+            hapticCue(HapticCue.TAP)
+            action.onClick()
+        },
+    )
     Box(
         modifier = Modifier
             .heightIn(min = 48.dp)
@@ -274,6 +307,8 @@ private fun MainActionButton(action: SelectionAction) {
                 fontFamily = InkFonts.composeSansFamily,
                 fontWeight = FontWeight.Medium,
             ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -281,7 +316,15 @@ private fun MainActionButton(action: SelectionAction) {
 /** 次级动作芯片：R78 起遮罩绢帛浅背板上启用态前景统一深墨；禁用态压三级灰豁免档。 */
 @Composable
 private fun SelectionActionChip(action: SelectionAction) {
-    val gesture = rememberInkGesture(enabled = action.enabled, onClick = action.onClick)
+    // J-7 通用触感：次级动作轻击档；禁用态被手势闸拦下不触发。
+    val hapticCue = rememberHapticCueDispatcher()
+    val gesture = rememberInkGesture(
+        enabled = action.enabled,
+        onClick = {
+            hapticCue(HapticCue.TAP)
+            action.onClick()
+        },
+    )
     Box(
         modifier = Modifier
             .heightIn(min = 40.dp)
@@ -300,6 +343,8 @@ private fun SelectionActionChip(action: SelectionAction) {
                 fontSize = 13.sp,
                 fontFamily = InkFonts.composeSansFamily,
             ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
