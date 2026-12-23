@@ -335,6 +335,7 @@
     <string name="font_item_external">%1$s · 外部目录</string>
     <string name="font_item_private">%1$s · 应用目录</string>
     <string name="text_size">字号</string>
+    <string name="typography_text_size_note">正文字号以本面板档位为准，按 sp 口径随系统字体大小缩放；需要更大字号时拖动字号滑杆（上限 100）。</string>
     <string name="line_size">行距</string>
     <string name="paragraph_size">段距</string>
     <string name="to_top">置顶</string>

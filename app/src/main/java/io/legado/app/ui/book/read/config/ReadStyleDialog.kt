@@ -32,9 +32,9 @@ import io.legado.app.utils.postEvent
  *  - 标题位置 / 标题字号 / 标题字体 / 标题字重 / 编号分行 / 编号字号 / 标题上下边距：
  *    已由新皮 `ReadStyleConfigPanel` 标题族条目承接；
  *  - 下列旧派发方法已随新皮条目接管删除：字体选择、缩进选择、边距选择、共用布局、繁简转换、
- *    字重、字距 / 行距 / 段距滑杆旧回调；残留旧链仅保留仍被需要的两条：
- *    ① [openTipConfig]：标题 / 提示自定义颜色选择器仍走旧 TipConfigDialog（新皮未重建 Compose
- *      取色器，颜色常量通道由 HighlightController 消费）；
+ *    字重、字距 / 行距 / 段距滑杆旧回调、旧「提示」取色入口 openTipConfig；残留旧链仅保留
+ *    仍被需要的两条：
+ *    ① [applyTextSize]：旧字号滑杆回调，`textSizeExplicitlySet` 标志接线守卫钉住本方法置位口径；
  *    ② [changeBgTextConfig] / [showBgTextConfig]：背景 / 文字 / 批注预设旧链，待新皮预设半屏挂回。
  */
 class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
@@ -90,15 +90,6 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
             ReadBookConfig.textFont = path
             postEvent(EventBus.UP_CONFIG, arrayListOf(2, 5))
         }
-    }
-
-    /**
-     * 保留：旧「提示」条目，拉起 TipConfigDialog。
-     * 标题 / 提示自定义颜色（章节名颜色 / 编号颜色 / 提示颜色 / 分隔线颜色）取色链尚未在
-     * 新皮 Compose 重建，旧对话框仍是唯一可写入口；其颜色常量由 HighlightController 消费。
-     */
-    private fun openTipConfig() {
-        TipConfigDialog().show(childFragmentManager, "tipConfigDialog")
     }
 
     /** 保留：旧字号滑杆回调；`textSizeExplicitlySet` 标志接线守卫钉住本方法置位口径。 */

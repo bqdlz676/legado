@@ -40,7 +40,6 @@ import io.legado.app.databinding.DialogDownloadChoiceBinding
 import io.legado.app.help.book.BookHelp
 import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.dialogs.alert
-import io.legado.app.lib.theme.elevation
 import io.legado.app.ui.book.source.edit.BookSourceEditActivity
 import io.legado.app.ui.book.source.manage.BookSourceActivity
 import io.legado.app.ui.components.InkBottomSheet
@@ -141,9 +140,7 @@ class ChangeChapterSourceDialog() : BaseDialogFragment(R.layout.dialog_chapter_c
     }
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
-        // F-8：旧壳工具栏不刷 primaryColor 实底，透明底 + 零投影，交外层新皮半屏承接底色与圆角。
-        binding.toolBar.setBackgroundColor(android.graphics.Color.TRANSPARENT)
-        binding.toolBar.elevation = 0f
+        // F-8：工具条透明底 / 零投影已在布局 XML 收口，交外层新皮半屏承接底色、圆角与描边。
         viewModel.initData(
             arguments,
             callBack?.oldBook,
@@ -250,7 +247,7 @@ class ChangeChapterSourceDialog() : BaseDialogFragment(R.layout.dialog_chapter_c
             binding.clToc.gone()
             viewModel.clearToc()
         }
-        binding.flHideToc.elevation = requireContext().elevation
+        // F-8：目录浮层顶栏不再取旧主题 elevation 投影，层级收口到新皮半屏描边与分隔线。
         binding.btnBatchSkip.setOnClickListener {
             if (viewModel.isAutomationActive) {
                 if (viewModel.skipAutomationChapter() &&
@@ -484,8 +481,9 @@ class ChangeChapterSourceDialog() : BaseDialogFragment(R.layout.dialog_chapter_c
             return
         }
         if (searchFinishDialog != null) return
-        searchFinishDialog = context?.alert("搜索结果为空") {
-            setMessage("${searchGroup}分组搜索结果为空,是否切换到全部分组")
+        // F-15 同书源弹窗口径：标题 / 正文走既有资源键，全角逗号 + 问号占位，不再直写中文与半角逗号。
+        searchFinishDialog = context?.alert(getString(R.string.search_result_empty)) {
+            setMessage(getString(R.string.search_group_empty_confirm, searchGroup))
             noButton { event.take() }
             yesButton {
                 event.take()

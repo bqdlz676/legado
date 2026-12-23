@@ -8,7 +8,6 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageButton
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
@@ -40,16 +39,12 @@ import io.legado.app.data.entities.SearchBook
 import io.legado.app.databinding.DialogBookChangeSourceBinding
 import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.dialogs.alert
-import io.legado.app.lib.theme.elevation
-import io.legado.app.lib.theme.getPrimaryTextColor
-import io.legado.app.lib.theme.primaryColor
 import io.legado.app.ui.book.source.edit.BookSourceEditActivity
 import io.legado.app.ui.book.source.manage.BookSourceActivity
 import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui.widget.dialog.WaitDialog
 import io.legado.app.ui.widget.recycler.VerticalDivider
-import io.legado.app.utils.ColorUtils
 import io.legado.app.utils.StartActivityContract
 import io.legado.app.utils.applyTint
 import io.legado.app.utils.dpToPx
@@ -65,9 +60,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * 换源界面（旧 `dialog_book_change_source.xml` / `DialogBookChangeSourceBinding` 链已替换为 Compose
+ * 换源界面（旧 `dialog_book_change_source.xml` / `DialogBookChangeSourceBinding` 链已套 Compose
  * 壳：[InkBottomSheet] 磨砂毛玻璃 + 暖金描边 + spring 进出；列表保留件（旧适配器 / 行菜单 / 评分钮）
  * 经 AndroidView 槽位嵌入壳内，行族 XML 属 IT 批次本单不动）。
+ *
+ * F-8 壳层收口：工具条实底 / 投影 / 旧主题色板路径已随 XML 一并拆除，标题副题与返回图标取皮肤
+ * 墨色资源；不再反射 Toolbar 内部按钮刷旧主色配色。
  *
  * 业务口径逐字保留：ViewModel 初始化、搜索 / 过滤 / 分组菜单、换源结果回调解封、类型不符二次确认、
  * 目录加载等待框、空分组搜索提示、评分 / 置顶 / 置底 / 编辑 / 停用 / 删除回调原样接通；组合层不持 DAO / SP。
@@ -140,10 +138,7 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
         autoScrollCurrentSource = true
-        // F-8：旧壳工具栏不再刷 primaryColor 实底，交由外层新皮半屏承接圆角 / 描边与底色；
-        // 透明底 + 零投影，避免与 Compose 半屏的磨砂绢帛底叠出双层实底。
-        binding.toolBar.setBackgroundColor(android.graphics.Color.TRANSPARENT)
-        binding.toolBar.elevation = 0f
+        // F-8：工具条透明底 / 零投影已在布局 XML 收口，交由外层新皮半屏承接圆角 / 描边与磨砂底色。
         viewModel.initData(
             arguments,
             callBack?.oldBook,
@@ -174,10 +169,9 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
     private fun showTitle() {
         binding.toolBar.title = viewModel.name
         binding.toolBar.subtitle = viewModel.author
-        // F-8：返回图标用本地线框件，不挂 appcompat 回退素材。
+        // F-8：返回图标用本地线框件，不挂 appcompat 回退素材；图标墨色随矢量自身墨色资源。
         binding.toolBar.navigationIcon =
             getCompatDrawable(R.drawable.ic_arrow_back)
-        binding.toolBar.elevation = 0f
     }
 
     private fun initMenu() {
@@ -251,14 +245,8 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
         binding.toolBar.setNavigationOnClickListener {
             dismissAllowingStateLoss()
         }
-        kotlin.runCatching {
-            val mNavButtonViewField = Toolbar::class.java.getDeclaredField("mNavButtonView")
-            mNavButtonViewField.isAccessible = true
-            val navigationView = mNavButtonViewField.get(binding.toolBar) as ImageButton
-            val isLight = ColorUtils.isColorLight(primaryColor)
-            val textColor = requireContext().getPrimaryTextColor(isLight)
-            navigationView.setColorFilter(textColor)
-        }
+        // F-8：不再反射 Toolbar 内部按钮按旧主色明暗刷旧配色；返回图标墨色由矢量
+        // 自身的 ink_text_primary 资源承接，随深浅皮肤切换。
     }
 
     private fun initBottomBar() {

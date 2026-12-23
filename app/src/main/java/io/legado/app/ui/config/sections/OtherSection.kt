@@ -384,14 +384,14 @@ fun OtherSection(actions: SectionActions) {
                     }
                 },
                 // core 无障碍域：字号 / 行距 / 对比度 / 控件触达适配判定与建议对照（只读面板，不改既有无障碍设置）。
-                ValueRow("无障碍适配检查", stringRes(R.string.a11y_check_preview_summary)) {
+                ValueRow(stringRes(R.string.a11y_check_sheet_title), stringRes(R.string.a11y_check_preview_summary)) {
                     if (a11yPreviewExit.canOpen) {
                         a11yPreviewTarget = A11yPreviewTarget.Check
                         a11yPreviewExit.open()
                     }
                 },
                 // core 无障碍域：按场景推导的权限申请顺序 / 时机 / 理由对照（只读面板，不实际申请权限）。
-                ValueRow("权限申请计划", stringRes(R.string.permplan_preview_summary)) {
+                ValueRow(stringRes(R.string.permplan_sheet_title), stringRes(R.string.permplan_preview_summary)) {
                     if (permPlanPreviewExit.canOpen) {
                         permPlanPreviewTarget = PermPlanPreviewTarget.Plan
                         permPlanPreviewExit.open()

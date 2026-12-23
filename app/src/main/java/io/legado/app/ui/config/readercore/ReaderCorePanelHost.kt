@@ -19,8 +19,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.legado.app.BuildConfig
 import io.legado.app.R
 import io.legado.app.core.host.readprogress.ProgressStage
@@ -64,9 +62,9 @@ fun ReaderCorePanelHost(route: ReaderCorePanelRoute, onBack: () -> Unit) {
     // H-2：阅读核心对照面板展示合成 fixture（进度 / 计时 / 页眉页脚 / 翻页等），与本机真实运行态
     // 无关；正式包不外露，仅调试包内可达，Release 落点占位空态不留白页。
     if (!BuildConfig.DEBUG) {
-        Column(Modifier.fillMaxSize().padding(16.dp)) {
+        Column(Modifier.fillMaxSize().padding(ComponentTokens.spaceXl)) {
             SettingPanelTopBar(title = route.title, onBack = onBack, subtitle = route.summary)
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(ComponentTokens.spaceLg))
             InkEmptyState(
                 message = stringResource(R.string.debug_panel_only_debug),
                 compact = true,
@@ -77,13 +75,13 @@ fun ReaderCorePanelHost(route: ReaderCorePanelRoute, onBack: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(ComponentTokens.spaceXl)
             // H-4：面板内容包纵向滚动容器，周账 / 台账 / 环比清单逐条堆叠时短屏不被裁切。
             .verticalScroll(rememberScrollState()),
     ) {
         // H-1 / H-16：顶栏返回锚点 + 标题 / 副标题走组件 token 槽，不写裸字号。
         SettingPanelTopBar(title = route.title, onBack = onBack, subtitle = route.summary)
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(ComponentTokens.spaceLg))
         when (route) {
             ReaderCorePanelRoute.PROGRESS_AND_TIMER -> ProgressTimerPanel()
             ReaderCorePanelRoute.TIMER_WEEK_LEDGER -> TimerWeekLedgerPanel()
@@ -114,7 +112,7 @@ private fun ProgressTimerPanel() {
         }
     }
     StatBlock(title = stringResource(R.string.core_stat_reading_progress), stage = progress.stage().name, stats = progress.stats().snapshot())
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(ComponentTokens.spaceLg))
     StatBlock(title = stringResource(R.string.core_stat_reading_timer), stage = timer.stage().name, stats = timer.stats().snapshot())
 }
 
@@ -147,15 +145,15 @@ private fun TimerWeekLedgerPanel() {
             LedgerRow(stringResource(R.string.core_ledger_capped_gt4h), (stats["cappedCount"] ?: 0).toString())
             LedgerRow(stringResource(R.string.core_ledger_accumulated_app), formatLedgerMs(bridge.accumulatedMs()))
             LedgerRow(stringResource(R.string.core_ledger_accumulated_core), formatLedgerMs(bridge.hostAccumulatedMs()))
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(ComponentTokens.spaceMd))
             BasicText(
                 stringResource(R.string.core_ledger_basis_note),
-                style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp),
+                style = TextStyle(color = ComponentTokens.textTertiary, fontSize = ComponentTokens.fontSize13),
             )
         }
     }
-    Spacer(Modifier.height(12.dp))
-    Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+    Spacer(Modifier.height(ComponentTokens.spaceLg))
+    Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(ComponentTokens.spaceLg)) {
         InkButton(stringResource(R.string.core_button_load_demo), modifier = Modifier.weight(1f)) {
             bridge = ReadingTimerBridge(clock)
             // 20s 短段：core 丢弃，app 账全量入账。
@@ -213,15 +211,15 @@ private fun ProgressLedgerPanel() {
                 }
                 LedgerRow(stringResource(R.string.core_ledger_volume_progress, index + 1), value)
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(ComponentTokens.spaceMd))
             BasicText(
                 stringResource(R.string.core_progress_basis_note),
-                style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp),
+                style = TextStyle(color = ComponentTokens.textTertiary, fontSize = ComponentTokens.fontSize13),
             )
         }
     }
-    Spacer(Modifier.height(12.dp))
-    Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+    Spacer(Modifier.height(ComponentTokens.spaceLg))
+    Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(ComponentTokens.spaceLg)) {
         InkButton(stringResource(R.string.core_button_load_demo), modifier = Modifier.weight(1f)) {
             bridge = ReadProgressBridge()
             // 卷二缺页数（pagesPerChapter=0）：进度以 -1f 占位，卷不丢。
@@ -263,8 +261,8 @@ private fun StatReportPanel() {
         }
         view.reason?.let { LedgerRow(stringResource(R.string.core_label_note), it, accent = true) }
     }
-    Spacer(Modifier.height(12.dp))
-    Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+    Spacer(Modifier.height(ComponentTokens.spaceLg))
+    Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(ComponentTokens.spaceLg)) {
         InkButton(stringResource(R.string.core_button_load_metrics), modifier = Modifier.weight(1f)) {
             bridge = StatreportBridge()
             view = bridge.load(
@@ -299,7 +297,7 @@ private fun TemplatePanel() {
         }
     }
     StatBlock(title = stringResource(R.string.header), stage = header.stage().name, stats = header.stats().snapshot())
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(ComponentTokens.spaceLg))
     StatBlock(title = stringResource(R.string.footer), stage = footer.stage().name, stats = footer.stats().snapshot())
 }
 
@@ -351,7 +349,7 @@ private fun TypographyPanel() {
         TypeScaleBridge().apply { evaluate(baseSp = 16f, scale = 1.0f, density = 1f) }
     }
     StatBlock(title = stringResource(R.string.core_stat_line_wrap), stage = lineBridge.hostState().name, stats = lineBridge.stats().snapshot())
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(ComponentTokens.spaceLg))
     StatBlock(title = stringResource(R.string.core_stat_type_scale), stage = scaleBridge.hostState().name, stats = scaleBridge.stats().snapshot())
 }
 
@@ -359,8 +357,8 @@ private fun TypographyPanel() {
 @Composable
 private fun StatBlock(title: String, stage: String, stats: Map<String, Int>) {
     Column(Modifier.fillMaxSize()) {
-        BasicText(text = title, style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 15.sp))
-        Spacer(Modifier.height(6.dp))
+        BasicText(text = title, style = TextStyle(color = ComponentTokens.textPrimary, fontSize = ComponentTokens.fontSize15))
+        Spacer(Modifier.height(ComponentTokens.space6))
         when (stage) {
             "Empty" -> InkEmptyState(message = stringResource(R.string.core_empty_records, title), compact = true)
             "Failed" -> InkEmptyState(
@@ -372,12 +370,12 @@ private fun StatBlock(title: String, stage: String, stats: Map<String, Int>) {
                 Row {
                     BasicText(
                         text = key,
-                        style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 13.sp),
+                        style = TextStyle(color = ComponentTokens.textSecondary, fontSize = ComponentTokens.fontSize13),
                     )
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(ComponentTokens.spaceLg))
                     BasicText(
                         text = value.toString(),
-                        style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 13.sp),
+                        style = TextStyle(color = ComponentTokens.textPrimary, fontSize = ComponentTokens.fontSize13),
                     )
                 }
             }
@@ -388,13 +386,13 @@ private fun StatBlock(title: String, stage: String, stats: Map<String, Int>) {
 /** 台账面板内一行「标签 + 值」；[accent] 用于空态 / 失败原因。 */
 @Composable
 private fun LedgerRow(label: String, value: String, accent: Boolean = false) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        BasicText(label, style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp))
+    Column(Modifier.fillMaxWidth().padding(vertical = ComponentTokens.space6)) {
+        BasicText(label, style = TextStyle(color = ComponentTokens.textTertiary, fontSize = ComponentTokens.fontSize13))
         BasicText(
             value,
             style = TextStyle(
                 color = if (accent) ComponentTokens.brandCopper else ComponentTokens.textPrimary,
-                fontSize = 15.sp,
+                fontSize = ComponentTokens.fontSize15,
             ),
         )
     }

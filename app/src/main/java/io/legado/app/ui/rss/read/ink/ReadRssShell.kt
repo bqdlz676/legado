@@ -42,16 +42,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
 import com.bumptech.glide.request.RequestOptions
+import com.bumptech.glide.request.transition.DrawableCrossFadeFactory
 import io.legado.app.R
 import io.legado.app.help.glide.ImageLoader
 import io.legado.app.help.glide.OkHttpModelLoader
 import io.legado.app.ui.components.InkDivider
 import io.legado.app.ui.components.InkDividerVariant
 import io.legado.app.ui.components.InkEmptyState
+import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui.components.InkLoadingDots
 import io.legado.app.ui.components.contract.ComponentSystemParams
 import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.motion.rememberReduceMotion
 import io.legado.app.ui.rss.ink.RssErrorState
 import io.legado.app.ui.rss.ink.RssOfflineState
 import io.legado.app.ui.rss.ink.RssTopAction
@@ -106,6 +110,8 @@ fun ReadRssShell(
     emptyBody: Boolean,
     actions: List<RssTopAction>,
     progress: Int,
+    /** 阅读位置 0-100；null = 未加载 / 无滚动内容，底栏不显假数。 */
+    readProgress: Int? = null,
     fontZoomIndex: Int = 0,
     canGoPrev: Boolean = false,
     canGoNext: Boolean = false,
@@ -180,6 +186,7 @@ fun ReadRssShell(
         }
 
         ReadRssBottomBar(
+            readProgress = readProgress,
             fontZoomIndex = fontZoomIndex,
             canGoPrev = canGoPrev,
             canGoNext = canGoNext,
@@ -274,6 +281,8 @@ private fun ReadRssHeroImage(
     origin: String,
     modifier: Modifier = Modifier,
 ) {
+    // 组合层先取减少动效档；update 回调非 @Composable，不能内联读 CompositionLocal。
+    val reduceMotion = rememberReduceMotion()
     AndroidView(
         factory = { ctx ->
             AppCompatImageView(ctx).apply {
@@ -289,7 +298,15 @@ private fun ReadRssHeroImage(
             if (origin.isNotBlank() && url.isAbsUrl()) {
                 options.set(OkHttpModelLoader.sourceOriginOption, origin)
             }
-            ImageLoader.load(iv.context, url).apply(options).into(iv)
+            val request = ImageLoader.load(iv.context, url).apply(options)
+            // 减少动效档直出；常规档成图 200ms 交叉淡入（占位 → 成图）。
+            if (!reduceMotion) {
+                val fadeFactory = DrawableCrossFadeFactory.Builder(ComponentPalette.DURATION_IMAGE_FADE)
+                    .setCrossFadeEnabled(true)
+                    .build()
+                request.transition(DrawableTransitionOptions.with(fadeFactory))
+            }
+            request.into(iv)
         },
         onRelease = { iv ->
             Glide.with(iv.context).clear(iv)
@@ -326,6 +343,7 @@ private fun ReadRssProgressStrip(progress: Int) {
  */
 @Composable
 private fun ReadRssBottomBar(
+    readProgress: Int?,
     fontZoomIndex: Int,
     canGoPrev: Boolean,
     canGoNext: Boolean,
@@ -370,6 +388,20 @@ private fun ReadRssBottomBar(
         )
         Spacer(Modifier.width(8.dp))
         ReaderBarAction(label = "原文", enabled = true, onClick = onOpenOrigin)
+        // 阅读位置百分比：null（未加载 / 无滚动内容）时整块不渲染，不显假数。
+        readProgress?.let { percent ->
+            BasicText(
+                text = "$percent%",
+                style = TextStyle(
+                    fontFamily = rssBodyFamily,
+                    fontSize = rssCaptionSize,
+                    color = rssSecondary,
+                ),
+                modifier = Modifier
+                    .widthIn(min = 44.dp)
+                    .wrapContentWidth(Alignment.CenterHorizontally),
+            )
+        }
     }
 }
 

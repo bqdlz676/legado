@@ -35,7 +35,11 @@ import io.legado.app.ui.motion.contract.springSpecFor
  *    壳内不自造 stiffness / damping / tween 时长；reduce-motion 下时长归零、弹簧拉满临界阻尼；
  *  - 转场方向按槽位序号差定左右：序号前进右入左出，后退左入右出（J-4）；
  *  - 返回决策走 [ShellNavigation]：非书架回书架，书架回调 [onExit]（双击退出在宿主 Activity 判定）；
- *  - 双击书架槽回顶：[state] 判中第二击后经 [onReselectShelf] 投递到书架槽宿主（J-3）。
+ *  - 双击书架槽回顶：[state] 判中第二击后经 [onReselectShelf] 投递到书架常驻宿主（J-3）。
+ *
+ * 〔J-8 保活〕书架 Fragment 由壳层常驻容器 [ShelfFragmentPermanentHost] 挂载，挂在本外层 Box
+ * （不在 [ShellPageTransition] 的 AnimatedContent 内容层），容器不随槽位转场组合销毁；
+ * 离槽 GONE + hide，回槽 show 复用实例与视图，滚动 / 分组 / 检索态跨槽位保留。
  *
  * @param state 壳态持有（当前槽位 / 幂等切换 / 重选记账）
  * @param visibleTabs 可见槽位列表，默认三槽全显
@@ -85,6 +89,12 @@ fun MainShell(
             .background(ComponentTokens.bgPage),
     ) {
         Box(modifier = Modifier.weight(1f).statusBarsPadding()) {
+            // J-8 常驻书架容器：挂在转场层之下、外层 Box 内，不随 AnimatedContent 旧内容离场销毁；
+            // 非书架槽时 GONE + hide，Fragment 实例与视图保留，回槽 show 复用。
+            ShelfFragmentPermanentHost(
+                visible = selected == ShellTab.BOOKSHELF,
+                shelfTopSignal = shelfTopSignal,
+            )
             ShellPageTransition(
                 current = selected,
                 reduceMotion = reduceMotion,

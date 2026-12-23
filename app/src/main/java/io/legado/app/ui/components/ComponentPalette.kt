@@ -195,6 +195,9 @@ object ComponentPalette {
     /** 遮罩淡入淡出 200ms */
     const val DURATION_MASK: Int = 200
 
+    /** 成图交叉淡入 200ms（列表缩略图 / 阅读首图；减少动效档下不挂过渡、直出） */
+    const val DURATION_IMAGE_FADE: Int = 200
+
     /** Sheet 弹起 250ms（切片-15「Sheet 弹起 250ms 默认 ease-out」） */
     const val DURATION_SHEET: Int = 250
 

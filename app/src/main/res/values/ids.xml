@@ -17,4 +17,8 @@
     <item name="menu_del" type="id" />
     <item name="code_share_selection" type="id" />
 
+    <!-- 主壳书架 Fragment 常驻容器（J-8 保活）：固定 id 保证配置变更 / 恢复态时
+         FragmentManager 恢复的 Fragment 能重新挂到新容器上；随机生成 id 会在重建后断挂 -->
+    <item name="shell_shelf_container" type="id" />
+
 </resources>

@@ -161,6 +161,7 @@ fun TypographyPanel(
                 onStyleChanged()
             },
         )
+        TypoNoteRow(context.getString(R.string.typography_text_size_note))
         TypoSliderRow(
             label = context.getString(R.string.line_size), valueText = lineSpacing.toString(),
             min = TypographyRange.LINE_SPACING_MIN, max = TypographyRange.LINE_SPACING_MAX, value = lineSpacing,

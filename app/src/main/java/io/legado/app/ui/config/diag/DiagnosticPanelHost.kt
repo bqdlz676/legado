@@ -15,8 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.legado.app.BuildConfig
 import io.legado.app.R
 import io.legado.app.core.host.prefetchcalc.EstimateRule
@@ -55,9 +53,9 @@ import io.legado.app.ui.config.settings.SettingPanelTopBar
 fun DiagnosticPanelHost(route: DiagnosticPanelRoute, onBack: () -> Unit) {
     // H-2：Release 包不装配诊断对照面板；占位空态给出不可达原因，不崩、不留半屏。
     if (!BuildConfig.DEBUG) {
-        Column(Modifier.fillMaxSize().padding(16.dp)) {
+        Column(Modifier.fillMaxSize().padding(ComponentTokens.spaceXl)) {
             SettingPanelTopBar(title = route.title, onBack = onBack, subtitle = route.summary)
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(ComponentTokens.spaceLg))
             InkEmptyState(
                 message = stringResource(R.string.debug_panel_only_debug),
                 compact = true,
@@ -68,13 +66,13 @@ fun DiagnosticPanelHost(route: DiagnosticPanelRoute, onBack: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(ComponentTokens.spaceXl)
             // H-4：面板内容包纵向滚动容器，短屏 / 大字档下底部诊断块不被裁切。
             .verticalScroll(rememberScrollState()),
     ) {
         // H-1 / H-16：顶栏返回锚点 + 标题 / 副标题走组件 token 槽，不写裸字号。
         SettingPanelTopBar(title = route.title, onBack = onBack, subtitle = route.summary)
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(ComponentTokens.spaceLg))
         when (route) {
             DiagnosticPanelRoute.NETWORK_FETCH_DIAG -> NetworkFetchPanel()
             DiagnosticPanelRoute.TOOLS_DIAG -> ToolsPanel()
@@ -104,11 +102,11 @@ private fun NetworkFetchPanel() {
         PrefetchwinBridge().apply { resolve(center = 2, totalChapters = 8, direction = WinDirection.Both, nowMs = 1000L) }
     }
     DiagBlockRow(blank.diag())
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(ComponentTokens.spaceLg))
     DiagBlockRow(budget.diag())
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(ComponentTokens.spaceLg))
     DiagBlockRow(calc.diag())
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(ComponentTokens.spaceLg))
     DiagBlockRow(win.diag())
 }
 
@@ -140,15 +138,15 @@ private fun ToolsPanel() {
     }
     val volume = remember { VolumeTriStateBridge() }
     DiagBlockRow(binding.diag())
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(ComponentTokens.spaceLg))
     DiagBlockRow(bind.diag())
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(ComponentTokens.spaceLg))
     DiagBlockRow(measure.diag())
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(ComponentTokens.spaceLg))
     DiagBlockRow(fruit.diag())
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(ComponentTokens.spaceLg))
     DiagBlockRow(review.diag())
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(ComponentTokens.spaceLg))
     DiagBlockRow(volume.diag())
 }
 
@@ -159,15 +157,15 @@ private fun DiagBlockRow(block: DiagBlock) {
         Row {
             BasicText(
                 text = block.title,
-                style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 15.sp),
+                style = TextStyle(color = ComponentTokens.textPrimary, fontSize = ComponentTokens.fontSize15),
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(ComponentTokens.spaceMd))
             BasicText(
                 text = block.stage,
-                style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 13.sp),
+                style = TextStyle(color = ComponentTokens.textSecondary, fontSize = ComponentTokens.fontSize13),
             )
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(ComponentTokens.space6))
         when (block.stage) {
             "Empty" -> InkEmptyState(
                 message = stringResource(R.string.diag_empty_records, block.title),
@@ -181,18 +179,18 @@ private fun DiagBlockRow(block: DiagBlock) {
             else -> {
                 BasicText(
                     text = block.summary,
-                    style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 13.sp),
+                    style = TextStyle(color = ComponentTokens.textSecondary, fontSize = ComponentTokens.fontSize13),
                 )
                 block.stats.forEach { (key, value) ->
                     Row {
                         BasicText(
                             text = key,
-                            style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 13.sp),
+                            style = TextStyle(color = ComponentTokens.textSecondary, fontSize = ComponentTokens.fontSize13),
                         )
-                        Spacer(Modifier.width(12.dp))
+                        Spacer(Modifier.width(ComponentTokens.spaceLg))
                         BasicText(
                             text = value.toString(),
-                            style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 13.sp),
+                            style = TextStyle(color = ComponentTokens.textPrimary, fontSize = ComponentTokens.fontSize13),
                         )
                     }
                 }

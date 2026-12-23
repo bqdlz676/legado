@@ -22,8 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.legado.app.R
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.storage.Backup
@@ -65,13 +63,13 @@ fun BackupToolPanelHost(route: BackupToolRoute, onBack: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(ComponentTokens.spaceXl)
             // H-4：面板内容包纵向滚动容器，分组勾选 / 预检清单在短屏、大字档下不被裁切。
             .verticalScroll(rememberScrollState()),
     ) {
         // H-1 / H-16：顶栏返回锚点 + 标题 / 副标题走组件 token 槽，不写裸字号。
         SettingPanelTopBar(title = route.title, onBack = onBack, subtitle = route.summary)
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(ComponentTokens.spaceLg))
         when (route) {
             BackupToolRoute.SELECTOR -> ScopeSelectPanel()
             BackupToolRoute.EXPORT_RANGE -> ExportProgressPanel()
@@ -107,7 +105,7 @@ private fun ScopeSelectPanel() {
         )
     }
 
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(ComponentTokens.spaceLg))
     LedgerRow(
         stringResource(R.string.backup_selector_selected_group),
         stringResource(
@@ -129,8 +127,8 @@ private fun ScopeSelectPanel() {
         if (selection.canStart) stringResource(R.string.backup_selector_ready) else selection.reason,
     )
 
-    Spacer(Modifier.height(12.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Spacer(Modifier.height(ComponentTokens.spaceLg))
+    Row(horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceLg)) {
         InkButton(stringResource(R.string.backup_selector_select_all), modifier = Modifier.weight(1f)) { bridge.selectAll(); refresh() }
         InkButton(stringResource(R.string.backup_selector_invert), variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
             bridge.invert(); refresh()
@@ -152,21 +150,21 @@ private fun ScopeRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp),
+            .padding(vertical = ComponentTokens.space6),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            BasicText(stringResource(group.labelRes), style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 15.sp))
+            BasicText(stringResource(group.labelRes), style = TextStyle(color = ComponentTokens.textPrimary, fontSize = ComponentTokens.fontSize15))
             BasicText(
                 group.backupFiles.joinToString(", "),
-                style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 12.sp),
+                style = TextStyle(color = ComponentTokens.textTertiary, fontSize = ComponentTokens.fontSize12),
             )
         }
         Column(horizontalAlignment = Alignment.End) {
             BasicText(
                 count?.let { stringResource(R.string.backup_selector_entry_count, it) } ?: "—",
-                style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 13.sp),
+                style = TextStyle(color = ComponentTokens.textSecondary, fontSize = ComponentTokens.fontSize13),
             )
         }
         // H-17：勾选态用自绘方框 + 对勾控件表达，不再依赖 ☑/☐ 字符字形（跨字体渲染不稳）。
@@ -241,7 +239,7 @@ private fun ExportProgressPanel() {
         )
     }
 
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(ComponentTokens.spaceLg))
     when (val current = stage) {
         is ExportStage.Idle -> InkEmptyState(message = stringResource(R.string.backup_export_hint), compact = true)
         is ExportStage.Running -> LedgerRow(
@@ -263,8 +261,8 @@ private fun ExportProgressPanel() {
         is ExportStage.Failed -> LedgerRow(stringResource(R.string.backup_export_failed), current.message, accent = true)
     }
 
-    Spacer(Modifier.height(12.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Spacer(Modifier.height(ComponentTokens.spaceLg))
+    Row(horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceLg)) {
         // H-13：在途期间按钮置灰并挂加载态，结果回显前不可再次触发导出。
         InkButton(
             stringResource(R.string.backup_export_start),
@@ -318,7 +316,7 @@ private fun ImportPrecheckPanel() {
 
     val result = precheck
     if (result == null) {
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(ComponentTokens.spaceMd))
         InkEmptyState(
             message = if (inspecting) {
                 stringResource(R.string.backup_import_prechecking)
@@ -328,7 +326,7 @@ private fun ImportPrecheckPanel() {
             compact = true,
         )
     } else {
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(ComponentTokens.spaceMd))
         LedgerRow(
             stringResource(R.string.backup_import_backup_pack),
             result.header?.sourceName ?: stringResource(R.string.backup_import_local_pack),
@@ -362,8 +360,8 @@ private fun ImportPrecheckPanel() {
         if (result.corrupt.isNotEmpty()) LedgerRow(stringResource(R.string.backup_import_corrupt), result.corrupt.joinToString(", "))
     }
 
-    Spacer(Modifier.height(12.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Spacer(Modifier.height(ComponentTokens.spaceLg))
+    Row(horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceLg)) {
         InkButton(
             stringResource(R.string.backup_import_precheck),
             variant = InkButtonVariant.SECONDARY,
@@ -372,8 +370,8 @@ private fun ImportPrecheckPanel() {
             onClick = { runPrecheck() },
         )
     }
-    Spacer(Modifier.height(8.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Spacer(Modifier.height(ComponentTokens.spaceMd))
+    Row(horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceLg)) {
         InkButton(stringResource(R.string.backup_import_overwrite), enabled = result != null, onClick = { choose(ImportDecision.OVERWRITE) })
         InkButton(stringResource(R.string.backup_import_skip), variant = InkButtonVariant.SECONDARY, enabled = result != null, onClick = { choose(ImportDecision.SKIP) })
         InkButton(stringResource(R.string.backup_import_cancel), variant = InkButtonVariant.GHOST, onClick = { choose(ImportDecision.CANCEL) })
@@ -382,7 +380,7 @@ private fun ImportPrecheckPanel() {
     decision?.let { LedgerRow(stringResource(R.string.backup_import_current_decision), it.name) }
 
     fallback.failure?.let { failure ->
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(ComponentTokens.spaceLg))
         LedgerRow(stringResource(R.string.backup_import_failed), failure.reason, accent = true)
         LedgerRow(stringResource(R.string.backup_import_rollback_mark), failure.rollbackMark, accent = true)
         if (failure.rolledBack.isNotEmpty()) {
@@ -401,13 +399,13 @@ private fun candidateBackupFile(): File = File(Backup.zipFilePath)
 /** 台账面板内一行「标签 + 值」；[accent] 用于空态 / 失败原因。 */
 @Composable
 private fun LedgerRow(label: String, value: String, accent: Boolean = false) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        BasicText(label, style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp))
+    Column(Modifier.fillMaxWidth().padding(vertical = ComponentTokens.space6)) {
+        BasicText(label, style = TextStyle(color = ComponentTokens.textTertiary, fontSize = ComponentTokens.fontSize13))
         BasicText(
             value,
             style = TextStyle(
                 color = if (accent) ComponentTokens.brandCopper else ComponentTokens.textPrimary,
-                fontSize = 15.sp,
+                fontSize = ComponentTokens.fontSize15,
             ),
         )
     }

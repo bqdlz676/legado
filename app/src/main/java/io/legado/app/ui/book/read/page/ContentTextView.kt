@@ -21,8 +21,13 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityEvent
 import android.view.animation.OvershootInterpolator
 import android.widget.PopupWindow
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.accessibility.AccessibilityNodeProviderCompat
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import io.legado.app.R
@@ -147,8 +152,55 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         }
     }
 
+    /**
+     * A-16 读屏逐行语义：正文是自绘 Canvas 视图、没有子 View，TalkBack 默认只能读到宿主整页
+     * 描述。这里把当前页每行挂成虚拟节点（行序即虚拟 view id），读屏可逐行聚焦浏览；宿主
+     * 不再挂整页全文（见 PageView.setContentDescription），避免与子节点重复播报。标题行标
+     * heading；空行 / 图片行不挂节点，避免噪声。节点边界取视图屏幕坐标，滚动偏移量的精确
+     * 命中框留真机 TalkBack 复核。
+     */
+    private val readAccessibilityDelegate = object : AccessibilityDelegateCompat() {
+        private val provider = object : AccessibilityNodeProviderCompat() {
+            override fun createAccessibilityNodeInfo(
+                virtualViewId: Int,
+            ): AccessibilityNodeInfoCompat? {
+                if (virtualViewId < 0) return null
+                val line = textPage.lines.getOrNull(virtualViewId) ?: return null
+                if (line.text.isBlank()) return null
+                val node = AccessibilityNodeInfoCompat.obtain()
+                node.setClassName("android.widget.TextView")
+                node.setText(line.text)
+                node.setEnabled(true)
+                node.setHeading(line.isTitle)
+                val screenLocation = IntArray(2)
+                getLocationOnScreen(screenLocation)
+                val rect = Rect(
+                    screenLocation[0] + paddingLeft,
+                    screenLocation[1] + line.lineTop.toInt(),
+                    screenLocation[0] + width - paddingRight,
+                    screenLocation[1] + line.lineBottom.toInt(),
+                )
+                node.setBoundsInScreen(rect)
+                return node
+            }
+        }
+
+        override fun getAccessibilityNodeProvider(host: View): AccessibilityNodeProviderCompat = provider
+
+        override fun onInitializeAccessibilityNodeInfo(
+            host: View,
+            info: AccessibilityNodeInfoCompat,
+        ) {
+            super.onInitializeAccessibilityNodeInfo(host, info)
+            textPage.lines.forEachIndexed { index, line ->
+                if (line.text.isNotBlank()) info.addChild(host, index)
+            }
+        }
+    }
+
     init {
         callBack = activity as CallBack
+        ViewCompat.setAccessibilityDelegate(this, readAccessibilityDelegate)
     }
 
     /**
@@ -158,6 +210,8 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         cancelHighlightTap()
         this.textPage = textPage
         upHighlight()
+        // A-16：翻页后通知读屏重建逐行虚拟节点，否则仍播报上一页的行内容。
+        sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
         // 非滑动翻页动画需要同步重绘，不然翻页可能会出现闪烁
         if (isScroll) {
             postInvalidate()

@@ -407,9 +407,13 @@ class PageView(context: Context) : FrameLayout(context) {
 
     /**
      * 设置无障碍文本
+     *
+     * A-16：整页全文不再灌到宿主 contentDescription，逐行语义由 ContentTextView 的读屏
+     * 虚拟节点暴露；入参保留以兼容 ReadView 既有调用链，当前不再向宿主挂整页文本，避免与
+     * 子节点重复播报。章节 / 页码上下文由页眉页脚既有描述节点承担。
      */
     fun setContentDescription(content: String) {
-        binding.contentTextView.contentDescription = content
+        binding.contentTextView.contentDescription = null
     }
 
     /**

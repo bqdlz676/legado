@@ -92,6 +92,7 @@ import io.legado.app.help.webView.WebJsExtensions.Companion.nameCache
 import io.legado.app.help.webView.WebJsExtensions.Companion.nameJava
 import io.legado.app.help.webView.WebJsExtensions.Companion.nameSource
 import io.legado.app.help.webView.WebJsExtensions.Companion.nameUrl
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.isActive
@@ -149,6 +150,8 @@ class ReadRssActivity :
     // ── Compose 视图状态 ──
     private var titleState by mutableStateOf("")
     private var progressState by mutableStateOf(0)
+    // 阅读位置 0-100；null = 未加载 / 无滚动内容，底栏不显假数。
+    private var readProgress by mutableStateOf<Int?>(null)
     private var starFavorited by mutableStateOf(false)
     private var ttsPlaying by mutableStateOf(false)
     private var webViewRef by mutableStateOf<WebView?>(null)
@@ -214,6 +217,7 @@ override fun onActivityCreated(savedInstanceState: Bundle?) {
                 emptyBody = emptyBody,
                 actions = topActions(),
                 progress = progressState,
+                readProgress = readProgress,
                 fontZoomIndex = fontZoomIndex,
                 canGoPrev = neighborIndex > 0,
                 canGoNext = neighborIndex in 0 until neighborArticles.lastIndex,
@@ -284,6 +288,20 @@ override fun onActivityCreated(savedInstanceState: Bundle?) {
         }
     }
 
+    /**
+     * 滚动位置换算 0-100；内容未撑开 / 视口未测量时回 null，底栏不显假数。
+     * 占比钳制在 [0,1]，避免 WebView 内容高度与滚动像素口径漂移时越界。
+     */
+    private fun readPositionPercent(view: WebView, scrollY: Int): Int? {
+        val contentHeight = view.contentHeight
+        val viewHeight = view.height
+        if (contentHeight <= 0 || viewHeight <= 0) return null
+        val maxScroll = contentHeight - viewHeight
+        if (maxScroll <= 0) return null
+        val ratio = (scrollY.toFloat() / maxScroll).coerceIn(0f, 1f)
+        return (ratio * 100).roundToInt()
+    }
+
     private fun topActions(): List<io.legado.app.ui.rss.ink.RssTopAction> {
         val actions = mutableListOf<io.legado.app.ui.rss.ink.RssTopAction>()
         actions += io.legado.app.ui.rss.ink.RssTopAction(getString(R.string.refresh)) { actionRefresh() }
@@ -315,6 +333,10 @@ override fun onActivityCreated(savedInstanceState: Bundle?) {
             )
         )
         webViewRef = currentWebView
+        // 阅读位置监听：滚动时把可视区在正文高度中的占比回传底栏；无滚动内容 / 未加载回 null。
+        currentWebView.setOnScrollChangeListener { _, _, scrollY, _, _ ->
+            readProgress = readPositionPercent(currentWebView, scrollY)
+        }
         applyFontZoom(fontZoomIndex)
 
         viewModel.upStarMenuData.observe(this) { upStarMenu() }
@@ -381,6 +403,7 @@ override fun onActivityCreated(savedInstanceState: Bundle?) {
         errorMessage = null
         emptyBody = false
         contentReady = false
+        readProgress = null
         refreshArticleMeta()
         if (viewModel.rssSource?.singleUrl == true) {
             currentWebView.reload()
@@ -410,6 +433,7 @@ override fun onActivityCreated(savedInstanceState: Bundle?) {
         errorMessage = null
         emptyBody = false
         contentReady = false
+        readProgress = null
         setIntent(intent)
         viewModel.initData(intent)
     }
@@ -760,6 +784,7 @@ override fun onActivityCreated(savedInstanceState: Bundle?) {
 
         override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
             currentPageUrl = url
+            readProgress = null
             if (needClearHistory) {
                 needClearHistory = false
                 currentWebView.clearHistory()

@@ -163,8 +163,25 @@ private fun CycleButton(symbol: String, onClick: () -> Unit) {
 private fun progressOf(x: Float, trackWidth: Int, range: Int): Int =
     (x / trackWidth.toFloat() * range).toInt().coerceIn(0, range)
 
+/** 口径说明行：次级色小字提示，用于面板条目下方补充字号 / 缩放口径，不承接触控。 */
+@Composable
+internal fun TypoNoteRow(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    BasicText(
+        text,
+        style = rowNoteStyle,
+        modifier = modifier.fillMaxWidth().padding(horizontal = 2.dp),
+    )
+}
+
 private val rowLabelStyle: TextStyle = TextStyle(
     color = ComponentTokens.textSecondary, fontSize = 14.sp, fontFamily = InkFonts.composeFamily,
+)
+
+private val rowNoteStyle: TextStyle = TextStyle(
+    color = ComponentTokens.textSecondary, fontSize = 12.sp, fontFamily = InkFonts.composeFamily,
 )
 
 private val rowValueStyle: TextStyle = TextStyle(
