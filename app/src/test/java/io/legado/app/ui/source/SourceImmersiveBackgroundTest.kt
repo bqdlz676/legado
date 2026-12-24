@@ -79,8 +79,8 @@ class SourceImmersiveBackgroundTest {
         assertTrue(titleBar.contains("findViewById<SearchView>(R.id.search_view)?.applyTint(color)"))
         assertTrue(titleBar.contains("findViewById<TabLayout>(R.id.tab_layout)"))
         assertTrue(titleBar.contains("setTabTextColors(tabUnselectedColor, color)"))
-        assertTrue(titleBar.contains("R.color.md_light_secondary"))
-        assertTrue(titleBar.contains("R.color.md_dark_secondary"))
+        assertTrue(titleBar.contains("R.color.legacy_text_light_secondary"))
+        assertTrue(titleBar.contains("R.color.legacy_text_dark_secondary"))
         assertTrue(titleBar.contains("toolbar.menu.forEach { item ->"))
 
         val menu = projectFile("src/main/java/io/legado/app/utils/MenuExtensions.kt").readText().lines()
