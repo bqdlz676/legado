@@ -137,7 +137,7 @@ fun InkReaderShell(
     bottomSafePx: Dp = 0.dp,
     autoCollapse: Boolean = false,
     // N-022 离线兜底裁决结果：由装配层从 ReadBook / 网络单源派生后传入，壳内不另存第二份状态镜像。
-    offlineOutcome: InkOfflinePolicy.Outcome = InkOfflinePolicy.Outcome.None,
+    offlineOutcome: InkOfflinePolicy.OfflineOutcome = InkOfflinePolicy.OfflineOutcome.None,
     // 离线失败 / 无缓存态的重试入口：交控制器走既有进章通道重载本章；缺省空操作。
     onOfflineRetry: () -> Unit = {},
     // 整页空态唯一出口：由 [InkEmptySlotArbitrator] 三路互斥裁决后传入；壳层只渲染胜出的一路，

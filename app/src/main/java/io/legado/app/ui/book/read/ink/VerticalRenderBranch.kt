@@ -21,7 +21,7 @@ import io.legado.app.ui.book.read.vertical.VerticalTokens
  * - 闸口只读阅读配置 [ReadBookConfig.verticalEnabled]；持久化不在本件，回写由控制器交配置层。
  * - 支线开启时把正文段落提交 core 排版引擎 [LayoutComposer] 的竖排取向分支
  *   （LINEBREAK → JUSTIFY → ORIENT([VerticalLayout]) → PAGINATOR），产出竖排版面计划。
- * - 前置条件不满足 / 引擎分层掉线 / 版面校验不过，一律回 [Outcome.Unavailable] 并带回
+ * - 前置条件不满足 / 引擎分层掉线 / 版面校验不过，一律回 [RenderOutcome.Unavailable] 并带回
  *   用户可读提示；由控制器回退既有渲染路径。本件不直接碰 View、不向外抛异常炸阅读页。
  *
  * 〔不在本件做〕HTML 富文本、图文绕排、脚注落版（见回执「未接通项」）。
@@ -54,12 +54,12 @@ object VerticalRenderBranch {
     }
 
     /** 支线分派结果。 */
-    sealed interface Outcome {
+    sealed interface RenderOutcome {
         /** 支线可用：竖排版面计划已出，可适配上屏。 */
-        data class Ready(val plan: RenderPlan) : Outcome
+        data class Ready(val plan: RenderPlan) : RenderOutcome
 
         /** 支线不可用：回退既有路径；[hint] 为阅读设置面可读提示。 */
-        data class Unavailable(val reason: FallbackReason, val hint: String) : Outcome
+        data class Unavailable(val reason: FallbackReason, val hint: String) : RenderOutcome
     }
 
     /** 回退提示文案：竖排支线掉线时在阅读设置面展示。 */
@@ -76,7 +76,7 @@ object VerticalRenderBranch {
      * @param heightPx 版心高 px。
      * @param fontSizePx 正文字号 px（引擎格宽基准：1 格 = 1 字身）。
      * @param chapterIndex 章节序号（回传引擎分页层留痕）。
-     * @return [Outcome.Ready] 带版面计划；否则 [Outcome.Unavailable] 带回原因与提示。
+     * @return [RenderOutcome.Ready] 带版面计划；否则 [RenderOutcome.Unavailable] 带回原因与提示。
      */
     fun composeVertical(
         body: String,
@@ -84,10 +84,10 @@ object VerticalRenderBranch {
         heightPx: Int,
         fontSizePx: Float,
         chapterIndex: Int?,
-    ): Outcome {
-        if (body.isBlank()) return Outcome.Unavailable(FallbackReason.EMPTY_BODY, HINT_FALLBACK)
+    ): RenderOutcome {
+        if (body.isBlank()) return RenderOutcome.Unavailable(FallbackReason.EMPTY_BODY, HINT_FALLBACK)
         if (widthPx <= 0 || heightPx <= 0) {
-            return Outcome.Unavailable(FallbackReason.INVALID_VIEWPORT, HINT_FALLBACK)
+            return RenderOutcome.Unavailable(FallbackReason.INVALID_VIEWPORT, HINT_FALLBACK)
         }
 
         val fontSize = fontSizePx.coerceAtLeast(1f).toDouble()
@@ -112,24 +112,24 @@ object VerticalRenderBranch {
         val result = composeResult.getOrNull() ?: run {
             // 引擎抛异常不再静默吞掉：留痕堆栈便于定位，回退横排路径的兜底不变。
             AppLog.put("竖排排版引擎合成异常，回退横排路径", composeResult.exceptionOrNull())
-            return Outcome.Unavailable(FallbackReason.ENGINE_EXCEPTION, HINT_FALLBACK)
+            return RenderOutcome.Unavailable(FallbackReason.ENGINE_EXCEPTION, HINT_FALLBACK)
         }
 
         if (result.degradedAt != null) {
-            return Outcome.Unavailable(FallbackReason.ENGINE_DEGRADED, HINT_FALLBACK)
+            return RenderOutcome.Unavailable(FallbackReason.ENGINE_DEGRADED, HINT_FALLBACK)
         }
 
         val lines = result.plan.pages.flatMap { it.lines }
-        if (lines.isEmpty()) return Outcome.Unavailable(FallbackReason.EMPTY_PLAN, HINT_FALLBACK)
+        if (lines.isEmpty()) return RenderOutcome.Unavailable(FallbackReason.EMPTY_PLAN, HINT_FALLBACK)
 
         // 覆盖校验：首字起点必须为 0，末字终点对齐原文长度；任一越界即判版面不可用。
         val firstStart = lines.first().start
         val lastEnd = lines.maxOf { it.end }
         if (firstStart != 0 || lastEnd != body.length) {
-            return Outcome.Unavailable(FallbackReason.COVERAGE_MISMATCH, HINT_FALLBACK)
+            return RenderOutcome.Unavailable(FallbackReason.COVERAGE_MISMATCH, HINT_FALLBACK)
         }
 
-        return Outcome.Ready(result.plan)
+        return RenderOutcome.Ready(result.plan)
     }
 
     /**

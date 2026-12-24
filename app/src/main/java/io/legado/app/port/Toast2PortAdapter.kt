@@ -18,13 +18,9 @@ import io.legado.app.core.port.ToastRecord
  *    `Toast.makeText(this@RelationActivity, ..., Toast.LENGTH_LONG)`
  *    `app/src/main/java/io/legado/app/ui/main/RelationActivity.kt:158`
  *    `Toast.makeText(this@RelationActivity, ...)`
- *  - 既有扩展封装内的 `Toast.makeText`：
- *    `app/src/main/java/io/legado/app/utils/ToastUtils.kt:48`
- *    `toastLegacy = Toast.makeText(this, message, Toast.LENGTH_SHORT)`
- *    `app/src/main/java/io/legado/app/utils/ToastUtils.kt:70`
- *    `toastLegacy = Toast.makeText(this, message, Toast.LENGTH_LONG)`
- *  - 既有 `Toast` 构造 / 展示：`app/src/main/java/io/legado/app/utils/ToastUtils.kt:30`
- *    `toast = Toast(this)`；`:39` `toast?.show()`。
+ *  - 既有 `Toast` 构造 / 展示：`app/src/main/java/io/legado/app/utils/ToastUtils.kt:28`
+ *    `toast = Toast(this)`；`:37` `toast?.show()`。
+ *    2026-12-24 清理：legacy `Toast.makeText` 分支与 `toastLegacy` 已删，`CrashHandler` 切到 `longToastOnUi`。
  *
  * 为什么平台投递注入为 lambda：保持适配器可在纯 JVM 环境装配测试；`Toast.makeText` 的真实
  * 绑定推迟到启动接线层，lambda 内才允许调用平台 Toast。去重窗判定（500ms）与留痕记录在本类

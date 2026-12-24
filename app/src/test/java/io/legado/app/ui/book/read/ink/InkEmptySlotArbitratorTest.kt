@@ -119,7 +119,7 @@ class InkEmptySlotArbitratorTest {
             pageState = ready,
         )
         assertEquals(InkEmptySlot.Ready, slot)
-        assertFalse(retry is InkOfflinePolicy.Outcome.NoCache)
+        assertFalse(retry is InkOfflinePolicy.OfflineOutcome.NoCache)
     }
 
     @Test

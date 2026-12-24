@@ -75,7 +75,7 @@ fun ReadStatsScreen(modifier: Modifier = Modifier) {
     // null = 装配尚未完成，首帧出加载态，不阻塞组合树。LaunchedEffect(Unit) 离屏即取消，避免并发重入。
     var report by remember { mutableStateOf<ReadStatsModel.ReadStatsReport?>(null) }
     // 累计快照走 Room 记录库（书卷口径），IO 线程读；null = 尚未取到 / 查询异常，块内两项显「—」。
-    var cumulative by remember { mutableStateOf<ReadStatsCumulative.Outcome?>(null) }
+    var cumulative by remember { mutableStateOf<ReadStatsCumulative.CumulativeOutcome?>(null) }
     LaunchedEffect(Unit) {
         report = withContext(Dispatchers.IO) {
             try {
@@ -97,7 +97,7 @@ fun ReadStatsScreen(modifier: Modifier = Modifier) {
                 // 离屏取消属正常协程退出，不吞进失败态，直接重抛（与上方报告装配同口径）。
                 throw e
             } catch (e: Throwable) {
-                ReadStatsCumulative.Outcome.Failed("累计记录暂时无法读取，请稍后重试")
+                ReadStatsCumulative.CumulativeOutcome.Failed("累计记录暂时无法读取，请稍后重试")
             }
         }
     }
@@ -261,9 +261,9 @@ private fun StatsKeyNumbers(report: ReadStatsModel.ReadStatsReport) {
  *  不经过事件留痕聚合。查询未取到 / 异常时两项显「—」，不落假 0；空库出真实 0。
  *  口径注记：与下方近 7 日 / 30 日逐日图表（事件留痕窗口聚合，仅近 180 天）口径不同，不可直接相减。 */
 @Composable
-private fun StatsCumulativeBlock(outcome: ReadStatsCumulative.Outcome?) {
-    val ok = outcome as? ReadStatsCumulative.Outcome.Ok
-    val failed = outcome as? ReadStatsCumulative.Outcome.Failed
+private fun StatsCumulativeBlock(outcome: ReadStatsCumulative.CumulativeOutcome?) {
+    val ok = outcome as? ReadStatsCumulative.CumulativeOutcome.Ok
+    val failed = outcome as? ReadStatsCumulative.CumulativeOutcome.Failed
     StatsPanel {
         Row(
             horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd),

@@ -22,7 +22,7 @@ import io.legado.app.utils.createFileIfNotExist
 import io.legado.app.utils.createFolderReplace
 import io.legado.app.utils.externalCache
 import io.legado.app.utils.getFile
-import io.legado.app.utils.longToastOnUiLegacy
+import io.legado.app.utils.longToastOnUi
 import io.legado.app.utils.stackTraceStr
 import io.legado.app.utils.writeText
 import splitties.init.appCtx
@@ -89,7 +89,7 @@ class CrashHandler(val context: Context) : Thread.UncaughtExceptionHandler {
             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             cm.setPrimaryClip(ClipData.newPlainText("luowen-crash", ex.stackTraceStr))
         }
-        context.longToastOnUiLegacy("落文运行异常，堆栈已复制到剪贴板")
+        context.longToastOnUi("落文运行异常，堆栈已复制到剪贴板")
         Thread.sleep(3000)
     }
 

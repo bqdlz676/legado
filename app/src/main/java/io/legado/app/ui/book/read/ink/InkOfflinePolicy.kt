@@ -8,11 +8,11 @@ package io.legado.app.ui.book.read.ink
  * 本件是「已知这一章载入失败」之后的第二层裁决，只被失败回调调用。
  *
  * 四条裁决（覆盖所有组合，不含空结果而不提示的洞）：
- *  1. 在线且无错 → [Outcome.None]，上层不叠任何横幅；
- *  2. 在线但有错 → [Outcome.Retry]：书源临时失败，给一次重试，文案不提「网络」以免误导；
- *  3. 离线且有缓存页 → [Outcome.ReadingCache]：直接读缓存，顶部只提示「离线读缓存」，
+ *  1. 在线且无错 → [OfflineOutcome.None]，上层不叠任何横幅；
+ *  2. 在线但有错 → [OfflineOutcome.Retry]：书源临时失败，给一次重试，文案不提「网络」以免误导；
+ *  3. 离线且有缓存页 → [OfflineOutcome.ReadingCache]：直接读缓存，顶部只提示「离线读缓存」，
  *     不给重试按钮（点了也没用，用户会以为坏了）；
- *  4. 离线且无缓存 → [Outcome.NoCache]：整页两行 + 重试入口，恢复网络后可续读。
+ *  4. 离线且无缓存 → [OfflineOutcome.NoCache]：整页两行 + 重试入口，恢复网络后可续读。
  *
  * 为什么不把「离线」做成禁用态、把正文藏掉：已缓存的章在断网时完全可以读，
  * 藏掉等于用户花钱下的书白下——这是「降级不许砍功能」的直接落点。
@@ -27,18 +27,18 @@ object InkOfflinePolicy {
     const val DETAIL_NO_CACHE = "现在没有网络，本章也没下载过；联网后回到本章即可续读"
 
     /** 兜底裁决结果。 */
-    sealed interface Outcome {
+    sealed interface OfflineOutcome {
         /** 无需提示。 */
-        data object None : Outcome
+        data object None : OfflineOutcome
 
         /** 顶部横幅 + 重试入口（在线失败）。 */
-        data object Retry : Outcome
+        data object Retry : OfflineOutcome
 
         /** 顶部横幅，转读缓存，不给重试（离线有缓存）。 */
-        data class ReadingCache(val cachedPageCount: Int) : Outcome
+        data class ReadingCache(val cachedPageCount: Int) : OfflineOutcome
 
         /** 整页空态 + 重试（离线无缓存）。 */
-        data object NoCache : Outcome
+        data object NoCache : OfflineOutcome
     }
 
     /**
@@ -46,28 +46,28 @@ object InkOfflinePolicy {
      * @param cachedPageCount 本章已缓存可读页数；0 表示没有缓存。
      * @param failed 最近一次载章是否失败。
      */
-    fun decide(online: Boolean, cachedPageCount: Int, failed: Boolean): Outcome {
+    fun decide(online: Boolean, cachedPageCount: Int, failed: Boolean): OfflineOutcome {
         val cached = cachedPageCount.coerceAtLeast(0)
         // 触发条件是「失败」而不是「离线」：离线但本章已在手（没触发载入）就是正常阅读，
         // 此时弹「离线」横幅等于把无故障状态报成故障。
         return when {
-            !failed -> Outcome.None
-            online -> Outcome.Retry
-            cached > 0 -> Outcome.ReadingCache(cached)
-            else -> Outcome.NoCache
+            !failed -> OfflineOutcome.None
+            online -> OfflineOutcome.Retry
+            cached > 0 -> OfflineOutcome.ReadingCache(cached)
+            else -> OfflineOutcome.NoCache
         }
     }
 
-    /** 横幅文案（[Outcome.None] 返回 null，调用方据此不建横幅节点）。 */
-    fun bannerOf(outcome: Outcome): String? = when (outcome) {
-        Outcome.None -> null
-        Outcome.Retry -> BANNER_RETRY
-        is Outcome.ReadingCache -> BANNER_READING_CACHE
-        Outcome.NoCache -> null
+    /** 横幅文案（[OfflineOutcome.None] 返回 null，调用方据此不建横幅节点）。 */
+    fun bannerOf(outcome: OfflineOutcome): String? = when (outcome) {
+        OfflineOutcome.None -> null
+        OfflineOutcome.Retry -> BANNER_RETRY
+        is OfflineOutcome.ReadingCache -> BANNER_READING_CACHE
+        OfflineOutcome.NoCache -> null
     }
 
     /**
-     * 整页空态文案（只有 [Outcome.NoCache] 需要；其余返回 null，避免与正文同屏抢注意力）。
+     * 整页空态文案（只有 [OfflineOutcome.NoCache] 需要；其余返回 null，避免与正文同屏抢注意力）。
      *
      * 关于借用态：离线无缓存本质是「断网且本章没下过」，并不是「章节未载入」，
      * 但 [InkTextPageState] 是只有 NoBook/NoChapter/EmptyContent/LayoutFailed/Ready
@@ -80,8 +80,8 @@ object InkOfflinePolicy {
      *  2. 另立一套与文字面状态解耦的空态分类（如离线 / 在线失败 / 数据缺 / 排版坏），hint 直接挂它。
      *  在那之前不要把 NoCache 的 kind 当真态使用。
      */
-    fun hintOf(outcome: Outcome): InkEmptyStates.InkEmptyHint? = when (outcome) {
-        Outcome.NoCache -> InkEmptyStates.InkEmptyHint(
+    fun hintOf(outcome: OfflineOutcome): InkEmptyStates.InkEmptyHint? = when (outcome) {
+        OfflineOutcome.NoCache -> InkEmptyStates.InkEmptyHint(
             // 占位借用 NoChapter：见上方 KDoc，勿据此判「章未载入、不给重试」。
             kind = InkTextPageState.NoChapter,
             title = TITLE_NO_CACHE,
@@ -92,6 +92,6 @@ object InkOfflinePolicy {
     }
 
     /** 重试入口是否该出现：只有「在线失败」与「离线无缓存」给，读缓存与正常态不给。 */
-    fun retryVisible(outcome: Outcome): Boolean =
-        outcome is Outcome.Retry || outcome is Outcome.NoCache
+    fun retryVisible(outcome: OfflineOutcome): Boolean =
+        outcome is OfflineOutcome.Retry || outcome is OfflineOutcome.NoCache
 }

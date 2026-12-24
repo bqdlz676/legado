@@ -19,18 +19,18 @@ internal class SearchPagingOrchestrator(
     private var lastLoadMoreAt = 0L
 
     /** 一次触发的编排结果：Started 已放行并调用检索出口；其余为各层闸门拦截。 */
-    sealed interface Outcome {
+    sealed interface SearchOutcome {
         /** 守卫通过、归约器接收进在途，检索出口已被调用一次。 */
-        object Started : Outcome
+        object Started : SearchOutcome
 
         /** 状态守卫不满足（无内容 / 已收口 / 在途 / 失败态自动触发）。 */
-        object BlockedGuard : Outcome
+        object BlockedGuard : SearchOutcome
 
         /** 去抖窗口内连发，本次被抑制。 */
-        object BlockedDebounce : Outcome
+        object BlockedDebounce : SearchOutcome
 
         /** 归约器二次闸门拒收；未落去抖账、未占命令。 */
-        object RejectedByReducer : Outcome
+        object RejectedByReducer : SearchOutcome
     }
 
     /** 滚动到底自动触发；失败态不自动重试（D1-R3）。 */
@@ -39,7 +39,7 @@ internal class SearchPagingOrchestrator(
         now: Long,
         dispatch: (SearchIntent) -> Unit,
         onSearch: (command: Long) -> Unit,
-    ): Outcome = start(snapshot, now, dispatch, onSearch, explicitRetry = false)
+    ): SearchOutcome = start(snapshot, now, dispatch, onSearch, explicitRetry = false)
 
     /** 脚注显式重试；仅分页错态可入，绕开自动拦阻但仍过归约器闸门（D1-R3）。 */
     fun startRetry(
@@ -47,8 +47,8 @@ internal class SearchPagingOrchestrator(
         now: Long,
         dispatch: (SearchIntent) -> Unit,
         onSearch: (command: Long) -> Unit,
-    ): Outcome {
-        if (!SearchPagingPolicy.retryAllowed(snapshot())) return Outcome.BlockedGuard
+    ): SearchOutcome {
+        if (!SearchPagingPolicy.retryAllowed(snapshot())) return SearchOutcome.BlockedGuard
         lastLoadMoreAt = 0L
         return start(snapshot, now, dispatch, onSearch, explicitRetry = true)
     }
@@ -59,14 +59,14 @@ internal class SearchPagingOrchestrator(
         dispatch: (SearchIntent) -> Unit,
         onSearch: (command: Long) -> Unit,
         explicitRetry: Boolean,
-    ): Outcome {
+    ): SearchOutcome {
         val state = snapshot()
         val guardOk = if (explicitRetry) {
             state.paging is SearchPagingState.LoadMoreError
         } else {
             SearchPagingPolicy.autoTriggerAllowed(state)
         }
-        if (!guardOk) return Outcome.BlockedGuard
+        if (!guardOk) return SearchOutcome.BlockedGuard
 
         if (SearchPagingPolicy.withinDebounce(
                 lastLoadMoreAt,
@@ -74,7 +74,7 @@ internal class SearchPagingOrchestrator(
                 SearchTokens.LOAD_MORE_DEBOUNCE_MS,
             )
         ) {
-            return Outcome.BlockedDebounce
+            return SearchOutcome.BlockedDebounce
         }
 
         val command = gate.next()
@@ -82,12 +82,12 @@ internal class SearchPagingOrchestrator(
 
         // D1-R4：归约器二次闸门拒收时不落去抖时间戳，避免拒收后窗口内的合法触发被压住。
         if (!SearchPagingPolicy.acceptedIntoFlight(snapshot())) {
-            return Outcome.RejectedByReducer
+            return SearchOutcome.RejectedByReducer
         }
 
         lastLoadMoreAt = now
         onSearch(command)
-        return Outcome.Started
+        return SearchOutcome.Started
     }
 
     /**

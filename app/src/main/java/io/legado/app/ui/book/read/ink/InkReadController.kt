@@ -461,7 +461,7 @@ class InkReadController(
                 chapterIndex = ReadBook.durChapterIndex,
             )
         ) {
-            is VerticalRenderBranch.Outcome.Ready -> {
+            is VerticalRenderBranch.RenderOutcome.Ready -> {
                 val session = runCatching {
                     VerticalBranchSession.create(
                         plan = outcome.plan,
@@ -485,7 +485,7 @@ class InkReadController(
                 }
             }
 
-            is VerticalRenderBranch.Outcome.Unavailable -> {
+            is VerticalRenderBranch.RenderOutcome.Unavailable -> {
                 branchSession = null
                 verticalFallbackHint = outcome.hint
                 runCatching { engine.layout(body, widthPx, heightPx, title) }.getOrNull()

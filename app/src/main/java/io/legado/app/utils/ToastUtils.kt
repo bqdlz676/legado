@@ -6,16 +6,12 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.widget.Toast
 import androidx.fragment.app.Fragment
-import io.legado.app.BuildConfig
 import io.legado.app.databinding.ViewToastBinding
-import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.theme.bottomBackground
 import io.legado.app.lib.theme.getPrimaryTextColor
 import splitties.systemservices.layoutInflater
 
 private var toast: Toast? = null
-
-private var toastLegacy: Toast? = null
 
 @Deprecated("D-7 过渡保留：新代码请改用 InkToast 组件；旧调用待分批迁移", level = DeprecationLevel.WARNING)
 fun Context.toastOnUi(message: Int, duration: Int = Toast.LENGTH_SHORT) {
@@ -51,21 +47,6 @@ fun Context.longToastOnUi(message: Int) {
 @Deprecated("D-7 过渡保留：新代码请改用 InkToast 组件；旧调用待分批迁移", level = DeprecationLevel.WARNING)
 fun Context.longToastOnUi(message: CharSequence?) {
     toastOnUi(message, Toast.LENGTH_LONG)
-}
-
-@Deprecated("D-7 过渡保留：新代码请改用 InkToast 组件；旧调用待分批迁移", level = DeprecationLevel.WARNING)
-fun Context.longToastOnUiLegacy(message: CharSequence) {
-    runOnUI {
-        kotlin.runCatching {
-            if (toastLegacy == null || BuildConfig.DEBUG || AppConfig.recordLog) {
-                toastLegacy = Toast.makeText(this, message, Toast.LENGTH_LONG)
-            } else {
-                toastLegacy?.setText(message)
-                toastLegacy?.duration = Toast.LENGTH_LONG
-            }
-            toastLegacy?.show()
-        }
-    }
 }
 
 @Deprecated("D-7 过渡保留：新代码请改用 InkToast 组件；旧调用待分批迁移", level = DeprecationLevel.WARNING)

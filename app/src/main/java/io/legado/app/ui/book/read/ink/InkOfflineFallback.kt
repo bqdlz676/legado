@@ -4,7 +4,7 @@ import io.legado.app.model.isContentLoadFailurePlaceholder
 import io.legado.app.ui.book.read.page.entities.TextChapter
 
 /**
- * 离线兜底三输入 → [InkOfflinePolicy.Outcome] 的派生收口（长计划 N-022 接线层）。
+ * 离线兜底三输入 → [InkOfflinePolicy.OfflineOutcome] 的派生收口（长计划 N-022 接线层）。
  *
  * 为什么本件独立成件：策略件 [InkOfflinePolicy] 只吃布尔 / 整数纯输入，刻意不碰模型与网络；
  * 本件负责把 [io.legado.app.model.ReadBook] 既有状态源派生为这三个纯输入，Compose 壳与
@@ -57,7 +57,7 @@ object InkOfflineFallback {
         chapter: TextChapter?,
         failCount: Int,
         msg: String?,
-    ): InkOfflinePolicy.Outcome = InkOfflinePolicy.decide(
+    ): InkOfflinePolicy.OfflineOutcome = InkOfflinePolicy.decide(
         online = online,
         cachedPageCount = cachedPageCount(chapter),
         failed = chapterFailed(msg, failCount),

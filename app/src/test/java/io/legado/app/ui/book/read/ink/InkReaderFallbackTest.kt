@@ -69,7 +69,7 @@ class InkReaderFallbackTest {
     fun no_failure_means_no_banner_even_when_offline() {
         // 离线但本章已在手不算故障：不能把正常阅读报成离线。
         val outcome = InkOfflinePolicy.decide(online = false, cachedPageCount = 5, failed = false)
-        assertTrue(outcome is InkOfflinePolicy.Outcome.None)
+        assertTrue(outcome is InkOfflinePolicy.OfflineOutcome.None)
         assertNull(InkOfflinePolicy.bannerOf(outcome))
         assertNull(InkOfflinePolicy.hintOf(outcome))
         assertFalse(InkOfflinePolicy.retryVisible(outcome))
@@ -78,7 +78,7 @@ class InkReaderFallbackTest {
     @Test
     fun online_failure_offers_retry_banner() {
         val outcome = InkOfflinePolicy.decide(online = true, cachedPageCount = 0, failed = true)
-        assertTrue(outcome is InkOfflinePolicy.Outcome.Retry)
+        assertTrue(outcome is InkOfflinePolicy.OfflineOutcome.Retry)
         assertNotNull(InkOfflinePolicy.bannerOf(outcome))
         assertNull("有正文候选时不该铺整页空态", InkOfflinePolicy.hintOf(outcome))
         assertTrue(InkOfflinePolicy.retryVisible(outcome))
@@ -87,8 +87,8 @@ class InkReaderFallbackTest {
     @Test
     fun offline_with_cache_reads_cache_without_hint() {
         val outcome = InkOfflinePolicy.decide(online = false, cachedPageCount = 7, failed = true)
-        assertTrue(outcome is InkOfflinePolicy.Outcome.ReadingCache)
-        assertEquals(7, (outcome as InkOfflinePolicy.Outcome.ReadingCache).cachedPageCount)
+        assertTrue(outcome is InkOfflinePolicy.OfflineOutcome.ReadingCache)
+        assertEquals(7, (outcome as InkOfflinePolicy.OfflineOutcome.ReadingCache).cachedPageCount)
         assertNotNull(InkOfflinePolicy.bannerOf(outcome))
         assertNull(InkOfflinePolicy.hintOf(outcome))
         assertFalse("读缓存时不给重试，避免盖掉已在手的正文", InkOfflinePolicy.retryVisible(outcome))
@@ -97,7 +97,7 @@ class InkReaderFallbackTest {
     @Test
     fun offline_without_cache_gives_full_empty_hint_and_retry() {
         val outcome = InkOfflinePolicy.decide(online = false, cachedPageCount = 0, failed = true)
-        assertTrue(outcome is InkOfflinePolicy.Outcome.NoCache)
+        assertTrue(outcome is InkOfflinePolicy.OfflineOutcome.NoCache)
         val hint = InkOfflinePolicy.hintOf(outcome)
         assertNotNull(hint)
         assertTrue(hint!!.retryable)
@@ -120,7 +120,7 @@ class InkReaderFallbackTest {
     @Test
     fun negative_cache_count_is_clamped() {
         val outcome = InkOfflinePolicy.decide(online = false, cachedPageCount = -3, failed = true)
-        assertTrue(outcome is InkOfflinePolicy.Outcome.NoCache)
+        assertTrue(outcome is InkOfflinePolicy.OfflineOutcome.NoCache)
     }
 
     // ────────────────────── InkOfflineFallback（三输入派生） ──────────────────────
@@ -156,7 +156,7 @@ class InkReaderFallbackTest {
             failCount = 0,
             msg = "加载正文失败\n超时",
         )
-        assertTrue(outcome is InkOfflinePolicy.Outcome.Retry)
+        assertTrue(outcome is InkOfflinePolicy.OfflineOutcome.Retry)
         assertNotNull(InkOfflinePolicy.bannerOf(outcome))
         assertNull(InkOfflinePolicy.hintOf(outcome))
         assertTrue(InkOfflinePolicy.retryVisible(outcome))
@@ -171,7 +171,7 @@ class InkReaderFallbackTest {
             failCount = 0,
             msg = "加载正文失败\n没有书源",
         )
-        assertTrue(outcome is InkOfflinePolicy.Outcome.NoCache)
+        assertTrue(outcome is InkOfflinePolicy.OfflineOutcome.NoCache)
         assertNotNull(InkOfflinePolicy.hintOf(outcome))
         assertTrue(InkOfflinePolicy.retryVisible(outcome))
     }
@@ -185,7 +185,7 @@ class InkReaderFallbackTest {
             failCount = 0,
             msg = null,
         )
-        assertTrue(outcome is InkOfflinePolicy.Outcome.None)
+        assertTrue(outcome is InkOfflinePolicy.OfflineOutcome.None)
     }
 
     // ────────────────────────── HorizontalEmptyStates ──────────────────────────

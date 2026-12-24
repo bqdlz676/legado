@@ -59,7 +59,7 @@ class SearchPagingOrchestratorTest {
             dispatch = harness.dispatch,
             onSearch = harness.onSearch,
         )
-        assertEquals(SearchPagingOrchestrator.Outcome.Started, first)
+        assertEquals(SearchPagingOrchestrator.SearchOutcome.Started, first)
         assertEquals("在途第一页检索出口调用一次", 1, harness.searchCalls.size)
 
         // 在途态第二次到底：守卫拦截，检索出口不得再被记录。
@@ -69,7 +69,7 @@ class SearchPagingOrchestratorTest {
             dispatch = harness.dispatch,
             onSearch = harness.onSearch,
         )
-        assertEquals(SearchPagingOrchestrator.Outcome.BlockedGuard, second)
+        assertEquals(SearchPagingOrchestrator.SearchOutcome.BlockedGuard, second)
         assertEquals("在途重复触发不产生第二次检索调用", 1, harness.searchCalls.size)
     }
 
@@ -92,7 +92,7 @@ class SearchPagingOrchestratorTest {
             dispatch = harness.dispatch,
             onSearch = harness.onSearch,
         )
-        assertEquals(SearchPagingOrchestrator.Outcome.BlockedDebounce, second)
+        assertEquals(SearchPagingOrchestrator.SearchOutcome.BlockedDebounce, second)
         assertEquals(1, harness.searchCalls.size)
     }
 
@@ -109,7 +109,7 @@ class SearchPagingOrchestratorTest {
             dispatch = harness.dispatch,
             onSearch = harness.onSearch,
         )
-        assertEquals("失败态滚动到底不自动重发", SearchPagingOrchestrator.Outcome.BlockedGuard, auto)
+        assertEquals("失败态滚动到底不自动重发", SearchPagingOrchestrator.SearchOutcome.BlockedGuard, auto)
         assertTrue("自动触发未调用检索出口", harness.searchCalls.isEmpty())
 
         val retry = harness.orchestrator.startRetry(
@@ -118,7 +118,7 @@ class SearchPagingOrchestratorTest {
             dispatch = harness.dispatch,
             onSearch = harness.onSearch,
         )
-        assertEquals("脚注显式重试放行", SearchPagingOrchestrator.Outcome.Started, retry)
+        assertEquals("脚注显式重试放行", SearchPagingOrchestrator.SearchOutcome.Started, retry)
         assertEquals(1, harness.searchCalls.size)
     }
 
@@ -142,7 +142,7 @@ class SearchPagingOrchestratorTest {
             dispatch = rejectingDispatch,
             onSearch = { calls.add(it) },
         )
-        assertEquals(SearchPagingOrchestrator.Outcome.RejectedByReducer, rejected)
+        assertEquals(SearchPagingOrchestrator.SearchOutcome.RejectedByReducer, rejected)
         assertTrue("拒收不调用检索出口", calls.isEmpty())
 
         // 拒收未落去抖账：同一时刻再走真实归约器触发，不应被去抖压住。
@@ -152,7 +152,7 @@ class SearchPagingOrchestratorTest {
             dispatch = realDispatch,
             onSearch = { calls.add(it) },
         )
-        assertEquals("拒收后窗口内合法触发不被误压", SearchPagingOrchestrator.Outcome.Started, retry)
+        assertEquals("拒收后窗口内合法触发不被误压", SearchPagingOrchestrator.SearchOutcome.Started, retry)
         assertEquals(1, calls.size)
     }
 
@@ -211,7 +211,7 @@ class SearchPagingOrchestratorTest {
             dispatch = harness.dispatch,
             onSearch = harness.onSearch,
         )
-        assertEquals(SearchPagingOrchestrator.Outcome.Started, afterNewSearch)
+        assertEquals(SearchPagingOrchestrator.SearchOutcome.Started, afterNewSearch)
     }
 
     @Test

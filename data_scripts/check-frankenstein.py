@@ -244,7 +244,7 @@ def list_wip_branches(root: str):
         out = subprocess.run(
             ["git", "-C", root, "branch", "--list", "wip/*"],
             capture_output=True, text=True, check=True)
-        return [ln.strip().lstrip("* ").strip() for ln in out.stdout.splitlines() if ln.strip()]
+        return [ln.strip().lstrip("*+ ").strip() for ln in out.stdout.splitlines() if ln.strip()]  # worktree 挂载分支 git 输出前缀为 "+ "
     except Exception:
         return []
 

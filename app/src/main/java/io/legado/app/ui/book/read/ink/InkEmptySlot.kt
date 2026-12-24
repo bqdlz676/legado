@@ -38,13 +38,13 @@ sealed interface InkEmptySlot {
 object InkEmptySlotArbitrator {
 
     /**
-     * @param offlineOutcome 离线策略裁决结果；只有 [InkOfflinePolicy.Outcome.NoCache]
+     * @param offlineOutcome 离线策略裁决结果；只有 [InkOfflinePolicy.OfflineOutcome.NoCache]
      *        需要整页空态出口，其余结果交顶部横幅 / 正文既有通道，不占用整页居中槽位。
      * @param bodyHint 横排正文空提示；null = 竖排或正文就绪。
      * @param pageState 文字面就绪度归类（无书 / 无章 / 空章 / 排版失败 / 就绪）。
      */
     fun decide(
-        offlineOutcome: InkOfflinePolicy.Outcome,
+        offlineOutcome: InkOfflinePolicy.OfflineOutcome,
         bodyHint: HorizontalEmptyStates.HorizontalEmptyHint?,
         pageState: InkTextPageState,
     ): InkEmptySlot {
