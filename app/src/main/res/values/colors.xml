@@ -16,6 +16,10 @@
     <color name="background_card">#F5F5F5</color>
     <color name="background_menu">#EEEEEE</color>
 
+    <!-- launcher 自适应图标底色（原 Material 色板同值；非色板轨，仅图标背景用） -->
+    <color name="launcher_background_default">#FAFAFA</color>
+    <color name="launcher_background_yellow">#FDD835</color>
+
     <color name="transparent">#00000000</color>
 
     <color name="transparent10">#10000000</color>
