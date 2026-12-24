@@ -8,8 +8,9 @@ import java.io.File
 /**
  * 书源相关行菜单迁移契约测试。
  *
- * ChangeBook / ChangeChapter / Explore / RSS 四个 Adapter 仍走共享纵向弹窗；旧 BookSourceAdapter 拆除，
- * 单行菜单落点为 SourceManageSheets.ItemActionsSheet（Compose 半屏）。
+ * ChangeBook / ChangeChapter / Explore 三个 Adapter 仍走共享纵向弹窗；旧 BookSourceAdapter 与
+ * 旧 RssAdapter 已拆除，RSS 订阅页改为 Compose InkBottomSheet 五项；单行书源菜单落点为
+ * SourceManageSheets.ItemActionsSheet（Compose 半屏）。
  */
 class SourcePopupActionMigrationTest {
 
@@ -24,7 +25,14 @@ class SourcePopupActionMigrationTest {
         assertContains(CHANGE_BOOK, readProjectFile(CHANGE_BOOK), "danger(\"deleteSource\")")
         assertContains(CHANGE_CHAPTER, readProjectFile(CHANGE_CHAPTER), "danger(\"deleteSource\")")
         assertContains(EXPLORE, readProjectFile(EXPLORE), "danger(\"delete\")")
-        assertContains(RSS, readProjectFile(RSS), "danger(\"delete\")")
+        assertFalse(
+            "旧 RssAdapter.kt 应已随 RSS Compose 化删除",
+            sequenceOf(
+                File("src/main/java/io/legado/app/ui/main/rss/RssAdapter.kt"),
+                File("app/src/main/java/io/legado/app/ui/main/rss/RssAdapter.kt")
+            ).any(File::isFile)
+        )
+        assertContains(SCREEN, readProjectFile(SCREEN), "danger = true")
 
         // 旧 BookSourceAdapter 单行菜单：删除行在新半屏中以 danger 样式呈现。
         val sheet = readProjectFile(SOURCE_SHEETS)
@@ -46,9 +54,9 @@ class SourcePopupActionMigrationTest {
             "item(context.getString(R.string.login), \"login\", source.hasLoginUrl)"
         )
         assertContains(
-            RSS,
-            readProjectFile(RSS),
-            "item(context.getString(R.string.login), \"login\", !rssSource.loginUrl.isNullOrBlank())"
+            SCREEN,
+            readProjectFile(SCREEN),
+            "if (!source.loginUrl.isNullOrBlank()) {"
         )
 
         // 新书源半屏：登录项按 hasLoginUrl 可用，发现开关按 hasExploreUrl 可用，文案随启用态切换。
@@ -81,12 +89,12 @@ class SourcePopupActionMigrationTest {
             "R.string.delete"
         )
         assertOrdered(
-            RSS,
-            "R.string.edit",
-            "R.string.to_top",
-            "R.string.login",
-            "R.string.disable_source",
-            "R.string.delete"
+            SCREEN,
+            "label = stringResource(R.string.edit)",
+            "label = stringResource(R.string.to_top)",
+            "label = stringResource(R.string.login)",
+            "label = stringResource(R.string.disable_source)",
+            "label = stringResource(R.string.delete)"
         )
 
         // 新书源半屏动作次序：置顶 / 置底 / 登录 / 搜索 / 调试 / 发现开关 / 删除。
@@ -135,12 +143,13 @@ class SourcePopupActionMigrationTest {
             "\"delete\" -> callBack.deleteSource(source)"
         )
         assertActions(
-            RSS,
-            "\"edit\" -> callBack.edit(rssSource)",
-            "\"top\" -> callBack.toTop(rssSource)",
-            "\"login\" -> callBack.login(rssSource)",
-            "\"disable\" -> callBack.disable(rssSource)",
-            "\"delete\" -> callBack.del(rssSource)"
+            SCREEN,
+            "onOpen = { openSource(source) }",
+            "onClick = { actionTarget = null; editSource(source) }",
+            "onClick = { actionTarget = null; topSource(source) }",
+            "onClick = { actionTarget = null; loginSource(source) }",
+            "onClick = { actionTarget = null; disableSource(source) }",
+            "onClick = { actionTarget = null; askDelete(source) }"
         )
 
         // 新书源半屏回调：置顶 / 置底 / 登录 / 搜索 / 调试 / 发现开关 / 删除逐条接到 VM 或 Actions。
@@ -187,9 +196,9 @@ class SourcePopupActionMigrationTest {
         const val CHANGE_BOOK = "src/main/java/io/legado/app/ui/book/changesource/ChangeBookSourceAdapter.kt"
         const val CHANGE_CHAPTER = "src/main/java/io/legado/app/ui/book/changesource/ChangeChapterSourceAdapter.kt"
         const val EXPLORE = "src/main/java/io/legado/app/ui/main/explore/ExploreAdapter.kt"
-        const val RSS = "src/main/java/io/legado/app/ui/main/rss/RssAdapter.kt"
+        const val SCREEN = "src/main/java/io/legado/app/ui/rss/subscribe/RssSubscribeScreen.kt"
         const val SOURCE_SHEETS = "src/main/java/io/legado/app/ui/book/source/manage/SourceManageSheets.kt"
-        val sourceMenuFiles = listOf(CHANGE_BOOK, CHANGE_CHAPTER, EXPLORE, RSS)
+        val sourceMenuFiles = listOf(CHANGE_BOOK, CHANGE_CHAPTER, EXPLORE)
         val legacyMenuFiles = listOf(
             "src/main/res/menu/book_source_item.xml",
             "src/main/res/menu/change_source_item.xml",

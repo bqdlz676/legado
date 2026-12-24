@@ -80,7 +80,6 @@ import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
 import io.legado.app.ui.login.SourceLoginActivity
-import io.legado.app.ui.main.rss.RssAdapter
 import io.legado.app.ui.rss.article.ReadRecordDialog
 import io.legado.app.ui.rss.article.RssSortActivity
 import io.legado.app.ui.rss.favorites.RssFavoritesActivity
@@ -270,7 +269,7 @@ fun RssSubscribeScreen(
         draggingKey = null
     }
 
-    // ── 条目动作（逐条对齐旧 RssFragment.CallBack / RssAdapter.showMenu） ──
+    // ── 条目动作（本屏 InkBottomSheet 五项，已替代旧 RssAdapter.showMenu） ──
 
     fun openSource(source: RssSource) {
         scope.launch {
@@ -337,18 +336,6 @@ fun RssSubscribeScreen(
             }
             noButton()
         }
-    }
-
-    // R42 接线：旧 RssAdapter.CallBack 六动作在本屏的宿主实现；行点击 / 长按半屏均经此桥转发。
-    val callBack = remember {
-        RssSubscriptionCallBack(
-            onOpen = { openSource(it) },
-            onTop = { topSource(it) },
-            onEdit = { editSource(it) },
-            onLogin = { loginSource(it) },
-            onDisable = { disableSource(it) },
-            onDelete = { askDelete(it) },
-        )
     }
 
     fun openHistory() {
@@ -463,7 +450,7 @@ fun RssSubscribeScreen(
                             SubscribeRow(
                                 source = source,
                                 dragging = draggingKey == source.sourceUrl,
-                                onOpen = { callBack.openRss(source) },
+                                onOpen = { openSource(source) },
                                 onLongClick = { actionTarget = source },
                                 onToggleEnable = { enabled -> toggleEnable(source, enabled) },
                                 rowBounds = rowBounds,
@@ -489,26 +476,26 @@ fun RssSubscribeScreen(
             Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
                 SheetAction(
                     label = stringResource(R.string.edit),
-                    onClick = { actionTarget = null; callBack.edit(source) },
+                    onClick = { actionTarget = null; editSource(source) },
                 )
                 SheetAction(
                     label = stringResource(R.string.to_top),
-                    onClick = { actionTarget = null; callBack.toTop(source) },
+                    onClick = { actionTarget = null; topSource(source) },
                 )
                 if (!source.loginUrl.isNullOrBlank()) {
                     SheetAction(
                         label = stringResource(R.string.login),
-                        onClick = { actionTarget = null; callBack.login(source) },
+                        onClick = { actionTarget = null; loginSource(source) },
                     )
                 }
                 SheetAction(
                     label = stringResource(R.string.disable_source),
-                    onClick = { actionTarget = null; callBack.disable(source) },
+                    onClick = { actionTarget = null; disableSource(source) },
                 )
                 SheetAction(
                     label = stringResource(R.string.delete),
                     danger = true,
-                    onClick = { actionTarget = null; callBack.del(source) },
+                    onClick = { actionTarget = null; askDelete(source) },
                 )
             }
         }
@@ -887,25 +874,3 @@ private suspend fun resolveStartHtml(source: RssSource): String? {
     }
 }
 
-/**
- * 旧 `RssAdapter.CallBack` 在 Compose 订阅屏的宿主桥（R42 接线）。
- *
- * 六个条目动作逐条转发到本屏既有真实实现；契约与旧 `RssFragment` 一一对应，
- * 不新增 DAO 方法、不复制状态真值。适配器本体由测试钉住保留，回调在宿主侧承接：
- * 打开源 / 置顶 / 编辑 / 登录 / 停用 / 删除，落点见交付回执 `docs/研究/接线/接线-R42.md`。
- */
-private class RssSubscriptionCallBack(
-    private val onOpen: (RssSource) -> Unit,
-    private val onTop: (RssSource) -> Unit,
-    private val onEdit: (RssSource) -> Unit,
-    private val onLogin: (RssSource) -> Unit,
-    private val onDisable: (RssSource) -> Unit,
-    private val onDelete: (RssSource) -> Unit,
-) : RssAdapter.CallBack {
-    override fun openRss(rssSource: RssSource) = onOpen(rssSource)
-    override fun edit(rssSource: RssSource) = onEdit(rssSource)
-    override fun toTop(rssSource: RssSource) = onTop(rssSource)
-    override fun login(rssSource: RssSource) = onLogin(rssSource)
-    override fun disable(rssSource: RssSource) = onDisable(rssSource)
-    override fun del(rssSource: RssSource) = onDelete(rssSource)
-}
