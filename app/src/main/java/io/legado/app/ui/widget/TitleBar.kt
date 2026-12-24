@@ -231,11 +231,13 @@ class TitleBar @JvmOverloads constructor(
         toolbar.navigationIcon?.colorFilter = colorFilter
         toolbar.overflowIcon?.colorFilter = colorFilter
         toolbar.findViewById<SearchView>(R.id.search_view)?.applyTint(color)
-        val tabUnselectedColor = if (ColorUtils.isColorLight(context.backgroundColor)) {
-            0x8A000000.toInt()
-        } else {
-            0xB3FFFFFF.toInt()
-        }
+        val tabUnselectedColor = context.getCompatColor(
+            if (ColorUtils.isColorLight(context.backgroundColor)) {
+                R.color.legacy_text_light_secondary
+            } else {
+                R.color.legacy_text_dark_secondary
+            }
+        )
         toolbar.findViewById<TabLayout>(R.id.tab_layout)
             ?.setTabTextColors(tabUnselectedColor, color)
         toolbar.menu.forEach { item ->

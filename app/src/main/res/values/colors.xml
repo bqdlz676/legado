@@ -16,6 +16,17 @@
     <color name="background_card">#F5F5F5</color>
     <color name="background_menu">#EEEEEE</color>
 
+    <!-- 旧 View 控件语义色（原 Material 色板同值；Material 色板文件已删除，仅供旧控件按 R.color 引用，页面新代码用 CardTokens/ink token） -->
+    <color name="legacy_text_light_secondary">#8A000000</color>
+    <color name="legacy_text_dark_secondary">#B3FFFFFF</color>
+    <color name="legacy_text_light_disabled">#61000000</color>
+    <color name="legacy_text_dark_disabled">#4DFFFFFF</color>
+    <color name="legacy_grey_disabled">#9E9E9E</color>
+    <color name="legacy_syntax_keyword">#E65100</color>
+    <color name="legacy_syntax_string">#1565C0</color>
+    <color name="legacy_syntax_number">#607D8B</color>
+    <color name="legacy_syntax_js">#039BE5</color>
+
     <!-- launcher 自适应图标底色（原 Material 色板同值；非色板轨，仅图标背景用） -->
     <color name="launcher_background_default">#FAFAFA</color>
     <color name="launcher_background_yellow">#FDD835</color>

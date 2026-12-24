@@ -34,9 +34,9 @@ class AccentStrokeTextView(context: Context, attrs: AttributeSet) :
         )
         val disableColor = if (isBottomBackground) {
             if (isLight) {
-                0x61000000.toInt()
+                context.getCompatColor(R.color.legacy_text_light_disabled)
             } else {
-                0x4DFFFFFF.toInt()
+                context.getCompatColor(R.color.legacy_text_dark_disabled)
             }
         } else {
             context.getCompatColor(R.color.disabled)
