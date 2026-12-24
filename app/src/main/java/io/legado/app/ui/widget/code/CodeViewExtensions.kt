@@ -2,9 +2,6 @@
 
 package io.legado.app.ui.widget.code
 
-import io.legado.app.R
-import splitties.init.appCtx
-import splitties.resources.color
 import java.util.regex.Pattern
 
 val legadoPattern: Pattern = Pattern.compile("\\|\\||&&|%%|@js:|@Json:|@css:|@@|@XPath:|@webjs:")
@@ -18,16 +15,16 @@ val jsPattern: Pattern = Pattern.compile(
 )
 
 fun CodeView.addLegadoPattern() {
-    addSyntaxPattern(legadoPattern, appCtx.color(R.color.md_orange_900))
+    addSyntaxPattern(legadoPattern, 0xFFE65100.toInt())
 }
 
 fun CodeView.addJsonPattern() {
-    addSyntaxPattern(jsonPattern, appCtx.color(R.color.md_blue_800))
+    addSyntaxPattern(jsonPattern, 0xFF1565C0.toInt())
 }
 
 fun CodeView.addJsPattern() {
-    addSyntaxPattern(wrapPattern, appCtx.color(R.color.md_blue_grey_500))
-    addSyntaxPattern(operationPattern, appCtx.color(R.color.md_orange_900))
-    addSyntaxPattern(jsPattern, appCtx.color(R.color.md_light_blue_600))
+    addSyntaxPattern(wrapPattern, 0xFF607D8B.toInt())
+    addSyntaxPattern(operationPattern, 0xFFE65100.toInt())
+    addSyntaxPattern(jsPattern, 0xFF039BE5.toInt())
 }
 

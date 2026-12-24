@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">@color/md_blue_grey_600</color>
-    <color name="primaryDark">@color/md_blue_grey_700</color>
-    <color name="accent">@color/md_deep_orange_800</color>
+    <color name="primary">#546E7A</color>
+    <color name="primaryDark">#455A64</color>
+    <color name="accent">#D84315</color>
 
-    <color name="disabled">@color/md_dark_disabled</color>
+    <color name="disabled">#4DFFFFFF</color>
 
-    <color name="background">@color/md_grey_900</color>
-    <color name="background_card">@color/md_grey_850</color>
-    <color name="background_menu">@color/md_grey_800</color>
+    <color name="background">#212121</color>
+    <color name="background_card">#303030</color>
+    <color name="background_menu">#424242</color>
 
 
     <color name="transparent10">#10ffffff</color>

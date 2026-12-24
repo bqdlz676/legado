@@ -118,8 +118,8 @@ object MenuExtensions {
             return defaultTextColor
         val primaryTextColor = context.primaryTextColor
         return when (theme) {
-            Theme.Dark -> context.getCompatColor(R.color.md_white_1000)
-            Theme.Light -> context.getCompatColor(R.color.md_black_1000)
+            Theme.Dark -> context.getCompatColor(R.color.ink_bg_page)
+            Theme.Light -> context.getCompatColor(R.color.ink_text_primary)
             else -> if (transparentBar) context.getToolbarTextColor(true) else primaryTextColor
         }
     }

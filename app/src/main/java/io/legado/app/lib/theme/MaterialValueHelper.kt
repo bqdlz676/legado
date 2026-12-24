@@ -19,27 +19,27 @@ import io.legado.app.utils.dpToPx
 @ColorInt
 fun Context.getPrimaryTextColor(dark: Boolean): Int {
     return if (dark) {
-        ContextCompat.getColor(this, R.color.md_light_primary_text)
+        0xDE000000.toInt()
     } else {
-        ContextCompat.getColor(this, R.color.md_dark_primary_text)
+        ContextCompat.getColor(this, R.color.ink_bg_page)
     }
 }
 
 @ColorInt
 fun Context.getSecondaryTextColor(dark: Boolean): Int {
     return if (dark) {
-        ContextCompat.getColor(this, R.color.md_light_secondary)
+        0x8A000000.toInt()
     } else {
-        ContextCompat.getColor(this, R.color.md_dark_primary_text)
+        ContextCompat.getColor(this, R.color.ink_bg_page)
     }
 }
 
 @ColorInt
 fun Context.getPrimaryDisabledTextColor(dark: Boolean): Int {
     return if (dark) {
-        ContextCompat.getColor(this, R.color.md_light_disabled)
+        0x61000000.toInt()
     } else {
-        ContextCompat.getColor(this, R.color.md_dark_disabled)
+        0x4DFFFFFF.toInt()
     }
 }
 
@@ -130,9 +130,9 @@ val Fragment.secondaryDisabledTextColor: Int
 
 val Context.buttonDisabledColor: Int
     get() = if (isDarkTheme) {
-        ContextCompat.getColor(this, R.color.md_dark_disabled)
+        0x4DFFFFFF.toInt()
     } else {
-        ContextCompat.getColor(this, R.color.md_light_disabled)
+        0x61000000.toInt()
     }
 
 val Context.isDarkTheme: Boolean
