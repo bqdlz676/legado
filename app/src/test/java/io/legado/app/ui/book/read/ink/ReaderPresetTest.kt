@@ -52,7 +52,7 @@ class ReaderPresetTest {
     }
 
     @Test
-    fun `按脚本方向取预设未知回落古籍竖排`() {
+    fun `按脚本方向取预设两套对齐`() {
         assertEquals(ReaderPresets.MODERN_HORIZONTAL, ReaderPresets.byScript(ReaderScript.ModernHorizontal))
         assertEquals(ReaderPresets.CLASSICAL_VERTICAL, ReaderPresets.byScript(ReaderScript.ClassicalVertical))
     }

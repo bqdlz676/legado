@@ -24,7 +24,7 @@ class D20ReaderModeState(
 ) {
     private var enabled by mutableStateOf(initialEnabled)
 
-    /** 当前预设：由基线 [ReaderPresets] 装配；缺省 / 缺失回落古籍竖排。 */
+    /** 当前预设：由基线 [ReaderPresets] 装配；缺省为现代横排，竖排是可切换支线。 */
     val preset: ReaderPreset
         get() = ReaderPresets.byScript(
             if (enabled) ReaderScript.ModernHorizontal else ReaderScript.ClassicalVertical,

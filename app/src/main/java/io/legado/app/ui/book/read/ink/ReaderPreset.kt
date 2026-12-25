@@ -78,7 +78,7 @@ object ReaderPresets {
         paragraphGapDp = null,
     )
 
-    /** 按脚本方向取预设；未知方向回落古籍竖排（既有基线），不在此抛异常。 */
+    /** 按脚本方向取预设；未知 / 缺省方向回落现代横排（默认主路径），不在此抛异常。 */
     fun byScript(script: ReaderScript): ReaderPreset =
-        if (script == ReaderScript.ModernHorizontal) MODERN_HORIZONTAL else CLASSICAL_VERTICAL
+        if (script == ReaderScript.ClassicalVertical) CLASSICAL_VERTICAL else MODERN_HORIZONTAL
 }

@@ -184,9 +184,9 @@ class InkReadController(
 
     // ── D20 阅读设置簇：模式 / 主题 / 目录 / 高亮档 / 书摘 / 计时壳层状态 ──
 
-    /** 古今排版模式状态；偏好缺省 / 缺失回落古籍竖排。 */
+    /** 古今排版模式状态；偏好缺省 / 缺失默认现代横排，竖排仅由用户主动切换开启。 */
     val modeState: D20ReaderModeState = D20ReaderModeState(
-        initialEnabled = prefsContext.getPrefBoolean(D20PrefKeys.MODERN_HORIZONTAL_ENABLED, false),
+        initialEnabled = prefsContext.getPrefBoolean(D20PrefKeys.MODERN_HORIZONTAL_ENABLED, true),
         onPersistEnabled = { enabled ->
             prefsContext.putPrefBoolean(D20PrefKeys.MODERN_HORIZONTAL_ENABLED, enabled)
         },

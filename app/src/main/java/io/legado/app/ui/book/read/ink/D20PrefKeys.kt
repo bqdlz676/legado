@@ -13,7 +13,7 @@ import splitties.init.appCtx
  */
 internal object D20PrefKeys {
 
-    /** 古今排版模式开关：`true` = 现代横排，缺省 / 缺失回落古籍竖排。 */
+    /** 古今排版模式开关：`true` = 现代横排，缺省 / 缺失默认现代横排（竖排为可选支线）。 */
     const val MODERN_HORIZONTAL_ENABLED = "inkD20.modernHorizontalEnabled"
 
     /** 阅读主题档位名（[ReaderTheme.label]）；非法值由主题状态回落纸白。 */

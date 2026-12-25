@@ -12,7 +12,7 @@ import org.junit.Test
 class D20ModeStateTest {
 
     @Test
-    fun `缺省回落古籍竖排切换后落横排并回调持久化`() {
+    fun `显式关闭横排开关时为古籍竖排 切换后落横排并回调持久化`() {
         val persisted = mutableListOf<Boolean>()
         val state = D20ReaderModeState(initialEnabled = false) { persisted.add(it) }
 
