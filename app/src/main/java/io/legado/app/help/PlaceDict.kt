@@ -44,10 +44,13 @@ object PlaceDict {
             val s1 = minOf(pos, text.length - len)
             if (s1 < s0) continue
             for (s in s0..s1) {
-                val cand = text.substring(s, s + len)
-                val bucket = idx[cand[0]] ?: continue
-                if (bucket.any { it == cand }) {
-                    map[cand]?.let { return it }
+                val bucket = idx[text[s]] ?: continue
+                // 桶按长度降序；只在同长度项上做 regionMatches，避免每个候选都 substring 分配。
+                for (name in bucket) {
+                    if (name.length < len) break
+                    if (name.length == len && text.regionMatches(s, name, 0, len)) {
+                        map[name]?.let { return it }
+                    }
                 }
             }
         }

@@ -92,19 +92,21 @@ class PermissionActivity : AppCompatActivity() {
             Request.TYPE_REQUEST_NOTIFICATIONS -> showSettingDialog(permissions, rationale) {
                 lifecycleScope.launch {
                     try {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                            && requestPermissionResult.launch(Permissions.POST_NOTIFICATIONS)
-                        ) {
-                            onRequestPermissionFinish()
-                        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                            //这种方案适用于 API 26, 即8.0（含8.0）以上可以用
-                            val intent = Intent()
-                            intent.action = Settings.ACTION_APP_NOTIFICATION_SETTINGS
-                            intent.putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
-                            intent.putExtra(Settings.EXTRA_CHANNEL_ID, applicationInfo.uid)
-                            settingActivityResult.launch(intent)
-                        } else {
-                            openSettingsActivity()
+                        val granted = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            requestPermissionResult.launch(Permissions.POST_NOTIFICATIONS)
+                        when {
+                            granted -> onRequestPermissionFinish()
+                            // Android 13+ 拒绝系统弹窗：正常收口，不强制跳去设置页（老流程会劫持用户）。
+                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
+                                onRequestPermissionFinish()
+                            // Android 8~12 没有通知运行时权限，被用户关通知时直接去应用通知设置。
+                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O -> {
+                                val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                                    putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                                }
+                                settingActivityResult.launch(intent)
+                            }
+                            else -> openSettingsActivity()
                         }
                     } catch (e: Exception) {
                         AppLog.put("请求通知权限出错\n$e", e, true)
