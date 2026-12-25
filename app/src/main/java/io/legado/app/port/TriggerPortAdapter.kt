@@ -8,8 +8,7 @@ import io.legado.app.core.port.TriggerPort
  *
  * 职责边界：只做触发缝的委托与副作用清单透出，不重写条件求值 / 一次性去重 / 防抖（R3）。
  * 被调件锚点（grep 命中的真实件）：
- *  - `app/src/main/java/io/legado/app/help/sim/EventTrigger.kt:33`
- *    `object EventTrigger {`；`:48` `fun fire(events, armies, turn): List<FiredEvent>`；
+ *  - 回合结果只读 DTO：`app/src/main/java/io/legado/app/model/sim/TurnResultModels.kt`（`FiredEvent` 等）；
  *  - `app/src/main/java/io/legado/app/ui/map/crossing/engine/TriggerEngine.kt:23`
  *    `object TriggerEngine {` 条件 AND 求值 + 一次性触发；
  *  - `core/src/main/java/io/legado/app/core/a2/refresh2/Trigger.kt:10`

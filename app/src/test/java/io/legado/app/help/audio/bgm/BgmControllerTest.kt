@@ -1,9 +1,9 @@
 package io.legado.app.help.audio.bgm
 
-import io.legado.app.help.sim.CombatResolver
-import io.legado.app.help.sim.MoveRecord
-import io.legado.app.help.sim.TurnResult
-import io.legado.app.help.sim.VictoryResult
+import io.legado.app.model.sim.CombatResult
+import io.legado.app.model.sim.MoveRecord
+import io.legado.app.model.sim.TurnResult
+import io.legado.app.model.sim.VictoryResult
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -50,11 +50,11 @@ class BgmControllerTest {
         }
     }
 
-    /** 桩造一个无遭遇、无移动、无胜利的回合结果；字段对齐 TurnResult 七字段，不跑真实 SimEngine。 */
+    /** 桩造一个无遭遇、无移动、无胜利的回合结果；字段对齐 TurnResult 七字段，只造纯数据桩。 */
     private fun stubResult(
         turn: Int = 1,
         moves: List<MoveRecord> = emptyList(),
-        encounters: List<CombatResolver.CombatResult> = emptyList(),
+        encounters: List<CombatResult> = emptyList(),
         victory: VictoryResult? = null,
     ): TurnResult = TurnResult(
         turn = turn,
@@ -77,7 +77,7 @@ class BgmControllerTest {
         animation = "move",
     )
 
-    private fun stubCombat(): CombatResolver.CombatResult = CombatResolver.CombatResult(
+    private fun stubCombat(): CombatResult = CombatResult(
         winnerId = "army-1",
         loserId = "army-2",
         attackerId = "army-1",

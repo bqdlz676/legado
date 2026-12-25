@@ -1,6 +1,6 @@
 package io.legado.app.help.audio.bgm
 
-import io.legado.app.help.sim.TurnResult
+import io.legado.app.model.sim.TurnResult
 import io.legado.app.ui.map.crossing.model.ArmyType
 import io.legado.app.ui.map.crossing.model.BattleStatus
 import io.legado.app.ui.map.crossing.model.CorpsView

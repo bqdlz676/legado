@@ -48,10 +48,10 @@ import io.legado.app.R
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.help.audio.bgm.BgmController
-import io.legado.app.help.sim.CombatResolver
-import io.legado.app.help.sim.MoveRecord
-import io.legado.app.help.sim.TurnResult
-import io.legado.app.help.sim.VictoryResult
+import io.legado.app.model.sim.CombatResult
+import io.legado.app.model.sim.MoveRecord
+import io.legado.app.model.sim.TurnResult
+import io.legado.app.model.sim.VictoryResult
 import io.legado.app.service.AudioPlayService
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.components.ComponentTokens
@@ -167,7 +167,7 @@ fun ReplayScreenHost(
             doubleArrayOf(0.0, 0.0), doubleArrayOf(0.0, 0.0), "shell", "shell")
     }
     val dummyCombat = remember {
-        CombatResolver.CombatResult("shell", "shell", "shell", "shell", 0, 0,
+        CombatResult("shell", "shell", "shell", "shell", 0, 0,
             doubleArrayOf(0.0, 0.0))
     }
 

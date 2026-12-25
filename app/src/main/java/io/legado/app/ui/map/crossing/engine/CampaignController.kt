@@ -1334,7 +1334,7 @@ class CampaignController private constructor(
         /** 遭遇判定半径（格，八向相邻）。 */
         const val ENCOUNTER_RANGE: Int = 1
 
-        /** 事件型动作默认折损比例（占当前兵力）；与 help/sim/EventTrigger 口径一致。 */
+        /** 事件型动作默认折损比例（占当前兵力）；与现役 crossing 事件口径一致。 */
         const val LOSS_FIRE_ATTACK: Double = 0.35
         const val LOSS_SIEGE_ENGINE: Double = 0.55
         const val LOSS_BREAKTHROUGH: Double = 0.25

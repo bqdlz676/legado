@@ -114,7 +114,7 @@ enum class Intent {
 /**
  * 脚本事件动作（条件触发器声明，不硬编码回合数）。
  *
- * 分类口径与 help/sim/EventTrigger 对齐：事件型改士气 / 兵力 / 存活，意图型改写 [Intent]，
+ * 分类口径与旧事件口径对齐：事件型改士气 / 兵力 / 存活，意图型改写 [Intent]，
  * 混合型（ROUT / NAVAL_ROUT）击溃士气并转溃逃意图。[jsonLabel] 为 JSON 资产里的原始
  * camelCase 标签；历史 snake_case / 同义标签收在 [aliases]，fromLabel 大小写不敏感。
  */

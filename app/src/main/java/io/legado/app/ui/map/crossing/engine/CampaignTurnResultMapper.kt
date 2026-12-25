@@ -1,16 +1,16 @@
 package io.legado.app.ui.map.crossing.engine
 
-import io.legado.app.help.sim.CombatResolver
-import io.legado.app.help.sim.FiredEvent
-import io.legado.app.help.sim.MoveRecord
-import io.legado.app.help.sim.TurnResult
-import io.legado.app.help.sim.VictoryResult
+import io.legado.app.model.sim.CombatResult
+import io.legado.app.model.sim.FiredEvent
+import io.legado.app.model.sim.MoveRecord
+import io.legado.app.model.sim.TurnResult
+import io.legado.app.model.sim.VictoryResult
 import io.legado.app.ui.map.crossing.model.CorpsView
 import io.legado.app.ui.map.crossing.model.EventEntry
 import io.legado.app.ui.map.crossing.model.TurnSnapshot
 
 /**
- * 活栈 → help/sim 桥接投影（GOTY-02-TURN-RESULT-MAPPER，纯 JVM 只读）。
+ * 活栈 → model.sim 回合投影（GOTY-02-TURN-RESULT-MAPPER，纯 JVM 只读）。
  *
  * 职责：把活栈 [TurnSnapshot] 投影成 [TurnResult] 七字段结构，供 BGM 控制器
  * `BgmController.checkPhase` 的阶段判据消费；只做只读投影，不反向改活栈模型，
@@ -77,7 +77,7 @@ object CampaignTurnResultMapper {
     )
 
     /** 交战占位记录：伤亡 0、loser / defender 留空；真实配对与损耗不在桥接层裁决。 */
-    private fun CorpsView.toCombatResult(): CombatResolver.CombatResult = CombatResolver.CombatResult(
+    private fun CorpsView.toCombatResult(): CombatResult = CombatResult(
         winnerId = id,
         loserId = "",
         attackerId = id,

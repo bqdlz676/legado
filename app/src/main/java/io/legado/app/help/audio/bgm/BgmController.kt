@@ -1,6 +1,6 @@
 package io.legado.app.help.audio.bgm
 
-import io.legado.app.help.sim.TurnResult
+import io.legado.app.model.sim.TurnResult
 import io.legado.app.ui.map.crossing.engine.PaceClassifier
 import io.legado.app.ui.map.crossing.model.BattleStatus
 import io.legado.app.ui.map.crossing.model.TurnSnapshot
@@ -197,7 +197,7 @@ object BgmController {
      *
      * 动画 / 结算链路播完、定格画面出现时，由宿主显式调用一次；不依赖 `TurnResult`
      * 推断收尾——七字段无 finale / 回合结束 / 定格标记
-     * （app/src/main/java/io/legado/app/help/sim/SimEngine.kt:164 至 :171）。
+     * （app/src/main/java/io/legado/app/model/sim/TurnResultModels.kt）。
      * 幂等：已进 FINALE 后重复调用不重播、不抛；OFF 闸门提前返回，不触达底层池。
      */
     fun finale() {
