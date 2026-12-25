@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- 顶部边缘压影：原黑渐变（9% 黑→全透明）按规格 I2 禁用线形渐变，改为纯色细分墨线（ink_divider，墨色 8% alpha）。 -->
-    <solid android:color="@color/ink_divider" />
-</shape>

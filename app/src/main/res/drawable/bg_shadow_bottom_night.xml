@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- 夜间底部边缘压影：原白渐变（9% 白→全透明）按规格 I2 禁用线形渐变，改为纯色细分墨线；夜间专属压影色板随 I4 主题重做另立，本轮不新造色号。 -->
-    <solid android:color="@color/ink_divider" />
-</shape>
