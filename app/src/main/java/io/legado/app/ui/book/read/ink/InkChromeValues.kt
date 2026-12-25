@@ -5,7 +5,6 @@ import io.legado.app.help.config.ReadTipConfig
 import io.legado.app.help.config.ReaderInfoValues
 import io.legado.app.model.ReadBook
 import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
@@ -62,18 +61,24 @@ object InkChromeValues {
     const val DEFAULT_TIME_PATTERN: String = "HH:mm"
 
     /**
-     * 取一个全新的时间格式化器（每次调用新建独立实例，不做静态共享）。
+     * 取一个全新的 [SimpleDateFormat]（兼容单测 / 旧调用方；每次独立实例）。
      *
-     * [SimpleDateFormat] 内部携带可变的 `calendar` 与数字字段，**非线程安全**：旧实现把单个
-     * 实例挂在 object 静态字段上跨线程复用，两个线程并发 `format` 会串扰出错乱字符串或抛
-     * `NumberFormatException`。本线改为每次调用新建：格式化器无跨调用可复用的状态，也不引入
-     * ThreadLocal（线程池长生命周期线程会让 ThreadLocal 条目滞留，而此处缓存收益为零），共享
-     * 可变状态在构造上即不存在。
-     *
-     * 输出口径只由 `pattern` / `locale` / `zone` / 时刻决定，实例独立不改变格式化结果。
+     * [SimpleDateFormat] 内部可变且非线程安全；新热路径不再使用它，改走下方不可变
+     * [DateTimeFormatter] 缓存，既无共享可变状态，也不再每次格式化都 new 一次。
      */
     internal fun timeFormatter(pattern: String, locale: Locale, zone: TimeZone): SimpleDateFormat =
         SimpleDateFormat(pattern, locale).apply { timeZone = zone }
+
+    /** 页眉时间格式化缓存键：模式 / 区域 / 时区三要素，缺一不可。 */
+    private data class TimeKey(val pattern: String, val locale: Locale, val zoneId: String)
+
+    /** DateTimeFormatter 不可变且线程安全，按三要素缓存即可跨线程复用，无 ThreadLocal 滞留问题。 */
+    private val formatterCache = java.util.concurrent.ConcurrentHashMap<TimeKey, java.time.format.DateTimeFormatter>()
+
+    private fun cachedFormatter(pattern: String, locale: Locale, zone: TimeZone): java.time.format.DateTimeFormatter =
+        formatterCache.getOrPut(TimeKey(pattern, locale, zone.id)) {
+            java.time.format.DateTimeFormatter.ofPattern(pattern, locale).withZone(zone.toZoneId())
+        }
 
     /** 按时区 ID 取 [TimeZone]：JDK 静态工厂在主体内封装，单测经本入口取显式时区，不直引平台静态方法。 */
     internal fun zoneOf(id: String): TimeZone = TimeZone.getTimeZone(id)
@@ -91,7 +96,7 @@ object InkChromeValues {
         pattern: String = DEFAULT_TIME_PATTERN,
         locale: Locale = Locale.getDefault(),
         zone: TimeZone = TimeZone.getDefault(),
-    ): String = timeFormatter(pattern, locale, zone).format(Date(nowMs))
+    ): String = cachedFormatter(pattern, locale, zone).format(java.time.Instant.ofEpochMilli(nowMs))
 
     /**
      * 文本槽 `{电量}` 默认视觉口径：现状 `72%`（[BatteryTextFormat.PLAIN_PERCENT]）。

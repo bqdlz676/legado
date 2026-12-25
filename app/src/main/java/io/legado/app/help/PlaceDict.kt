@@ -74,13 +74,14 @@ object PlaceDict {
         while (e < text.length - 1 && isWord(text[e + 1])) e++
         val raw = text.substring(s, e + 1).trim('\'', '-')
         if (raw.length < 2) return null
-        map[raw.lowercase()]?.let { return it }
-        // 处理 Battle of Troy 这类复合写法：逐词回退
+        val lower = raw.lowercase()
+        map[lower]?.let { return it }
+        // 处理 Battle of Troy 这类复合写法：逐词回退（无分隔符时跳过 split 分配）。
+        if (raw.indexOf(' ') < 0 && raw.indexOf('-') < 0) return null
         val parts = raw.split(' ', '-')
-        if (parts.size > 1) {
-            for (i in parts.indices.reversed()) {
-                map[parts[i].lowercase()]?.let { return it }
-            }
+        for (i in parts.indices.reversed()) {
+            val part = parts[i]
+            if (part.length >= 2) map[part.lowercase()]?.let { return it }
         }
         return null
     }
