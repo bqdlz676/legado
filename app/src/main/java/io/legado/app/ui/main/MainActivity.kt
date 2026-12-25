@@ -3,11 +3,14 @@
 package io.legado.app.ui.main
 
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -28,6 +31,8 @@ import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.LocalConfig
 import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.help.storage.Backup
+import io.legado.app.lib.permission.Permissions
+import io.legado.app.lib.permission.PermissionsCompat
 import io.legado.app.service.BaseReadAloudService
 import io.legado.app.ui.autoTask.ImportAutoTaskDialog
 import io.legado.app.ui.association.ImportBookSourceDialog
@@ -55,6 +60,10 @@ import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.toastOnUi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+private const val NOTIFICATION_PROMPT_DELAY_MS = 450L
+private const val PERMISSION_PROMPT_PREFS = "permission_prompt"
+private const val KEY_NOTIFICATION_ASKED = "notification_asked"
 
 /**
  * 落文 · 主壳宿主（B2）。
@@ -143,6 +152,11 @@ class MainActivity : AppCompatActivity(), MainViewModel.CallBack {
             }
         }
         observeLiveBus()
+        // 通知权限首启弹窗：隐私同意 + 引导完成后进主壳时弹一次；已授权 / 已问过跳过，不反复打扰。
+        lifecycleScope.launch {
+            delay(NOTIFICATION_PROMPT_DELAY_MS)
+            requestNotificationPermissionOnce()
+        }
         // 数据包巡检后台拉起 + 数据馆跳转事件订阅（延迟首帧后执行，不阻塞壳首帧）。
         PackAutoPilotConnector.attach(this)
         lifecycleScope.launch {
@@ -161,6 +175,27 @@ class MainActivity : AppCompatActivity(), MainViewModel.CallBack {
         }
         // 跨页检索改道：外部分享 / 其他页面经 Intent extras 带词进入时，切回书架槽打开浮层。
         handleSearchIntent(intent)
+    }
+
+    /**
+     * Android 13+ 通知运行时权限首启问一次。
+     *
+     * 为什么在 MainActivity 补：BaseService 只在朗读/下载等前台服务启动时请求，普通进壳不弹；
+     * 走既有 PermissionsCompat 链路，先展示应用内理由说明再唤起系统授权，不新造权限栈。
+     * 一次性标记落独立 SharedPreferences：拒绝后不每次启动追着弹，用户仍可从系统设置改授权。
+     */
+    private fun requestNotificationPermissionOnce() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        if (ContextCompat.checkSelfPermission(this, Permissions.POST_NOTIFICATIONS)
+            == PackageManager.PERMISSION_GRANTED
+        ) return
+        val prefs = getSharedPreferences(PERMISSION_PROMPT_PREFS, MODE_PRIVATE)
+        if (prefs.getBoolean(KEY_NOTIFICATION_ASKED, false)) return
+        prefs.edit().putBoolean(KEY_NOTIFICATION_ASKED, true).apply()
+        PermissionsCompat.Builder()
+            .addPermissions(Permissions.POST_NOTIFICATIONS)
+            .rationale(R.string.notification_permission_rationale)
+            .request()
     }
 
     @Suppress("DEPRECATION")
