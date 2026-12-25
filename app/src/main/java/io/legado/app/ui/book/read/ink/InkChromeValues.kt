@@ -77,7 +77,10 @@ object InkChromeValues {
 
     private fun cachedFormatter(pattern: String, locale: Locale, zone: TimeZone): java.time.format.DateTimeFormatter =
         formatterCache.getOrPut(TimeKey(pattern, locale, zone.id)) {
-            java.time.format.DateTimeFormatter.ofPattern(pattern, locale).withZone(zone.toZoneId())
+            java.time.format.DateTimeFormatter.ofPattern(pattern, locale)
+                // ofPattern 默认拉丁数字；对齐 SimpleDateFormat 的 Locale 数字系统（ar-EG 等）。
+                .withDecimalStyle(java.time.format.DecimalStyle.of(locale))
+                .withZone(zone.toZoneId())
         }
 
     /** 按时区 ID 取 [TimeZone]：JDK 静态工厂在主体内封装，单测经本入口取显式时区，不直引平台静态方法。 */
