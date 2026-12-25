@@ -1,6 +1,5 @@
 package io.legado.app.help
 
-import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -30,6 +29,7 @@ import java.io.PrintWriter
 import java.io.StringWriter
 import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 /**
@@ -127,12 +127,6 @@ class CrashHandler(val context: Context) : Thread.UncaughtExceptionHandler {
         }
 
         /**
-         * 格式化时间
-         */
-        @SuppressLint("SimpleDateFormat")
-        private val format = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss")
-
-        /**
          * 保存错误信息到文件中
          */
         fun saveCrashInfo2File(ex: Throwable) {
@@ -155,7 +149,8 @@ class CrashHandler(val context: Context) : Thread.UncaughtExceptionHandler {
             val crashLog = sb.toString()
             // 时间敏感点：崩溃记录时间戳，随崩溃日志落缓存目录；与清理截止线、堆转储文件名毫秒戳同源，epoch 毫秒口径不改。
             val timestamp = clock.nowMillis()
-            val time = format.format(Date())
+            // 每次新建格式化器：崩溃可能多线程并发到达；时间与落盘文件名用同一时间戳，避免跨秒错位。
+            val time = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(Date(timestamp))
             val fileName = "crash-$time-$timestamp.log"
             try {
                 val backupPath = AppConfig.backupPath

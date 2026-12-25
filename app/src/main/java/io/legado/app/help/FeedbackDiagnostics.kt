@@ -27,9 +27,6 @@ object FeedbackDiagnostics {
     private const val DIAG_DIR = "diagnostics"
     private const val REDACTED = "[redacted]"
 
-    private val stampFormat = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.getDefault())
-    private val displayFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
-
     /** URL query 敏感参数：值整段替换为 [REDACTED]，参数名保留便于定位问题。 */
     private val secretParamRegex = Regex(
         "(?i)([?&](?:password|passwd|token|access_token|refresh_token|secret|authorization|cookie|api_key|apikey|key|signature|sign)=)[^&\\s]*"
@@ -45,7 +42,8 @@ object FeedbackDiagnostics {
      * @param includeDiag 为 false 时只打包用户描述，不附带设备信息与日志。
      */
     fun collectPackage(context: Context, description: String, includeDiag: Boolean): File? = runCatching {
-        val stamp = stampFormat.format(Date())
+        // 每次调用新建：对象可被并发调用，而 SimpleDateFormat 非线程安全，不能挂静态共享。
+        val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.getDefault()).format(Date())
         val dir = FileUtils.createFolderIfNotExist(context.cacheDir, DIAG_DIR)
         val zipFile = File(dir, "feedback-$stamp.zip")
         ZipOutputStream(zipFile.outputStream().buffered()).use { zip ->
@@ -64,7 +62,7 @@ object FeedbackDiagnostics {
 
     /** 生成复制到剪贴板的纯文本摘要；[zipPath] 为诊断包本地路径，未附带诊断时为 null。 */
     fun buildSummary(description: String, includeDiag: Boolean, zipPath: String?): String {
-        val now = displayFormat.format(Date())
+        val now = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())
         return buildString {
             appendLine("【问题反馈】")
             appendLine("时间：$now")
@@ -84,7 +82,7 @@ object FeedbackDiagnostics {
     }
 
     private fun feedbackText(description: String, includeDiag: Boolean): String {
-        val now = displayFormat.format(Date())
+        val now = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())
         return buildString {
             appendLine("time=$now")
             appendLine("includeDiag=$includeDiag")
