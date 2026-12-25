@@ -17,10 +17,10 @@ object SearchHistory {
     /** 生产时钟：平台系统时钟；测试经 [SearchHistoryBridge] 构造缝注入固定时钟。 */
     private val clock: ClockPort = SystemClockPort
 
-    /** 归一化历史词条；空白返回 null（不允许空白词条入库）。 */
+    /** 归一化历史词条；空白返回 null（不允许空白词条入库）。复用 SearchMatcher 的预编译空白正则。 */
     fun normalizeKey(raw: String?): String? {
-        val key = raw?.trim()?.replace(Regex("\\s+"), " ")?.lowercase()
-        return key?.ifEmpty { null }
+        if (raw == null) return null
+        return SearchMatcher.normalize(raw).lowercase().ifEmpty { null }
     }
 
     /** 清洗既有历史：去空白、去重、保序、截断。 */
