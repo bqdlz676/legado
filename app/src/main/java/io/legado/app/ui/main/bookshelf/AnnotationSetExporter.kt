@@ -93,7 +93,8 @@ object AnnotationSetExporter {
         val pdfBytes = runCatching { AnnotationSetPdfWriter.write(context, data) }.getOrNull()
         if (pdfBytes != null) {
             val fileName = AnnotationSetData.fileName(book.name, compactDate(book.durChapterTime))
-            val uri = persist(context, pdfBytes, fileName, MIME_PDF)
+            // 落盘异常收进回执：MediaStore/文件系统可能抛 SecurityException/IOException，export 不应把异常抛给 UI。
+            val uri = runCatching { persist(context, pdfBytes, fileName, MIME_PDF) }.getOrNull()
             if (uri == null) {
                 Result(fileName, null, entryCount, "批注集落盘失败，存储不可写")
             } else {
@@ -105,7 +106,7 @@ object AnnotationSetExporter {
             val markdown = buildMarkdown(book, highlights, bookmarks, memo?.content.orEmpty())
             val bytes = markdown.toByteArray(Charsets.UTF_8)
             val fileName = "${AnnotationSetData.sanitize(book.name)}_批注集.md"
-            val uri = persist(context, bytes, fileName, MIME_MARKDOWN)
+            val uri = runCatching { persist(context, bytes, fileName, MIME_MARKDOWN) }.getOrNull()
             if (uri == null) {
                 Result(fileName, null, entryCount, "批注集落盘失败，存储不可写")
             } else {
